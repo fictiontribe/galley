@@ -6,14 +6,15 @@
 import { useEffect } from "react";
 import type { Job } from "@galley/core/types";
 import type { RestoreUpload } from "@galley/core/install/types";
-import { ApiFailure, api, failureFrom, isApiFailure, setupCodeHeaders } from "@/lib/api";
+import { ApiFailure, SERVER_UNREACHABLE, api, failureFrom, isApiFailure, setupCodeHeaders } from "@/lib/api";
+import { currentIntl } from "@/lib/intl";
 import { useJob, useJobs } from "@/lib/stores/jobs";
 import { backupFileName } from "./logic";
 
 function offline(route: string, error: unknown): ApiFailure {
   return new ApiFailure(route, 0, {
     code: "internal",
-    message: "Can’t reach the app’s server. Check that it’s still running, then try again.",
+    message: currentIntl().formatMessage(SERVER_UNREACHABLE),
     detail: error instanceof Error ? error.message : String(error),
   });
 }

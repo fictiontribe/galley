@@ -16,6 +16,8 @@
  */
 import { lstat, readdir } from "node:fs/promises";
 import { join } from "node:path";
+import { speak } from "../messages/language";
+import { say, type Said } from "../messages/said";
 import type { InstallStorageLine } from "./types";
 
 /** How long a measurement is good for before the next request starts another. */
@@ -27,7 +29,8 @@ const NOT_WALKED = new Set(["node_modules"]);
 
 interface LineSpec {
   id: InstallStorageLine["id"];
-  label: string;
+  /** Said in the language of the request that reads the lines. */
+  label: Said;
   /** Shown, relative to the data folder. */
   path: string;
   /** Measured, relative to the data folder (several for one line). */
@@ -41,17 +44,53 @@ function specs(siteRoot: string, siteId: string | null): LineSpec[] {
   const state = siteId ? `state/${siteId}` : "state";
 
   return [
-    { id: "site", label: "The site, its version history and unpublished changes", path: siteRoot, measure: [siteRoot], inBackup: true },
-    { id: "settings", label: "Settings", path: "settings.json", measure: ["settings.json", "plugin-settings.json"], inBackup: true },
-    { id: "keys", label: "Keys: this editor's own key, the repository's access key and stored service keys", path: "keys", measure: ["keys", "secrets.json"], inBackup: true },
-    { id: "inbox", label: "Form submissions", path: `${state}/submissions`, measure: siteId ? [`${state}/submissions`] : [], inBackup: true },
-    { id: "history", label: "When the site went online", path: `${state}/deployments.jsonl`, measure: siteId ? [`${state}/deployments.jsonl`, `${state}/redirects.json`] : [], inBackup: true },
-    { id: "brand", label: "Brand material", path: `${state}/brand`, measure: siteId ? [`${state}/brand`] : [], inBackup: true },
-    { id: "assistant", label: "Assistant conversations", path: `${state}/threads`, measure: siteId ? [`${state}/threads`] : [], inBackup: true },
+    {
+      id: "site",
+      // i18n: A row of “What is stored where” on the People and server page of a hosted editor: the site's files in their repository copy, with its size beside it.
+      label: say({ id: "i2hni5m8", defaultMessage: "The site, its version history and unpublished changes" }),
+      path: siteRoot,
+      measure: [siteRoot],
+      inBackup: true,
+    },
+    { id: "settings", label: /* i18n: A row of “What is stored where” on the People and server page of a hosted editor: the editor's settings files. */ say({ id: "kjvnozri", defaultMessage: "Settings" }), path: "settings.json", measure: ["settings.json", "plugin-settings.json"], inBackup: true },
+    {
+      id: "keys",
+      // i18n: A row of “What is stored where” on the People and server page of a hosted editor. "This editor" is the hosted app: its own deploy key, the key it reaches the repository with, and the services' keys an owner saved.
+      label: say({ id: "n2zw7e52", defaultMessage: "Keys: this editor's own key, the repository's access key and stored service keys" }),
+      path: "keys",
+      measure: ["keys", "secrets.json"],
+      inBackup: true,
+    },
+    { id: "inbox", label: /* i18n: A row of “What is stored where” on the People and server page of a hosted editor: what the site's forms received. */ say({ id: "z1xqvaj3", defaultMessage: "Form submissions" }), path: `${state}/submissions`, measure: siteId ? [`${state}/submissions`] : [], inBackup: true },
+    { id: "history", label: /* i18n: A row of “What is stored where” on the People and server page of a hosted editor: the record of each time the site was published to its host. */ say({ id: "xg6rqt69", defaultMessage: "When the site went online" }), path: `${state}/deployments.jsonl`, measure: siteId ? [`${state}/deployments.jsonl`, `${state}/redirects.json`] : [], inBackup: true },
+    { id: "brand", label: /* i18n: A row of “What is stored where” on the People and server page of a hosted editor: the files and notes the Brand screen keeps. */ say({ id: "zw3dgxno", defaultMessage: "Brand material" }), path: `${state}/brand`, measure: siteId ? [`${state}/brand`] : [], inBackup: true },
+    { id: "assistant", label: /* i18n: A row of “What is stored where” on the People and server page of a hosted editor: the chats with the assistant. */ say({ id: "qonn1ptd", defaultMessage: "Assistant conversations" }), path: `${state}/threads`, measure: siteId ? [`${state}/threads`] : [], inBackup: true },
     // A backup skips installed packages (node_modules) everywhere, plugins' included.
-    { id: "plugins", label: "Plugins: a backup carries their settings; their packages are added again after a restore", path: "plugins", measure: ["plugins", "plugin-state.json"], inBackup: true },
-    { id: "sessions", label: "Sign-in: the password's hash, sessions and the key cookies are signed with", path: "install.json", measure: ["install.json", "session.key"], inBackup: true },
-    { id: "cache", label: "Caches and installed packages (rebuilt when needed)", path: "home", measure: ["home", "tmp"], inBackup: false, unmeasuredWhen: [`${siteRoot}/node_modules`] },
+    {
+      id: "plugins",
+      // i18n: A row of “What is stored where” on the People and server page of a hosted editor: the plugins, and what a backup does with them.
+      label: say({ id: "yefuq8g4", defaultMessage: "Plugins: a backup carries their settings; their packages are added again after a restore" }),
+      path: "plugins",
+      measure: ["plugins", "plugin-state.json"],
+      inBackup: true,
+    },
+    {
+      id: "sessions",
+      // i18n: A row of “What is stored where” on the People and server page of a hosted editor: what signing in needs, the stored password's hash, the open sessions, and the key that signs the cookies.
+      label: say({ id: "zvj8acv2", defaultMessage: "Sign-in: the password's hash, sessions and the key cookies are signed with" }),
+      path: "install.json",
+      measure: ["install.json", "session.key"],
+      inBackup: true,
+    },
+    {
+      id: "cache",
+      // i18n: A row of “What is stored where” on the People and server page of a hosted editor: files the editor can make again, which a backup leaves out.
+      label: say({ id: "vs7l53m9", defaultMessage: "Caches and installed packages (rebuilt when needed)" }),
+      path: "home",
+      measure: ["home", "tmp"],
+      inBackup: false,
+      unmeasuredWhen: [`${siteRoot}/node_modules`],
+    },
   ];
 }
 
@@ -146,7 +185,7 @@ export function createStorageMeter(home: string, options: { maxAgeMs?: number; b
       if (unfinished || now() - measuredAt > maxAge || key !== measuredFor) refresh(all, key);
       const fresh = key === measuredFor;
 
-      return all.map((spec) => ({ id: spec.id, label: spec.label, path: spec.path, bytes: fresh ? (sizes.get(spec.id) ?? null) : null, inBackup: spec.inBackup }));
+      return all.map((spec) => ({ id: spec.id, label: speak(spec.label), path: spec.path, bytes: fresh ? (sizes.get(spec.id) ?? null) : null, inBackup: spec.inBackup }));
     },
     async settled() {
       while (running) await running;

@@ -19,7 +19,8 @@ import type {
 } from "@galley/core/hosting/types";
 import { addressProblem, deriveAddresses, editorNameProblem, normalizeAddress } from "@galley/core/hosting/addresses";
 import type { Job, SecretName, SecretStatus } from "@galley/core/types";
-import { count, joinWords } from "@/lib/format";
+import { dateText, inEnglish, joinWords } from "@/lib/format";
+import { currentIntl, message, type Descriptor } from "@/lib/intl";
 
 // ─────────────────────────────────────────────────────────────── steps
 
@@ -46,7 +47,9 @@ export function previousStep(step: FlowStep, host: Pick<EditorHostInfo, "credent
 export function stepLabel(step: FlowStep, host: Pick<EditorHostInfo, "credentials"> | null | undefined): string | null {
   const steps = questionSteps(host);
   const at = steps.indexOf(step);
-  return at >= 0 ? `Step ${at + 1} of ${steps.length}` : null;
+  if (at < 0) return null;
+  // i18n: Eyebrow above each question of the dialog “Host the editor online”. {step} is this question's number, {steps} how many there are.
+  return currentIntl().formatMessage({ id: "exx4bncc", defaultMessage: "Step {step} of {steps}" }, { step: at + 1, steps: steps.length });
 }
 
 // ─────────────────────────────────────────────────────────────── the answers
@@ -113,21 +116,40 @@ export function choiceProblems(draft: FlowDraft, account: EditorHostAccount | nu
   const address = addressProblem(draft.address);
   if (address) problems.address = address;
   if (draft.previewAddress.trim()) {
+    // i18n-ignore: the subject of core's English sentence (hosting/addresses.ts `addressProblem`), not converted yet.
     const preview = addressProblem(draft.previewAddress, "The preview's address");
     if (preview) problems.preview = preview;
   }
   if (draft.liveAddress.trim()) {
+    // i18n-ignore: the subject of core's English sentence (hosting/addresses.ts `addressProblem`), not converted yet.
     const live = addressProblem(draft.liveAddress, "The live comparison's address");
     if (live) problems.live = live;
   }
   if (!address && !problems.preview && !problems.live) {
     const names = threeNames(draft);
-    if (!names) problems.preview = "No preview or live comparison name can be made from this address. Open “Change these names” and type them.";
-    else if (new Set([names.editor, names.preview, names.live]).size < 3) problems.preview = "The editor, the preview and the live comparison each need a name of their own.";
+    if (!names) {
+      problems.preview = currentIntl().formatMessage(
+        /* i18n: Error under the field “The preview’s name” in the dialog “Host the editor online”, when the editor's address
+           (like cms.example.com) can't give the other two names. “Change these names” is the fold the fields are in: use its words.
+           The live comparison is the hosted editor's third address, for comparing changes with the live site. */
+        { id: "mwrc4qc9", defaultMessage: "No preview or live comparison name can be made from this address. Open “Change these names” and type them." },
+      );
+    } else if (new Set([names.editor, names.preview, names.live]).size < 3) {
+      problems.preview = currentIntl().formatMessage(
+        /* i18n: Error under the field “The preview’s name” in the dialog “Host the editor online”, when two of the three
+           addresses are the same. The editor is the app; the live comparison is the hosted editor's third address. */
+        { id: "plpn5rvz", defaultMessage: "The editor, the preview and the live comparison each need a name of their own." },
+      );
+    }
   }
   const name = editorNameProblem(draft.name.trim());
   if (name) problems.name = name;
-  if (account && account.accounts.length > 1 && !chosenAccount(draft, account)) problems.account = "Choose the account the editor goes in.";
+  if (account && account.accounts.length > 1 && !chosenAccount(draft, account)) {
+    problems.account = currentIntl().formatMessage(
+      // i18n: Error under the Account menu in the dialog “Host the editor online”: an account on the host (Fly.io, Google Cloud…). The editor is the app.
+      { id: "txmp2tmq", defaultMessage: "Choose the account the editor goes in." },
+    );
+  }
   return problems;
 }
 
@@ -172,16 +194,48 @@ export function byHandGaps(account: EditorHostAccount | null): EditorHostAccount
 }
 
 /**
- * Keys a hosted editor could use, the assistant's first, each with what it
+ * Keys a hosted editor could use, the assistant's first, each as its tick
+ * box says it: its name with the last four characters (`{hint}`), and what it
  * lets the editor there do. The host's own keys (Fly.io) are never offered:
  * a hosted editor doesn't create other editors.
  */
-export const HANDOVER_KEYS: Array<{ name: SecretName; label: string; does: string }> = [
-  { name: "anthropic", label: "The assistant’s key", does: "Lets the assistant answer on the hosted editor." },
-  { name: "openai", label: "The OpenAI key", does: "Lets the hosted editor make images with OpenAI." },
-  { name: "google", label: "The Google AI key", does: "Lets the hosted editor make images with Google." },
-  { name: "cloudflare", label: "The Cloudflare key", does: "Lets the hosted editor put the site online with Cloudflare." },
-  { name: "vercel", label: "The Vercel key", does: "Lets the hosted editor put the site online with Vercel." },
+export const HANDOVER_KEYS: Array<{ name: SecretName; label: Descriptor; does: Descriptor }> = [
+  {
+    name: "anthropic",
+    /* i18n: A tick box in the dialog “Host the editor online”, step “What it will be handed”: hand this key to the hosted
+       editor. {hint} is the key's last four characters (“9f3a”). The assistant is the AI you chat with. */
+    label: message({ id: "xer0yx7e", defaultMessage: "The assistant’s key, ending in {hint}" }),
+    // i18n: Under the tick box “The assistant’s key, ending in …” in the dialog “Host the editor online”. “A copy”: the key stays on this computer too.
+    does: message({ id: "fu2qeos3", defaultMessage: "Lets the assistant answer on the hosted editor. A copy." }),
+  },
+  {
+    name: "openai",
+    // i18n: A tick box in the dialog “Host the editor online”, step “What it will be handed”: hand this key to the hosted editor. {hint} is the key's last four characters. OpenAI is a company name.
+    label: message({ id: "esfn42pt", defaultMessage: "The OpenAI key, ending in {hint}" }),
+    // i18n: Under the tick box “The OpenAI key, ending in …” in the dialog “Host the editor online”. “A copy”: the key stays on this computer too.
+    does: message({ id: "finvjp03", defaultMessage: "Lets the hosted editor make images with OpenAI. A copy." }),
+  },
+  {
+    name: "google",
+    // i18n: A tick box in the dialog “Host the editor online”, step “What it will be handed”: hand this key to the hosted editor. {hint} is the key's last four characters. Google AI is a company's service.
+    label: message({ id: "hhbu2btv", defaultMessage: "The Google AI key, ending in {hint}" }),
+    // i18n: Under the tick box “The Google AI key, ending in …” in the dialog “Host the editor online”. “A copy”: the key stays on this computer too.
+    does: message({ id: "gh29ac74", defaultMessage: "Lets the hosted editor make images with Google. A copy." }),
+  },
+  {
+    name: "cloudflare",
+    // i18n: A tick box in the dialog “Host the editor online”, step “What it will be handed”: hand this key to the hosted editor. {hint} is the key's last four characters. Cloudflare is a company name.
+    label: message({ id: "jomcmkc4", defaultMessage: "The Cloudflare key, ending in {hint}" }),
+    // i18n: Under the tick box “The Cloudflare key, ending in …” in the dialog “Host the editor online”. “A copy”: the key stays on this computer too.
+    does: message({ id: "r0fmwyr4", defaultMessage: "Lets the hosted editor put the site online with Cloudflare. A copy." }),
+  },
+  {
+    name: "vercel",
+    // i18n: A tick box in the dialog “Host the editor online”, step “What it will be handed”: hand this key to the hosted editor. {hint} is the key's last four characters. Vercel is a company name.
+    label: message({ id: "i8fr07hf", defaultMessage: "The Vercel key, ending in {hint}" }),
+    // i18n: Under the tick box “The Vercel key, ending in …” in the dialog “Host the editor online”. “A copy”: the key stays on this computer too.
+    does: message({ id: "dh9lkdq4", defaultMessage: "Lets the hosted editor put the site online with Vercel. A copy." }),
+  },
 ];
 
 /** The stored keys that may be handed over, in the order above. */
@@ -207,24 +261,33 @@ export function displayRepository(remote: string | undefined | null): string | n
 
 // ─────────────────────────────────────────────────────────────── words
 
-/** "about $13 a month", "about $4.50 a month", "no monthly cost". */
-export function costPhrase(cost: Pick<CostEstimate, "monthly" | "currency">): string {
-  if (cost.monthly <= 0) return "no monthly cost";
-  const symbol = cost.currency === "EUR" ? "€" : "$";
-  const amount = cost.monthly >= 10 ? String(Math.round(cost.monthly)) : cost.monthly.toFixed(2);
-  return `about ${symbol}${amount} a month`;
+/**
+ * A price as the host's price page writes it: in English "$13", "€4.50" (cents
+ * dropped when `whole`); in another language through Intl ("4,50 $" in Russian).
+ */
+function price(value: number, currency: CostEstimate["currency"], whole: boolean): string {
+  const shown = whole ? Math.round(value) : value;
+  if (inEnglish()) return `${currency === "EUR" ? "€" : "$"}${whole ? String(shown) : shown.toFixed(2)}`;
+  const digits = whole ? 0 : 2;
+  return currentIntl().formatNumber(shown, { style: "currency", currency, minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
+
+/** "$13", "$4.50": a month's figure as the host's price page writes it, whole from ten up. */
+function monthlyFigure(cost: Pick<CostEstimate, "monthly" | "currency">): string {
+  return price(cost.monthly, cost.currency, cost.monthly >= 10);
 }
 
 /** "$12.69", "€0.00": one line of a cost. */
 export function amount(value: number, currency: CostEstimate["currency"]): string {
-  return `${currency === "EUR" ? "€" : "$"}${value.toFixed(2)}`;
+  return price(value, currency, false);
 }
 
-/** "23 Nov 2026" from "2026-11-23", in the viewer's locale; the day as written, whatever the time zone. */
+/** "23 Nov 2026" from "2026-11-23", in `locale` or else the app's format locale; the day as written, whatever the time zone. */
 export function priceDate(checked: string, locale?: string): string {
   const date = new Date(`${checked}T12:00:00Z`);
   if (Number.isNaN(date.getTime())) return checked;
-  return date.toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  const options: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" };
+  return locale ? date.toLocaleDateString(locale, options) : dateText(date, options);
 }
 
 /**
@@ -234,15 +297,26 @@ export function priceDate(checked: string, locale?: string): string {
  * upper bound (the lower figure is never read out of the note's prose).
  */
 export function costHeadline(cost: Pick<CostEstimate, "monthly" | "currency">, { sleeps = false, low = null }: { sleeps?: boolean; low?: number | null } = {}): string {
-  const phrase = costPhrase(cost);
-  const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-  if (!sleeps || cost.monthly <= 0) return capital(phrase);
-  const top = phrase.replace(/^about /, "").replace(/ a month$/, "");
+  const intl = currentIntl();
+  // i18n: A host's cost on its own line (a host's choice in the dialog “Host the editor online”, the plan's cost), when it costs nothing a month.
+  if (cost.monthly <= 0) return intl.formatMessage({ id: "r1pd0cl0", defaultMessage: "No monthly cost" });
+  const top = monthlyFigure(cost);
+  // i18n: A host's estimated cost on its own line (a host's choice in the dialog “Host the editor online”, the plan's cost). {amount} is a price with its currency sign (“$13”, “€4.50”).
+  if (!sleeps) return intl.formatMessage({ id: "bqo310eg", defaultMessage: "About {amount} a month" }, { amount: top });
   if (low !== null && low > 0 && low < cost.monthly) {
-    const symbol = cost.currency === "EUR" ? "€" : "$";
-    return `About ${symbol}${Math.max(1, Math.round(low))} to ${top} a month — it sleeps while nobody is using it`;
+    return intl.formatMessage(
+      /* i18n: The plan's cost in the dialog “Host the editor online”, for a computer that sleeps while nobody uses the
+         editor. {low} and {top} are prices with their currency sign (“$2”, “$13”). */
+      { id: "p14bdg8g", defaultMessage: "About {low} to {top} a month — it sleeps while nobody is using it" },
+      { low: price(Math.max(1, low), cost.currency, true), top },
+    );
   }
-  return `Up to about ${top} a month — it sleeps while nobody is using it, so it usually costs much less`;
+  return intl.formatMessage(
+    /* i18n: The plan's cost in the dialog “Host the editor online”, for a computer that sleeps while nobody uses the editor,
+       when only the most it costs is known. {top} is a price with its currency sign (“$13”). */
+    { id: "okt9upq3", defaultMessage: "Up to about {top} a month — it sleeps while nobody is using it, so it usually costs much less" },
+    { top },
+  );
 }
 
 /** Whether the choices made let the editor sleep while nobody uses it (a host's `sleep` choice, on unless turned off). */
@@ -263,36 +337,73 @@ export function credentialName(label: string): string {
  * names to (domains are always on Cloudflare). The gaps follow these.
  */
 export function reachLines(host: Pick<EditorHostInfo, "name">, account: Pick<EditorHostAccount, "accounts" | "domains">): string[] {
+  const intl = currentIntl();
   const lines: string[] = [];
-  const quoted = account.accounts.map((entry) => `“${entry.name || entry.id}”`);
-  if (quoted.length > 0) lines.push(`On ${host.name} it can create the editor in ${joinWords(quoted, "or")}.`);
+  // i18n: An account's name on a host, in quotation marks, in a list of them (“Studio”, “Personal”).
+  const quoted = account.accounts.map((entry) => intl.formatMessage({ id: "b77o4xw5", defaultMessage: "“{account}”" }, { account: entry.name || entry.id }));
+  if (quoted.length > 0) {
+    /* i18n: In the dialog “Host the editor online”, step Connect, after checking a key: where on the host it can create the
+       editor (the app). {host} is the host's name (Fly.io, Google Cloud…); {accounts} its accounts, each in quotation marks,
+       joined with “or” (“Studio” or “Personal”). */
+    lines.push(intl.formatMessage({ id: "ztqecvwr", defaultMessage: "On {host} it can create the editor in {accounts}." }, { host: host.name, accounts: joinWords(quoted, "or") }));
+  }
   const domains = account.domains.map((domain) => domain.name);
-  if (domains.length > 0) lines.push(`On Cloudflare it can add the editor’s names to ${joinWords(domains)}.`);
+  if (domains.length > 0) {
+    lines.push(
+      intl.formatMessage(
+        /* i18n: In the dialog “Host the editor online”, step Connect, after checking a key: the domains it can add the
+           editor's three names to. {provider} is Cloudflare (a company name); {domains} the domains, joined with “and”
+           (example.com and example.org). */
+        { id: "f5qv0jph", defaultMessage: "On {provider} it can add the editor’s names to {domains}." },
+        // i18n-ignore: a company name.
+        { provider: "Cloudflare", domains: joinWords(domains) },
+      ),
+    );
+  }
   return lines;
 }
 
 // ─────────────────────────────────────────────────────────────── what is created and removed
 
-const RESOURCE_WORDS: Record<string, string> = {
-  app: "The app",
-  ip: "An address",
-  volume: "The disk",
-  machine: "The computer",
-  certificate: "A certificate",
-  "dns-record": "A name at your domain’s provider",
-  tunnel: "The tunnel",
-  network: "A network of its own",
-  subnet: "Its subnet",
-  "firewall-rule": "A firewall rule",
-  address: "A fixed address",
-  disk: "The disk",
+/* Each is a row's heading in a numbered list of what putting the editor online creates on a host, or what removing it
+   deletes, in the dialogs “Host the editor online” and “Remove the hosted editor”; the thing's own name on the host
+   follows it in small type. */
+const RESOURCE_WORDS: Record<string, Descriptor> = {
+  // i18n: A row in the list of what is created on a host: the app the hosted editor runs as (a host's “app”, like on Fly.io).
+  app: message({ id: "prcyhcg5", defaultMessage: "The app" }),
+  // i18n: A row in the list of what is created on a host: the internet (IP) address the hosted editor answers at.
+  ip: message({ id: "y8aww9au", defaultMessage: "An address" }),
+  // i18n: A row in the list of what is created on a host: the disk that keeps the hosted editor's files (a host's “volume”).
+  volume: message({ id: "ozlcltcf", defaultMessage: "The disk" }),
+  // i18n: A row in the list of what is created on a host: the computer (virtual machine) the hosted editor runs on.
+  machine: message({ id: "jsn8k4ep", defaultMessage: "The computer" }),
+  // i18n: A row in the list of what is created on a host: the HTTPS certificate for the hosted editor's address.
+  certificate: message({ id: "xl8y3lgh", defaultMessage: "A certificate" }),
+  // i18n: A row in the list of what is created on a host: a DNS record, said plainly, at the company that runs the person's domain.
+  "dns-record": message({ id: "ruo0o772", defaultMessage: "A name at your domain’s provider" }),
+  // i18n: A row in the list of what is created on a host: the secure tunnel (Cloudflare Tunnel) that reaches the person's own computer.
+  tunnel: message({ id: "aimtl4h7", defaultMessage: "The tunnel" }),
+  // i18n: A row in the list of what is created on a host: a private network made for the hosted editor alone (Google Cloud).
+  network: message({ id: "udi49kwe", defaultMessage: "A network of its own" }),
+  // i18n: A row in the list of what is created on a host: the subnet of the editor's own network (Google Cloud).
+  subnet: message({ id: "xh47qwji", defaultMessage: "Its subnet" }),
+  // i18n: A row in the list of what is created on a host: a firewall rule that lets web traffic in (Google Cloud).
+  "firewall-rule": message({ id: "xne9lkxv", defaultMessage: "A firewall rule" }),
+  // i18n: A row in the list of what is created on a host: a reserved internet address that stays the same (Google Cloud).
+  address: message({ id: "adhcjxug", defaultMessage: "A fixed address" }),
+  // i18n: A row in the list of what is created on a host: the disk that keeps the hosted editor's files (Google Cloud).
+  disk: message({ id: "l20c8ud5", defaultMessage: "The disk" }),
 };
 
 /** The built-in hosts make their DNS names on Cloudflare (Fly.io and Google Cloud through the Cloudflare key, Cloudflare on itself). */
 const DNS_ON_CLOUDFLARE = new Set(["fly", "gcp", "cloudflare"]);
 
-/** Where a resource lives: the host, or Cloudflare for a built-in host's DNS names. Null when nothing says (a plugin host's DNS name). */
+/**
+ * Where a resource lives: the host, or Cloudflare for a built-in host's DNS names. Null when nothing says (a plugin host's DNS name).
+ * So a host's things are in two places at most: on it, and on Cloudflare or nowhere said.
+ */
 export function resourcePlace(resource: Pick<HostedResource, "kind">, host: { id: string; name: string }): string | null {
+  // i18n-ignore: a company name, shown as the place a list of things is on.
   if (resource.kind === "dns-record") return DNS_ON_CLOUDFLARE.has(host.id) ? "Cloudflare" : null;
   return host.name;
 }
@@ -346,38 +457,76 @@ export function resourceWords(resource: HostedResource, known: KnownNames = {}):
   const name = resource.name.trim() || null;
   if (detail && name && detail === name) detail = null;
   const tokens = detail ? detail.split(/\s+/).map((token) => token.replace(/^[(“"]+/, "").replace(/[,.;:)”"]+$/, "")) : [];
-  return { what: RESOURCE_WORDS[resource.kind] ?? null, name: name && tokens.includes(name) ? null : name, detail };
+  const what = RESOURCE_WORDS[resource.kind];
+  return { what: what ? currentIntl().formatMessage(what) : null, name: name && tokens.includes(name) ? null : name, detail };
 }
 
-/** "Deleted 8 things from Fly.io and 3 from Cloudflare." — what a finished removal took, by where it was. */
+/**
+ * "Deleted 8 things from Fly.io and 3 from Cloudflare." — what a finished
+ * removal took, by where it was: two places at most (see `resourcePlace`),
+ * one of which may be unnamed.
+ */
 export function removedLine(removal: Pick<HostedEditorRemoval, "resources">, host: { id: string; name: string }): string {
-  const groups = resourceGroups(removal.resources, host);
-  if (groups.length === 0) return "Nothing was on an account. Stop the editor on your own computer too.";
-  const parts = groups.map((group, index) => {
-    const things = index === 0 ? count(group.resources.length, "thing") : String(group.resources.length);
-    return group.place ? `${things} from ${group.place}` : things;
-  });
-  return `Deleted ${joinWords(parts)}.`;
+  const intl = currentIntl();
+  const [first, second] = resourceGroups(removal.resources, host);
+  // i18n: In the dialog “Remove the hosted editor” once it's removed, when nothing had been created on an account (the editor ran on the person's own computer).
+  if (!first) return intl.formatMessage({ id: "gbsbgdhb", defaultMessage: "Nothing was on an account. Stop the editor on your own computer too." });
+  const count = first.resources.length;
+  if (!second) {
+    return first.place
+      ? /* i18n: In the dialog “Remove the hosted editor” once it's removed: how many things were deleted, and where. {place} is a host (Fly.io, Cloudflare…). */ intl.formatMessage({ id: "qe0l9a2n", defaultMessage: "Deleted {count, plural, one {# thing} other {# things}} from {place}." }, { count, place: first.place })
+      : /* i18n: In the dialog “Remove the hosted editor” once it's removed: how many things were deleted, where the host didn't say. */ intl.formatMessage({ id: "a53qchws", defaultMessage: "Deleted {count, plural, one {# thing} other {# things}}." }, { count });
+  }
+  const more = second.resources.length;
+  if (!first.place) {
+    return intl.formatMessage(
+      /* i18n: In the dialog “Remove the hosted editor” once it's removed: things deleted in two places, the first not named.
+         {count} things somewhere, {more} more things on {morePlace}, a host (Fly.io, Cloudflare…). English leaves out the noun
+         after {more}; give it every plural form your language needs. */
+      { id: "m58nc9cu", defaultMessage: "Deleted {count, plural, one {# thing} other {# things}} and {more, plural, other {#}} from {morePlace}." },
+      { count, more, morePlace: second.place ?? "" },
+    );
+  }
+  if (!second.place) {
+    return intl.formatMessage(
+      /* i18n: In the dialog “Remove the hosted editor” once it's removed: things deleted in two places, the second not named.
+         {count} things on {place}, a host (Fly.io…), and {more} more things elsewhere. English leaves out the noun after {more};
+         give it every plural form your language needs. */
+      { id: "h32epief", defaultMessage: "Deleted {count, plural, one {# thing} other {# things}} from {place} and {more, plural, other {#}}." },
+      { count, place: first.place, more },
+    );
+  }
+  return intl.formatMessage(
+    /* i18n: In the dialog “Remove the hosted editor” once it's removed: things deleted in two places. {count} things on
+       {place}, a host (Fly.io, Google Cloud…), and {more} more things on {morePlace} (Cloudflare). English leaves out the noun
+       after {more}; give it every plural form your language needs. */
+    { id: "o71hjknp", defaultMessage: "Deleted {count, plural, one {# thing} other {# things}} from {place} and {more, plural, other {#}} from {morePlace}." },
+    { count, place: first.place, more, morePlace: second.place },
+  );
 }
 
 export function kindWords(kind: EditorHostInfo["kind"]): string {
-  return kind === "managed" ? "Created for you on your account" : "You start it on a computer of your own";
+  return kind === "managed"
+    ? /* i18n: Under a host's name in the dialog “Host the editor online”: the host creates the editor on the person's own account there (Fly.io, Google Cloud). */ currentIntl().formatMessage({ id: "htbsf7sp", defaultMessage: "Created for you on your account" })
+    : /* i18n: Under a host's name in the dialog “Host the editor online”: the person starts the editor on a computer of their own, with files this app gives them. */ currentIntl().formatMessage({ id: "upcvs7eo", defaultMessage: "You start it on a computer of your own" });
 }
 
 export type Tone = "neutral" | "success" | "warning" | "danger" | "busy";
 
+/** How the hosted editor is, as the Online screen's Editor online card says it beside a coloured dot. Short. */
 export function healthWords(health: HostedEditorHealth): { text: string; tone: Tone } {
+  const intl = currentIntl();
   switch (health) {
     case "healthy":
-      return { text: "Running", tone: "success" };
+      return { text: /* i18n: The hosted editor's state on the Online screen's Editor online card: it answers. Short. */ intl.formatMessage({ id: "h1x4n9jb", defaultMessage: "Running" }), tone: "success" };
     case "setup":
-      return { text: "Waiting for first run", tone: "warning" };
+      return { text: /* i18n: The hosted editor's state on the Online screen's Editor online card: it runs, but nobody has opened its first run (its one-time setup page) yet. Short. */ intl.formatMessage({ id: "ywsac2qn", defaultMessage: "Waiting for first run" }), tone: "warning" };
     case "starting":
-      return { text: "Starting", tone: "busy" };
+      return { text: /* i18n: The hosted editor's state on the Online screen's Editor online card: it is starting up. Short. */ intl.formatMessage({ id: "bplbkuqb", defaultMessage: "Starting" }), tone: "busy" };
     case "unreachable":
-      return { text: "Can’t be reached", tone: "danger" };
+      return { text: /* i18n: The hosted editor's state on the Online screen's Editor online card: it doesn't answer. Short. */ intl.formatMessage({ id: "rpxdmupo", defaultMessage: "Can’t be reached" }), tone: "danger" };
     default:
-      return { text: "Not known", tone: "neutral" };
+      return { text: /* i18n: The hosted editor's state on the Online screen's Editor online card, when it couldn't be checked. Short. */ intl.formatMessage({ id: "s2prgn6r", defaultMessage: "Not known" }), tone: "neutral" };
   }
 }
 
@@ -403,10 +552,14 @@ export function cardState(status: Pick<HostedEditorStatus, "config" | "record" |
   return "online";
 }
 
-/** "Version 0.0.9 → 0.1.0". */
+/** "Version 0.0.9 → 0.1.0. Its disk and everything on it stay as they are.": the hint under Upgrade. */
 export function upgradeLine(status: Pick<HostedEditorStatus, "runningVersion" | "record" | "currentVersion">): string {
   const from = status.runningVersion ?? status.record?.version ?? null;
-  return from ? `Version ${from} → ${status.currentVersion}` : `To version ${status.currentVersion}`;
+  return from
+    ? /* i18n: Under the Upgrade button on the Online screen's Editor online card. {from} is the hosted editor's version now, {to} the
+         one it would get (“0.0.9”, “0.1.0”). Its disk keeps the editor's files. */ currentIntl().formatMessage({ id: "o6y5xelx", defaultMessage: "Version {from} → {to}. Its disk and everything on it stay as they are." }, { from, to: status.currentVersion })
+    : /* i18n: Under the Upgrade button on the Online screen's Editor online card, when its version now isn't known. {to} is the
+         version it would get (“0.1.0”). Its disk keeps the editor's files. */ currentIntl().formatMessage({ id: "tba53v8x", defaultMessage: "To version {to}. Its disk and everything on it stay as they are." }, { to: status.currentVersion });
 }
 
 /** Typed to confirm a removal: the address as shown, forgiving a scheme, a trailing slash or dot, and case. */
@@ -417,7 +570,22 @@ export function removalConfirmed(typed: string, address: string): boolean {
 
 /** Which of the three plain stages a running create is in. */
 export function creationStages(job: Job | null, managed: boolean): Array<{ label: string; state: "done" | "current" | "todo" }> {
-  const labels = managed ? ["Creating it on your account", "Waiting for it to answer", "Handing the site over"] : ["Getting it ready", "Writing the files"];
+  const intl = currentIntl();
+  const labels = managed
+    ? [
+        // i18n: First of three stages shown while the editor is put online on a host (the dialog “Host the editor online”): making it on the person's account there.
+        intl.formatMessage({ id: "s63f37hv", defaultMessage: "Creating it on your account" }),
+        // i18n: Second of three stages while the editor is put online on a host: waiting until the new editor answers.
+        intl.formatMessage({ id: "lft4xw95", defaultMessage: "Waiting for it to answer" }),
+        // i18n: Last of three stages while the editor is put online on a host: giving the new editor the site.
+        intl.formatMessage({ id: "lho526gb", defaultMessage: "Handing the site over" }),
+      ]
+    : [
+        // i18n: First of two stages while the files are made for an editor the person starts on their own computer (the dialog “Host the editor online”).
+        intl.formatMessage({ id: "r7buk3ky", defaultMessage: "Getting it ready" }),
+        // i18n: Second of two stages while the files are made for an editor the person starts on their own computer.
+        intl.formatMessage({ id: "l3nc1xmu", defaultMessage: "Writing the files" }),
+      ];
   const progress = job?.state === "done" ? 1 : (job?.progress ?? 0);
   const at = job?.state === "done" ? labels.length : managed ? (progress >= 0.9 ? 2 : progress >= 0.6 ? 1 : 0) : progress >= 0.6 ? 1 : 0;
   return labels.map((label, index) => ({ label, state: index < at ? "done" : index === at ? "current" : "todo" }));

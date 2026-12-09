@@ -5,7 +5,7 @@
  */
 import type { InstallMeta } from "@galley/core/install/types";
 import { LINK_PATHS, needsName, type AccountRole, type CustomRole, type LinkPreview } from "@galley/core/install/accounts";
-import { currentIntl } from "@/lib/intl";
+import { currentIntl, message, type Descriptor } from "@/lib/intl";
 import { roleName } from "@/lib/may";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -17,19 +17,31 @@ export function loginBody(signInWith: InstallMeta["signInWith"], email: string, 
 
 /** What still stops sign-in, or null. */
 export function loginProblem(signInWith: InstallMeta["signInWith"], email: string, password: string): string | null {
-  if (signInWith === "email" && !email.trim()) return "Enter your e-mail and password.";
-  if (!password) return signInWith === "email" ? "Enter your e-mail and password." : "Enter the password.";
-  return null;
+  const intl = currentIntl();
+  if (signInWith === "email") {
+    return email.trim() && password
+      ? null
+      : /* i18n: Error under the sign-in form, on an editor where people sign in with an e-mail, when the e-mail or the password is empty. */ intl.formatMessage({ id: "amggin2r", defaultMessage: "Enter your e-mail and password." });
+  }
+  return password ? null : /* i18n: Error under the sign-in form, on an editor with one shared password, when it is empty. */ intl.formatMessage({ id: "sop0xwrc", defaultMessage: "Enter the password." });
 }
 
 export function emailProblem(email: string): string | null {
-  if (!email.trim()) return "Enter an e-mail address.";
-  if (!EMAIL.test(email.trim())) return "That e-mail address is missing something. It should look like name@example.com.";
+  const intl = currentIntl();
+  if (!email.trim()) return /* i18n: Error under an e-mail field (sign-in help, first run, Your account, People) when it is empty. */ intl.formatMessage({ id: "h7onv97d", defaultMessage: "Enter an e-mail address." });
+  if (!EMAIL.test(email.trim())) {
+    return intl.formatMessage(
+      // i18n: Error under an e-mail field when what was typed isn't an e-mail address. Keep name@example.com exactly as it is: it is a sample address.
+      { id: "wwy84gx7", defaultMessage: "That e-mail address is missing something. It should look like name@example.com." },
+    );
+  }
   return null;
 }
 
 export function nameProblem(name: string): string | null {
-  return name.trim() ? null : "Enter a name. It goes with everything published under it.";
+  return name.trim()
+    ? null
+    : /* i18n: Error under a person's name field (first run, an invitation, Your account) when it is empty. Their name is shown with each version they publish. */ currentIntl().formatMessage({ id: "vugdr7r8", defaultMessage: "Enter a name. It goes with everything published under it." });
 }
 
 /** Which one-time link page an address is, or null. */
@@ -45,21 +57,31 @@ export function codeFromHash(hash: string): string | null {
   return code ? code : null;
 }
 
-/** "in 7 days", "in 45 minutes": how long a link has left, for a sentence. */
+/**
+ * "in 7 days", "in 45 minutes", "now": how long a link has left, as a `{when}` in a sentence. Intl
+ * says it, in the format locale (lib/format.ts), so each language has its own words for it.
+ */
 export function timeLeft(expiresAt: string, now: number = Date.now()): string {
+  const intl = currentIntl();
   const ms = Date.parse(expiresAt) - now;
-  if (!Number.isFinite(ms) || ms <= 0) return "now";
+  if (!Number.isFinite(ms) || ms <= 0) return intl.formatRelativeTime(0, "second", { numeric: "auto" });
   const minutes = Math.round(ms / 60_000);
-  if (minutes < 60) return `in ${minutes <= 1 ? "1 minute" : `${minutes} minutes`}`;
+  if (minutes < 60) return intl.formatRelativeTime(Math.max(1, minutes), "minute");
   const hours = Math.round(minutes / 60);
-  if (hours < 48) return `in ${hours === 1 ? "1 hour" : `${hours} hours`}`;
-  const days = Math.round(hours / 24);
-  return `in ${days} days`;
+  if (hours < 48) return intl.formatRelativeTime(hours, "hour");
+  return intl.formatRelativeTime(Math.round(hours / 24), "day");
 }
 
 /** Who someone is, for a line of text: their name, else their e-mail. */
 export function personLabel(person: { name: string; email: string }): string {
-  return person.name || person.email || "The first owner";
+  return (
+    person.name ||
+    person.email ||
+    /* i18n: Stands for a person with neither a name nor an e-mail: the owner of an editor set up before it had accounts. It is shown
+       on its own (the account menu, People's list) and as the person's name inside other sentences (“Remove {name}?”). Owner is a
+       role name. */
+    currentIntl().formatMessage({ id: "lowdhylx", defaultMessage: "The first owner" })
+  );
 }
 
 /** A role as it is shown: a custom role (`customRoleOf`) as “Marketing (Editor)”, else the role's own name. */
@@ -127,28 +149,61 @@ export function completeKind(account: { name: string; email: string; viaProvider
   return account.viaProvider || needsName(account) ? "name" : "details";
 }
 
+/** providerRefusal's sentence for each code the server sends. */
+const REFUSALS: Record<string, Descriptor> = {
+  // i18n: On the sign-in page (or Your account) when the identity provider didn't answer. {provider} is its name (“Acme ID”).
+  "provider-unreachable": message({ id: "q4knscpy", defaultMessage: "{provider} didn’t answer. Try again in a moment." }),
+  /* i18n: On the sign-in page when signing in through the identity provider is turned off because it doesn't say it supports
+     PKCE and this editor has no client secret for it. {provider} is its name (“Acme ID”). Keep PKCE as it is. "This editor" is
+     the hosted app, not the Editor role. */
+  "provider-no-pkce": message({ id: "vnnu506s", defaultMessage: "Signing in with {provider} is turned off: it doesn’t say it protects its sign-in codes (PKCE), and this editor has no client secret for it. Whoever runs the server can fix this." }),
+  /* i18n: On the sign-in page when this editor's settings for the identity provider are wrong. {provider} is its name (“Acme
+     ID”), twice. "This editor" is the hosted app, not the Editor role. */
+  "provider-misconfigured": message({ id: "c7pe6m1j", defaultMessage: "Signing in with {provider} isn’t working: this editor’s settings for it don’t match {provider}. Whoever runs the server can see why in its log." }),
+  // i18n: On the sign-in page when a sign-in through the identity provider came back but couldn't be matched to the one started here.
+  "refused-state": message({ id: "d4enm4ag", defaultMessage: "That sign-in couldn’t be finished. Start it again." }),
+  // i18n: On the sign-in page when a newer sign-in through the identity provider, started in another tab, replaced this one.
+  "another-tab": message({ id: "wdxtb98y", defaultMessage: "Another sign-in was started in this browser. Start again." }),
+  // i18n: On the sign-in page when the identity provider refused to sign the person in. {provider} is its name (“Acme ID”).
+  "provider-error": message({ id: "xopdpnta", defaultMessage: "{provider} didn’t sign you in. Try again, or ask whoever looks after your account there." }),
+  // i18n: On the sign-in page when the person cancelled at the identity provider. {provider} is its name (“Acme ID”).
+  "provider-cancelled": message({ id: "iy87n8bj", defaultMessage: "The sign-in was cancelled at {provider}." }),
+  /* i18n: On the sign-in page when the identity provider's answer failed its checks. {provider} is its name (“Acme ID”). "This
+     editor" is the hosted app, not the Editor role. */
+  "refused-token": message({ id: "ajr6cppj", defaultMessage: "{provider}’s answer couldn’t be checked, so you weren’t signed in. Try again; if it keeps happening, tell whoever runs this editor." }),
+  /* i18n: On the sign-in page when the person's account at the identity provider gives them no role here. {provider} is its name
+     (“Acme ID”). “Your account” is their account there, not the Your account screen. "This editor" is the hosted app, not the
+     Editor role. */
+  "no-role": message({ id: "jih4w0i7", defaultMessage: "Your account at {provider} doesn’t say what you may do in this editor. Ask whoever looks after your account there." }),
+  /* i18n: On the sign-in page when the person's account at the identity provider gives a role this editor doesn't have. {provider}
+     is its name (“Acme ID”). “Your account” is their account there, not the Your account screen. "This editor" is the hosted
+     app, not the Editor role. */
+  "bad-role": message({ id: "vtvxrilb", defaultMessage: "Your account at {provider} gives a role this editor doesn’t know. Ask whoever looks after your account there." }),
+  // i18n: On the sign-in page when an owner removed this person. "This editor" is the hosted app, not the Editor role; owners are people with the Owner role.
+  removed: message({ id: "ax53no8m", defaultMessage: "You were removed from this editor. Ask one of its owners." }),
+  // i18n: On the sign-in page when an owner switched this person's account off. "This editor" is the hosted app; owners are people with the Owner role.
+  "switched-off": message({ id: "rw24zmi7", defaultMessage: "Your account on this editor is switched off. Ask one of its owners." }),
+  // i18n: On the sign-in page after this person was signed out (by an owner, or everywhere at once), when the time isn't known.
+  "signed-out": message({ id: "m2azt976", defaultMessage: "You were signed out. Sign in again." }),
+  // i18n: On the sign-in page when the editor has as many accounts as it can take. "This editor" is the hosted app; owners are people with the Owner role.
+  full: message({ id: "te5g8xtg", defaultMessage: "This editor can’t take any more accounts. Ask one of its owners." }),
+  // i18n: On the sign-in page after too many sign-ins from this address.
+  "too-many": message({ id: "mxhtp6yi", defaultMessage: "Too many sign-ins from here. Wait a minute, then try again." }),
+  /* i18n: In Your account when connecting the account to the identity provider failed because the provider didn't ask the person
+     to sign in again. {provider} is its name (“Acme ID”). */
+  "link-stale": message({ id: "scrfnlqd", defaultMessage: "{provider} didn’t ask you to sign in again, so nothing was connected. Try again." }),
+};
+
 /** Why a sign-in through the identity provider was refused (`/login?signin=<code>`), in the sign-in page's words. Null: not a code it sends. */
 export function providerRefusal(code: string | null, provider: string, at: string | null = null): string | null {
-  const when = at && /^\d{1,16}$/.test(at) ? new Date(Number(at)).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : null;
-  const sentences: Record<string, string> = {
-    "provider-unreachable": `${provider} didn’t answer. Try again in a moment.`,
-    "provider-no-pkce": `Signing in with ${provider} is turned off: it doesn’t say it protects its sign-in codes (PKCE), and this editor has no client secret for it. Whoever runs the server can fix this.`,
-    "provider-misconfigured": `Signing in with ${provider} isn’t working: this editor’s settings for it don’t match ${provider}. Whoever runs the server can see why in its log.`,
-    "refused-state": "That sign-in couldn’t be finished. Start it again.",
-    "another-tab": "Another sign-in was started in this browser. Start again.",
-    "provider-error": `${provider} didn’t sign you in. Try again, or ask whoever looks after your account there.`,
-    "provider-cancelled": `The sign-in was cancelled at ${provider}.`,
-    "refused-token": `${provider}’s answer couldn’t be checked, so you weren’t signed in. Try again; if it keeps happening, tell whoever runs this editor.`,
-    "no-role": `Your account at ${provider} doesn’t say what you may do in this editor. Ask whoever looks after your account there.`,
-    "bad-role": `Your account at ${provider} gives a role this editor doesn’t know. Ask whoever looks after your account there.`,
-    removed: "You were removed from this editor. Ask one of its owners.",
-    "switched-off": "Your account on this editor is switched off. Ask one of its owners.",
-    "signed-out": when ? `You were signed out at ${when}. Sign in again.` : "You were signed out. Sign in again.",
-    full: "This editor can’t take any more accounts. Ask one of its owners.",
-    "too-many": "Too many sign-ins from here. Wait a minute, then try again.",
-    "link-stale": `${provider} didn’t ask you to sign in again, so nothing was connected. Try again.`,
-  };
-
-  return code !== null && Object.hasOwn(sentences, code) ? sentences[code]! : null;
+  if (code === null || !Object.hasOwn(REFUSALS, code)) return null;
+  const intl = currentIntl();
+  if (code === "signed-out" && at && /^\d{1,16}$/.test(at)) {
+    return intl.formatMessage(
+      // i18n: On the sign-in page after this person was signed out (by an owner, or everywhere at once). {time} is the clock time it happened, “16:40” or “04:40 PM”.
+      { id: "llgtnbnj", defaultMessage: "You were signed out at {time}. Sign in again." },
+      { time: intl.formatTime(new Date(Number(at)), { hour: "2-digit", minute: "2-digit" }) },
+    );
+  }
+  return intl.formatMessage(REFUSALS[code]!, { provider });
 }
-

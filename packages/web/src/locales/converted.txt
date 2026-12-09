@@ -7,7 +7,7 @@
 src/features/language
 src/app
 src/components
-src/features/accounts/CustomRoles.tsx
+src/features/accounts
 src/features/brand
 src/features/editor
 src/features/i18n
@@ -17,8 +17,8 @@ src/features/seo
 src/features/sites
 src/features/themes
 src/features/wizard
-# src/lib but may.ts and where.ts, which still give English pieces (who publishes, where things are
-# kept) to sentences in other areas; those sentences become whole messages as their areas move.
+# src/lib but where.ts, which still gives English pieces (where things are kept) to sentences in
+# other areas; those sentences become whole messages as their areas move.
 src/lib/api.ts
 src/lib/auth.ts
 src/lib/coalesce.ts
@@ -34,6 +34,7 @@ src/lib/hosted.ts
 src/lib/intl.ts
 src/lib/language.ts
 src/lib/leaveGuard.ts
+src/lib/may.ts
 src/lib/names.ts
 src/lib/query.ts
 src/lib/session.ts
@@ -67,3 +68,5 @@ src/features/scripts
 src/features/inbox
 src/features/redirects
 src/features/forms
+src/features/install
+src/features/hosting

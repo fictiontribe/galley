@@ -41,9 +41,9 @@ export function shownLine(intl: IntlShape, role: CustomRole): string {
   const names = screensFor(role.base, (id) => role.screens.includes(id)).map((screen) => screen.fullName ?? screen.label);
   return names.length > 0
     ? intl.formatMessage(
-        // i18n: Under a custom role in People and in the invite form: the screens it shows, besides those always shown. {screens} is a list of screen names, “Media, Forms, and Brand”.
+        // i18n: Under a custom role in People and in the invite form: the screens it shows, besides those always shown. {screens} is a list of screen names joined by commas alone (“Media, Forms, Search & AI”), since a name can hold its own “and”.
         { id: "kpvtyju3", defaultMessage: "Shows {screens}" },
-        { screens: intl.formatList(names) },
+        { screens: intl.formatList(names, { style: "narrow" }) },
       )
     : /* i18n: Under a custom role in People and in the invite form, when it shows no screen beyond those always shown. Site home and Proof are glossary terms. */ intl.formatMessage({ id: "pc8j5cl2", defaultMessage: "Shows only Site home, Proof, and the collections" });
 }
@@ -163,7 +163,7 @@ function RoleDialog({ open, role, onClose, onSaved }: { open: boolean; role: Cus
                   <input type="radio" name="role-base" value={candidate} className="app-model__radio" checked={base === candidate} onChange={() => setBase(candidate)} />
                   <span className="app-model__text">
                     <span className="app-model__name">{intl.formatMessage(ACCESS[candidate])}</span>
-                    <span className="app-model__blurb">{ROLE_LINES[candidate]}</span>
+                    <span className="app-model__blurb">{intl.formatMessage(ROLE_LINES[candidate])}</span>
                   </span>
                 </label>
               ))}
@@ -214,10 +214,10 @@ function RoleRow({ role, onEdit, onDelete }: { role: CustomRole; onEdit: () => v
       </span>
       <span className="accounts-custom-role__actions">
         <Button size="sm" variant="secondary" aria-describedby={nameId} onClick={onEdit}>
-          {/* i18n: Button beside a custom role in People: opens the dialog that changes its name and screens. */ intl.formatMessage({ id: "yejg4w2h", defaultMessage: "Edit…" })}
+          {/* i18n: Button beside a custom role in People: opens the dialog that changes its name and screens. Keep it short. */ intl.formatMessage({ id: "yejg4w2h", defaultMessage: "Edit…" })}
         </Button>
         <Button size="sm" variant="secondary" aria-describedby={nameId} onClick={onDelete}>
-          {/* i18n: Button beside a custom role in People: asks before deleting it. */ intl.formatMessage({ id: "x4su2nd4", defaultMessage: "Delete…" })}
+          {/* i18n: Button beside a custom role in People: asks before deleting it. Keep it short. */ intl.formatMessage({ id: "x4su2nd4", defaultMessage: "Delete…" })}
         </Button>
       </span>
     </li>
@@ -245,7 +245,7 @@ export function CustomRoles({ roles, onChanged }: { roles: CustomRole[]; onChang
       ) : null}
       <div>
         <Button size="sm" variant="secondary" icon="plus" onClick={() => setEditing({ role: null })}>
-          {/* i18n: Button in People that opens the dialog to make a custom role. */ intl.formatMessage({ id: "x8akmk5u", defaultMessage: "New role" })}
+          {/* i18n: Button in People that opens the dialog to make a custom role. Keep it short. */ intl.formatMessage({ id: "x8akmk5u", defaultMessage: "New role" })}
         </Button>
       </div>
       <RoleDialog open={editing !== null} role={editing?.role ?? null} onClose={() => setEditing(null)} onSaved={onChanged} />

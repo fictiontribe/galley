@@ -11,8 +11,9 @@
 import { useCallback } from "react";
 import type { ApiRouteKey } from "@galley/core/api";
 import type { MetaInfo } from "@galley/core/types";
-import { ACCOUNT_ROLES, ROLE_NAMES, roleMay, type AccessLevel, type AccountRole, type AccountSession } from "@galley/core/install/accounts";
+import { roleMay, type AccessLevel, type AccountRole, type AccountSession } from "@galley/core/install/accounts";
 import { BUILD_MODE_LEVEL, SITE_SETTINGS_LEVEL, roleMayCall } from "@galley/core/install/route-access";
+import { currentIntl, message, type Descriptor } from "./intl";
 import { useMeta } from "./stores/meta";
 
 /** The signed-in person on a hosted install with accounts; null everywhere else. */
@@ -60,45 +61,6 @@ export function useMaySiteSettings(): boolean {
 }
 
 /**
- * The roles that have `level`, for a sentence: "an editor or owner", "an
- * owner". Worked out from the roles' levels, so a sentence stays true if
- * the levels change.
- */
-export function whoMay(level: AccessLevel): string {
-  const roles = [...ACCOUNT_ROLES].reverse().filter((role) => roleMay(role, level));
-  if (roles.length === ACCOUNT_ROLES.length) return "anyone signed in";
-  const names = roles.map((role) => ROLE_NAMES[role].toLowerCase());
-  const first = names[0] ?? "";
-  return `${/^[aeiou]/.test(first) ? "an" : "a"} ${names.join(" or ")}`;
-}
-
-/** `whoMay` at the start of a sentence: "An editor or owner". */
-export function whoMayFirst(level: AccessLevel): string {
-  const words = whoMay(level);
-  return words.charAt(0).toUpperCase() + words.slice(1);
-}
-
-/** The one line shown where build-mode work would be offered to someone whose role doesn't include it. */
-export const BUILD_BY_OTHERS = `${whoMayFirst(BUILD_MODE_LEVEL)} can do this.`;
-/** The one line shown where a change to the site's settings would be offered to someone whose role doesn't include it. */
-export const SETTINGS_BY_OTHERS = `${whoMayFirst(SITE_SETTINGS_LEVEL)} of this editor can change this.`;
-
-/**
- * Who makes a change go live, in the words a sentence puts after "until",
- * "when" or "once": "you publish", or "an editor or owner publishes" for
- * someone whose role doesn't include publishing. Decided by what the role may
- * call (the same table the server enforces), never by the role's name.
- */
-export function whoPublishes(mayPublish: boolean): string {
-  return mayPublish ? "you publish" : "an editor or owner publishes";
-}
-
-/** `whoPublishes` for the person signed in now. Local mode and the desktop app: "you publish". */
-export function useWhoPublishes(): string {
-  return whoPublishes(useMay()("POST /api/sites/:siteId/publish"));
-}
-
-/**
  * Whether the signed-in person's custom role shows the screen `id`
  * (app/nav.ts). Always true without one, and everywhere without accounts.
  * Only what the app shows them: what they may do is `useMay`'s.
@@ -113,13 +75,25 @@ export function useAccount(): AccountSession | null {
   return useMeta((s) => accountOf(s.meta));
 }
 
-/** What each role is for, in one line — the People list, invitations, Your account. */
-export const ROLE_LINES: Record<AccountRole, string> = {
-  owner: "Everything, including the people who can sign in, stored keys, backups and the server page.",
-  editor: "Edits the site, checks changes in Proof, publishes, and reads the inbox.",
-  contributor: "Edits the site and sees changes in Proof. An editor or owner publishes them.",
+/** What each built-in role is for, in one line: People's role menu, invitations, Your account, the role dialog. */
+export const ROLE_LINES: Record<AccountRole, Descriptor> = {
+  /* i18n: What the Owner role may do, in one line under its name (People's role menu, an invitation, Your account). Owner is a
+     role name. "The server page" is the hosted editor's People and server page. */
+  owner: message({ id: "z1lj2v4w", defaultMessage: "Everything, including the people who can sign in, stored keys, backups and the server page." }),
+  /* i18n: What the Editor role may do, in one line under its name (People's role menu, an invitation, Your account, the role
+     dialog). Editor is a role name (not the app); Proof and the inbox are screens of the app. */
+  editor: message({ id: "oucu1miu", defaultMessage: "Edits the site, checks changes in Proof, publishes, and reads the inbox." }),
+  /* i18n: What the Contributor role may do, in one line under its name (People's role menu, an invitation, Your account, the
+     role dialog). Contributor, editor and owner are role names; Proof is a screen of the app. */
+  contributor: message({ id: "v3glqrfq", defaultMessage: "Edits the site and sees changes in Proof. An editor or owner publishes them." }),
 };
 
+/** A built-in role's name on its own (a label, a menu choice), in the language showing. In a sentence, select on the role code there instead. */
 export function roleName(role: AccountRole): string {
-  return ROLE_NAMES[role];
+  return currentIntl().formatMessage(
+    /* i18n: A built-in role's name on its own: People's role menu and list, an invitation, Your account. Owner, Editor and
+       Contributor are role names (glossary terms); Editor is the role, not the app. */
+    { id: "fqd1ggxg", defaultMessage: "{role, select, owner {Owner} editor {Editor} other {Contributor}}" },
+    { role },
+  );
 }

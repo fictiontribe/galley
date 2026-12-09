@@ -14,6 +14,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import type { MetaInfo } from "@galley/core/types";
 import { entryAddress, needsEntry, requestEntry } from "@/features/preview/entry";
+import { currentIntl } from "@/lib/intl";
 import { openInNewTab } from "./useHosting";
 
 /** Where a preview link goes: the address itself, or (hosted) a path to enter at. */
@@ -66,7 +67,10 @@ export function openPreviewTarget(siteId: string, target: PreviewTarget): void {
     window.open(target.href, "_blank", "noopener");
     return;
   }
-  openInNewTab(() => enteredPreviewAddress(siteId, target.path), { title: "Couldn’t open the preview" });
+  openInNewTab(() => enteredPreviewAddress(siteId, target.path), {
+    // i18n: Toast title when a link to the site's preview (on a hosted editor) couldn't be opened in a new tab; the reason follows.
+    title: currentIntl().formatMessage({ id: "t3j27ng5", defaultMessage: "Couldn’t open the preview" }),
+  });
 }
 
 /** A fresh entered address on the preview for `path` while it is given; null meanwhile, on failure, and without a path. */
@@ -97,7 +101,10 @@ export function enterInFrame(address: string, signal?: AbortSignal, timeoutMs = 
     const frame = document.createElement("iframe");
     frame.setAttribute("aria-hidden", "true");
     frame.tabIndex = -1;
-    frame.title = "Opening the preview";
+    frame.title = currentIntl().formatMessage(
+      // i18n: Name of a hidden frame that lets this browser into the site's preview on a hosted editor (Brand screen). Assistive technology is told to skip it.
+      { id: "each3e3o", defaultMessage: "Opening the preview" },
+    );
     Object.assign(frame.style, { position: "fixed", left: "-10000px", top: "0", width: "10px", height: "10px", border: "0", visibility: "hidden" });
     const finish = () => {
       window.clearTimeout(timer);
