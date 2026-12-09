@@ -4219,7 +4219,7 @@ declare global {
       "s91e3xrj": {};
       "s91v1ycw": {};
       "s973g08l": {};
-      "s9b47bhv": { pages: number; sampled: number; total: MessageValue };
+      "s9b47bhv": { pages: number; sampled: number; total: number };
       "s9jdveef": {};
       "s9kwcp1t": {};
       "s9lc4gxa": {};

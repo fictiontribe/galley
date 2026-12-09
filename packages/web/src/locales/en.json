@@ -29507,7 +29507,7 @@
     ]
   },
   "s9b47bhv": {
-    "message": "Checked {pages, plural, one {# entry} other {# entries}} in the content and {sampled, plural, one {# rendered page} other {# rendered pages}} (a sample of {total}).",
+    "message": "Checked {pages, plural, one {# entry} other {# entries}} in the content and {sampled, plural, one {# rendered page} other {# rendered pages}} (a sample of {total, number}).",
     "description": "Search & AI, Site checks, after the tally of findings: what was checked. {pages} is a number of content entries (pages, posts, data files); {sampled} is how many of the site's {total} pages were fetched as visitors get them.",
     "files": [
       "src/features/seo/logic.ts"
