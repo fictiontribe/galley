@@ -509,14 +509,14 @@ export function createFlyHost(): EditorHost {
       });
 
       if (!volume.id) throw new HostingError("host", say({ id: "jvdx3242", defaultMessage: "Fly.io didn't say which disk it made. Remove it here and try again." }), "POST volumes returned no id");
-      await input.onResource({ kind: "volume", id: volume.id, name: volumeName(name), detail: speak(/* i18n: What was created on Fly.io, as the removal lists it later: the disk. {gigabytes} is its size in GB; {region} is a place (Ashburn, Virginia (US)). */ say({ id: "w1o07qs2", defaultMessage: "{gigabytes} GB in {region}" }, { gigabytes: DISK_GB, region: flyRegionName(region) })) });
+      await input.onResource({ kind: "volume", id: volume.id, name: volumeName(name), detail: speak(/* i18n: What was created on Fly.io, as the removal lists it later: the disk. {gigabytes} is its size in GB; {region} is a Fly.io region's code (iad), shown as it is. */ say({ id: "w1o07qs2", defaultMessage: "{gigabytes} GB in {region}" }, { gigabytes: DISK_GB, region })) });
       input.onProgress({ detail: speak(/* i18n: A job's progress line while the hosted editor is put online on Fly.io. */ say({ id: "m1ldin02", defaultMessage: "Starting the editor's computer…" })), progress: 0.4 });
       const machine = await flyOk<FlyMachine>(ctx, key, "POST", `${app(name)}/machines`, /* i18n: A step, after “Fly.io couldn't”: lower case, in the infinitive. */ say({ id: "pukn00tq", defaultMessage: "start the editor's computer" }), {
         json: { name, region, config: machineConfig({ image: plan.image, environment: input.environment, volume: volume.id, memory, sleeps, name }) },
       });
 
       if (!machine.id) throw new HostingError("host", say({ id: "fytn6215", defaultMessage: "Fly.io didn't say which computer it made. Remove it here and try again." }), "POST machines returned no id");
-      await input.onResource({ kind: "machine", id: machine.id, name, detail: speak(/* i18n: What was created on Fly.io, as the removal lists it later: the computer. {gigabytes} is its memory in GB (1 or 2); {region} is a place (Ashburn, Virginia (US)). */ say({ id: "vvlhu5wr", defaultMessage: "{gigabytes} GB in {region}" }, { gigabytes: memory / 1024, region: flyRegionName(region) })) });
+      await input.onResource({ kind: "machine", id: machine.id, name, detail: speak(/* i18n: What was created on Fly.io, as the removal lists it later: the computer. {gigabytes} is its memory in GB (1 or 2); {region} is a Fly.io region's code (iad), shown as it is. */ say({ id: "vvlhu5wr", defaultMessage: "{gigabytes} GB in {region}" }, { gigabytes: memory / 1024, region })) });
       await waitStarted(ctx, key, name, machine.id);
       const names = [plan.addresses.editor, plan.addresses.preview, plan.addresses.live];
 

@@ -720,7 +720,7 @@ describe("in the person's language", () => {
 
     expect(job).toMatchObject({ editorHost: "create", label: "Mise en ligne de l’éditeur" });
     expect(await finished(hosting, job)).toMatchObject({ editorHost: "create", label: "Mise en ligne de l’éditeur", state: "done" });
-    // What the record keeps was said when it was written, in the language of whoever's work it was.
-    expect(record(home).resources.find((resource: { kind: string }) => resource.kind === "volume").detail).toBe("3 Go à Londres (Royaume-Uni)");
+    // What the record keeps was said when it was written, in the language of whoever's work it was; the region by its code, as ever.
+    expect(record(home).resources.find((resource: { kind: string }) => resource.kind === "volume").detail).toBe("3 Go à lhr");
   });
 });

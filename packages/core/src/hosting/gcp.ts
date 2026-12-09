@@ -686,7 +686,7 @@ export function createGcpHost(): EditorHost {
           json: { name: names.subnet, description, network: project(client, networkId), ipCidrRange: SUBNET_RANGE },
           name: names.subnet,
           what: "subnet",
-          onAccepted: () => input.onResource({ kind: "subnet", id: subnetId, name: names.subnet, detail: speak(/* i18n: What was created on Google Cloud, as the removal lists it later: the subnet. {range} is its address range (10.20.0.0/24); {region} a region's name, such as “Iowa (us-central1)”. */ say({ id: "vmej995r", defaultMessage: "{range} in {region}" }, { range: SUBNET_RANGE, region: place })) }),
+          onAccepted: () => input.onResource({ kind: "subnet", id: subnetId, name: names.subnet, detail: speak(/* i18n: What was created on Google Cloud, as the removal lists it later: the subnet. {range} is its address range (10.20.0.0/24); {region} is a Google Cloud region's code (us-central1), shown as it is. */ say({ id: "vmej995r", defaultMessage: "{range} in {region}" }, { range: SUBNET_RANGE, region })) }),
         });
         input.onProgress({ detail: speak(/* i18n: A job's progress line while the hosted editor is put online on Google Cloud: the firewall rule is made. */ say({ id: "x0u7mvvv", defaultMessage: "Opening the web ports to it…" })), progress: 0.25 });
         await change(ctx, client, "POST", "global/firewalls", /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "dsyf64cb", defaultMessage: "open the web ports to the editor" }), {
@@ -714,7 +714,7 @@ export function createGcpHost(): EditorHost {
           json: { name: names.address, description, addressType: "EXTERNAL", networkTier: "PREMIUM", labels },
           name: names.address,
           what: "address",
-          onAccepted: () => input.onResource({ kind: "address", id: addressId, name: names.address, detail: speak(/* i18n: What was created on Google Cloud, as the removal lists it later: the fixed address. {region} is a region's name, such as “Iowa (us-central1)”. */ say({ id: "z6s6txxp", defaultMessage: "Reserved in {region}" }, { region: place })) }),
+          onAccepted: () => input.onResource({ kind: "address", id: addressId, name: names.address, detail: speak(/* i18n: What was created on Google Cloud, as the removal lists it later: the fixed address. {region} is a Google Cloud region's code (us-central1), shown as it is. */ say({ id: "z6s6txxp", defaultMessage: "Reserved in {region}" }, { region })) }),
         });
         let reserved = await ok<GcpNamed>(client, "GET", addressId, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "gel6heyk", defaultMessage: "read the editor's fixed address" }));
 
