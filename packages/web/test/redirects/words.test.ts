@@ -1,6 +1,31 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import type { RedirectIssue } from "@galley/core/redirects-info";
-import { detectedHost, hostLine, importToOpen, issuesByRow, kindWord, matchesSearch, newAddressParts, oldAddressParts, problemFilters, share, sourceLabel, visibleWindow, waitingImports, WORDPRESS_IMPORT } from "@/features/redirects/words";
+import { CLOUDFLARE_BULK_KEY_STEPS, HOST_IDS, HOST_INFO } from "@galley/core/redirects-info";
+import {
+  bringInLabel,
+  cloudflareKeySteps,
+  detectedHost,
+  docTitle,
+  hostLine,
+  hostName,
+  hostWords,
+  importName,
+  importToOpen,
+  issuesByRow,
+  kindWord,
+  matchesSearch,
+  newAddressParts,
+  oldAddressParts,
+  problemFilters,
+  share,
+  sourceLabel,
+  visibleWindow,
+  waitingImports,
+  WORDPRESS_IMPORT,
+} from "@/features/redirects/words";
+import { setCatalogForTests, showLanguage } from "@/lib/intl";
+
+afterAll(() => void showLanguage("en"));
 
 describe("redirect words", () => {
   it("open the WordPress import's list from the report's link, and keep offering it until it is in", () => {
@@ -67,5 +92,33 @@ describe("redirect words", () => {
     expect(hostLine("netlify")).toBe("Redirects are written where Netlify reads them.");
     expect(hostLine("vercel")).toBe("Redirects are written where Vercel reads them.");
     expect(hostLine("other")).toBe("Redirects are downloaded in the host’s own format.");
+  });
+
+  it("name an import offer from its path, never from the server's English label", async () => {
+    const wordpress = { path: "wordpress-import/redirects.mjs", label: "Whatever the server said", count: 60 };
+    const file = { path: "public/_redirects", label: "Whatever the server said", count: 2 };
+
+    await showLanguage("en");
+    expect(bringInLabel(wordpress)).toBe("Bring in the WordPress import's redirects (60)");
+    expect(bringInLabel(file)).toBe("Bring in the redirects already in public/_redirects (2)");
+    expect(importName(wordpress)).toBe("The WordPress import's redirects");
+    expect(importName(file)).toBe("The redirects already in public/_redirects");
+    setCatalogForTests("fr", { vlmffyx7: { message: "Ajouter {kind, select, wordpress {les redirections du rapatriement WordPress} other {les redirections de {path}}} ({count, number})", source: "00000000" } });
+    await showLanguage("fr");
+    expect(bringInLabel(wordpress)).toBe("Ajouter les redirections du rapatriement WordPress (60)");
+    expect(bringInLabel(file)).toBe("Ajouter les redirections de public/_redirects (2)");
+    await showLanguage("en");
+  });
+
+  it("say each host's notes, docs and Cloudflare's key steps in the web's own messages, in core's English", () => {
+    for (const host of HOST_IDS) {
+      const info = HOST_INFO[host];
+
+      expect(hostName(host)).toBe(info.name);
+      expect(hostWords(host)).toEqual({ howItWorks: info.howItWorks, queryStrings: info.queryStrings, trailingSlash: info.trailingSlash, caseSensitivity: info.caseSensitivity });
+      for (const doc of info.docs) expect(docTitle(doc)).toBe(doc.title);
+    }
+    expect(docTitle({ title: "A page this app doesn't know", url: "https://example.com/docs" })).toBe("A page this app doesn't know");
+    expect(cloudflareKeySteps()).toEqual(CLOUDFLARE_BULK_KEY_STEPS);
   });
 });

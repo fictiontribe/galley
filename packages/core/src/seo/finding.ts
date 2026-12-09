@@ -1,7 +1,8 @@
 /** Building findings from the catalogue, so every one carries its kind, severity, reason and source. */
-import { spec, type CheckCode } from "./catalog";
-import { SOURCES } from "./sources";
-import type { Evidence, Finding, FixProposal, WriteKind } from "./types";
+import { speak } from "../messages/language";
+import { checkCodes, spec, type CheckCode, type Spec } from "./catalog";
+import { sourceRef } from "./sources";
+import type { CheckInfo, Evidence, Finding, FixProposal, WriteKind } from "./types";
 import type { FieldPath } from "../types";
 
 export interface FindingInput {
@@ -37,9 +38,9 @@ export function finding(code: CheckCode, input: FindingInput): Finding {
     group: entry.group,
     severity: input.severity ?? entry.severity,
     kind: entry.kind,
-    title: input.title ?? entry.title,
-    why: entry.why,
-    ...("source" in entry && entry.source ? { source: SOURCES[entry.source] } : {}),
+    title: input.title ?? speak(entry.title),
+    why: speak(entry.why),
+    ...(entry.source ? { source: sourceRef(entry.source, speak) } : {}),
     scope: input.scope ?? (input.path || input.url ? "page" : "site"),
     ...(input.path ? { path: input.path } : {}),
     ...(input.url !== undefined ? { url: input.url } : {}),
@@ -51,6 +52,25 @@ export function finding(code: CheckCode, input: FindingInput): Finding {
     ...(input.write ? { write: input.write } : {}),
     rendered: input.rendered ?? false,
   };
+}
+
+/** The whole catalogue, as the screen and the docs show it, in the language of the work in progress. */
+export function checkCatalogue(): CheckInfo[] {
+  return checkCodes().map((code) => {
+    const entry: Spec = spec(code);
+
+    return {
+      code,
+      group: entry.group,
+      severity: entry.severity,
+      kind: entry.kind,
+      needsRender: entry.needsRender,
+      ...(entry.network ? { network: true } : {}),
+      title: speak(entry.title),
+      why: speak(entry.why),
+      ...(entry.source ? { source: sourceRef(entry.source, speak) } : {}),
+    };
+  });
 }
 
 const SEVERITY_RANK: Record<Finding["severity"], number> = { must: 0, should: 1, idea: 2 };

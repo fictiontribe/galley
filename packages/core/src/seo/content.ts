@@ -7,13 +7,26 @@
  */
 import { labelForFieldPath } from "../content/diff/fields";
 import { getIn, isObject } from "../content/util/json";
+import { speak } from "../messages/language";
+import { message, say, type Said } from "../messages/said";
 import type { Collection, Entry, Field, FieldPath, JsonValue, ValidationIssue } from "../types";
 import { collapse, plainText, wordCount } from "./text";
 
 export interface FieldValue {
   value: string;
   field: FieldPath | null;
-  label: string;
+  /** The site's own name for the field, or the engine's (a Said: pages are kept across requests in different languages). */
+  label: string | Said;
+}
+
+// i18n: Search & AI, the name of a page's main text (its body), where a field's name would be, such as in “Set {field} to …”.
+const MAIN_TEXT = message({ id: "ge98qwvp", defaultMessage: "Main text" });
+// i18n: Search & AI, the name of a page's main heading, where a field's name would be, when the page's title comes from it.
+const MAIN_HEADING = message({ id: "w7h5xutf", defaultMessage: "Main heading" });
+
+/** A field's name as the person reads it, in the language of the work in progress. */
+export function labelText(label: string | Said): string {
+  return typeof label === "string" ? label : speak(label);
 }
 
 export interface ContentImage {
@@ -294,7 +307,7 @@ export function readContentPage(entry: Entry, collection: Collection): ContentPa
     : firstParagraph
       ? { field: null, value: firstParagraph }
       : null;
-  const label = (path: FieldPath | null) => (path ? labelForFieldPath(collection, entry.data, path) : "Main text");
+  const label = (path: FieldPath | null): string | Said => (path ? labelForFieldPath(collection, entry.data, path) : say(MAIN_TEXT));
   const sections = blocksField && Array.isArray(entry.data[blocksField]) ? (entry.data[blocksField] as JsonValue[]).map((item) => (isObject(item) ? String(item[collection.fields.find((f) => f.key === blocksField)?.discriminator ?? "type"] ?? "") : "")) : [];
 
   return {
@@ -304,7 +317,7 @@ export function readContentPage(entry: Entry, collection: Collection): ContentPa
     collectionLabel: collection.singular,
     isPage: collection.kind === "entries" && entry.url !== null,
     url: entry.url,
-    title: titleValue !== null ? { value: titleValue, field: titlePath, label: label(titlePath) } : entry.titleSource === "heading" ? { value: entry.title, field: null, label: "Main heading" } : null,
+    title: titleValue !== null ? { value: titleValue, field: titlePath, label: label(titlePath) } : entry.titleSource === "heading" ? { value: entry.title, field: null, label: say(MAIN_HEADING) } : null,
     titleFieldExists: titlePath !== null,
     description: descriptionValue !== null ? { value: descriptionValue, field: descriptionField, label: label(descriptionField) } : null,
     descriptionField,
@@ -328,6 +341,3 @@ export function readContentPage(entry: Entry, collection: Collection): ContentPa
   };
 }
 
-export function fieldLabel(collection: Collection | null, data: { [key: string]: JsonValue }, path: FieldPath | null): string {
-  return path ? labelForFieldPath(collection, data, path) : "Main text";
-}

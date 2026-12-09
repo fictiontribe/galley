@@ -63,6 +63,9 @@ const DOING = {
   removeList: say({ id: "j2uqt7i3", defaultMessage: "remove the redirect list" }),
 } satisfies Record<string, Said>;
 
+// i18n: Progress of setting the redirects on Cloudflare (Bulk Redirects): the first step, before the plan is checked.
+export const CHECKING_CLOUDFLARE = say({ id: "ebarhecx", defaultMessage: "Checking Cloudflare…" });
+
 export const CLOUDFLARE_API = "https://api.cloudflare.com/client/v4";
 const PHASE = "http_request_redirect";
 const MARKER = `Managed by ${PRODUCT.name}`;
@@ -207,7 +210,7 @@ export function desiredItems(list: Redirect[], hostnames: string[]): { items: Cl
       const item = bulkItem(redirect, hostname);
 
       if ("reason" in item) {
-        if (hostname === hostnames[0]) skipped.push({ from: redirect.from, reason: item.reason });
+        if (hostname === hostnames[0]) skipped.push({ from: redirect.from, reason: speak(item.reason) });
         continue;
       }
       // One source per list (Cloudflare refuses duplicates); the first redirect for it wins, as on every host.
@@ -314,16 +317,31 @@ export async function planCloudflare(api: CloudflareApi, target: CloudflareTarge
   const wantedRule = ruleFor(listName, target);
   const rule: CloudflarePlan["rule"] = !remote.rule ? "create" : ruleDiffers(remote.rule, wantedRule) ? "update" : "none";
   const listAction: CloudflarePlan["list"] = !remote.list ? "create" : add.length || change.length || remove.length ? "update" : "none";
-  const notes: string[] = [];
+  const notes: Said[] = [];
   const free = CLOUDFLARE_BULK_LIMITS[0];
 
   if (desired.length > free.redirects) {
     const fits = CLOUDFLARE_BULK_LIMITS.find((limit) => limit.redirects >= desired.length);
 
-    notes.push(`That's ${desired.length.toLocaleString("en-US")} redirects. Cloudflare's Free plan takes ${free.redirects.toLocaleString("en-US")} across all lists in an account${fits ? `; ${fits.plan} takes ${fits.redirects.toLocaleString("en-US")}` : ""}. If the account's plan is smaller, Cloudflare refuses the list and nothing changes.`);
+    notes.push(
+      fits
+        ? /* i18n: Set the redirects on Cloudflare dialog, the plan: a caution when the list is longer than Cloudflare's Free plan takes. {count} is how many redirects; {free} the Free plan's limit; {plan} the smallest Cloudflare plan that takes them (Pro, Business, Enterprise: Cloudflare's names) and {limit} its limit. */ say(
+            { id: "v54meie1", defaultMessage: "That's {count, plural, one {# redirect} other {# redirects}}. Cloudflare's Free plan takes {free, number} across all lists in an account; {plan} takes {limit, number}. If the account's plan is smaller, Cloudflare refuses the list and nothing changes." },
+            { count: desired.length, free: free.redirects, plan: fits.plan, limit: fits.redirects },
+          )
+        : /* i18n: Set the redirects on Cloudflare dialog, the plan: a caution when the list is longer than any Cloudflare plan takes. {count} is how many redirects; {free} the Free plan's limit. */ say(
+            { id: "uieimymd", defaultMessage: "That's {count, plural, one {# redirect} other {# redirects}}. Cloudflare's Free plan takes {free, number} across all lists in an account. If the account's plan is smaller, Cloudflare refuses the list and nothing changes." },
+            { count: desired.length, free: free.redirects },
+          ),
+    );
   }
-  if (!remote.list) notes.push(`A list counts towards the account's lists (${free.lists} on Free, Pro and Business) and the rule towards its Bulk Redirect rules (${free.rules}).`);
-  notes.push("These apply once visitors reach the site through its own domain in this Cloudflare account, with its traffic proxied by Cloudflare (the orange cloud). They don't apply on workers.dev addresses.");
+  if (!remote.list) {
+    // i18n: Set the redirects on Cloudflare dialog, the plan: a note when it creates the list. {lists} and {rules} are Cloudflare's limits per account (5 lists, 15 rules); Free, Pro and Business are Cloudflare's plans.
+    notes.push(say({ id: "yuvxf8ig", defaultMessage: "A list counts towards the account's lists ({lists, number} on Free, Pro and Business) and the rule towards its Bulk Redirect rules ({rules, number})." }, { lists: free.lists, rules: free.rules }));
+  }
+  /* i18n: Set the redirects on Cloudflare dialog, the plan: where the redirects apply. The orange cloud is Cloudflare's icon for a
+     proxied domain; workers.dev is Cloudflare's own domain for Workers: keep it as it is. */
+  notes.push(say({ id: "n1sgx0qu", defaultMessage: "These apply once visitors reach the site through its own domain in this Cloudflare account, with its traffic proxied by Cloudflare (the orange cloud). They don't apply on workers.dev addresses." }));
   const id = createHash("sha256")
     .update(JSON.stringify([target.account, target.hostnames, itemsHash(desired), itemsHash(remote.items), remote.list?.id ?? null, remote.rule ? JSON.stringify(remote.rule) : null]))
     .digest("hex")
@@ -346,7 +364,7 @@ export async function planCloudflare(api: CloudflareApi, target: CloudflareTarge
       total: desired.length,
       examples: { add: add.slice(0, 20), change: change.slice(0, 20), remove: remove.slice(0, 20) },
       skipped,
-      notes,
+      notes: notes.map(speak),
     },
   };
 }
@@ -379,7 +397,7 @@ async function waitFor(api: CloudflareApi, account: string, operation: string, o
 
 /** Makes Cloudflare match the plan. Re-plans first and refuses when anything moved since `planId`. */
 export async function applyCloudflare(api: CloudflareApi, target: CloudflareTarget, list: Redirect[], planId: string, onProgress: (progress: ApplyProgress) => void): Promise<CloudflareRecord> {
-  onProgress({ detail: speak(say({ id: "ebarhecx", defaultMessage: "Checking Cloudflare…" })), progress: 0.05 });
+  onProgress({ detail: speak(CHECKING_CLOUDFLARE), progress: 0.05 });
   const { plan, desired, remote } = await planCloudflare(api, target, list);
 
   if (plan.id !== planId) throw new GalleyError("conflict", say({ id: "apqu4b1k", defaultMessage: "Something changed since the plan was made — the list here, or the redirects on Cloudflare. Look at the new plan and apply again. Nothing was changed." }));

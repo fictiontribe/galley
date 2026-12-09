@@ -27,6 +27,8 @@ import zlib from "node:zlib";
 import { OVERLAY_SCRIPT_PATH, PROXY_HEALTH_PATH } from "../../api";
 import { PRODUCT } from "../../brand";
 import { checkTarget, systemResolver, type ResolvedAddress, type Resolver } from "../../forms/net";
+import { speak } from "../../messages/language";
+import { say, type Said } from "../../messages/said";
 import { mayBeShown } from "../policy";
 import type { PortPool } from "./ports";
 
@@ -436,11 +438,30 @@ const NOT_UPGRADED_LINGER_MS = 1000;
 /** How long the dev server has to say what it makes of an upgrade before both ends are let go. */
 const UPGRADE_ANSWER_MS = 10_000;
 
-function sendError(res: ServerResponse, status: number, message: string, retry: boolean, overlayTag?: string) {
+// i18n: A page shown in the preview frame when the preview is asked for under an address it doesn't answer to.
+const HOST_REFUSED = say({ id: "wzyh6go0", defaultMessage: "That host can't reach this preview." });
+// i18n: A page shown in the preview frame when the editor's script for clicking to edit couldn't be put into the page.
+const OVERLAY_FAILED = say({ id: "fux83i50", defaultMessage: "The editing overlay couldn't be loaded." });
+// i18n: A page shown in the preview frame for an address that names a secrets file or one of the version history's own files.
+const FILE_REFUSED = say({ id: "s7k45z0w", defaultMessage: "That file can't be shown here." });
+// i18n: A page shown in the preview frame for an address that can't be read.
+const ADDRESS_UNREADABLE = say({ id: "j6bp1pvk", defaultMessage: "That address can't be read." });
+// i18n: The preview's status, and the page shown in the preview frame, when another program took its port and it was stopped.
+export const TAKEOVER_DETAIL = say({ id: "ho5ilgjf", defaultMessage: "Another program took the preview's port while it was running, so the preview was stopped. Start it again." });
+// i18n: A page shown in the preview frame while the site's own server doesn't answer yet; it reloads every two seconds.
+const NOT_ANSWERING = say({ id: "czrnqwnw", defaultMessage: "The preview isn't answering yet. It will reload by itself." });
+// i18n: A page shown in the side-by-side view of the live site when the live site couldn't be reached.
+const LIVE_UNREACHABLE = say({ id: "no8eyc11", defaultMessage: "The deployed site couldn't be reached." });
+// i18n: A page shown in the preview frame when the site's own server sent a page that couldn't be read; it reloads every two seconds.
+const PAGE_UNREADABLE = say({ id: "ku3kfnc9", defaultMessage: "The preview sent a page that couldn't be read." });
+
+/** An error page: `said` is said when it is sent, in the language of the work that started the preview. */
+function sendError(res: ServerResponse, status: number, said: Said, retry: boolean, overlayTag?: string) {
   if (res.headersSent) {
     res.destroy();
     return;
   }
+  const message = speak(said);
   // With the overlay on it, the app learns the preview didn't answer (rather than waiting on a page that never says hello).
   const tag = overlayTag ? overlayTagWithStatus(overlayTag, status, true) : "";
   const body = `<!doctype html><meta charset="utf-8">${retry ? '<meta http-equiv="refresh" content="2">' : ""}<title>${message}</title>${tag}<body style="font:16px system-ui,sans-serif;padding:2rem;color:#444">${message}</body>`;
@@ -510,7 +531,7 @@ async function startProxy(options: ProxyOptions): Promise<ProxyHandle> {
 
   const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
     if (allowedLocalHosts && !isAllowedLocalHost(req.headers.host, allowedLocalHosts, boundPort)) {
-      sendError(res, 403, "That host can't reach this preview.", false);
+      sendError(res, 403, HOST_REFUSED, false);
       return;
     }
     const url = req.url ?? "/";
@@ -535,7 +556,7 @@ async function startProxy(options: ProxyOptions): Promise<ProxyHandle> {
         });
         res.end(script);
       } catch {
-        sendError(res, 500, "The editing overlay couldn't be loaded.", false);
+        sendError(res, 500, OVERLAY_FAILED, false);
       }
       return;
     }
@@ -546,8 +567,8 @@ async function startProxy(options: ProxyOptions): Promise<ProxyHandle> {
     const verdict = kind === "preview" ? addressVerdict(url) : "pass";
 
     if (verdict !== "pass") {
-      if (verdict === "refused") sendError(res, 403, "That file can't be shown here.", false);
-      else sendError(res, 400, "That address can't be read.", false);
+      if (verdict === "refused") sendError(res, 403, FILE_REFUSED, false);
+      else sendError(res, 400, ADDRESS_UNREADABLE, false);
       return;
     }
     // Before forwarding: make sure the port is still this preview's dev server, not a program that took it after
@@ -564,7 +585,7 @@ async function startProxy(options: ProxyOptions): Promise<ProxyHandle> {
     }
     if (!serve) {
       res.once("finish", () => options.onTakenOver?.());
-      sendError(res, 502, "Another program took the preview's port while it was running, so the preview was stopped. Start it again.", false);
+      sendError(res, 502, TAKEOVER_DETAIL, false);
       return;
     }
     // Only GET/HEAD responses can be HTML we would inject into; the request
@@ -588,7 +609,7 @@ async function startProxy(options: ProxyOptions): Promise<ProxyHandle> {
       sendError(
         res,
         502,
-        kind === "preview" ? "The preview isn't answering yet. It will reload by itself." : "The deployed site couldn't be reached.",
+        kind === "preview" ? NOT_ANSWERING : LIVE_UNREACHABLE,
         kind === "preview",
         kind === "preview" && req.method === "GET" ? overlayTag : undefined
       );
@@ -636,7 +657,7 @@ async function startProxy(options: ProxyOptions): Promise<ProxyHandle> {
         size += chunk.length;
         if (size <= MAX_HTML_BYTES) chunks.push(chunk);
       });
-      source.on("error", () => sendError(res, 502, "The preview sent a page that couldn't be read.", true));
+      source.on("error", () => sendError(res, 502, PAGE_UNREADABLE, true));
       source.on("end", () => {
         const html = Buffer.concat(chunks);
         const marked = size <= MAX_HTML_BYTES && options.pageAttributes ? markHtmlElement(html, options.pageAttributes()) : html;

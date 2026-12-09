@@ -1,4 +1,5 @@
 import { fileURLToPath } from "node:url";
+import type { FieldPlaceStep } from "../../src/types";
 
 export const FIXTURES = fileURLToPath(new URL("../fixtures/", import.meta.url));
 export const ASTRO = `${FIXTURES}astro-site`;
@@ -24,4 +25,13 @@ export function changedLines(before: string, after: string): { removed: string[]
     endB -= 1;
   }
   return { removed: a.slice(start, endA + 1), added: b.slice(start, endB + 1) };
+}
+
+/** The steps of a place written as its one-line label ("Sections › 3 (Feature grid) › Title"), for rows made by hand. */
+export function placeOf(label: string): FieldPlaceStep[] {
+  return label.split(" › ").map((part) => {
+    const item = /^(\d+)(?: \((.+)\))?$/.exec(part);
+
+    return item ? { kind: "item", index: Number(item[1]) - 1, ...(item[2] ? { type: item[2] } : {}) } : { kind: "field", label: part };
+  });
 }

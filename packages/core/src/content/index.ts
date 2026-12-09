@@ -46,4 +46,4 @@ export { buildContentIndex } from "./index/content-index";
 // validation + diff
 export { validateEntry } from "./validate/validate";
 export { diffFields, labelForFieldPath } from "./diff/fields";
-export { summarizeChange, type ChangeSummaryInput } from "./diff/summary";
+export { summarizeChange, type ChangeSummaryInput, type SummaryForm } from "./diff/summary";

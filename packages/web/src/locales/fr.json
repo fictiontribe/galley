@@ -19935,10 +19935,6 @@
     "message": "{count, plural, one {# site à traiter} other {# sites à traiter}}",
     "source": "7c57336f"
   },
-  "vlmffyx7": {
-    "message": "Ajouter : {source} ({count, number})",
-    "source": "fb44dd38"
-  },
   "vlpwxxke": {
     "message": "Cette modification n’a pas pu être effectuée.",
     "source": "be498828"

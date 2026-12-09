@@ -30,6 +30,7 @@ import { isSiteId } from "@galley/core/site";
 import type {
   EventBus,
   ImportInspection,
+  ImportNoteCode,
   ImportPlanView,
   ImportProblem,
   ImportQuestion,
@@ -251,7 +252,9 @@ function fetchFor(mode: "local" | "hosted"): typeof fetch {
   return createGuardedFetch({ allowPrivate: mode === "local" });
 }
 
-const LOCAL_NOTE = "This address is on this computer or your local network. That's fine here because the app runs on this computer; a hosted app would refuse it.";
+/* i18n: A note in Bring your WordPress site, when the WordPress address is on this computer or the local network. A hosted app
+   is one running on a server on the internet. */
+const LOCAL_NOTE = say({ id: "ie1li84d", defaultMessage: "This address is on this computer or your local network. That's fine here because the app runs on this computer; a hosted app would refuse it." });
 
 /** An import problem the person can act on, before its sentence is said (where it is kept, or answered). */
 type Problem = Omit<ImportProblem, "message"> & { said: Said };
@@ -428,11 +431,11 @@ function planView(read: Read, plan: ImportPlan, questions: ImportQuestion[], kin
     skipped: plan.skipped.map((item) => ({ title: item.title, kind: item.kind, reason: item.reason })),
     // A feature the site really uses (37 comments) says it more specifically than the general line: one row, its words.
     notComing: plan.notImported.map((entry) => {
-      const feature = plan.features.find((candidate) => candidate.title === entry.what);
+      const feature = entry.feature && plan.features.find((candidate) => candidate.feature === entry.feature);
 
-      return feature ? { what: entry.what, why: feature.advice } : entry;
+      return { what: entry.what, why: feature ? feature.advice : entry.why };
     }),
-    features: plan.features.filter((feature) => !plan.notImported.some((entry) => entry.what === feature.title)).map((feature) => ({ title: feature.title, advice: feature.advice, where: feature.where })),
+    features: plan.features.filter((feature) => !plan.notImported.some((entry) => entry.feature === feature.feature)).map((feature) => ({ title: feature.title, advice: feature.advice, where: feature.where })),
     questions,
     redirects: plan.redirects.length,
     seo: {
@@ -440,7 +443,7 @@ function planView(read: Read, plan: ImportPlan, questions: ImportQuestion[], kin
       titles: plan.items.filter((item) => item.seo.title === "kept").length,
       canonicals: plan.items.filter((item) => item.seo.canonical).length,
     },
-    notes: [...wp.notes, ...(read.privateHost ? [LOCAL_NOTE] : [])],
+    notes: [...wp.notes, ...(read.privateHost ? [LOCAL_NOTE] : [])].map(speak),
   };
 }
 
@@ -478,55 +481,78 @@ function jobEmitter(events: EventBus, job: Job): { update(patch: Partial<Job>): 
   };
 }
 
-const STEP_LABELS: Record<ImportStep["id"], string> = {
-  read: "Reading the old site",
-  media: "Downloading images",
-  posts: "Bringing over posts",
-  pages: "Bringing over pages",
-  finish: "Writing the report",
-};
+/** A step of the import, in words: its name on the run screen and in the job's line. */
+function stepName(step: ImportStep["id"]): Said {
+  // i18n: The steps of a WordPress import, on its run screen and in its job line. {step} picks which.
+  return say({ id: "y4vord7u", defaultMessage: "{step, select, read {Reading the old site} media {Downloading images} posts {Bringing over posts} pages {Bringing over pages} other {Writing the report}}" }, { step });
+}
 
-function stepText(step: ImportStep): string {
-  return step.total ? `${step.label} — ${step.done ?? 0} of ${step.total}` : step.label;
+function stepText(step: ImportStep): Said {
+  if (!step.total) return stepName(step.id);
+  // i18n: The job line of a running WordPress import. {step} is the step's name (such as “Bringing over posts”); {done} of {total} is how far it got.
+  return say({ id: "vd0crm0c", defaultMessage: "{step} — {done} of {total}" }, { step: stepName(step.id), done: step.done ?? 0, total: step.total });
 }
 
 // ─────────────────────────────────────────────────────────── the report
 
-function reportView(runId: string, plan: ImportPlan, report: ImportReport, kind: "address" | "file"): ImportReportView {
+export function reportView(runId: string, plan: ImportPlan, report: ImportReport, kind: "address" | "file"): ImportReportView {
   const pathOf = new Map<string, string>();
 
   for (const item of report.items) if (item.path && !pathOf.has(item.title)) pathOf.set(item.title, item.path);
-  const at = (title: string, note: string) => ({ title, ...(pathOf.get(title) ? { path: pathOf.get(title)! } : {}), note });
+  const at = (title: string, note: string, code: ImportNoteCode) => ({ title, ...(pathOf.get(title) ? { path: pathOf.get(title)! } : {}), note, code });
   const needsLook: ImportReportView["needsLook"] = [];
   const attention = report.needsAttention;
 
-  for (const feature of attention.features) needsLook.push({ id: `feature:${feature.feature}`, title: feature.title, advice: feature.advice, items: feature.where.map((where) => at(where.replace(/ \(\/.*\)$/, ""), where)) });
+  for (const feature of attention.features) needsLook.push({ id: `feature:${feature.feature}`, title: feature.title, advice: feature.advice, items: feature.where.map((where) => at(where.replace(/ \(\/.*\)$/, ""), where, "feature")) });
   if (attention.shortcodes.length) {
     needsLook.push({
       id: "shortcodes",
-      title: "Shortcodes left in the text",
-      advice: "They show as text until replaced — a contact form shortcode usually becomes this site's contact section.",
-      items: attention.shortcodes.flatMap((shortcode) => shortcode.items.map((title) => at(title, `[${shortcode.name}]`))),
+      // i18n: A heading on the WordPress import's report over pages that still have WordPress shortcodes (such as [contact-form]) in their text.
+      title: speak(say({ id: "h2q3xcmx", defaultMessage: "Shortcodes left in the text" })),
+      // i18n: Advice under the heading Shortcodes left in the text, on the WordPress import's report.
+      advice: speak(say({ id: "oa3x50z8", defaultMessage: "They show as text until replaced — a contact form shortcode usually becomes this site's contact section." })),
+      items: attention.shortcodes.flatMap((shortcode) => shortcode.items.map((title) => at(title, `[${shortcode.name}]`, "shortcode"))),
     });
   }
   if (attention.media.length) {
-    needsLook.push({ id: "media", title: "Files that didn't come across", advice: "Their place is marked in the text; replace them by hand.", items: attention.media.flatMap((entry) => (entry.items.length ? entry.items : ["(the media library)"]).map((title) => at(title, `${entry.url} — ${entry.reason}`))) });
+    // i18n: On the WordPress import's report, in place of a page's name for a file that only the media library used.
+    const library = speak(say({ id: "ou2wegcz", defaultMessage: "(the media library)" }));
+
+    needsLook.push({
+      id: "media",
+      // i18n: A heading on the WordPress import's report over images and files that weren't downloaded.
+      title: speak(say({ id: "r3k2ckz6", defaultMessage: "Files that didn't come across" })),
+      // i18n: Advice under the heading Files that didn't come across, on the WordPress import's report.
+      advice: speak(say({ id: "ggj9gq7r", defaultMessage: "Their place is marked in the text; replace them by hand." })),
+      items: attention.media.flatMap((entry) => (entry.items.length ? entry.items : [library]).map((title) => at(title, `${entry.url} — ${entry.reason}`, "media"))),
+    });
   }
   if (attention.links.length) {
-    needsLook.push({ id: "links", title: "Links to pages that weren't brought over", advice: "They still point at the old site.", items: attention.links.flatMap((entry) => entry.items.map((title) => at(title, entry.url))) });
+    needsLook.push({
+      id: "links",
+      // i18n: A heading on the WordPress import's report over pages with links to old pages that weren't imported.
+      title: speak(say({ id: "br3shaiq", defaultMessage: "Links to pages that weren't brought over" })),
+      // i18n: Advice under the heading Links to pages that weren't brought over, on the WordPress import's report.
+      advice: speak(say({ id: "no38n604", defaultMessage: "They still point at the old site." })),
+      items: attention.links.flatMap((entry) => entry.items.map((title) => at(title, entry.url, "link"))),
+    });
   }
-  // Notes on single items, grouped by what they say: "Description written from the opening paragraph" once, with every post it applies to.
-  const grouped = new Map<string, ImportReportView["needsLook"][number]["items"]>();
+  // Notes on single items, grouped by what they say: "Description was written from the opening paragraph" once, with every post it applies to.
+  // One code can say several things (the opening paragraph, or the text before the "more" break), each its own group, as the words were.
+  const grouped = new Map<string, { code: ImportNoteCode; title: string; items: ImportReportView["needsLook"][number]["items"] }>();
 
   for (const note of attention.notes) {
-    const key = note.note.replace(/“[^”]*”/g, "“…”").replace(/\d+/g, "#");
+    const title = (note.heading ?? note.note).replace(/[.。]$/, "");
+    const key = `${note.code}\u0000${title.replace(/“[^”]*”/g, "“…”").replace(/\d+/g, "#")}`;
+    const group = grouped.get(key) ?? { code: note.code, title, items: [] };
 
-    grouped.set(key, [...(grouped.get(key) ?? []), at(note.title, note.note)]);
+    group.items.push(at(note.title, note.note, note.code));
+    grouped.set(key, group);
   }
-  for (const [key, items] of [...grouped.entries()].sort((a, b) => b[1].length - a[1].length)) {
-    const first = items[0]!.note;
-
-    needsLook.push({ id: `note:${createHash("sha1").update(key).digest("hex").slice(0, 10)}`, title: first.replace(/ — check.*$/, "").replace(/\.$/, ""), items });
+  const groups = [...grouped.values()].sort((a, b) => b.items.length - a.items.length);
+  for (const [index, { code, title, items }] of groups.entries()) {
+    const earlier = groups.slice(0, index).filter((group) => group.code === code).length;
+    needsLook.push({ id: earlier === 0 ? `note:${code}` : `note:${code}-${earlier + 1}`, title, items });
   }
   const oldUrl = new Map(plan.items.map((item) => [item.path, item.oldUrl]));
   const counted = (action: string) => report.items.filter((item) => item.action === action);
@@ -548,7 +574,7 @@ function reportView(runId: string, plan: ImportPlan, report: ImportReport, kind:
       .filter((item) => item.path)
       .map((item) => ({ title: item.title, kind: item.kind === "page" ? "page" : "post", path: item.path!, newUrl: item.newUrl, oldUrl: item.oldUrl, action: item.action as "created" | "updated" | "unchanged" })),
     needsLook,
-    notImported: report.items.filter((item) => item.action === "skipped" || item.action === "held-back").map((item) => ({ title: item.title, ...(item.path ? { path: item.path } : {}), note: item.reason ?? "It wasn't brought over." })),
+    notImported: report.items.filter((item) => item.action === "skipped" || item.action === "held-back").map((item) => ({ title: item.title, ...(item.path ? { path: item.path } : {}), note: item.reason ?? speak(NOT_BROUGHT_OVER) })),
     leftBehind: report.notImported,
     rebuilds: report.rebuilds.map((rebuild) => ({
       title: rebuild.title,
@@ -564,6 +590,9 @@ function reportView(runId: string, plan: ImportPlan, report: ImportReport, kind:
     files: report.files,
   };
 }
+
+// i18n: On the WordPress import's report, why an item wasn't imported, when no reason was recorded.
+const NOT_BROUGHT_OVER = say({ id: "i319ftn5", defaultMessage: "It wasn't brought over." });
 
 function safeHttpUrl(raw: string | undefined): string {
   if (!raw) return "";
@@ -637,10 +666,14 @@ function startRun(ctx: RouteContext, site: SiteService, source: ImportSource, gi
     if (run.siteId === site.id && run.status.state === "running") throw new GalleyError("busy", say({ id: "amk11iie", defaultMessage: "An import into this site is already running. Wait for it, or stop it first." }));
   }
   const id = randomUUID();
-  const job: Job = { id, kind: "import", label: "Bringing your WordPress site over", state: "running", startedAt: Date.now(), siteId: site.id, progress: 0 };
+  // i18n: The job line of a WordPress import that has just started.
+  const label = say({ id: "gwptf0ah", defaultMessage: "Bringing your WordPress site over" });
+  const job: Job = { id, kind: "import", label: speak(label), state: "running", startedAt: Date.now(), siteId: site.id, progress: 0 };
   const emitter = jobEmitter(ctx.services.events, job);
-  const steps: ImportStep[] = (["read", "media", "posts", "pages", "finish"] as const).map((step) => ({ id: step, label: STEP_LABELS[step], state: "waiting" }));
-  const status: ImportRunStatus = { id, job: emitter.get(), state: "running", steps, message: "Starting…" };
+  const steps: ImportStep[] = (["read", "media", "posts", "pages", "finish"] as const).map((step) => ({ id: step, label: speak(stepName(step)), state: "waiting" }));
+  // i18n: Where a WordPress import stands, before its first step.
+  const starting = say({ id: "f3dthbcj", defaultMessage: "Starting…" });
+  const status: ImportRunStatus = { id, job: emitter.get(), state: "running", steps, message: speak(starting) };
   const run: Run = { status, siteId: site.id, controller: new AbortController() };
   // The password is only in this closure, for as long as the job runs.
   let secret: string | undefined = source.kind === "address" ? source.password : undefined;
@@ -660,8 +693,11 @@ function startRun(ctx: RouteContext, site: SiteService, source: ImportSource, gi
       if (entry.state === "done" || entry.state === "skipped") progress += weights[entry.id];
       else if (entry.state === "running") progress += weights[entry.id] * (entry.total ? (entry.done ?? 0) / entry.total : 0.3);
     }
-    status.message = `${stepText(current)}…`.replace(/……$/, "…");
-    emitter.update({ label: stepText(current), progress: Math.min(0.99, progress) });
+    // i18n: Where a running WordPress import stands. {step} is its job line (such as “Bringing over posts — 41 of 312”).
+    const where = say({ id: "hnp43g6v", defaultMessage: "{step}…" }, { step: stepText(current) });
+
+    status.message = speak(where);
+    emitter.update({ label: speak(stepText(current)), progress: Math.min(0.99, progress) });
     status.job = emitter.get();
   };
 
@@ -698,10 +734,16 @@ function startRun(ctx: RouteContext, site: SiteService, source: ImportSource, gi
       status.state = report.stopped ? "stopped" : "done";
       const kept = view.arrived.posts + view.arrived.pages + view.arrived.updated;
 
-      status.message = report.stopped
-        ? `Stopped. ${kept} ${kept === 1 ? "entry" : "entries"} and ${view.arrived.images} ${view.arrived.images === 1 ? "image" : "images"} had arrived; they're kept as pending changes. Start again to bring the rest — nothing is duplicated.`
-        : doneMessage(view);
-      emitter.finish("done", { label: report.stopped ? "Import stopped — what arrived is kept" : "WordPress import finished", detail: status.message, progress: 1 });
+      /* i18n: How a stopped WordPress import ended. {kept} is how many entries had arrived, {images} how many images. Pending
+         changes are the ones waiting in Proof. */
+      const stopped = say({ id: "an5huykm", defaultMessage: "Stopped. {kept, plural, one {# entry} other {# entries}} and {images, plural, one {# image} other {# images}} had arrived; they're kept as pending changes. Start again to bring the rest — nothing is duplicated." }, { kept, images: view.arrived.images });
+      // i18n: The job line of a WordPress import that was stopped.
+      const stoppedLabel = say({ id: "tn46epeh", defaultMessage: "Import stopped — what arrived is kept" });
+      // i18n: The job line of a WordPress import that finished.
+      const finishedLabel = say({ id: "s0mfw3qi", defaultMessage: "WordPress import finished" });
+
+      status.message = report.stopped ? speak(stopped) : doneMessage(view);
+      emitter.finish("done", { label: speak(report.stopped ? stoppedLabel : finishedLabel), detail: status.message, progress: 1 });
     } catch (error) {
       const clean = scrub(error, secret);
       const aborted = clean instanceof ImportError && clean.reason === "aborted";
@@ -791,7 +833,9 @@ async function rebuildPlan(ctx: RouteContext, site: SiteService): Promise<Import
     model,
     estimate: estimateFor(model, chars),
     connected: settings.secrets.some((secret) => secret.name === "anthropic" && secret.configured),
-    note: "Each page is rebuilt in its own conversation, one after another, and lands in Proof for you to check. The cost is an estimate at list prices; what was really spent shows in App settings › Usage.",
+    /* i18n: In the Rebuild all dialog of the WordPress import: how rebuilding pages with the assistant works. Proof is where
+       changes wait to be checked; “App settings › Usage” is a place in the app: use its names there. */
+    note: speak(say({ id: "jkgv3kkv", defaultMessage: "Each page is rebuilt in its own conversation, one after another, and lands in Proof for you to check. The cost is an estimate at list prices; what was really spent shows in App settings › Usage." })),
   };
 }
 
@@ -802,7 +846,9 @@ function startRebuildAll(ctx: RouteContext, site: SiteService, stored: Stored, p
   const chosen = stored.view.rebuilds.filter((entry) => !paths || paths.includes(entry.path));
 
   if (!chosen.length) throw invalid(say({ id: "nmcp759o", defaultMessage: "There are no page-builder pages to rebuild." }));
-  const job: Job = { id: randomUUID(), kind: "import", label: `Rebuilding ${chosen.length} ${chosen.length === 1 ? "page" : "pages"} with sections`, state: "running", startedAt: Date.now(), siteId: site.id, progress: 0 };
+  // i18n: The job line when pages of a WordPress import start being rebuilt with the assistant. {count} is how many pages. Sections are the blocks a page of this site is built from.
+  const label = say({ id: "mokzxbwu", defaultMessage: "{count, plural, one {Rebuilding # page with sections} other {Rebuilding # pages with sections}}" }, { count: chosen.length });
+  const job: Job = { id: randomUUID(), kind: "import", label: speak(label), state: "running", startedAt: Date.now(), siteId: site.id, progress: 0 };
   const emitter = jobEmitter(ctx.services.events, job);
   const status: ImportRebuildStatus = { job: emitter.get(), pages: chosen.map((entry) => ({ path: entry.path, title: entry.title, state: "waiting" })) };
   const queue: RebuildRun = { status, siteId: site.id, stop: false, current: null };
@@ -815,7 +861,10 @@ function startRebuildAll(ctx: RouteContext, site: SiteService, stored: Stored, p
         continue;
       }
       page.state = "working";
-      emitter.update({ label: `Rebuilding “${page.title}” — ${index + 1} of ${status.pages.length}`, progress: index / status.pages.length });
+      // i18n: The job line while one page is rebuilt with the assistant. {title} is the page's title; {number} of {total} is how far the queue got.
+      const working = say({ id: "h7cnbkqm", defaultMessage: "Rebuilding “{title}” — {number} of {total}" }, { title: page.title, number: index + 1, total: status.pages.length });
+
+      emitter.update({ label: speak(working), progress: index / status.pages.length });
       status.job = emitter.get();
       try {
         // One turn at a time: wait for this page's turn to end before the next starts.
@@ -852,7 +901,14 @@ function startRebuildAll(ctx: RouteContext, site: SiteService, stored: Stored, p
     }
     const done = status.pages.filter((page) => page.state === "done").length;
 
-    emitter.finish("done", { label: queue.stop ? `Rebuilding stopped — ${done} of ${status.pages.length} done` : `Rebuilt ${done} of ${status.pages.length} pages`, progress: 1, detail: "Each page is waiting in Proof." });
+    // i18n: The job line when rebuilding pages with the assistant was stopped. {done} of {total} is how many were rebuilt.
+    const stopped = say({ id: "tuxs3xgl", defaultMessage: "Rebuilding stopped — {done} of {total} done" }, { done, total: status.pages.length });
+    // i18n: The job line when rebuilding pages with the assistant finished. {done} of {total} is how many were rebuilt.
+    const finished = say({ id: "wrghzo9i", defaultMessage: "{total, plural, one {Rebuilt {done} of # pages} other {Rebuilt {done} of # pages}}" }, { done, total: status.pages.length });
+    // i18n: Under the job line when rebuilding pages with the assistant ended. Proof is where changes wait to be checked.
+    const waiting = say({ id: "lcxlijfb", defaultMessage: "Each page is waiting in Proof." });
+
+    emitter.finish("done", { label: speak(queue.stop ? stopped : finished), progress: 1, detail: speak(waiting) });
     status.job = emitter.get();
   })();
   return status;
@@ -869,9 +925,14 @@ function startRebuildAll(ctx: RouteContext, site: SiteService, stored: Stored, p
 export function doneMessage(view: Pick<ImportReportView, "arrived" | "notImported">): string {
   const { posts, pages, images } = view.arrived;
   const left = view.notImported.length;
-  const arrived = `${posts} ${posts === 1 ? "post" : "posts"}, ${pages} ${pages === 1 ? "page" : "pages"} and ${images} ${images === 1 ? "image" : "images"} are waiting in Proof.`;
 
-  return left ? `Done. ${arrived} ${left === 1 ? "1 entry was" : `${left} entries were`} left out; the report says why.` : `Done. ${arrived}`;
+  if (!left) {
+    // i18n: How a WordPress import ended. {posts}, {pages} and {images} are how many arrived. Proof is where changes wait to be checked.
+    return speak(say({ id: "w4i1b2nq", defaultMessage: "Done. {posts, plural, one {# post} other {# posts}}, {pages, plural, one {# page} other {# pages}} and {images, plural, one {# image} other {# images}} are waiting in Proof." }, { posts, pages, images }));
+  }
+  /* i18n: How a WordPress import ended when some entries were left out. {posts}, {pages} and {images} are how many arrived;
+     {left} is how many were left out. Proof is where changes wait to be checked. */
+  return speak(say({ id: "gcak00rl", defaultMessage: "Done. {posts, plural, one {# post} other {# posts}}, {pages, plural, one {# page} other {# pages}} and {images, plural, one {# image} other {# images}} are waiting in Proof. {left, plural, one {# entry was} other {# entries were}} left out; the report says why." }, { posts, pages, images, left }));
 }
 
 export function looksLikeWordPressExport(head: Buffer): boolean {
@@ -957,7 +1018,7 @@ export const importRoutes: Pick<RouteTable, ImportRouteKey> = {
         counts: look.counts,
         ...(look.builderPages !== undefined ? { builderPages: look.builderPages } : {}),
         signedIn: look.signedIn,
-        notes: privateHost ? [LOCAL_NOTE] : [],
+        notes: privateHost ? [speak(LOCAL_NOTE)] : [],
       } satisfies ImportInspection;
     } catch (error) {
       const clean = scrub(error, source.kind === "address" ? source.password : undefined);
@@ -997,7 +1058,10 @@ export const importRoutes: Pick<RouteTable, ImportRouteKey> = {
 
     if (run.status.state === "running") {
       run.controller.abort();
-      run.status.message = "Stopping — what has arrived is kept…";
+      // i18n: Where a WordPress import stands after someone pressed Stop, before it has stopped.
+      const stopping = say({ id: "n1efb34v", defaultMessage: "Stopping — what has arrived is kept…" });
+
+      run.status.message = speak(stopping);
     }
     return run.status;
   },

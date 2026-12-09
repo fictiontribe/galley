@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 
 import { buildEntry, diffFields, loadSiteModel, summarizeChange } from "../../src/content/index";
 import type { Collection, FieldChange, FieldPath, JsonValue } from "../../src/types";
+import { placeOf } from "./helpers";
 
 // Speed limits are for a quiet laptop; a shared CI runner or a busy machine gets room, and the test still fails if the work stops scaling.
 const SLACK = process.env.CI ? 10 : 3;
@@ -48,7 +49,7 @@ describe("the home page case from the page builder", () => {
       ["Sections › 4 (Metrics) › Tone", "changed"],
       ["Sections › 5 (FAQ)", "added"],
     ]);
-    expect(changes[0]).toEqual({ field: ["sections", 2], label: "Sections › 3 (Logo row)", kind: "moved", from: 1, to: 2 });
+    expect(changes[0]).toEqual({ field: ["sections", 2], label: "Sections › 3 (Logo row)", place: [{ kind: "field", label: "Sections" }, { kind: "item", index: 2, type: "Logo row" }], kind: "moved", from: 1, to: 2 });
     expect(changes[1]).toMatchObject({ field: ["sections", 3, "tone"], before: "inverse", after: "muted" });
     expect(summary(changes)).toBe("Moved the logo row, added an FAQ section and changed 1 other field.");
   });
@@ -93,9 +94,9 @@ describe("moves", () => {
     after[3]!.heading = "Two, renamed";
     after[3]!.tone = "muted";
     expect(diff(after)).toEqual([
-      { field: ["sections", 3], label: "Sections › 4 (Logo row)", kind: "moved", from: 1, to: 3 },
-      { field: ["sections", 3, "tone"], label: "Sections › 4 (Logo row) › Tone", kind: "added", after: "muted" },
-      { field: ["sections", 3, "heading"], label: "Sections › 4 (Logo row) › Heading", kind: "changed", before: "Two", after: "Two, renamed" },
+      { field: ["sections", 3], label: "Sections › 4 (Logo row)", place: placeOf("Sections › 4 (Logo row)"), kind: "moved", from: 1, to: 3 },
+      { field: ["sections", 3, "tone"], label: "Sections › 4 (Logo row) › Tone", place: placeOf("Sections › 4 (Logo row) › Tone"), kind: "added", after: "muted" },
+      { field: ["sections", 3, "heading"], label: "Sections › 4 (Logo row) › Heading", place: placeOf("Sections › 4 (Logo row) › Heading"), kind: "changed", before: "Two", after: "Two, renamed" },
     ]);
   });
 
@@ -135,11 +136,11 @@ describe("adds, removes and replacements", () => {
   it("reads an insert in the middle as one added section", () => {
     const faq = { type: "faq", heading: "Questions" };
 
-    expect(diff([before[0]!, faq, before[1]!, before[2]!])).toEqual([{ field: ["sections", 1], label: "Sections › 2 (FAQ)", kind: "added", after: faq }]);
+    expect(diff([before[0]!, faq, before[1]!, before[2]!])).toEqual([{ field: ["sections", 1], label: "Sections › 2 (FAQ)", place: placeOf("Sections › 2 (FAQ)"), kind: "added", after: faq }]);
   });
 
   it("reads a removal in the middle as one removed section", () => {
-    expect(diff([before[0]!, before[2]!])).toEqual([{ field: ["sections", 1], label: "Sections › 2 (Feature grid)", kind: "removed", before: before[1] }]);
+    expect(diff([before[0]!, before[2]!])).toEqual([{ field: ["sections", 1], label: "Sections › 2 (Feature grid)", place: placeOf("Sections › 2 (Feature grid)"), kind: "removed", before: before[1] }]);
     expect(summary(diff([before[0]!, before[2]!]))).toBe("Removed the feature grid.");
   });
 
@@ -243,7 +244,7 @@ describe("lists of plain values", () => {
   it("still change as one value", () => {
     const rows = diffFields(pages, { tags: ["a", "b", "c"] }, { tags: ["c", "a", "b"] });
 
-    expect(rows).toEqual([{ field: ["tags"], label: "Tags", kind: "changed", before: ["a", "b", "c"], after: ["c", "a", "b"] }]);
+    expect(rows).toEqual([{ field: ["tags"], label: "Tags", place: placeOf("Tags"), kind: "changed", before: ["a", "b", "c"], after: ["c", "a", "b"] }]);
   });
 });
 
@@ -287,7 +288,7 @@ describe("speed", () => {
 });
 
 describe("the one-line summary", () => {
-  const row = (label: string, kind: FieldChange["kind"], field: FieldPath): FieldChange => ({ field, label, kind, ...(kind === "moved" ? { from: 0, to: 1 } : {}) });
+  const row = (label: string, kind: FieldChange["kind"], field: FieldPath): FieldChange => ({ field, label, place: placeOf(label), kind, ...(kind === "moved" ? { from: 0, to: 1 } : {}) });
   const say = (rows: FieldChange[], bodyChanged = false) => summarizeChange({ status: "modified", fieldChanges: rows, bodyChanged });
 
   it("names whole sections and counts the rest, in the editor's words", () => {

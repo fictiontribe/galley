@@ -1,8 +1,4 @@
 {
-  "a0ol4t6a": {
-    "message": "{where} ({from}) : il manque la nouvelle adresse.",
-    "source": "2df534df"
-  },
   "a1h354qm": {
     "message": "vérifier le nom",
     "source": "25ea514d"
@@ -941,10 +937,6 @@
   "ee5fkftm": {
     "message": "Les vérifications propres au site ont pris trop de temps : rien n’a donc été publié. Réessayez.",
     "source": "b6774fd7"
-  },
-  "ee72vog1": {
-    "message": "{where} ({from}) : la note doit faire moins de 500 caractères.",
-    "source": "9445767d"
   },
   "ee9l1rhi": {
     "message": "La clé Cloudflare ne peut pas modifier le DNS du domaine {zone} : elle doit avoir l’autorisation Zone › DNS › Edit.",
@@ -2540,10 +2532,6 @@
     "message": "Trop de fichiers stockés sont affichés en même temps. Réessayez dans un instant.",
     "source": "f2bf6d17"
   },
-  "m12wkrq1": {
-    "message": "{where} : un caractère générique doit terminer l’adresse, comme dans « /blog/* ».",
-    "source": "c837ecec"
-  },
   "m15x1m6f": {
     "message": "Impossible de joindre l’hébergeur de code. Vérifiez votre connexion, puis réessayez.",
     "source": "0202a09f"
@@ -2783,10 +2771,6 @@
   "mz2bfejf": {
     "message": "L’aperçu est prêt. Son serveur tourne en arrière-plan sur le port {port} et continue de tourner après l’arrêt de l’aperçu.",
     "source": "a71227bd"
-  },
-  "mzg35pww": {
-    "message": "{where} ({from}) : la nouvelle adresse doit commencer par « / » ou « https:// ».",
-    "source": "abdfd604"
   },
   "mzw2cnal": {
     "message": "Une invitation est déjà en attente pour cet e-mail. Annulez-la d’abord pour en créer une nouvelle.",
@@ -3332,10 +3316,6 @@
     "message": "« {address} » n’est pas une adresse web. Utilisez l’adresse complète, par exemple https://www.example.com.",
     "source": "1e9c7315"
   },
-  "prxrwko1": {
-    "message": "{where} : l’ancienne adresse contient un espace. Écrivez %20 à la place des espaces.",
-    "source": "2511f254"
-  },
   "psllvztr": {
     "message": "{label} ne peut pas générer de fonds transparents. Désactivez cette option, ou choisissez un autre fournisseur.",
     "source": "b817ff40"
@@ -3671,10 +3651,6 @@
   "rjam27hu": {
     "message": "Le rapatriement a été arrêté. Rien de plus n’a été récupéré.",
     "source": "a780f1c5"
-  },
-  "rjgbbk7l": {
-    "message": "Quelqu’un d’autre a publié au même moment : cette version n’est donc pas parvenue à l’hébergeur du site. Elle est enregistrée ici, et votre travail n’est pas perdu. Un développeur doit combiner les deux versions avant qu’elle puisse être envoyée.",
-    "source": "ab4e81c9"
   },
   "rjqfzbru": {
     "message": "Cette publication programmée a déjà eu lieu.",
@@ -4025,10 +4001,6 @@
     "message": "Les liens pour choisir un nouveau mot de passe sont désormais envoyés à la nouvelle adresse.",
     "source": "ed56a829"
   },
-  "t8s265ec": {
-    "message": "{where} ({from}) : choisissez « Permanente » ou « Temporaire ».",
-    "source": "9bdc8ed3"
-  },
   "tb1ymue7": {
     "message": "créer le disque",
     "source": "7c13263d"
@@ -4138,8 +4110,9 @@
     "source": "d0721f43"
   },
   "ts5hkd1j": {
-    "message": "{count, plural, =1 {Le dépôt a des versions plus récentes qui modifient le fichier {files}, qui a des modifications non publiées ici. Galley ne peut pas combiner les deux : rien n’a donc été publié ni écrasé. Abandonnez la modification de ce fichier (elle apparaît dans Relecture : vous pouvez d’abord copier ce que vous avez écrit), mettez à jour cette copie, puis refaites la modification.} one {Le dépôt a des versions plus récentes qui modifient le fichier {files}, qui a des modifications non publiées ici. Galley ne peut pas combiner les deux : rien n’a donc été publié ni écrasé. Abandonnez la modification de ce fichier (elle apparaît dans Relecture : vous pouvez d’abord copier ce que vous avez écrit), mettez à jour cette copie, puis refaites la modification.} other {Le dépôt a des versions plus récentes qui modifient # fichiers ayant des modifications non publiées ici ({files}). Galley ne peut pas combiner les deux : rien n’a donc été publié ni écrasé. Abandonnez les modifications de ces fichiers (elles apparaissent dans Relecture : vous pouvez d’abord copier ce que vous avez écrit), mettez à jour cette copie, puis refaites les modifications.}}",
-    "source": "3e1dba1c"
+    "message": "{count, plural, =1 {Le dépôt a des versions plus récentes qui modifient le fichier {files}, qui a des modifications non publiées ici. {product} ne peut pas combiner les deux : rien n’a donc été publié ni écrasé. Abandonnez la modification de ce fichier (elle apparaît dans Relecture : vous pouvez d’abord copier ce que vous avez écrit), mettez à jour cette copie, puis refaites la modification.} one {Le dépôt a des versions plus récentes qui modifient le fichier {files}, qui a des modifications non publiées ici. {product} ne peut pas combiner les deux : rien n’a donc été publié ni écrasé. Abandonnez la modification de ce fichier (elle apparaît dans Relecture : vous pouvez d’abord copier ce que vous avez écrit), mettez à jour cette copie, puis refaites la modification.} other {Le dépôt a des versions plus récentes qui modifient # fichiers ayant des modifications non publiées ici ({files}). {product} ne peut pas combiner les deux : rien n’a donc été publié ni écrasé. Abandonnez les modifications de ces fichiers (elles apparaissent dans Relecture : vous pouvez d’abord copier ce que vous avez écrit), mettez à jour cette copie, puis refaites les modifications.}}",
+    "source": "3e1dba1c",
+    "draft": true
   },
   "tvtzpz43": {
     "message": "L’assistant n’a pas pu accepter cette demande. Réessayez ; si le problème persiste, commencez une nouvelle discussion.",
@@ -4580,10 +4553,6 @@
   "wfw2yq0p": {
     "message": "Collez la valeur « Access Key ID » de la clé.",
     "source": "5ec89475"
-  },
-  "wg3g9wn3": {
-    "message": "{where} : l’ancienne adresse doit commencer par « / ».",
-    "source": "4aabb501"
   },
   "wg8fn7or": {
     "message": "{problem} L’image de test « {name} » n’a pas pu être supprimée non plus ; supprimez-la directement sur le service.",

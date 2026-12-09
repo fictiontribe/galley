@@ -2,6 +2,7 @@ import { existsSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import type Anthropic from "@anthropic-ai/sdk";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
+import { setCatalogForTests, withLanguage } from "../../src/messages/language";
 import { createEventBus } from "../../src/site/index";
 import { createSettingsService } from "../../src/ai/settings";
 import {
@@ -262,6 +263,23 @@ describe("search intelligence engine", () => {
     const reloaded = await visibility.intelligence(site);
 
     expect(reloaded.snapshot?.domain).toBe("harbour-bakery.test");
+  });
+
+  it("keeps the snapshot's notices in the shared language, since every member reads them", async () => {
+    const partial: typeof fetch = async (input) => (String(input).endsWith("ranked_keywords/live") ? jsonResponse({ tasks: [{ status_code: 20000, result: [{ items: [] }] }] }) : jsonResponse({}, 500));
+    const { site, visibility } = await setup({ GALLEY_SEARCH_DATA_KEY: "baker@example.com:secretpass" }, partial);
+    const refresh = (installDefault: "fr" | null) => withLanguage({ language: "fr", installDefault }, () => visibility.refreshIntelligence(site, { domain: "harbour-bakery.test" }));
+
+    setCatalogForTests("fr", { tknrd0nz: "Le résumé des backlinks n'a pas pu être chargé.", slj0sxm0: "Les citations n'ont pas pu être chargées." });
+    try {
+      expect((await refresh(null)).snapshot).toMatchObject({
+        warnings: ["Backlink summary couldn't be loaded just now.", "AI answer citations couldn't be loaded just now."],
+        aiCitations: { note: "AI answer citations couldn't be loaded just now." },
+      });
+      expect((await refresh("fr")).snapshot?.warnings).toEqual(["Le résumé des backlinks n'a pas pu être chargé.", "Les citations n'ont pas pu être chargées."]);
+    } finally {
+      setCatalogForTests("fr", null);
+    }
   });
 
   it("uses Bearer auth and custom proxy URL in Galley Cloud managed mode", async () => {

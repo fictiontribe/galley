@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { GalleyError } from "../../src/errors";
+import { setCatalogForTests, withLanguage } from "../../src/messages/language";
 import type { EditOp, JsonValue } from "../../src/types";
 import {
   addBareRemote,
@@ -65,6 +66,20 @@ async function rejects(promise: Promise<unknown>): Promise<GalleyError> {
 }
 
 describe("site model", () => {
+  it("says its notes in the shared language when someone's work reloads it, since it serves everyone", async () => {
+    const { site } = await openSite(makeSite());
+
+    setCatalogForTests("fr", { lizmks8i: "{configFile} appliqué." });
+    try {
+      await withLanguage({ language: "fr", installDefault: null }, () => site.refresh());
+      expect((await site.model()).notes).toContain("Applied galley.config.json.");
+      await withLanguage({ language: "en", installDefault: "fr" }, () => site.refresh());
+      expect((await site.model()).notes).toContain("galley.config.json appliqué.");
+    } finally {
+      setCatalogForTests("fr", null);
+    }
+  });
+
   it("finds the starter's collections and data files, with publish settings from git", async () => {
     const root = makeSite();
     const { site } = await openSite(root);
@@ -177,7 +192,14 @@ describe("entries", () => {
       summary: "Changed the heading.",
     });
     expect(changes.files[0]!.fieldChanges).toEqual([
-      { field: ["sections", 0, "heading"], label: "Sections › 1 (Hero) › Heading", kind: "changed", before: HERO_HEADING, after: "Make the most of the house you have." },
+      {
+        field: ["sections", 0, "heading"],
+        label: "Sections › 1 (Hero) › Heading",
+        place: [{ kind: "field", label: "Sections" }, { kind: "item", index: 0, type: "Hero" }, { kind: "field", label: "Heading" }],
+        kind: "changed",
+        before: HERO_HEADING,
+        after: "Make the most of the house you have.",
+      },
     ]);
     expect(of("changes.updated")).toEqual([{ type: "changes.updated", siteId: "test-site", paths: [HOME], origin: "user" }]);
   });
@@ -433,6 +455,9 @@ describe("media", () => {
       ["media", item.path],
     ]);
     expect(files[1]!.summary).toBe("Added the image hero-shot.png");
+    // The same words as they read after a name and a colon (the Publish dialog's "hero-shot.png: added the image hero-shot.png").
+    expect(files[1]!.summaryInline).toBe("added the image hero-shot.png");
+    expect(files[0]!.summaryInline).toMatch(/^changed the /);
   });
 });
 

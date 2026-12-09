@@ -36,6 +36,10 @@ sentence is a nested `Said` value, and no English words are passed as values. Co
 account on a hosted install; the app's settings locally), else the install's default, else the
 browser's Accept-Language among the app's languages, else English. The request, and the work it
 starts, run in it (`withLanguage`). An error is said in it where the server answers; text kept for
-later (a job's status) is said when it is written (`speak`). An e-mail is written in its recipient's
-language (`recipientLanguage`): their own choice, else the install's default, else the language of
-the request that sent it. Outside any request: English.
+later (a job's status) is said when it is written (`speak`). Text kept for everyone (a site's notes,
+a cache, the preview) is said in the shared language (`inSharedLanguage`): the install's default (on
+a local app, its own language), else English. So is every commit message the app writes: the
+suggested publish note, the one made when someone publishes without writing one, and a scheduled
+release's, whoever publishes, since the site's history is read by everyone. An e-mail is written in
+its recipient's language (`recipientLanguage`): their own choice, else the install's default, else
+the language of the request that sent it. Outside any request: English.

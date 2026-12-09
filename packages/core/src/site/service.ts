@@ -99,7 +99,7 @@ import { createKeyedLock, folderName, prettifyName } from "./util";
 import { isStoreAddress, type SiteMediaRouter } from "../media-storage/router";
 import { mayBeShown } from "../workspace/policy";
 import { english, say, type Said } from "../messages/said";
-import { speak } from "../messages/language";
+import { inSharedLanguage, speak } from "../messages/language";
 
 type Author = { name: string; email: string } | null;
 
@@ -386,7 +386,8 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
   }
 
   async function loadModel(): Promise<SiteModel> {
-    const [detected, config, links] = await Promise.all([loadSiteModel(root), readConfigQuietly(root), agentInstructionLinks()]);
+    // The model serves everyone who opens the site, so its notes are said in the shared language, not that of whoever's change reloaded it.
+    const [detected, config, links] = await Promise.all([inSharedLanguage(() => loadSiteModel(root)), readConfigQuietly(root), agentInstructionLinks()]);
 
     brandDir = brandLocation(config).dir;
     agentLinks = links;

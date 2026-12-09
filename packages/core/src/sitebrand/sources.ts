@@ -24,6 +24,7 @@ import { decodePng, downscale, encodePng, isPng, paletteOf, type PaletteEntry } 
 import { readPdf, type PdfSummary } from "./pdf";
 import { readSvg, type SvgSummary } from "./svg";
 import type { BrandSource, SourceType } from "./types";
+import { speak } from "../messages/language";
 import { say } from "../messages/said";
 
 export const SOURCE_LIMITS = {
@@ -128,26 +129,31 @@ export function factsOf(type: SourceType, bytes: Uint8Array): { facts: SourceFac
     const pdf = readPdf(bytes);
     const learned: string[] = [];
 
-    if (pdf.encrypted) learned.push("It is protected, so only its size could be read.");
-    if (pdf.pages) learned.push(`${pdf.pages === 1 ? "1 page" : `${pdf.pages} pages`}.`);
-    if (pdf.fonts.length) learned.push(`Fonts inside it: ${pdf.fonts.map((font) => font.family).join(", ")}.`);
+    if (pdf.encrypted) learned.push(/* i18n: Brand, what was learned from a PDF someone added that has a password. */ speak(say({ id: "e41s6e18", defaultMessage: "It is protected, so only its size could be read." })));
+    if (pdf.pages) learned.push(/* i18n: Brand, what was learned from a PDF someone added: its length. {count} is its number of pages. */ speak(say({ id: "aafaeo5i", defaultMessage: "{count, plural, one {# page.} other {# pages.}}" }, { count: pdf.pages })));
+    if (pdf.fonts.length) learned.push(/* i18n: Brand, what was learned from a PDF someone added. {fonts} lists font names, separated by commas. */ speak(say({ id: "s435jckw", defaultMessage: "Fonts inside it: {fonts}." }, { fonts: pdf.fonts.map((font) => font.family).join(", ") })));
     const painted = pdf.colors.filter((color) => color.share >= 0.02).slice(0, 5);
 
-    if (painted.length) learned.push(`Colours that fill most of its pages: ${painted.map((color) => `${color.color} (${Math.round(color.share * 100)}%)`).join(", ")}.`);
+    if (painted.length) learned.push(/* i18n: Brand, what was learned from a PDF someone added. {colors} lists colour values with their share, such as “#1A1A1A (40%), #F5F0E8 (22%)”. */ speak(say({ id: "k8gr2hjy", defaultMessage: "Colours that fill most of its pages: {colors}." }, { colors: painted.map((color) => `${color.color} (${Math.round(color.share * 100)}%)`).join(", ") })));
     return { facts: { pdf }, learned, pages: pdf.pages };
   }
   if (type === "svg") {
     const svg = readSvg(Buffer.from(bytes).toString("utf8"));
     const size = svgSizeWords(svg);
-    const learned = [`${size ? `Drawn at ${size}` : "A drawing"}${svg.colors.length ? ` in ${svg.colors.map((color) => color.color).join(", ")}` : ""}.`];
+    const colors = svg.colors.map((color) => color.color).join(", ");
+    const learned = [/* i18n: Brand, what was learned from an SVG drawing someone added. {size} is its size, such as “120 × 40”; {colors} lists its colour values, separated by commas. */ speak(say({ id: "j9kp2q7d", defaultMessage: "{kind, select, sizedColors {Drawn at {size} in {colors}.} sized {Drawn at {size}.} colors {A drawing in {colors}.} other {A drawing.}}" }, { kind: size ? (colors ? "sizedColors" : "sized") : colors ? "colors" : "plain", size: size ?? "", colors }))];
 
-    if (svg.active) learned.push("It contained scripts or links, which were left out; it is only ever shown as a picture.");
+    if (svg.active) learned.push(/* i18n: Brand, what was learned from an SVG drawing someone added that had scripts or links in it. */ speak(say({ id: "ux9rm0kw", defaultMessage: "It contained scripts or links, which were left out; it is only ever shown as a picture." })));
     return { facts: { svg }, learned, ...(svg.width ? { width: Math.round(svg.width) } : {}), ...(svg.height ? { height: Math.round(svg.height) } : {}) };
   }
   if (type === "text") {
     const chars = Buffer.from(bytes).toString("utf8").length;
 
-    return { facts: { textChars: chars }, learned: [chars > SOURCE_LIMITS.textChars ? `A long note; the first ${SOURCE_LIMITS.textChars.toLocaleString("en")} characters are read.` : "A note to read with the rest."] };
+    const learned = chars > SOURCE_LIMITS.textChars
+      ? /* i18n: Brand, what was learned from a long text note someone added. {limit} is a number of characters. */ say({ id: "a77wr1v3", defaultMessage: "A long note; the first {limit, number} characters are read." }, { limit: SOURCE_LIMITS.textChars })
+      : /* i18n: Brand, what was learned from a text note someone added. */ say({ id: "a0i28qo7", defaultMessage: "A note to read with the rest." });
+
+    return { facts: { textChars: chars }, learned: [speak(learned)] };
   }
   return { facts: {}, learned: [] };
 }
@@ -251,9 +257,11 @@ export function createSourceStore(home: string) {
         await mkdir(join(dirOf(siteId), "files"), { recursive: true });
         await writeFile(analysisPath, picture.analysis);
         info.facts.palette = picture.palette;
-        info.learned.push(`Colours by area: ${picture.palette.slice(0, 6).map((entry) => `${entry.color} (${Math.round(entry.share * 100)}%)`).join(", ")}.`);
+        // i18n: Brand, what was learned from a picture someone added. {colors} lists colour values with their share of the picture, such as “#1A1A1A (40%), #F5F0E8 (22%)”.
+        info.learned.push(speak(say({ id: "bj7v7tcp", defaultMessage: "Colours by area: {colors}." }, { colors: picture.palette.slice(0, 6).map((entry) => `${entry.color} (${Math.round(entry.share * 100)}%)`).join(", ") })));
       } else {
-        info.learned.push("This kind of picture can only be read once the app has made a copy of it in the browser; add it from the Brand screen.");
+        // i18n: Brand, under a picture someone added that the app couldn't read. Brand is a screen (product term).
+        info.learned.push(speak(say({ id: "c67l9tcz", defaultMessage: "This kind of picture can only be read once the app has made a copy of it in the browser; add it from the Brand screen." })));
       }
       try {
         const size = imageSize(bytes);

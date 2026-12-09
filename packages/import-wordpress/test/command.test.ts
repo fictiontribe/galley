@@ -71,6 +71,11 @@ describe("galley import", () => {
     expect(report.counts.posts.created).toBe(4);
     expect(report.rebuilds.map((rebuild) => rebuild.title).sort()).toEqual(["Classes", "Commissions"]);
     expect(report.snippets.netlify).toContain("/2024/03/glaze-notes/");
+    // Main's shape for scripts: each note's words under `note`, now with its code beside them; an item's notes as words.
+    expect(report.needsAttention.notes.length).toBeGreaterThan(0);
+    for (const note of report.needsAttention.notes) expect(note).toEqual(expect.objectContaining({ title: expect.any(String), note: expect.any(String), code: expect.any(String) }));
+    expect(report.items.flatMap((item) => item.notes).every((note) => typeof note === "string")).toBe(true);
+    expect(report.items.some((item) => item.notes.length > 0)).toBe(true);
     expect(git(root, "status", "--porcelain", "-uall")).toBe("");
   });
 

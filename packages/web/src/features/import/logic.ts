@@ -3,7 +3,7 @@
  * for counts and steps, which next steps are done, and the chunked reading
  * of an export file. No React here, so it is tested on its own.
  */
-import type { ImportInspection, ImportReportView, ImportRunStatus, ImportStep } from "@galley/core/types";
+import type { ImportInspection, ImportNoteCode, ImportReportItem, ImportReportView, ImportRunStatus, ImportStep } from "@galley/core/types";
 import { money, numberText } from "@/lib/format";
 import { currentIntl, message, type Descriptor } from "@/lib/intl";
 
@@ -84,6 +84,32 @@ export function inspectionFacts(look: ImportInspection): Array<{ value: string; 
       true,
     ),
   ].filter((entry): entry is NonNullable<typeof entry> => entry !== null);
+}
+
+/** Notes whose words are their group's heading, item after item: under it each item shows only its title. */
+const SAID_BY_HEADING: ReadonlySet<ImportNoteCode> = new Set<ImportNoteCode>([
+  "untitled",
+  "image-from-text",
+  "author-credited",
+  "default-image",
+  "canonical-kept",
+  "noindex-lost",
+  "reusable-block",
+  "builder-as-text",
+  "featured-from-text",
+  "featured-none",
+]);
+
+/**
+ * Whether an item of a "needs a look" group shows its note: only when the
+ * note says more than the item's title and the group's heading. Decided by
+ * the note's code; a report kept from before codes (written in English)
+ * compares the server's own words, as the report did then.
+ */
+export function noteAdds(item: ImportReportItem, group: Pick<ImportReportView["needsLook"][number], "title">): boolean {
+  if (item.note === item.title || item.note === group.title) return false;
+  if (!item.code) return !/credited to the person chosen/.test(item.note);
+  return !SAID_BY_HEADING.has(item.code);
 }
 
 /** "Bringing over posts — 41 of 312". */

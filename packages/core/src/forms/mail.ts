@@ -15,6 +15,7 @@ import { createTransport } from "nodemailer";
 import type { FormDefinition, FormSubmission } from "../kit";
 import { isLayoutField } from "./validate";
 import { campaignOf } from "./page";
+import { englishOf, say, type Said } from "../messages/said";
 
 export interface MailMessage {
   to: string[];
@@ -35,15 +36,26 @@ export interface MailConfig {
   from: string;
 }
 
-/** The mail settings from the environment, or null (with the reason) when incomplete. */
-export function mailConfigFromEnv(env: NodeJS.ProcessEnv): { config: MailConfig | null; problem: string | null } {
+/**
+ * The mail settings from the environment, or null with the reason when incomplete: in English for the start-up log
+ * (`problem`), and as a sentence for the capture settings to say in their reader's language (`said`).
+ */
+export function mailConfigFromEnv(env: NodeJS.ProcessEnv): { config: MailConfig | null; problem: string | null; said?: Said } {
   const url = env.GALLEY_SMTP_URL?.trim() ?? "";
   const from = env.GALLEY_MAIL_FROM?.trim() ?? "";
+  const incomplete = (missing: "url" | "from" | "scheme") => {
+    /* i18n: Inbox capture settings: why this server can't send e-mails about submissions. GALLEY_SMTP_URL and
+       GALLEY_MAIL_FROM are names of server settings, and smtp:// and smtps:// the starts of an address: keep them as
+       written. {missing} picks which is wrong. */
+    const said = say({ id: "kozqmga7", defaultMessage: "{missing, select, url {GALLEY_MAIL_FROM is set but GALLEY_SMTP_URL isn't, so no e-mail can be sent.} from {GALLEY_SMTP_URL is set but GALLEY_MAIL_FROM isn't, so e-mails would have no sender.} other {GALLEY_SMTP_URL must start with smtp:// or smtps://.}}" }, { missing });
+
+    return { config: null, problem: englishOf(said), said };
+  };
 
   if (!url && !from) return { config: null, problem: null };
-  if (!url) return { config: null, problem: "GALLEY_MAIL_FROM is set but GALLEY_SMTP_URL isn't, so no e-mail can be sent." };
-  if (!from) return { config: null, problem: "GALLEY_SMTP_URL is set but GALLEY_MAIL_FROM isn't, so e-mails would have no sender." };
-  if (!/^smtps?:\/\//i.test(url)) return { config: null, problem: "GALLEY_SMTP_URL must start with smtp:// or smtps://." };
+  if (!url) return incomplete("url");
+  if (!from) return incomplete("from");
+  if (!/^smtps?:\/\//i.test(url)) return incomplete("scheme");
   return { config: { url, from }, problem: null };
 }
 

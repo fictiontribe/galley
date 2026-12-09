@@ -229,7 +229,7 @@ describe("embedding", () => {
     expect(slotAdvice(slotsFor(formSlots(editorial), "stockist"), "stockist")).toBe("3 kinds of section on this site show a form. “Form” shows any form; you can choose another.");
   });
   it("counts a page as using a form only where a form field names it", () => {
-    const hit = (path: string, field: Array<string | number>, excerpt: string, collection = "pages"): SearchHit => ({ path, collection, title: path, url: "/", excerpt, location: { kind: "field", field, label: "" } });
+    const hit = (path: string, field: Array<string | number>, excerpt: string, collection = "pages"): SearchHit => ({ path, collection, title: path, url: "/", excerpt, location: { kind: "field", field, label: "", place: [] } });
     const hits = [
       hit("contact.md", ["sections", 2, "form"], "contact"),
       hit("contact.md", ["title"], "Contact"),

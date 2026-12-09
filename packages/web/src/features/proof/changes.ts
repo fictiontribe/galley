@@ -2,8 +2,8 @@
  * Pending changes said in content terms: grouped the way an editor thinks of
  * them, values described in words, and the questions a discard asks.
  */
-import type { Collection, Field, FieldChange, FileChange, JsonValue } from "@galley/core/types";
-import { plainFieldLabel } from "@/features/preview/clickToEdit";
+import type { Collection, Field, FieldChange, FieldPlaceStep, FileChange, JsonValue } from "@galley/core/types";
+import { plainPlaceParts } from "@/features/preview/clickToEdit";
 import { PRODUCT } from "@galley/core/brand";
 import { scriptName } from "@/features/scripts/logic/entries";
 import { commaList, entryName, fileName, friendlyLabel, numberText } from "@/lib/format";
@@ -274,12 +274,11 @@ export function discardCopy(change: FileChange, collections: Collection[] = []):
   };
 }
 
-/** The label of a field change with its section part emphasised, per the specimen: <b>Hero</b> › Heading. */
-export function labelParts(label: string): { lead: string; rest: string } {
-  const plain = plainFieldLabel(label);
-  const parts = plain.split(" › ");
+/** The place of a field change with its section part emphasised, per the specimen: <b>Hero</b> › Heading. */
+export function labelParts(place: readonly FieldPlaceStep[]): { lead: string; rest: string } {
+  const parts = plainPlaceParts(place);
   // A whole section reads by its name ("Logo row"), not its place in the list.
-  if (parts.length < 2) return { lead: "", rest: plain };
+  if (parts.length < 2) return { lead: "", rest: parts[0] ?? "" };
   return { lead: parts.slice(0, -1).join(" › "), rest: parts[parts.length - 1] ?? "" };
 }
 
@@ -314,7 +313,7 @@ export function changeBadge(change: FieldChange): string | null {
  * ("Scripts › Google Analytics 4", "Added"): a bare position says nothing.
  */
 export function changeHeading(change: FieldChange): { lead: string; rest: string; badge: string | null } {
-  const { lead, rest } = labelParts(change.label);
+  const { lead, rest } = labelParts(change.place);
   const badge = changeBadge(change);
   const name = isItem(change) && /^\d+$/.test(rest) ? itemName(change.kind === "removed" ? change.before : change.after) : null;
   if (!name) return { lead, rest, badge };

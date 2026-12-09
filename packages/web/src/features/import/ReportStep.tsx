@@ -11,7 +11,7 @@ import { Link } from "react-router-dom";
 import type { ImportReportView } from "@galley/core/types";
 import { Button, Icon, buttonClass, cx } from "@/ui";
 import { WORDPRESS_IMPORT } from "@/features/redirects/words";
-import { REBUILD_BY_OTHERS, nextSteps, reportStanding, shortAddress, type NextStep } from "./logic";
+import { REBUILD_BY_OTHERS, nextSteps, noteAdds, reportStanding, shortAddress, type NextStep } from "./logic";
 import { useMay, useMayBuild, useShows } from "@/lib/may";
 import { numberText } from "@/lib/format";
 
@@ -215,7 +215,7 @@ export function ReportStep({ siteId, report, onAgain, onRebuild, onRebuildAll, r
                     {group.items.slice(0, 60).map((item, index) => (
                       <li key={`${item.title}-${index}`}>
                         {item.path ? <Link to={edit(siteId, item.path)}>{item.title}</Link> : <span>{item.title}</span>}
-                        {item.note !== group.title && item.note !== item.title && !/credited to the person chosen/.test(item.note) ? <span className="imp-group__note">{item.note}</span> : null}
+                        {noteAdds(item, group) ? <span className="imp-group__note">{item.note}</span> : null}
                       </li>
                     ))}
                     {group.items.length > 60 ? (

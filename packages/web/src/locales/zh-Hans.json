@@ -19935,10 +19935,6 @@
     "message": "{count, plural, other {# 个站点需要处理}}",
     "source": "7c57336f"
   },
-  "vlmffyx7": {
-    "message": "引入 {source}（{count, number}）",
-    "source": "fb44dd38"
-  },
   "vlpwxxke": {
     "message": "无法进行此修改。",
     "source": "be498828"

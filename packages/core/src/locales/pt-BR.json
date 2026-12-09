@@ -1,8 +1,4 @@
 {
-  "a0ol4t6a": {
-    "message": "{where} ({from}) precisa de um endereço novo.",
-    "source": "2df534df"
-  },
   "a1h354qm": {
     "message": "consultar o nome",
     "source": "25ea514d"
@@ -942,10 +938,6 @@
     "message": "As verificações do próprio site demoraram demais, então nada foi publicado. Tente novamente.",
     "source": "b6774fd7"
   },
-  "ee72vog1": {
-    "message": "{where} ({from}): a nota deve ter menos de 500 caracteres.",
-    "source": "9445767d"
-  },
   "ee9l1rhi": {
     "message": "A chave da Cloudflare não pode alterar o DNS de {zone}: ela precisa da permissão “Zone › DNS › Edit”.",
     "source": "6fbe8235"
@@ -1419,10 +1411,6 @@
   "gk5y9wso": {
     "message": "Não foi possível consultar agora os uploads no armazenamento de mídia do site: {reason}",
     "source": "fa30b8b1"
-  },
-  "gkh1mtf4": {
-    "message": "Esse nome ({kind}) não é válido para o git.",
-    "source": "80baa5bc"
   },
   "gkk5za42": {
     "message": "Esse backup foi feito por uma versão mais nova do {product} (versão de dados {schema}; este editor lê até a {installSchemaVersion}). Atualize este editor e depois restaure o backup. {nothingChanged}",
@@ -2544,10 +2532,6 @@
     "message": "Muitos arquivos armazenados estão sendo mostrados ao mesmo tempo. Tente novamente daqui a pouco.",
     "source": "f2bf6d17"
   },
-  "m12wkrq1": {
-    "message": "{where}: o curinga precisa ficar no fim do endereço, como em “/blog/*”.",
-    "source": "c837ecec"
-  },
   "m15x1m6f": {
     "message": "Não foi possível acessar a plataforma de código. Verifique sua conexão e tente novamente.",
     "source": "0202a09f"
@@ -2787,10 +2771,6 @@
   "mz2bfejf": {
     "message": "A prévia está pronta. O servidor dela roda em segundo plano na porta {port} e continua rodando depois que a prévia para.",
     "source": "a71227bd"
-  },
-  "mzg35pww": {
-    "message": "{where} ({from}): o endereço novo precisa começar com “/” ou “https://”.",
-    "source": "abdfd604"
   },
   "mzw2cnal": {
     "message": "Esse e-mail já tem um convite em aberto. Retire esse convite primeiro para criar um novo.",
@@ -3248,10 +3228,6 @@
     "message": "A geração de vídeos não está disponível neste servidor.",
     "source": "24d4a2d4"
   },
-  "pbnk6dfi": {
-    "message": "Esse item ({what}) não existe.",
-    "source": "e7ddd699"
-  },
   "pbpkhff4": {
     "message": "O endereço bloqueia os visitantes. Confira se o domínio personalizado está conectado a este bucket e aparece como “Active”, ou se o endereço r2.dev mostra “Allowed”.",
     "source": "02094928"
@@ -3339,10 +3315,6 @@
   "prgqyyom": {
     "message": "“{address}” não é um endereço da web. Use o endereço completo, como https://www.example.com.",
     "source": "1e9c7315"
-  },
-  "prxrwko1": {
-    "message": "{where}: o endereço antigo tem um espaço. Escreva os espaços como %20.",
-    "source": "2511f254"
   },
   "psllvztr": {
     "message": "{label} não consegue gerar fundos transparentes. Desative essa opção ou escolha outro provedor.",
@@ -3679,10 +3651,6 @@
   "rjam27hu": {
     "message": "A importação foi interrompida. Nada mais foi baixado.",
     "source": "a780f1c5"
-  },
-  "rjgbbk7l": {
-    "message": "Outra pessoa publicou no mesmo momento, então esta versão não chegou à hospedagem do site. Ela está salva aqui, e seu trabalho está a salvo. Um desenvolvedor precisa combinar as duas versões antes que ela possa ser enviada.",
-    "source": "ab4e81c9"
   },
   "rjqfzbru": {
     "message": "Essa publicação agendada já foi concluída.",
@@ -4033,10 +4001,6 @@
     "message": "Os links para escolher uma nova senha agora vão para o novo endereço.",
     "source": "ed56a829"
   },
-  "t8s265ec": {
-    "message": "{where} ({from}): escolha permanente ou temporário.",
-    "source": "9bdc8ed3"
-  },
   "tb1ymue7": {
     "message": "criar o disco",
     "source": "7c13263d"
@@ -4146,8 +4110,9 @@
     "source": "d0721f43"
   },
   "ts5hkd1j": {
-    "message": "{count, plural, =1 {O repositório tem versões mais novas que alteram o arquivo {files}, que tem alterações não publicadas aqui. O Galley não consegue juntar as duas coisas, então nada foi publicado e nada foi sobrescrito. Descarte a alteração desse arquivo (a Revisão mostra a alteração, então dá para copiar antes o que você escreveu), atualize as versões e faça a alteração de novo.} one {O repositório tem versões mais novas que alteram # arquivo com alterações não publicadas aqui ({files}). O Galley não consegue juntar as duas coisas, então nada foi publicado e nada foi sobrescrito. Descarte as alterações desse arquivo (a Revisão mostra cada uma, então dá para copiar antes o que você escreveu), atualize as versões e faça as alterações de novo.} other {O repositório tem versões mais novas que alteram # arquivos com alterações não publicadas aqui ({files}). O Galley não consegue juntar as duas coisas, então nada foi publicado e nada foi sobrescrito. Descarte as alterações desses arquivos (a Revisão mostra cada uma, então dá para copiar antes o que você escreveu), atualize as versões e faça as alterações de novo.}}",
-    "source": "3e1dba1c"
+    "message": "{count, plural, =1 {O repositório tem versões mais novas que alteram o arquivo {files}, que tem alterações não publicadas aqui. O {product} não consegue juntar as duas coisas, então nada foi publicado e nada foi sobrescrito. Descarte a alteração desse arquivo (a Revisão mostra a alteração, então dá para copiar antes o que você escreveu), atualize as versões e faça a alteração de novo.} one {O repositório tem versões mais novas que alteram # arquivo com alterações não publicadas aqui ({files}). O {product} não consegue juntar as duas coisas, então nada foi publicado e nada foi sobrescrito. Descarte as alterações desse arquivo (a Revisão mostra cada uma, então dá para copiar antes o que você escreveu), atualize as versões e faça as alterações de novo.} other {O repositório tem versões mais novas que alteram # arquivos com alterações não publicadas aqui ({files}). O {product} não consegue juntar as duas coisas, então nada foi publicado e nada foi sobrescrito. Descarte as alterações desses arquivos (a Revisão mostra cada uma, então dá para copiar antes o que você escreveu), atualize as versões e faça as alterações de novo.}}",
+    "source": "3e1dba1c",
+    "draft": true
   },
   "tvtzpz43": {
     "message": "O assistente não conseguiu aceitar essa solicitação. Tente novamente; se continuar acontecendo, comece uma nova conversa.",
@@ -4588,10 +4553,6 @@
   "wfw2yq0p": {
     "message": "Cole o ID da chave de acesso.",
     "source": "5ec89475"
-  },
-  "wg3g9wn3": {
-    "message": "{where}: o endereço antigo precisa começar com “/”.",
-    "source": "4aabb501"
   },
   "wg8fn7or": {
     "message": "{problem} Também não foi possível excluir a imagem de teste “{name}”; exclua-a direto no serviço.",

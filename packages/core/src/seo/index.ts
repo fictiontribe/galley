@@ -6,9 +6,9 @@
  */
 export * from "./types";
 export { auditSite, auditEntry, auditEntries, forgetAudit, lastFinding, lastFindings, resultPreview } from "./audit";
-export { checkCatalogue, GROUP_LABELS, GROUP_ORDER, type CheckCode } from "./catalog";
-export { finding } from "./finding";
-export { SOURCES } from "./sources";
+export { GROUP_LABELS, GROUP_ORDER, type CheckCode } from "./catalog";
+export { checkCatalogue, finding } from "./finding";
+export { SOURCES, sourceRef } from "./sources";
 export { applyFixes, undoFixes } from "./fixes";
 export { applyCrawlerPolicy, crawlerReport, locateRobots, readRobots } from "./policy";
 export { CRAWLERS, crawlerStatus, isAllowed, parseRobots, planRobotsPolicy, summarizeCrawlers, POLICY_START, POLICY_END } from "./robots";

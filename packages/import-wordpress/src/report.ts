@@ -5,14 +5,14 @@
  * to do next. Every number in it comes from what the run actually did.
  */
 import { astroSnippet, netlifySnippet } from "./redirects";
-import type { ImportPlan, ImportReport, ItemAction, PlannedItem, ReportItem } from "./types";
+import type { ImportPlan, ImportReport, ItemAction, ItemNote, PlannedItem, ReportItem } from "./types";
 
 export interface Outcome {
   item: PlannedItem;
   action: ItemAction;
   path?: string;
   reason?: string;
-  notes: string[];
+  notes: ItemNote[];
 }
 
 export interface MediaTally {
@@ -49,7 +49,7 @@ export function buildReport(plan: ImportPlan, outcomes: Outcome[], media: MediaT
       newUrl: outcome.item.newUrl,
       ...(outcome.path ? { path: outcome.path } : {}),
       ...(outcome.reason ? { reason: outcome.reason } : {}),
-      notes: outcome.notes,
+      notes: outcome.notes.map((note) => note.text),
     });
   }
   for (const skipped of plan.skipped) {
@@ -72,7 +72,7 @@ export function buildReport(plan: ImportPlan, outcomes: Outcome[], media: MediaT
     }
     for (const url of outcome.item.externalLinks) links.set(url, (links.get(url) ?? new Set()).add(outcome.item.title));
   }
-  const notes = imported.flatMap((outcome) => [...outcome.item.derived, ...outcome.notes].map((note) => ({ title: outcome.item.title, note })));
+  const notes = imported.flatMap((outcome) => [...outcome.item.derived, ...outcome.notes].map(({ code, text, heading }) => ({ title: outcome.item.title, note: text, code, ...(heading ? { heading } : {}) })));
   const seo = {
     titlesKept: imported.filter((outcome) => outcome.item.seo.title === "kept").length,
     titlesNotKept: imported.filter((outcome) => outcome.item.seo.title === "not-kept").length,

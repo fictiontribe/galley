@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { setCatalogForTests, withLanguage } from "../../src/messages/language";
 import { planApply } from "../../src/sitebrand/apply";
 import { checkChanges, drift } from "../../src/sitebrand/check";
 import { normalizeColor } from "../../src/sitebrand/color";
@@ -66,6 +67,21 @@ describe("Apply to the site", () => {
     expect(plan.edits.some((e) => e.token === "--font-display")).toBe(false);
     expect(plan.notes.join(" ")).toMatch(/Figtree isn't installed in this site/);
     expect(plan.notes.join(" ")).toMatch(/Left as they were \(the brand has no value for them\): --color-accent-strong/);
+  });
+
+  it("notices the accent's followers by the colour's role, whatever language the plan is said in", () => {
+    setCatalogForTests("ru", {
+      zeg1st8j: "Оставлены как были: {properties}.",
+      // Every role said in Russian, the accent included: the plan must not find the accent by its English name.
+      dw99bygc: "{role, select, accent {Акцент} other {Цвет}}",
+    });
+    try {
+      const { plan } = withLanguage({ language: "ru", installDefault: null }, () => planApply(brand(), FILE, STARTER_TOKENS, new Set(["Newsreader Variable", "Instrument Sans Variable"])));
+
+      expect(plan.notes.join(" ")).toMatch(/Оставлены как были: --color-accent-strong/);
+    } finally {
+      setCatalogForTests("ru", null);
+    }
   });
 
   it("does nothing when the site already wears the brand, and warns about contrast it would break", () => {

@@ -15,7 +15,7 @@ import type { ReadOptions, WordPressAuthor, WordPressItem, WordPressMedia, WordP
 import { htmlToText } from "../convert/dom";
 import { seoFromMeta } from "./seo";
 import { decodeSlug, FEATURE_TYPES, INTERNAL_TYPES, isAfter, isoDate, normalizeStatus } from "./shared";
-import { say } from "@galley/core";
+import { say, type Said } from "@galley/core";
 
 const KEPT_META = new Set([
   "_thumbnail_id",
@@ -392,9 +392,12 @@ export async function readWxr(path: string, options: ReadOptions = {}): Promise<
     if (id !== undefined) term.parentId = id;
   }
   const siteUrl = (channel["wp:base_blog_url"] || channel.link || channel["wp:base_site_url"] || "").replace(/\/+$/, "");
-  const notes: string[] = [];
+  const notes: Said[] = [];
 
-  if (errors > 0) notes.push(`The export file has ${errors === 1 ? "a small formatting problem" : `${errors} small formatting problems`}; everything readable around them was read.`);
+  if (errors > 0) {
+    // i18n: A note in Bring your WordPress site after reading a WordPress export file. {count} is how many formatting problems it has.
+    notes.push(say({ id: "o8kqz3s9", defaultMessage: "{count, plural, =1 {The export file has a small formatting problem; everything readable around them was read.} other {The export file has # small formatting problems; everything readable around them was read.}}" }, { count: errors }));
+  }
   const postTypes: WordPressPostType[] = [...typeCounts.entries()]
     .filter(([type]) => type !== "post" && type !== "page" && !INTERNAL_TYPES.has(type))
     .map(([slug, count]) => ({ slug, name: slug.replace(/[_-]+/g, " "), count }));

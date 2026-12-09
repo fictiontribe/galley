@@ -7,7 +7,8 @@ import type { JsonValue } from "../../types";
 import { lineBreakOf } from "../document/front-matter";
 import { ROOT_LIST_KEY } from "../document/parse";
 import { deepEqual, isObject } from "../util/json";
-import { expectedAfter, type DataOp } from "./expected";
+import { say } from "../../messages/said";
+import { expectedAfter, FILE_IS_A_LIST, NOT_A_SET_OF_FIELDS, refuse, type DataOp } from "./expected";
 import type { OpOutcome } from "./yaml/index";
 
 interface JNode {
@@ -285,15 +286,16 @@ export function applyJsonOp(text: string, op: DataOp, rootList: boolean): OpOutc
     before = JSON.parse(text.trim() === "" ? "{}" : text) as JsonValue;
     root = text.trim() === "" ? { kind: "object", start: 0, end: 0, members: [] } : scan(text);
   } catch {
-    return { ok: false, reason: "This file has a formatting mistake, so it can't be changed safely. Fix it in the source view first." };
+    // i18n: A field edit was refused because the file (JSON) can't be read. The source view shows the file's text as written.
+    return refuse(say({ id: "m0sz8rd5", defaultMessage: "This file has a formatting mistake, so it can't be changed safely. Fix it in the source view first." }));
   }
   let path = op.path;
 
   if (rootList && Array.isArray(before)) {
-    if (path[0] !== ROOT_LIST_KEY) return { ok: false, reason: `This file is a list; edit paths start with “${ROOT_LIST_KEY}”.` };
+    if (path[0] !== ROOT_LIST_KEY) return { ok: false, reason: FILE_IS_A_LIST(ROOT_LIST_KEY) };
     path = path.slice(1);
   } else if (!isObject(before)) {
-    return { ok: false, reason: "This file does not hold a set of fields, so its fields can't be edited one by one." };
+    return { ok: false, reason: NOT_A_SET_OF_FIELDS };
   }
   const localOp = { ...op, path } as DataOp;
   const expected = expectedAfter(before, localOp);

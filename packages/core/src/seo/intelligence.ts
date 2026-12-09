@@ -46,6 +46,7 @@ import type {
   TuneEntryResult,
 } from "./types";
 import { inventedFacts, type WriterDeps } from "./write";
+import { inSharedLanguage, speak } from "../messages/language";
 import { say } from "../messages/said";
 
 const DEFAULT_SEARCH_DATA_BASE_URL = "https://api.dataforseo.com/v3";
@@ -644,7 +645,7 @@ function parseAiCitations(result: Record<string, unknown>[], domain: string, rou
     const prompt = str(raw.question) || str(raw.prompt) || str(raw.keyword);
 
     if (!prompt) continue;
-    const platform = str(raw.platform) || str(raw.ai_platform) || str(raw.source_name) || "AI answer";
+    const platform = str(raw.platform) || str(raw.ai_platform) || str(raw.source_name) || /* i18n: Search & AI, the name of the AI platform an answer citing the site came from, when the search data doesn't name it. */ speak(say({ id: "qo8z98j5", defaultMessage: "AI answer" }));
     const sources = Array.isArray(raw.sources) ? (raw.sources as Record<string, unknown>[]) : [];
     const ownSource =
       sources.find((s) => normalizeDomain(str(s.domain) || str(s.url)) === domain) ??
@@ -960,7 +961,8 @@ export function createSearchIntelligence(deps: SearchIntelligenceDeps): SearchIn
       const cannibalization = computeCannibalization(rankings);
 
       // 2. Parallel secondary calls: competitor gaps, backlinks, and optional AI citations.
-      const [gapResults, backlinkSummary, refDomains, pageSummary, llmMentions] = await Promise.all([
+      // Their notices are stored in the snapshot every member reads, so they are said in the shared language.
+      const [gapResults, backlinkSummary, refDomains, pageSummary, llmMentions] = await inSharedLanguage(() => Promise.all([
         Promise.all(
           config.competitors.map(async (competitor) => {
             try {
@@ -983,13 +985,15 @@ export function createSearchIntelligence(deps: SearchIntelligenceDeps): SearchIn
 
               return parseCompetitorGaps(res.result, competitor, ownKeywords, model);
             } catch (error) {
-              warnings.push(`Competitor gap data for ${competitor} couldn't be loaded (${scrubSearchError(error instanceof Error ? error.message : String(error), creds.baseUrl)}).`);
+              const reason = scrubSearchError(error instanceof Error ? error.message : String(error), creds.baseUrl);
+              // i18n: Search & AI, a notice over the search data: one competitor's data is missing. {competitor} is a domain, such as example.com; {reason} is what the search data service answered, in its own words.
+              warnings.push(speak(say({ id: "g2nusqe5", defaultMessage: "Competitor gap data for {competitor} couldn't be loaded ({reason})." }, { competitor, reason })));
               return [] as CompetitorGapItem[];
             }
           })
         ),
         postSearchEndpoint(creds, "backlinks/summary/live", [{ target: config.domain, include_subdomains: true }], fetchImpl).catch((error) => {
-          if (!isPlanUnavailable(error)) warnings.push("Backlink summary couldn't be loaded just now.");
+          if (!isPlanUnavailable(error)) warnings.push(/* i18n: Search & AI, a notice over the search data. Backlinks are links to the site from other sites. */ speak(say({ id: "tknrd0nz", defaultMessage: "Backlink summary couldn't be loaded just now." })));
           return null;
         }),
         postSearchEndpoint(creds, "backlinks/referring_domains/live", [{ target: config.domain, limit: 50 }], fetchImpl).catch(() => null),
@@ -1003,12 +1007,15 @@ export function createSearchIntelligence(deps: SearchIntelligenceDeps): SearchIn
           .then((res) => ({ available: true as const, items: parseAiCitations(res.result, config.domain, routeIndex) }))
           .catch((error) => {
             if (isPlanUnavailable(error)) {
-              return { available: false as const, note: "AI answer citations aren't enabled on this search data account.", items: [] as AiCitationItem[] };
+              return { available: false as const, note: /* i18n: Search & AI, in place of the AI answers that cite the site, when the search data account doesn't include them. */ speak(say({ id: "caltqt3a", defaultMessage: "AI answer citations aren't enabled on this search data account." })), items: [] as AiCitationItem[] };
             }
-            warnings.push("AI answer citations couldn't be loaded just now.");
-            return { available: false as const, note: "AI answer citations couldn't be loaded just now.", items: [] as AiCitationItem[] };
+            // i18n: Search & AI, a notice over the search data, and in place of the AI answers that cite the site, when they couldn't be fetched.
+            const missing = speak(say({ id: "slj0sxm0", defaultMessage: "AI answer citations couldn't be loaded just now." }));
+
+            warnings.push(missing);
+            return { available: false as const, note: missing, items: [] as AiCitationItem[] };
           }),
-      ]);
+      ]));
 
       // Deduplicate competitor gaps by keyword, keeping highest-opportunity entries.
       const gapByKeyword = new Map<string, CompetitorGapItem>();
@@ -1275,7 +1282,13 @@ export function createSearchIntelligence(deps: SearchIntelligenceDeps): SearchIn
         opening: openingOut,
         serpTop,
         applied,
-        summary: parsed.summary || (applied ? `Updated ${applied} field${applied === 1 ? "" : "s"} in Proof.` : "No changes needed."),
+        summary:
+          parsed.summary ||
+          speak(
+            applied
+              ? /* i18n: Search & AI, after the assistant tuned a page for a search query. {count} is how many fields changed. Proof is a product term (where changes wait). */ say({ id: "ljlft6yz", defaultMessage: "{count, plural, one {Updated # field in Proof.} other {Updated # fields in Proof.}}" }, { count: applied })
+              : /* i18n: Search & AI, after the assistant looked at tuning a page for a search query and changed nothing. */ say({ id: "je11m83b", defaultMessage: "No changes needed." }),
+          ),
       };
     },
 
@@ -1384,7 +1397,7 @@ export function createSearchIntelligence(deps: SearchIntelligenceDeps): SearchIn
         url: created.url,
         keyword,
         serpTop,
-        summary: parsed.summary || `Drafted ${created.path} in Proof.`,
+        summary: parsed.summary || /* i18n: Search & AI, after the assistant drafted a new page for a search topic. {path} is the new page's file. Proof is a product term (where changes wait). */ speak(say({ id: "bzjnyv0m", defaultMessage: "Drafted {path} in Proof." }, { path: created.path })),
       };
     },
   };

@@ -4,10 +4,12 @@
  * change anything is skipped (not counted, file untouched); an op that cannot
  * be done safely is refused with a reason a person can act on.
  */
+import { speak } from "../../messages/language";
+import { say } from "../../messages/said";
 import type { EditOp, EditRefusal, EntryFormat } from "../../types";
 import { bomLength, findFrontMatter, lineBreakOf } from "../document/front-matter";
 import { applyJsonOp } from "./json";
-import type { DataOp } from "./expected";
+import { refuse, type DataOp } from "./expected";
 import { applyYamlOp, type OpOutcome } from "./yaml/index";
 
 export interface ApplyResult {
@@ -16,9 +18,13 @@ export interface ApplyResult {
   refused: EditRefusal[];
 }
 
-const TOML_REASON =
-  "The fields in this file are written in a format the form can't change yet, so nothing was changed. Use the source view to edit this file.";
-const NO_BODY_REASON = "This file has no main text, only fields.";
+// i18n: A field edit was refused because the fields are written in TOML, which the form can't change. The source view shows the file's text as written.
+const TOML_REASON = say({
+  id: "snj6a902",
+  defaultMessage: "The fields in this file are written in a format the form can't change yet, so nothing was changed. Use the source view to edit this file.",
+});
+// i18n: An edit to a page's main text (the text below its fields) was refused because the file has none.
+const NO_BODY_REASON = say({ id: "au574csz", defaultMessage: "This file has no main text, only fields." });
 
 function isBodyFormat(format: EntryFormat): boolean {
   return format === "markdown" || format === "mdx";
@@ -52,7 +58,8 @@ function applyBody(raw: string, op: Extract<EditOp, { op: "body" | "body-replace
     if (next === body) return { ok: true, text: raw, changed: false };
     return { ok: true, text: raw.slice(0, start) + next, changed: true };
   }
-  if (op.find === "") return { ok: false, reason: "Say which text to replace." };
+  // i18n: An edit that replaces text in the main text was refused because it gave no text to find.
+  if (op.find === "") return refuse(say({ id: "tmc24qss", defaultMessage: "Say which text to replace." }));
   if (op.find === op.replace) return { ok: true, text: raw, changed: false };
   let find = op.find;
   let replace = op.replace;
@@ -63,12 +70,13 @@ function applyBody(raw: string, op: Extract<EditOp, { op: "body" | "body-replace
   }
   const count = find === "" ? 0 : body.split(find).length - 1;
 
-  if (count === 0) return { ok: false, reason: "That text isn't in the main text of this page, so nothing was replaced." };
+  // i18n: An edit that replaces text in a page's main text was refused because the text isn't there.
+  if (count === 0) return refuse(say({ id: "g4mj6tqr", defaultMessage: "That text isn't in the main text of this page, so nothing was replaced." }));
   if (count > 1 && !op.all) {
-    return {
-      ok: false,
-      reason: `That text appears ${count} times in the main text. Include more of the surrounding words so it is clear which one to change, or replace all of them.`,
-    };
+    // i18n: An edit that replaces text in a page's main text was refused because the text is there more than once. {count} is how many times (2 or more).
+    const reason = say({ id: "zj3iw9or", defaultMessage: "That text appears {count, plural, one {# time} other {# times}} in the main text. Include more of the surrounding words so it is clear which one to change, or replace all of them." }, { count });
+
+    return { ok: false, reason };
   }
   const next = op.all ? body.split(find).join(replace) : body.replace(find, () => replace);
 
@@ -113,7 +121,8 @@ function applyOne(raw: string, format: EntryFormat, op: EditOp): OpOutcome {
       if (!isBodyFormat(format)) return { ok: false, reason: NO_BODY_REASON };
       return applyBody(raw, op);
     default:
-      if (!Array.isArray(op.path)) return { ok: false, reason: "The edit did not say which field to change." };
+      // i18n: An edit was refused because it named no field.
+      if (!Array.isArray(op.path)) return refuse(say({ id: "yb8dfq5a", defaultMessage: "The edit did not say which field to change." }));
       return applyData(raw, format, op);
   }
 }
@@ -130,13 +139,15 @@ export function applyEdits(raw: string, format: EntryFormat, ops: EditOp[]): App
       outcome = applyOne(content, format, op);
     } catch (error) {
       // A bug here must never write a half-made change; report it as a refusal.
-      outcome = {
-        ok: false,
-        reason: `This change could not be made safely (${error instanceof Error ? error.message : String(error)}).`,
-      };
+      const detail = error instanceof Error ? error.message : String(error);
+      // i18n: An edit failed on a fault in the editor itself, so nothing was written. {detail} is the program's own description of the fault, in English.
+      const reason = say({ id: "cikwo294", defaultMessage: "This change could not be made safely ({detail})." }, { detail });
+
+      outcome = refuse(reason);
     }
     if (!outcome.ok) {
-      refused.push({ index, op, reason: outcome.reason });
+      // Said in the language of whoever asked for the edit: a refusal goes back with the answer.
+      refused.push({ index, op, reason: speak(outcome.reason) });
       return;
     }
     if (outcome.changed) {

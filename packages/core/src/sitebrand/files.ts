@@ -22,6 +22,7 @@ import { parseBrandFile } from "./schema";
 import type { SiteBrandFile, SourceManifest } from "./types";
 import { firstMistake } from "../redirects/file";
 import { mayBeShown } from "../workspace/policy";
+import { speak } from "../messages/language";
 import { say } from "../messages/said";
 
 export const DEFAULT_BRAND_DIR = "galley/brand";
@@ -86,14 +87,26 @@ export async function readSavedBrand(site: SiteService, where: BrandLocation): P
       const parsed = parseBrandFile(JSON.parse(brandText));
 
       if (parsed.ok) brand = parsed.brand;
-      else problem = `The brand file can't be read (${parsed.problem}).`;
+      else {
+        const { issue } = parsed;
+
+        problem = speak(
+          issue?.path
+            ? /* i18n: Brand, when the site's brand file doesn't fit the format. {path} is where in the file, {reason} what is wrong: both technical, in English. */ say({ id: "ongx9z3e", defaultMessage: "The brand file can't be read ({path}: {reason})." }, { path: issue.path, reason: issue.reason })
+            : issue
+              ? /* i18n: Brand, when the site's brand file doesn't fit the format at all. {reason} is what is wrong: technical, in English. */ say({ id: "hwxthdzs", defaultMessage: "The brand file can't be read (the file: {reason})." }, { reason: issue.reason })
+              : /* i18n: Brand, when the site's brand file can't be read. */ say({ id: "bszk5zxt", defaultMessage: "The brand file can't be read (it couldn't be read)." }),
+        );
+      }
     } catch {
       // Where, never what: the parser's own message quotes the file.
       const at = firstMistake(brandText.replace(/^\ufeff/, ""));
       const body = brandText.replace(/^\ufeff/, "");
-      const where = at === null ? "" : ` near line ${body.slice(0, at).split("\n").length}, column ${at - body.lastIndexOf("\n", at - 1)}`;
-
-      problem = `The brand file has a formatting mistake${where}, so it can't be read.`;
+      problem = speak(
+        at === null
+          ? /* i18n: Brand, when the site's brand file (JSON) has a syntax mistake. */ say({ id: "wvjhd2dp", defaultMessage: "The brand file has a formatting mistake, so it can't be read." })
+          : /* i18n: Brand, when the site's brand file (JSON) has a syntax mistake. {line} and {column} say where. */ say({ id: "kka969bj", defaultMessage: "The brand file has a formatting mistake near line {line}, column {column}, so it can't be read." }, { line: body.slice(0, at).split("\n").length, column: at - body.lastIndexOf("\n", at - 1) }),
+      );
     }
   }
   let manifest: SourceManifest = { version: 1, sources: [] };

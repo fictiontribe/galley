@@ -103,13 +103,13 @@ export function fitWidth(text: string, fontPx: number, limit: number): { shown: 
 }
 
 /**
- * The result-display estimates, with the reasoning stated wherever they are
- * shown. These are observations of desktop results, not numbers Google
- * publishes; they only ever produce "idea" findings.
+ * The result-display estimates. These are observations of desktop results,
+ * not numbers Google publishes; they only ever produce "idea" findings, and
+ * every finding that uses them says how they were measured (content-checks.ts).
  */
 export const DISPLAY = {
-  title: { fontPx: 20, limit: 600, reasoning: "Measured at 20 px Arial against a 600 px line, a common observation of desktop results. Google publishes no limit: it cuts titles to fit the screen." },
-  description: { fontPx: 14, limit: 1200, reasoning: "Measured at 14 px Arial against two 600 px lines, about what desktop results show. Google publishes no limit and often writes its own snippet from the page." },
+  title: { fontPx: 20, limit: 600 },
+  description: { fontPx: 14, limit: 1200 },
 } as const;
 
 // ─────────────────────────────────────────────── near-duplicates

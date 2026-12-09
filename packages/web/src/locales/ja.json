@@ -19935,10 +19935,6 @@
     "message": "{count, plural, other {要対応のサイト # 件}}",
     "source": "7c57336f"
   },
-  "vlmffyx7": {
-    "message": "「{source}」を取り込む（{count, number}）",
-    "source": "fb44dd38"
-  },
   "vlpwxxke": {
     "message": "その変更を加えられませんでした。",
     "source": "be498828"

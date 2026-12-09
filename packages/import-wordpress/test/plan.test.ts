@@ -1,8 +1,10 @@
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { loadSiteModel } from "@galley/core/content";
+import { setCatalogForTests, withLanguage } from "@galley/core/messages";
 import type { Collection, Field, SiteModel } from "@galley/core/types";
 import { planImport } from "../src/plan";
+import { listOf } from "../src/speech";
 import { readWxr } from "../src/source/wxr";
 import type { WordPressSite } from "../src/types";
 import { FIXTURES, STARTER, WP_AUTHORS } from "./helpers";
@@ -124,6 +126,27 @@ describe("planning against the real starter", () => {
     expect(answered.items.find((item) => item.sourceId === 101)!.data.author).toBe("tomas-reyes");
   });
 
+  it("says its notes and questions in the language of whoever plans, each note with a code that says what it is about", () => {
+    const team = { entries: { authors: [{ slug: "nell-okafor", title: "Nell Okafor" }] }, mediaPaths: [] };
+
+    setCatalogForTests("ru", {
+      ce00q4cy: "В WordPress автором был(а) «{name}», которого нет в {people}; запись приписана выбранному человеку.",
+      tc3tz3y6: "{count, plural, one {WordPress называет автором {names}.} few {WordPress называет авторами {names}.} many {WordPress называет авторами {names}.} other {WordPress называет авторами {names}.}} Кому приписать записи {collection}? {field}",
+    });
+    try {
+      const plan = withLanguage({ language: "ru", installDefault: null }, () => planImport(wp, starter, { context: team }));
+      const kiln = plan.items.find((item) => item.sourceId === 101)!;
+
+      expect(kiln.notes).toContainEqual({ code: "author-credited", text: expect.stringMatching(/^В WordPress автором был\(а\) «.+», которого нет в /) });
+      expect(plan.questions.find((q) => q.id === "default:blog.author")!.question).toMatch(/^WordPress называет авторами Ana Whitcombe и Sam Okoro\./);
+      const english = planImport(wp, starter, { context: team }).items.find((item) => item.sourceId === 101)!;
+
+      expect(english.notes).toContainEqual({ code: "author-credited", text: expect.stringMatching(/it's credited to the person chosen for the import\.$/) });
+    } finally {
+      setCatalogForTests("ru", null);
+    }
+  });
+
   it("preserves slugs and page hierarchy, rewrites links between imported items, and plans redirects", () => {
     const plan = planImport(wp, starter, { context: people });
     const kilnRoom = plan.items.find((item) => item.sourceId === 303)!;
@@ -206,11 +229,24 @@ describe("planning against a site with different field names", () => {
       status: "published",
     });
     // Category isn't one of the select's choices: left out, and said so.
-    expect(glaze.notes.join(" ")).toMatch(/Beginners\) aren't among the choices for Category/);
+    expect(glaze.notes.map((note) => note.text).join(" ")).toMatch(/Beginners\) aren't among the choices for Category/);
     expect(plan.items.find((item) => item.sourceId === 101)!.data.category).toBe("News");
     // An author who isn't in the people collection is left empty rather than invented.
     expect(plan.items.find((item) => item.sourceId === 101)!.data.byline).toBeUndefined();
     expect(plan.items.find((item) => item.sourceId === 104)!.data.status).toBe("draft");
+  });
+
+  it("tells a scheduled, a private and a draft post apart, so the report groups them as main did", () => {
+    const statuses: Record<number, WordPressSite["items"][number]["status"]> = { 101: "future", 102: "private" };
+    const site = { ...wp, items: wp.items.map((item) => (statuses[item.id] ? { ...item, status: statuses[item.id]! } : item)) };
+    const plan = planImport(site, model([people, articles, sitePages]), { context: { entries: { people: [{ slug: "sam-okoro", title: "Sam Okoro" }] } } });
+    const draftNote = (id: number) => plan.items.find((item) => item.sourceId === id)!.notes.find((note) => /marked as a draft/.test(note.text));
+
+    expect([101, 102, 104].map((id) => [draftNote(id)?.code, draftNote(id)?.text])).toEqual([
+      ["scheduled", "It's scheduled on WordPress, so it's marked as a draft here."],
+      ["private", "It's private on WordPress, so it's marked as a draft here."],
+      ["draft", "It's a draft on WordPress, so it's marked as a draft here."],
+    ]);
   });
 
   it("puts page text into a prose section when pages are built from sections", () => {
@@ -248,5 +284,18 @@ describe("planning against a site with different field names", () => {
     const none = planImport(wp, model([sitePages]));
 
     expect(none.questions[0]!.question).toMatch(/No collection on this site looks like a blog/);
+  });
+});
+
+describe("lists in the import's words", () => {
+  it("join in English as each sentence did before, and through the language's own lists otherwise", () => {
+    const three = model([c("blog", [f("title", "string", true), f("date", "datetime")]), c("news", [f("title", "string", true), f("date", "datetime")]), c("journal", [f("title", "string", true), f("date", "datetime")])]);
+    const asked = planImport(wp, three).questions.find((question) => question.id === "posts-collection")!;
+
+    expect(asked.question).toBe("Posts could go into Blog or News or Journal. Which one should they go into?");
+    expect(listOf(["“Title”", "“Date”", "“Image”"], "and", "every")).toBe("“Title” and “Date” and “Image”");
+    expect(listOf(["Ana", "Sam", "Tomás"], "and", "last")).toBe("Ana, Sam and Tomás");
+    expect(withLanguage({ language: "en-XA", installDefault: null }, () => listOf(["Blog", "News", "Journal"], "or", "every"))).toBe("Blog or News or Journal");
+    expect(withLanguage({ language: "fr", installDefault: null }, () => listOf(["Blog", "News", "Journal"], "or", "every"))).toBe("Blog, News ou Journal");
   });
 });

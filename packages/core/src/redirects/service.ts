@@ -28,7 +28,7 @@ import type { EventBus, GalleyConfig, Job, SettingsService, SiteModel, SiteRegis
 import { hashContent } from "../workspace/files";
 import { writeRefusal } from "../workspace/policy";
 import { checkRedirects, hostUsage } from "./check";
-import { applyCloudflare, checkCloudflare, CLOUDFLARE_API, hostnameProblem, itemsHash, missingPermissionError, planCloudflare, probeCloudflare, removeCloudflare, desiredItems, type CloudflareApi, type CloudflareTarget } from "./cloudflare";
+import { applyCloudflare, CHECKING_CLOUDFLARE, checkCloudflare, CLOUDFLARE_API, hostnameProblem, itemsHash, missingPermissionError, planCloudflare, probeCloudflare, removeCloudflare, desiredItems, type CloudflareApi, type CloudflareTarget } from "./cloudflare";
 import { planDerived, safeToWrite, vercelHash, type DerivedPlan } from "./derived";
 import { readList, serializeList, type ReadList } from "./file";
 import { exportInfo, renderExport } from "./generate";
@@ -39,11 +39,12 @@ import { asGeneratedRedirects } from "./generated";
 export { slashStyleOf } from "./locate";
 import { canonicalOrder } from "./match";
 import { hostOf as hostOfUrl, isAbsoluteUrl, isWildcard, lookupKey } from "./path";
-import { parseRedirects } from "./parse";
+import { parseRedirects, WORDPRESS_LIST } from "./parse";
 import { reviewImport } from "./review";
 import { siteRoutes, type SiteRoutes } from "./routes";
 import { readState, updateState } from "./state";
 import { traceAddress } from "./trace";
+import { listed } from "./words";
 import { mayBeShown } from "../workspace/policy";
 import type {
   CloudflareCheck,
@@ -134,9 +135,27 @@ function siteHostsOf(model: SiteModel, extra: string[] = []): string[] {
 function suggestHost(site: SiteService): { id: RedirectHostId; reason: string } | undefined {
   const has = (path: string) => existsSync(site.resolvePath(path));
 
-  if (has("netlify.toml")) return { id: "netlify", reason: "This site has a netlify.toml file, so it looks like it's on Netlify." };
-  if (has("vercel.json")) return { id: "vercel", reason: "This site has a vercel.json file, so it looks like it's on Vercel." };
-  if (has("wrangler.toml") || has("wrangler.json") || has("wrangler.jsonc")) return { id: "cloudflare", reason: "This site has a Wrangler file, so it looks like it's on Cloudflare." };
+  if (has("netlify.toml")) {
+    return {
+      id: "netlify",
+      // i18n: Redirects: under “Where is this site hosted?”, why Netlify is suggested. netlify.toml is a file name.
+      reason: speak(say({ id: "y22zn82y", defaultMessage: "This site has a netlify.toml file, so it looks like it's on Netlify." })),
+    };
+  }
+  if (has("vercel.json")) {
+    return {
+      id: "vercel",
+      // i18n: Redirects: under “Where is this site hosted?”, why Vercel is suggested. vercel.json is a file name.
+      reason: speak(say({ id: "f5k6pwje", defaultMessage: "This site has a vercel.json file, so it looks like it's on Vercel." })),
+    };
+  }
+  if (has("wrangler.toml") || has("wrangler.json") || has("wrangler.jsonc")) {
+    return {
+      id: "cloudflare",
+      // i18n: Redirects: under “Where is this site hosted?”, why Cloudflare is suggested. Wrangler is Cloudflare's tool for publishing sites; its settings file is wrangler.toml.
+      reason: speak(say({ id: "yg3dwq9q", defaultMessage: "This site has a Wrangler file, so it looks like it's on Cloudflare." })),
+    };
+  }
   return undefined;
 }
 
@@ -276,10 +295,15 @@ export function createRedirectsService(options: RedirectsServiceOptions): Redire
     const keyConfigured = Boolean(await options.settings.readSecret("cloudflare").catch(() => null));
     const outOfDate = state.cloudflare ? itemsHash(desiredItems(canonicalOrder(list), state.cloudflare.hostnames).items) !== state.cloudflare.itemsHash : false;
     const jobId = lastJob.get(site.id) ?? null;
-    let reason: string;
-
-    if (usageOver) reason = `This list is longer than Cloudflare's file takes (${HOST_INFO.cloudflare.limits.static!.toLocaleString("en-US")} exact addresses and ${HOST_INFO.cloudflare.limits.dynamic} wildcards), so the extra ones only work if they're set on Cloudflare.`;
-    else reason = "The file that travels with the site already covers this list. Setting them on Cloudflare as well makes them work at your domain even before a page is published, and for any site on it.";
+    const reason = usageOver
+      ? /* i18n: Redirects, Also set them on Cloudflare: why setting them on Cloudflare (Bulk Redirects) is suggested. {exact} and {wildcards} are the limits of Cloudflare's _redirects file (2,000 and 100). */ say(
+          { id: "yif8b28a", defaultMessage: "This list is longer than Cloudflare's file takes ({exact, plural, one {# exact address} other {# exact addresses}} and {wildcards, plural, one {# wildcard} other {# wildcards}}), so the extra ones only work if they're set on Cloudflare." },
+          { exact: HOST_INFO.cloudflare.limits.static!, wildcards: HOST_INFO.cloudflare.limits.dynamic! },
+        )
+      : /* i18n: Redirects, Also set them on Cloudflare: what setting them on Cloudflare (Bulk Redirects) adds when the site's own file already holds the list. */ say({
+          id: "czuc1ml6",
+          defaultMessage: "The file that travels with the site already covers this list. Setting them on Cloudflare as well makes them work at your domain even before a page is published, and for any site on it.",
+        });
     return {
       relevant: host === "cloudflare",
       keyConfigured,
@@ -287,7 +311,7 @@ export function createRedirectsService(options: RedirectsServiceOptions): Redire
       accountFrom: fromDeploy ? "deploy" : model.redirects?.cloudflare?.account ? "config" : null,
       hostnames,
       recommended: usageOver,
-      reason,
+      reason: speak(reason),
       permissions: CLOUDFLARE_BULK_PERMISSIONS,
       last: state.cloudflare,
       outOfDate,
@@ -343,11 +367,17 @@ export function createRedirectsService(options: RedirectsServiceOptions): Redire
     // So the offer can stay on a list that already has redirects, until these are in it.
     const inList = new Set(list.map((redirect) => lookupKey(redirect.from)));
     const candidates = [
-      { path: "wordpress-import/redirects.mjs", label: "The WordPress import's redirects" },
-      { path: "wordpress-import/_redirects", label: "The WordPress import's redirects" },
+      { path: "wordpress-import/redirects.mjs", label: speak(WORDPRESS_LIST) },
+      { path: "wordpress-import/_redirects", label: speak(WORDPRESS_LIST) },
     ];
 
-    if (derived && (derived.state === "foreign" || derived.state === "hand-edited") && derived.current) candidates.push({ path: derived.path, label: `The redirects already in ${derived.path}` });
+    if (derived && (derived.state === "foreign" || derived.state === "hand-edited") && derived.current) {
+      candidates.push({
+        path: derived.path,
+        // i18n: Redirects: the name of a list of redirects the site's own host file already holds, offered to bring in. {path} is the file's path, such as public/_redirects.
+        label: speak(say({ id: "y3eruym4", defaultMessage: "The redirects already in {path}" }, { path: derived.path })),
+      });
+    }
     const seen = new Set<string>();
 
     for (const candidate of candidates) {
@@ -635,12 +665,16 @@ export function createRedirectsService(options: RedirectsServiceOptions): Redire
         .then((settings) => settings.author?.name?.trim() || undefined)
         .catch(() => undefined);
 
-      handle.update({ siteId: site.id, detail: "Checking Cloudflare…", progress: 0 });
+      handle.update({ siteId: site.id, detail: speak(CHECKING_CLOUDFLARE), progress: 0 });
       lastJob.set(site.id, handle.id);
       void applyCloudflare(context.api, context.target, context.list, input.planId, (progress) => handle.update({ detail: progress.detail, ...(progress.progress !== undefined ? { progress: progress.progress } : {}) }))
         .then(async (record) => {
           await updateState(options.home, site.id, (state) => ({ ...state, cloudflare: { ...record, ...(who ? { who } : {}) } }));
-          handle.finish("done", { progress: 1, detail: `Cloudflare now has ${record.items.toLocaleString("en-US")} ${record.items === 1 ? "redirect" : "redirects"} for ${record.hostnames.join(", ")}.` });
+          handle.finish("done", {
+            progress: 1,
+            // i18n: The end of setting the redirects on Cloudflare (Bulk Redirects). {count} is how many redirects Cloudflare now has; {hostnames} the site's domains, a list (www.example.com, example.com).
+            detail: speak(say({ id: "npa32exd", defaultMessage: "Cloudflare now has {count, plural, one {# redirect} other {# redirects}} for {hostnames}." }, { count: record.items, hostnames: listed(record.hostnames, "comma") })),
+          });
         })
         .catch((error: unknown) => {
           const shaped = error instanceof GalleyError ? error : new GalleyError("internal", say({ id: "jzh0w7dn", defaultMessage: "Setting the redirects on Cloudflare stopped unexpectedly. Check Cloudflare and try again." }), error instanceof Error ? error.message : String(error));
@@ -720,14 +754,21 @@ function validateList(list: Redirect[]): void {
   if (!Array.isArray(list)) throw new GalleyError("invalid", say({ id: "l15urpt4", defaultMessage: "The redirects should be a list." }));
   if (list.length > 200_000) throw new GalleyError("invalid", say({ id: "y2ieukz4", defaultMessage: "That's more redirects than one list can hold here (200,000)." }));
   list.forEach((redirect, index) => {
-    const where = `Redirect ${index + 1}`;
+    const number = index + 1;
 
-    if (typeof redirect?.from !== "string" || !redirect.from.startsWith("/")) throw new GalleyError("invalid", say({ id: "wg3g9wn3", defaultMessage: "{where}: the old address must start with “/”." }, { where }));
-    if (/\s/.test(redirect.from)) throw new GalleyError("invalid", say({ id: "prxrwko1", defaultMessage: "{where}: the old address has a space in it. Write spaces as %20." }, { where }));
-    if (redirect.from.includes("*") && !redirect.from.endsWith("/*")) throw new GalleyError("invalid", say({ id: "m12wkrq1", defaultMessage: "{where}: a wildcard must end the address, as in “/blog/*”." }, { where }));
-    if (typeof redirect.to !== "string" || redirect.to.trim() === "") throw new GalleyError("invalid", say({ id: "a0ol4t6a", defaultMessage: "{where} ({from}) needs a new address." }, { where, from: redirect.from }));
-    if (!redirect.to.startsWith("/") && !isAbsoluteUrl(redirect.to)) throw new GalleyError("invalid", say({ id: "mzg35pww", defaultMessage: "{where} ({from}): the new address must start with “/” or “https://”." }, { where, from: redirect.from }));
-    if (![301, 302, 307, 308].includes(redirect.status)) throw new GalleyError("invalid", say({ id: "t8s265ec", defaultMessage: "{where} ({from}): choose permanent or temporary." }, { where, from: redirect.from }));
-    if (redirect.note !== undefined && (typeof redirect.note !== "string" || redirect.note.length > 500)) throw new GalleyError("invalid", say({ id: "ee72vog1", defaultMessage: "{where} ({from}): keep the note under 500 characters." }, { where, from: redirect.from }));
+    // i18n: Refusing to save the redirects list. {number} is the redirect's place in the list (1 for the first).
+    if (typeof redirect?.from !== "string" || !redirect.from.startsWith("/")) throw new GalleyError("invalid", say({ id: "wg3g9wn3", defaultMessage: "Redirect {number}: the old address must start with “/”." }, { number }));
+    // i18n: Refusing to save the redirects list. {number} is the redirect's place in the list (1 for the first).
+    if (/\s/.test(redirect.from)) throw new GalleyError("invalid", say({ id: "prxrwko1", defaultMessage: "Redirect {number}: the old address has a space in it. Write spaces as %20." }, { number }));
+    // i18n: Refusing to save the redirects list. {number} is the redirect's place in the list (1 for the first).
+    if (redirect.from.includes("*") && !redirect.from.endsWith("/*")) throw new GalleyError("invalid", say({ id: "m12wkrq1", defaultMessage: "Redirect {number}: a wildcard must end the address, as in “/blog/*”." }, { number }));
+    // i18n: Refusing to save the redirects list. {number} is the redirect's place in the list (1 for the first); {from} its old address, a path.
+    if (typeof redirect.to !== "string" || redirect.to.trim() === "") throw new GalleyError("invalid", say({ id: "a0ol4t6a", defaultMessage: "Redirect {number} ({from}) needs a new address." }, { number, from: redirect.from }));
+    // i18n: Refusing to save the redirects list. {number} is the redirect's place in the list (1 for the first); {from} its old address, a path.
+    if (!redirect.to.startsWith("/") && !isAbsoluteUrl(redirect.to)) throw new GalleyError("invalid", say({ id: "mzg35pww", defaultMessage: "Redirect {number} ({from}): the new address must start with “/” or “https://”." }, { number, from: redirect.from }));
+    // i18n: Refusing to save the redirects list. {number} is the redirect's place in the list (1 for the first); {from} its old address, a path. Permanent and temporary are the two kinds of redirect.
+    if (![301, 302, 307, 308].includes(redirect.status)) throw new GalleyError("invalid", say({ id: "t8s265ec", defaultMessage: "Redirect {number} ({from}): choose permanent or temporary." }, { number, from: redirect.from }));
+    // i18n: Refusing to save the redirects list. {number} is the redirect's place in the list (1 for the first); {from} its old address, a path.
+    if (redirect.note !== undefined && (typeof redirect.note !== "string" || redirect.note.length > 500)) throw new GalleyError("invalid", say({ id: "ee72vog1", defaultMessage: "Redirect {number} ({from}): keep the note under 500 characters." }, { number, from: redirect.from }));
   });
 }
