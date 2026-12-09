@@ -3048,7 +3048,7 @@
     "source": "f2ca7142"
   },
   "dwqmqyqz": {
-    "message": "{hook, select, beforePublish {Шаг, который проверяет каждую публикацию до её начала} afterPublish {Шаг после каждой публикации} afterDeploy {Шаг после каждого размещения сайта в интернете} onSubmission {Шаг при каждой заявке из формы} other {Шаг при событии «{hook}»}}",
+    "message": "{hook, select, beforePublish {Шаг контроля перед каждой публикацией} afterPublish {Шаг после каждой публикации} afterDeploy {Шаг после каждого размещения сайта в интернете} onSubmission {Шаг при каждой заявке из формы} other {Шаг при событии «{hook}»}}",
     "source": "8e8dd37f"
   },
   "dxfov1me": {
