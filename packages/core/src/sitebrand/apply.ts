@@ -9,7 +9,9 @@
  */
 import { contrastRatio, formatLike, normalizeColor } from "./color";
 import { scanDeclared, splitFamilies, type DeclaredVar } from "./declared";
-import { fontRoleFromName, roleFromName, roleWords } from "./proposal";
+import { speak } from "../messages/language";
+import { say } from "../messages/said";
+import { fontRoleFromName, roleFromName, rolePhrase, roleStart } from "./proposal";
 import type { ApplyPlan, SiteBrandFile, TokenEdit } from "./types";
 
 export interface ApplyResult {
@@ -43,35 +45,38 @@ export function planApply(brand: SiteBrandFile, file: string, content: string, i
     return plainest.length === 1 ? plainest[0]! : found.length ? "many" : null;
   };
 
+  let accentEdited = false;
+
   for (const color of brand.colors) {
     if (color.role === "other") continue;
     const target = pickFor(color.role, (v) => v.kind === "color" && roleFromName(v.name) === color.role, color.token);
-    const label = roleWords(color.role).replace(/^./, (c) => c.toUpperCase());
+    const label = speak(roleStart(color.role));
 
-    if (target === null) {
-      notes.push(`${label} (${color.value}): the file has no property for it, so it wasn't added.`);
-      continue;
-    }
-    if (target === "many") {
-      notes.push(`${label} (${color.value}): more than one property could hold it, so none was changed.`);
+    if (target === null || target === "many") {
+      // i18n: Brand, a note before applying the brand to the site's tokens file. {role} is a colour role starting the sentence, such as “Muted text”; {value} a colour value such as #6B7280.
+      notes.push(speak(say({ id: "zglfw6hx", defaultMessage: "{why, select, none {{role} ({value}): the file has no property for it, so it wasn't added.} other {{role} ({value}): more than one property could hold it, so none was changed.}}" }, { why: target === null ? "none" : "many", role: roleStart(color.role), value: color.value })));
       continue;
     }
     usedTokens.add(target.name);
     after.set(target.name, color.value);
     if (normalizeColor(target.resolved) === color.value.toUpperCase()) continue;
     if (/var\(/.test(target.raw)) {
-      notes.push(`${target.name} takes its value from another property, so it was left as it is.`);
+      // i18n: Brand, a note before applying the brand to the site's tokens file. {property} is a CSS property's name, such as --color-accent.
+      notes.push(speak(say({ id: "dk0nmbhz", defaultMessage: "{property} takes its value from another property, so it was left as it is." }, { property: target.name })));
       continue;
     }
     edits.push({ token: target.name, line: target.line, before: target.raw, after: formatLike(color.value, target.raw), label, start: target.start, end: target.end });
+    if (color.role === "accent") accentEdited = true;
   }
   for (const font of brand.typography.fonts) {
     if (font.role === "other") continue;
     const target = pickFor(font.role, (v) => v.kind === "font" && fontRoleFromName(v.name) === font.role, font.token);
-    const label = `${font.role === "display" ? "Headings" : font.role === "body" ? "Body text" : "Code"} font`;
+    // i18n: Brand, the name of a font in the list of changes applying the brand would make.
+    const label = speak(say({ id: "rhjkd1za", defaultMessage: "{role, select, display {Headings font} body {Body text font} other {Code font}}" }, { role: font.role }));
 
     if (target === null || target === "many") {
-      notes.push(`${label} (${font.family}): ${target === null ? "the file has no property for it" : "more than one property could hold it"}, so it wasn't changed.`);
+      // i18n: Brand, a note before applying the brand to the site's tokens file. {family} is a font's name.
+      notes.push(speak(say({ id: "ua8qw7ip", defaultMessage: "{why, select, none {{role, select, display {Headings font} body {Body text font} other {Code font}} ({family}): the file has no property for it, so it wasn't changed.} other {{role, select, display {Headings font} body {Body text font} other {Code font}} ({family}): more than one property could hold it, so it wasn't changed.}}" }, { why: target === null ? "none" : "many", role: font.role, family: font.family })));
       continue;
     }
     usedTokens.add(target.name);
@@ -89,14 +94,23 @@ export function planApply(brand: SiteBrandFile, file: string, content: string, i
     const installedHere = [...installed].some((family) => family.toLowerCase().replace(/\s+variable$/, "") === font.family.toLowerCase().replace(/\s+variable$/, ""));
 
     if (!installedHere) {
-      notes.push(`${font.family} isn't installed in this site, so pages show the next font in the list (${families.slice(1, 3).join(", ") || "the browser's default"}) until it is — for example by adding @fontsource-variable/${font.family.toLowerCase().replace(/\s+variable$/, "").replace(/\s+/g, "-")}.`);
+      const next = families.slice(1, 3).join(", ");
+      const fontPackage = `@fontsource-variable/${font.family.toLowerCase().replace(/\s+variable$/, "").replace(/\s+/g, "-")}`;
+
+      notes.push(
+        speak(
+          next
+            ? /* i18n: Brand, a note before applying the brand: a font the site doesn't have yet. {family} is the font's name; {next} the fonts the pages fall back to; {package} a package name to install, kept as it is. */ say({ id: "pjs6s5cj", defaultMessage: "{family} isn't installed in this site, so pages show the next font in the list ({next}) until it is — for example by adding {package}." }, { family: font.family, next, package: fontPackage })
+            : /* i18n: Brand, a note before applying the brand: a font the site doesn't have yet. {family} is the font's name; {package} a package name to install, kept as it is. */ say({ id: "ccwx7k5a", defaultMessage: "{family} isn't installed in this site, so pages show the next font in the list (the browser's default) until it is — for example by adding {package}." }, { family: font.family, package: fontPackage }),
+        ),
+      );
     }
   }
   // Properties that follow the accent but have no brand value of their own.
-  if (edits.some((e) => e.label === "Accent")) {
+  if (accentEdited) {
     const followers = root.filter((v) => v.kind === "color" && /accent/.test(v.name) && !usedTokens.has(v.name)).map((v) => v.name);
 
-    if (followers.length) notes.push(`Left as they were (the brand has no value for them): ${followers.join(", ")}.`);
+    if (followers.length) notes.push(/* i18n: Brand, a note before applying the brand to the site's tokens file. {properties} lists CSS property names, separated by commas. */ speak(say({ id: "zeg1st8j", defaultMessage: "Left as they were (the brand has no value for them): {properties}." }, { properties: followers.join(", ") })));
   }
   // Contrast after the change, for the pairs the file's own names describe.
   const warnings: string[] = [];
@@ -119,7 +133,7 @@ export function planApply(brand: SiteBrandFile, file: string, content: string, i
     if (!fg || !bg) continue;
     const ratio = contrastRatio(fg, bg);
 
-    if (ratio < (text === "accent" ? 3 : 4.5)) warnings.push(`${roleWords(text).replace(/^./, (c) => c.toUpperCase())} on the ${roleWords(ground)} would be ${ratio.toFixed(1)}:1, which is hard to read.`);
+    if (ratio < (text === "accent" ? 3 : 4.5)) warnings.push(/* i18n: Brand, a warning before applying the brand. {text} is a colour role starting the sentence, such as “Muted text”; {ground} a colour role, such as “background”; {ratio} a contrast ratio such as 2.9. */ speak(say({ id: "v0tviei4", defaultMessage: "{text} on the {ground} would be {ratio}:1, which is hard to read." }, { text: roleStart(text), ground: rolePhrase(ground), ratio: ratio.toFixed(1) })));
   }
   let next = content;
 

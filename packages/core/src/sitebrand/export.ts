@@ -18,6 +18,7 @@ import { GalleyError } from "../errors";
 import { parseColor } from "./color";
 import { parseBrandFile } from "./schema";
 import type { BrandProposal, ScaleStep, SiteBrandFile, SourceManifest } from "./types";
+import { speak } from "../messages/language";
 import { say } from "../messages/said";
 
 export const BUNDLE_KIND = "site-brand-bundle";
@@ -44,7 +45,13 @@ export function readBundle(value: unknown): { brand: SiteBrandFile; guide: strin
   if (raw.kind !== BUNDLE_KIND || raw.version !== 1) throw new GalleyError("invalid", say({ id: "hnhmyfzg", defaultMessage: "That file isn't a brand. Export one from a site's Brand screen first." }));
   const parsed = parseBrandFile(raw.brand);
 
-  if (!parsed.ok) throw new GalleyError("invalid", say({ id: "j6b2bzeo", defaultMessage: "That brand file can't be used: {problem}." }, { problem: parsed.problem }));
+  if (!parsed.ok) {
+    // i18n: Brand, importing another site's brand that doesn't fit. {problem} is a technical description in English: where in the file, and what is wrong.
+    if (parsed.issue?.path) throw new GalleyError("invalid", say({ id: "j6b2bzeo", defaultMessage: "That brand file can't be used: {problem}." }, { problem: `${parsed.issue.path}: ${parsed.issue.reason}` }));
+    // i18n: Brand, importing another site's brand that doesn't fit at all. {reason} is a technical description in English of what is wrong.
+    if (parsed.issue) throw new GalleyError("invalid", say({ id: "xdfvtkdd", defaultMessage: "That brand file can't be used: the file: {reason}." }, { reason: parsed.issue.reason }));
+    throw new GalleyError("invalid", say({ id: "dqia4ipw", defaultMessage: "That brand file can't be used: it couldn't be read." }));
+  }
   const guide = typeof raw.guide === "string" ? raw.guide.slice(0, 100_000) : null;
   const sources: SourceManifest = raw.sources && raw.sources.version === 1 && Array.isArray(raw.sources.sources) ? { version: 1, sources: raw.sources.sources.slice(0, 40).map((s) => ({ ...s, stored: "outside" as const, file: undefined as never })) } : { version: 1, sources: [] };
 
@@ -59,7 +66,17 @@ export function proposalFromBundle(bundle: { brand: SiteBrandFile; guide: string
     from: "material",
     brand: { ...bundle.brand, name: siteName, updatedAt: now.toISOString(), tokensFile: undefined as never },
     questions: [],
-    findings: [{ id: "imported", kind: "note", text: `Imported from another site's brand${bundle.brand.name ? ` (${bundle.brand.name})` : ""}. Check it against this site before saving.` }],
+    findings: [
+      {
+        id: "imported",
+        kind: "note",
+        text: speak(
+          bundle.brand.name
+            ? /* i18n: Brand, a note on a brand brought in from another site's export. {name} is that brand's name. */ say({ id: "cfsmdn8y", defaultMessage: "Imported from another site's brand ({name}). Check it against this site before saving." }, { name: bundle.brand.name })
+            : /* i18n: Brand, a note on a brand brought in from another site's export. */ say({ id: "kq481ot8", defaultMessage: "Imported from another site's brand. Check it against this site before saving." }),
+        ),
+      },
+    ],
     pendingSources: [],
     cost: null,
     model: null,

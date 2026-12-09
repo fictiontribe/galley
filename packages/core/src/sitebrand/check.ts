@@ -11,7 +11,9 @@
 import { contrastRatio, deltaE, normalizeColor } from "./color";
 import { scanDeclared, splitFamilies } from "./declared";
 import type { MergedMeasurements } from "./measured";
-import { roleWords } from "./proposal";
+import { speak } from "../messages/language";
+import { say } from "../messages/said";
+import { rolePhrase, roleStart } from "./proposal";
 import type { BrandCheckItem, DriftReport, SiteBrandFile } from "./types";
 
 const COLOR_LITERAL = /#[0-9a-fA-F]{8}\b|#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3,4}\b|rgba?\([^)]*\)|hsla?\([^)]*\)|oklch\([^)]*\)|oklab\([^)]*\)/g;
@@ -43,14 +45,18 @@ export function checkChanges(brand: SiteBrandFile, files: ChangedFile[], options
           const hex = normalizeColor(match[0]);
 
           if (!hex || hex.length > 7 || known.some((k) => deltaE(k, hex) < 2.5)) continue;
-          items.push({ kind: "colour", text: `${hex} isn't one of the brand's colours.${brand.tokensFile ? ` Use one of the properties in ${brand.tokensFile}.` : ""}`, path: file.path, line, value: hex });
+          const said = brand.tokensFile
+            ? /* i18n: Brand check of the changes waiting in Proof: a colour that isn't the brand's. {hex} is a colour value; {file} the site's tokens file. */ say({ id: "na7ahhug", defaultMessage: "{hex} isn't one of the brand's colours. Use one of the properties in {file}." }, { hex, file: brand.tokensFile })
+            : /* i18n: Brand check of the changes waiting in Proof: a colour that isn't the brand's. {hex} is a colour value such as #FF0000. */ say({ id: "a8glv8xn", defaultMessage: "{hex} isn't one of the brand's colours." }, { hex });
+
+          items.push({ kind: "colour", text: speak(said), path: file.path, line, value: hex });
         }
         const declared = /(?:font-family|--font[\w-]*)\s*:\s*([^;{}]+)/i.exec(text);
 
         if (declared && families.size) {
           const first = splitFamilies(declared[1]!)[0];
 
-          if (first && !/var\(/.test(first) && !GENERIC.test(first) && !families.has(fontKey(first))) items.push({ kind: "font", text: `“${first}” isn't one of the brand's fonts.`, path: file.path, line, value: first });
+          if (first && !/var\(/.test(first) && !GENERIC.test(first) && !families.has(fontKey(first))) items.push({ kind: "font", text: /* i18n: Brand check of the changes waiting in Proof: a font that isn't the brand's. {font} is the font's name. */ speak(say({ id: "b4imoh3d", defaultMessage: "“{font}” isn't one of the brand's fonts." }, { font: first })), path: file.path, line, value: first });
         }
       }
       // The tokens file changed: do the brand's pairs still read?
@@ -67,7 +73,7 @@ export function checkChanges(brand: SiteBrandFile, files: ChangedFile[], options
           const bg = now(ground.token) ?? ground.value;
           const ratio = contrastRatio(fg, bg);
 
-          if (ratio < 4.5 && pair.ratio >= 4.5) items.push({ kind: "contrast", text: `${roleWords(text.role).replace(/^./, (c) => c.toUpperCase())} on the ${roleWords(ground.role)} is now ${ratio.toFixed(1)}:1, which is hard to read.`, path: file.path });
+          if (ratio < 4.5 && pair.ratio >= 4.5) items.push({ kind: "contrast", text: /* i18n: Brand check of the changes waiting in Proof: colours that became hard to read. {text} is a colour role starting the sentence, such as “Muted text”; {ground} a colour role, such as “background”; {ratio} a contrast ratio such as 3.9. */ speak(say({ id: "bswfkajt", defaultMessage: "{text} on the {ground} is now {ratio}:1, which is hard to read." }, { text: roleStart(text.role), ground: rolePhrase(ground.role), ratio: ratio.toFixed(1) })), path: file.path });
         }
       }
     }
@@ -77,7 +83,7 @@ export function checkChanges(brand: SiteBrandFile, files: ChangedFile[], options
           const pattern = new RegExp(`(^|[^\\p{L}])(${word.not.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})(?=$|[^\\p{L}])`, "iu");
           const found = pattern.exec(text);
 
-          if (found) items.push({ kind: "words", text: `“${found[2]}” — the brand guide says “${word.say}”.`, path: file.path, line, value: found[2]! });
+          if (found) items.push({ kind: "words", text: /* i18n: Brand check of the changes waiting in Proof: a word the brand's voice guide says to avoid. {found} is the word as written; {instead} the word the guide asks for. */ speak(say({ id: "kha4nrp9", defaultMessage: "“{found}” — the brand guide says “{instead}”." }, { found: found[2]!, instead: word.say })), path: file.path, line, value: found[2]! });
         }
       }
     }

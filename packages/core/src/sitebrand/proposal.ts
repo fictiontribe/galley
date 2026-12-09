@@ -12,6 +12,8 @@
  *      measured, conflicts between sources turned into questions, quotes
  *      checked against the real copy, near-duplicate colours flagged.
  */
+import { speak } from "../messages/language";
+import { message, say, type Said } from "../messages/said";
 import { contrastRatio, contrastResult, deltaE, isNeutral, normalizeColor, parseColor } from "./color";
 import type { DeclaredScan } from "./declared";
 import type { Inventory } from "./inventory";
@@ -57,12 +59,23 @@ const ROLE_PATTERNS: Array<[RegExp, ColorRole]> = [
   [/notice|warning/, "notice"],
 ];
 
-/** Where on the site something was seen, in words: "on the home page", "on /about/ and /contact/"; empty when nowhere is known. */
+// i18n: Brand, a page's name inside “on {page}”, for the site's home page.
+const HOME_PAGE = message({ id: "eoho08tf", defaultMessage: "the home page" });
+
+/** Where on the site something was seen: "on the home page", "on /about/ and /contact/"; null when nowhere is known. */
+export function pagesSaid(pages: readonly string[]): Said | null {
+  const named = [...new Set(pages.filter((page) => typeof page === "string" && page.trim()))].slice(0, 3).map((page): string | Said => (page === "/" ? say(HOME_PAGE) : page));
+  if (named.length === 0) return null;
+  /* i18n: Brand, where on the site something was seen, at the end of a sentence. {a}, {b} and {c} are pages: an
+     address such as /about/, or “the home page”; {count} is how many are named (1 to 3). */
+  return say({ id: "gcfoz9jr", defaultMessage: "{count, plural, =1 {on {a}} =2 {on {a} and {b}} other {on {a}, {b} and {c}}}" }, { count: named.length, a: named[0]!, b: named[1] ?? "", c: named[2] ?? "" });
+}
+
+/** The same as text in the language of the work in progress; empty when nowhere is known. */
 export function pagesWords(pages: readonly string[]): string {
-  const named = [...new Set(pages.filter((page) => typeof page === "string" && page.trim()))].slice(0, 3).map((page) => (page === "/" ? "the home page" : page));
-  if (named.length === 0) return "";
-  if (named.length === 1) return `on ${named[0]}`;
-  return `on ${named.slice(0, -1).join(", ")} and ${named[named.length - 1]}`;
+  const said = pagesSaid(pages);
+
+  return said ? speak(said) : "";
 }
 
 export function roleFromName(token: string): ColorRole | null {
@@ -104,6 +117,41 @@ const ROLE_WORDS: Record<ColorRole, string> = {
 
 export function roleWords(role: ColorRole): string {
   return ROLE_WORDS[role];
+}
+
+/** The role's key in a message's select: ICU keys can't have hyphens. */
+const ROLE_KEY: Record<ColorRole, string> = {
+  "background": "background",
+  "surface": "surface",
+  "surface-muted": "surfaceMuted",
+  "text": "text",
+  "text-muted": "textMuted",
+  "accent": "accent",
+  "accent-text": "accentText",
+  "accent-strong": "accentStrong",
+  "border": "border",
+  "inverse-background": "inverseBackground",
+  "inverse-text": "inverseText",
+  "positive": "positive",
+  "negative": "negative",
+  "notice": "notice",
+  "other": "other",
+};
+
+/**
+ * A colour role's name inside a sentence ("muted text"), for sentences that
+ * name one or two roles. `roleWords` stays English: it names colours in the
+ * site's brand file.
+ */
+export function rolePhrase(role: ColorRole): Said {
+  // i18n: Brand, a colour role's name inside a sentence, in lower case, such as “for {role}” or “on the {role}”. “Ground” is a background a block of the page sits on; “accent hover” is the accent's colour when the pointer is over it.
+  return say({ id: "ufqtreyu", defaultMessage: "{role, select, background {background} surface {surface} surfaceMuted {muted surface} text {text} textMuted {muted text} accent {accent} accentText {text on the accent} accentStrong {accent hover} border {border} inverseBackground {dark ground} inverseText {text on the dark ground} positive {positive} negative {negative} notice {notice} other {colour}}" }, { role: ROLE_KEY[role] });
+}
+
+/** The same at the start of a sentence ("Muted text on the …"). */
+export function roleStart(role: ColorRole): Said {
+  // i18n: Brand, a colour role's name starting a sentence, such as “{role} on the background would be 2.1:1, which is hard to read.” “Ground” is a background a block of the page sits on; “accent hover” is the accent's colour when the pointer is over it.
+  return say({ id: "dw99bygc", defaultMessage: "{role, select, background {Background} surface {Surface} surfaceMuted {Muted surface} text {Text} textMuted {Muted text} accent {Accent} accentText {Text on the accent} accentStrong {Accent hover} border {Border} inverseBackground {Dark ground} inverseText {Text on the dark ground} positive {Positive} negative {Negative} notice {Notice} other {Colour}}" }, { role: ROLE_KEY[role] });
 }
 
 // ─────────────────────────────────────────────────────────────── candidates
@@ -403,7 +451,7 @@ export interface PackInput {
   notes: string[];
 }
 
-/** What a source without a name is called: the material the person gave. */
+/** What a source without a name is called in the evidence pack the model reads: the material the person gave. */
 const MATERIAL = "your material";
 
 function printEvidence(evidence: Evidence): string {
@@ -536,16 +584,19 @@ export function measuredFindings(measured: MergedMeasurements | null, colors: Br
 
   for (const a of neutrals) for (const b of neutrals) if (a !== b && deltaE(a.hex, b.hex) < 2) close.add(a.hex).add(b.hex);
   if (neutrals.length >= 5 && close.size >= 2) {
-    findings.push({ id: "near-greys", kind: "issue", text: `${neutrals.length} greys in use; ${close.size} are within 2% of each other.`, about: [...close].slice(0, 8) });
+    // i18n: Brand, a finding about the site's greys. {count} is how many greys the pages use; {close} how many of them are nearly the same (2 or more).
+    const text = say({ id: "jp4g9er5", defaultMessage: "{count, plural, other {# greys in use}}; {close, plural, other {# are within 2% of each other}}." }, { count: neutrals.length, close: close.size });
+
+    findings.push({ id: "near-greys", kind: "issue", text: speak(text), about: [...close].slice(0, 8) });
   }
   // A brand colour by the name the brand gives it ("Paper"), else by its role ("the muted text colour"); any other colour by its value.
-  const nameOf = (hex: string) => {
+  const nameOf = (hex: string): string | Said => {
     const brand = colors.find((c) => deltaE(c.value, hex) < 2);
 
     if (!brand) return hex;
     const name = brand.name.trim();
 
-    return name && name.toLowerCase() !== roleWords(brand.role) ? name : `the ${roleWords(brand.role)} colour`;
+    return name && name.toLowerCase() !== roleWords(brand.role) ? name : /* i18n: Brand, a brand colour named by its role inside a sentence about contrast, such as “Body text in the muted text colour on the background colour is 3.1:1.” “Ground” is a background a block of the page sits on. */ say({ id: "v2ev5tz4", defaultMessage: "{role, select, background {the background colour} surface {the surface colour} surfaceMuted {the muted surface colour} text {the text colour} textMuted {the muted text colour} accent {the accent colour} accentText {the text on the accent colour} accentStrong {the accent hover colour} border {the border colour} inverseBackground {the dark ground colour} inverseText {the text on the dark ground colour} positive {the positive colour} negative {the negative colour} notice {the notice colour} other {the colour colour}}" }, { role: ROLE_KEY[brand.role] });
   };
 
   for (const pair of measured.pairs.slice(0, 40)) {
@@ -553,14 +604,22 @@ export function measuredFindings(measured: MergedMeasurements | null, colors: Br
     const needed = headingOnly ? 3 : 4.5;
 
     if (pair.ratio >= needed || pair.ratio < UNKNOWN_GROUND_RATIO || findings.length > 8) continue;
-    const [what, verb] = pair.roles.includes("body") ? ["Body text", "is"] : pair.roles.includes("link") ? ["Links", "are"] : pair.roles.includes("button") ? ["Button text", "is"] : headingOnly ? ["Headings", "are"] : ["Text", "is"];
-    const where = pagesWords(pair.pages);
-    const text = `${what} in ${nameOf(pair.text)} on ${nameOf(pair.background)} ${verb} ${pair.ratio.toFixed(1)}:1${where ? ` ${where}` : ""}.`;
+    const what = pair.roles.includes("body") ? "body" : pair.roles.includes("link") ? "links" : pair.roles.includes("button") ? "button" : headingOnly ? "headings" : "text";
+    const where = pagesSaid(pair.pages);
+    const values = { what, text: nameOf(pair.text), ground: nameOf(pair.background), ratio: pair.ratio.toFixed(1) };
+    const text = where
+      ? /* i18n: Brand, a finding that text is hard to read. {text} and {ground} are colours: a name, a value such as #6B7280, or a role such as “the muted text colour”; {ratio} is a contrast ratio such as 3.1; {where} says on which pages, such as “on /about/ and /contact/”. */ say({ id: "gsky7tul", defaultMessage: "{what, select, body {Body text in {text} on {ground} is {ratio}:1 {where}.} links {Links in {text} on {ground} are {ratio}:1 {where}.} button {Button text in {text} on {ground} is {ratio}:1 {where}.} headings {Headings in {text} on {ground} are {ratio}:1 {where}.} other {Text in {text} on {ground} is {ratio}:1 {where}.}}" }, { ...values, where })
+      : /* i18n: Brand, a finding that text is hard to read. {text} and {ground} are colours: a name, a value such as #6B7280, or a role such as “the muted text colour”; {ratio} is a contrast ratio such as 3.1. */ say({ id: "rwem81es", defaultMessage: "{what, select, body {Body text in {text} on {ground} is {ratio}:1.} links {Links in {text} on {ground} are {ratio}:1.} button {Button text in {text} on {ground} is {ratio}:1.} headings {Headings in {text} on {ground} are {ratio}:1.} other {Text in {text} on {ground} is {ratio}:1.}}" }, values);
 
-    findings.push({ id: `contrast-${pair.text}-${pair.background}`.toLowerCase(), kind: "issue", text: text.charAt(0).toUpperCase() + text.slice(1), about: [pair.text, pair.background] });
+    findings.push({ id: `contrast-${pair.text}-${pair.background}`.toLowerCase(), kind: "issue", text: speak(text), about: [pair.text, pair.background] });
   }
   for (const font of measured.fonts) {
-    if (font.status === "error") findings.push({ id: `font-${slug(font.family)}`, kind: "issue", text: `The font ${font.family} failed to load ${pagesWords(font.pages.slice(0, 1)) || "on a page"}; visitors see the fallback.`, about: [font.family] });
+    if (font.status !== "error") continue;
+    const page = font.pages.find((item) => typeof item === "string" && item.trim());
+    // i18n: Brand, a finding that a font didn't load. {family} is the font's name; {page} is the page's address, such as /about/.
+    const text = say({ id: "etvqs2l6", defaultMessage: "{place, select, home {The font {family} failed to load on the home page; visitors see the fallback.} page {The font {family} failed to load on {page}; visitors see the fallback.} other {The font {family} failed to load on a page; visitors see the fallback.}}" }, { place: page === undefined ? "none" : page === "/" ? "home" : "page", family: font.family, page: page ?? "" });
+
+    findings.push({ id: `font-${slug(font.family)}`, kind: "issue", text: speak(text), about: [font.family] });
   }
   return findings;
 }
@@ -628,23 +687,38 @@ export function buildProposal(input: BuildInput): BrandProposal {
       if (!current || deltaE(current.value, candidate.hex) < 2.5) continue;
       // One document giving two values for a role (a light and a dark theme, say) isn't a disagreement between sources.
       const sameSource = current.evidence.some((e) => e.kind === "source" && e.source === stated.evidence.source);
-      const where = current.evidence.find((e) => e.kind === "page") ? "the site uses" : current.evidence.find((e) => e.kind === "file") ? "the site's styles say" : "another source says";
+      const where = current.evidence.find((e) => e.kind === "page") ? "page" : current.evidence.find((e) => e.kind === "file") ? "file" : "other";
+      const source = stated.evidence.sourceName ?? "";
+      const named = stated.evidence.sourceName ? "yes" : "no";
 
       if (stated.role === "other") continue;
       if (!QUESTION_ROLES.has(stated.role) || sameSource) {
-        if (disagreements.length < 6) disagreements.push({ id: `also-${stated.role}-${candidate.hex}`.toLowerCase(), kind: "note", text: `${stated.evidence.sourceName ?? MATERIAL}${stated.evidence.sourcePage ? ` (p. ${stated.evidence.sourcePage})` : ""} also gives ${candidate.hex} for ${roleWords(stated.role)}; the proposal uses ${current.value}.`, about: [candidate.hex, current.value] });
+        const values = { named, source, hex: candidate.hex, role: rolePhrase(stated.role), value: current.value };
+        const text = stated.evidence.sourcePage
+          ? /* i18n: Brand, a note that a file someone added gives another colour. {source} is the file's name (when {named} is yes); {page} is a page number in it; {hex} and {value} are colour values such as #1A1A1A; {role} is a colour role, such as “muted text”. */ say({ id: "o9uud01s", defaultMessage: "{named, select, yes {{source} (p. {page}) also gives {hex} for {role}; the proposal uses {value}.} other {your material (p. {page}) also gives {hex} for {role}; the proposal uses {value}.}}" }, { ...values, page: stated.evidence.sourcePage })
+          : /* i18n: Brand, a note that a file someone added gives another colour. {source} is the file's name (when {named} is yes); {hex} and {value} are colour values such as #1A1A1A; {role} is a colour role, such as “muted text”. */ say({ id: "yj3lyab6", defaultMessage: "{named, select, yes {{source} also gives {hex} for {role}; the proposal uses {value}.} other {your material also gives {hex} for {role}; the proposal uses {value}.}}" }, values);
+
+        if (disagreements.length < 6) disagreements.push({ id: `also-${stated.role}-${candidate.hex}`.toLowerCase(), kind: "note", text: speak(text), about: [candidate.hex, current.value] });
         continue;
       }
       const id = `q-${stated.role}`;
 
       if (questions.some((q) => q.id === id)) continue;
+      // i18n: Brand, a question when a file someone added and the site disagree about a colour. {source} is the file's name (when {named} is yes); {hex} and {value} are colour values such as #1A1A1A; {role} is a colour role, such as “text”.
+      const text = say({ id: "w2u33v4q", defaultMessage: "{named, select, yes {{source} says} other {your material says}} {hex} for {role}; {where, select, page {the site uses} file {the site's styles say} other {another source says}} {value} — which is right?" }, { named, source, hex: candidate.hex, role: rolePhrase(stated.role), where, value: current.value });
+      const theirs = stated.evidence.sourcePage
+        ? /* i18n: Brand, an answer to that question: the file's colour. {hex} is a colour value; {page} a page number in {source}, the file's name (when {named} is yes). */ say({ id: "mlla83m7", defaultMessage: "{named, select, yes {{hex}, as on page {page} of {source}} other {{hex}, as on page {page} of your material}}" }, { named, source, hex: candidate.hex, page: stated.evidence.sourcePage })
+        : /* i18n: Brand, an answer to that question: the file's colour. {hex} is a colour value; {source} is the file's name (when {named} is yes). */ say({ id: "xh3telk7", defaultMessage: "{named, select, yes {{hex}, as {source} says} other {{hex}, as your material says}}" }, { named, source, hex: candidate.hex });
+      // i18n: Brand, an answer to that question: the colour the proposal has. {value} is a colour value such as #1A1A1A.
+      const ours = say({ id: "ues3bvoc", defaultMessage: "{where, select, page {{value}, as the site uses} file {{value}, as the site's styles say} other {{value}, as another source says}}" }, { where, value: current.value });
+
       questions.push({
         id,
         target: `colors.${stated.role}`,
-        text: `${stated.evidence.sourceName ?? MATERIAL} says ${candidate.hex} for ${roleWords(stated.role)}; ${where} ${current.value} — which is right?`,
+        text: speak(text),
         options: [
-          { label: `${candidate.hex}${stated.evidence.sourcePage ? `, as on page ${stated.evidence.sourcePage} of ${stated.evidence.sourceName ?? MATERIAL}` : `, as ${stated.evidence.sourceName ?? MATERIAL} says`}`, value: candidate.hex, evidence: [stated.evidence] },
-          { label: `${current.value}, as ${where.replace(/ (uses|say|says)$/, "")} ${where.endsWith("uses") ? "uses" : "says"}`, value: current.value, evidence: current.evidence.slice(0, 3) },
+          { label: speak(theirs), value: candidate.hex, evidence: [stated.evidence] },
+          { label: speak(ours), value: current.value, evidence: current.evidence.slice(0, 3) },
         ],
       });
     }
@@ -843,7 +917,7 @@ export function buildProposal(input: BuildInput): BrandProposal {
     ...disagreements,
     ...input.sources
       .filter((s) => s.reading?.instructionsSeen)
-      .map((s): BrandFinding => ({ id: `instructions-${s.source.id}`, kind: "note", text: `${s.source.name} contains text addressed to an assistant. It was read as part of the document and not followed.` })),
+      .map((s): BrandFinding => ({ id: `instructions-${s.source.id}`, kind: "note", text: /* i18n: Brand, a note about a file someone added that has instructions for an AI in it. {name} is the file's name. */ speak(say({ id: "l778wt4a", defaultMessage: "{name} contains text addressed to an assistant. It was read as part of the document and not followed." }, { name: s.source.name })) })),
     ...synthesis.flags.slice(0, 8).map((text, index): BrandFinding => ({ id: `flag-${index + 1}`, kind: "issue", text: text.trim().slice(0, 300) })),
   ].filter((f) => f.text);
 
