@@ -37,6 +37,9 @@ await build({
   target: "node20",
   // vitest belongs to the adapter author's project (an optional peer).
   external: ["vitest"],
+  // The kit never runs in a request's language, so it says everything in English: the engine's catalogs of
+  // translations (core/src/locales) would be megabytes nobody reads.
+  plugins: [{ name: "english-only", setup: (kit) => kit.onLoad({ filter: /[\\/]core[\\/]src[\\/]locales[\\/][^\\/]+\.json$/ }, () => ({ contents: "{}", loader: "json" })) }],
   banner: { js: 'import { createRequire as __kitCreateRequire } from "node:module";\nconst require = __kitCreateRequire(import.meta.url);' },
   legalComments: "none",
   logLevel: "warning",
