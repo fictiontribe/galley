@@ -37,7 +37,8 @@ placements are there. It also turns on the kit's build step in
 when that file has the plain `defineConfig({ … })` shape. Details in
 `docs/forms.md`, "Setting up a site".
 
-**With the integration** (`npx astro add @galleycms/astro`): nothing else. The
+**With the integration** (`npx astro add @galleycms/astro`; the kit is
+not on npm yet): nothing else. The
 integration reads `src/data/scripts.json` (option `scripts.file`) and its
 middleware puts the scripts into every HTML page as it is rendered —
 prerendered pages at build time, on-demand pages per request — so **no

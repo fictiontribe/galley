@@ -18,6 +18,13 @@ entry says how.
 
 - The Language setting marks a language that isn't fully translated yet
   **(beta)**, not **(preview)**, which read like the site's Preview.
+- **The kits and the `galleycms` alias aren't on npm yet.** They didn't
+  reach npm with 0.5.1. npm refused the name `galleycms` as too similar to
+  `galley-cms`, and the release stopped before `@galleycms/astro`,
+  `@galleycms/adapter-kit` and `@galleycms/plugin-kit`. Galley itself is
+  installed as before, with `npx galley-cms` or `npm create galley@latest`.
+  Sites keep the site kit vendored, and adapters and plugins use the kits
+  from a clone of the repository. The docs now say so.
 
 ## 0.5.1 — 2026-12-09
 

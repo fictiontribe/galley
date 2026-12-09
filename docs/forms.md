@@ -89,7 +89,8 @@ from `packages/astro` in place. `GET /api/sites/:siteId/kit` says what a site
 has and what set-up would do; `POST /api/sites/:siteId/kit/setup` runs it as
 a job.
 
-**With the integration** (`npx astro add @galleycms/astro`):
+**With the integration** (`npx astro add @galleycms/astro`; the kit is
+not on npm yet):
 
 ```ts
 // src/content.config.ts — three lines
