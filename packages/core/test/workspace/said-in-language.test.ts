@@ -8,7 +8,9 @@ import http from "node:http";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { setCatalogForTests, withLanguage, type Catalog } from "../../src/messages/language";
+import { runBuild } from "../../src/workspace/build";
 import { startPreviewProxy, type ProxyHandle } from "../../src/workspace/preview/proxy";
+import { parseCloneProgress } from "../../src/workspace/scaffold";
 
 /** Every message, said as its own id: `⟪abcd1234⟫`. */
 const MARKED: Catalog = new Proxy({}, { get: (_, id) => (typeof id === "string" ? `⟪${id}⟫` : undefined) });
@@ -57,5 +59,16 @@ describe("the preview's error pages", () => {
       await english.close();
       await said.close();
     }
+  });
+});
+
+describe("a download's steps and a build's output", () => {
+  it("are said in the language of whoever's work they are", async () => {
+    expect(parseCloneProgress("Receiving objects:  50% (5/10)")).toEqual({ detail: "Downloading", progress: 0.45 });
+    expect(inMarked(() => parseCloneProgress("Receiving objects:  50% (5/10)"))).toEqual({ detail: expect.stringMatching(SAID), progress: 0.45 });
+    const missing = "galley-no-such-program-anywhere build";
+
+    expect((await runBuild(process.cwd(), missing)).output).toMatch(/isn't installed on this computer/);
+    expect((await inMarked(() => runBuild(process.cwd(), missing))).output).toMatch(SAID);
   });
 });
