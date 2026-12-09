@@ -30,6 +30,7 @@ import type { AgentMode, MediaItem, SiteService } from "../types";
 import { checkUpload, mediaExtension } from "../workspace/media";
 import { writeRefusal } from "../workspace/policy";
 import type { MediaMovePlan, MediaMoveRequest, MediaStoreLocation } from "./contract";
+import { inARow } from "./check";
 import { addressProblem, normalizePrefix, publicUrlOf } from "./info";
 import { md5Hex } from "./s3";
 import { getFollowing } from "./net";
@@ -982,7 +983,7 @@ export async function runMove(context: MoveContext, request: MediaMoveRequest): 
       sentences.push(say({ id: "vsn9gaim", defaultMessage: "{count, plural, one {# problem — see the list.} other {# problems — see the list.}}" }, { count: problems.length }));
     }
     sentences.push(PUBLISH_TO_GO_LIVE);
-    const summary = sentences.map(speak).join(" ");
+    const summary = speak(inARow(sentences));
 
     return {
       plan,

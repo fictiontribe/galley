@@ -203,7 +203,7 @@ describe("moving media", { timeout: 240_000 }, () => {
   it("tells whoever moves in their language, and keeps what everyone reads in the shared one", async () => {
     const { storage, site, done } = await setUp();
 
-    setCatalogForTests("fr", { p166v6ly: "Un autre fichier est déjà dans {store} sous le nom « {name} », donc celui-ci reste dans le dépôt.", h1e8roh4: "Publiez pour le mettre en ligne." });
+    setCatalogForTests("fr", { p166v6ly: "Un autre fichier est déjà dans {store} sous le nom « {name} », donc celui-ci reste dans le dépôt.", h1e8roh4: "Publiez pour le mettre en ligne.", gxm9azfe: "{first} {rest}" });
     fake.buckets.get("moves")!.objects.set("lowfield/team/tomas-reyes.webp", { body: Buffer.from("<svg>someone else's</svg>"), contentType: "image/svg+xml", cacheControl: null, metadata: {}, etag: "z", lastModified: new Date() });
     const started = await withLanguage({ language: "fr", installDefault: null }, () => storage.startMove(site, { kind: "move", from: "repository", to: "bucket", keepCopies: true }));
 
@@ -215,6 +215,20 @@ describe("moving media", { timeout: 240_000 }, () => {
     expect(job.detail).toMatch(/ Publiez pour le mettre en ligne\.$/);
     expect(result.problems).toEqual([{ path: PHOTO, reason: "A different file is already in Cloudflare R2 as “lowfield/team/tomas-reyes.webp”, so this one stays in the repository." }]);
     expect(result.summary).toMatch(/ Publish to make it live\.$/);
+    await done();
+  });
+
+  it("joins the summary's sentences as the mover's language does: no space between them in Japanese", async () => {
+    const { storage, site, done } = await setUp();
+
+    setCatalogForTests("ja", { gxm9azfe: "{first}{rest}", h1e8roh4: "公開すると反映されます。" });
+    const started = await withLanguage({ language: "ja", installDefault: null }, () => storage.startMove(site, { kind: "move", from: "repository", to: "bucket", keepCopies: true }));
+
+    for (let i = 0; i < 600 && storage.job(started.id)?.state === "running"; i += 1) await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(storage.job(started.id)!.detail).toMatch(/updated\.公開すると反映されます。$/);
+    // In English, a space between sentences, as main's summary had.
+    expect((await storage.status(site)).lastMove!.summary).toMatch(/updated\. Publish to make it live\.$/);
+    setCatalogForTests("ja", null);
     await done();
   });
 
