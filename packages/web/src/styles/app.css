@@ -71,6 +71,9 @@ html, body { overflow: hidden; }
 .app-nav__chevron { display: inline-flex; color: var(--ink-tertiary); }
 /* Customizing the sidebar: a row takes a grip and small buttons, goes nowhere, and a rule shows where a dragged row would land. Only in the full sidebar. */
 .app-nav__row { gap: var(--space-1); padding-inline-end: 2px; cursor: default; }
+/* The row's tools leave the name little room: a name longer than that (a longer language) takes a second line instead of being cut. */
+.app-nav__row { block-size: auto; min-block-size: 30px; }
+.app-nav__row > .app-nav__text { white-space: normal; overflow-wrap: break-word; hyphens: auto; line-height: 1.25; padding-block: 3px; }
 .app-nav__row[draggable="true"] { cursor: grab; }
 .app-nav__sub > .app-nav__row { padding-inline-start: var(--space-2); }
 .app-nav__grip { color: var(--ink-tertiary); }
