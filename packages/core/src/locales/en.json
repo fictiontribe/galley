@@ -139,12 +139,6 @@
       "src/hosting/gcp-api.ts"
     ]
   },
-  "ae34w3r7": {
-    "message": "Keep the role name under {roleNameMax} characters.",
-    "files": [
-      "src/install/people.ts"
-    ]
-  },
   "aemcbfeb": {
     "message": "This editor is shutting down.",
     "files": [
@@ -570,13 +564,6 @@
     "message": "Check the user's inline policy is the one Galley shows, with this bucket's name and folder.",
     "files": [
       "src/media-storage/bucket-store.ts"
-    ]
-  },
-  "bleh8syh": {
-    "message": "That custom role isn't on this editor any more. Reload the list.",
-    "files": [
-      "../server/src/accounts-routes.ts",
-      "src/install/people.ts"
     ]
   },
   "bm1t0wgi": {
@@ -1314,12 +1301,6 @@
       "../import-wordpress/src/errors.ts"
     ]
   },
-  "dsoakmen": {
-    "message": "“{name}” is a built-in role name. Choose a different name.",
-    "files": [
-      "src/install/people.ts"
-    ]
-  },
   "dsszrz42": {
     "message": "That file is larger than 25 MB. Make it smaller and try again.",
     "files": [
@@ -1942,6 +1923,12 @@
       "src/ai/videos/service.ts"
     ]
   },
+  "fi1kgbyj": {
+    "message": "Someone with that e-mail already has an account here. Sign in instead.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
   "fibf3er3": {
     "message": "list the account's tunnels",
     "description": "A step, after “Cloudflare couldn't”: lower case, in the infinitive.",
@@ -1951,12 +1938,6 @@
   },
   "fjjtbza9": {
     "message": "That doesn't look like an e-mail address. Check it and try again.",
-    "files": [
-      "src/install/people.ts"
-    ]
-  },
-  "fjosmhap": {
-    "message": "This editor can hold at most {maxCustomRoles} custom roles. Delete one before creating another.",
     "files": [
       "src/install/people.ts"
     ]
@@ -2517,6 +2498,12 @@
       "../import-wordpress/src/source/wxr.ts"
     ]
   },
+  "h6r50je4": {
+    "message": "Choose a role: Owner, Editor or Contributor.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
   "h7dpn6le": {
     "message": "Setting up forms and scripts changes the site’s code, and this site’s settings turn that off. Turn on “Allow build mode” in Site settings › Assistant, or have a developer add the kit.",
     "files": [
@@ -2824,6 +2811,12 @@
       "../server/src/themes-routes.ts"
     ]
   },
+  "ibiilzb4": {
+    "message": "Keep the role's name to {name} characters or fewer.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
   "icnjx0og": {
     "message": "Sign in to continue.",
     "files": [
@@ -2849,6 +2842,12 @@
     "message": "That file doesn't exist, so there's nothing to compare.",
     "files": [
       "src/workspace/changes.ts"
+    ]
+  },
+  "iexmj2x4": {
+    "message": "Give the role a name.",
+    "files": [
+      "src/install/people.ts"
     ]
   },
   "if20jxd9": {
@@ -3057,12 +3056,6 @@
       "src/redirects/cloudflare.ts"
     ]
   },
-  "iwilgiw9": {
-    "message": "Keep the role description under {roleDescriptionMax} characters.",
-    "files": [
-      "src/install/people.ts"
-    ]
-  },
   "ix6pzdgc": {
     "message": "Use the folder's full location, starting from the top of the disk.",
     "files": [
@@ -3158,12 +3151,6 @@
     "message": "The account hash is one word from Hosted Images › Developer Resources: the part after imagedelivery.net/.",
     "files": [
       "src/media-storage/images-info.ts"
-    ]
-  },
-  "j44a2pec": {
-    "message": "Choose a base access level: Owner, Editor or Contributor.",
-    "files": [
-      "src/install/people.ts"
     ]
   },
   "j5t3ykqp": {
@@ -3551,6 +3538,12 @@
       "src/hosting/gcp.ts"
     ]
   },
+  "k7bkbcix": {
+    "message": "A role shows at most {screens} screens.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
   "k7ojlkrj": {
     "message": "This item no longer exists. It may have been moved or deleted.",
     "files": [
@@ -3601,12 +3594,6 @@
     "description": "{host} is a web address's host, such as media.example.com. {location} is where the files are kept: a bucket, or a store such as Cloudflare Images. {name} is a file's name.",
     "files": [
       "src/media-storage/move.ts"
-    ]
-  },
-  "kbxv4jvh": {
-    "message": "Choose a role: Owner, Editor or Contributor.",
-    "files": [
-      "src/install/people.ts"
     ]
   },
   "kbybp5wa": {
@@ -3781,12 +3768,6 @@
     "description": "{name} is the title of a plugin's tool.",
     "files": [
       "src/plugins/tools.ts"
-    ]
-  },
-  "l1se8zqu": {
-    "message": "A custom role named “{nextName}” already exists. Choose a different name.",
-    "files": [
-      "src/install/people.ts"
     ]
   },
   "l2kuogrn": {
@@ -4012,6 +3993,12 @@
     "message": "That entry isn't part of a translatable collection.",
     "files": [
       "src/i18n/service.ts"
+    ]
+  },
+  "ltz8wkqg": {
+    "message": "A role's name can't hold control characters, or ones that change the direction of the text.",
+    "files": [
+      "src/install/people.ts"
     ]
   },
   "luvwk3ea": {
@@ -4646,6 +4633,12 @@
       "src/ai/errors.ts"
     ]
   },
+  "nls7v4ld": {
+    "message": "Give a role or a custom role, not both. A custom role gives the role it is based on.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
   "nltlqmt3": {
     "message": "Fly.io didn't send the editor's settings, so nothing was changed. Try again.",
     "files": [
@@ -4961,6 +4954,12 @@
       "src/hosting/cloudflare.ts"
     ]
   },
+  "oedq55xh": {
+    "message": "Name each screen by its id, such as “media” or “forms”.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
   "oeet7drc": {
     "message": "That file can't be shown here.",
     "files": [
@@ -4988,12 +4987,6 @@
     "description": "An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare). A Worker is Cloudflare's name for the site's program there.",
     "files": [
       "src/deploy/http.ts"
-    ]
-  },
-  "ohlyu6xi": {
-    "message": "Someone with that e-mail already has an account here. Sign in instead.",
-    "files": [
-      "src/install/people.ts"
     ]
   },
   "oij75dcg": {
@@ -5153,12 +5146,6 @@
     "description": "A step, after “Fly.io couldn't”: lower case, in the infinitive.",
     "files": [
       "src/hosting/fly.ts"
-    ]
-  },
-  "p9jwo7gs": {
-    "message": "A custom role named “{name}” already exists. Choose a different name.",
-    "files": [
-      "src/install/people.ts"
     ]
   },
   "pa53pb7y": {
@@ -5394,12 +5381,6 @@
       "src/media-storage/bucket-store.ts"
     ]
   },
-  "pzjlb5kf": {
-    "message": "With the server's access token, an account can only be switched off ('{' \"disabled\": true '}'). Switching someone on, a role and an e-mail are an owner's, in People.",
-    "files": [
-      "src/install/people.ts"
-    ]
-  },
   "q03mpn07": {
     "message": "“{folder}” is a file in the repository, not a folder.",
     "files": [
@@ -5588,12 +5569,6 @@
       "src/sitebrand/service.ts"
     ]
   },
-  "qhmubeql": {
-    "message": "Give this role a name.",
-    "files": [
-      "src/install/people.ts"
-    ]
-  },
   "qhybpbno": {
     "message": "attach the address",
     "description": "An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare).",
@@ -5617,6 +5592,12 @@
     "message": "That backup file is damaged or incomplete, so it can't be restored. Download it again or use another backup. {nothingChanged}",
     "files": [
       "src/install/backup.ts"
+    ]
+  },
+  "qkx9qefc": {
+    "message": "This person's role comes from where they sign in. Choose a custom role with the same access, or change their role there.",
+    "files": [
+      "src/install/people.ts"
     ]
   },
   "ql8pd9cs": {
@@ -6016,6 +5997,12 @@
     "description": "A step, after “Google Cloud couldn't”: lower case, in the infinitive.",
     "files": [
       "src/hosting/gcp.ts"
+    ]
+  },
+  "ry70shy8": {
+    "message": "{value1} is a built-in role. Give the custom role another name.",
+    "files": [
+      "src/install/people.ts"
     ]
   },
   "ryfbd5km": {
@@ -6876,6 +6863,12 @@
       "src/site/registry.ts"
     ]
   },
+  "urnbrftc": {
+    "message": "Base a custom role on Editor or Contributor.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
   "urwpt771": {
     "message": "There's nothing to publish — these files match the last published version.",
     "files": [
@@ -7185,6 +7178,12 @@
       "src/deploy/cloudflare.ts"
     ]
   },
+  "w35jr937": {
+    "message": "There's a role called “{name}” here already. Give this one another name.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
   "w3lcca96": {
     "message": "Vercel says the name “{name}” can't be used. Choose a different name.",
     "files": [
@@ -7356,6 +7355,12 @@
       "src/site/starter-download.ts"
     ]
   },
+  "wp7flw0s": {
+    "message": "With the server's access token, an account can only be switched off ('{' \"disabled\": true '}'). Switching someone on, a role and an e-mail are an owner's, in People.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
   "wpl1g0dv": {
     "message": "Say which domain the redirects are for (like www.example.com): a Cloudflare list names it on every line.",
     "files": [
@@ -7372,6 +7377,12 @@
     "message": "The whole disk can't be searched. Choose the folder your sites are in.",
     "files": [
       "src/site/registry.ts"
+    ]
+  },
+  "wpr0u4cp": {
+    "message": "That role isn't on this editor any more. Reload the list.",
+    "files": [
+      "src/install/people.ts"
     ]
   },
   "wqasvs6n": {
@@ -7411,6 +7422,12 @@
     "message": "Add {phrase} in Settings to make videos with {label}.",
     "files": [
       "src/ai/videos/service.ts"
+    ]
+  },
+  "wwtl6576": {
+    "message": "This editor has {roles} custom roles, as many as it keeps. Delete one first.",
+    "files": [
+      "src/install/people.ts"
     ]
   },
   "wx17108p": {
@@ -7865,12 +7882,6 @@
     "message": "The edit didn't say what to change.",
     "files": [
       "src/site/service.ts"
-    ]
-  },
-  "yaz9x4nl": {
-    "message": "A role name can't contain '<' or >.",
-    "files": [
-      "src/install/people.ts"
     ]
   },
   "ybdrtco5": {

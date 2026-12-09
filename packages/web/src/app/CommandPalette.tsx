@@ -1,14 +1,14 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useIntl } from "react-intl";
 import { useNavigate } from "react-router-dom";
 import { requestLeave } from "@/lib/leaveGuard";
 import type { SearchHit } from "@galley/core/types";
 import type { ApiRouteKey } from "@galley/core/api";
-import { isSidebarItemId, type SidebarItemId } from "@galley/core/install/accounts";
-import { useAccount, useMay } from "@/lib/may";
-import { useEffectiveSidebar } from "@/lib/stores/sidebar";
+import { useAccount, useMay, useShows } from "@/lib/may";
 import { api } from "@/lib/api";
 import { collectionIcon, visibleCollections } from "@/lib/collections";
 import { collectionNouns, count } from "@/lib/format";
+import { message, type Descriptor } from "@/lib/intl";
 import { usePendingCount } from "@/lib/stores/changes";
 import { usePreview } from "@/lib/stores/preview";
 import { useHostedInstall } from "@/lib/stores/meta";
@@ -30,24 +30,39 @@ import { useSiteShortcuts } from "@/features/sites/session";
 import { useGroups } from "@/features/sites/store";
 import { useNameOf } from "@/lib/names";
 
+type Group = "go" | "actions" | "sites" | "content";
+
+const GROUP_NAMES: Record<Group, Descriptor> = {
+  // i18n: Command palette heading over the screens and pages it can jump to.
+  go: message({ id: "r783fcbs", defaultMessage: "Go to" }),
+  // i18n: Command palette heading over the things it can do (publish, start the preview, switch the theme).
+  actions: message({ id: "zlrupp6y", defaultMessage: "Actions" }),
+  // i18n: Command palette heading over the other sites it can switch to. Sites is a glossary term.
+  sites: message({ id: "up2cljzf", defaultMessage: "Sites" }),
+  // i18n: Command palette heading over the site's pages whose words match what was typed.
+  content: message({ id: "d0dufli3", defaultMessage: "Content" }),
+};
+
+/* i18n: Command palette hint beside Open the proof and Publish changes: how many changes are
+   waiting to be published. */
+const CHANGES = message({ id: "qvtndday", defaultMessage: "{count, plural, one {# change} other {# changes}}" });
+
 interface Command {
   id: string;
-  group: "Go to" | "Actions" | "Sites" | "Content";
+  group: Group;
   label: string;
   hint?: string;
   icon: IconName;
   run: () => void;
   /** The route this command exists to reach: left out for someone who may not call it. */
   route?: ApiRouteKey;
-  /** Sidebar section this command belongs to: left out when disallowed by the user's role policy. */
-  sidebarItem?: SidebarItemId;
 }
 
 const THEME_ICON: Record<ThemeSetting, IconName> = { light: "sun", dark: "moon", system: "theme-system" };
 
 /** The theme rows: every theme but the one in use ("Switch to dark theme", "Match my system’s theme"). */
 function themeRows(theme: ThemeSetting): Command[] {
-  return themeCommands(theme).map((command) => ({ id: command.id, group: "Actions", label: command.label, icon: THEME_ICON[command.theme], run: () => chooseTheme(command.theme) }));
+  return themeCommands(theme).map((command) => ({ id: command.id, group: "actions", label: command.label, icon: THEME_ICON[command.theme], run: () => chooseTheme(command.theme) }));
 }
 
 /** Labels use typographic apostrophes; a typed one is usually straight. */
@@ -94,6 +109,7 @@ function useSearch(siteId: string | null, query: string): { hits: SearchHit[]; s
 
 /** ⌘K / Ctrl-K: jump to a collection or screen, search content, Proof, Publish, switch site. */
 export function CommandPalette() {
+  const intl = useIntl();
   const open = useChrome((s) => s.paletteOpen);
   const setOpen = useChrome((s) => s.setPaletteOpen);
   const setPublishOpen = useChrome((s) => s.setPublishOpen);
@@ -121,8 +137,8 @@ export function CommandPalette() {
   const listId = useId();
   const { hits, searching } = useSearch(open ? siteId : null, query);
   const may = useMay();
+  const shows = useShows();
   const account = useAccount();
-  const effectiveSidebar = useEffectiveSidebar();
   const hasHost = useHasHost(siteId);
   const theme = useUi((s) => s.theme);
 
@@ -149,51 +165,42 @@ export function CommandPalette() {
 
   const commands = useMemo<Command[]>(() => {
     const go = (to: string) => () => navigate(to);
+    const changes = intl.formatMessage(CHANGES, { count: pending });
     const list: Command[] = [];
-    const disallowed = new Set<SidebarItemId>(effectiveSidebar.disallowed);
-    const allowedCollections = effectiveSidebar.allowedCollections;
     if (siteId && detail) {
       const base = `/sites/${siteId}`;
-      list.push({ id: "home", group: "Go to", label: "Site home", icon: "home", run: go(base), sidebarItem: "home" });
-      if (!disallowed.has("content")) {
-        for (const collection of visibleCollections(detail.model).filter(
-          (candidate) => !isKitFile(candidate) && (allowedCollections === null || allowedCollections.includes(candidate.id)),
-        )) {
-          list.push({
-            id: `c-${collection.id}`,
-            group: "Go to",
-            label: collection.label,
-            hint: collection.kind === "entries" ? count(collection.count, collection.singular, collectionNouns(collection).many) : undefined,
-            icon: collectionIcon(collection),
-            run: go(`${base}/c/${encodeURIComponent(collection.id)}`),
-            sidebarItem: "content",
-          });
-        }
-      }
-      list.push({ id: "media", group: "Go to", label: "Media", icon: "image", run: go(`${base}/media`), sidebarItem: "media" });
-      for (const screen of siteScreens(may, hasHost)) {
-        const sidebarItem: SidebarItemId | undefined = screen.id === "plugins" ? "settings" : isSidebarItemId(screen.id) ? screen.id : undefined;
+      list.push({ id: "home", group: "go", label: /* i18n: Command palette entry that opens Site home, the site's start screen. Glossary term. */ intl.formatMessage({ id: "yudqj30y", defaultMessage: "Site home" }), icon: "home", run: go(base) });
+      for (const collection of visibleCollections(detail.model).filter((candidate) => !isKitFile(candidate))) {
         list.push({
-          id: `site-${screen.id}`,
-          group: "Go to",
-          label: screen.fullName ?? screen.label,
-          hint: screen.hint,
-          icon: screen.icon,
-          run: go(screenHref(screen, siteId)),
-          sidebarItem,
+          id: `c-${collection.id}`,
+          group: "go",
+          label: collection.label,
+          hint: collection.kind === "entries" ? count(collection.count, collection.singular, collectionNouns(collection).many) : undefined,
+          icon: collectionIcon(collection),
+          run: go(`${base}/c/${encodeURIComponent(collection.id)}`),
         });
       }
-      list.push({ id: "proof", group: "Actions", label: "Open the proof", hint: count(pending, "change"), icon: "proof", run: go(`${base}/proof`), sidebarItem: "proof" });
-      if (pending > 0) list.push({ id: "publish", group: "Actions", label: "Publish changes", hint: count(pending, "change"), icon: "publish", run: () => setPublishOpen(true), route: "POST /api/sites/:siteId/publish" });
+      // A screen the person hid from their own sidebar stays here; one their custom role doesn't show doesn't.
+      for (const screen of siteScreens(may, hasHost, shows)) list.push({ id: `site-${screen.id}`, group: "go", label: screen.fullName ?? screen.label, hint: screen.hint, icon: screen.icon, run: go(screenHref(screen, siteId)) });
+      list.push({ id: "proof", group: "actions", label: /* i18n: Command palette action that opens Proof, the screen listing every change waiting to be published. Proof is a glossary term. */ intl.formatMessage({ id: "pt6ei9af", defaultMessage: "Open the proof" }), hint: changes, icon: "proof", run: go(`${base}/proof`) });
+      if (pending > 0) list.push({ id: "publish", group: "actions", label: /* i18n: Command palette action that opens the publish dialog. */ intl.formatMessage({ id: "ayzx9iok", defaultMessage: "Publish changes" }), hint: changes, icon: "publish", run: () => setPublishOpen(true), route: "POST /api/sites/:siteId/publish" });
       if (previewState === "ready") {
         list.push(
-          { id: "restart", group: "Actions", label: "Restart preview", icon: "refresh", run: () => void runPreview(siteId, "restart") },
-          { id: "stop", group: "Actions", label: "Stop preview", icon: "stop", run: () => void runPreview(siteId, "stop") },
+          { id: "restart", group: "actions", label: /* i18n: Command palette action that restarts the site's preview (its own dev server). Preview is a glossary term. */ intl.formatMessage({ id: "jau7jk1e", defaultMessage: "Restart preview" }), icon: "refresh", run: () => void runPreview(siteId, "restart") },
+          { id: "stop", group: "actions", label: /* i18n: Command palette action that stops the site's preview (its own dev server). Preview is a glossary term. */ intl.formatMessage({ id: "f5fkxn6t", defaultMessage: "Stop preview" }), icon: "stop", run: () => void runPreview(siteId, "stop") },
         );
-      } else list.push({ id: "start", group: "Actions", label: "Start preview", icon: "play", run: () => void runPreview(siteId, "start") });
+      } else list.push({ id: "start", group: "actions", label: /* i18n: Command palette action that starts the site's preview (its own dev server). Preview is a glossary term. */ intl.formatMessage({ id: "vtawfpb3", defaultMessage: "Start preview" }), icon: "play", run: () => void runPreview(siteId, "start") });
       list.push(
-        { id: "ask", group: "Actions", label: "Ask the assistant", icon: "chat", run: go(`${base}/edit`) },
-        { id: "import-wordpress", group: "Actions", label: "Bring your WordPress site", hint: "Posts, pages and images as changes to check", icon: "download", run: go(`${base}/import`), sidebarItem: "content" },
+        { id: "ask", group: "actions", label: /* i18n: Command palette action that opens the editor with the assistant, to ask for a change. */ intl.formatMessage({ id: "eql0qvup", defaultMessage: "Ask the assistant" }), icon: "chat", run: go(`${base}/edit`) },
+        {
+          id: "import-wordpress",
+          group: "actions",
+          label: /* i18n: Command palette action that opens the WordPress import for this site. */ intl.formatMessage({ id: "g8hdduc5", defaultMessage: "Bring your WordPress site" }),
+          // i18n: Command palette hint beside Bring your WordPress site: what the import makes. Proof checks the changes.
+          hint: intl.formatMessage({ id: "t4rkc8a9", defaultMessage: "Posts, pages and images as changes to check" }),
+          icon: "download",
+          run: go(`${base}/import`),
+        },
       );
       // A hosted install never makes other installs.
       if (!hosted) {
@@ -201,42 +208,85 @@ export function CommandPalette() {
           useEditorHostingUi.getState().open(siteId);
           navigate(`${base}/online`);
         };
-        list.push({ id: "host-editor", group: "Actions", label: "Host the editor online", hint: "Edit this site from any browser", icon: "globe", run: hostEditor });
+        list.push({
+          id: "host-editor",
+          group: "actions",
+          label: /* i18n: Command palette action that starts putting this editor on a server, so the site can be edited from anywhere. "The editor" is this app. */ intl.formatMessage({ id: "jxysoa3q", defaultMessage: "Host the editor online" }),
+          // i18n: Command palette hint beside Host the editor online: what it is for.
+          hint: intl.formatMessage({ id: "h0lpm5ma", defaultMessage: "Edit this site from any browser" }),
+          icon: "globe",
+          run: hostEditor,
+        });
       }
     }
+    // i18n: Command palette entry for App settings, this app's own settings. Glossary term.
+    const appSettings = intl.formatMessage({ id: "zy8n53ml", defaultMessage: "App settings" });
+    // Inside the site, its Plugins row above is the one: the same page, read for this site.
+    const plugins: Command[] = siteId
+      ? []
+      : [
+          {
+            id: "plugins",
+            group: "go",
+            label: /* i18n: Command palette entry for Plugins, the add-ons for this app's sites. Glossary term. */ intl.formatMessage({ id: "alqq5ydi", defaultMessage: "Plugins" }),
+            // i18n: Command palette hint beside Plugins outside a site: the kinds of plugins there are. A few words.
+            hint: intl.formatMessage({ id: "hi2cl8zv", defaultMessage: "Generators, destinations, tools" }),
+            icon: "plugin",
+            run: go("/plugins"),
+            route: "POST /api/plugins/enabled",
+          },
+        ];
     if (hosted) {
       list.push(
-        { id: "install", group: "Go to", label: serverPageName(account !== null), hint: account ? "People, address and backups" : "Address, password and backups", icon: "install", run: go("/install"), route: "GET /api/install" },
-        { id: "settings", group: "Go to", label: "App settings", icon: "settings", run: go("/settings"), route: "PATCH /api/settings" },
-        // Inside the site, its Plugins row above is the one: the same page, read for this site.
-        ...(siteId ? [] : [{ id: "plugins", group: "Go to" as const, label: "Plugins", hint: "Generators, destinations, tools", icon: "plugin" as const, run: go("/plugins"), route: "POST /api/plugins/enabled" as const }]),
+        {
+          id: "install",
+          group: "go",
+          label: serverPageName(account !== null),
+          hint: account
+            ? /* i18n: Command palette hint beside People and server (an owner's page on a hosted editor): what the page holds. */ intl.formatMessage({ id: "yjlf6hre", defaultMessage: "People, address and backups" })
+            : /* i18n: Command palette hint beside the server page of a hosted editor from before accounts: what the page holds. */ intl.formatMessage({ id: "e5mxhcjy", defaultMessage: "Address, password and backups" }),
+          icon: "install",
+          run: go("/install"),
+          route: "GET /api/install",
+        },
+        { id: "settings", group: "go", label: appSettings, icon: "settings", run: go("/settings"), route: "PATCH /api/settings" },
+        ...plugins,
       );
-      if (account) list.push({ id: "account", group: "Go to", label: "Your account", hint: "Name, e-mail and password", icon: "person", run: go("/account") });
-      if (!siteId) list.push({ id: "site", group: "Go to", label: "The site", icon: "folder-site", run: go("/") });
+      if (account)
+        list.push({
+          id: "account",
+          group: "go",
+          label: /* i18n: Command palette entry for Your account, the signed-in person's own page. */ intl.formatMessage({ id: "n30ugiac", defaultMessage: "Your account" }),
+          // i18n: Command palette hint beside Your account: what the page holds.
+          hint: intl.formatMessage({ id: "ant73z44", defaultMessage: "Name, e-mail and password" }),
+          icon: "person",
+          run: go("/account"),
+        });
+      if (!siteId) list.push({ id: "site", group: "go", label: /* i18n: Command palette entry outside the site on a hosted editor (which has one site): goes back to it. */ intl.formatMessage({ id: "m90eu2n8", defaultMessage: "The site" }), icon: "folder-site", run: go("/") });
       list.push(...themeRows(theme));
-      return list.filter((command) => (!command.route || may(command.route)) && (!command.sidebarItem || !disallowed.has(command.sidebarItem)));
+      return list.filter((command) => !command.route || may(command.route));
     }
     list.push(
-      { id: "sites", group: "Go to", label: "All sites", icon: "sites", run: go("/") },
-      { id: "new", group: "Actions", label: "Create a new site", icon: "plus", run: go("/new") },
-      { id: "settings", group: "Go to", label: "App settings", icon: "settings", run: go("/settings") },
-      ...(siteId ? [] : [{ id: "plugins", group: "Go to" as const, label: "Plugins", hint: "Generators, destinations, tools", icon: "plugin" as const, run: go("/plugins") }]),
+      { id: "sites", group: "go", label: /* i18n: Command palette entry for the Sites screen, the list of every site. Sites is a glossary term. */ intl.formatMessage({ id: "adu06ysr", defaultMessage: "All sites" }), icon: "sites", run: go("/") },
+      { id: "new", group: "actions", label: /* i18n: Command palette action that starts making a new site. */ intl.formatMessage({ id: "rbhxhh8p", defaultMessage: "Create a new site" }), icon: "plus", run: go("/new") },
+      { id: "settings", group: "go", label: appSettings, icon: "settings", run: go("/settings") },
+      ...plugins,
     );
     // Every site, each to where it was left; the hint says what it's waiting on, or its group.
     for (const site of sites) {
       if (site.id === siteId || site.missing) continue;
       const waiting = attentionChips(site).find((chip) => chip.attention)?.label;
       const group = groups?.find((candidate) => candidate.id === site.group)?.name;
-      list.push({ id: `s-${site.id}`, group: "Sites", label: `Switch to ${site.name}`, hint: waiting ?? group, icon: "folder-site", run: () => goToSite(navigate, site.id) });
-      if (inDesktop()) list.push({ id: `w-${site.id}`, group: "Sites", label: `Open ${site.name} in a new window`, icon: "external", run: () => openInNewWindow(site.id) });
+      list.push({ id: `s-${site.id}`, group: "sites", label: /* i18n: Command palette entry that opens another site. {name} is the site's name. */ intl.formatMessage({ id: "cpeadxsi", defaultMessage: "Switch to {name}" }, { name: site.name }), hint: waiting ?? group, icon: "folder-site", run: () => goToSite(navigate, site.id) });
+      if (inDesktop()) list.push({ id: `w-${site.id}`, group: "sites", label: /* i18n: Command palette entry in the desktop app that opens another site in a window of its own. {name} is the site's name. */ intl.formatMessage({ id: "ewpeusem", defaultMessage: "Open {name} in a new window" }, { name: site.name }), icon: "external", run: () => openInNewWindow(site.id) });
     }
-    list.push({ id: "add-sites", group: "Actions", label: "Add sites from a folder", icon: "sites", run: go("/?open=sites") });
+    list.push({ id: "add-sites", group: "actions", label: /* i18n: Command palette action that finds the sites in a folder on this computer and adds them. */ intl.formatMessage({ id: "xqq9ts3e", defaultMessage: "Add sites from a folder" }), icon: "sites", run: go("/?open=sites") });
     list.push(...themeRows(theme));
     return list;
-  }, [siteId, detail, sites, groups, pending, previewState, navigate, runPreview, setPublishOpen, hosted, account, may, theme, effectiveSidebar, hasHost]);
+  }, [intl, siteId, detail, sites, groups, pending, previewState, navigate, runPreview, setPublishOpen, hosted, account, may, shows, theme, hasHost]);
 
   const visible = useMemo(() => {
-    const others = query.trim() ? commands.filter((command) => command.group !== "Sites" && matches(command.label, query)) : commands.filter((command) => command.group !== "Sites");
+    const others = query.trim() ? commands.filter((command) => command.group !== "sites" && matches(command.label, query)) : commands.filter((command) => command.group !== "sites");
     // A query that names a site lists sites first, best match first (by name, initials, group or note).
     const ranked = query.trim() && !hosted ? rankSites(sites.filter((site) => site.id !== siteId), query, groups ?? []) : [];
     const siteCommands = ranked.flatMap((site) => commands.filter((command) => command.id === `s-${site.id}` || command.id === `w-${site.id}`));
@@ -245,7 +295,7 @@ export function CommandPalette() {
     const firstPerPage = hits.filter((hit, index) => hits.findIndex((other) => other.path === hit.path) === index);
     const content: Command[] = firstPerPage.map((hit, index) => ({
       id: `h-${index}-${hit.path}`,
-      group: "Content",
+      group: "content",
       label: name(hit),
       hint: hit.location.kind === "field" ? hit.location.label : hit.excerpt,
       icon: "page",
@@ -278,9 +328,17 @@ export function CommandPalette() {
     document.getElementById(`${listId}-${active}`)?.scrollIntoView({ block: "nearest" });
   }, [active, listId]);
 
-  let lastGroup = "";
+  let lastGroup: Group | null = null;
   return (
-    <Dialog open={open} onClose={() => setOpen(false)} title="Search and jump" hideTitle size="lg" className="app-palette" initialFocus={input}>
+    <Dialog
+      open={open}
+      onClose={() => setOpen(false)}
+      title={/* i18n: Name of the command palette (⌘K), read by screen readers: it searches the site's pages and jumps to screens. */ intl.formatMessage({ id: "zffjwq0f", defaultMessage: "Search and jump" })}
+      hideTitle
+      size="lg"
+      className="app-palette"
+      initialFocus={input}
+    >
       <div className="app-palette__search">
         <Icon name="search" />
         <input
@@ -291,8 +349,12 @@ export function CommandPalette() {
           aria-controls={listId}
           aria-activedescendant={visible[active] ? `${listId}-${active}` : undefined}
           aria-autocomplete="list"
-          aria-label="Search pages, or type a command"
-          placeholder={siteId ? "Search pages, or jump to…" : "Jump to…"}
+          aria-label={/* i18n: Screen reader label of the command palette's search box. */ intl.formatMessage({ id: "v8t1ltn5", defaultMessage: "Search pages, or type a command" })}
+          placeholder={
+            siteId
+              ? /* i18n: Placeholder of the command palette's search box inside a site. */ intl.formatMessage({ id: "hef227le", defaultMessage: "Search pages, or jump to…" })
+              : /* i18n: Placeholder of the command palette's search box outside a site. */ intl.formatMessage({ id: "t0uga9is", defaultMessage: "Jump to…" })
+          }
           value={query}
           onChange={(event) => {
             setQuery(event.target.value);
@@ -300,11 +362,15 @@ export function CommandPalette() {
           }}
           onKeyDown={onKeyDown}
         />
-        {searching ? <Spinner label="Searching" /> : null}
+        {searching ? <Spinner label={/* i18n: Screen reader label of the spinner while the command palette searches the site's pages. */ intl.formatMessage({ id: "y1mjsgjy", defaultMessage: "Searching" })} /> : null}
       </div>
-      <div className="app-palette__list" id={listId} role="listbox" aria-label="Results">
+      <div className="app-palette__list" id={listId} role="listbox" aria-label={/* i18n: Screen reader name of the command palette's list of results. */ intl.formatMessage({ id: "nvzcztay", defaultMessage: "Results" })}>
         {visible.length === 0 ? (
-          <p className="app-palette__empty">{searching ? "Searching…" : `Nothing matches “${query.trim()}”. Try a shorter word.`}</p>
+          <p className="app-palette__empty">
+            {searching
+              ? /* i18n: Shown in the command palette while it searches the site's pages. */ intl.formatMessage({ id: "d6rqdrtj", defaultMessage: "Searching…" })
+              : /* i18n: Shown in the command palette when nothing matches. {query} is what was typed. */ intl.formatMessage({ id: "n0gyerln", defaultMessage: "Nothing matches “{query}”. Try a shorter word." }, { query: query.trim() })}
+          </p>
         ) : (
           visible.map((command, index) => {
             const heading = command.group !== lastGroup ? command.group : null;
@@ -313,7 +379,7 @@ export function CommandPalette() {
               <div key={command.id} role="presentation">
                 {heading ? (
                   <div className="g-eyebrow app-palette__group" role="presentation">
-                    {heading}
+                    {intl.formatMessage(GROUP_NAMES[heading])}
                   </div>
                 ) : null}
                 <div
@@ -335,13 +401,13 @@ export function CommandPalette() {
       </div>
       <div className="app-palette__foot">
         <span>
-          <Kbd keys={["up", "down"]} /> to move
+          {/* i18n: Keyboard hint at the foot of the command palette. {keys} is the up and down arrow keys, shown as keys. */ intl.formatMessage({ id: "b1ztycys", defaultMessage: "{keys} to move" }, { keys: <Kbd keys={["up", "down"]} /> })}
         </span>
         <span>
-          <Kbd keys={["enter"]} /> to open
+          {/* i18n: Keyboard hint at the foot of the command palette. {keys} is the Enter key, shown as a key. */ intl.formatMessage({ id: "wfs85kye", defaultMessage: "{keys} to open" }, { keys: <Kbd keys={["enter"]} /> })}
         </span>
         <span>
-          <Kbd keys={["escape"]} /> to close
+          {/* i18n: Keyboard hint at the foot of the command palette. {keys} is the Escape key, shown as a key. */ intl.formatMessage({ id: "cqusc2lz", defaultMessage: "{keys} to close" }, { keys: <Kbd keys={["escape"]} /> })}
         </span>
       </div>
     </Dialog>

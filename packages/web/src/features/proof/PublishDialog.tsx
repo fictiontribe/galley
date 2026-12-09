@@ -18,7 +18,7 @@ import { CHANGE_IT_IN, authorLine } from "./authorLine";
 import { PublishNoticeAdditions } from "@/additions/places";
 import { PublishDeployNote } from "@/features/deploy/Online";
 import { useDeployStatus } from "@/features/deploy/useDeploy";
-import { useMay } from "@/lib/may";
+import { useMay, useShows } from "@/lib/may";
 import { combineLocalDateTime, defaultScheduleInputs, formatScheduledTime, invalidateSchedules, localTimeZone } from "./useSchedules";
 import { UndoPublishDialog, type UndoableVersion } from "./UndoPublishDialog";
 import "./proof.css";
@@ -125,6 +125,7 @@ function PluginWarnings({ check }: { check: PublishCheck }) {
 /** "Publish 3 changes?" — choose what goes, say it in one line, then publish (or send for review). */
 export function PublishDialog({ siteId, open, onClose }: PublishDialogProps) {
   const intl = useIntl();
+  const showsHistory = useShows()("history");
   const navigate = useNavigate();
   const files = useChanges((s) => s.changes?.files) ?? NO_FILES;
   const config = useSite((s) => s.detail?.model.publish);
@@ -265,13 +266,15 @@ export function PublishDialog({ siteId, open, onClose }: PublishDialogProps) {
               onClick: () => setUndoing({ siteId, version }),
             }
           : undefined;
-        const history = {
-          // i18n: Button in the toast after publishing: opens Version history, the list of published versions. Screen name. Short.
-          label: intl.formatMessage({ id: "htleel7y", defaultMessage: "Version history" }),
-          onClick: () => navigate(`/sites/${siteId}/history`),
-        };
+        const history = showsHistory
+          ? {
+              // i18n: Button in the toast after publishing: opens Version history, the list of published versions. Screen name. Short.
+              label: intl.formatMessage({ id: "htleel7y", defaultMessage: "Version history" }),
+              onClick: () => navigate(`/sites/${siteId}/history`),
+            }
+          : undefined;
         onClose();
-        toastId.current = notify({ tone: "success", title: done.title, body: done.body, action: undo ?? history, ...(undo ? { also: history } : {}), focus: true });
+        toastId.current = notify({ tone: "success", title: done.title, body: done.body, action: undo ?? history, ...(undo && history ? { also: history } : {}), focus: true });
         return;
       }
       setOutcome(done);
@@ -444,7 +447,7 @@ export function PublishDialog({ siteId, open, onClose }: PublishDialogProps) {
             {/* i18n: Link button in the Publish dialog that opens the review request (on the code host) in a new tab. Short. */ intl.formatMessage({ id: "qs6tyz9g", defaultMessage: "View request" })}
           </a>
         ) : null}
-        {showHistory ? (
+        {showHistory && showsHistory ? (
           <Button
             variant="secondary"
             onClick={() => {

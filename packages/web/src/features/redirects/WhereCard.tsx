@@ -18,7 +18,7 @@ import { notify } from "@/lib/stores/toasts";
 import { Badge, Button, ConfirmDialog, Dialog, Icon, ProofMark, buttonClass, cx } from "@/ui";
 import { chooseHost, exportUrl, setOverview } from "./data";
 import { hostLine, share } from "./words";
-import { useMay, useMayBuild, useMaySiteSettings } from "@/lib/may";
+import { useMay, useMayBuild, useMaySiteSettings, useShows } from "@/lib/may";
 
 /* i18n: Redirects: where the host would be chosen, for someone whose role doesn't include the site's settings
    (the choice is saved there). Owner is a role; “this editor” is this app, not the Editor role. */
@@ -287,6 +287,7 @@ export function WhereCard({ siteId, overview, detected, onImport, onCloudflare }
   const mayPublish = useMay()("POST /api/sites/:siteId/redirects/cloudflare/apply");
   // The host is saved in the site's settings file; removing a leftover file changes the site's code.
   const maySettings = useMaySiteSettings();
+  const showsOnline = useShows()("online");
   const mayBuild = useMayBuild();
   const host = overview.host.id;
   const info = overview.hostInfo;
@@ -327,9 +328,11 @@ export function WhereCard({ siteId, overview, detected, onImport, onCloudflare }
         <p className="redir-where__host redir-where__host--line">
           {hostLine(shown)}{" "}
           {overview.host.from === "deploy" ? (
-            <Link className="g-link" to={`/sites/${siteId}/online`}>
+            showsOnline ? (
+              <Link className="g-link" to={`/sites/${siteId}/online`}>
               {/* i18n: Redirects: link to the Online screen, where the host is set when the site is put online there. Online is a screen name. */ intl.formatMessage({ id: "k55pdfzx", defaultMessage: "Change in Online" })}
-            </Link>
+              </Link>
+            ) : null
           ) : maySettings ? (
             <button type="button" className="app-link-button" onClick={() => setChanging(true)}>
               {/* i18n: Redirects: link-style button that opens the choice of the site's host. Short. */ intl.formatMessage({ id: "g4045c9v", defaultMessage: "Change" })}
@@ -354,7 +357,7 @@ export function WhereCard({ siteId, overview, detected, onImport, onCloudflare }
             {" · "}
             {/* i18n: Redirects: after the host's name, when the host comes from the Online screen; <link> opens it. Online is a screen name. */ intl.formatMessage(
               { id: "ajvl51qr", defaultMessage: "from the <link>Online settings</link>" },
-              { link: (chunks: ReactNode) => <Link to={`/sites/${siteId}/online`}>{chunks}</Link> },
+              { link: (chunks: ReactNode) => (showsOnline ? <Link to={`/sites/${siteId}/online`}>{chunks}</Link> : chunks) },
             )}
           </span>
         ) : maySettings ? (

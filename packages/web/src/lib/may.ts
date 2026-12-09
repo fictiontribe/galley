@@ -98,6 +98,16 @@ export function useWhoPublishes(): string {
   return whoPublishes(useMay()("POST /api/sites/:siteId/publish"));
 }
 
+/**
+ * Whether the signed-in person's custom role shows the screen `id`
+ * (app/nav.ts). Always true without one, and everywhere without accounts.
+ * Only what the app shows them: what they may do is `useMay`'s.
+ */
+export function useShows(): (id: string) => boolean {
+  const screens = useMeta((s) => accountOf(s.meta)?.customRole?.screens ?? null);
+  return useCallback((id: string) => screens === null || screens.includes(id), [screens]);
+}
+
 /** The signed-in person on a hosted install with accounts, or null. */
 export function useAccount(): AccountSession | null {
   return useMeta((s) => accountOf(s.meta));

@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { isThemeId } from "@galley/core/themes";
+import { DEFAULT_SIDEBAR, readSidebarPreference, type SidebarPreference } from "@galley/core/install/accounts";
 import { isAppLanguage, type AppLanguage } from "../language";
 import type { ThemeSetting } from "../theme";
 
@@ -41,6 +42,8 @@ interface UiStore {
   installLanguage: AppLanguage | null;
   /** Sidebar shows icons only. Forced below 1024 px by CSS regardless. */
   sidebarCollapsed: boolean;
+  /** The site sidebar's views and arrangement, where no account keeps them (app/views.ts). */
+  sidebar: SidebarPreference;
   /** Pixel widths of fixed panes, keyed "splitId.paneId". */
   paneSizes: Record<string, number>;
   /** Collapsed panes, keyed "splitId.paneId". */
@@ -58,6 +61,7 @@ interface UiStore {
   setLanguage: (language: AppLanguage | null) => void;
   setInstallLanguage: (language: AppLanguage | null) => void;
   toggleSidebar: () => void;
+  setSidebar: (sidebar: SidebarPreference) => void;
   setPaneSize: (key: string, size: number) => void;
   setCollapsed: (key: string, collapsed: boolean) => void;
   setPreviewMode: (mode: PreviewMode) => void;
@@ -75,6 +79,7 @@ export const useUi = create<UiStore>()(
       language: null,
       installLanguage: null,
       sidebarCollapsed: false,
+      sidebar: DEFAULT_SIDEBAR,
       paneSizes: {},
       collapsed: {},
       previewMode: "proposed",
@@ -86,6 +91,7 @@ export const useUi = create<UiStore>()(
       setLanguage: (language) => set({ language }),
       setInstallLanguage: (installLanguage) => set({ installLanguage }),
       toggleSidebar: () => set({ sidebarCollapsed: !get().sidebarCollapsed }),
+      setSidebar: (sidebar) => set({ sidebar }),
       setPaneSize: (key, size) => set({ paneSizes: { ...get().paneSizes, [key]: Math.round(size) } }),
       setCollapsed: (key, collapsed) => set({ collapsed: { ...get().collapsed, [key]: collapsed } }),
       setPreviewMode: (previewMode) => set({ previewMode }),
@@ -104,7 +110,7 @@ export const useUi = create<UiStore>()(
         const previewWidth = PREVIEW_WIDTHS.includes(stored.previewWidth as PreviewWidth) ? (stored.previewWidth as PreviewWidth) : current.previewWidth;
         const language = isAppLanguage(stored.language) ? stored.language : null;
         const installLanguage = isAppLanguage(stored.installLanguage) ? stored.installLanguage : null;
-        return { ...current, ...stored, look, lookChosen: look !== null && stored.lookChosen === true, previewWidth, language, installLanguage };
+        return { ...current, ...stored, look, lookChosen: look !== null && stored.lookChosen === true, previewWidth, language, installLanguage, sidebar: readSidebarPreference(stored.sidebar) };
       },
       migrate: (persisted, version) => {
         const state = (persisted ?? {}) as Partial<UiStore>;

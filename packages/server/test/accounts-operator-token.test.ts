@@ -3,7 +3,8 @@
  * install it may sign one person out. Only where an identity provider is set
  * up, it may also switch someone off, delete an account already switched off,
  * list everyone without names or e-mails, and look an account up by its
- * subject; nothing that grants. Each is logged as the token.
+ * subject; nothing that grants: no custom role is made, changed, deleted or
+ * given with it, and nobody's own account is its. Each is logged as the token.
  */
 import { afterAll, describe, expect, it } from "vitest";
 import { englishOf } from "@galley/core/messages";
@@ -62,6 +63,14 @@ async function withPeople(provider: boolean): Promise<Started & { owner: string;
 }
 
 const asToken = { bearer: TOKEN };
+/** What only a person in a browser may do with custom roles and their own account. */
+const personsOnly = (roleId: string) =>
+  [
+    ["POST", "/api/people/roles", { name: "Scripted", base: "editor", screens: [] }],
+    ["PATCH", `/api/people/roles/${roleId}`, { screens: ["brand"] }],
+    ["DELETE", `/api/people/roles/${roleId}`, undefined],
+    ["PATCH", "/api/account", { sidebar: null }],
+  ] as const;
 /** The log so far, as one text. */
 const logText = (logs: string[]) => logs.join("\n");
 
@@ -85,6 +94,13 @@ describe("on an install without an identity provider", () => {
     ];
 
     for (const answer of refused) expect([answer.status, answer.body.error.message]).toEqual([403, englishOf(NEEDS_A_PERSON)]);
+    const role = await call(port, "POST", "/api/people/roles", { cookie: owner, body: { name: "Writers", base: "editor", screens: [] } });
+
+    for (const [method, path, body] of personsOnly(role.body.id)) {
+      const answer = await call(port, method, path, { ...asToken, ...(body ? { body } : {}) });
+
+      expect([answer.status, answer.body.error.message], `${method} ${path}`).toEqual([403, englishOf(NEEDS_A_PERSON)]);
+    }
     const lookup = await call(port, "GET", "/api/people/by-identity?subject=ed-subject", asToken);
 
     expect([lookup.status, lookup.body.error.message]).toEqual([404, englishOf(NO_IDENTITY_PROVIDER)]);
@@ -128,7 +144,9 @@ describe("on an install with an identity provider", () => {
   it("the token switches someone off (signed out at once) and nothing more; deletes only someone switched off, remembered as removed; never the last owner", async () => {
     const { port, sam, ed, olive, logs, server, owner } = await withPeople(true);
 
-    for (const body of [{ disabled: false }, { role: "owner" }, { email: "x@example.com" }, { disabled: true, role: "editor" }]) {
+    const role = await call(port, "POST", "/api/people/roles", { cookie: owner, body: { name: "Writers", base: "editor", screens: [] } });
+
+    for (const body of [{ disabled: false }, { role: "owner" }, { email: "x@example.com" }, { disabled: true, role: "editor" }, { customRoleId: role.body.id }, { customRoleId: null }, { disabled: true, customRoleId: role.body.id }]) {
       const answer = await call(port, "PATCH", `/api/people/${ed.id}`, { ...asToken, body });
 
       expect([answer.status, answer.body.error.message]).toEqual([403, englishOf(TOKEN_ONLY_SWITCHES_OFF)]);
@@ -157,9 +175,12 @@ describe("on an install with an identity provider", () => {
     // Still nothing that grants.
     for (const answer of [
       await call(port, "POST", "/api/people/invitations", { ...asToken, body: { email: "cy@example.com", role: "owner" } }),
+      await call(port, "POST", "/api/people/invitations", { ...asToken, body: { email: "cy@example.com", customRoleId: role.body.id } }),
       await call(port, "POST", `/api/people/${olive.id}/password-link`, asToken),
+      ...(await Promise.all(personsOnly(role.body.id).map(([method, path, body]) => call(port, method, path, { ...asToken, ...(body ? { body } : {}) })))),
     ]) {
       expect([answer.status, answer.body.error.message]).toEqual([403, englishOf(NEEDS_A_PERSON)]);
     }
+    expect(server.install!.people.roles()).toEqual([role.body]);
   });
 });

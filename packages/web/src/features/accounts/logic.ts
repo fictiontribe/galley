@@ -4,7 +4,9 @@
  * how long a link stays good, in plain words.
  */
 import type { InstallMeta } from "@galley/core/install/types";
-import { LINK_PATHS, needsName, type LinkPreview } from "@galley/core/install/accounts";
+import { LINK_PATHS, needsName, type AccountRole, type CustomRole, type LinkPreview } from "@galley/core/install/accounts";
+import { currentIntl } from "@/lib/intl";
+import { roleName } from "@/lib/may";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -58,6 +60,17 @@ export function timeLeft(expiresAt: string, now: number = Date.now()): string {
 /** Who someone is, for a line of text: their name, else their e-mail. */
 export function personLabel(person: { name: string; email: string }): string {
   return person.name || person.email || "The first owner";
+}
+
+/** A role as it is shown: a custom role (`customRoleOf`) as “Marketing (Editor)”, else the role's own name. */
+export function roleLabel(role: AccountRole, custom: CustomRole | null | undefined): string {
+  if (!custom) return roleName(role);
+  return currentIntl().formatMessage(
+    /* i18n: A custom role, wherever a role is shown (People, invitations, Your account, the account menu). {name} is the name an
+       owner gave it; in brackets, the built-in role whose access it has (Editor or Contributor; glossary terms, as role names). */
+    { id: "yb8dlkcl", defaultMessage: "{name} ({base, select, editor {Editor} other {Contributor}})" },
+    { name: custom.name, base: custom.base },
+  );
 }
 
 /** Two letters for the account button. */
