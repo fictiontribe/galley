@@ -3,7 +3,8 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { scanDeclared } from "../../src/sitebrand/declared";
 import { mergeMeasurements, parseMeasurements } from "../../src/sitebrand/measured";
-import { buildCandidates, buildProposal, roleFromName } from "../../src/sitebrand/proposal";
+import { buildCandidates, buildProposal, pagesSaid, roleFromName } from "../../src/sitebrand/proposal";
+import { englishOf } from "../../src/messages/said";
 import { setCatalogForTests, withLanguage } from "../../src/messages/language";
 import { parseBrandFile, readingSchema, synthesisSchema } from "../../src/sitebrand/schema";
 import type { StoredSource } from "../../src/sitebrand/sources";
@@ -222,12 +223,10 @@ describe("strict schemas", () => {
 });
 
 describe("where a finding was seen", () => {
-  it("names the home page and other pages in words, and says nothing when nowhere is known", async () => {
-    const { pagesWords } = await import("../../src/sitebrand/proposal");
-
-    expect(pagesWords(["/"])).toBe("on the home page");
-    expect(pagesWords(["/about/", "/", "/contact/", "/more/"])).toBe("on /about/, the home page and /contact/");
-    expect(pagesWords([])).toBe("");
-    expect(pagesWords([""])).toBe("");
+  it("names the home page and other pages in words, and says nothing when nowhere is known", () => {
+    expect(englishOf(pagesSaid(["/"])!)).toBe("on the home page");
+    expect(englishOf(pagesSaid(["/about/", "/", "/contact/", "/more/"])!)).toBe("on /about/, the home page and /contact/");
+    expect(pagesSaid([])).toBeNull();
+    expect(pagesSaid([""])).toBeNull();
   });
 });

@@ -5491,7 +5491,7 @@
   },
   "gcfoz9jr": {
     "message": "{count, plural, =1 {on {a}} =2 {on {a} and {b}} other {on {a}, {b} and {c}}}",
-    "description": "Brand, where on the site something was seen, at the end of a sentence. {a}, {b} and {c} are pages: an address such as /about/, or “the home page”; {count} is how many are named (1 to 3).",
+    "description": "Brand, where on the site something was seen, at the end of a sentence. {a}, {b} and {c} are pages: an address such as /about/, or “the home page”; {count} is how many are named (1 to 3). It is said only as {where} in gsky7tul (“Body text in … is 3.1:1 {where}.”), so translate the two together.",
     "files": [
       "src/sitebrand/proposal.ts"
     ]

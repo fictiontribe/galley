@@ -67,15 +67,9 @@ export function pagesSaid(pages: readonly string[]): Said | null {
   const named = [...new Set(pages.filter((page) => typeof page === "string" && page.trim()))].slice(0, 3).map((page): string | Said => (page === "/" ? say(HOME_PAGE) : page));
   if (named.length === 0) return null;
   /* i18n: Brand, where on the site something was seen, at the end of a sentence. {a}, {b} and {c} are pages: an
-     address such as /about/, or “the home page”; {count} is how many are named (1 to 3). */
+     address such as /about/, or “the home page”; {count} is how many are named (1 to 3). It is said only as {where}
+     in gsky7tul (“Body text in … is 3.1:1 {where}.”), so translate the two together. */
   return say({ id: "gcfoz9jr", defaultMessage: "{count, plural, =1 {on {a}} =2 {on {a} and {b}} other {on {a}, {b} and {c}}}" }, { count: named.length, a: named[0]!, b: named[1] ?? "", c: named[2] ?? "" });
-}
-
-/** The same as text in the language of the work in progress; empty when nowhere is known. */
-export function pagesWords(pages: readonly string[]): string {
-  const said = pagesSaid(pages);
-
-  return said ? speak(said) : "";
 }
 
 export function roleFromName(token: string): ColorRole | null {
