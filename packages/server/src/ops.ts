@@ -249,7 +249,8 @@ export function createInstallOps(options: InstallOpsOptions): InstallOps {
 
     async backup(passphrase) {
       if ([...passphrase].length < MIN_INSTALL_PASSWORD_LENGTH) {
-        throw new GalleyError("invalid", say({ id: "b8aixrus", defaultMessage: "The passphrase needs at least {minInstallPasswordLength} characters. Keep it somewhere safe: without it the backup can't be opened." }, { minInstallPasswordLength: MIN_INSTALL_PASSWORD_LENGTH }));
+        // i18n: Said when the passphrase for a backup of the whole editor is too short. {min} is the fewest characters it may have.
+        throw new GalleyError("invalid", say({ id: "b8aixrus", defaultMessage: "The passphrase needs at least {min, plural, one {# character} other {# characters}}. Keep it somewhere safe: without it the backup can't be opened." }, { min: MIN_INSTALL_PASSWORD_LENGTH }));
       }
       if (restoring) throw new GalleyError("busy", say({ id: "fx6r9pm1", defaultMessage: "A backup is being put back right now. Wait for that to finish." }));
       const checkout = siteRoot();
