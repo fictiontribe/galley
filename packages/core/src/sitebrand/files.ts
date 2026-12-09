@@ -22,6 +22,7 @@ import { parseBrandFile } from "./schema";
 import type { SiteBrandFile, SourceManifest } from "./types";
 import { firstMistake } from "../redirects/file";
 import { mayBeShown } from "../workspace/policy";
+import { say } from "../messages/said";
 
 export const DEFAULT_BRAND_DIR = "galley/brand";
 export const DEFAULT_LARGE_FILE_MB = 10;
@@ -115,7 +116,7 @@ export function brandWriteMode(model: SiteModel, path: string): AgentMode {
   if (model.ai.allowBuild) return "build";
   throw new GalleyError(
     "forbidden",
-    "The brand can't be saved here: its folder isn't one this site lets the app change. Turn on build mode in the site settings, or add the brand folder to the files content mode may change.",
+    say({ id: "a1x3ozmp", defaultMessage: "The brand can't be saved here: its folder isn't one this site lets the app change. Turn on build mode in the site settings, or add the brand folder to the files content mode may change." }),
     path
   );
 }

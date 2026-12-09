@@ -7,7 +7,14 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
-import { createDeployService, configuredDomains, hostnameProblem, normalizeHostname, type DeployService } from "../../src/deploy/index";
+import { englishOf } from "../../src/messages/said";
+import { createDeployService, configuredDomains, hostnameProblem as problemOf, normalizeHostname, type DeployService } from "../../src/deploy/index";
+
+const hostnameProblem = (hostname: string): string | null => {
+  const said = problemOf(hostname);
+
+  return said && englishOf(said);
+};
 import { validateConfig } from "../../src/content/index";
 import { createEventBus } from "../../src/site/index";
 import type { Job, ServerEvent, Settings } from "../../src/types";
@@ -143,6 +150,26 @@ describe("Cloudflare: use your own domain", { timeout: 90_000 }, () => {
     expect(refused).toMatchObject({ state: "error", detail: expect.stringContaining("never replaces DNS records") });
     expect(cf!.domains.map((domain) => domain.hostname)).toEqual(["shop.example.com"]);
     expect(cf!.dnsRecords.has("mail.example.com")).toBe(true);
+  });
+
+  it("names the Worker that already shows an address, or calls it “unnamed” when Cloudflare gives no name", async () => {
+    const { deploy, site } = await rig("cloudflare");
+
+    cf!.domains.push(
+      { id: "dom-named", hostname: "shop.example.com", service: "storefront", zone_id: "z", zone_name: "example.com" },
+      { id: "dom-unnamed", hostname: "blog.example.com", zone_id: "z", zone_name: "example.com" },
+      { id: "dom-blank", hostname: "news.example.com", service: "", zone_id: "z", zone_name: "example.com" }
+    );
+    expect((await deploy.planDomain(site, "shop.example.com")).summary).toBe(
+      "shop.example.com already shows another Worker in this account (“storefront”). Choose another address, or free that one on Cloudflare first. Nothing was changed."
+    );
+    expect((await deploy.planDomain(site, "blog.example.com")).summary).toBe(
+      "blog.example.com already shows another Worker in this account (“unnamed”). Choose another address, or free that one on Cloudflare first. Nothing was changed."
+    );
+    // A name Cloudflare sends, even an empty one, is said as sent (main's `service ?? "unnamed"`).
+    expect((await deploy.planDomain(site, "news.example.com")).summary).toBe(
+      "news.example.com already shows another Worker in this account (“”). Choose another address, or free that one on Cloudflare first. Nothing was changed."
+    );
   });
 
   it("an address already pointing at this Worker (attached by hand) is used, but never detached", async () => {

@@ -20,6 +20,7 @@ import { netlifySnippet } from "./redirects";
 import { buildReport, type MediaTally, type Outcome } from "./report";
 import { createFetcher } from "./source/http";
 import type { ImportPlan, ImportReport, PlannedItem, RunOptions, WordPressSite } from "./types";
+import { say } from "@galley/core";
 
 const DEFAULT_MAX_FILE = 25 * 1024 * 1024;
 const DEFAULT_MAX_TOTAL = 1024 * 1024 * 1024;
@@ -67,7 +68,7 @@ export async function runImport(site: SiteService, wp: WordPressSite, plan: Impo
   const dryRun = Boolean(options.dryRun);
   const progress = options.onProgress ?? (() => undefined);
   const check = () => {
-    if (options.signal?.aborted) throw new ImportError("aborted", "The import was stopped. What was already imported is kept as pending changes; run it again to finish.");
+    if (options.signal?.aborted) throw new ImportError("aborted", say({ id: "b4wbmlge", defaultMessage: "The import was stopped. What was already imported is kept as pending changes; run it again to finish." }));
   };
   const isAbort = (error: unknown) => error instanceof ImportError && error.reason === "aborted";
   /**
@@ -78,7 +79,7 @@ export async function runImport(site: SiteService, wp: WordPressSite, plan: Impo
   let stopped = false;
 
   if (plan.questions.length && !dryRun) {
-    throw new ImportError("question", `The import needs an answer first: ${plan.questions[0]!.question}`, plan.questions.map((question) => question.id).join(", "));
+    throw new ImportError("question", say({ id: "ew6370vc", defaultMessage: "The import needs an answer first: {question}" }, { question: plan.questions[0]!.question }), plan.questions.map((question) => question.id).join(", "));
   }
   const model = await site.model();
   const { manifest, text: manifestBefore } = await loadManifest(site, wp.siteUrl);

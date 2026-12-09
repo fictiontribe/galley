@@ -35,6 +35,7 @@ import type {
   TranslationPlan,
   TranslationPlanRequest,
 } from "./types";
+import { say } from "../messages/said";
 
 export interface I18nService {
   overview(site: SiteService): Promise<I18nOverview>;
@@ -320,7 +321,7 @@ export function createI18nService(options: I18nServiceOptions): I18nService {
       const info = discovered.byPath.get(path);
 
       if (!info) {
-        throw new GalleyError("not-found", "That entry isn't part of a translatable collection.");
+        throw new GalleyError("not-found", say({ id: "lskp70ee", defaultMessage: "That entry isn't part of a translatable collection." }));
       }
 
       // Resolve the default-locale source entry for this path.
@@ -442,16 +443,16 @@ export function createI18nService(options: I18nServiceOptions): I18nService {
       const targetLocale = findLocale(config, input.targetLocale);
 
       if (!targetLocale) {
-        throw new GalleyError("invalid", `“${input.targetLocale}” isn't a configured language on this site.`);
+        throw new GalleyError("invalid", say({ id: "snhzh2rc", defaultMessage: "“{targetLocale}” isn't a configured language on this site." }, { targetLocale: input.targetLocale }));
       }
       if (isDefaultLocale(config, targetLocale.code)) {
-        throw new GalleyError("invalid", "That's already the site's default language.");
+        throw new GalleyError("invalid", say({ id: "bp32kj3c", defaultMessage: "That's already the site's default language." }));
       }
 
       const sourceInfo = discovered.byPath.get(input.sourcePath);
 
       if (!sourceInfo) {
-        throw new GalleyError("not-found", "That source page doesn't exist.");
+        throw new GalleyError("not-found", say({ id: "yh9he9h5", defaultMessage: "That source page doesn't exist." }));
       }
       const sourceEntry = await site.readEntry(input.sourcePath);
       const existing = discovered.variantsBySource.get(input.sourcePath)?.get(targetLocale.code.toLowerCase());

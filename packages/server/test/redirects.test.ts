@@ -11,6 +11,7 @@ import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
+import { english } from "@galley/core/messages";
 import { GalleyError } from "@galley/core";
 import { createRedirectsService, type RedirectsOverview, type RedirectsService } from "@galley/core/redirects";
 import { createEventBus, createSiteService } from "@galley/core/site";
@@ -56,7 +57,7 @@ describe("redirects routes", () => {
   it("turn a key Cloudflare refuses into a 400, so the UI doesn't think its own session ended", async () => {
     const { call } = withRedirects({
       cloudflarePlan: async () => {
-        throw new GalleyError("unauthorized", "Cloudflare didn't accept the access key.");
+        throw new GalleyError("unauthorized", english("Cloudflare didn't accept the access key."));
       },
     });
     const response = await call("POST", `/api/sites/${SITE_ID}/redirects/cloudflare/plan`);

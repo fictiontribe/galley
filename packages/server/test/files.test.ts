@@ -2,6 +2,7 @@ import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
+import { english } from "@galley/core/messages";
 import type { MediaItem, SiteService } from "@galley/core/types";
 import { decodeMediaDataUrl, MAX_MEDIA_BYTES } from "../src/data-url";
 import { fake, json, SITE_ID, testApp } from "./helpers";
@@ -117,7 +118,7 @@ describe("GET …/raw", () => {
     const { GalleyError } = await import("@galley/core");
     const site = fileSite({
       resolvePath: () => {
-        throw new GalleyError("forbidden", "That file is outside the site.");
+        throw new GalleyError("forbidden", english("That file is outside the site."));
       },
     });
     const response = await testApp({ site }).call("GET", `${S}/raw?path=../../etc/passwd`);

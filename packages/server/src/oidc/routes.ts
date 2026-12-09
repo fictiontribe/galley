@@ -11,7 +11,9 @@ import type { Context } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import * as oauth from "oauth4webapi";
 import { z } from "zod";
-import { GalleyError } from "@galley/core";
+import { GalleyError, say } from "@galley/core";
+import { recipientLanguage } from "@galley/core/messages";
+import { accountLanguage } from "../language";
 import { identityLinkedEmail, MAX_INSTALL_PASSWORD_LENGTH, PASSWORDS_OFF, ROLE_NAMES, type AccountRole } from "@galley/core/install";
 import { deliverMail, ownPasswordThroughGate, signInAs } from "../accounts-routes";
 import { clientAddress, clientKeyOf, LoginLimiter, sameSignature } from "../auth";
@@ -78,7 +80,7 @@ function limitsOf(ctx: RouteContext): OidcLimits {
 function providerOf(ctx: RouteContext): OidcProvider {
   const provider = ctx.options.mode === "hosted" && ctx.options.install ? (ctx.options.oidc ?? null) : null;
 
-  if (!provider) throw notFound("Not found.");
+  if (!provider) throw notFound(say({ id: "kf4zorcx", defaultMessage: "Not found." }));
   return provider;
 }
 
@@ -315,13 +317,13 @@ export const oidcRoutes: Pick<RouteTable, OidcRouteKey> = {
     const { account } = personOf(c, ctx);
     const stored = install.store.account(account.id)!;
 
-    if (provider.config.passwordsOff) throw forbidden(`${PASSWORDS_OFF} Linking an account is done on the server: \`galley accounts link\`.`);
-    if (stored.identity) throw new GalleyError("conflict", `Your account signs in through ${provider.config.name} already.`);
-    if (stored.passwordHash === null) throw new GalleyError("conflict", "Your account has no password to confirm this with.");
+    if (provider.config.passwordsOff) throw forbidden(say({ id: "tgne28oo", defaultMessage: "{passwordsOff} Linking an account is done on the server: `galley accounts link`." }, { passwordsOff: PASSWORDS_OFF }));
+    if (stored.identity) throw new GalleyError("conflict", say({ id: "nhrro387", defaultMessage: "Your account signs in through {name} already." }, { name: provider.config.name }));
+    if (stored.passwordHash === null) throw new GalleyError("conflict", say({ id: "fh4loon6", defaultMessage: "Your account has no password to confirm this with." }));
     const body = await v.body(c, z.object({ password: z.string().min(1).max(MAX_INSTALL_PASSWORD_LENGTH) }).strict());
 
     // The first of four proofs: the password, through the same limits as a password change.
-    if (!(await ownPasswordThroughGate(c, ctx, account, body.password, `Linking to ${provider.config.name}`))) throw invalid("That isn't your current password.");
+    if (!(await ownPasswordThroughGate(c, ctx, account, body.password, `Linking to ${provider.config.name}`))) throw invalid(say({ id: "jatdjgaw", defaultMessage: "That isn't your current password." }));
     const state = oauth.generateRandomState();
     const nonce = oauth.generateRandomNonce();
     const verifier = oauth.generateRandomCodeVerifier();
@@ -332,7 +334,7 @@ export const oidcRoutes: Pick<RouteTable, OidcRouteKey> = {
     } catch (error) {
       if (!(error instanceof OidcRefusal)) throw error;
       audit(ctx, `Linking ${named(account)} to ${provider.config.name} couldn't be started: ${error.logLine}`);
-      throw new GalleyError("busy", `${provider.config.name} can't be reached right now, or this editor's settings for it are wrong. Try again in a moment.`);
+      throw new GalleyError("busy", say({ id: "qg2exkk7", defaultMessage: "{name} can't be reached right now, or this editor's settings for it are wrong. Try again in a moment." }, { name: provider.config.name }));
     }
     setCookie(c, PRE_LOGIN_COOKIE, sealPreLogin(ctx.session.key, { state, nonce, verifier, returnTo: "/account", startedAt: Date.now(), link: { accountId: account.id } }), {
       httpOnly: true,
@@ -350,7 +352,7 @@ export const oidcRoutes: Pick<RouteTable, OidcRouteKey> = {
     const { account } = personOf(c, ctx);
     const pending = openPendingLink(ctx.session.key, getCookie(c, PENDING_LINK_COOKIE));
 
-    if (!pending || pending.accountId !== account.id) throw notFound("No link to the identity provider is waiting to be confirmed. Start it again from your account.");
+    if (!pending || pending.accountId !== account.id) throw notFound(say({ id: "izg92oqw", defaultMessage: "No link to the identity provider is waiting to be confirmed. Start it again from your account." }));
     // The last owner who can sign in stays an owner, whatever the provider says: the page says so before Connect.
     const owners = install.people.list().accounts.filter((one) => one.role === "owner" && !one.disabled);
     const keepsOwner = account.role === "owner" && pending.role !== "owner" && owners.length === 1 && owners[0]!.id === account.id;
@@ -375,18 +377,18 @@ export const oidcRoutes: Pick<RouteTable, OidcRouteKey> = {
     const pending = openPendingLink(ctx.session.key, getCookie(c, PENDING_LINK_COOKIE));
     const from = clientAddress(c, Boolean(ctx.options.trustProxy));
 
-    if (!pending) throw notFound("No link to the identity provider is waiting to be confirmed, or it waited more than ten minutes. Start it again from your account.");
+    if (!pending) throw notFound(say({ id: "cqcxcao5", defaultMessage: "No link to the identity provider is waiting to be confirmed, or it waited more than ten minutes. Start it again from your account." }));
     if (pending.accountId !== account.id) {
       deleteCookie(c, PENDING_LINK_COOKIE, { path: "/", secure: true });
       audit(ctx, `A link to ${provider.config.name} from ${from} was refused: this browser is signed in as another account than the one it was started for.`);
-      throw forbidden("This browser is signed in as someone else than when the link was started. Start it again from your account.");
+      throw forbidden(say({ id: "idd1zpw8", defaultMessage: "This browser is signed in as someone else than when the link was started. Start it again from your account." }));
     }
     if (!body.connect) {
       deleteCookie(c, PENDING_LINK_COOKIE, { path: "/", secure: true });
       audit(ctx, `${named(account)} cancelled linking their account to ${provider.config.name}; nothing changed.`);
       return { ok: true as const };
     }
-    if (provider.config.passwordsOff) throw forbidden(`${PASSWORDS_OFF} Linking an account is done on the server: \`galley accounts link\`.`);
+    if (provider.config.passwordsOff) throw forbidden(say({ id: "tgne28oo", defaultMessage: "{passwordsOff} Linking an account is done on the server: `galley accounts link`." }, { passwordsOff: PASSWORDS_OFF }));
     // Never two accounts merged: a subject with an account of its own, or removed, and an account linked already, are refused here.
     // The role the provider gives them, and any logout of that subject since the provider's sign-in, apply as at a sign-in.
     const { account: linked, keptOwner } = await install.people.linkIdentity(account.id, { issuer: provider.config.issuer, subject: pending.subject }, { role: pending.role, issuedAt: pending.issuedAt });
@@ -398,7 +400,7 @@ export const oidcRoutes: Pick<RouteTable, OidcRouteKey> = {
     );
     // Said to the address the account had, where this server e-mails: a link someone else made is noticed.
     if (account.email) {
-      void deliverMail(ctx, identityLinkedEmail({ to: account.email, product: ctx.options.brand.productName, address: ctx.options.publicOrigin ?? new URL(c.req.url).origin, provider: provider.config.name }), `the notice that ${named(linked)} now signs in through ${provider.config.name}`);
+      void deliverMail(ctx, identityLinkedEmail({ to: account.email, product: ctx.options.brand.productName, address: ctx.options.publicOrigin ?? new URL(c.req.url).origin, provider: provider.config.name }, recipientLanguage(accountLanguage(ctx, linked.id))), `the notice that ${named(linked)} now signs in through ${provider.config.name}`);
     }
     // Every session of the account ended, this one too: a provider session takes its place.
     signInAs(c, ctx, linked.id, { kind: "provider", lastsMs: provider.config.sessionHours * 60 * 60_000 });

@@ -7,7 +7,7 @@
 import { randomUUID } from "node:crypto";
 import { lstat, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, relative, resolve, sep } from "node:path";
-import { GalleyError } from "../errors";
+import { GalleyError, saidOf } from "../errors";
 import { currentCaller, isSiteSettingsPath, requireBuildMode, requireLevel, requireSiteSettings } from "../install/caller";
 import type { EventBus, SettingsService, SiteModel, SiteRegistry, SiteService } from "../types";
 import { currentAccountAuthor, withAccountAuthor } from "../workspace/author";
@@ -23,6 +23,8 @@ import type {
   UpdateScheduleInput,
 } from "./types";
 import { setupScheduleWorkflow } from "./workflow";
+import { english, say } from "../messages/said";
+import { speak } from "../messages/language";
 
 /**
  * Optional authorization check evaluated before executing a scheduled release.
@@ -74,7 +76,7 @@ async function resolveAuthor(site: SiteService, settings?: Pick<SettingsService,
 
 function assertAllowedSnapshotPath(path: string): void {
   if (!mayBeShown(path)) {
-    throw new GalleyError("forbidden", "That file is protected and can't be included in a scheduled release.", path);
+    throw new GalleyError("forbidden", say({ id: "nr9vamtf", defaultMessage: "That file is protected and can't be included in a scheduled release." }), path);
   }
   const denied = deniedReason(path, "build");
 
@@ -89,7 +91,7 @@ async function assertNoSymlinkPath(siteRoot: string, absTarget: string): Promise
   const rel = relative(root, target);
 
   if (!rel || rel.startsWith("..") || rel.includes(`..${sep}`)) {
-    throw new GalleyError("forbidden", "Scheduled publishing can only access files inside the site folder.", rel);
+    throw new GalleyError("forbidden", say({ id: "ej2793w5", defaultMessage: "Scheduled publishing can only access files inside the site folder." }), rel);
   }
   const parts = rel.split(sep).filter(Boolean);
   let cursor = root;
@@ -100,7 +102,7 @@ async function assertNoSymlinkPath(siteRoot: string, absTarget: string): Promise
       const info = await lstat(cursor);
 
       if (info.isSymbolicLink()) {
-        throw new GalleyError("forbidden", "Scheduled publishing can't read or write through a symbolic link.", rel);
+        throw new GalleyError("forbidden", say({ id: "cpsgogh9", defaultMessage: "Scheduled publishing can't read or write through a symbolic link." }), rel);
       }
     } catch (error) {
       if ((error as NodeJS.ErrnoException)?.code === "ENOENT") break;
@@ -172,7 +174,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
     const lockKey = `${site.id}:${schedule.id}`;
 
     if (inFlight.has(lockKey)) {
-      throw new GalleyError("busy", "That scheduled release is already publishing.");
+      throw new GalleyError("busy", say({ id: "wgih1w82", defaultMessage: "That scheduled release is already publishing." }));
     }
     const guard = runOptions?.canPublish ?? options.canPublishSchedule;
 
@@ -267,7 +269,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       const failed: ScheduledRelease = {
         ...publishing,
         state: "failed",
-        error: error instanceof Error ? error.message : String(error),
+        error: speak(saidOf(error, english(error instanceof Error ? error.message : String(error)))),
       };
 
       await store.upsert(site.id, failed);
@@ -289,7 +291,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       const selected = changes.files.filter((file) => !wanted || wanted.has(file.path));
 
       if (selected.length === 0) {
-        throw new GalleyError("invalid", "There are no pending changes selected to schedule.");
+        throw new GalleyError("invalid", say({ id: "dbffgztf", defaultMessage: "There are no pending changes selected to schedule." }));
       }
 
       // Enforce secrets/protected-file rules, site-settings ownership, and build-mode access BEFORE sealing or persisting.
@@ -353,9 +355,9 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       requireLevel("publish");
       const existing = await store.get(site.id, scheduleId);
 
-      if (!existing) throw new GalleyError("not-found", "That scheduled release doesn't exist.");
+      if (!existing) throw new GalleyError("not-found", say({ id: "et51zbi1", defaultMessage: "That scheduled release doesn't exist." }));
       if (existing.state !== "scheduled" && existing.state !== "failed") {
-        throw new GalleyError("invalid", "Only upcoming or failed scheduled releases can be rescheduled.");
+        throw new GalleyError("invalid", say({ id: "dfnr1lqn", defaultMessage: "Only upcoming or failed scheduled releases can be rescheduled." }));
       }
       if (existing.touchesSiteSettings || existing.files.some((file) => isSiteSettingsPath(file.path))) {
         requireSiteSettings();
@@ -385,12 +387,12 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       requireLevel("publish");
       const existing = await store.get(site.id, scheduleId);
 
-      if (!existing) throw new GalleyError("not-found", "That scheduled release doesn't exist.");
+      if (!existing) throw new GalleyError("not-found", say({ id: "et51zbi1", defaultMessage: "That scheduled release doesn't exist." }));
       if (existing.state === "published") {
-        throw new GalleyError("invalid", "That scheduled release has already been published.");
+        throw new GalleyError("invalid", say({ id: "rjqfzbru", defaultMessage: "That scheduled release has already been published." }));
       }
       if (existing.state === "publishing") {
-        throw new GalleyError("busy", "That scheduled release is currently publishing.");
+        throw new GalleyError("busy", say({ id: "s747ntu6", defaultMessage: "That scheduled release is currently publishing." }));
       }
       const model = await site.model();
 
@@ -423,10 +425,10 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       requireLevel("publish");
       const existing = await store.get(site.id, scheduleId);
 
-      if (!existing) throw new GalleyError("not-found", "That scheduled release doesn't exist.");
+      if (!existing) throw new GalleyError("not-found", say({ id: "et51zbi1", defaultMessage: "That scheduled release doesn't exist." }));
       if (existing.state === "published") return existing;
       if (existing.state === "cancelled") {
-        throw new GalleyError("invalid", "That scheduled release was cancelled.");
+        throw new GalleyError("invalid", say({ id: "z0yka83n", defaultMessage: "That scheduled release was cancelled." }));
       }
       const model = await site.model();
 

@@ -16,6 +16,7 @@
 import type { FormDefinition, FormDestination, FormField, FormSubmission } from "../kit";
 import { OutboundRefused, type GuardedFetch, type GuardOptions } from "./net";
 import { isLayoutField, ruleHolds } from "./validate";
+import { say } from "../messages/said";
 
 export interface ForwardContext {
   siteId: string;
@@ -96,7 +97,7 @@ export function withSecrets(text: string, secret: (name: string) => string | nul
   return text.replace(SECRET_REF, (_, name: string) => {
     const value = secret(name);
 
-    if (value === null) throw new OutboundRefused(`The forwarding secret “${name}” isn't set. Add it in the inbox's capture settings.`);
+    if (value === null) throw new OutboundRefused(say({ id: "hcpytoma", defaultMessage: "The forwarding secret “{name}” isn't set. Add it in the inbox's capture settings." }, { name }));
     return value;
   });
 }

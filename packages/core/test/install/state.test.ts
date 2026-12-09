@@ -10,6 +10,7 @@ import { rename as renameFile, writeFile as writeFileNow } from "node:fs/promise
 import { describe, expect, it } from "vitest";
 import { GalleyError } from "../../src/errors";
 import { hashPassword, verifyPassword, passwordProblem } from "../../src/install/password";
+import { englishOf } from "../../src/messages/said";
 import { migrate } from "../../src/install/migrate";
 import { createPeople } from "../../src/install/people";
 import { openInstallState, sha256Hex, STATE_FILE } from "../../src/install/state";
@@ -147,7 +148,7 @@ describe("the password", () => {
   });
 
   it("needs at least the minimum length", async () => {
-    expect(passwordProblem("short")).toMatch(new RegExp(`at least ${MIN_INSTALL_PASSWORD_LENGTH} characters`));
+    expect(englishOf(passwordProblem("short")!)).toMatch(new RegExp(`at least ${MIN_INSTALL_PASSWORD_LENGTH} characters`));
     await expect(hashPassword("short")).rejects.toThrow(GalleyError);
   });
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { englishOf } from "../../src/messages/said";
 import { keyPolicy, normalizePrefix, normalizeStorageConfig, publicPolicy, publicUrlOf, settingsProblems } from "../../src/media-storage/info";
 
 const R2 = { connector: "r2", account: "0123456789abcdef0123456789abcdef", bucket: "lowfield-media", publicUrl: "https://media.example.com" };
@@ -13,14 +14,14 @@ describe("settings checks", () => {
   it("names the field for each problem", () => {
     expect(settingsProblems({ ...R2, account: "nope", bucket: "-bad-" }).map((p) => p.field)).toEqual(["account", "bucket"]);
     expect(settingsProblems({ ...S3, region: "Europe (Ireland)" }).map((p) => p.field)).toEqual(["region"]);
-    expect(settingsProblems({ ...S3, bucket: "with.dots" })[0]?.message).toMatch(/dots can't be reached over https/);
+    expect(englishOf(settingsProblems({ ...S3, bucket: "with.dots" })[0]!.message)).toMatch(/dots can't be reached over https/);
     expect(settingsProblems({ ...R2, prefix: "../up" }).map((p) => p.field)).toEqual(["prefix"]);
   });
 
   it("wants https, except on this computer", () => {
     expect(settingsProblems({ ...R2, publicUrl: "http://media.example.com" })[0]?.field).toBe("publicUrl");
     expect(settingsProblems({ ...R2, publicUrl: "http://127.0.0.1:9000/public" })).toEqual([]);
-    expect(settingsProblems({ ...R2, publicUrl: "https://media.example.com/?a=1" })[0]?.message).toMatch(/\? or #/);
+    expect(englishOf(settingsProblems({ ...R2, publicUrl: "https://media.example.com/?a=1" })[0]!.message)).toMatch(/\? or #/);
     expect(settingsProblems({ ...R2, endpoint: "http://r2.example.com" })[0]?.field).toBe("endpoint");
   });
 

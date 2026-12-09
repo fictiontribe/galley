@@ -36,12 +36,16 @@ import { createSingleSiteRegistry, type SingleSiteRegistry } from "./single-site
 import { hasOwner, mintSetupCode, otherIssuer, SITE_FOLDER, type InstallStore } from "./state";
 import type { StartingValues } from "./starting";
 import type { DeployKeyInfo, InstallFixed, InstallMeta, InstallSite, SetupHandover, SetupStatus, SiteAccessCheck, SiteConnectRequest } from "./types";
+import { english, mapStrings, type Said, sameMessage, say } from "../messages/said";
+import { speak } from "../messages/language";
 
 const SECRET_NAMES: SecretName[] = ["anthropic", "openai", "google", "cloudflare", "vercel"];
-const CONNECTED_ALREADY = "This editor already looks after a site. Each site gets an editor of its own.";
-const FROM_THE_SERVER = "This editor gets its access key from the server it runs on.";
+const CONNECTED_ALREADY = say({ id: "dcuavrhj", defaultMessage: "This editor already looks after a site. Each site gets an editor of its own." });
+// i18n: Refusal when someone types an access key on an editor whose key is set on the server it runs on.
+const FROM_THE_SERVER = say({ id: "qy9rsyot", defaultMessage: "This editor gets its access key from the server it runs on." });
 const COPY_REFUSED_START = "The editor's own copy of the site's repository won't be used.";
-const STARTER_NEEDS_EMPTY = "That repository already has versions in it. A starter needs an empty repository: create a new one, or connect this one as it is.";
+const STARTER_HAS_VERSIONS = say({ id: "qvmxtrqd", defaultMessage: "That repository already has versions in it, so a starter can't be sent to it. Use an empty repository, or connect this one as it is." });
+const STARTER_NEEDS_EMPTY = say({ id: "re2sfryn", defaultMessage: "That repository already has versions in it. A starter needs an empty repository: create a new one, or connect this one as it is." });
 const MAX_BRANCH = 255;
 
 export interface InstallOptions {
@@ -164,7 +168,7 @@ export function createInstallRegistry(inner: SiteRegistry, store: InstallStore, 
 function validBranch(branch: unknown): string | undefined {
   if (branch === undefined || branch === null || branch === "") return undefined;
   if (typeof branch !== "string" || branch.length > MAX_BRANCH || branch.startsWith("-") || /[\0\s~^:?*[\\]|\.\.|@\{|\/\/|^\/|\/$|\.lock$|\.$/.test(branch)) {
-    throw new GalleyError("invalid", "That branch name isn't valid. Leave it empty to use the repository's own default.");
+    throw new GalleyError("invalid", say({ id: "iqzagokx", defaultMessage: "That branch name isn't valid. Leave it empty to use the repository's own default." }));
   }
   return branch;
 }
@@ -182,12 +186,12 @@ export function validFolder(folder: unknown): string | null {
   const shown = typeof folder === "string" ? folder.slice(0, 100) : String(folder).slice(0, 100);
 
   if (!raw || raw.length > 1024 || raw.startsWith("/") || /^[A-Za-z]:/.test(raw) || raw.includes("\\") || /[\0\r\n]/.test(raw)) {
-    throw new GalleyError("invalid", `The folder “${shown}” can't be used. Give it from the top of the repository with forward slashes, like apps/site.`);
+    throw new GalleyError("invalid", say({ id: "byyfm1de", defaultMessage: "The folder “{shown}” can't be used. Give it from the top of the repository with forward slashes, like apps/site." }, { shown }));
   }
   if (raw.split("/").some((part) => part === "" || part === "." || part === "..")) {
-    throw new GalleyError("invalid", `The folder “${shown}” can't be used. Give it from the top of the repository, like apps/site, without “..”.`);
+    throw new GalleyError("invalid", say({ id: "pqre9kug", defaultMessage: "The folder “{shown}” can't be used. Give it from the top of the repository, like apps/site, without “..”." }, { shown }));
   }
-  if (raw.split("/").includes(".git")) throw new GalleyError("invalid", `The folder “${shown}” is version history, not a site.`);
+  if (raw.split("/").includes(".git")) throw new GalleyError("invalid", say({ id: "ejukygul", defaultMessage: "The folder “{shown}” is version history, not a site." }, { shown }));
   return raw;
 }
 
@@ -199,12 +203,12 @@ async function checkFolderInside(checkout: string, folder: string): Promise<void
   try {
     real = await realpath(join(checkout, ...folder.split("/")));
   } catch {
-    throw new GalleyError("not-found", `The repository has no folder “${folder}”. Check its name (capitals count), or leave it empty if the site is at the top.`);
+    throw new GalleyError("not-found", say({ id: "rucow0ao", defaultMessage: "The repository has no folder “{folder}”. Check its name (capitals count), or leave it empty if the site is at the top." }, { folder }));
   }
   const rel = relative(top, real);
 
-  if (rel === "" || rel.startsWith("..") || isAbsolute(rel)) throw new GalleyError("invalid", `The folder “${folder}” leads outside the repository, so it can't be used.`);
-  if (!(await stat(real)).isDirectory()) throw new GalleyError("invalid", `“${folder}” is a file in the repository, not a folder.`);
+  if (rel === "" || rel.startsWith("..") || isAbsolute(rel)) throw new GalleyError("invalid", say({ id: "uql0a933", defaultMessage: "The folder “{folder}” leads outside the repository, so it can't be used." }, { folder }));
+  if (!(await stat(real)).isDirectory()) throw new GalleyError("invalid", say({ id: "q03mpn07", defaultMessage: "“{folder}” is a file in the repository, not a folder." }, { folder }));
 }
 
 function validLiveUrl(value: string): string {
@@ -213,10 +217,10 @@ function validLiveUrl(value: string): string {
   try {
     url = new URL(value.trim());
   } catch {
-    throw new GalleyError("invalid", "The live address should be a full address, like https://www.example.com.");
+    throw new GalleyError("invalid", say({ id: "vjyuk3tw", defaultMessage: "The live address should be a full address, like https://www.example.com." }));
   }
-  if (url.protocol !== "https:" && url.protocol !== "http:") throw new GalleyError("invalid", "The live address should start with https://.");
-  if (url.username || url.password) throw new GalleyError("invalid", "The live address can't include a user name or password.");
+  if (url.protocol !== "https:" && url.protocol !== "http:") throw new GalleyError("invalid", say({ id: "qwzbmfke", defaultMessage: "The live address should start with https://." }));
+  if (url.username || url.password) throw new GalleyError("invalid", say({ id: "xawukhbv", defaultMessage: "The live address can't include a user name or password." }));
   return url.toString().replace(/\/$/, "");
 }
 
@@ -224,35 +228,35 @@ function validAuthor(author: { name: string; email: string }): { name: string; e
   const name = typeof author?.name === "string" ? tidyName(author.name) : "";
   const email = typeof author?.email === "string" ? author.email.trim() : "";
 
-  if (!name || name.length > 200) throw new GalleyError("invalid", "Give the publishing name, up to 200 characters.");
-  if (!/^[^\s@<>]+@[^\s@<>]+$/.test(email) || email.length > 320) throw new GalleyError("invalid", "That e-mail address doesn't look right. It should look like name@example.com.");
+  if (!name || name.length > 200) throw new GalleyError("invalid", say({ id: "zhc1wbop", defaultMessage: "Give the publishing name, up to 200 characters." }));
+  if (!/^[^\s@<>]+@[^\s@<>]+$/.test(email) || email.length > 320) throw new GalleyError("invalid", say({ id: "x8tq0b9k", defaultMessage: "That e-mail address doesn't look right. It should look like name@example.com." }));
   return { name, email };
 }
 
 /** What git said, turned into what to do — for this editor, which reaches the repository with its own key or an access key. */
-function accessProblem(stderr: string, access: RepositoryAccess, timedOut = false): string {
-  if (timedOut) return "The code host took too long to answer. Check the address, then try again.";
+function accessProblem(stderr: string, access: RepositoryAccess, timedOut = false): Said {
+  if (timedOut) return say({ id: "fe3mnjib", defaultMessage: "The code host took too long to answer. Check the address, then try again." });
   if (/Could not resolve host|Name or service not known|nodename nor servname|Network is unreachable|Connection refused|Connection timed out|Operation timed out/i.test(stderr)) {
-    return "The code host couldn't be reached from this server. Check the address and the server's internet connection, then try again.";
+    return say({ id: "iaeyy6dl", defaultMessage: "The code host couldn't be reached from this server. Check the address and the server's internet connection, then try again." });
   }
   if (/read.?only|not allowed to push|does not have write access|write access .* denied/i.test(stderr)) {
     return access === "deploy-key"
-      ? "This editor's key can read the repository but not change it. Give the key write access on the code host, then try again."
-      : "The access key can read the repository but not change it. Use a key that may change the repository's contents.";
+      ? say({ id: "hlqagmqj", defaultMessage: "This editor's key can read the repository but not change it. Give the key write access on the code host, then try again." })
+      : say({ id: "goc3p1ri", defaultMessage: "The access key can read the repository but not change it. Use a key that may change the repository's contents." });
   }
   const denied = /Permission denied|publickey|Authentication failed|could not read Username|could not read Password|terminal prompts disabled|returned error: 40[13]|HTTP 40[13]|Invalid username or password|access denied|denied to/i.test(stderr);
   const missing = /repository not found|not found|does not exist|does not appear to be a git repository|No such file or directory/i.test(stderr);
 
   if (access === "deploy-key" && (denied || missing)) {
     // Code hosts answer "not found" to a key they don't know, so as not to tell a stranger the repository exists.
-    return "The repository didn't let this editor in. Add this editor's key to the repository on the code host (with write access), then try again.";
+    return say({ id: "o8v4ui78", defaultMessage: "The repository didn't let this editor in. Add this editor's key to the repository on the code host (with write access), then try again." });
   }
   if (access === "token" && (denied || missing)) {
-    return "The repository didn't accept the access key, or there's no repository at that address. Check both, then try again.";
+    return say({ id: "vb9it439", defaultMessage: "The repository didn't accept the access key, or there's no repository at that address. Check both, then try again." });
   }
-  if (missing) return "There's no repository at that address. Check it, then try again.";
-  if (denied) return "The repository didn't let this editor in. Check its address and how this server reaches it, then try again.";
-  return "The repository couldn't be reached. Check its address, then try again.";
+  if (missing) return say({ id: "ndf9hj2s", defaultMessage: "There's no repository at that address. Check it, then try again." });
+  if (denied) return say({ id: "j8duh7w9", defaultMessage: "The repository didn't let this editor in. Check its address and how this server reaches it, then try again." });
+  return say({ id: "nw6p21gd", defaultMessage: "The repository couldn't be reached. Check its address, then try again." });
 }
 
 interface Remote {
@@ -525,12 +529,12 @@ export function createInstall(options: InstallOptions): Install {
   async function prepare(request: SiteConnectRequest): Promise<{ address: RepositoryAddress; access: "deploy-key" | "token"; token: string | null; branch: string | undefined; folder: string | null }> {
     const access = request?.access;
 
-    if (access !== "deploy-key" && access !== "token") throw new GalleyError("invalid", "Choose how this editor reaches the repository: its own key, or an access key.");
+    if (access !== "deploy-key" && access !== "token") throw new GalleyError("invalid", say({ id: "m0ebnarc", defaultMessage: "Choose how this editor reaches the repository: its own key, or an access key." }));
     const address = normalizeRepository(request.repository, access, { allowLocal: options.allowLocalRepositories === true });
     let branch = validBranch(request.branch);
     let folder = validFolder(request.folder);
 
-    if (folder && request.starter) throw new GalleyError("invalid", "A starter is always sent to the top of an empty repository, so choose a starter or a folder, not both.");
+    if (folder && request.starter) throw new GalleyError("invalid", say({ id: "n02lpzsy", defaultMessage: "A starter is always sent to the top of an empty repository, so choose a starter or a folder, not both." }));
     // A site that is known and still waiting — whoever runs the server named it, or an earlier try did — keeps the
     // folder and branch it was given when the same repository is connected without saying them again. The first-run
     // screen may ask only for the repository and how to reach it, and "the folder wasn't mentioned" must never
@@ -551,16 +555,16 @@ export function createInstall(options: InstallOptions): Install {
       const fromEnvironment = environmentAddress("token");
 
       if (!fromEnvironment || pinForm(address.url) !== fromEnvironment) {
-        throw new GalleyError("invalid", "This editor's repository is set by whoever runs it (GALLEY_SITE_REPOSITORY), so another can't be connected here.");
+        throw new GalleyError("invalid", english("This editor's repository is set by whoever runs it (GALLEY_SITE_REPOSITORY), so another can't be connected here."));
       }
     } else if (access === "token") {
       const given = typeof request.token === "string" ? request.token.trim() : "";
 
       token = given || address.embeddedSecret;
-      if (token !== null && (token.length > 4096 || /\s/.test(token))) throw new GalleyError("invalid", "That access key doesn't look right: it's one word, with no spaces.");
+      if (token !== null && (token.length > 4096 || /\s/.test(token))) throw new GalleyError("invalid", say({ id: "crim21e6", defaultMessage: "That access key doesn't look right: it's one word, with no spaces." }));
       // A restart retrying a waiting site uses the key already stored for the same repository.
       if (!token && !(store.read().site?.repository === address.url && (await hasAccessToken(home)))) {
-        throw new GalleyError("invalid", "Paste the access key this editor should use for the repository.");
+        throw new GalleyError("invalid", say({ id: "vh37ayof", defaultMessage: "Paste the access key this editor should use for the repository." }));
       }
     }
     // A pin means "connected": no other address, not even a folder on this server, is checked or connected while one
@@ -582,14 +586,14 @@ export function createInstall(options: InstallOptions): Install {
       // A repository on the server's own disk: no key, no network, no copy.
       const remote = await lsRemote(home, address.url, {});
 
-      if (!remote.reachable) return { reachable: false, writable: null, empty: false, defaultBranch: null, message: accessProblem(remote.stderr, access, remote.timedOut) };
-      return { reachable: true, writable: null, empty: remote.refs === 0, defaultBranch: remote.defaultBranch, message: request.starter && remote.refs !== 0 ? STARTER_NEEDS_EMPTY : null };
+      if (!remote.reachable) return { reachable: false, writable: null, empty: false, defaultBranch: null, message: speak(accessProblem(remote.stderr, access, remote.timedOut)) };
+      return { reachable: true, writable: null, empty: remote.refs === 0, defaultBranch: remote.defaultBranch, message: request.starter && remote.refs !== 0 ? speak(STARTER_NEEDS_EMPTY) : null };
     }
     // An access key not given again is the one already stored (prepare checked it's for this repository); typed, it is tried without being stored.
     const remote = await copy.probe(pinForm(address.url), { trialKey: token, allowNoRecord: true });
 
     if (!remote.reachable) {
-      return { reachable: false, writable: null, empty: false, defaultBranch: null, message: remote.unauthorised && command ? KEY_REFUSED : accessProblem(remote.stderr, access, remote.timedOut) };
+      return { reachable: false, writable: null, empty: false, defaultBranch: null, message: speak(remote.unauthorised && command ? KEY_REFUSED : accessProblem(remote.stderr, access, remote.timedOut)) };
     }
     let writable: boolean | null = null;
 
@@ -602,11 +606,11 @@ export function createInstall(options: InstallOptions): Install {
     const empty = remote.refs === 0;
     const message = writable === false ? accessProblem("read only", access) : request.starter && !empty ? STARTER_NEEDS_EMPTY : null;
 
-    return { reachable: true, writable, empty, defaultBranch: remote.defaultBranch, message };
+    return { reachable: true, writable, empty, defaultBranch: remote.defaultBranch, message: message ? speak(message) : null };
   }
 
   /** What the code host said, as first run says it: the copy's own sentences as they are, git's read for this editor's way in. */
-  function probeProblem(probe: Probe, access: RepositoryAccess): string {
+  function probeProblem(probe: Probe, access: RepositoryAccess): Said {
     if (probe.unauthorised && command) return KEY_REFUSED;
     return accessProblem(probe.stderr, access, probe.timedOut);
   }
@@ -614,7 +618,7 @@ export function createInstall(options: InstallOptions): Install {
   async function starterDir(starter: NonNullable<SiteConnectRequest["starter"]>): Promise<string> {
     const found = (await listStarters(options.startersDir)).find((candidate) => candidate.id === starter.id);
 
-    if (!found) throw new GalleyError("not-found", "That starter couldn't be found.", String(starter.id).slice(0, 100));
+    if (!found) throw new GalleyError("not-found", say({ id: "b2e1ea2m", defaultMessage: "That starter couldn't be found." }), String(starter.id).slice(0, 100));
     const dir = join(options.startersDir, found.id);
 
     await checkLook(dir, starter.look);
@@ -633,7 +637,7 @@ export function createInstall(options: InstallOptions): Install {
   function freshTarget(): string {
     const target = join(home, SITE_FOLDER);
 
-    if (relative(resolve(home), resolve(target)) !== SITE_FOLDER) throw new GalleyError("internal", "The site's folder isn't where it should be.");
+    if (relative(resolve(home), resolve(target)) !== SITE_FOLDER) throw new GalleyError("internal", say({ id: "lqd9ns91", defaultMessage: "The site's folder isn't where it should be." }));
     return target;
   }
 
@@ -649,13 +653,13 @@ export function createInstall(options: InstallOptions): Install {
       const made = await copy.ensure({ address: pinForm(url), branch: requestedBranch ?? "main", allowNoRecord: true });
 
       if (made.probe && !made.probe.reachable) throw new GalleyError("git", probeProblem(made.probe, access));
-      if (made.probe && made.probe.refs > 0) throw new GalleyError("conflict", "That repository already has versions in it, so a starter can't be sent to it. Use an empty repository, or connect this one as it is.");
+      if (made.probe && made.probe.refs > 0) throw new GalleyError("conflict", STARTER_HAS_VERSIONS);
       pin = made.pin;
     } else {
       const remote = await lsRemote(home, url, {});
 
       if (!remote.reachable) throw new GalleyError("git", accessProblem(remote.stderr, access, remote.timedOut));
-      if (remote.refs > 0) throw new GalleyError("conflict", "That repository already has versions in it, so a starter can't be sent to it. Use an empty repository, or connect this one as it is.");
+      if (remote.refs > 0) throw new GalleyError("conflict", STARTER_HAS_VERSIONS);
     }
     const name = starter.name?.trim() || (parseRemoteUrl(url)?.path.split("/").pop() ?? "Site");
 
@@ -693,7 +697,7 @@ export function createInstall(options: InstallOptions): Install {
     const head = (await runGit(target, ["rev-parse", "HEAD"], { readOnly: true })).text.trim();
     const pushed = await copy.remote().push({ top: target, remote: "origin", branch, commit: head, localRef: `refs/heads/${branch}`, newBranch: true, review: false });
 
-    if (!pushed.pushed) throw new GalleyError("git", pushed.pushError ?? "The starter couldn't be sent to the repository.");
+    if (!pushed.pushed) throw new GalleyError("git", pushed.pushError ? english(pushed.pushError) : say({ id: "eq6aqm7a", defaultMessage: "The starter couldn't be sent to the repository." }));
     await runGitAt(target, ["config", `branch.${branch}.remote`, "origin"]);
     await runGitAt(target, ["config", `branch.${branch}.merge`, `refs/heads/${branch}`]);
   }
@@ -719,7 +723,7 @@ export function createInstall(options: InstallOptions): Install {
       try {
         const init = await runCommand("git", ["init", "-q", `--initial-branch=${followed}`, `--object-format=${pin.objectFormat}`, target], { cwd: "/", env: gitEnvForSite(), timeoutMs: 60_000 });
 
-        if (init.code !== 0) throw new GalleyError("git", "The site's folder couldn't be set up for its versions.", init.stderr.trim());
+        if (init.code !== 0) throw new GalleyError("git", say({ id: "xcmo5817", defaultMessage: "The site's folder couldn't be set up for its versions." }), init.stderr.trim());
         await runGitAt(target, ["remote", "add", "origin", pin.address]);
         const record = await copy.handOut(target, followed, `refs/remotes/origin/${followed}`);
 
@@ -738,9 +742,9 @@ export function createInstall(options: InstallOptions): Install {
   }
 
   async function connect(request: SiteConnectRequest): Promise<Job> {
-    if (disposed) throw new GalleyError("busy", "This editor is shutting down.");
+    if (disposed) throw new GalleyError("busy", say({ id: "aemcbfeb", defaultMessage: "This editor is shutting down." }));
     if (store.read().site?.connectedAt) throw new GalleyError("conflict", CONNECTED_ALREADY);
-    if (running || claimed) throw new GalleyError("busy", "The site is being connected right now. Wait for that to finish.");
+    if (running || claimed) throw new GalleyError("busy", say({ id: "aprmmcat", defaultMessage: "The site is being connected right now. Wait for that to finish." }));
     // Claimed before the first await, so two requests at once can't both start.
     claimed = true;
     try {
@@ -797,18 +801,18 @@ export function createInstall(options: InstallOptions): Install {
       } catch (error) {
         await emptySite(target).catch(() => undefined);
         // git's own words (the download's) are read again for this editor's way in; other refusals are already plain.
-        const message =
+        const said =
           error instanceof CopyRefusal || error instanceof RepositoryKeyError
-            ? error.message
+            ? english(error.message)
             : error instanceof GalleyError && error.code === "git" && error.detail
             ? accessProblem(error.detail, access)
             : error instanceof GalleyError && error.code !== "internal"
-              ? error.message
-              : "The site couldn't be connected because of an unexpected problem. Try again.";
+              ? error.said
+              : say({ id: "m4v3urc8", defaultMessage: "The site couldn't be connected because of an unexpected problem. Try again." });
         // A key the code host doesn't know yet is a step still to take, not a failure.
-        const waiting = access === "deploy-key" && message === accessProblem("Permission denied", "deploy-key");
+        const waiting = access === "deploy-key" && sameMessage(said, accessProblem("Permission denied", "deploy-key"));
 
-        problem = { message, waiting };
+        problem = { message: speak(said), waiting };
         job.finish("error", { detail: problem.message });
       } finally {
         running = null;
@@ -866,8 +870,8 @@ export function createInstall(options: InstallOptions): Install {
   }
 
   async function finish(): Promise<SetupStatus> {
-    if (!store.hasOwner()) throw new GalleyError("conflict", "Create the owner's account first.");
-    if (!store.read().site?.connectedAt) throw new GalleyError("conflict", "Connect the site first.");
+    if (!store.hasOwner()) throw new GalleyError("conflict", say({ id: "tvxd8vas", defaultMessage: "Create the owner's account first." }));
+    if (!store.read().site?.connectedAt) throw new GalleyError("conflict", say({ id: "c9w16vnf", defaultMessage: "Connect the site first." }));
     if (!store.read().setup.finishedAt) {
       await store.update((draft) => {
         draft.setup.finishedAt = new Date().toISOString();
@@ -930,7 +934,7 @@ export function createInstall(options: InstallOptions): Install {
       notices.push(`This editor has nowhere safe to hand git its access key (${keyFolderProblem}), so it won't reach the site's repository with one until it is started again with such a folder (/dev/shm, or a temporary folder outside the data folder).`);
     }
     if (command && recorded?.connectedAt && recorded.access === "deploy-key") {
-      throw new GalleyError("invalid", "GALLEY_SITE_TOKEN_COMMAND is for access keys over HTTPS, and this install's site is connected with the editor's own deploy key. Unset GALLEY_SITE_TOKEN_COMMAND, or connect the site again with an access key.");
+      throw new GalleyError("invalid", english("GALLEY_SITE_TOKEN_COMMAND is for access keys over HTTPS, and this install's site is connected with the editor's own deploy key. Unset GALLEY_SITE_TOKEN_COMMAND, or connect the site again with an access key."));
     }
     if (command && (await hasAccessToken(home))) {
       await forgetAccessToken(home);
@@ -997,7 +1001,7 @@ export function createInstall(options: InstallOptions): Install {
       if (other !== undefined) {
         throw new GalleyError(
           "invalid",
-          `GALLEY_OIDC_ISSUER is “${issuer}”, but this install has accounts, or removed accounts, from another identity provider: “${other}”. Starting would make those people new accounts and let the removed ones back in. Set GALLEY_OIDC_ISSUER back to “${other}”, or move them to the new issuer with the server stopped: \`${PRODUCT.slug} accounts rekey --from ${other} --to ${issuer}\`.`
+          english(`GALLEY_OIDC_ISSUER is “${issuer}”, but this install has accounts, or removed accounts, from another identity provider: “${other}”. Starting would make those people new accounts and let the removed ones back in. Set GALLEY_OIDC_ISSUER back to “${other}”, or move them to the new issuer with the server stopped: \`${PRODUCT.slug} accounts rekey --from ${other} --to ${issuer}\`.`)
         );
       }
     }
@@ -1017,7 +1021,7 @@ export function createInstall(options: InstallOptions): Install {
     // Passwords off (GALLEY_OIDC_ONLY): kept from the first such start; every open link without the server's mark stops working.
     if (passwordsOff) {
       if (values.password && !store.hasOwner()) {
-        throw new GalleyError("invalid", "GALLEY_PASSWORD (or the starting-values file's password) can't choose the first owner with GALLEY_OIDC_ONLY: passwords are off. Name the first owner with GALLEY_OIDC_OWNER instead.");
+        throw new GalleyError("invalid", english("GALLEY_PASSWORD (or the starting-values file's password) can't choose the first owner with GALLEY_OIDC_ONLY: passwords are off. Name the first owner with GALLEY_OIDC_OWNER instead."));
       }
       const { dropped } = await store.turnPasswordsOff();
 
@@ -1042,7 +1046,7 @@ export function createInstall(options: InstallOptions): Install {
       notices.push("GALLEY_OIDC_OWNER is ignored: this install has an owner already. It is read only while there is none.");
     } else if (startOptions.firstOwner) {
       if (values.password) {
-        throw new GalleyError("invalid", "GALLEY_PASSWORD (or the starting-values file's password) and GALLEY_OIDC_OWNER would both decide who this install's first owner is. Unset one of them.");
+        throw new GalleyError("invalid", english("GALLEY_PASSWORD (or the starting-values file's password) and GALLEY_OIDC_OWNER would both decide who this install's first owner is. Unset one of them."));
       }
       await people.nameFirstOwner(startOptions.firstOwner.issuer, startOptions.firstOwner.subject);
       await store.markSeeded(["password"]);
@@ -1225,6 +1229,6 @@ function scrubbed(error: unknown, secrets: string[]): unknown {
   if (secrets.length === 0) return error;
   const scrub = (text: string | undefined) => secrets.reduce((out, secret) => out?.split(secret).join("[redacted]"), text);
 
-  if (error instanceof GalleyError) return new GalleyError(error.code, scrub(error.message)!, scrub(error.detail));
+  if (error instanceof GalleyError) return new GalleyError(error.code, mapStrings(error.said, (text) => scrub(text)!), scrub(error.detail));
   return new Error(scrub(error instanceof Error ? error.message : String(error)));
 }

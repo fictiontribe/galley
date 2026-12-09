@@ -32,6 +32,7 @@ import type {
   TranslationPlanRequest,
   TranslationState,
 } from "./types";
+import { speak } from "../messages/language";
 
 export const TRANSLATE_MAX_BATCH = 200;
 export const HIGH_CREDITS_CONFIRM_THRESHOLD = 600;
@@ -505,7 +506,7 @@ export function createTranslationJobs(deps: TranslatorDeps): TranslationJobs {
 
             if (held) {
               item.jobState = "skipped";
-              item.reason = held;
+              item.reason = speak(held);
               done += 1;
               status.completed = done;
               job.update({ progress: done / Math.max(1, items.length), detail: `${done} of ${items.length}` });

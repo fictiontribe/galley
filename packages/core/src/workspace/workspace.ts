@@ -6,7 +6,7 @@
 import { lstat, readFile, stat, unlink } from "node:fs/promises";
 import { join, resolve as resolvePath } from "node:path";
 import picomatch from "picomatch";
-import { GalleyError } from "../errors";
+import { GalleyError, saidOf } from "../errors";
 import type {
   AgentMode,
   CatchUpResult,
@@ -35,6 +35,8 @@ import { callerMay, isSiteSettingsPath, requireBuildMode, requireSiteSettings } 
 import { BUILD_MODE_LEVEL } from "../install/route-access";
 import { watchTree, type TreeWatcher, type WatchBatch } from "./watch";
 import { realpathSync, statSync } from "node:fs";
+import { say, type Said } from "../messages/said";
+import { speak } from "../messages/language";
 
 export interface WorkspaceFileWrite {
   path: string;
@@ -98,7 +100,7 @@ export interface Workspace {
   grepText(pattern: string, options: { rev: "working" | "base" }): Promise<Array<{ path: string; match: string }>>;
   writeFile(path: string, content: string | Uint8Array, options: WorkspaceWriteOptions): Promise<void>;
   deleteFile(path: string, options: WriteOptions): Promise<void>;
-  canWrite(path: string, mode: AgentMode): { ok: true } | { ok: false; reason: string };
+  canWrite(path: string, mode: AgentMode): { ok: true } | { ok: false; reason: Said };
   statusOf(path: string): ChangeStatus;
   /** Every path with a pending change, from the status cache (no git call). */
   pendingPaths(): string[];
@@ -153,12 +155,13 @@ export interface Workspace {
 
 /** Said when a write carries the hash of the text it was made from and the file is no longer that text. */
 export const CHANGED_SINCE_OPENED =
-  "This file changed since you opened it, so your edit wasn't saved. Reopen it to get the latest version, then make your change again.";
+  say({ id: "puqdqert", defaultMessage: "This file changed since you opened it, so your edit wasn't saved. Reopen it to get the latest version, then make your change again." });
 
 /** Used when neither the app settings nor git config name the author. */
 export const NEUTRAL_AUTHOR = { name: "Site editor", email: "site-editor@localhost" } as const;
 
 /** How long after our own write an identical-looking filesystem event is treated as ours. */
+const CANNOT_CHANGE = say({ id: "l4nu5ma9", defaultMessage: "That file can't be changed." });
 const SELF_WRITE_WINDOW_MS = 5_000;
 /** Git metadata events this soon after our own git command are ours. */
 const GIT_QUIET_MS = 750;
@@ -188,7 +191,7 @@ export async function createWorkspace(rootInput: string, options: WorkspaceOptio
     if (!statSync(root).isDirectory()) throw new Error("not a directory");
     realRoot = realpathSync(root);
   } catch (error) {
-    throw new GalleyError("not-found", "That site folder doesn't exist.", `${root}: ${(error as Error).message}`);
+    throw new GalleyError("not-found", say({ id: "qcmz8tl8", defaultMessage: "That site folder doesn't exist." }), `${root}: ${(error as Error).message}`);
   }
   const repo: Git = createGit(root);
   const statusCache = new Map<string, PendingStatus>();
@@ -222,7 +225,7 @@ export async function createWorkspace(rootInput: string, options: WorkspaceOptio
   let gitBusy = 0;
   let gitQuietUntil = 0;
   /** When the code host last answered a look, and why the newest look failed (null: it didn't). Kept for this run of the app only. */
-  const looks: { at: string | null; problem: string | null } = { at: null, problem: null };
+  const looks: { at: string | null; problem: Said | null } = { at: null, problem: null };
   let watcher: TreeWatcher | null = null;
   let disposed = false;
 
@@ -236,7 +239,7 @@ export async function createWorkspace(rootInput: string, options: WorkspaceOptio
   const resolveRead = (path: string): ResolvedPath => {
     const resolved = resolve(path);
 
-    if (resolved.realPath !== resolved.path && !mayBeShown(resolved.realPath)) throw new GalleyError("forbidden", "That file can't be shown here.", resolved.path);
+    if (resolved.realPath !== resolved.path && !mayBeShown(resolved.realPath)) throw new GalleyError("forbidden", say({ id: "oeet7drc", defaultMessage: "That file can't be shown here." }), resolved.path);
     return resolved;
   };
   const absoluteOf = (path: string) => (path === "" ? root : join(root, ...path.split("/")));
@@ -265,7 +268,7 @@ export async function createWorkspace(rootInput: string, options: WorkspaceOptio
 
   /** The status with what is known about the last look: when it worked, and why the newest one didn't. Nothing to say without a remote. */
   const withLooks = (status: GitStatus): GitStatus =>
-    status.hasRemote ? { ...status, checkedAt: looks.at, ...(looks.problem ? { checkProblem: looks.problem } : {}) } : status;
+    status.hasRemote ? { ...status, checkedAt: looks.at, ...(looks.problem ? { checkProblem: speak(looks.problem) } : {}) } : status;
 
   /** Mutating git work: the watcher ignores git metadata churn while it runs. */
   async function quietGit<T>(task: () => Promise<T>): Promise<T> {
@@ -414,7 +417,7 @@ export async function createWorkspace(rootInput: string, options: WorkspaceOptio
     if (closedForWrites) throw new GalleyError("forbidden", SITE_CLOSED, resolved.path);
     const target = join(realRoot, ...resolved.realPath.split("/"));
     const current = await readIfExists(target).catch((error: NodeJS.ErrnoException) => {
-      if (error.code === "EISDIR") throw new GalleyError("invalid", "That's a folder, not a file.", resolved.path);
+      if (error.code === "EISDIR") throw new GalleyError("invalid", say({ id: "gqq2wnj9", defaultMessage: "That's a folder, not a file." }), resolved.path);
       throw error;
     });
 
@@ -430,7 +433,7 @@ export async function createWorkspace(rootInput: string, options: WorkspaceOptio
         await atomicWrite(target, bytes, flags);
       } catch (error) {
         if ((error as NodeJS.ErrnoException).code === "EEXIST") {
-          throw new GalleyError("conflict", "A file with that name already exists.", resolved.path);
+          throw new GalleyError("conflict", say({ id: "rkhr7pcb", defaultMessage: "A file with that name already exists." }), resolved.path);
         }
         throw error;
       }
@@ -452,13 +455,13 @@ export async function createWorkspace(rootInput: string, options: WorkspaceOptio
     return true;
   }
 
-  function refusal(path: string, mode: AgentMode): { resolved: ResolvedPath | null; reason: string | null } {
+  function refusal(path: string, mode: AgentMode): { resolved: ResolvedPath | null; reason: Said | null } {
     let resolved: ResolvedPath;
 
     try {
       resolved = resolve(path);
     } catch (error) {
-      return { resolved: null, reason: (error as Error).message };
+      return { resolved: null, reason: saidOf(error, CANNOT_CHANGE) };
     }
     const config = options.writable();
     const reason =
@@ -485,7 +488,7 @@ export async function createWorkspace(rootInput: string, options: WorkspaceOptio
 
     if (!resolved || reason) {
       if (!resolved) resolve(path); // rethrows the containment error with its detail
-      throw new GalleyError("forbidden", reason ?? "That file can't be changed.", path);
+      throw new GalleyError("forbidden", reason ?? CANNOT_CHANGE, path);
     }
     if (touchesSettings(resolved)) requireSiteSettings();
     return resolved;
@@ -505,7 +508,7 @@ export async function createWorkspace(rootInput: string, options: WorkspaceOptio
     const current = await readIfExists(join(realRoot, ...resolved.realPath.split("/")));
 
     if (!current) {
-      throw new GalleyError("conflict", "This file was removed since you opened it. Reopen it to see the latest version.", resolved.path);
+      throw new GalleyError("conflict", say({ id: "a4kfr82w", defaultMessage: "This file was removed since you opened it. Reopen it to see the latest version." }), resolved.path);
     }
     if (hashContent(current) !== baseHash) throw new GalleyError("conflict", CHANGED_SINCE_OPENED, resolved.path);
   }
@@ -667,8 +670,8 @@ export async function createWorkspace(rootInput: string, options: WorkspaceOptio
       } catch (error) {
         const code = (error as NodeJS.ErrnoException).code;
 
-        if (code === "ENOENT" || code === "ENOTDIR") throw new GalleyError("not-found", "That file doesn't exist.", resolved.path);
-        if (code === "EISDIR") throw new GalleyError("invalid", "That's a folder, not a file.", resolved.path);
+        if (code === "ENOENT" || code === "ENOTDIR") throw new GalleyError("not-found", say({ id: "ah1a8dzm", defaultMessage: "That file doesn't exist." }), resolved.path);
+        if (code === "EISDIR") throw new GalleyError("invalid", say({ id: "gqq2wnj9", defaultMessage: "That's a folder, not a file." }), resolved.path);
         throw error;
       }
     },
@@ -706,7 +709,7 @@ export async function createWorkspace(rootInput: string, options: WorkspaceOptio
       const out: Array<{ path: string; match: string }> = [];
 
       // Exit 1 is "no match"; anything else is a real failure.
-      if (result.code !== 0 && result.code !== 1) throw new GalleyError("internal", "Couldn't search the site's files.", result.stderr?.slice(0, 300));
+      if (result.code !== 0 && result.code !== 1) throw new GalleyError("internal", say({ id: "w83znqex", defaultMessage: "Couldn't search the site's files." }), result.stderr?.slice(0, 300));
       for (const line of result.text.split("\n")) {
         const at = line.indexOf("\0");
 
@@ -762,8 +765,8 @@ export async function createWorkspace(rootInput: string, options: WorkspaceOptio
       return lock(async () => {
         const kind = await lstat(resolved.absolute).catch(() => null);
 
-        if (!kind) throw new GalleyError("not-found", "That file doesn't exist.", resolved.path);
-        if (kind.isDirectory()) throw new GalleyError("invalid", "That's a folder, not a file.", resolved.path);
+        if (!kind) throw new GalleyError("not-found", say({ id: "ah1a8dzm", defaultMessage: "That file doesn't exist." }), resolved.path);
+        if (kind.isDirectory()) throw new GalleyError("invalid", say({ id: "gqq2wnj9", defaultMessage: "That's a folder, not a file." }), resolved.path);
         await checkBaseHash(resolved, writeOptions.baseHash);
         await applyWrite(resolved, null, { origin: writeOptions.origin });
         await changed([resolved.path], writeOptions.origin);
@@ -773,7 +776,7 @@ export async function createWorkspace(rootInput: string, options: WorkspaceOptio
     canWrite(path, mode) {
       const { resolved, reason } = refusal(path, mode);
 
-      if (!resolved || reason) return { ok: false, reason: reason ?? "That file can't be changed." };
+      if (!resolved || reason) return { ok: false, reason: reason ?? CANNOT_CHANGE };
       return { ok: true };
     },
 
@@ -804,7 +807,7 @@ export async function createWorkspace(rootInput: string, options: WorkspaceOptio
       const repoInfo = await info();
 
       if (!repoInfo) {
-        throw new GalleyError("invalid", "This folder isn't under version control, so there's no earlier version to compare with.");
+        throw new GalleyError("invalid", say({ id: "stsxax4e", defaultMessage: "This folder isn't under version control, so there's no earlier version to compare with." }));
       }
       return buildDiff(await changeContext(repoInfo), resolved.path);
     },
@@ -823,7 +826,7 @@ export async function createWorkspace(rootInput: string, options: WorkspaceOptio
       const repoInfo = await info();
 
       if (!repoInfo) {
-        throw new GalleyError("invalid", "This folder isn't under version control, so there's no saved version to go back to. Nothing was changed.");
+        throw new GalleyError("invalid", say({ id: "gbykwljp", defaultMessage: "This folder isn't under version control, so there's no saved version to go back to. Nothing was changed." }));
       }
       return lock(async () => {
         const statuses = await refreshStatus();

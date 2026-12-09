@@ -11,6 +11,7 @@ import { mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
+import { englishOf } from "@galley/core/messages";
 import { createPeople, openInstallState, type Install, type InstallStore, type SignInResult } from "@galley/core/install";
 import { EMAIL_BUSY, SIGN_IN_REFUSED, SIGN_INS_BUSY, TOO_MANY_ATTEMPTS, TOO_MANY_FOR_EMAIL, TOO_MANY_SIGN_INS } from "../src/accounts-routes";
 import { clientKey, KNOWN_BROWSER_MAX_AGE_S, LoginLimiter, readKnownBrowser, readSession, sameSignature, signKnownBrowser } from "../src/auth";
@@ -187,7 +188,7 @@ describe("what counts as one client", () => {
     for (let i = 1; i <= 5; i += 1) expect((await b.login("sam@example.com", WRONG, `2001:db8:1:2::${i.toString(16)}`)).status).toBe(401);
     const held = await answer(await b.login("sam@example.com", PASSWORD, "2001:db8:1:2:ffff:ffff:ffff:9"));
 
-    expect([held.status, held.message]).toEqual([429, TOO_MANY_SIGN_INS]);
+    expect([held.status, held.message]).toEqual([429, englishOf(TOO_MANY_SIGN_INS)]);
     expect((await b.login("sam@example.com", PASSWORD, "2001:db8:1:3::1")).status).toBe(200);
   });
 });
@@ -209,7 +210,7 @@ describe("one e-mail, from any number of clients", () => {
     const answers = await Promise.all(attempts.map((attempt) => answer(attempt)));
 
     expect(answers.filter((a) => a.status === 401)).toHaveLength(1 + EMAIL_WAITING);
-    expect(answers.filter((a) => a.status === 429).map((a) => a.message)).toEqual(Array(10 - 1 - EMAIL_WAITING).fill(EMAIL_BUSY));
+    expect(answers.filter((a) => a.status === 429).map((a) => a.message)).toEqual(Array(10 - 1 - EMAIL_WAITING).fill(englishOf(EMAIL_BUSY)));
     expect(b.hasher.countFor("sam@example.com")).toBe(1 + EMAIL_WAITING);
     expect(b.hasher.maxForOneEmail).toBe(1);
   });
@@ -270,7 +271,7 @@ describe("one e-mail, from any number of clients", () => {
     const nobody = await answer(await b.login("nobody@example.com", WRONG, "198.51.100.2"));
 
     expect(nobody).toEqual(sam);
-    expect(sam.message).toBe(SIGN_IN_REFUSED);
+    expect(sam.message).toBe(englishOf(SIGN_IN_REFUSED));
     expect([b.hasher.countFor("sam@example.com"), b.hasher.countFor("nobody@example.com")]).toEqual([1, 1]);
     // The same line: one checked and EMAIL_WAITING waiting each, the next told to wait in the same words.
     b.hasher.manual = true;
@@ -334,7 +335,7 @@ describe("a browser someone has signed in on before", () => {
     expect([sleeping.length, b.hasher.holding]).toEqual([1, 0]);
     const full = await answer(await b.login("sam@example.com", PASSWORD, "198.51.100.20"));
 
-    expect([full.status, full.message]).toEqual([429, EMAIL_BUSY]);
+    expect([full.status, full.message]).toEqual([429, englishOf(EMAIL_BUSY)]);
     // The known browser: no line, no delay — its password is checked while the attempt whose turn it is still waits out its delay.
     const before = b.hasher.calls.length;
     const right = b.login("sam@example.com", PASSWORD, "192.0.2.1", known);
@@ -353,7 +354,7 @@ describe("a browser someone has signed in on before", () => {
     for (const cookie of [forged, expired, otherKey, edKnown, known.replace("galley_session_test_known=", "galley_session_test="), "galley_session_test_known=kb1.1.x.y.z"]) {
       const refused = await answer(await b.login("sam@example.com", PASSWORD, "192.0.2.2", cookie));
 
-      expect([refused.status, refused.message], cookie).toEqual([429, EMAIL_BUSY]);
+      expect([refused.status, refused.message], cookie).toEqual([429, englishOf(EMAIL_BUSY)]);
     }
     expect(b.hasher.calls.length).toBe(checks);
     // Once the attempt whose turn it is has its password checked, a known browser waits for that one check, and only that.
@@ -481,7 +482,7 @@ describe("nobody can make sign-in fail for everyone", () => {
     const answers = await Promise.all(burst.map((attempt) => answer(attempt)));
 
     expect(answers.filter((a) => a.status !== 429)).toHaveLength(CLIENT_IN_FLIGHT);
-    expect(answers.filter((a) => a.status === 429).every((a) => a.message === TOO_MANY_SIGN_INS)).toBe(true);
+    expect(answers.filter((a) => a.status === 429).every((a) => a.message === englishOf(TOO_MANY_SIGN_INS))).toBe(true);
     expect(b.hasher.calls).toHaveLength(CLIENT_IN_FLIGHT + 1);
   });
 
@@ -491,7 +492,7 @@ describe("nobody can make sign-in fail for everyone", () => {
     for (let i = 0; i < CLIENT_ATTEMPTS; i += 1) expect((await b.login("sam@example.com", PASSWORD, "203.0.113.20")).status).toBe(200);
     const held = await answer(await b.login("sam@example.com", PASSWORD, "203.0.113.20"));
 
-    expect([held.status, held.message]).toEqual([429, TOO_MANY_SIGN_INS]);
+    expect([held.status, held.message]).toEqual([429, englishOf(TOO_MANY_SIGN_INS)]);
     expect(b.hasher.calls).toHaveLength(CLIENT_ATTEMPTS);
     b.clock.t += 60_000;
     expect((await b.login("sam@example.com", PASSWORD, "203.0.113.20")).status).toBe(200);
@@ -501,7 +502,7 @@ describe("nobody can make sign-in fail for everyone", () => {
     const b = await bench();
 
     for (let i = 0; i < 5; i += 1) expect((await b.login("nobody@example.com", WRONG, "203.0.113.1")).status).toBe(401);
-    expect((await answer(await b.login("sam@example.com", PASSWORD, "203.0.113.1"))).message).toBe(TOO_MANY_SIGN_INS);
+    expect((await answer(await b.login("sam@example.com", PASSWORD, "203.0.113.1"))).message).toBe(englishOf(TOO_MANY_SIGN_INS));
     // Two minutes apart in fives: ten for one e-mail from one client, then that pair waits out the window — the right password included.
     for (const target of ["sam@example.com", "nobody@example.com"]) {
       for (let round = 0; round < 2; round += 1) {
@@ -513,7 +514,7 @@ describe("nobody can make sign-in fail for everyone", () => {
     const pair = await answer(await b.login("sam@example.com", PASSWORD, "203.0.113.2"));
     const unknown = await answer(await b.login("nobody@example.com", WRONG, "203.0.113.3"));
 
-    expect([pair.status, pair.message]).toEqual([429, TOO_MANY_FOR_EMAIL]);
+    expect([pair.status, pair.message]).toEqual([429, englishOf(TOO_MANY_FOR_EMAIL)]);
     expect(unknown).toEqual(pair);
     // Another client: Sam's e-mail is past the threshold, so it waits its delay (the fake clock's), then gets in.
     expect((await b.login("sam@example.com", PASSWORD, "203.0.113.9")).status).toBe(200);
@@ -576,7 +577,7 @@ describe("nobody can make sign-in fail for everyone", () => {
     const busy = answers.filter((a) => a.status === 429);
 
     expect(busy.length).toBeGreaterThan(0);
-    expect(busy.every((a) => a.message === SIGN_INS_BUSY)).toBe(true);
+    expect(busy.every((a) => a.message === englishOf(SIGN_INS_BUSY))).toBe(true);
     expect(answers.filter((a) => a.status === 401).length).toBeGreaterThanOrEqual(STANDARD_ROOM);
   }, 60_000);
 
@@ -603,7 +604,7 @@ describe("nobody can make sign-in fail for everyone", () => {
     const answers = await Promise.all(burst.map((attempt) => answer(attempt)));
 
     expect(answers.filter((a) => a.status === 400)).toHaveLength(CLIENT_IN_FLIGHT);
-    expect(answers.filter((a) => a.status === 429).every((a) => a.message === TOO_MANY_ATTEMPTS)).toBe(true);
+    expect(answers.filter((a) => a.status === 429).every((a) => a.message === englishOf(TOO_MANY_ATTEMPTS))).toBe(true);
     release = [];
     // Three more failures make five in the minute: the next is refused without a check, the e-mail change's password check included.
     for (let i = 0; i < 3; i += 1) {
@@ -616,7 +617,7 @@ describe("nobody can make sign-in fail for everyone", () => {
     const before = checks;
     const refused = await answer(await b.app.raw("PATCH", `${HOST}/api/account`, { body: { email: "sam@elsewhere.example.com", password: PASSWORD }, headers: { origin: HOST, cookie: session, "x-forwarded-for": "203.0.113.30" } }));
 
-    expect([refused.status, refused.message]).toEqual([429, TOO_MANY_ATTEMPTS]);
+    expect([refused.status, refused.message]).toEqual([429, englishOf(TOO_MANY_ATTEMPTS)]);
     expect((await change("203.0.113.30")).status).toBe(429);
     expect(checks).toBe(before);
   });
@@ -653,7 +654,7 @@ describe("nobody can make sign-in fail for everyone", () => {
     expect(most).toBe(1);
     expect(checks).toBe(1 + EMAIL_WAITING);
     expect(answers.filter((a) => a.status === 400)).toHaveLength(1 + EMAIL_WAITING);
-    expect(answers.filter((a) => a.status === 429).map((a) => a.message)).toEqual(Array(10 - 1 - EMAIL_WAITING).fill(EMAIL_BUSY));
+    expect(answers.filter((a) => a.status === 429).map((a) => a.message)).toEqual(Array(10 - 1 - EMAIL_WAITING).fill(englishOf(EMAIL_BUSY)));
   });
 });
 

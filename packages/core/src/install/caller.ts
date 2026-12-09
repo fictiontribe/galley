@@ -31,8 +31,10 @@ import { PRODUCT } from "../brand";
 import { GalleyError } from "../errors";
 import { withoutAccountAuthor } from "../workspace/author";
 import { outsideAnyCheckpoint } from "../workspace/checkpoint";
+import { inSharedLanguage } from "../messages/language";
 import { roleMay, type AccessLevel, type AccountRole } from "./accounts";
 import { BUILD_MODE_LEVEL, ROLE_REFUSAL, SITE_SETTINGS_LEVEL } from "./route-access";
+import { say, type Said } from "../messages/said";
 
 export interface Caller {
   /** The account's id, for the log and for tests; never used to decide anything. */
@@ -56,7 +58,7 @@ export interface Caller {
    * keeps the person's access to the end (an assistant turn, a job), as it
    * always has.
    */
-  lapsed?: () => string | null;
+  lapsed?: () => Said | null;
   /**
    * Whether this request reached the server because of a message from the
    * previewed page, not an action in the app's own interface (server app.ts,
@@ -71,22 +73,29 @@ export interface Caller {
 }
 
 /** Said when someone without BUILD_MODE_LEVEL asks for build mode, whichever way they ask. */
-export const BUILD_MODE_REFUSAL = "Your account can change the site's content, but not its code and templates (build mode). Ask an owner or an editor of this editor.";
+// i18n: “Build mode” lets the assistant change the site's code, not just its content. “Owner” and “editor” are account roles; “this editor” is this app.
+export const BUILD_MODE_REFUSAL = say({ id: "vdirtz32", defaultMessage: "Your account can change the site's content, but not its code and templates (build mode). Ask an owner or an editor of this editor." });
 /** Said when someone without SITE_SETTINGS_LEVEL would change the site's settings file, whichever way. */
-export const SITE_SETTINGS_REFUSAL = "Your account can't change the site's settings. Ask an owner of this editor.";
+// i18n: “Owner” is an account role; “this editor” is this app.
+export const SITE_SETTINGS_REFUSAL = say({ id: "mhqkalht", defaultMessage: "Your account can't change the site's settings. Ask an owner of this editor." });
 
 /** Said when someone whose account has no name yet would publish, undo a publish, send or get the latest. */
-export const NAME_NEEDED_REFUSAL = "Choose your name first: your account has none yet, and each version carries the name of whoever published it.";
+export const NAME_NEEDED_REFUSAL = say({ id: "kcdw09dh", defaultMessage: "Choose your name first: your account has none yet, and each version carries the name of whoever published it." });
 /** The refusal's `detail`, so the app knows to ask for the name there and then. */
 export const NAME_NEEDED = "name-needed";
 
 /** Said when work a request left running tries what only its caller could do, after the request was answered. */
-export const OUTLIVED_REFUSAL = "That work outlived the request that started it, so it is no longer done as the person who asked. Do it while the request is being answered.";
+// i18n: Said to a plugin's work that kept running after the request that started it was answered.
+export const OUTLIVED_REFUSAL = say({ id: "ro6qe9hd", defaultMessage: "That work outlived the request that started it, so it is no longer done as the person who asked. Do it while the request is being answered." });
 /** Said when work tries what only its caller could do after their sign-in has ended (signed out, switched off, removed). */
-export const SIGN_IN_ENDED_REFUSAL = "That sign-in has ended, so this is no longer done as the person who asked. Sign in again and ask again.";
+export const SIGN_IN_ENDED_REFUSAL = say({ id: "s1l07mq6", defaultMessage: "That sign-in has ended, so this is no longer done as the person who asked. Sign in again and ask again." });
 /** Said, on a hosted install, when guarded work runs for nobody. */
-export const NO_CALLER_REFUSAL =
-  "Only someone signed in to this editor, or whoever runs it, can do that. Work that runs on its own, such as a plugin reacting to an event, can't publish, change the site's settings or change anything outside the content.";
+// i18n: “This editor” is this app; “whoever runs it” the person who runs its server.
+export const NO_CALLER_REFUSAL = say({
+  id: "rpdfnjek",
+  defaultMessage:
+    "Only someone signed in to this editor, or whoever runs it, can do that. Work that runs on its own, such as a plugin reacting to an event, can't publish, change the site's settings or change anything outside the content.",
+});
 
 type Scope = { kind: "person"; caller: Caller } | { kind: "operator" } | { kind: "engine" };
 
@@ -171,7 +180,8 @@ export function currentScope(): CallerScope {
  * and serves everyone after (an open site, its watcher, the preview).
  */
 export function outsideAnyPerson<T>(run: () => T): T {
-  return storage.run(null, () => withoutAccountAuthor(() => outsideAnyCheckpoint(run)));
+  // Shared by everyone after: it speaks the install's default language, not the language of the request that made it.
+  return storage.run(null, () => withoutAccountAuthor(() => outsideAnyCheckpoint(() => inSharedLanguage(run))));
 }
 
 /** Whether the work in progress may do what needs `level`: the role it began with and the role now must both allow it. */
@@ -199,12 +209,12 @@ export function callerViaPreview(): boolean {
 }
 
 /** Refuses, in one plain sentence, what the person whose work this is may not do. */
-export function requireLevel(level: AccessLevel, refusal: string = ROLE_REFUSAL): void {
+export function requireLevel(level: AccessLevel, refusal: Said = ROLE_REFUSAL): void {
   if (!callerMay(level)) throw new GalleyError("forbidden", callerRefusal(refusal));
 }
 
 /** What a refusal says: `refusal` for a person; for work done for nobody (hosted), that it needs someone. */
-export function callerRefusal(refusal: string): string {
+export function callerRefusal(refusal: Said): Said {
   const scope = storage.getStore();
 
   const lapsed = scope?.kind === "person" ? scope.caller.lapsed?.() : null;

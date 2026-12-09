@@ -6,6 +6,7 @@
  * sessions still count.
  */
 import { afterAll, describe, expect, it } from "vitest";
+import { englishOf } from "@galley/core/messages";
 import { NO_PASSWORD_FOR_EMAIL, NO_PASSWORD_TO_CHANGE, OWN_EMAIL_REFUSAL, type AccountSession } from "@galley/core/install";
 import { SIGN_IN_REFUSED } from "../src/accounts-routes";
 import { call, EDITOR, sandbox, startHosted, type Started } from "./hosted-helpers";
@@ -58,24 +59,24 @@ describe("an account with no password", () => {
     const signIn_ = await call(port, "POST", "/api/auth/login", { body: { email: "ed@example.com", password: PASSWORD }, headers: from("198.51.100.20") });
 
     expect(signIn_.status).toBe(401);
-    expect(signIn_.body.error.message).toBe(SIGN_IN_REFUSED);
+    expect(signIn_.body.error.message).toBe(englishOf(SIGN_IN_REFUSED));
     expect(logs.join("\n")).toContain("A sign-in to Ed Editor (Editor) from 198.51.100.20 failed: the account has no password.");
     // Changing a password, and an owner changing their own e-mail: refused every time, never "too many attempts".
     for (let i = 0; i < 7; i += 1) {
       const change = await call(port, "POST", "/api/account/password", { cookie: ed.cookie, body: { current: PASSWORD, next: "a brand new long password" }, headers: from("203.0.113.5") });
 
       expect(change.status, change.text).toBe(400);
-      expect(change.body.error.message).toBe(NO_PASSWORD_TO_CHANGE);
+      expect(change.body.error.message).toBe(englishOf(NO_PASSWORD_TO_CHANGE));
       const email = await call(port, "PATCH", "/api/account", { cookie: olive.cookie, body: { email: "olive@elsewhere.example.com", password: PASSWORD }, headers: from("203.0.113.5") });
 
       expect(email.status, email.text).toBe(400);
-      expect(email.body.error.message).toBe(NO_PASSWORD_FOR_EMAIL);
+      expect(email.body.error.message).toBe(englishOf(NO_PASSWORD_FOR_EMAIL));
     }
     // Someone who isn't an owner is refused by the rule they always were.
     const own = await call(port, "PATCH", "/api/account", { cookie: ed.cookie, body: { email: "ed@elsewhere.example.com", password: PASSWORD }, headers: from("203.0.113.5") });
 
     expect(own.status).toBe(403);
-    expect(own.body.error.message).toBe(OWN_EMAIL_REFUSAL);
+    expect(own.body.error.message).toBe(englishOf(OWN_EMAIL_REFUSAL));
     // Nothing changed, and the same address can still sign Sam in: none of it was counted.
     const after = started.server.install!.store.read().accounts;
 

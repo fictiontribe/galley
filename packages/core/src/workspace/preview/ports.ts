@@ -10,6 +10,7 @@
 import net from "node:net";
 import type { Server } from "node:http";
 import { GalleyError } from "../../errors";
+import { english, say } from "../../messages/said";
 
 export interface PortRange {
   from: number;
@@ -23,7 +24,8 @@ export function parsePortRange(text: string, source = "GALLEY_PREVIEW_PORTS"): P
   const to = match ? Number(match[2] ?? match[1]) : NaN;
 
   if (!Number.isInteger(from) || !Number.isInteger(to) || from < 1 || to > 65535 || from > to) {
-    throw new GalleyError("invalid", `${source} must be a range of ports like 4410-4429, not “${text.trim()}”.`);
+    // Read at start-up, from the environment or the server's options: only whoever starts the server sees it.
+    throw new GalleyError("invalid", english(`${source} must be a range of ports like 4410-4429, not “${text.trim()}”.`));
   }
   return { from, to };
 }
@@ -80,7 +82,11 @@ export function createPortPool(range: PortRange): PortPool {
 
       throw new GalleyError(
         "busy",
-        `All ${size} preview ports (${range.from}–${range.to}) are in use, and ${open === 1 ? "1 preview is" : `${open} previews are`} open. Stop a preview you aren't using, or give the server more ports with GALLEY_PREVIEW_PORTS.`
+        // i18n: {from} and {to} are port numbers. GALLEY_PREVIEW_PORTS is a setting of the server's; it stays as written.
+        say(
+          { id: "ucaeawcp", defaultMessage: "All {size} preview ports ({from}–{to}) are in use, and {open, plural, one {# preview is} other {# previews are}} open. Stop a preview you aren't using, or give the server more ports with GALLEY_PREVIEW_PORTS." },
+          { size, from: String(range.from), to: String(range.to), open }
+        )
       );
     },
     release(port) {
@@ -130,5 +136,5 @@ export async function freePort(preferred: number | null, avoid: ReadonlySet<numb
 
     if (port && !avoid.has(port) && (await portIsFree(port))) return port;
   }
-  throw new GalleyError("preview", "No free port was found for the preview.");
+  throw new GalleyError("preview", say({ id: "ug771cek", defaultMessage: "No free port was found for the preview." }));
 }

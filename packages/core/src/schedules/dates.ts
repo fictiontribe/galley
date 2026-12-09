@@ -1,3 +1,4 @@
+import { say, type Said } from "../messages/said";
 /**
  * Content entry date/time matching for scheduled publishing (`publishAt` /
  * `scheduledAt` frontmatter fields and draft flags).
@@ -49,15 +50,15 @@ export function isEntryLiveAt(data: Record<string, unknown> | null | undefined, 
 export const MIN_SCHEDULE_LEAD_MS = 30_000;
 
 /** Validates and normalizes a future scheduledAt ISO string to UTC. */
-export function normalizeFutureSchedule(scheduledAt: string, now: Date = new Date()): { ok: true; iso: string } | { ok: false; message: string } {
+export function normalizeFutureSchedule(scheduledAt: string, now: Date = new Date()): { ok: true; iso: string } | { ok: false; message: Said } {
   const trimmed = scheduledAt.trim();
 
-  if (!trimmed) return { ok: false, message: "Choose a date and time for this scheduled publish." };
+  if (!trimmed) return { ok: false, message: say({ id: "if20jxd9", defaultMessage: "Choose a date and time for this scheduled publish." }) };
   const ms = Date.parse(trimmed);
 
-  if (!Number.isFinite(ms)) return { ok: false, message: "That scheduled date and time isn't valid." };
+  if (!Number.isFinite(ms)) return { ok: false, message: say({ id: "q34y10op", defaultMessage: "That scheduled date and time isn't valid." }) };
   if (ms < now.getTime() + MIN_SCHEDULE_LEAD_MS) {
-    return { ok: false, message: "Pick a time at least a minute in the future." };
+    return { ok: false, message: say({ id: "xkehazpc", defaultMessage: "Pick a time at least a minute in the future." }) };
   }
   return { ok: true, iso: new Date(ms).toISOString() };
 }

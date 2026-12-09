@@ -1,4 +1,4 @@
-// Vendored from @galleycms/astro 0.5.0 by scripts/vendor.mjs. Don't edit: run the script again to update.
+// Vendored from @galleycms/astro 0.5.1 by scripts/vendor.mjs. Don't edit: run the script again to update.
 // @ts-check
 // The little Markdown a form's texts may use — **bold**, *italic*, `code`
 // and [links](https://…) — rendered to escaped HTML. Nothing else is

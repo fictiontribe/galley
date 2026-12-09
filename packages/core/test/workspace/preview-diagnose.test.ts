@@ -1,9 +1,17 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { createPreviewController, type PreviewControllerHandle } from "../../src/workspace/index";
-import { diagnosePreviewFailure } from "../../src/workspace/preview/diagnose";
+import { englishOf } from "../../src/messages/said";
+import { diagnosePreviewFailure as diagnose } from "../../src/workspace/preview/diagnose";
 import { cleanupAll, tempDir, until, writeTree } from "./helpers";
 
 const controllers: PreviewControllerHandle[] = [];
+
+/** The diagnosis in English, as a person reading English sees it. */
+function diagnosePreviewFailure(...args: Parameters<typeof diagnose>): string | null {
+  const said = diagnose(...args);
+
+  return said && englishOf(said);
+}
 
 afterEach(async () => {
   while (controllers.length) await controllers.pop()?.stop();

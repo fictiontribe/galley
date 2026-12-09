@@ -20,14 +20,14 @@
  * be one of the uploaded files (see vercel.ts).
  */
 import { DeployError } from "./errors";
+import { say } from "../messages/said";
 
 export const CLOUDFLARE_ROUTING_FILES = ["_redirects", "_headers"] as const;
 
 export const CLOUDFLARE_REDIRECT_LIMITS = { static: 2_000, dynamic: 100, lineLength: 1_000 };
 export const CLOUDFLARE_HEADER_LIMITS = { rules: 100, lineLength: 2_000 };
 
-const n = (value: number) => value.toLocaleString("en-US");
-const FIX_REDIRECTS = "Nothing was uploaded. Trim the list on the Redirects screen, or use “Also set them on Cloudflare” there for the rest.";
+const FIX_REDIRECTS = say({ id: "pb8xgy2v", defaultMessage: "Nothing was uploaded. Trim the list on the Redirects screen, or use “Also set them on Cloudflare” there for the rest." });
 
 /**
  * Throws a plain refusal when a `_redirects` text is over Cloudflare's
@@ -48,7 +48,8 @@ export function checkCloudflareRedirects(text: string): void {
     if (line.length > CLOUDFLARE_REDIRECT_LIMITS.lineLength) {
       throw new DeployError(
         "too-large",
-        `Line ${n(index + 1)} of the site's redirects is ${n(line.length)} characters long, and Cloudflare takes redirects up to ${n(CLOUDFLARE_REDIRECT_LIMITS.lineLength)} characters each. Nothing was uploaded. Shorten it on the Redirects screen.`,
+        // i18n: Redirects is the screen of that name (glossary).
+        say({ id: "pp1atwv6", defaultMessage: "Line {line, number} of the site's redirects is {length, number} characters long, and Cloudflare takes redirects up to {max, number} characters each. Nothing was uploaded. Shorten it on the Redirects screen." }, { line: index + 1, length: line.length, max: CLOUDFLARE_REDIRECT_LIMITS.lineLength }),
         `_redirects line ${index + 1}: ${line.slice(0, 120)}…`
       );
     }
@@ -64,12 +65,14 @@ export function checkCloudflareRedirects(text: string): void {
     }
   }
   if (staticRules > CLOUDFLARE_REDIRECT_LIMITS.static) {
-    throw new DeployError("too-large", `The site has ${n(staticRules)} exact redirects, and Cloudflare takes up to ${n(CLOUDFLARE_REDIRECT_LIMITS.static)} (plus ${n(CLOUDFLARE_REDIRECT_LIMITS.dynamic)} with wildcards). ${FIX_REDIRECTS}`, `_redirects: ${staticRules} static, ${dynamicRules} dynamic`);
+    // i18n: {fixRedirects} is the next two sentences: what to do.
+    throw new DeployError("too-large", say({ id: "jkf6i6ak", defaultMessage: "The site has {count, number} exact redirects, and Cloudflare takes up to {max, number} (plus {dynamicMax, number} with wildcards). {fixRedirects}" }, { count: staticRules, max: CLOUDFLARE_REDIRECT_LIMITS.static, dynamicMax: CLOUDFLARE_REDIRECT_LIMITS.dynamic, fixRedirects: FIX_REDIRECTS }), `_redirects: ${staticRules} static, ${dynamicRules} dynamic`);
   }
   if (dynamicRules > CLOUDFLARE_REDIRECT_LIMITS.dynamic) {
     throw new DeployError(
       "too-large",
-      `The site has ${n(dynamicRules)} redirects with wildcards or placeholders (or after the first one), and Cloudflare takes up to ${n(CLOUDFLARE_REDIRECT_LIMITS.dynamic)} of those. ${FIX_REDIRECTS}`,
+      // i18n: {fixRedirects} is the next two sentences: what to do.
+      say({ id: "mrew517h", defaultMessage: "The site has {count, number} redirects with wildcards or placeholders (or after the first one), and Cloudflare takes up to {max, number} of those. {fixRedirects}" }, { count: dynamicRules, max: CLOUDFLARE_REDIRECT_LIMITS.dynamic, fixRedirects: FIX_REDIRECTS }),
       `_redirects: ${staticRules} static, ${dynamicRules} dynamic`
     );
   }
@@ -87,7 +90,7 @@ export function checkCloudflareHeaders(text: string): void {
     if (line.length > CLOUDFLARE_HEADER_LIMITS.lineLength) {
       throw new DeployError(
         "too-large",
-        `Line ${n(index + 1)} of the site's _headers file is ${n(line.length)} characters long, and Cloudflare takes up to ${n(CLOUDFLARE_HEADER_LIMITS.lineLength)}. Nothing was uploaded. Shorten it in the site's code.`,
+        say({ id: "kvpn1uob", defaultMessage: "Line {line, number} of the site's _headers file is {length, number} characters long, and Cloudflare takes up to {max, number}. Nothing was uploaded. Shorten it in the site's code." }, { line: index + 1, length: line.length, max: CLOUDFLARE_HEADER_LIMITS.lineLength }),
         `_headers line ${index + 1}`
       );
     }
@@ -95,7 +98,7 @@ export function checkCloudflareHeaders(text: string): void {
     if (/^([^\s]+:\/\/|\/)/.test(line)) rules += 1;
   }
   if (rules > CLOUDFLARE_HEADER_LIMITS.rules) {
-    throw new DeployError("too-large", `The site's _headers file has ${n(rules)} rules, and Cloudflare takes up to ${n(CLOUDFLARE_HEADER_LIMITS.rules)}. Nothing was uploaded. Combine rules in the site's code.`, `_headers: ${rules} rules`);
+    throw new DeployError("too-large", say({ id: "qneikqqr", defaultMessage: "The site's _headers file has {count, number} rules, and Cloudflare takes up to {max, number}. Nothing was uploaded. Combine rules in the site's code." }, { count: rules, max: CLOUDFLARE_HEADER_LIMITS.rules }), `_headers: ${rules} rules`);
   }
 }
 
@@ -180,10 +183,10 @@ export function vercelRoutingMembers(text: string): Record<string, unknown> | nu
   try {
     parsed = JSON.parse(text.replace(/^﻿/, ""));
   } catch (error) {
-    throw new DeployError("site-file", "The site's vercel.json has a formatting mistake, so its redirects can't go online. Fix the file (the Redirects screen says where), then try again. Nothing was uploaded.", error instanceof Error ? error.message : String(error));
+    throw new DeployError("site-file", say({ id: "u133kbv9", defaultMessage: "The site's vercel.json has a formatting mistake, so its redirects can't go online. Fix the file (the Redirects screen says where), then try again. Nothing was uploaded." }), error instanceof Error ? error.message : String(error));
   }
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-    throw new DeployError("site-file", "The site's vercel.json doesn't hold a set of settings, so its redirects can't go online. Fix the file, then try again. Nothing was uploaded.");
+    throw new DeployError("site-file", say({ id: "xkjwjb7k", defaultMessage: "The site's vercel.json doesn't hold a set of settings, so its redirects can't go online. Fix the file, then try again. Nothing was uploaded." }));
   }
   const source = parsed as Record<string, unknown>;
   const kept: Record<string, unknown> = {};

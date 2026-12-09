@@ -17,7 +17,7 @@ This page is for developers. Galley edits any Astro site without adding anything
 
 Because forms and scripts are plain files, they are edited by Galley's form builder and Scripts screen, by its assistant, over MCP or by hand, and publish like any change.
 
-**On npm from 0.5.0** as `@galleycms/astro`. Sites can also use it **vendored** — copied into the site as plain files. The starters ship it vendored, and so does this website.
+**On npm from 0.5.1** as `@galleycms/astro`. Sites can also use it **vendored** — copied into the site as plain files. The starters ship it vendored, and so does this website.
 
 ## Getting it into a site
 

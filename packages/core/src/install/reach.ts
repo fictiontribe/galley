@@ -7,6 +7,7 @@
  * server only: never from the GALLEY_INSTALL_CONFIG file (which may sit where
  * the site's code can write), the install's state or a route.
  */
+import { english } from "../messages/said";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { isAbsolute, join } from "node:path";
@@ -33,7 +34,7 @@ export interface ReachSettings {
 }
 
 function refused(message: string): GalleyError {
-  return new GalleyError("invalid", message);
+  return new GalleyError("invalid", english(message));
 }
 
 const value = (env: NodeJS.ProcessEnv, name: string) => {

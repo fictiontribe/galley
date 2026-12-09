@@ -10,6 +10,7 @@ import { defineExtension, type ExtensionHost } from "../../src/extensions";
 import { DISCARD_GUARD_FAILED } from "../../src/extensions/run";
 import { GET_CHANGES_NOTHING, STOPPED } from "../../src/extensions/site";
 import { call, EDITOR, sandbox, siteRepository, startHosted, stopHosted, until } from "../hosted-helpers";
+import { englishOf } from "@galley/core";
 
 const box = sandbox("extensions-hooks");
 const PASSWORD = "correct horse battery staple";
@@ -144,7 +145,7 @@ describe("host.hooks and host.sites.withPathLock", () => {
     });
 
     expect(res.status).toBe(403);
-    expect(JSON.stringify(res.body)).toContain(GET_CHANGES_NOTHING);
+    expect(JSON.stringify(res.body)).toContain(englishOf(GET_CHANGES_NOTHING));
   });
 
   it("lets beforeDiscard refuse a discard with 403 and emits onActivity when allowed", async () => {
@@ -182,7 +183,7 @@ describe("host.hooks and host.sites.withPathLock", () => {
         const refused = await discard();
 
         expect(refused.status, mode).toBe(403);
-        expect(JSON.stringify(refused.body), mode).toContain(DISCARD_GUARD_FAILED);
+        expect(JSON.stringify(refused.body), mode).toContain(englishOf(DISCARD_GUARD_FAILED));
         expect(readFileSync(join(folder, "src/content/pages/home.md"), "utf8"), mode).toBe(changed);
       }
     } finally {
@@ -226,6 +227,6 @@ describe("host.hooks and host.sites.withPathLock", () => {
 
   it("refuses withPathLock once the server has stopped", async () => {
     await stopHosted(box, started);
-    await expect(capturedHost!.sites.withPathLock(siteId, "src/content/pages/home.md", async () => "late")).rejects.toThrow(STOPPED);
+    await expect(capturedHost!.sites.withPathLock(siteId, "src/content/pages/home.md", async () => "late")).rejects.toThrow(englishOf(STOPPED));
   });
 });

@@ -9,6 +9,7 @@
  * someone else that went out by e-mail isn't handed to the owner who asked.
  */
 import { afterAll, describe, expect, it } from "vitest";
+import { englishOf } from "@galley/core/messages";
 import type { MailMessage, MailTransport } from "@galley/core/forms";
 import type { AccountSession } from "@galley/core/install";
 import type { MetaInfo } from "@galley/core/types";
@@ -143,7 +144,7 @@ describe("without the editor's public address", () => {
 
     for (const answer of attempts) {
       expect(answer.status, answer.text).toBe(400);
-      expect(answer.body.error.message).toBe(NEEDS_PUBLIC_ADDRESS);
+      expect(answer.body.error.message).toBe(englishOf(NEEDS_PUBLIC_ADDRESS));
       expect(answer.text).not.toMatch(/#[A-Za-z0-9_-]{43}/);
     }
     for (const answer of pastTheDoor) {

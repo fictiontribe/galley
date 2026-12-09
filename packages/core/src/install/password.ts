@@ -10,6 +10,7 @@
 import { randomBytes, scrypt as scryptCallback, timingSafeEqual, type ScryptOptions } from "node:crypto";
 import { GalleyError } from "../errors";
 import { MIN_INSTALL_PASSWORD_LENGTH } from "./types";
+import { say, type Said } from "../messages/said";
 
 /** About 50–100 ms on a small server: slow for a guesser, unnoticeable at sign-in. */
 export const SCRYPT_PARAMS = { N: 2 ** 15, r: 8, p: 1 } as const;
@@ -30,12 +31,13 @@ function maxmem(N: number, r: number): number {
 }
 
 /** A plain refusal for a password that can't be used, or null when it can. */
-export function passwordProblem(password: unknown): string | null {
-  if (typeof password !== "string" || password.length === 0) return "Choose a password.";
+export function passwordProblem(password: unknown): Said | null {
+  if (typeof password !== "string" || password.length === 0) return say({ id: "yj9u3800", defaultMessage: "Choose a password." });
   if ([...password].length < MIN_INSTALL_PASSWORD_LENGTH) {
-    return `The password needs at least ${MIN_INSTALL_PASSWORD_LENGTH} characters, because this editor can be reached from the internet.`;
+    // i18n: “This editor” is this app, which runs on a server.
+    return say({ id: "am0p10xp", defaultMessage: "The password needs at least {min, plural, one {# character} other {# characters}}, because this editor can be reached from the internet." }, { min: MIN_INSTALL_PASSWORD_LENGTH });
   }
-  if (password.length > MAX_INSTALL_PASSWORD_LENGTH) return `Keep the password under ${MAX_INSTALL_PASSWORD_LENGTH} characters.`;
+  if (password.length > MAX_INSTALL_PASSWORD_LENGTH) return say({ id: "w6su7ede", defaultMessage: "Keep the password under {max, plural, one {# character} other {# characters}}." }, { max: MAX_INSTALL_PASSWORD_LENGTH });
   return null;
 }
 

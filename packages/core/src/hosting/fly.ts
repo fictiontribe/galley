@@ -30,6 +30,7 @@ import { apiRequest, describe, type ApiResponse } from "./http";
 import { INSTALL_PORT } from "./recipe";
 import { recordComment, TAG_KEY } from "./tag";
 import type { CostEstimate, EditorAddresses, EditorHost, EditorHostContext, EditorHostGap, HostedResource, ManualStep } from "./types";
+import { englishOf, say, type Said } from "../messages/said";
 
 export const FLY_API = "https://api.machines.dev";
 const NAME = "Fly.io";
@@ -37,7 +38,7 @@ const DISK_GB = 3;
 const DISK_LIMIT_GB = 10;
 const WAIT_ROUNDS = 5;
 const DASHBOARD = "https://fly.io/dashboard";
-const ORG_TOKEN_STEPS = "In the Fly.io dashboard, choose the organization, open Tokens and select “Create Organization token”; paste the whole key it shows, “FlyV1” included.";
+const ORG_TOKEN_STEPS = say({ id: "pgdp7i4i", defaultMessage: "In the Fly.io dashboard, choose the organization, open Tokens and select “Create Organization token”; paste the whole key it shows, “FlyV1” included." });
 
 /**
  * Places the install can run. Fly.io's API has no list the docs reviewed for
@@ -138,25 +139,27 @@ interface FlyVolume {
   attached_machine_id?: string | null;
 }
 
-function flyFailure(response: ApiResponse<FlyError>, method: string, path: string, doing: string, name?: string): HostingError {
+function flyFailure(response: ApiResponse<FlyError>, method: string, path: string, doing: Said, name?: string): HostingError {
   const detail = describe(method, path, response);
   const status = response.body?.status;
 
-  if (response.status === 401) return new HostingError("unauthorized", "Fly.io didn't accept the access key. It may have been deleted or have expired. Create a new one and paste it here.", detail);
-  if (response.status === 403) return new HostingError("permission", `Fly.io didn't let the access key ${doing}. It needs an organization key: ${ORG_TOKEN_STEPS}`, detail);
-  if (status === "name_taken") return new HostingError("taken", `The name “${name ?? ""}” is taken on Fly.io — app names there are shared by everyone. Choose another name.`, detail);
-  if (status === "insufficient_capacity" || status === "volume_placement_capacity") return new HostingError("capacity", "Fly.io has no room in that region right now. Choose another region and try again.", detail);
-  if (response.status === 429) return new HostingError("rate-limited", "Fly.io is asking for a pause. Wait a minute, then try again.", detail);
+  if (response.status === 401) return new HostingError("unauthorized", say({ id: "dxmvv8eo", defaultMessage: "Fly.io didn't accept the access key. It may have been deleted or have expired. Create a new one and paste it here." }), detail);
+  if (response.status === 403) return new HostingError("permission", say({ id: "uejl2xdf", defaultMessage: "Fly.io didn't let the access key {doing}. It needs an organization key: {orgTokenSteps}" }, { doing, orgTokenSteps: ORG_TOKEN_STEPS }), detail);
+  if (status === "name_taken") return new HostingError("taken", say({ id: "wqasvs6n", defaultMessage: "The name “{name}” is taken on Fly.io — app names there are shared by everyone. Choose another name." }, { name: name ?? "" }), detail);
+  if (status === "insufficient_capacity" || status === "volume_placement_capacity") return new HostingError("capacity", say({ id: "c24dwfaq", defaultMessage: "Fly.io has no room in that region right now. Choose another region and try again." }), detail);
+  if (response.status === 429) return new HostingError("rate-limited", say({ id: "jfi3vc3a", defaultMessage: "Fly.io is asking for a pause. Wait a minute, then try again." }), detail);
   const message = response.body?.error;
 
-  return new HostingError("host", `Fly.io couldn't ${doing}${message ? `: “${message.slice(0, 200)}”` : ""}. Try again in a moment.`, detail);
+  // i18n: {message} is Fly.io's own explanation, in English.
+  if (message) return new HostingError("host", say({ id: "m8py7hle", defaultMessage: "Fly.io couldn't {doing}: “{message}”. Try again in a moment." }, { doing, message: message.slice(0, 200) }), detail);
+  return new HostingError("host", say({ id: "geshrezm", defaultMessage: "Fly.io couldn't {doing}. Try again in a moment." }, { doing }), detail);
 }
 
 function fly<T>(ctx: EditorHostContext, key: string, method: string, path: string, init: { json?: unknown; query?: Record<string, string | undefined>; timeoutMs?: number } = {}): Promise<ApiResponse<T & FlyError>> {
   return apiRequest<T & FlyError>(ctx, "fly", NAME, { method, path, key, ...init });
 }
 
-async function flyOk<T>(ctx: EditorHostContext, key: string, method: string, path: string, doing: string, init: { json?: unknown; query?: Record<string, string | undefined>; name?: string } = {}): Promise<T> {
+async function flyOk<T>(ctx: EditorHostContext, key: string, method: string, path: string, doing: Said, init: { json?: unknown; query?: Record<string, string | undefined>; name?: string } = {}): Promise<T> {
   const response = await fly<T>(ctx, key, method, path, init);
 
   if (!response.ok) throw flyFailure(response, method, path, doing, init.name);
@@ -164,7 +167,7 @@ async function flyOk<T>(ctx: EditorHostContext, key: string, method: string, pat
 }
 
 /** Deletes, treating "already gone" as done. */
-async function flyDelete(ctx: EditorHostContext, key: string, path: string, doing: string, query?: Record<string, string>): Promise<void> {
+async function flyDelete(ctx: EditorHostContext, key: string, path: string, doing: Said, query?: Record<string, string>): Promise<void> {
   const response = await fly<unknown>(ctx, key, "DELETE", path, query ? { query } : {});
 
   if (response.status === 404) return;
@@ -176,13 +179,13 @@ const app = (name: string) => `v1/apps/${encodeURIComponent(name)}`;
 async function keyOf(ctx: EditorHostContext): Promise<string> {
   const key = await ctx.secret("fly");
 
-  if (!key) throw new HostingError("no-key", "Add a Fly.io access key first. Paste it in the setup, or start the app with FLY_API_TOKEN set.");
+  if (!key) throw new HostingError("no-key", say({ id: "a680gu8r", defaultMessage: "Add a Fly.io access key first. Paste it in the setup, or start the app with FLY_API_TOKEN set." }));
   return key;
 }
 
 /** Whether Fly.io knows the key (GET /v1/tokens/current). Creates nothing. */
 export async function checkFlyKey(ctx: EditorHostContext, key: string): Promise<Array<{ org_slug?: string; organization?: unknown; apps?: unknown[] }>> {
-  const body = await flyOk<{ tokens?: Array<{ org_slug?: string; organization?: unknown; apps?: unknown[] }> }>(ctx, key, "GET", "v1/tokens/current", "check the access key");
+  const body = await flyOk<{ tokens?: Array<{ org_slug?: string; organization?: unknown; apps?: unknown[] }> }>(ctx, key, "GET", "v1/tokens/current", /* i18n: A step, after “Fly.io couldn't”: lower case, in the infinitive. */ say({ id: "p4cbd1yi", defaultMessage: "check the access key" }));
 
   return body.tokens ?? [];
 }
@@ -265,9 +268,9 @@ async function waitStarted(ctx: EditorHostContext, key: string, appName: string,
 
     if (response.ok) return;
     // 408: still not there after the minute the call waits.
-    if (response.status !== 408) throw flyFailure(response, "GET", path, "wait for the editor's computer to start");
+    if (response.status !== 408) throw flyFailure(response, "GET", path, /* i18n: A step, after “Fly.io couldn't”: lower case, in the infinitive. */ say({ id: "mtqu7prr", defaultMessage: "wait for the editor's computer to start" }));
   }
-  throw new HostingError("host", "Fly.io made the editor's computer, but it didn't start within five minutes. Its log in the Fly.io dashboard says why; remove it here and try again, or choose another region.");
+  throw new HostingError("host", say({ id: "yj0ef9rv", defaultMessage: "Fly.io made the editor's computer, but it didn't start within five minutes. Its log in the Fly.io dashboard says why; remove it here and try again, or choose another region." }));
 }
 
 export function createFlyHost(): EditorHost {
@@ -331,12 +334,12 @@ export function createFlyHost(): EditorHost {
       const gaps: EditorHostGap[] = [];
       const accounts: Array<{ id: string; name: string }> = [];
 
-      if (!key) gaps.push({ what: "There's no Fly.io access key yet.", where: ORG_TOKEN_STEPS, url: DASHBOARD, blocking: true });
+      if (!key) gaps.push({ what: "There's no Fly.io access key yet.", where: englishOf(ORG_TOKEN_STEPS), url: DASHBOARD, blocking: true });
       else {
         for (const token of await checkFlyKey(ctx, key)) {
           if (!token.org_slug) continue;
           if (Array.isArray(token.apps) && token.apps.length > 0) {
-            gaps.push({ what: "This Fly.io key may only manage particular apps, so it can't create the editor's own.", where: ORG_TOKEN_STEPS, url: DASHBOARD, blocking: true });
+            gaps.push({ what: "This Fly.io key may only manage particular apps, so it can't create the editor's own.", where: englishOf(ORG_TOKEN_STEPS), url: DASHBOARD, blocking: true });
             continue;
           }
           const name = typeof token.organization === "string" && token.organization.trim() ? token.organization.trim() : token.org_slug;
@@ -346,8 +349,8 @@ export function createFlyHost(): EditorHost {
         for (const account of accounts) {
           const response = await fly<unknown>(ctx, key, "GET", "v1/apps", { query: { org_slug: account.id } });
 
-          if (response.status === 403) gaps.push({ what: `This Fly.io key can't see the apps of “${account.name}”, so it can't create one there.`, where: ORG_TOKEN_STEPS, url: DASHBOARD, blocking: true });
-          else if (!response.ok) throw flyFailure(response, "GET", "v1/apps", "list the organization's apps");
+          if (response.status === 403) gaps.push({ what: `This Fly.io key can't see the apps of “${account.name}”, so it can't create one there.`, where: englishOf(ORG_TOKEN_STEPS), url: DASHBOARD, blocking: true });
+          else if (!response.ok) throw flyFailure(response, "GET", "v1/apps", /* i18n: A step, after “Fly.io couldn't”: lower case, in the infinitive. */ say({ id: "p9eojuos", defaultMessage: "list the organization's apps" }));
         }
       }
       const cfKey = await ctx.secret("cloudflare");
@@ -380,7 +383,7 @@ export function createFlyHost(): EditorHost {
       const existing = await fly<{ organization?: { slug?: string } }>(ctx, key, "GET", app(request.name));
 
       if (existing.ok) problems.push({ message: `There's already an app called “${request.name}” on your Fly.io account.`, fix: "Choose another name." });
-      else if (existing.status !== 404) throw flyFailure(existing, "GET", app(request.name), "look up the name");
+      else if (existing.status !== 404) throw flyFailure(existing, "GET", app(request.name), /* i18n: A step, after “Fly.io couldn't”: lower case, in the infinitive. */ say({ id: "a1h354qm", defaultMessage: "look up the name" }));
       const dns = await cloudflareDns(ctx, input.addresses);
       const names = [input.addresses.editor, input.addresses.preview, input.addresses.live];
 
@@ -411,43 +414,43 @@ export function createFlyHost(): EditorHost {
       const sleeps = sleepsOf(request.options);
 
       input.onProgress({ detail: "Creating the app on Fly.io…", progress: 0.05 });
-      const created = await flyOk<{ id?: string }>(ctx, key, "POST", "v1/apps", "create the app", { json: { app_name: name, name, org_slug: request.account }, name });
+      const created = await flyOk<{ id?: string }>(ctx, key, "POST", "v1/apps", /* i18n: A step, after “Fly.io couldn't”: lower case, in the infinitive. */ say({ id: "bm1t0wgi", defaultMessage: "create the app" }), { json: { app_name: name, name, org_slug: request.account }, name });
 
       await input.onResource({ kind: "app", id: created.id ?? name, name, detail: `In the organization ${request.account}` });
       input.onProgress({ detail: "Giving it its public addresses…", progress: 0.15 });
       for (const [type, label] of [["shared_v4", "shared IPv4"], ["v6", "IPv6"]] as const) {
-        const ip = await flyOk<{ ip?: string; address?: string }>(ctx, key, "POST", `${app(name)}/ip_assignments`, "give the app a public address", { json: { type } });
+        const ip = await flyOk<{ ip?: string; address?: string }>(ctx, key, "POST", `${app(name)}/ip_assignments`, /* i18n: A step, after “Fly.io couldn't”: lower case, in the infinitive. */ say({ id: "gcct3a0w", defaultMessage: "give the app a public address" }), { json: { type } });
         const address = ip.ip ?? ip.address;
 
-        if (!address) throw new HostingError("host", "Fly.io didn't say which address it gave the app. Remove it here and try again.", `POST ip_assignments ${type} returned no ip`);
+        if (!address) throw new HostingError("host", say({ id: "peww3wd8", defaultMessage: "Fly.io didn't say which address it gave the app. Remove it here and try again." }), `POST ip_assignments ${type} returned no ip`);
         await input.onResource({ kind: "ip", id: address, name: label });
       }
       input.onProgress({ detail: "Creating its disk…", progress: 0.25 });
-      const volume = await flyOk<FlyVolume>(ctx, key, "POST", `${app(name)}/volumes`, "create the disk", {
+      const volume = await flyOk<FlyVolume>(ctx, key, "POST", `${app(name)}/volumes`, /* i18n: A step, after “Fly.io couldn't”: lower case, in the infinitive. */ say({ id: "tb1ymue7", defaultMessage: "create the disk" }), {
         json: { name: volumeName(name), region, size_gb: DISK_GB, encrypted: true, snapshot_retention: 7, auto_backup_enabled: true },
       });
 
-      if (!volume.id) throw new HostingError("host", "Fly.io didn't say which disk it made. Remove it here and try again.", "POST volumes returned no id");
+      if (!volume.id) throw new HostingError("host", say({ id: "jvdx3242", defaultMessage: "Fly.io didn't say which disk it made. Remove it here and try again." }), "POST volumes returned no id");
       await input.onResource({ kind: "volume", id: volume.id, name: volumeName(name), detail: `${DISK_GB} GB in ${region}` });
       input.onProgress({ detail: "Starting the editor's computer…", progress: 0.4 });
-      const machine = await flyOk<FlyMachine>(ctx, key, "POST", `${app(name)}/machines`, "start the editor's computer", {
+      const machine = await flyOk<FlyMachine>(ctx, key, "POST", `${app(name)}/machines`, /* i18n: A step, after “Fly.io couldn't”: lower case, in the infinitive. */ say({ id: "pukn00tq", defaultMessage: "start the editor's computer" }), {
         json: { name, region, config: machineConfig({ image: plan.image, environment: input.environment, volume: volume.id, memory, sleeps, name }) },
       });
 
-      if (!machine.id) throw new HostingError("host", "Fly.io didn't say which computer it made. Remove it here and try again.", "POST machines returned no id");
+      if (!machine.id) throw new HostingError("host", say({ id: "fytn6215", defaultMessage: "Fly.io didn't say which computer it made. Remove it here and try again." }), "POST machines returned no id");
       await input.onResource({ kind: "machine", id: machine.id, name, detail: `${memory === 2048 ? "2 GB" : "1 GB"} in ${region}` });
       await waitStarted(ctx, key, name, machine.id);
       const names = [plan.addresses.editor, plan.addresses.preview, plan.addresses.live];
 
       for (const [index, host] of names.entries()) {
         input.onProgress({ detail: `Asking for the HTTPS certificate for ${host}…`, progress: 0.6 + index * 0.05 });
-        await flyOk(ctx, key, "POST", `${app(name)}/certificates/acme`, `ask for the certificate for ${host}`, { json: { hostname: host } });
+        await flyOk(ctx, key, "POST", `${app(name)}/certificates/acme`, /* i18n: A step, after “Fly.io couldn't”: lower case, in the infinitive. {host} is a web address's host name. */ say({ id: "eh6atcfn", defaultMessage: "ask for the certificate for {host}" }, { host }), { json: { hostname: host } });
         await input.onResource({ kind: "certificate", id: host, name: host });
       }
       if (plan.resources.some((resource) => resource.kind === "dns-record")) {
         const dns = await cloudflareDns(ctx, plan.addresses);
 
-        if (!dns) throw new HostingError("permission", "The Cloudflare key can no longer add the DNS names. Add them by hand (see the steps), or paste a key with Zone › DNS › Edit and remove and create again.");
+        if (!dns) throw new HostingError("permission", say({ id: "gy7mm9yl", defaultMessage: "The Cloudflare key can no longer add the DNS names. Add them by hand (see the steps), or paste a key with Zone › DNS › Edit and remove and create again." }));
         for (const [index, host] of names.entries()) {
           input.onProgress({ detail: `Adding the DNS name ${host} on Cloudflare…`, progress: 0.8 + index * 0.05 });
           const record = await createRecord(ctx, dns.key, dns.zone, { name: host, content: `${name}.fly.dev`, proxied: false, comment: recordComment(name) });
@@ -468,17 +471,17 @@ export function createFlyHost(): EditorHost {
       const key = await keyOf(ctx);
       const machineId = record.resources.find((resource) => resource.kind === "machine")?.id;
 
-      if (!machineId) throw new HostingError("not-found", "The editor's computer isn't in this computer's record, so it can't be upgraded from here.");
+      if (!machineId) throw new HostingError("not-found", say({ id: "fe5twr1o", defaultMessage: "The editor's computer isn't in this computer's record, so it can't be upgraded from here." }));
       const path = `${app(record.name)}/machines/${encodeURIComponent(machineId)}`;
 
       input.onProgress({ detail: "Reading the editor's settings on Fly.io…", progress: 0.1 });
-      const current = await flyOk<FlyMachine>(ctx, key, "GET", path, "read the editor's computer");
+      const current = await flyOk<FlyMachine>(ctx, key, "GET", path, /* i18n: A step, after “Fly.io couldn't”: lower case, in the infinitive. */ say({ id: "cakbaq12", defaultMessage: "read the editor's computer" }));
       const version = current.version ?? current.instance_id;
 
-      if (!current.config) throw new HostingError("host", "Fly.io didn't send the editor's settings, so nothing was changed. Try again.", "GET machine returned no config");
+      if (!current.config) throw new HostingError("host", say({ id: "nltlqmt3", defaultMessage: "Fly.io didn't send the editor's settings, so nothing was changed. Try again." }), "GET machine returned no config");
       input.onProgress({ detail: `Moving it to ${input.image}…`, progress: 0.3 });
       // The config is replaced whole: everything as it is, with the new image. `current_version` refuses if it changed meanwhile.
-      const updated = await flyOk<FlyMachine>(ctx, key, "POST", path, "move the editor to the new version", { json: { config: { ...current.config, image: input.image }, ...(version ? { current_version: version } : {}) } });
+      const updated = await flyOk<FlyMachine>(ctx, key, "POST", path, /* i18n: A step, after “Fly.io couldn't”: lower case, in the infinitive. */ say({ id: "jm6ogry3", defaultMessage: "move the editor to the new version" }), { json: { config: { ...current.config, image: input.image }, ...(version ? { current_version: version } : {}) } });
 
       input.onProgress({ detail: "Waiting for it to start again…", progress: 0.6 });
       await waitStarted(ctx, key, record.name, machineId, updated.version ?? updated.instance_id);
@@ -488,8 +491,8 @@ export function createFlyHost(): EditorHost {
       const key = await keyOf(ctx);
       const volume = record.resources.find((resource) => resource.kind === "volume");
 
-      if (!volume) throw new HostingError("not-found", "The editor's disk isn't in this computer's record, so it can't be copied from here.");
-      const snapshot = await flyOk<{ id?: string; snapshot_id?: string }>(ctx, key, "POST", `${app(record.name)}/volumes/${encodeURIComponent(volume.id)}/snapshots`, "copy the editor's disk", { json: {} });
+      if (!volume) throw new HostingError("not-found", say({ id: "jsqwwth4", defaultMessage: "The editor's disk isn't in this computer's record, so it can't be copied from here." }));
+      const snapshot = await flyOk<{ id?: string; snapshot_id?: string }>(ctx, key, "POST", `${app(record.name)}/volumes/${encodeURIComponent(volume.id)}/snapshots`, /* i18n: A step, after “Fly.io couldn't”: lower case, in the infinitive. */ say({ id: "l2kuogrn", defaultMessage: "copy the editor's disk" }), { json: {} });
 
       return {
         kind: "snapshot",
@@ -516,7 +519,7 @@ export function createFlyHost(): EditorHost {
       const appInfo = await fly<{ id?: string; name?: string; organization?: { slug?: string } }>(ctx, key, "GET", app(record.name));
 
       if (appInfo.status === 404) appGone.value = true;
-      else if (!appInfo.ok) throw flyFailure(appInfo, "GET", app(record.name), "look up the app");
+      else if (!appInfo.ok) throw flyFailure(appInfo, "GET", app(record.name), /* i18n: A step, after “Fly.io couldn't”: lower case, in the infinitive. */ say({ id: "rmh4w09l", defaultMessage: "look up the app" }));
       // Machines first: whether a disk can go depends on the machine using it.
       const checkOrder = [...record.resources].sort((a, b) => Number(b.kind === "machine") - Number(a.kind === "machine"));
 
@@ -553,7 +556,7 @@ export function createFlyHost(): EditorHost {
           if (response.status === 404 || response.body?.state === "destroyed") {
             leaving.add(resource.id);
             gone();
-          } else if (!response.ok) throw flyFailure(response, "GET", "machines/:id", "read the editor's computer");
+          } else if (!response.ok) throw flyFailure(response, "GET", "machines/:id", /* i18n: A step, after “Fly.io couldn't”: lower case, in the infinitive. */ say({ id: "cakbaq12", defaultMessage: "read the editor's computer" }));
           else if (response.body?.config?.metadata?.[TAG_KEY] !== record.name) {
             skipped.push({ resource, reason: "Its label on Fly.io was changed, so it may belong to something else now." });
             changedInside.push(resource.kind);
@@ -565,7 +568,7 @@ export function createFlyHost(): EditorHost {
           const response = await fly<FlyVolume>(ctx, key, "GET", `${app(record.name)}/volumes/${encodeURIComponent(resource.id)}`);
 
           if (response.status === 404 || response.body?.state === "destroyed" || response.body?.state === "pending_destroy") gone();
-          else if (!response.ok) throw flyFailure(response, "GET", "volumes/:id", "read the editor's disk");
+          else if (!response.ok) throw flyFailure(response, "GET", "volumes/:id", /* i18n: A step, after “Fly.io couldn't”: lower case, in the infinitive. */ say({ id: "euf5sqn6", defaultMessage: "read the editor's disk" }));
           else if (response.body?.name !== resource.name) {
             skipped.push({ resource, reason: `It's called “${response.body?.name ?? ""}” now, so it was changed after it was created.` });
             changedInside.push(resource.kind);
@@ -576,14 +579,14 @@ export function createFlyHost(): EditorHost {
         } else if (resource.kind === "ip") {
           const response = await fly<{ ips?: Array<{ ip?: string }> }>(ctx, key, "GET", `${app(record.name)}/ip_assignments`);
 
-          if (!response.ok) throw flyFailure(response, "GET", "ip_assignments", "list the app's addresses");
+          if (!response.ok) throw flyFailure(response, "GET", "ip_assignments", /* i18n: A step, after “Fly.io couldn't”: lower case, in the infinitive. */ say({ id: "i58iak69", defaultMessage: "list the app's addresses" }));
           if ((response.body?.ips ?? []).some((entry) => entry.ip === resource.id)) resources.push(resource);
           else gone();
         } else if (resource.kind === "certificate") {
           const response = await fly<unknown>(ctx, key, "GET", `${app(record.name)}/certificates/${encodeURIComponent(resource.id)}`);
 
           if (response.status === 404) gone();
-          else if (!response.ok) throw flyFailure(response, "GET", "certificates/:hostname", "read a certificate");
+          else if (!response.ok) throw flyFailure(response, "GET", "certificates/:hostname", /* i18n: A step, after “Fly.io couldn't”: lower case, in the infinitive. */ say({ id: "u9pdst5w", defaultMessage: "read a certificate" }));
           else resources.push(resource);
         } else {
           skipped.push({ resource, reason: "This app doesn't know how to check it, so it was left alone." });
@@ -598,8 +601,8 @@ export function createFlyHost(): EditorHost {
             fly<FlyVolume[]>(ctx, key, "GET", `${app(record.name)}/volumes`),
           ]);
 
-          if (!machines.ok) throw flyFailure(machines as ApiResponse<FlyError>, "GET", "machines", "list the app's computers");
-          if (!volumes.ok) throw flyFailure(volumes as ApiResponse<FlyError>, "GET", "volumes", "list the app's disks");
+          if (!machines.ok) throw flyFailure(machines as ApiResponse<FlyError>, "GET", "machines", /* i18n: A step, after “Fly.io couldn't”: lower case, in the infinitive. */ say({ id: "iu4tjvrh", defaultMessage: "list the app's computers" }));
+          if (!volumes.ok) throw flyFailure(volumes as ApiResponse<FlyError>, "GET", "volumes", /* i18n: A step, after “Fly.io couldn't”: lower case, in the infinitive. */ say({ id: "hxnab201", defaultMessage: "list the app's disks" }));
           const foreign = [
             ...((Array.isArray(machines.body) ? machines.body : []) as FlyMachine[]).filter((machine) => machine.state !== "destroyed" && !ours.machines.has(machine.id)).map((machine) => `a computer (${machine.name ?? machine.id})`),
             ...((Array.isArray(volumes.body) ? volumes.body : []) as FlyVolume[]).filter((volume) => volume.state !== "destroyed" && volume.state !== "pending_destroy" && !ours.volumes.has(volume.id)).map((volume) => `a disk (${volume.name ?? volume.id})`),
@@ -631,19 +634,19 @@ export function createFlyHost(): EditorHost {
           if (ids && cfKey) await deleteRecord(ctx, cfKey, ids.zoneId, ids.recordId, resource.name);
         } else if (resource.kind === "certificate") {
           input.onProgress({ detail: `Deleting the certificate for ${resource.name}…` });
-          await flyDelete(ctx, key, `${app(appName)}/certificates/${encodeURIComponent(resource.id)}`, `delete the certificate for ${resource.name}`);
+          await flyDelete(ctx, key, `${app(appName)}/certificates/${encodeURIComponent(resource.id)}`, /* i18n: A step, after “Fly.io couldn't”: lower case, in the infinitive. {host} is a web address's host name. */ say({ id: "v7gsb1to", defaultMessage: "delete the certificate for {host}" }, { host: resource.name }));
         } else if (resource.kind === "machine") {
           input.onProgress({ detail: "Stopping and deleting the editor's computer…" });
-          await flyDelete(ctx, key, `${app(appName)}/machines/${encodeURIComponent(resource.id)}`, "delete the editor's computer", { force: "true" });
+          await flyDelete(ctx, key, `${app(appName)}/machines/${encodeURIComponent(resource.id)}`, /* i18n: A step, after “Fly.io couldn't”: lower case, in the infinitive. */ say({ id: "g9fpghdj", defaultMessage: "delete the editor's computer" }), { force: "true" });
         } else if (resource.kind === "volume") {
           input.onProgress({ detail: "Deleting the editor's disk…" });
-          await flyDelete(ctx, key, `${app(appName)}/volumes/${encodeURIComponent(resource.id)}`, "delete the editor's disk");
+          await flyDelete(ctx, key, `${app(appName)}/volumes/${encodeURIComponent(resource.id)}`, /* i18n: A step, after “Fly.io couldn't”: lower case, in the infinitive. */ say({ id: "oir65ziy", defaultMessage: "delete the editor's disk" }));
         } else if (resource.kind === "ip") {
           input.onProgress({ detail: `Giving back the ${resource.name} address…` });
-          await flyDelete(ctx, key, `${app(appName)}/ip_assignments/${encodeURIComponent(resource.id)}`, "give back an address");
+          await flyDelete(ctx, key, `${app(appName)}/ip_assignments/${encodeURIComponent(resource.id)}`, /* i18n: A step, after “Fly.io couldn't”: lower case, in the infinitive. */ say({ id: "vhn42rc9", defaultMessage: "give back an address" }));
         } else if (resource.kind === "app") {
           input.onProgress({ detail: "Deleting the app…" });
-          await flyDelete(ctx, key, app(appName), "delete the app", { force: "true" });
+          await flyDelete(ctx, key, app(appName), /* i18n: A step, after “Fly.io couldn't”: lower case, in the infinitive. */ say({ id: "z49i3tg9", defaultMessage: "delete the app" }), { force: "true" });
         } else continue;
         await input.onRemoved(resource);
       }

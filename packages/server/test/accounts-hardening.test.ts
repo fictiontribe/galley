@@ -8,6 +8,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
+import { englishOf } from "@galley/core/messages";
 import { BUILD_MODE_REFUSAL, hashPassword, OWN_EMAIL_REFUSAL, REVOKED_SESSIONS_KEPT, ROLE_REFUSAL, SESSION_LIFETIME_MS, SITE_SETTINGS_REFUSAL, type AccountSession } from "@galley/core/install";
 import type { PublishResult } from "@galley/core/types";
 import { TOO_MANY_SIGN_INS } from "../src/accounts-routes";
@@ -65,9 +66,9 @@ describe("the site's settings file and build mode, by every route", () => {
 
     for (const [who, cookie] of [["editor", ed.cookie], ["contributor", cy.cookie]] as const) {
       const attempts = [
-        { answer: await call(port, "PUT", `/api/sites/${siteId}/config`, { cookie, body: { config: { ...config, name: "Changed" } } }), message: ROLE_REFUSAL },
-        { answer: await write(cookie, "galley.config.json", "build"), message: who === "editor" ? SITE_SETTINGS_REFUSAL : BUILD_MODE_REFUSAL },
-        { answer: await write(cookie, "GALLEY.CONFIG.JSON", "build"), message: who === "editor" ? SITE_SETTINGS_REFUSAL : BUILD_MODE_REFUSAL },
+        { answer: await call(port, "PUT", `/api/sites/${siteId}/config`, { cookie, body: { config: { ...config, name: "Changed" } } }), message: englishOf(ROLE_REFUSAL) },
+        { answer: await write(cookie, "galley.config.json", "build"), message: who === "editor" ? englishOf(SITE_SETTINGS_REFUSAL) : englishOf(BUILD_MODE_REFUSAL) },
+        { answer: await write(cookie, "GALLEY.CONFIG.JSON", "build"), message: who === "editor" ? englishOf(SITE_SETTINGS_REFUSAL) : englishOf(BUILD_MODE_REFUSAL) },
         { answer: await write(cookie, "galley.config.json", "content"), message: null },
         { answer: await call(port, "DELETE", `/api/sites/${siteId}/media?path=galley.config.json`, { cookie }), message: null },
       ];
@@ -82,13 +83,13 @@ describe("the site's settings file and build mode, by every route", () => {
     const code = await write(cy.cookie, "src/components/Note.astro", "build");
 
     expect(code.status).toBe(403);
-    expect(code.body.error.message).toBe(BUILD_MODE_REFUSAL);
+    expect(code.body.error.message).toBe(englishOf(BUILD_MODE_REFUSAL));
     expect((await call(port, "PUT", `/api/sites/${siteId}/file?path=src%2Fcomponents%2FNote.astro`, { cookie: ed.cookie, body: { content: "<p>Note</p>\n", mode: "build" } })).status).toBe(200);
     // An owner's settings change, waiting: someone below the settings level can't discard it either.
     const saved = await call(port, "PUT", `/api/sites/${siteId}/config`, { cookie: owner, body: { config: { ...config, name: "Owner's name" } } });
 
     expect(saved.status, saved.text).toBe(200);
-    expect((await call(port, "POST", `/api/sites/${siteId}/discard`, { cookie: cy.cookie, body: {} })).body.error.message).toBe(SITE_SETTINGS_REFUSAL);
+    expect((await call(port, "POST", `/api/sites/${siteId}/discard`, { cookie: cy.cookie, body: {} })).body.error.message).toBe(englishOf(SITE_SETTINGS_REFUSAL));
     expect(settings()).toContain("Owner's name");
     // The settings come with the version of the file they were read from, and a save names the version it was made from:
     // one made from a version that has been replaced since saves nothing.
@@ -146,7 +147,7 @@ describe("sign-in limits", () => {
     const held = await attempt("sam@example.com", PASSWORD, "203.0.113.1");
 
     expect(held.status).toBe(429);
-    expect(held.body.error.message).toBe(TOO_MANY_SIGN_INS);
+    expect(held.body.error.message).toBe(englishOf(TOO_MANY_SIGN_INS));
     expect((await attempt("sam@example.com", PASSWORD, "203.0.113.9")).status).toBe(200);
   }, 120_000);
 
@@ -194,7 +195,7 @@ describe("changing an e-mail", () => {
     const own = await call(port, "PATCH", "/api/account", { cookie: ed.cookie, body: { email: "ed@elsewhere.example.com", password: PASSWORD } });
 
     expect(own.status).toBe(403);
-    expect(own.body.error.message).toBe(OWN_EMAIL_REFUSAL);
+    expect(own.body.error.message).toBe(englishOf(OWN_EMAIL_REFUSAL));
     // Their own name is still theirs.
     expect((await call(port, "PATCH", "/api/account", { cookie: ed.cookie, body: { name: "Ed E." } })).status).toBe(200);
     // An owner changes it, with the same rules, and Ed's open link stops working.

@@ -17,6 +17,7 @@ import type { SettingsPatch } from "@galley/core/types";
 import { invalid, notFound } from "./errors";
 import type { RouteContext, RouteTable } from "./routes";
 import * as v from "./validate";
+import { say } from "@galley/core";
 
 type ThemeRouteKey = "GET /api/themes" | "PUT /api/themes/:themeId" | "DELETE /api/themes/:themeId";
 
@@ -98,7 +99,7 @@ export async function checkLookPatch(ctx: RouteContext, patch: SettingsPatch): P
   const sources = await themeSources(ctx);
   const known = defaultTheme(look, sources);
 
-  if (known.theme.id !== look) throw invalid("That theme isn’t one this editor has. Save it for everyone here first.");
+  if (known.theme.id !== look) throw invalid(say({ id: "iat53070", defaultMessage: "That theme isn’t one this editor has. Save it for everyone here first." }));
 }
 
 export const themeRoutes: Pick<RouteTable, ThemeRouteKey> = {
@@ -112,7 +113,7 @@ export const themeRoutes: Pick<RouteTable, ThemeRouteKey> = {
   "PUT /api/themes/:themeId": async (c, ctx) => {
     const store = storeOf(ctx);
 
-    if (!store) throw notFound("Saving themes isn’t available on this server.");
+    if (!store) throw notFound(say({ id: "bd4k3d42", defaultMessage: "Saving themes isn’t available on this server." }));
     const { theme } = await v.body(c, themeBody);
     const check = await store.save(theme, { id: c.req.param("themeId") ?? "" });
 
@@ -123,10 +124,10 @@ export const themeRoutes: Pick<RouteTable, ThemeRouteKey> = {
   "DELETE /api/themes/:themeId": async (c, ctx) => {
     const store = storeOf(ctx);
 
-    if (!store) throw notFound("Saving themes isn’t available on this server.");
+    if (!store) throw notFound(say({ id: "bd4k3d42", defaultMessage: "Saving themes isn’t available on this server." }));
     const removed = await store.remove(c.req.param("themeId") ?? "");
 
-    if (!removed) throw notFound("That theme isn’t saved here.");
+    if (!removed) throw notFound(say({ id: "kbybp5wa", defaultMessage: "That theme isn’t saved here." }));
     ctx.services.events.emit({ type: "themes.updated" });
     return { ok: true };
   },

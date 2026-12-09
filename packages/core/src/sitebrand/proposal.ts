@@ -403,11 +403,14 @@ export interface PackInput {
   notes: string[];
 }
 
+/** What a source without a name is called: the material the person gave. */
+const MATERIAL = "your material";
+
 function printEvidence(evidence: Evidence): string {
   if (evidence.kind === "file") return `${evidence.file}${evidence.line ? `:${evidence.line}` : ""}${evidence.note ? ` (${evidence.note})` : ""}`;
   if (evidence.kind === "page") return `measured on ${evidence.page}${evidence.note ? ` — ${evidence.note}` : ""}`;
   if (evidence.kind === "website") return `${evidence.url}${evidence.note ? ` (${evidence.note})` : ""}`;
-  return `${evidence.sourcePage ? `page ${evidence.sourcePage} of ` : ""}${evidence.sourceName}${evidence.note ? ` — ${evidence.note}` : ""}`;
+  return `${evidence.sourcePage ? `page ${evidence.sourcePage} of ` : ""}${evidence.sourceName ?? MATERIAL}${evidence.note ? ` — ${evidence.note}` : ""}`;
 }
 
 export { printEvidence };
@@ -629,7 +632,7 @@ export function buildProposal(input: BuildInput): BrandProposal {
 
       if (stated.role === "other") continue;
       if (!QUESTION_ROLES.has(stated.role) || sameSource) {
-        if (disagreements.length < 6) disagreements.push({ id: `also-${stated.role}-${candidate.hex}`.toLowerCase(), kind: "note", text: `${stated.evidence.sourceName}${stated.evidence.sourcePage ? ` (p. ${stated.evidence.sourcePage})` : ""} also gives ${candidate.hex} for ${roleWords(stated.role)}; the proposal uses ${current.value}.`, about: [candidate.hex, current.value] });
+        if (disagreements.length < 6) disagreements.push({ id: `also-${stated.role}-${candidate.hex}`.toLowerCase(), kind: "note", text: `${stated.evidence.sourceName ?? MATERIAL}${stated.evidence.sourcePage ? ` (p. ${stated.evidence.sourcePage})` : ""} also gives ${candidate.hex} for ${roleWords(stated.role)}; the proposal uses ${current.value}.`, about: [candidate.hex, current.value] });
         continue;
       }
       const id = `q-${stated.role}`;
@@ -638,9 +641,9 @@ export function buildProposal(input: BuildInput): BrandProposal {
       questions.push({
         id,
         target: `colors.${stated.role}`,
-        text: `${stated.evidence.sourceName} says ${candidate.hex} for ${roleWords(stated.role)}; ${where} ${current.value} — which is right?`,
+        text: `${stated.evidence.sourceName ?? MATERIAL} says ${candidate.hex} for ${roleWords(stated.role)}; ${where} ${current.value} — which is right?`,
         options: [
-          { label: `${candidate.hex}${stated.evidence.sourcePage ? `, as on page ${stated.evidence.sourcePage} of ${stated.evidence.sourceName}` : `, as ${stated.evidence.sourceName} says`}`, value: candidate.hex, evidence: [stated.evidence] },
+          { label: `${candidate.hex}${stated.evidence.sourcePage ? `, as on page ${stated.evidence.sourcePage} of ${stated.evidence.sourceName ?? MATERIAL}` : `, as ${stated.evidence.sourceName ?? MATERIAL} says`}`, value: candidate.hex, evidence: [stated.evidence] },
           { label: `${current.value}, as ${where.replace(/ (uses|say|says)$/, "")} ${where.endsWith("uses") ? "uses" : "says"}`, value: current.value, evidence: current.evidence.slice(0, 3) },
         ],
       });

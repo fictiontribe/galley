@@ -22,6 +22,7 @@ import { ROLE_REFUSAL } from "../src/app";
 import { signSession } from "../src/auth";
 import { isEditorHostRoute, isMultiSiteRoute } from "../src/hosted-refusals";
 import { fake, json, testApp, TOKEN, type TestApp } from "./helpers";
+import { englishOf } from "@galley/core";
 
 const PASSWORD = "correct horse battery staple";
 const HOST = "https://cms.example.com";
@@ -95,7 +96,7 @@ async function ask(route: ApiRouteKey, who: Person | "nobody" | "token"): Promis
 /** A refusal made by the guard (as opposed to whatever the handler said). */
 function refusedBy(answer: { status: number; message: string }): "signed-out" | "role" | null {
   if (answer.status === 401 && /^(Sign in to continue\.|Open the setup link to continue|The setup link has been used already)/.test(answer.message)) return "signed-out";
-  if (answer.status === 403 && answer.message === ROLE_REFUSAL) return "role";
+  if (answer.status === 403 && answer.message === englishOf(ROLE_REFUSAL)) return "role";
   return null;
 }
 
@@ -147,7 +148,7 @@ describe("who may call what: every route in the table", () => {
     const response = await app.raw("POST", `${HOST}/api/sites/x-siteid/publish`, { headers: { origin: HOST, cookie: cookieFor("contributor") }, body: {} });
 
     expect(response.status).toBe(403);
-    expect(await json(response)).toEqual({ error: { code: "forbidden", message: CORE_ROLE_REFUSAL } });
+    expect(await json(response)).toEqual({ error: { code: "forbidden", message: englishOf(CORE_ROLE_REFUSAL) } });
     expect(ROLE_REFUSAL).toBe(CORE_ROLE_REFUSAL);
   });
 });

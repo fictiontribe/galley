@@ -24,12 +24,14 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { DeployError } from "./errors";
 import { cloudflareHash, eachLimited, sha1, type DeployFile } from "./files";
-import { describeResponse, hostRequest, type HostResponse } from "./http";
+import { describeResponse, DOING, hostRequest, type HostResponse } from "./http";
 import { VERCEL_CREDENTIALS, VERCEL_INFO, projectNameProblem } from "./info";
 import { apexOf } from "./domains";
 import { hasMarkdown, vercelRoutingMembers, withVercelMarkdownHeader } from "./routing";
 import type { Deployment, DomainRecord } from "../types";
 import type { DeployContext, DeployTarget } from "./types";
+import { say, type Said } from "../messages/said";
+import { speak } from "../messages/language";
 
 export const VERCEL_API = "https://api.vercel.com";
 const NAME = "Vercel";
@@ -49,28 +51,32 @@ function team(account: string): Record<string, string | undefined> {
   return account && account !== VERCEL_PERSONAL ? { teamId: account } : {};
 }
 
-function failure(response: HostResponse<VercelError>, method: string, path: string, doing: string): DeployError {
+function failure(response: HostResponse<VercelError>, method: string, path: string, doing: Said): DeployError {
   const detail = describeResponse(method, path, response);
   const code = response.body?.error?.code ?? "";
-  const message = response.body?.error?.message;
+  const reply = response.body?.error?.message;
 
   // Vercel refuses an unknown key with 403 and `invalidToken: true`; a known key without access is a plain 403.
   if (response.status === 401 || code === "invalidToken" || code === "not_authorized" || response.body?.error?.invalidToken) {
-    return new DeployError("unauthorized", "Vercel didn't accept the access key. It may have been deleted or have expired. Create a new one and paste it here.", detail);
+    return new DeployError("unauthorized", say({ id: "lb0ypb6v", defaultMessage: "Vercel didn't accept the access key. It may have been deleted or have expired. Create a new one and paste it here." }), detail);
   }
   if (response.status === 403) {
     return new DeployError(
       "permission",
-      `Vercel didn't let the access key ${doing}. Create a key whose scope is the team the site should live in (not a single project), paste it here, and try again.`,
+      // i18n: {doing} is an action, such as “list your teams” (its own message).
+      say({ id: "yagjgxgo", defaultMessage: "Vercel didn't let the access key {doing}. Create a key whose scope is the team the site should live in (not a single project), paste it here, and try again." }, { doing }),
       detail
     );
   }
-  if (response.status === 429) return new DeployError("rate-limited", "Vercel is asking for a pause — accounts can only upload so much each day. Wait a while, then try again. Nothing on the live site changed.", detail);
-  if (response.status === 402) return new DeployError("host", "Vercel says the account needs its payment details updated before it can take new uploads. Nothing on the live site changed.", detail);
-  return new DeployError("host", `Vercel couldn't ${doing}${message ? `: “${message.slice(0, 200)}”` : ""}. Nothing on the live site changed. Try again in a moment.`, detail);
+  if (response.status === 429) return new DeployError("rate-limited", say({ id: "z3dk1dqk", defaultMessage: "Vercel is asking for a pause — accounts can only upload so much each day. Wait a while, then try again. Nothing on the live site changed." }), detail);
+  if (response.status === 402) return new DeployError("host", say({ id: "k9mdoe8i", defaultMessage: "Vercel says the account needs its payment details updated before it can take new uploads. Nothing on the live site changed." }), detail);
+  // i18n: {doing} is an action, such as “list your teams” (its own message). {reply} is the host's own words, in its language.
+  if (reply) return new DeployError("host", say({ id: "tdybl9oy", defaultMessage: "Vercel couldn't {doing}: “{reply}”. Nothing on the live site changed. Try again in a moment." }, { doing, reply: reply.slice(0, 200) }), detail);
+  // i18n: {doing} is an action, such as “list your teams” (its own message).
+  return new DeployError("host", say({ id: "s5cxqgf2", defaultMessage: "Vercel couldn't {doing}. Nothing on the live site changed. Try again in a moment." }, { doing }), detail);
 }
 
-async function vercel<T>(ctx: DeployContext, method: string, path: string, doing: string, init: { json?: unknown; query?: Record<string, string | undefined>; allow?: number[] } = {}): Promise<{ status: number; body: T | null }> {
+async function vercel<T>(ctx: DeployContext, method: string, path: string, doing: Said, init: { json?: unknown; query?: Record<string, string | undefined>; allow?: number[] } = {}): Promise<{ status: number; body: T | null }> {
   const response = await hostRequest<T & VercelError>(ctx, NAME, {
     method,
     path,
@@ -167,7 +173,7 @@ export function createVercelTarget(): DeployTarget {
         retry: true,
       });
 
-      if (!response.ok) throw failure(response, "POST", "v2/files", "take the site's files");
+      if (!response.ok) throw failure(response, "POST", "v2/files", DOING.takeFiles);
       sent += 1;
       onSent(sent);
     });
@@ -182,8 +188,8 @@ export function createVercelTarget(): DeployTarget {
 
     async connect(ctx) {
       const [user, teams] = await Promise.all([
-        vercel<{ user?: { id?: string; username?: string; name?: string; defaultTeamId?: string | null } }>(ctx, "GET", "v2/user", "read your account", { allow: [403] }),
-        vercel<{ teams?: Array<{ id?: string; slug?: string; name?: string | null }> }>(ctx, "GET", "v2/teams", "list your teams", { allow: [403] }),
+        vercel<{ user?: { id?: string; username?: string; name?: string; defaultTeamId?: string | null } }>(ctx, "GET", "v2/user", DOING.readAccount, { allow: [403] }),
+        vercel<{ teams?: Array<{ id?: string; slug?: string; name?: string | null }> }>(ctx, "GET", "v2/teams", DOING.listTeams, { allow: [403] }),
       ]);
       const accounts = (teams.body?.teams ?? []).filter((entry) => entry.id).map((entry) => ({ id: entry.id!, name: entry.name?.trim() || entry.slug || entry.id! }));
       const defaultTeam = user.body?.user?.defaultTeamId;
@@ -191,12 +197,15 @@ export function createVercelTarget(): DeployTarget {
       // The default team first: it is where Vercel puts things unless told otherwise.
       accounts.sort((a, b) => (a.id === defaultTeam ? -1 : b.id === defaultTeam ? 1 : 0));
       if (accounts.length === 0 && user.status === 200 && user.body?.user) {
-        accounts.push({ id: VERCEL_PERSONAL, name: user.body.user.name?.trim() || user.body.user.username || "Your account" });
+        // i18n: The name shown for a Vercel account that has none of its own.
+        const unnamed = say({ id: "o4q56haz", defaultMessage: "Your account" });
+
+        accounts.push({ id: VERCEL_PERSONAL, name: user.body.user.name?.trim() || user.body.user.username || speak(unnamed) });
       }
       if (accounts.length === 0) {
         throw new DeployError(
           "permission",
-          "Vercel accepted the access key but it can't see any team. Create a key whose scope is the team the site should live in (not a single project), and paste it here.",
+          say({ id: "sgr8tzr2", defaultMessage: "Vercel accepted the access key but it can't see any team. Create a key whose scope is the team the site should live in (not a single project), and paste it here." }),
           `v2/user → ${user.status}, v2/teams → ${teams.status}`
         );
       }
@@ -206,29 +215,27 @@ export function createVercelTarget(): DeployTarget {
     async checkProject(ctx, { account, name }) {
       const problem = projectNameProblem(name);
 
-      if (problem) return { name, available: false, existing: false, message: problem };
-      const found = await vercel<{ id?: string }>(ctx, "GET", `v9/projects/${encodeURIComponent(name)}`, "look up the project", { query: team(account), allow: [404] });
+      if (problem) return { name, available: false, existing: false, message: speak(problem) };
+      const found = await vercel<{ id?: string }>(ctx, "GET", `v9/projects/${encodeURIComponent(name)}`, DOING.lookUpProject, { query: team(account), allow: [404] });
       const existing = found.status === 200;
 
-      return {
-        name,
-        available: true,
-        existing,
-        ...(existing ? { message: `There's already a project called “${name}” in this team. Putting the site there replaces what it serves.` } : {}),
-      };
+      // i18n: A project is the site's place on Vercel. {name} is its name.
+      const taken = say({ id: "lmbw2tq5", defaultMessage: "There's already a project called “{name}” in this team. Putting the site there replaces what it serves." }, { name });
+
+      return { name, available: true, existing, ...(existing ? { message: speak(taken) } : {}) };
     },
 
     async ensureProject(ctx, { account, name }) {
       const problem = projectNameProblem(name);
 
       if (problem) throw new DeployError("taken", problem, name);
-      const found = await vercel<{ name?: string }>(ctx, "GET", `v9/projects/${encodeURIComponent(name)}`, "look up the project", { query: team(account), allow: [404] });
+      const found = await vercel<{ name?: string }>(ctx, "GET", `v9/projects/${encodeURIComponent(name)}`, DOING.lookUpProject, { query: team(account), allow: [404] });
 
       if (found.status === 404) {
-        const created = await vercel<VercelError>(ctx, "POST", "v11/projects", "create the project", { query: team(account), json: { name, ...STATIC_SETTINGS }, allow: [409] });
+        const created = await vercel<VercelError>(ctx, "POST", "v11/projects", DOING.createProject, { query: team(account), json: { name, ...STATIC_SETTINGS }, allow: [409] });
 
         if (created.status === 409) {
-          throw new DeployError("taken", `Vercel says the name “${name}” can't be used. Choose a different name.`, JSON.stringify(created.body).slice(0, 500));
+          throw new DeployError("taken", say({ id: "w3lcca96", defaultMessage: "Vercel says the name “{name}” can't be used. Choose a different name." }, { name }), JSON.stringify(created.body).slice(0, 500));
         }
       }
       // Vercel settles the live address on the first production upload (it may add a suffix); until then this is the likely one.
@@ -237,21 +244,33 @@ export function createVercelTarget(): DeployTarget {
 
     async planDomain(ctx, { account, project, hostname }) {
       const apex = apexOf(hostname);
-      const found = await vercel(ctx, "GET", `v9/projects/${encodeURIComponent(project)}`, "look up the project", { query: team(account), allow: [404] });
+      const found = await vercel(ctx, "GET", `v9/projects/${encodeURIComponent(project)}`, DOING.lookUpProject, { query: team(account), allow: [404] });
 
-      if (found.status === 404) return { hostname, status: "not-online", summary: "Put the site online first; then it can answer on your own address.", canAttach: false };
-      const existing = await vercel<VercelProjectDomain>(ctx, "GET", `v9/projects/${encodeURIComponent(project)}/domains/${encodeURIComponent(hostname)}`, "look up the address", { query: team(account), allow: [404] });
+      if (found.status === 404) return { hostname, status: "not-online", summary: speak(say({ id: "f9mcuba7", defaultMessage: "Put the site online first; then it can answer on your own address." })), canAttach: false };
+      const existing = await vercel<VercelProjectDomain>(ctx, "GET", `v9/projects/${encodeURIComponent(project)}/domains/${encodeURIComponent(hostname)}`, DOING.lookUpAddress, { query: team(account), allow: [404] });
 
-      if (existing.status === 200) return { hostname, status: "already", summary: `${hostname} is already one of this site's addresses on Vercel.`, canAttach: false };
-      const config = await vercel<VercelDomainConfig>(ctx, "GET", `v6/domains/${encodeURIComponent(hostname)}/config`, "read the address's DNS", { query: { ...team(account), projectIdOrName: project } });
+      // i18n: {hostname} is a web address, such as www.example.com.
+      const already = say({ id: "ihh51e9k", defaultMessage: "{hostname} is already one of this site's addresses on Vercel." }, { hostname });
+
+      if (existing.status === 200) return { hostname, status: "already", summary: speak(already), canAttach: false };
+      const config = await vercel<VercelDomainConfig>(ctx, "GET", `v6/domains/${encodeURIComponent(hostname)}/config`, DOING.readDns, { query: { ...team(account), projectIdOrName: project } });
 
       if (config.body && config.body.misconfigured === false) {
-        return { hostname, status: "ready", summary: `Vercel will answer ${hostname} with this site and set up its certificate. Its DNS already points at Vercel; nothing else on ${apex} changes.`, canAttach: true };
+        // i18n: {hostname} is a web address; {apex} the domain it is on, such as example.com.
+        const summary = say({ id: "g2t7h50t", defaultMessage: "Vercel will answer {hostname} with this site and set up its certificate. Its DNS already points at Vercel; nothing else on {apex} changes." }, { hostname, apex });
+
+        return { hostname, status: "ready", summary: speak(summary), canAttach: true };
       }
       return {
         hostname,
         status: "needs-dns",
-        summary: `Vercel will answer ${hostname} with this site once the DNS record below exists. This app adds the address to the project now; you create the record where ${apex}'s DNS is managed, then check again. Nothing else on ${apex} changes.`,
+        // i18n: {hostname} is a web address; {apex} the domain it is on, such as example.com.
+        summary: speak(
+          say(
+            { id: "oaa5bbaq", defaultMessage: "Vercel will answer {hostname} with this site once the DNS record below exists. This app adds the address to the project now; you create the record where {apex}'s DNS is managed, then check again. Nothing else on {apex} changes." },
+            { hostname, apex }
+          )
+        ),
         records: recordsFrom(hostname, config.body),
         canAttach: true,
         helpUrl: "https://vercel.com/docs/domains/working-with-domains/add-a-domain",
@@ -259,32 +278,32 @@ export function createVercelTarget(): DeployTarget {
     },
 
     async attachDomain(ctx, { account, project, hostname }) {
-      const added = await vercel<VercelProjectDomain & VercelError>(ctx, "POST", `v10/projects/${encodeURIComponent(project)}/domains`, "add the address", { query: team(account), json: { name: hostname }, allow: [409] });
+      const added = await vercel<VercelProjectDomain & VercelError>(ctx, "POST", `v10/projects/${encodeURIComponent(project)}/domains`, DOING.addAddress, { query: team(account), json: { name: hostname }, allow: [409] });
 
       if (added.status === 409) {
-        throw new DeployError("domain", `${hostname} is already used by another Vercel project. Remove it there, or choose another address. Nothing was changed.`, added.body?.error?.message);
+        throw new DeployError("domain", say({ id: "pwyxtn4l", defaultMessage: "{hostname} is already used by another Vercel project. Remove it there, or choose another address. Nothing was changed." }, { hostname }), added.body?.error?.message);
       }
-      const config = await vercel<VercelDomainConfig>(ctx, "GET", `v6/domains/${encodeURIComponent(hostname)}/config`, "read the address's DNS", { query: { ...team(account), projectIdOrName: project } });
+      const config = await vercel<VercelDomainConfig>(ctx, "GET", `v6/domains/${encodeURIComponent(hostname)}/config`, DOING.readDns, { query: { ...team(account), projectIdOrName: project } });
 
       return { records: config.body?.misconfigured === false && added.body?.verified !== false ? [] : recordsFrom(hostname, config.body, added.body?.verification) };
     },
 
     async domainStatus(ctx, { account, project, hostname }) {
       const path = `v9/projects/${encodeURIComponent(project)}/domains/${encodeURIComponent(hostname)}`;
-      let domain = (await vercel<VercelProjectDomain>(ctx, "GET", path, "look up the address", { query: team(account) })).body;
+      let domain = (await vercel<VercelProjectDomain>(ctx, "GET", path, DOING.lookUpAddress, { query: team(account) })).body;
 
       if (domain && domain.verified === false) {
         // Documented: POST …/domains/:domain/verify after the challenge record exists.
-        domain = (await vercel<VercelProjectDomain>(ctx, "POST", `${path}/verify`, "verify the address", { query: team(account), allow: [400] })).body ?? domain;
+        domain = (await vercel<VercelProjectDomain>(ctx, "POST", `${path}/verify`, DOING.verifyAddress, { query: team(account), allow: [400] })).body ?? domain;
       }
-      const config = await vercel<VercelDomainConfig>(ctx, "GET", `v6/domains/${encodeURIComponent(hostname)}/config`, "read the address's DNS", { query: { ...team(account), projectIdOrName: project } });
+      const config = await vercel<VercelDomainConfig>(ctx, "GET", `v6/domains/${encodeURIComponent(hostname)}/config`, DOING.readDns, { query: { ...team(account), projectIdOrName: project } });
       const ready = domain?.verified !== false && config.body?.misconfigured === false;
 
       return ready ? { ready } : { ready, records: recordsFrom(hostname, config.body, domain?.verified === false ? domain.verification : []) };
     },
 
     async detachDomain(ctx, { account, project, hostname }) {
-      await vercel(ctx, "DELETE", `v9/projects/${encodeURIComponent(project)}/domains/${encodeURIComponent(hostname)}`, "stop using the address", { query: team(account), allow: [404] });
+      await vercel(ctx, "DELETE", `v9/projects/${encodeURIComponent(project)}/domains/${encodeURIComponent(hostname)}`, DOING.stopAddress, { query: team(account), allow: [404] });
     },
 
     async deploy(ctx, input) {
@@ -292,9 +311,9 @@ export function createVercelTarget(): DeployTarget {
       const files = await withVercelConfig(input.files, input.siteRoot);
       const unique = [...new Map(files.map((file) => [file.sha1, file])).values()];
 
-      input.onProgress({ detail: `Uploading ${files.length.toLocaleString("en-US")} ${files.length === 1 ? "file" : "files"}…`, progress: 0 });
+      input.onProgress({ detail: speak(say({ id: "litl5l0t", defaultMessage: "Uploading {count, plural, one {# file} other {# files}}…" }, { count: files.length })), progress: 0 });
       await upload(ctx, account, unique, (sent) =>
-        input.onProgress({ detail: `Uploading ${sent.toLocaleString("en-US")} of ${unique.length.toLocaleString("en-US")} files…`, progress: sent / unique.length })
+        input.onProgress({ detail: speak(say({ id: "k6xz2vfl", defaultMessage: "Uploading {sent, number} of {count, plural, one {# file} other {# files}}…" }, { sent, count: unique.length })), progress: sent / unique.length })
       );
       const body = {
         name: project,
@@ -320,22 +339,22 @@ export function createVercelTarget(): DeployTarget {
         await upload(ctx, account, unique.filter((file) => missing.has(file.sha1)), () => undefined);
         created = await hostRequest(ctx, NAME, { method: "POST", path: "v13/deployments", query, headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
       }
-      if (!created.ok || !created.body?.id) throw failure(created, "POST", "v13/deployments", kind === "production" ? "put the site live" : "make the preview");
+      if (!created.ok || !created.body?.id) throw failure(created, "POST", "v13/deployments", kind === "production" ? DOING.putLive : DOING.makePreview);
       const id = created.body.id;
       let deployment = created.body;
       const started = Date.now();
 
-      input.onProgress({ detail: kind === "production" ? "Vercel is putting it live…" : "Vercel is preparing the preview…", progress: 1 });
+      input.onProgress({ detail: speak(kind === "production" ? say({ id: "wzcpt6yw", defaultMessage: "Vercel is putting it live…" }) : say({ id: "lde7s49e", defaultMessage: "Vercel is preparing the preview…" })), progress: 1 });
       while (deployment.readyState !== "READY") {
         if (deployment.readyState === "ERROR" || deployment.readyState === "CANCELED") {
-          throw new DeployError("host", "Vercel couldn't finish putting the files up. Nothing on the live site changed. Open the deployment on Vercel to see why.", JSON.stringify(deployment).slice(0, 2000));
+          throw new DeployError("host", say({ id: "gczo6ku9", defaultMessage: "Vercel couldn't finish putting the files up. Nothing on the live site changed. Open the deployment on Vercel to see why." }), JSON.stringify(deployment).slice(0, 2000));
         }
         if (Date.now() - started > READY_TIMEOUT_MS) {
-          throw new DeployError("host", "Vercel is taking unusually long to finish. Check the project on Vercel; the upload may still complete there.", `deployment ${id} still ${deployment.readyState}`);
+          throw new DeployError("host", say({ id: "ro0nqfm4", defaultMessage: "Vercel is taking unusually long to finish. Check the project on Vercel; the upload may still complete there." }), `deployment ${id} still ${deployment.readyState}`);
         }
         // Static uploads are usually ready within a second or two: look soon, then settle into a steady pace.
         await wait(Date.now() - started < 5_000 ? 400 : POLL_MS, ctx.signal);
-        const polled = await vercel<{ id?: string; url?: string; readyState?: string; alias?: string[] }>(ctx, "GET", `v13/deployments/${encodeURIComponent(id)}`, "say how the upload is going", { query: team(account) });
+        const polled = await vercel<{ id?: string; url?: string; readyState?: string; alias?: string[] }>(ctx, "GET", `v13/deployments/${encodeURIComponent(id)}`, DOING.uploadState, { query: team(account) });
 
         deployment = { ...deployment, ...polled.body };
       }
@@ -354,7 +373,7 @@ export function createVercelTarget(): DeployTarget {
     async list(ctx, { account, project }) {
       const listed = await vercel<{
         deployments?: Array<{ uid?: string; url?: string; state?: string; target?: string | null; created?: number; meta?: Record<string, string> }>;
-      }>(ctx, "GET", "v6/deployments", "list the project's deployments", {
+      }>(ctx, "GET", "v6/deployments", DOING.listDeployments, {
         query: { ...team(account), projectId: project, limit: "20" },
       });
 
@@ -381,7 +400,7 @@ export function createVercelTarget(): DeployTarget {
     },
 
     async promote(ctx, { account, project, id }) {
-      await vercel(ctx, "POST", `v10/projects/${encodeURIComponent(project)}/promote/${encodeURIComponent(id)}`, "make that version live", {
+      await vercel(ctx, "POST", `v10/projects/${encodeURIComponent(project)}/promote/${encodeURIComponent(id)}`, DOING.makeVersionLive, {
         query: team(account),
       });
       const url = `https://${project}.vercel.app`;

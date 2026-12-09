@@ -10,7 +10,7 @@ import { Readable } from "node:stream";
 import type { Context } from "hono";
 import { deleteCookie, setCookie } from "hono/cookie";
 import type { ApiRouteKey, RouteResponse } from "@galley/core/api";
-import { GalleyError } from "@galley/core";
+import { GalleyError, mapStrings, say } from "@galley/core";
 import { aiMetaFromEnv, fetchManagedAiCredits } from "@galley/core/ai";
 import { searchDataMetaFromEnv } from "@galley/core/seo";
 import { validateConfig } from "@galley/core/content";
@@ -41,7 +41,7 @@ import { oidcRoutes } from "./oidc/routes";
 import { previewEntry } from "./preview-entry";
 import { hostingRoutes } from "./hosting-routes";
 import { checkLookPatch, defaultLook, publicLook, themeRoutes } from "./themes-routes";
-import { assertInside, listFolders, looksLikeSite, realDirectory } from "./fs-list";
+import { assertInside, listFolders, looksLikeSite, OUTSIDE_SITES_FOLDER, realDirectory } from "./fs-list";
 import { extensionOf, isImagePath, rawContentTypeFor, UPLOAD_TYPES } from "./mime";
 import type { AppOptions, Services, StreamRegistry } from "./types";
 import * as v from "./validate";
@@ -67,7 +67,7 @@ const ok = { ok: true } as const;
 async function siteOf(c: Context, ctx: RouteContext): Promise<SiteService> {
   const site = await ctx.services.registry.get(c.req.param("siteId") ?? "");
 
-  if (!site) throw notFound("That site isn't open here. Open it again from the Sites screen.");
+  if (!site) throw notFound(say({ id: "cc8ldvtk", defaultMessage: "That site isn't open here. Open it again from the Sites screen." }));
   return site;
 }
 
@@ -83,7 +83,7 @@ function secretStatus(status: SecretStatus): SecretStatus {
 function redacted(error: unknown, secret: string): unknown {
   const scrub = (text: string | undefined) => text?.split(secret).join("[redacted]");
 
-  if (error instanceof GalleyError) return new GalleyError(error.code, scrub(error.message)!, scrub(error.detail));
+  if (error instanceof GalleyError) return new GalleyError(error.code, mapStrings(error.said, (text) => scrub(text)!), scrub(error.detail));
   const clean = new Error(scrub(error instanceof Error ? error.message : String(error)));
 
   clean.stack = scrub(error instanceof Error ? error.stack : undefined) ?? clean.stack;
@@ -125,7 +125,7 @@ function withMediaUrls(siteId: string, diff: FileDiff): FileDiff {
 
 /** Secrets and version-history internals never leave through the file routes. */
 function assertReadable(path: string): void {
-  if (!mayBeShown(path)) throw forbidden("That file can't be shown here.");
+  if (!mayBeShown(path)) throw forbidden(say({ id: "oeet7drc", defaultMessage: "That file can't be shown here." }));
 }
 
 function bytesResponse(data: Uint8Array | ReadableStream<Uint8Array>, type: string, length: number | null, cache: string): Response {
@@ -149,7 +149,7 @@ async function confine(ctx: RouteContext, path: string | undefined): Promise<str
   const root = ctx.options.confineSitesTo;
 
   if (!root || path === undefined) return path;
-  return assertInside(root, isAbsolute(path) ? path : join(root, path), "Sites can only be kept in this server's sites folder.");
+  return assertInside(root, isAbsolute(path) ? path : join(root, path), OUTSIDE_SITES_FOLDER);
 }
 
 function setSessionCookie(c: Context, ctx: RouteContext, persistent: boolean): void {
@@ -258,16 +258,16 @@ export const routes: RouteTable = {
     // A hosted install: each person's own e-mail and password (accounts-routes.ts).
     if (ctx.options.mode === "hosted" && ctx.options.install) return signInWithAccount(c, ctx);
     if (ctx.options.mode !== "hosted" || (!ctx.options.password && !ctx.session.verifyPassword)) {
-      throw invalid("This app doesn't use a password here. Open the link printed when it started.");
+      throw invalid(say({ id: "lyk7c59x", defaultMessage: "This app doesn't use a password here. Open the link printed when it started." }));
     }
     const client = clientAddress(c, Boolean(ctx.options.trustProxy));
 
-    if (ctx.limiter.blocked(client)) throw new RateLimitError("Too many sign-in attempts. Wait a minute, then try again.");
+    if (ctx.limiter.blocked(client)) throw new RateLimitError(say({ id: "dtd34b0b", defaultMessage: "Too many sign-in attempts. Wait a minute, then try again." }));
     const { password } = await v.body(c, v.loginBody);
 
     if (!(ctx.session.verifyPassword ? await ctx.session.verifyPassword(password) : safeEqual(password, ctx.options.password ?? ""))) {
       ctx.limiter.fail(client);
-      throw new AuthError("That password isn't right. Check it and try again.");
+      throw new AuthError(say({ id: "a2tpblke", defaultMessage: "That password isn't right. Check it and try again." }));
     }
     ctx.limiter.succeed(client);
     setSessionCookie(c, ctx, true);
@@ -306,7 +306,8 @@ export const routes: RouteTable = {
     const name = c.req.param("name") ?? "";
     const parsed = v.secretName.safeParse(name);
 
-    if (!parsed.success) throw invalid(`“${name.slice(0, 40)}” isn't a key this app stores.`);
+    // i18n: {name} is the key's name as the request gave it, such as “openai”.
+    if (!parsed.success) throw invalid(say({ id: "he7w8d0h", defaultMessage: "“{name}” isn't a key this app stores." }, { name: name.slice(0, 40) }));
     const { value } = await v.body(c, v.secretBody);
 
     try {
@@ -346,7 +347,7 @@ export const routes: RouteTable = {
     const { look } = v.query(c, v.starterPreviewQuery);
     const file = await ctx.services.registry.starterPreview(c.req.param("starterId") ?? "", look);
 
-    if (!file) throw notFound("That starter has no such preview picture.");
+    if (!file) throw notFound(say({ id: "elas5apv", defaultMessage: "That starter has no such preview picture." }));
     const info = await stat(file.path);
 
     return bytesResponse(Readable.toWeb(createReadStream(file.path)) as ReadableStream<Uint8Array>, file.type, info.size, "private, max-age=3600");
@@ -355,7 +356,7 @@ export const routes: RouteTable = {
     // Deploy jobs are kept by the deploy service, so a page reload mid-deploy can still ask.
     const job = ctx.services.registry.job(c.req.param("jobId") ?? "") ?? ctx.services.deploy?.job(c.req.param("jobId") ?? "") ?? ctx.services.mediaStorage?.job(c.req.param("jobId") ?? "") ?? ctx.services.hosting?.job(c.req.param("jobId") ?? "") ?? ctx.services.redirects?.job(c.req.param("jobId") ?? "") ?? siteKitJob(ctx.services, c.req.param("jobId") ?? "") ?? ctx.services.siteBrand?.job(c.req.param("jobId") ?? "") ?? importsOf(ctx.services).job(c.req.param("jobId") ?? "") ?? null;
 
-    if (!job) throw notFound("That task isn't known here. It may have finished before the app restarted.");
+    if (!job) throw notFound(say({ id: "ejv5awnd", defaultMessage: "That task isn't known here. It may have finished before the app restarted." }));
     return job;
   },
   "GET /api/open": async (c, ctx) => {
@@ -365,19 +366,19 @@ export const routes: RouteTable = {
     // Origin-checked POST the person confirms.
     const { root, url } = v.query(c, v.openQuery);
 
-    if (!isAbsolute(root)) throw invalid("Use the folder's full location, starting from the top of the disk.");
+    if (!isAbsolute(root)) throw invalid(say({ id: "ix6pzdgc", defaultMessage: "Use the folder's full location, starting from the top of the disk." }));
     let real: string;
 
     try {
       real = await realDirectory(root, ctx.options.confineSitesTo ?? homedir());
     } catch {
-      throw invalid("That folder doesn't exist, so there's no site to open there.");
+      throw invalid(say({ id: "qcdzv6p9", defaultMessage: "That folder doesn't exist, so there's no site to open there." }));
     }
     if (ctx.options.confineSitesTo) await confine(ctx, real).catch(() => {
-      throw invalid("That folder is outside the folders this app can open.");
+      throw invalid(say({ id: "hyij30cn", defaultMessage: "That folder is outside the folders this app can open." }));
     });
     if (dirname(real) === real || real === (await realpath(homedir()).catch(() => homedir())) || !looksLikeSite(real)) {
-      throw invalid("That folder doesn't look like a site, so it can't be opened here.");
+      throw invalid(say({ id: "h8nt2p39", defaultMessage: "That folder doesn't look like a site, so it can't be opened here." }));
     }
     const sites = await ctx.services.registry.list();
     const known = await Promise.all(sites.map(async (summary) => ((await realpath(summary.root).catch(() => summary.root)) === real ? summary : null)));
@@ -386,7 +387,7 @@ export const routes: RouteTable = {
     if (!match) return { state: "unregistered" as const, name: await siteNameAt(real).catch(() => basename(real)), root: real };
     const site = await ctx.services.registry.get(match.id);
 
-    if (!site) throw notFound("That site isn't open here. Open it again from the Sites screen.");
+    if (!site) throw notFound(say({ id: "cc8ldvtk", defaultMessage: "That site isn't open here. Open it again from the Sites screen." }));
     return { state: "ready" as const, siteId: site.id, entry: url === undefined ? null : await site.entryForUrl(url) };
   },
   "GET /api/fs/list": async (c, ctx) => listFolders(ctx.options.fsRoot, v.query(c, v.fsListQuery).path),
@@ -417,13 +418,14 @@ export const routes: RouteTable = {
     const site = await siteOf(c, ctx);
     const raw = await v.readJson(c);
 
-    if (!raw || typeof raw !== "object" || !("config" in raw)) throw invalid("“config” is missing.");
+    if (!raw || typeof raw !== "object" || !("config" in raw)) throw invalid(say({ id: "gi5elipa", defaultMessage: "“config” is missing." }));
     const result = validateConfig((raw as { config: unknown }).config);
 
-    if (!result.ok) throw invalid(`The site settings have ${result.errors.length === 1 ? "a problem" : `${result.errors.length} problems`}: ${result.errors.join(" ")}`);
+    // i18n: {problems} lists what the settings check found, in English, as it words them (like a field's checks).
+    if (!result.ok) throw invalid(say({ id: "x3qyqa80", defaultMessage: "The site settings have {count, plural, =1 {a problem} other {# problems}}: {problems}" }, { count: result.errors.length, problems: result.errors.join(" ") }));
     const baseHash = (raw as { baseHash?: unknown }).baseHash;
 
-    if (baseHash !== undefined && baseHash !== null && typeof baseHash !== "string") throw invalid("“baseHash” isn't text.");
+    if (baseHash !== undefined && baseHash !== null && typeof baseHash !== "string") throw invalid(say({ id: "s4zx7u3r", defaultMessage: "“baseHash” isn't text." }));
     // With the version the settings were opened with, when the caller says which: a file changed since is not replaced from the older read.
     return baseHash ? site.saveConfig(result.config, { baseHash }) : site.saveConfig(result.config);
   },
@@ -517,7 +519,7 @@ export const routes: RouteTable = {
     const extension = extensionOf(filename);
     const known = new Set([...Object.values(UPLOAD_TYPES), "jpeg"]);
 
-    if (extension && !known.has(extension)) throw invalid(`“${filename}” isn't an image, MP4 video, or PDF, so it can't be added to media.`);
+    if (extension && !known.has(extension)) throw invalid(say({ id: "tx91zvy6", defaultMessage: "“{filename}” isn't an image, MP4 video, or PDF, so it can't be added to media." }, { filename }));
     const name = extension ? filename : `${filename}.${UPLOAD_TYPES[decoded.mime]}`;
 
     return site.saveMedia({ filename: name, directory, data: decoded.data }, { origin: "user" });
@@ -528,8 +530,8 @@ export const routes: RouteTable = {
     const extension = extensionOf(path);
 
     // A file in the bucket or Cloudflare Images is gone for good once deleted: that has its own route and level.
-    if (/^(bucket|images):/.test(path)) throw invalid("That file is kept outside the repository. Delete it from the library's details, which checks no page uses it first.");
-    if (!Object.values(UPLOAD_TYPES).includes(extension) && extension !== "jpeg") throw invalid("Only images, videos, and PDFs can be removed from media.");
+    if (/^(bucket|images):/.test(path)) throw invalid(say({ id: "mgk48f5r", defaultMessage: "That file is kept outside the repository. Delete it from the library's details, which checks no page uses it first." }));
+    if (!Object.values(UPLOAD_TYPES).includes(extension) && extension !== "jpeg") throw invalid(say({ id: "twa8lnq5", defaultMessage: "Only images, videos, and PDFs can be removed from media." }));
     await site.deleteFile(path, { origin: "user", mode: "content" });
     return ok;
   },
@@ -543,7 +545,7 @@ export const routes: RouteTable = {
       // Past a few at once, a read waits its turn; one whose request was given up leaves the line.
       const bytes = await ctx.services.mediaStorage?.readStored(site, path, { signal: c.req.raw.signal });
 
-      if (!bytes) throw notFound("That file isn't in the site's media storage any more.");
+      if (!bytes) throw notFound(say({ id: "u8qfrr62", defaultMessage: "That file isn't in the site's media storage any more." }));
       // A stored name never changes what it holds.
       return bytesResponse(bytes, type, bytes.byteLength, "private, max-age=86400");
     }
@@ -551,13 +553,13 @@ export const routes: RouteTable = {
     if (rev === "base") {
       const bytes = await site.readBase(path);
 
-      if (!bytes) throw notFound("That file has no published version yet.");
+      if (!bytes) throw notFound(say({ id: "teikjktf", defaultMessage: "That file has no published version yet." }));
       return bytesResponse(bytes, type, bytes.byteLength, "no-cache");
     }
     const absolute = site.resolvePath(path);
     const info = await stat(absolute).catch(() => null);
 
-    if (!info?.isFile()) throw notFound("That file doesn't exist.");
+    if (!info?.isFile()) throw notFound(say({ id: "ah1a8dzm", defaultMessage: "That file doesn't exist." }));
     return bytesResponse(Readable.toWeb(createReadStream(absolute)) as ReadableStream<Uint8Array>, type, info.size, "no-cache");
   },
 
@@ -572,7 +574,7 @@ export const routes: RouteTable = {
   "GET /api/images/candidates/:candidateId": async (c, ctx) => {
     const candidate = await ctx.services.images.read(c.req.param("candidateId") ?? "");
 
-    if (!candidate) throw notFound("That image is no longer available. Generate it again.");
+    if (!candidate) throw notFound(say({ id: "o5heceo3", defaultMessage: "That image is no longer available. Generate it again." }));
     const type = /^image\/[a-z0-9.+-]+$/i.test(candidate.mime) ? candidate.mime : "application/octet-stream";
 
     return bytesResponse(candidate.data, type, candidate.data.byteLength, "private, max-age=3600");
@@ -664,7 +666,7 @@ export const routes: RouteTable = {
     const site = await siteOf(c, ctx);
     const thread = await ctx.services.agent.getThread(site.id, c.req.param("threadId") ?? "");
 
-    if (!thread) throw notFound("That conversation doesn't exist. It may have been deleted.");
+    if (!thread) throw notFound(say({ id: "pl019oeh", defaultMessage: "That conversation doesn't exist. It may have been deleted." }));
     return thread;
   },
   "PATCH /api/sites/:siteId/threads/:threadId": async (c, ctx) => {

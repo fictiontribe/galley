@@ -15,6 +15,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { GalleyError } from "../../src/errors";
 import { requireCallerForGuardedWork, withCaller } from "../../src/install/caller";
 import { asGeneratedRedirects } from "../../src/redirects/generated";
+import { englishOf } from "../../src/messages/said";
 import { PAGE_SAVE_REFUSAL, PAGE_SAVE_REFUSAL_AT_BUILD_LEVEL } from "../../src/site/content-code";
 import type { EditOp } from "../../src/types";
 import { cleanupAll, disposeAll, openSite, sh, tempDir, writeTree } from "./helpers";
@@ -491,7 +492,7 @@ describe("reading a large Markdown page", () => {
       astroMarkdownRefusal("src/content/pages/a.md", md("A"), md("A", body), null, { origin: "user" }, { media: { dir: "public", publicPath: "/", roots: [{ dir: "public", publicPath: "/" }] } as never })
     );
 
-    expect(refusal).toMatch(IMAGE);
+    expect(englishOf(refusal!)).toMatch(IMAGE);
     expect(performance.now() - started).toBeLessThan(2_000);
   });
 });
@@ -500,7 +501,7 @@ describe("the page's refusal says what the person can do", { timeout: 120_000 },
   it("someone at build level is told to make the change in the form; an account below it, who can help", async () => {
     const change = { write: "src/content/docs/new.mdx", text: md("New") };
 
-    expect(await outcome("astro", "page-owner", change)).toBe(PAGE_SAVE_REFUSAL_AT_BUILD_LEVEL);
-    expect(await outcome("astro", "page-contributor", change)).toBe(PAGE_SAVE_REFUSAL);
+    expect(await outcome("astro", "page-owner", change)).toBe(englishOf(PAGE_SAVE_REFUSAL_AT_BUILD_LEVEL));
+    expect(await outcome("astro", "page-contributor", change)).toBe(englishOf(PAGE_SAVE_REFUSAL));
   });
 });

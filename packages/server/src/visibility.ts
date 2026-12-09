@@ -12,6 +12,7 @@ import { notFound } from "./errors";
 import type { RouteContext, RouteTable } from "./routes";
 import type { Services } from "./types";
 import * as v from "./validate";
+import { say } from "@galley/core";
 
 type VisibilityRouteKey =
   | "GET /api/sites/:siteId/visibility"
@@ -78,14 +79,14 @@ function visibilityOf(ctx: RouteContext): VisibilityService {
 async function siteOf(c: Parameters<RouteTable["GET /api/sites/:siteId"]>[0], ctx: RouteContext): Promise<SiteService> {
   const site = await ctx.services.registry.get(c.req.param("siteId") ?? "");
 
-  if (!site) throw notFound("That site isn't open here. Open it again from the Sites screen.");
+  if (!site) throw notFound(say({ id: "cc8ldvtk", defaultMessage: "That site isn't open here. Open it again from the Sites screen." }));
   return site;
 }
 
 function batchOf(ctx: RouteContext, siteId: string, jobId: string) {
   const status = visibilityOf(ctx).writeStatus(jobId);
 
-  if (!status || status.job.siteId !== siteId) throw notFound("That batch isn't known here. It may have finished before the app restarted; its results are in Proof.");
+  if (!status || status.job.siteId !== siteId) throw notFound(say({ id: "sk1rlwye", defaultMessage: "That batch isn't known here. It may have finished before the app restarted; its results are in Proof." }));
   return status;
 }
 

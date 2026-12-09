@@ -18,13 +18,22 @@
  *
  * Not a site's content languages: those are features/i18n.
  */
-import { APP_LANGUAGES, PSEUDO_LANGUAGE, isAppLanguage, type AppLanguage } from "@galley/core/app-language";
+import {
+  APP_LANGUAGES,
+  FINISHED_LANGUAGES,
+  PSEUDO_LANGUAGE,
+  SOURCE_LANGUAGE,
+  isAppLanguage,
+  isBetaLanguage,
+  matchBrowserLanguage,
+  resolveLanguage,
+  type AppLanguage,
+  type SavedLanguage,
+} from "@galley/core/app-language";
 import type { MetaInfo } from "@galley/core/types";
 
-export { APP_LANGUAGES, PSEUDO_LANGUAGE, isAppLanguage, type AppLanguage };
-
-/** The source language: what the code is written in, and what anything untranslated falls back to. */
-export const SOURCE_LANGUAGE = "en" satisfies AppLanguage;
+// The rule itself lives in core, so the server decides a request's language the same way.
+export { APP_LANGUAGES, FINISHED_LANGUAGES, PSEUDO_LANGUAGE, SOURCE_LANGUAGE, isAppLanguage, isBetaLanguage, matchBrowserLanguage, resolveLanguage, type AppLanguage, type SavedLanguage };
 
 /** Each language in its own words, as the Language setting lists it. Never translated. */
 export const LANGUAGE_NAMES: Readonly<Record<AppLanguage, string>> = {
@@ -38,51 +47,6 @@ export const LANGUAGE_NAMES: Readonly<Record<AppLanguage, string>> = {
   "zh-Hans": "简体中文",
   [PSEUDO_LANGUAGE]: "[Ƥšéûðö Éñĝļîšħ]",
 };
-
-/**
- * The languages whose words are all translated and reviewed. Only these are
- * picked from the browser; the others are in beta, used only when chosen (by
- * the person, or by an owner as a hosted install's default) and marked
- * "(beta)" in the setting, so nobody lands in a half-translated app because
- * of their browser. A language joins this set once its catalog has every
- * message and no drafts (test/i18n/finished-languages.test.ts holds that).
- */
-export const FINISHED_LANGUAGES: ReadonlySet<AppLanguage> = new Set<AppLanguage>([SOURCE_LANGUAGE]);
-
-/** A listed language that isn't finished yet: used only when chosen (by the person or an owner's install default), never from the browser. */
-export function isBetaLanguage(language: AppLanguage, finished: ReadonlySet<AppLanguage> = FINISHED_LANGUAGES): boolean {
-  return language !== PSEUDO_LANGUAGE && !finished.has(language);
-}
-
-/**
- * The first of the browser's languages (navigator.languages, most wanted
- * first) that the app has: the exact tag, or the same language in another
- * region ("es-MX" → es, "pt-PT" → pt-BR, "zh-CN" → zh-Hans). Chinese written
- * in Traditional characters ("zh-TW", "zh-Hant") is not Simplified Chinese,
- * so it matches nothing and the next language is tried. The pseudo-language
- * is never matched from the browser: it is only ever chosen. Nor is a beta
- * language (one not in `finished`): the browser's next language is tried.
- */
-export function matchBrowserLanguage(wanted: readonly string[], finished: ReadonlySet<AppLanguage> = FINISHED_LANGUAGES): AppLanguage | null {
-  for (const tag of wanted) {
-    const match = matchOne(tag);
-    if (match && finished.has(match)) return match;
-  }
-  return null;
-}
-
-function matchOne(tag: string): AppLanguage | null {
-  let locale: Intl.Locale;
-  try {
-    locale = new Intl.Locale(tag);
-  } catch {
-    return null;
-  }
-  if (locale.baseName === PSEUDO_LANGUAGE) return null;
-  if (locale.language === "zh") return locale.maximize().script === "Hans" ? "zh-Hans" : null;
-  if (locale.language === "pt") return "pt-BR";
-  return APP_LANGUAGES.find((language) => language === locale.language) ?? null;
-}
 
 /**
  * The locale numbers and dates are written in, for an app shown in
@@ -112,23 +76,6 @@ function writesAs(locale: Intl.Locale, language: AppLanguage): boolean {
   if (language === "pt-BR") return locale.language === "pt" && locale.region === "BR";
   if (language === "zh-Hans") return locale.language === "zh" && locale.maximize().script === "Hans";
   return locale.language === language;
-}
-
-/**
- * What is saved, where the server keeps it. `own`: the person's choice (local
- * mode: the server's settings; hosted: their account). `installDefault`: on a
- * hosted install, the default an owner set for everyone who hasn't chosen
- * (the server's settings); always null in local mode, where those settings
- * are the person's own. Null: nothing chosen there.
- */
-export interface SavedLanguage {
-  own: AppLanguage | null;
-  installDefault: AppLanguage | null;
-}
-
-/** What the app shows: the person's own choice, else the install's default, else the browser's (finished languages only), else English. */
-export function resolveLanguage(saved: SavedLanguage, browser: readonly string[], finished: ReadonlySet<AppLanguage> = FINISHED_LANGUAGES): AppLanguage {
-  return saved.own ?? saved.installDefault ?? matchBrowserLanguage(browser, finished) ?? SOURCE_LANGUAGE;
 }
 
 /** Right-to-left languages, for a browser that can't say (Firefox has no `Intl.Locale.prototype.getTextInfo`). */

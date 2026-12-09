@@ -23,6 +23,7 @@ import { cleanupAll, disposeAll, makeSite, openSite, sh } from "../site/helpers"
 import { createFakeSite } from "./helpers/fake-site";
 import { cleanEnv, harness, tempDir } from "./helpers/env";
 import { scriptedFetch, stream, testClient, type MessageSpec } from "./helpers/scripted-fetch";
+import { englishOf } from "../../src/messages/said";
 
 afterEach(async () => {
   await disposeAll();
@@ -189,7 +190,7 @@ describe("every assistant tool, by role", () => {
           expect(outcome.isError ?? false, `${tool.name} as ${who}: ${outcome.content.slice(0, 300)}`).toBe(false);
         } else {
           expect(outcome.isError, `${tool.name} as ${who}`).toBe(true);
-          expect(outcome.content.startsWith(NEEDS[tool.name] === "publish" ? BUILD_MODE_REFUSAL : ROLE_REFUSAL), `${tool.name} as ${who}: ${outcome.content}`).toBe(true);
+          expect(outcome.content.startsWith(NEEDS[tool.name] === "publish" ? englishOf(BUILD_MODE_REFUSAL) : englishOf(ROLE_REFUSAL)), `${tool.name} as ${who}: ${outcome.content}`).toBe(true);
         }
       }
     }
@@ -242,9 +243,9 @@ describe("the assistant's turn", () => {
     expect(changes(script.requests[1]!.body, "tool_removal")).toEqual(["save_site_config"]);
 
     // A contributor asking for build mode, or carrying on a build-mode conversation, is told so — never switched quietly.
-    await expect(as("contributor", () => h.runtime.send(site.id, thread.id, { text: "Carry on", mode: "build" }))).rejects.toThrow(BUILD_MODE_REFUSAL);
+    await expect(as("contributor", () => h.runtime.send(site.id, thread.id, { text: "Carry on", mode: "build" }))).rejects.toThrow(englishOf(BUILD_MODE_REFUSAL));
     await expect(as("contributor", () => h.runtime.send(site.id, thread.id, { text: "Carry on" }))).rejects.toThrow(/This conversation is in build mode/);
-    await expect(as("contributor", () => h.runtime.createThread(site.id, { mode: "build" }))).rejects.toThrow(BUILD_MODE_REFUSAL);
+    await expect(as("contributor", () => h.runtime.createThread(site.id, { mode: "build" }))).rejects.toThrow(englishOf(BUILD_MODE_REFUSAL));
     await as("contributor", () => h.turn(thread.id, "Just the content now", { mode: "content" }));
     expect(changes(script.requests[2]!.body, "tool_removal")).toEqual(all.filter((name) => name !== "save_site_config"));
     // And a build-mode tool the model calls anyway is refused before it runs.
@@ -253,7 +254,7 @@ describe("the assistant's turn", () => {
     await as("contributor", () => h.turn(thread.id, "Change the header code", { mode: "content" }));
     const result = script.requests[4]!.body.messages.at(-1).content.find((block: { type: string }) => block.type === "tool_result");
 
-    expect(result).toMatchObject({ is_error: true, content: expect.stringContaining(BUILD_MODE_REFUSAL) });
+    expect(result).toMatchObject({ is_error: true, content: expect.stringContaining(englishOf(BUILD_MODE_REFUSAL)) });
     expect(site.files.get("src/components/Header.astro")).toBe(header);
   });
 });

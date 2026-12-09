@@ -4,6 +4,7 @@
  */
 import Anthropic from "@anthropic-ai/sdk";
 import { GalleyError } from "../errors";
+import { english, englishOf, say, type Said } from "../messages/said";
 import { cutKeptKeys, cutKeyShapes } from "../workspace/key-shapes";
 
 /**
@@ -52,7 +53,9 @@ export function safeDetail(value: unknown, max = 2000): string {
 }
 
 export interface ApiFailure {
-  /** One sentence for the person: what happened, what to do. */
+  /** One sentence for the person: what happened, what to do. Said in their language where it is shown. */
+  said: Said;
+  /** The same sentence in English, for the log. */
   message: string;
   /** True when the turn was stopped on purpose — no error should be shown. */
   aborted: boolean;
@@ -130,73 +133,66 @@ function anthropicProxyError(error: InstanceType<typeof Anthropic.APIError>): { 
 }
 
 export function describeApiFailure(error: unknown, options: { baseURL?: string } = {}): ApiFailure {
-  const say = (message: string): ApiFailure => ({ message, aborted: false });
+  const fail = (said: Said): ApiFailure => ({ said, message: englishOf(said), aborted: false });
   const host = overriddenHost(options.baseURL);
   // With an operator's gateway in between, "the key was rejected" must say who rejected it.
-  const rejected = host
-    ? `The assistant can't connect: ${host} rejected the API key. That address comes from GALLEY_ANTHROPIC_BASE_URL; check the key is one it accepts, or remove that setting to use the public API.`
-    : "The assistant can't connect: the API key in Settings was rejected. Add a fresh key in Settings.";
+  // i18n: {host} is the address of an operator's own gateway to the assistant; GALLEY_ANTHROPIC_BASE_URL is a setting's name, kept as it is.
+  const gatewayRejected = say({ id: "j389tp3g", defaultMessage: "The assistant can't connect: {host} rejected the API key. That address comes from GALLEY_ANTHROPIC_BASE_URL; check the key is one it accepts, or remove that setting to use the public API." }, { host: host ?? "" });
+  const keyRejected = say({ id: "y6b0cf33", defaultMessage: "The assistant can't connect: the API key in Settings was rejected. Add a fresh key in Settings." });
+  const rejected = host ? gatewayRejected : keyRejected;
+  const tooSlow = say({ id: "n15wqadv", defaultMessage: "The assistant took too long to answer, so the request was stopped. Try again in a moment." });
+  const unreachable = say({ id: "vlw3co4g", defaultMessage: "Couldn't reach the assistant. Check this computer's internet connection, then try again." });
+  const noCredit = say({ id: "qcf6n76f", defaultMessage: "The assistant's API account is out of credit. Add credit to the account, then try again." });
+  const modelRefused = say({ id: "fng6kehd", defaultMessage: "This API key isn't allowed to use the chosen model. Pick another model in Settings, or check the key's access." });
+  const modelMissing = say({ id: "bgosd80q", defaultMessage: "The chosen model isn't available to this API key. Pick another model in Settings." });
+  const tooLarge = say({ id: "jgkhco1f", defaultMessage: "That message is too large to send. Try fewer or smaller images." });
+  const tooMany = say({ id: "erunnxmh", defaultMessage: "The assistant has had too many requests in a short time. Wait a minute, then try again." });
+  const overloaded = say({ id: "gsnbn817", defaultMessage: "The assistant is overloaded right now. Try again in a minute." });
+  const serviceProblem = say({ id: "buq60b2q", defaultMessage: "The assistant's service had a problem. Try again in a minute." });
+  const badRequest = say({ id: "tvtzpz43", defaultMessage: "The assistant couldn't accept that request. Try again; if it keeps happening, start a new conversation." });
 
-  if (error instanceof Anthropic.APIUserAbortError) return { message: "", aborted: true };
+  if (error instanceof Anthropic.APIUserAbortError) return { said: english(""), message: "", aborted: true };
   if (error instanceof Anthropic.APIError) {
     const proxy = anthropicProxyError(error);
 
-    if (proxy) return say(proxy.message);
+    // The gateway's own sentence (Galley Cloud's credit and plan answers), shown as it wrote it.
+    if (proxy) return fail(english(proxy.message));
   }
-  if (error instanceof Anthropic.APIConnectionTimeoutError) {
-    return say("The assistant took too long to answer, so the request was stopped. Try again in a moment.");
-  }
-  if (error instanceof Anthropic.APIConnectionError) {
-    return say("Couldn't reach the assistant. Check this computer's internet connection, then try again.");
-  }
-  if (error instanceof Anthropic.AuthenticationError) return say(rejected);
-  if (error instanceof Anthropic.PaymentRequiredError) {
-    return say("The assistant's API account is out of credit. Add credit to the account, then try again.");
-  }
-  if (error instanceof Anthropic.PermissionDeniedError) {
-    return say("This API key isn't allowed to use the chosen model. Pick another model in Settings, or check the key's access.");
-  }
-  if (error instanceof Anthropic.NotFoundError) {
-    return say("The chosen model isn't available to this API key. Pick another model in Settings.");
-  }
-  if (error instanceof Anthropic.ContentTooLargeError) {
-    return say("That message is too large to send. Try fewer or smaller images.");
-  }
-  if (error instanceof Anthropic.RateLimitError) {
-    return say("The assistant has had too many requests in a short time. Wait a minute, then try again.");
-  }
-  if (error instanceof Anthropic.OverloadedError) {
-    return say("The assistant is overloaded right now. Try again in a minute.");
-  }
-  if (error instanceof Anthropic.InternalServerError) {
-    return say("The assistant's service had a problem. Try again in a minute.");
-  }
-  if (error instanceof Anthropic.BadRequestError) {
-    return say("The assistant couldn't accept that request. Try again; if it keeps happening, start a new conversation.");
-  }
+  if (error instanceof Anthropic.APIConnectionTimeoutError) return fail(tooSlow);
+  if (error instanceof Anthropic.APIConnectionError) return fail(unreachable);
+  if (error instanceof Anthropic.AuthenticationError) return fail(rejected);
+  if (error instanceof Anthropic.PaymentRequiredError) return fail(noCredit);
+  if (error instanceof Anthropic.PermissionDeniedError) return fail(modelRefused);
+  if (error instanceof Anthropic.NotFoundError) return fail(modelMissing);
+  if (error instanceof Anthropic.ContentTooLargeError) return fail(tooLarge);
+  if (error instanceof Anthropic.RateLimitError) return fail(tooMany);
+  if (error instanceof Anthropic.OverloadedError) return fail(overloaded);
+  if (error instanceof Anthropic.InternalServerError) return fail(serviceProblem);
+  if (error instanceof Anthropic.BadRequestError) return fail(badRequest);
   if (error instanceof Anthropic.APIError) {
     switch (error.type) {
       case "overloaded_error":
-        return say("The assistant is overloaded right now. Try again in a minute.");
+        return fail(overloaded);
       case "rate_limit_error":
-        return say("The assistant has had too many requests in a short time. Wait a minute, then try again.");
+        return fail(tooMany);
       case "billing_error":
-        return say("The assistant's API account is out of credit. Add credit to the account, then try again.");
+        return fail(noCredit);
       case "authentication_error":
-        return say(rejected);
+        return fail(rejected);
       case "permission_error":
-        return say("This API key isn't allowed to use the chosen model. Pick another model in Settings, or check the key's access.");
+        return fail(modelRefused);
       case "invalid_request_error":
-        return say("The assistant couldn't accept that request. Try again; if it keeps happening, start a new conversation.");
+        return fail(badRequest);
       default:
-        return say("The assistant's service had a problem. Try again in a minute.");
+        return fail(serviceProblem);
     }
   }
-  if (error instanceof GalleyError) return say(error.message);
-  return say("The assistant stopped unexpectedly. Nothing else was changed. Try again.");
+  // A refusal of the app's own ends the turn as it was said: the person reads it in their language.
+  if (error instanceof GalleyError) return fail(error.said);
+  return fail(say({ id: "nlru25pf", defaultMessage: "The assistant stopped unexpectedly. Nothing else was changed. Try again." }));
 }
 
-export const NO_KEY_MESSAGE = "Connect the assistant first: add an Anthropic API key in Settings.";
+export const NO_KEY_MESSAGE = say({ id: "omxy2xnr", defaultMessage: "Connect the assistant first: add an Anthropic API key in Settings." });
 
 export function noKeyError(): GalleyError {
   return new GalleyError("unconfigured", NO_KEY_MESSAGE);

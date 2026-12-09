@@ -3,6 +3,7 @@ import { homedir } from "node:os";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
+import { englishOf } from "../../src/messages/said";
 import { GalleyError } from "../../src/errors";
 import { createEventBus, createSiteRegistry, siteIdFor } from "../../src/site/index";
 import type { Job, ServerEvent, Settings, SiteRegistry } from "../../src/types";
@@ -415,6 +416,6 @@ describe("checkpoints nobody offers", () => {
     expect(theirs.released).toBe(true);
     expect(offered.released).toBe(false);
     // An undo asked of the one let go says so, rather than answer as if it had been done.
-    await expect(theirs.restore()).rejects.toMatchObject({ code: "not-found", message: UNDO_LOST });
+    await expect(theirs.restore()).rejects.toMatchObject({ code: "not-found", message: englishOf(UNDO_LOST) });
   }, 120_000);
 });

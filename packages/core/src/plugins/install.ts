@@ -22,6 +22,7 @@ import { GalleyError } from "../errors";
 import { ALL_TOOLS } from "../ai/tools/index";
 import type { PluginRegistry } from "./registry";
 import { PACKAGE_NAME, pluginFromModule, validatePlugin } from "./validate";
+import { say } from "../messages/said";
 
 export const PLUGIN_KEYWORD = "galley-plugin";
 
@@ -106,9 +107,9 @@ function localSource(spec: string, cwd: string): string | null {
   const looksLocal = /^(\.{1,2}[\\/]|[\\/]|~[\\/]|[A-Za-z]:[\\/])/.test(spec) || /\.(tgz|tar\.gz)$/i.test(spec);
 
   if (looksLocal || existsSync(path)) {
-    if (!existsSync(path)) throw new GalleyError("not-found", `There is nothing at ${spec}. Check the path.`);
+    if (!existsSync(path)) throw new GalleyError("not-found", say({ id: "o5l6olof", defaultMessage: "There is nothing at {spec}. Check the path." }, { spec }));
     if (statSync(path).isDirectory() && !existsSync(join(path, "package.json"))) {
-      throw new GalleyError("invalid", `${spec} has no package.json, so it isn't a package that can be installed.`);
+      throw new GalleyError("invalid", say({ id: "irh86570", defaultMessage: "{spec} has no package.json, so it isn't a package that can be installed." }, { spec }));
     }
     return path;
   }
@@ -147,14 +148,14 @@ export interface InstallResult {
 export async function installPlugin(home: string, spec: string, options: InstallOptions = {}): Promise<InstallResult> {
   const trimmed = spec.trim();
 
-  if (!trimmed) throw new GalleyError("invalid", "Say which plugin to add: a package name, a folder, or a .tgz file.");
+  if (!trimmed) throw new GalleyError("invalid", say({ id: "av3iwttl", defaultMessage: "Say which plugin to add: a package name, a folder, or a .tgz file." }));
   const dir = await ensureProject(home);
   const npm = options.npm ?? runNpm;
   const env = { ...(options.env ?? process.env), npm_config_update_notifier: "false", npm_config_fund: "false", npm_config_audit: "false" };
   const local = localSource(trimmed, options.cwd ?? process.cwd());
   const expected = local ? null : nameOfSpec(trimmed);
 
-  if (!local && !expected) throw new GalleyError("invalid", `“${trimmed}” isn't a package name, a folder or a .tgz file.`);
+  if (!local && !expected) throw new GalleyError("invalid", say({ id: "pqxyh1ju", defaultMessage: "“{trimmed}” isn't a package name, a folder or a .tgz file." }, { trimmed }));
   const before = (await readJsonFile<{ dependencies?: Record<string, string> }>(join(dir, "package.json")))?.dependencies ?? {};
   // --install-links copies a local folder instead of linking to it, so the installed plugin doesn't change under the server.
   const args = ["install", "--ignore-scripts", "--save-exact", "--install-links", "--no-audit", "--no-fund", "--no-package-lock", ...(local ? ["--prefer-offline"] : []), local ?? trimmed];
@@ -162,12 +163,13 @@ export async function installPlugin(home: string, spec: string, options: Install
   try {
     await npm(args, dir, env);
   } catch (error) {
-    throw new GalleyError("invalid", `npm couldn't install ${trimmed}: ${npmProblem(error)}`, npmProblem(error));
+    // i18n: {spec} is what was asked for: a plugin's package name or a folder. {reason} is npm's own words, in English.
+    throw new GalleyError("invalid", say({ id: "m3o78iko", defaultMessage: "npm couldn't install {spec}: {reason}" }, { spec: trimmed, reason: npmProblem(error) }), npmProblem(error));
   }
   const after = (await readJsonFile<{ dependencies?: Record<string, string> }>(join(dir, "package.json")))?.dependencies ?? {};
   const name = expected ?? Object.keys(after).find((key) => before[key] !== after[key]) ?? null;
 
-  if (!name || !after[name]) throw new GalleyError("invalid", `npm finished, but ${trimmed} didn't show up among the installed plugins.`);
+  if (!name || !after[name]) throw new GalleyError("invalid", say({ id: "kkii97vg", defaultMessage: "npm finished, but {trimmed} didn't show up among the installed plugins." }, { trimmed }));
   const packageDir = join(dir, "node_modules", ...name.split("/"));
   const manifest = await readJsonFile<{ version?: string; keywords?: unknown; galley?: unknown }>(join(packageDir, "package.json"));
   const undo = async () => {
@@ -179,14 +181,15 @@ export async function installPlugin(home: string, spec: string, options: Install
     await undo();
     throw new GalleyError(
       "invalid",
-      `${name} isn't a ${PRODUCT.name} plugin: its package.json needs the keyword "${PLUGIN_KEYWORD}" (or a "galley" field). It was removed again.`
+      say({ id: "i68jb9u8", defaultMessage: "{name} isn't a {product} plugin: its package.json needs the keyword \"{pluginKeyword}\" (or a \"galley\" field). It was removed again." }, { name, product: PRODUCT.name, pluginKeyword: PLUGIN_KEYWORD })
     );
   }
   const loaded = await loadPluginModule(packageDir, name);
 
   if (!loaded.ok) {
     await undo();
-    throw new GalleyError("invalid", `${name} was installed but isn't a working plugin, so it was removed again. ${loaded.problems.join(" ")}`);
+    // i18n: {name} is the plugin's package name. {problems} says what is wrong with it, for its author, in English.
+    throw new GalleyError("invalid", say({ id: "y2zffhfp", defaultMessage: "{name} was installed but isn't a working plugin, so it was removed again. {problems}" }, { name, problems: loaded.problems.join(" ") }));
   }
   const record: InstalledPlugin = { name, version: manifest.version ?? after[name]!, spec: local ?? trimmed, installedAt: new Date().toISOString() };
   const list = (await readInstalled(home)).filter((item) => item.name !== name);
@@ -204,7 +207,8 @@ export async function removePlugin(home: string, name: string, options: InstallO
   try {
     await npm(["uninstall", "--ignore-scripts", "--no-audit", "--no-fund", "--no-package-lock", name], pluginsDir(home), { ...(options.env ?? process.env), npm_config_update_notifier: "false" });
   } catch (error) {
-    throw new GalleyError("invalid", `npm couldn't remove ${name}: ${npmProblem(error)}`, npmProblem(error));
+    // i18n: {name} is the plugin's package name. {reason} is npm's own words, in English.
+    throw new GalleyError("invalid", say({ id: "o4kyug5t", defaultMessage: "npm couldn't remove {name}: {reason}" }, { name, reason: npmProblem(error) }), npmProblem(error));
   }
   await writeInstalled(
     home,

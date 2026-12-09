@@ -7,6 +7,9 @@ import { createJobTracker } from "../site/jobs";
 import type { SiteKitStep } from "../api";
 import type { EventBus, Job, SiteService } from "../types";
 import { runSiteKitSetup } from "./setup";
+import { saidOf } from "../errors";
+import { english } from "../messages/said";
+import { speak } from "../messages/language";
 
 export interface SiteKitJobs {
   /** `only`: just these steps (and the kit files they need) — "Also publish a version AI assistants can read". */
@@ -52,7 +55,7 @@ export function createSiteKitJobs(events: EventBus): SiteKitJobs {
             job.finish("done", { progress: 1, detail: `${done}${outcome.build?.ok ? " The site still builds." : ""}` });
           }
         } catch (error) {
-          job.finish("error", { detail: error instanceof Error ? error.message : String(error) });
+          job.finish("error", { detail: speak(saidOf(error, english(error instanceof Error ? error.message : String(error)))) });
         } finally {
           if (running.get(site.id) === job.id) running.delete(site.id);
         }

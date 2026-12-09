@@ -18,6 +18,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PRODUCT, REPOSITORY_URL, VERSION } from "../brand";
 import { GalleyError } from "../errors";
+import { say } from "../messages/said";
 
 export const STARTER_DOWNLOAD = "starter-download.json";
 /** How long a download may take before it is given up. */
@@ -42,7 +43,7 @@ export async function readStarterDownload(starterDir: string): Promise<StarterDo
     raw = JSON.parse(await readFile(join(starterDir, STARTER_DOWNLOAD), "utf8"));
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
-    throw new GalleyError("internal", "This starter's download record can't be read, so it can't be used.", (error as Error).message);
+    throw new GalleyError("internal", say({ id: "dok5xbo4", defaultMessage: "This starter's download record can't be read, so it can't be used." }), (error as Error).message);
   }
   const record = raw as Partial<StarterDownload> | null;
 
@@ -55,7 +56,7 @@ export async function readStarterDownload(starterDir: string): Promise<StarterDo
     !Number.isSafeInteger(record.bytes) ||
     (record.bytes as number) <= 0
   ) {
-    throw new GalleyError("internal", "This starter's download record isn't valid, so it can't be used.", JSON.stringify(raw).slice(0, 300));
+    throw new GalleyError("internal", say({ id: "eylfe0re", defaultMessage: "This starter's download record isn't valid, so it can't be used." }), JSON.stringify(raw).slice(0, 300));
   }
   return {
     asset: record.asset,
@@ -83,7 +84,7 @@ function megabytes(bytes: number): string {
 
 async function download(url: string, record: StarterDownload, name: string): Promise<Buffer> {
   const unreachable = (detail: string) =>
-    new GalleyError("busy", `The ${name} starter is downloaded each time a site is made from it, and it couldn't be downloaded just now. Check that this computer is online, then try again, or choose another starter.`, detail, 503);
+    new GalleyError("busy", say({ id: "voewjt9j", defaultMessage: "The {name} starter is downloaded each time a site is made from it, and it couldn't be downloaded just now. Check that this computer is online, then try again, or choose another starter." }, { name }), detail, 503);
   let response: Response;
 
   try {
@@ -92,11 +93,11 @@ async function download(url: string, record: StarterDownload, name: string): Pro
     throw unreachable(`${url}: ${(error as Error).message}`);
   }
   if (response.status === 404 || response.status === 410) {
-    throw new GalleyError("not-found", `The ${name} starter isn't available to download yet. Try again later, or choose another starter.`, `${url}: ${response.status}`);
+    throw new GalleyError("not-found", say({ id: "jc41n9f0", defaultMessage: "The {name} starter isn't available to download yet. Try again later, or choose another starter." }, { name }), `${url}: ${response.status}`);
   }
   if (!response.ok || !response.body) throw unreachable(`${url}: ${response.status}`);
   const wrong = (detail: string) =>
-    new GalleyError("internal", `The ${name} starter that was downloaded isn't the one this version of ${PRODUCT.name} expects, so it wasn't used and nothing was made. Try again later, or choose another starter.`, detail);
+    new GalleyError("internal", say({ id: "z7ovk79b", defaultMessage: "The {name} starter that was downloaded isn't the one this version of {product} expects, so it wasn't used and nothing was made. Try again later, or choose another starter." }, { name, product: PRODUCT.name }), detail);
   const chunks: Buffer[] = [];
   let size = 0;
 
@@ -126,8 +127,8 @@ function unpack(cwd: string, archive: string, into: string): Promise<void> {
     child.stderr.on("data", (chunk: Buffer) => {
       if (stderr.length < 2000) stderr += chunk.toString("utf8");
     });
-    child.once("error", (error) => reject(new GalleyError("unconfigured", `Unpacking a downloaded starter needs the tar program, which isn't on this computer.`, error.message)));
-    child.once("close", (code) => (code === 0 ? resolve() : reject(new GalleyError("internal", "The downloaded starter couldn't be unpacked.", `tar exited ${code}: ${stderr.trim()}`))));
+    child.once("error", (error) => reject(new GalleyError("unconfigured", say({ id: "tf0ayudf", defaultMessage: "Unpacking a downloaded starter needs the tar program, which isn't on this computer." }), error.message)));
+    child.once("close", (code) => (code === 0 ? resolve() : reject(new GalleyError("internal", say({ id: "wp1wc8af", defaultMessage: "The downloaded starter couldn't be unpacked." }), `tar exited ${code}: ${stderr.trim()}`))));
   });
 }
 
@@ -157,7 +158,7 @@ export async function withFullStarter<T>(starterDir: string, options: FullStarte
     await unpack(work, "starter.tgz", "starter");
     const dir = join(work, "starter");
 
-    if (!existsSync(join(dir, "package.json"))) throw new GalleyError("internal", "The downloaded starter is missing its package.json, so it can't be used.", record.asset);
+    if (!existsSync(join(dir, "package.json"))) throw new GalleyError("internal", say({ id: "sdvmozi1", defaultMessage: "The downloaded starter is missing its package.json, so it can't be used." }), record.asset);
     return await use(dir);
   } finally {
     await rm(work, { recursive: true, force: true });

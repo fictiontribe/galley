@@ -13,6 +13,7 @@ import type { MailMessage } from "@galley/core/forms";
 import { PASSWORDS_OFF, type AccountSession } from "@galley/core/install";
 import { call, EDITOR, sandbox, startHosted, type Started } from "./hosted-helpers";
 import { startTestProvider, type TestProvider } from "./oidc-test-provider";
+import { englishOf } from "@galley/core";
 
 const box = sandbox("oidc-link");
 const PASSWORD = "correct horse battery staple";
@@ -205,7 +206,7 @@ describe("linking your account in the app", () => {
     const answer = await call(off.port, "POST", "/api/auth/oidc/link", { cookie: cookieNamed(used.cookies, SESSION)!, body: { password: PASSWORD } });
 
     expect(answer.status).toBe(403);
-    expect(answer.body.error.message).toContain(PASSWORDS_OFF);
+    expect(answer.body.error.message).toContain(englishOf(PASSWORDS_OFF));
   });
 });
 
@@ -346,7 +347,7 @@ describe("a wrong link put right from a recovery session", () => {
     const offRecovery = cookieNamed((await call(off.port, "POST", "/api/auth/link", { body: { code: off.server.passwordLink!.url.split("#")[1] } })).cookies, SESSION)!;
     const refused = await call(off.port, "POST", "/api/account/identity/remove", { cookie: offRecovery, body: { password: "a brand new long password" } });
 
-    expect([refused.status, refused.body.error.message]).toEqual([403, expect.stringContaining(PASSWORDS_OFF)]);
+    expect([refused.status, refused.body.error.message]).toEqual([403, expect.stringContaining(englishOf(PASSWORDS_OFF))]);
   });
 });
 

@@ -46,6 +46,7 @@ import type {
   TuneEntryResult,
 } from "./types";
 import { inventedFacts, type WriterDeps } from "./write";
+import { say } from "../messages/said";
 
 const DEFAULT_SEARCH_DATA_BASE_URL = "https://api.dataforseo.com/v3";
 const DEFAULT_LOCATION_CODE = 2840;
@@ -262,29 +263,22 @@ function toUserError(error: unknown, managed: boolean, baseUrl: string): GalleyE
   if (error instanceof GalleyError) return error;
   if (error instanceof UpstreamError) {
     if (error.status === 401 || error.status === 403 || error.taskCode === 40100 || error.taskCode === 40101) {
-      return new GalleyError(
-        "unauthorized",
-        managed
-          ? "Live search data couldn't be reached with this workspace's credentials. Try again shortly."
-          : "Live search data credentials were rejected. Check your search data key in App settings."
-      );
+      if (managed) return new GalleyError("unauthorized", say({ id: "eus75ddh", defaultMessage: "Live search data couldn't be reached with this workspace's credentials. Try again shortly." }));
+      // i18n: App settings is the screen of that name.
+      return new GalleyError("unauthorized", say({ id: "n7g7lvzi", defaultMessage: "Live search data credentials were rejected. Check your search data key in App settings." }));
     }
     if (error.status === 402 || error.taskCode === 40200 || error.taskCode === 40202) {
-      return new GalleyError(
-        "forbidden",
-        managed
-          ? "Live search data is temporarily paused for this workspace."
-          : "Your live search data account has insufficient balance to run this query."
-      );
+      if (managed) return new GalleyError("forbidden", say({ id: "nn8p364i", defaultMessage: "Live search data is temporarily paused for this workspace." }));
+      return new GalleyError("forbidden", say({ id: "n66lkm3a", defaultMessage: "Your live search data account has insufficient balance to run this query." }));
     }
     if (error.status === 429 || error.taskCode === 40203) {
-      return new GalleyError("invalid", "Live search data rate limit reached. Wait a moment and try again.");
+      return new GalleyError("invalid", say({ id: "omecpi6g", defaultMessage: "Live search data rate limit reached. Wait a moment and try again." }));
     }
-    return new GalleyError("internal", "Live search data couldn't be fetched just now. Try again shortly.", scrubSearchError(error.message, baseUrl));
+    return new GalleyError("internal", say({ id: "hjwvtgt7", defaultMessage: "Live search data couldn't be fetched just now. Try again shortly." }), scrubSearchError(error.message, baseUrl));
   }
   return new GalleyError(
     "internal",
-    "Live search data couldn't be fetched just now. Try again shortly.",
+    say({ id: "hjwvtgt7", defaultMessage: "Live search data couldn't be fetched just now. Try again shortly." }),
     scrubSearchError(error instanceof Error ? error.message : String(error), baseUrl)
   );
 }
@@ -929,19 +923,15 @@ export function createSearchIntelligence(deps: SearchIntelligenceDeps): SearchIn
       const [model, { status, creds }] = await Promise.all([site.model(), resolveStatusAndCreds(site)]);
 
       if (!creds) {
-        throw new GalleyError(
-          "unconfigured",
-          status.managed
-            ? status.disabled
-              ? "Live search intelligence is switched off for this site."
-              : "Live search data isn't connected on this workspace yet."
-            : "Connect a live search data key in App settings to fetch rankings, competitor gaps, and backlinks."
-        );
+        if (status.managed && status.disabled) throw new GalleyError("unconfigured", say({ id: "qcdgvlo8", defaultMessage: "Live search intelligence is switched off for this site." }));
+        if (status.managed) throw new GalleyError("unconfigured", say({ id: "x2pb1wtm", defaultMessage: "Live search data isn't connected on this workspace yet." }));
+        // i18n: App settings is the screen of that name.
+        throw new GalleyError("unconfigured", say({ id: "bcilo71m", defaultMessage: "Connect a live search data key in App settings to fetch rankings, competitor gaps, and backlinks." }));
       }
       const { config } = await loadConfig(site, model, request);
 
       if (!config.domain) {
-        throw new GalleyError("invalid", "Enter your site's live domain (for example, example.com) to fetch search intelligence.");
+        throw new GalleyError("invalid", say({ id: "p0m3ke6e", defaultMessage: "Enter your site's live domain (for example, example.com) to fetch search intelligence." }));
       }
 
       const routeIndex = await buildSiteRouteIndex(site, model);
@@ -1078,16 +1068,13 @@ export function createSearchIntelligence(deps: SearchIntelligenceDeps): SearchIn
     async explore(site, request) {
       const keyword = request.keyword.trim();
 
-      if (!keyword) throw new GalleyError("invalid", "Enter a keyword or topic to explore.");
+      if (!keyword) throw new GalleyError("invalid", say({ id: "lcvjzlwh", defaultMessage: "Enter a keyword or topic to explore." }));
       const [model, { status, creds }] = await Promise.all([site.model(), resolveStatusAndCreds(site)]);
 
       if (!creds) {
-        throw new GalleyError(
-          "unconfigured",
-          status.managed
-            ? "Live search intelligence isn't active on this workspace."
-            : "Connect a live search data key in App settings to explore keywords."
-        );
+        if (status.managed) throw new GalleyError("unconfigured", say({ id: "e2ln6qao", defaultMessage: "Live search intelligence isn't active on this workspace." }));
+        // i18n: App settings is the screen of that name.
+        throw new GalleyError("unconfigured", say({ id: "zdrnxech", defaultMessage: "Connect a live search data key in App settings to explore keywords." }));
       }
       const { stored, config } = await loadConfig(site, model);
       const locationCode = request.locationCode ?? config.locationCode ?? DEFAULT_LOCATION_CODE;
@@ -1175,7 +1162,7 @@ export function createSearchIntelligence(deps: SearchIntelligenceDeps): SearchIn
     async tuneEntry(site, request) {
       const keyword = request.keyword.trim();
 
-      if (!keyword) throw new GalleyError("invalid", "Name the keyword you want to tune this page for.");
+      if (!keyword) throw new GalleyError("invalid", say({ id: "nuduaisz", defaultMessage: "Name the keyword you want to tune this page for." }));
       const client = await deps.writer.client();
 
       if (!client) throw noKeyError();
@@ -1185,7 +1172,7 @@ export function createSearchIntelligence(deps: SearchIntelligenceDeps): SearchIn
       if (held) throw new GalleyError("forbidden", held);
       const collection = model.collections.find((c) => c.id === entry.collection);
 
-      if (!collection) throw new GalleyError("invalid", "That file isn't part of a content collection.");
+      if (!collection) throw new GalleyError("invalid", say({ id: "c5ymbl5i", defaultMessage: "That file isn't part of a content collection." }));
       const page = readContentPage(entry, collection);
       const { config } = await loadConfig(site, model);
       const locationCode = request.locationCode ?? config.locationCode ?? DEFAULT_LOCATION_CODE;
@@ -1295,7 +1282,7 @@ export function createSearchIntelligence(deps: SearchIntelligenceDeps): SearchIn
     async draftGapPage(site, request) {
       const keyword = request.keyword.trim();
 
-      if (!keyword) throw new GalleyError("invalid", "Name the topic or keyword you want to draft a page for.");
+      if (!keyword) throw new GalleyError("invalid", say({ id: "m5h1gbm5", defaultMessage: "Name the topic or keyword you want to draft a page for." }));
       const client = await deps.writer.client();
 
       if (!client) throw noKeyError();
@@ -1304,7 +1291,7 @@ export function createSearchIntelligence(deps: SearchIntelligenceDeps): SearchIn
       const collectionId = request.collection ?? suggested.collection;
       const collection = model.collections.find((c) => c.id === collectionId && c.kind === "entries" && c.create);
 
-      if (!collection) throw new GalleyError("invalid", "No writable collection is available to draft a new page in.");
+      if (!collection) throw new GalleyError("invalid", say({ id: "c50u3m1y", defaultMessage: "No writable collection is available to draft a new page in." }));
       const { config } = await loadConfig(site, model);
       const locationCode = request.locationCode ?? config.locationCode ?? DEFAULT_LOCATION_CODE;
       const [serpTop, brandVoice, existingList] = await Promise.all([

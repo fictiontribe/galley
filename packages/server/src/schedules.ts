@@ -10,6 +10,7 @@ import { notFound } from "./errors";
 import type { RouteContext, RouteTable } from "./routes";
 import type { Services } from "./types";
 import * as v from "./validate";
+import { say } from "@galley/core";
 
 type ScheduleRouteKey =
   | "GET /api/sites/:siteId/schedules"
@@ -73,7 +74,7 @@ function schedulesOf(ctx: RouteContext): ScheduleService {
 async function siteOf(c: Parameters<RouteTable["GET /api/sites/:siteId"]>[0], ctx: RouteContext): Promise<SiteService> {
   const site = await ctx.services.registry.get(c.req.param("siteId") ?? "");
 
-  if (!site) throw notFound("That site isn't open here. Open it again from the Sites screen.");
+  if (!site) throw notFound(say({ id: "cc8ldvtk", defaultMessage: "That site isn't open here. Open it again from the Sites screen." }));
   return site;
 }
 

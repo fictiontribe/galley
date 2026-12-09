@@ -13,6 +13,7 @@ import { cpSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, expect, it } from "vitest";
+import { englishOf } from "@galley/core/messages";
 import { createAgentRuntime, createImageService, createSettingsService } from "../../src/ai/index";
 import { createSiteRegistry } from "../../src/site/index";
 import type { ServerEvent } from "../../src/types";
@@ -105,11 +106,11 @@ it("keeps a site whose Undo is offered open past the hour; once the site is clos
   await registry.remove(site.id);
 
   // Undo has nothing left to put back. It says so; it does not answer as if it had been done.
-  await expect(runtime.undoTurn(site.id, threadId, third)).rejects.toMatchObject({ code: "not-found", message: UNDO_LOST });
+  await expect(runtime.undoTurn(site.id, threadId, third)).rejects.toMatchObject({ code: "not-found", message: englishOf(UNDO_LOST) });
   expect(readFileSync(join(root, ABOUT), "utf8")).toBe(changed);
   expect(await undone(third)).toBe(false);
   // Asked again, it says the same, and still marks nothing.
-  await expect(runtime.undoTurn(site.id, threadId, third)).rejects.toMatchObject({ code: "not-found", message: UNDO_LOST });
+  await expect(runtime.undoTurn(site.id, threadId, third)).rejects.toMatchObject({ code: "not-found", message: englishOf(UNDO_LOST) });
   expect(await undone(third)).toBe(false);
 
   // What the sentence promises: the change is still in Proof, and can be discarded there.

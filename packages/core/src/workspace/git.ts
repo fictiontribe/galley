@@ -13,6 +13,8 @@ import { GalleyError } from "../errors";
 import { withoutHiddenVariables } from "./command";
 import { runCommand, type RunResult } from "./exec";
 import { redactRemoteUrl } from "./remote";
+import type { Said } from "../messages/said";
+import { say } from "../messages/said";
 
 export const GIT_TIMEOUT_MS = 30_000;
 export const GIT_NETWORK_TIMEOUT_MS = 120_000;
@@ -79,9 +81,9 @@ export class GitCommandError extends GalleyError {
   readonly stderr: string;
   readonly timedOut: boolean;
 
-  constructor(message: string, result: Pick<GitResult, "code" | "stderr" | "timedOut">, args: string[]) {
+  constructor(said: Said, result: Pick<GitResult, "code" | "stderr" | "timedOut">, args: string[]) {
     // The detail is shown behind "Technical details": an address in it never carries what signs in to it.
-    super("git", message, redactRemoteUrl(`git ${args.join(" ")} → exit ${result.code}${result.timedOut ? " (timed out)" : ""}\n${result.stderr.trim()}`));
+    super("git", said, redactRemoteUrl(`git ${args.join(" ")} → exit ${result.code}${result.timedOut ? " (timed out)" : ""}\n${result.stderr.trim()}`));
     this.name = "GitCommandError";
     this.exitCode = result.code;
     this.stderr = result.stderr;
@@ -189,20 +191,22 @@ export function gitEnv(extra?: Record<string, string>, readOnly = false): NodeJS
   };
 }
 
-function plainFailure(result: RunResult, args: string[]): string {
+function plainFailure(result: RunResult, args: string[]): Said {
   const stderr = result.stderr;
 
-  if (result.timedOut) return "Version history took too long to respond, so the action was stopped. Try again.";
+  // i18n: Version history is the app's name for the site's saved versions (glossary).
+  if (result.timedOut) return say({ id: "ofg0y1ia", defaultMessage: "Version history took too long to respond, so the action was stopped. Try again." });
   if (/dubious ownership/i.test(stderr)) {
-    return "This folder belongs to a different user on this computer, so its version history can't be used safely.";
+    return say({ id: "m4jbteg3", defaultMessage: "This folder belongs to a different user on this computer, so its version history can't be used safely." });
   }
   if (/index\.lock/.test(stderr)) {
-    return "Another program is using this site's version history right now. Wait a moment and try again.";
+    return say({ id: "l538ladd", defaultMessage: "Another program is using this site's version history right now. Wait a moment and try again." });
   }
-  return `The site's version history couldn't do that (${args[0] ?? "git"}). The technical details say why.`;
+  // i18n: {command} is the git command that failed, such as push or fetch; it stays as written.
+  return say({ id: "p2896aem", defaultMessage: "The site's version history couldn't do that ({command}). The technical details say why." }, { command: args[0] ?? "git" });
 }
 
-export const NETWORK_ONLY_IN_COPY = "A git call that carries a key runs only in the editor's own copy of the repository.";
+export const NETWORK_ONLY_IN_COPY = say({ id: "h261np17", defaultMessage: "A git call that carries a key runs only in the editor's own copy of the repository." });
 
 export async function runGit(cwd: string, args: string[], options: GitRunOptions = {}): Promise<GitResult> {
   if (options.network) throw new GalleyError("internal", NETWORK_ONLY_IN_COPY, `git ${args[0] ?? ""} in ${cwd}`);
@@ -219,11 +223,11 @@ export async function runGit(cwd: string, args: string[], options: GitRunOptions
     if (result.spawnError.code === "ENOENT") {
       throw new GalleyError(
         "unconfigured",
-        "Git isn't installed on this computer. Install it from git-scm.com, then try again.",
+        say({ id: "n37d6x0x", defaultMessage: "Git isn't installed on this computer. Install it from git-scm.com, then try again." }),
         result.spawnError.message
       );
     }
-    throw new GalleyError("git", "Version history couldn't be started.", result.spawnError.message);
+    throw new GalleyError("git", say({ id: "esau9yfb", defaultMessage: "Version history couldn't be started." }), result.spawnError.message);
   }
   const out: GitResult = {
     code: result.code,
@@ -254,7 +258,7 @@ export async function runGitAt(root: string, args: string[], options: GitRunOpti
     onLine: options.onLine,
   });
 
-  if (result.spawnError) throw new GalleyError("git", "Version history couldn't be started.", result.spawnError.message);
+  if (result.spawnError) throw new GalleyError("git", say({ id: "esau9yfb", defaultMessage: "Version history couldn't be started." }), result.spawnError.message);
   const out: GitResult = { code: result.code, stdout: result.stdout, text: result.stdout.toString("utf8"), stderr: result.stderr, timedOut: result.timedOut };
 
   if (out.code !== 0 && !options.allowFailure) throw new GitCommandError(plainFailure(result, args), out, args);

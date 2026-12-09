@@ -12,6 +12,7 @@ import http from "node:http";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { astroAdapter } from "../../src/adapters/index";
+import { englishOf } from "../../src/messages/said";
 import { forgetPreviewSaves, HELD_DETAIL } from "../../src/workspace/index";
 import { cleanupAll, disposeAll, openSite, sh, tempDir, until, writeTree } from "./helpers";
 
@@ -348,8 +349,8 @@ describe("the preview while newer versions come in", SLOW, () => {
 
     await new Promise((resolve) => setTimeout(resolve, 600));
     expect(site.starts()).toBe(1);
-    expect(preview.status()).toMatchObject({ state: "starting", detail: HELD_DETAIL, url: null });
-    expect(HELD_DETAIL).not.toMatch(/merge|branch|fetch|commit|pull/i);
+    expect(preview.status()).toMatchObject({ state: "starting", detail: englishOf(HELD_DETAIL), url: null });
+    expect(englishOf(HELD_DETAIL)).not.toMatch(/merge|branch|fetch|commit|pull/i);
 
     hold.letThrough();
     expect(await pulling).toMatchObject({ behind: 0, lastCommit: { message: "Centre the home page" } });

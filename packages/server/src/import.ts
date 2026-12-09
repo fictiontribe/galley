@@ -22,7 +22,8 @@ import { mkdir, readdir, readFile, rm, stat, writeFile, appendFile } from "node:
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
-import { GalleyError } from "@galley/core";
+import { GalleyError, isSaid, mapStrings, sameMessage, say, type Said } from "@galley/core";
+import { speak } from "@galley/core/messages";
 import { costFor, DEFAULT_MODEL } from "@galley/core/ai";
 import { isPublicAddress, systemResolver } from "@galley/core/forms";
 import { isSiteId } from "@galley/core/site";
@@ -46,6 +47,7 @@ import type {
 import {
   createGuardedFetch,
   defaultsFromAnswers,
+  EXPORT_FILE_ROUTE,
   ImportError,
   inspectWordPress,
   planContext,
@@ -193,14 +195,14 @@ export function importsOf(services: Services): ImportService {
 
 /** `<home>/state/<siteId>/import`: the site's own corner of the app's state folder. Never inside the site. */
 function stateDir(service: ImportService, siteId: string): string {
-  if (!isSiteId(siteId)) throw notFound("That site isn't in the list.");
+  if (!isSiteId(siteId)) throw notFound(say({ id: "a2vnymyq", defaultMessage: "That site isn't in the list." }));
   return join(service.home, "state", siteId, "import");
 }
 
 async function siteOf(c: Parameters<RouteTable["GET /api/sites/:siteId"]>[0], ctx: RouteContext): Promise<SiteService> {
   const site = await ctx.services.registry.get(c.req.param("siteId") ?? "");
 
-  if (!site) throw notFound("That site isn't open here. Open it again from the Sites screen.");
+  if (!site) throw notFound(say({ id: "cc8ldvtk", defaultMessage: "That site isn't open here. Open it again from the Sites screen." }));
   return site;
 }
 
@@ -209,10 +211,11 @@ async function siteOf(c: Parameters<RouteTable["GET /api/sites/:siteId"]>[0], ct
 /** An error that might quote the password, with the password cut out. */
 function scrub(error: unknown, secret: string | undefined): unknown {
   if (!secret) return error;
-  const clean = (text: string | undefined) => text?.split(secret).join("[hidden]");
+  const clean = (text: string) => text.split(secret).join("[hidden]");
+  const cleanDetail = (text: string | undefined) => (text === undefined ? undefined : clean(text));
 
-  if (error instanceof ImportError) return new ImportError(error.reason, clean(error.message)!, clean(error.detail));
-  if (error instanceof GalleyError) return new GalleyError(error.code, clean(error.message)!, clean(error.detail));
+  if (error instanceof ImportError) return new ImportError(error.reason, mapStrings(error.said, clean), cleanDetail(error.detail));
+  if (error instanceof GalleyError) return new GalleyError(error.code, mapStrings(error.said, clean), cleanDetail(error.detail));
   return new Error(clean(error instanceof Error ? error.message : String(error)));
 }
 
@@ -233,10 +236,10 @@ function sourceFor(service: ImportService, siteId: string, source: ImportSource)
   if (source.kind === "file") {
     const upload = service.uploads.get(source.uploadId);
 
-    if (!upload || upload.siteId !== siteId || !upload.done) throw invalid("That export file isn't here any more. Upload it again.");
+    if (!upload || upload.siteId !== siteId || !upload.done) throw invalid(say({ id: "scjnfinc", defaultMessage: "That export file isn't here any more. Upload it again." }));
     return { file: upload.file };
   }
-  if (source.password && !source.user) throw invalid("Add the WordPress user name the application password belongs to.");
+  if (source.password && !source.user) throw invalid(say({ id: "dudszktr", defaultMessage: "Add the WordPress user name the application password belongs to." }));
   return { url: source.address, ...(source.user && source.password ? { auth: { user: source.user, password: source.password.replace(/\s+/g, " ").trim() } } : {}) };
 }
 
@@ -250,28 +253,59 @@ function fetchFor(mode: "local" | "hosted"): typeof fetch {
 
 const LOCAL_NOTE = "This address is on this computer or your local network. That's fine here because the app runs on this computer; a hosted app would refuse it.";
 
-function problemOf(error: unknown, source: ImportSource): ImportProblem | null {
+/** An import problem the person can act on, before its sentence is said (where it is kept, or answered). */
+type Problem = Omit<ImportProblem, "message"> & { said: Said };
+
+const spoken = ({ said, ...problem }: Problem): ImportProblem => ({ ...problem, message: speak(said) });
+
+/**
+ * A site that keeps its content to itself: the reader's sentence ends in its
+ * own advice to export a file (import-wordpress source/rest.ts), which is
+ * left out here for the two ways forward offered instead; the quick look's
+ * sentence (inspect.ts) has no advice of its own, so it is said whole.
+ */
+function blockedSentence(said: Said): Said {
+  const values = said.kind === "message" ? said.values : {};
+  const advice = values.exportFileRoute;
+
+  // Compared as messages, not as objects: a scrubbed error's sentences are copies.
+  if (!isSaid(advice) || !sameMessage(advice, EXPORT_FILE_ROUTE)) {
+    // i18n: {reason} is a sentence of its own: what the WordPress site doesn't allow.
+    return say({ id: "xf09r2da", defaultMessage: "{reason} Add an application password, or upload an export file instead." }, { reason: said });
+  }
+  // i18n: {siteUrl} is the WordPress site's web address. An application password is one WordPress makes under Users › Profile.
+  return say({ id: "a5cf8vsl", defaultMessage: "{siteUrl} is a WordPress site, but it doesn't let its content be read over the web. Add an application password, or upload an export file instead." }, { siteUrl: typeof values.siteUrl === "string" ? values.siteUrl : "" });
+}
+
+function problemOf(error: unknown, source: ImportSource): Problem | null {
   if (!(error instanceof ImportError)) return null;
   const detail = error.detail ? { detail: error.detail } : {};
 
   switch (error.reason) {
     case "blocked":
+      return { reason: "blocked", said: blockedSentence(error.said), offer: source.kind === "address" ? ["password", "file"] : ["file"], ...detail };
+    case "auth":
       return {
-        reason: "blocked",
-        message: `${error.message.replace(/ \(its REST API.*$/, ".").replace(/ Export a file instead.*$/, "")} Add an application password, or upload an export file instead.`.replace(/\.\./g, "."),
-        offer: source.kind === "address" ? ["password", "file"] : ["file"],
+        reason: "auth",
+        // i18n: “Users › Profile › Application passwords” is where WordPress makes the password: use WordPress's own words for it.
+        said: say({ id: "ch4zfrhn", defaultMessage: "WordPress didn't accept that user name and application password. Check both — the password is the one made under Users › Profile › Application passwords." }),
+        offer: ["password", "file"],
         ...detail,
       };
-    case "auth":
-      return { reason: "auth", message: "WordPress didn't accept that user name and application password. Check both — the password is the one made under Users › Profile › Application passwords.", offer: ["password", "file"], ...detail };
     case "not-wordpress":
-      return { reason: "not-wordpress", message: "That address doesn't answer the way a WordPress site does. Check it, or upload an export file if it is WordPress behind a login.", offer: ["address", "file"], ...detail };
+      return { reason: "not-wordpress", said: say({ id: "y25fplhl", defaultMessage: "That address doesn't answer the way a WordPress site does. Check it, or upload an export file if it is WordPress behind a login." }), offer: ["address", "file"], ...detail };
     case "refused":
-      return { reason: "refused", message: `${error.message} Use the site's public address, or upload an export file.`, offer: ["address", "file"], ...detail };
+      return {
+        reason: "refused",
+        // i18n: {reason} is a sentence of its own: why the address can't be used.
+        said: say({ id: "tq1ac88o", defaultMessage: "{reason} Use the site's public address, or upload an export file." }, { reason: error.said }),
+        offer: ["address", "file"],
+        ...detail,
+      };
     case "file":
-      return { reason: "file", message: error.message, offer: ["file"], ...detail };
+      return { reason: "file", said: error.said, offer: ["file"], ...detail };
     default:
-      return { reason: "unreachable", message: "The site didn't answer. Check the address and that the site is up, then try again.", offer: ["address", "file"], ...detail };
+      return { reason: "unreachable", said: say({ id: "j29koblp", defaultMessage: "The site didn't answer. Check the address and that the site is up, then try again." }), offer: ["address", "file"], ...detail };
   }
 }
 
@@ -600,7 +634,7 @@ function startRun(ctx: RouteContext, site: SiteService, source: ImportSource, gi
   const mode = ctx.options.mode;
 
   for (const run of service.runs.values()) {
-    if (run.siteId === site.id && run.status.state === "running") throw new GalleyError("busy", "An import into this site is already running. Wait for it, or stop it first.");
+    if (run.siteId === site.id && run.status.state === "running") throw new GalleyError("busy", say({ id: "amk11iie", defaultMessage: "An import into this site is already running. Wait for it, or stop it first." }));
   }
   const id = randomUUID();
   const job: Job = { id, kind: "import", label: "Bringing your WordPress site over", state: "running", startedAt: Date.now(), siteId: site.id, progress: 0 };
@@ -674,10 +708,16 @@ function startRun(ctx: RouteContext, site: SiteService, source: ImportSource, gi
 
       for (const entry of steps) if (entry.state === "running" || entry.state === "waiting") entry.state = aborted ? "stopped" : entry.state === "running" ? "stopped" : "waiting";
       status.state = aborted ? "stopped" : "error";
-      status.message = aborted ? "Stopped before anything was written." : clean instanceof GalleyError ? clean.message : "The import couldn't finish because of an unexpected problem. What arrived is kept as pending changes.";
+      status.message = speak(
+        aborted
+          ? say({ id: "jnuvvn7f", defaultMessage: "Stopped before anything was written." })
+          : clean instanceof GalleyError
+            ? clean.said
+            : say({ id: "f1steai6", defaultMessage: "The import couldn't finish because of an unexpected problem. What arrived is kept as pending changes." })
+      );
       const problem = held ? problemOf(clean, held) : problemOf(clean, { kind: "file", uploadId: "" });
 
-      if (problem) status.problem = problem;
+      if (problem) status.problem = spoken(problem);
       emitter.finish(aborted ? "done" : "error", { detail: status.message });
     } finally {
       secret = undefined;
@@ -704,8 +744,8 @@ async function startRebuild(ctx: RouteContext, site: SiteService, stored: Stored
   const brief = stored.briefs.find((entry) => entry.path === path);
   const summary = stored.view.rebuilds.find((entry) => entry.path === path);
 
-  if (!brief || !summary) throw notFound("That page wasn't flagged as a page-builder page in the last import.");
-  if (!(await site.readEntry(path).catch(() => null))) throw notFound("That page isn't in the site any more.");
+  if (!brief || !summary) throw notFound(say({ id: "x3lj1h3a", defaultMessage: "That page wasn't flagged as a page-builder page in the last import." }));
+  if (!(await site.readEntry(path).catch(() => null))) throw notFound(say({ id: "oij75dcg", defaultMessage: "That page isn't in the site any more." }));
   const model = await site.model();
   const text = rebuildRequest(brief, sectionTypesOf(model, path), summary.originalUrl || undefined);
   const thread = await ctx.services.agent.createThread(site.id, { title: `Rebuild “${brief.title}”`, mode: "build" });
@@ -758,10 +798,10 @@ async function rebuildPlan(ctx: RouteContext, site: SiteService): Promise<Import
 function startRebuildAll(ctx: RouteContext, site: SiteService, stored: Stored, paths: string[] | undefined): ImportRebuildStatus {
   const service = importsOf(ctx.services);
 
-  for (const queue of service.rebuilds.values()) if (queue.siteId === site.id && queue.status.job.state === "running") throw new GalleyError("busy", "The pages are already being rebuilt. Wait for that, or stop it first.");
+  for (const queue of service.rebuilds.values()) if (queue.siteId === site.id && queue.status.job.state === "running") throw new GalleyError("busy", say({ id: "yxibc4wh", defaultMessage: "The pages are already being rebuilt. Wait for that, or stop it first." }));
   const chosen = stored.view.rebuilds.filter((entry) => !paths || paths.includes(entry.path));
 
-  if (!chosen.length) throw invalid("There are no page-builder pages to rebuild.");
+  if (!chosen.length) throw invalid(say({ id: "nmcp759o", defaultMessage: "There are no page-builder pages to rebuild." }));
   const job: Job = { id: randomUUID(), kind: "import", label: `Rebuilding ${chosen.length} ${chosen.length === 1 ? "page" : "pages"} with sections`, state: "running", startedAt: Date.now(), siteId: site.id, progress: 0 };
   const emitter = jobEmitter(ctx.services.events, job);
   const status: ImportRebuildStatus = { job: emitter.get(), pages: chosen.map((entry) => ({ path: entry.path, title: entry.title, state: "waiting" })) };
@@ -801,7 +841,10 @@ function startRebuildAll(ctx: RouteContext, site: SiteService, stored: Stored, p
         if (failure) page.reason = failure;
       } catch (error) {
         page.state = "failed";
-        page.reason = error instanceof GalleyError ? error.message : "It couldn't be started.";
+        // i18n: “It” is the rebuild of one imported page by the assistant.
+        const unstarted = say({ id: "ymmnxkqp", defaultMessage: "It couldn't be started." });
+
+        page.reason = speak(error instanceof GalleyError ? error.said : unstarted);
         if (error instanceof GalleyError && (error.code === "unconfigured" || error.code === "busy")) queue.stop = true;
       } finally {
         queue.current = null;
@@ -852,14 +895,14 @@ async function pruneUploads(service: ImportService, siteId: string): Promise<voi
 async function receiveChunk(service: ImportService, siteId: string, body: z.output<typeof uploadChunkBody>): Promise<{ uploadId: string; received: number; upload: ImportUpload | null }> {
   const bytes = Buffer.from(body.chunk, "base64");
 
-  if (bytes.length === 0 || bytes.length > UPLOAD_CHUNK_BYTES) throw invalid("That part of the file arrived empty or too large. Try the upload again.");
+  if (bytes.length === 0 || bytes.length > UPLOAD_CHUNK_BYTES) throw invalid(say({ id: "wrsy16vd", defaultMessage: "That part of the file arrived empty or too large. Try the upload again." }));
   let upload = body.uploadId ? service.uploads.get(body.uploadId) : undefined;
 
-  if (body.uploadId && (!upload || upload.siteId !== siteId)) throw invalid("That upload isn't here any more. Start it again.");
+  if (body.uploadId && (!upload || upload.siteId !== siteId)) throw invalid(say({ id: "pudfho0z", defaultMessage: "That upload isn't here any more. Start it again." }));
   if (!upload) {
-    if (body.offset !== 0) throw invalid("An upload has to start at the beginning of the file.");
+    if (body.offset !== 0) throw invalid(say({ id: "rk47qt33", defaultMessage: "An upload has to start at the beginning of the file." }));
     if (!looksLikeWordPressExport(bytes)) {
-      throw invalid("That file isn't a WordPress export. In WordPress, open Tools › Export, choose “All content”, and upload the file it downloads (it ends in .xml).");
+      throw invalid(say({ id: "q0aoep6g", defaultMessage: "That file isn't a WordPress export. In WordPress, open Tools › Export, choose “All content”, and upload the file it downloads (it ends in .xml)." }));
     }
     await pruneUploads(service, siteId);
     const id = randomUUID();
@@ -870,8 +913,8 @@ async function receiveChunk(service: ImportService, siteId: string, body: z.outp
     service.uploads.set(id, upload);
     await writeFile(upload.file, "", { mode: 0o600 });
   }
-  if (body.offset !== upload.received) throw invalid("Part of the file went missing on the way. Start the upload again.");
-  if (upload.received + bytes.length > upload.total) throw invalid("The file is bigger than it said it was. Start the upload again.");
+  if (body.offset !== upload.received) throw invalid(say({ id: "q7ex0tk5", defaultMessage: "Part of the file went missing on the way. Start the upload again." }));
+  if (upload.received + bytes.length > upload.total) throw invalid(say({ id: "f9bhhzao", defaultMessage: "The file is bigger than it said it was. Start the upload again." }));
   await appendFile(upload.file, bytes);
   upload.received += bytes.length;
   upload.done = upload.received === upload.total;
@@ -883,7 +926,7 @@ async function receiveChunk(service: ImportService, siteId: string, body: z.outp
 function runOf(ctx: RouteContext, siteId: string, runId: string): Run {
   const run = importsOf(ctx.services).runs.get(runId);
 
-  if (!run || run.siteId !== siteId) throw notFound("That import isn't known here. It may have finished before the app restarted — its report is still on the import screen.");
+  if (!run || run.siteId !== siteId) throw notFound(say({ id: "pd7kaiu9", defaultMessage: "That import isn't known here. It may have finished before the app restarted — its report is still on the import screen." }));
   return run;
 }
 
@@ -921,7 +964,7 @@ export const importRoutes: Pick<RouteTable, ImportRouteKey> = {
       const problem = problemOf(clean, source);
 
       if (!problem) throw clean;
-      return { ok: false, kind: source.kind, title: "", siteUrl: "", counts: empty, signedIn: false, notes: [], problem } satisfies ImportInspection;
+      return { ok: false, kind: source.kind, title: "", siteUrl: "", counts: empty, signedIn: false, notes: [], problem: spoken(problem) } satisfies ImportInspection;
     }
   },
   "POST /api/sites/:siteId/import/plan": async (c, ctx) => {
@@ -939,7 +982,7 @@ export const importRoutes: Pick<RouteTable, ImportRouteKey> = {
       const problem = problemOf(clean, body.source);
 
       // Not a 401: that would tell the app its own session ended.
-      throw problem ? new GalleyError("invalid", problem.message, problem.detail) : clean;
+      throw problem ? new GalleyError("invalid", problem.said, problem.detail) : clean;
     }
   },
   "POST /api/sites/:siteId/import/run": async (c, ctx) => {
@@ -970,7 +1013,7 @@ export const importRoutes: Pick<RouteTable, ImportRouteKey> = {
     const { path } = await v.body(c, rebuildBody);
     const stored = await loadReport(importsOf(ctx.services), site.id);
 
-    if (!stored) throw notFound("There's no import report for this site yet.");
+    if (!stored) throw notFound(say({ id: "bstehi9g", defaultMessage: "There's no import report for this site yet." }));
     return startRebuild(ctx, site, stored, path);
   },
   "GET /api/sites/:siteId/import/rebuild-all": async (c, ctx) => rebuildPlan(ctx, await siteOf(c, ctx)),
@@ -979,24 +1022,24 @@ export const importRoutes: Pick<RouteTable, ImportRouteKey> = {
     const { paths } = await v.body(c, rebuildAllBody);
     const stored = await loadReport(importsOf(ctx.services), site.id);
 
-    if (!stored) throw notFound("There's no import report for this site yet.");
+    if (!stored) throw notFound(say({ id: "bstehi9g", defaultMessage: "There's no import report for this site yet." }));
     const settings = await ctx.services.settings.get();
 
-    if (!settings.secrets.some((secret) => secret.name === "anthropic" && secret.configured)) throw new GalleyError("unconfigured", "Connect the assistant in Settings first; rebuilding pages needs it.");
+    if (!settings.secrets.some((secret) => secret.name === "anthropic" && secret.configured)) throw new GalleyError("unconfigured", say({ id: "w4z5i93c", defaultMessage: "Connect the assistant in Settings first; rebuilding pages needs it." }));
     return startRebuildAll(ctx, site, stored, paths);
   },
   "GET /api/sites/:siteId/import/rebuild-all/:jobId": async (c, ctx) => {
     const site = await siteOf(c, ctx);
     const queue = importsOf(ctx.services).rebuilds.get(c.req.param("jobId") ?? "");
 
-    if (!queue || queue.siteId !== site.id) throw notFound("That rebuild isn't known here.");
+    if (!queue || queue.siteId !== site.id) throw notFound(say({ id: "m9e3henx", defaultMessage: "That rebuild isn't known here." }));
     return queue.status;
   },
   "POST /api/sites/:siteId/import/rebuild-all/:jobId/cancel": async (c, ctx) => {
     const site = await siteOf(c, ctx);
     const queue = importsOf(ctx.services).rebuilds.get(c.req.param("jobId") ?? "");
 
-    if (!queue || queue.siteId !== site.id) throw notFound("That rebuild isn't known here.");
+    if (!queue || queue.siteId !== site.id) throw notFound(say({ id: "m9e3henx", defaultMessage: "That rebuild isn't known here." }));
     queue.stop = true;
     if (queue.current) await ctx.services.agent.cancel(site.id, queue.current.threadId).catch(() => undefined);
     return queue.status;

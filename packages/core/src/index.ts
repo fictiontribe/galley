@@ -13,6 +13,7 @@ export * from "./kit";
 export * from "./kit-catalog";
 export * from "./brand";
 export * from "./errors";
+export * from "./messages/said";
 export * as content from "./content/index";
 export * as workspace from "./workspace/index";
 export * as site from "./site/index";

@@ -22,6 +22,7 @@ import { z } from "zod";
 import { GalleyError } from "../errors";
 import type { SecretName } from "../types";
 import { SECRET_ENV } from "../ai/secrets";
+import { english } from "../messages/said";
 
 export interface StartingSite {
   repository: string;
@@ -114,9 +115,9 @@ function readFileValues(path: string, warnings: string[]): z.infer<typeof FileSc
   try {
     info = statSync(path);
   } catch {
-    throw new GalleyError("invalid", `GALLEY_INSTALL_CONFIG names ${path}, which doesn't exist.`);
+    throw new GalleyError("invalid", english(`GALLEY_INSTALL_CONFIG names ${path}, which doesn't exist.`));
   }
-  if (!info.isFile()) throw new GalleyError("invalid", `GALLEY_INSTALL_CONFIG names ${path}, which isn't a file.`);
+  if (!info.isFile()) throw new GalleyError("invalid", english(`GALLEY_INSTALL_CONFIG names ${path}, which isn't a file.`));
   if (process.platform !== "win32" && (info.mode & 0o077) !== 0) {
     warnings.push(`${path} can be read by other users on this server, and it may hold the password and keys. Make it readable by this user only (chmod 600).`);
   }
@@ -125,20 +126,20 @@ function readFileValues(path: string, warnings: string[]): z.infer<typeof FileSc
   try {
     raw = JSON.parse(readFileSync(path, "utf8"));
   } catch {
-    throw new GalleyError("invalid", `${path} (GALLEY_INSTALL_CONFIG) isn't valid JSON.`);
+    throw new GalleyError("invalid", english(`${path} (GALLEY_INSTALL_CONFIG) isn't valid JSON.`));
   }
   // How the site's repository is reached with a key that expires, and where the editor keeps its copy, are set in the server's
   // environment alone: this file may sit where the site's code can write.
   const reachKey = environmentOnlyKey(raw);
 
   if (reachKey !== undefined) {
-    throw new GalleyError("invalid", `${path} (GALLEY_INSTALL_CONFIG) sets “${reachKey}”: that is set in the server's environment only (GALLEY_SITE_TOKEN_COMMAND, its companions, GALLEY_MIRROR_DIR and GALLEY_SITE_REPOSITORY_REPIN), never in this file. Move it there.`);
+    throw new GalleyError("invalid", english(`${path} (GALLEY_INSTALL_CONFIG) sets “${reachKey}”: that is set in the server's environment only (GALLEY_SITE_TOKEN_COMMAND, its companions, GALLEY_MIRROR_DIR and GALLEY_SITE_REPOSITORY_REPIN), never in this file. Move it there.`));
   }
   // Signing in through an identity provider is set in the server's environment alone: this file may sit where the site's code can write.
   const oidcKey = raw && typeof raw === "object" && !Array.isArray(raw) ? Object.keys(raw).find((key) => /oidc|openid/i.test(key)) : undefined;
 
   if (oidcKey !== undefined) {
-    throw new GalleyError("invalid", `${path} (GALLEY_INSTALL_CONFIG) sets “${oidcKey}”: signing in through an identity provider is set in the server's environment only (GALLEY_OIDC_ISSUER and the rest), never in this file. Move it there.`);
+    throw new GalleyError("invalid", english(`${path} (GALLEY_INSTALL_CONFIG) sets “${oidcKey}”: signing in through an identity provider is set in the server's environment only (GALLEY_OIDC_ISSUER and the rest), never in this file. Move it there.`));
   }
   const parsed = FileSchema.safeParse(raw);
 
@@ -147,7 +148,7 @@ function readFileValues(path: string, warnings: string[]): z.infer<typeof FileSc
     const where = issue?.path.join(".") || (issue?.code === "unrecognized_keys" ? issue.keys.join(", ") : "");
 
     // The issue's own message may quote the value; only where it is goes into the sentence.
-    throw new GalleyError("invalid", `${path} (GALLEY_INSTALL_CONFIG) has something it can't use${where ? ` at “${where}”` : ""}. Check it against the operator guide.`);
+    throw new GalleyError("invalid", english(`${path} (GALLEY_INSTALL_CONFIG) has something it can't use${where ? ` at “${where}”` : ""}. Check it against the operator guide.`));
   }
   return parsed.data;
 }
@@ -187,11 +188,11 @@ export function readStartingValues(env: NodeJS.ProcessEnv, cwd = process.cwd()):
   if (password) values.password = password;
   if (setupToken) {
     if (setupToken.length < MIN_SETUP_TOKEN_LENGTH) {
-      throw new GalleyError("invalid", `GALLEY_SETUP_TOKEN must be at least ${MIN_SETUP_TOKEN_LENGTH} characters long, so nobody can guess the setup link.`);
+      throw new GalleyError("invalid", english(`GALLEY_SETUP_TOKEN must be at least ${MIN_SETUP_TOKEN_LENGTH} characters long, so nobody can guess the setup link.`));
     }
     values.setupToken = setupToken;
   } else if (setupTokenSha256) {
-    if (!/^[0-9a-fA-F]{64}$/.test(setupTokenSha256)) throw new GalleyError("invalid", "GALLEY_SETUP_TOKEN_SHA256 must be the SHA-256 of the setup code: 64 hexadecimal characters.");
+    if (!/^[0-9a-fA-F]{64}$/.test(setupTokenSha256)) throw new GalleyError("invalid", english("GALLEY_SETUP_TOKEN_SHA256 must be the SHA-256 of the setup code: 64 hexadecimal characters."));
     values.setupTokenSha256 = setupTokenSha256.toLowerCase();
   }
 
@@ -203,7 +204,7 @@ export function readStartingValues(env: NodeJS.ProcessEnv, cwd = process.cwd()):
 
     throw new GalleyError(
       "invalid",
-      `${file} (GALLEY_INSTALL_CONFIG) sets “${which}”, but with GALLEY_SITE_TOKEN_COMMAND the site's repository is set in the server's environment only (GALLEY_SITE_REPOSITORY, GALLEY_SITE_BRANCH, GALLEY_SITE_FOLDER, GALLEY_SITE_STARTER), and its key comes from the program. Move it there.`
+      english(`${file} (GALLEY_INSTALL_CONFIG) sets “${which}”, but with GALLEY_SITE_TOKEN_COMMAND the site's repository is set in the server's environment only (GALLEY_SITE_REPOSITORY, GALLEY_SITE_BRANCH, GALLEY_SITE_FOLDER, GALLEY_SITE_STARTER), and its key comes from the program. Move it there.`)
     );
   }
   const repository = value(env, "GALLEY_SITE_REPOSITORY") ?? fromFile.site?.repository;
@@ -213,13 +214,13 @@ export function readStartingValues(env: NodeJS.ProcessEnv, cwd = process.cwd()):
     const accessRaw = value(env, "GALLEY_SITE_ACCESS") ?? fromFile.site?.access;
 
     if (accessRaw !== undefined && accessRaw !== "deploy-key" && accessRaw !== "token") {
-      throw new GalleyError("invalid", `GALLEY_SITE_ACCESS must be “deploy-key” or “token”, not “${accessRaw.slice(0, 40)}”.`);
+      throw new GalleyError("invalid", english(`GALLEY_SITE_ACCESS must be “deploy-key” or “token”, not “${accessRaw.slice(0, 40)}”.`));
     }
-    if (command && accessRaw === "deploy-key") throw new GalleyError("invalid", "GALLEY_SITE_TOKEN_COMMAND is for access keys over HTTPS, and GALLEY_SITE_ACCESS is “deploy-key”. Use one or the other.");
+    if (command && accessRaw === "deploy-key") throw new GalleyError("invalid", english("GALLEY_SITE_TOKEN_COMMAND is for access keys over HTTPS, and GALLEY_SITE_ACCESS is “deploy-key”. Use one or the other."));
     // The command is the key's source, as GALLEY_SITE_TOKEN is.
     const access = accessRaw ?? (token || command ? "token" : "deploy-key");
 
-    if (access === "token" && !token && !command) throw new GalleyError("invalid", "GALLEY_SITE_ACCESS is “token”, but no access key was given. Set GALLEY_SITE_TOKEN too.");
+    if (access === "token" && !token && !command) throw new GalleyError("invalid", english("GALLEY_SITE_ACCESS is “token”, but no access key was given. Set GALLEY_SITE_TOKEN too."));
     const branch = value(env, "GALLEY_SITE_BRANCH") ?? fromFile.site?.branch;
     const folder = value(env, "GALLEY_SITE_FOLDER") ?? fromFile.site?.folder;
     const starterId = value(env, "GALLEY_SITE_STARTER");

@@ -112,15 +112,14 @@ function putLiveAction(): StatusLine["action"] {
 export function statusLine(status: DeployStatus | null | undefined, job: Job | null, now: number = Date.now()): StatusLine {
   const intl = currentIntl();
   if (!status) return { text: /* i18n: Status bar line while Galley asks whether the site has a host and a live address. */ intl.formatMessage({ id: "ko5qi8ju", defaultMessage: "Checking whether the site is online…" }), tone: "neutral", action: null };
-  // i18n-server-text: compares the job detail with the server's English "Getting ready…".
-  if (job?.state === "running") return { text: job.detail && job.detail !== "Getting ready…" ? job.detail : job.label, tone: "busy", action: null };
+  // Until the job says what it is doing (progress past its start), its label says what it is for.
+  if (job?.state === "running") return { text: job.detail && (job.progress ?? 0) > 0 ? job.detail : job.label, tone: "busy", action: null };
   // A failure is news only until something newer succeeds.
   const production = status.production;
   const failedAfter = job?.state === "error" && (!production || (job.finishedAt ?? 0) > Date.parse(production.createdAt));
   if (failedAfter) {
     return {
-      // i18n-server-text: tells a preview-link job by its English label, which starts with "Making".
-      text: job.label.startsWith("Making")
+      text: job.intent === "preview"
         ? /* i18n: Status bar line after making a preview link failed. */ intl.formatMessage({ id: "gf5i3x98", defaultMessage: "Couldn’t make the preview link" })
         : /* i18n: Status bar line after putting the site online failed. */ intl.formatMessage({ id: "dfsx0gbf", defaultMessage: "Couldn’t put the site online" }),
       tone: "danger",
@@ -266,7 +265,6 @@ export interface Failure {
  * person. The engine already writes the sentence; this decides the next step
  * and covers what only the browser can know (the app itself out of reach).
  */
-// i18n-server-text: sorts the host's errors by regexes over the server's English messages ("access key", "Permissions", "workers.dev address"…).
 export function failureFor(error: { offline?: boolean; shape?: GalleyErrorShape } | GalleyErrorShape, host = "the host"): Failure {
   const offline = "offline" in error && error.offline;
   const shape: GalleyErrorShape = "shape" in error && error.shape ? error.shape : (error as GalleyErrorShape);
@@ -281,10 +279,10 @@ export function failureFor(error: { offline?: boolean; shape?: GalleyErrorShape 
     };
   }
   const message = shape.message ?? "";
-  if (/access key/i.test(message) && /(didn.t accept|first|can.t see)/i.test(message)) return { title: /* i18n: Error title when the host refused or can't see the access key pasted while putting the site online. */ intl.formatMessage({ id: "eil2vm6l", defaultMessage: "Check the access key" }), body: message, back: "key" };
-  if (shape.code === "forbidden" || /Permissions|scope/i.test(message)) return { title: /* i18n: Error title when the host's access key lacks a permission Galley needs to put the site online. */ intl.formatMessage({ id: "kgtnchiw", defaultMessage: "The access key is missing a permission" }), body: message, back: "key" };
-  if (shape.code === "conflict" || /name/i.test(message) && shape.code === "invalid") return { title: /* i18n: Error title when the project name typed while putting the site online is taken or not allowed by the host. */ intl.formatMessage({ id: "ydr6rmka", defaultMessage: "That name can’t be used" }), body: message, back: "name" };
-  if (/workers\.dev address|account ID|team/i.test(message) && shape.code === "unconfigured") return { title: /* i18n: Error title when the account (or team) on the host has to be set up further before the site can go online there. */ intl.formatMessage({ id: "ovpx26y7", defaultMessage: "The account needs one more step" }), body: message, back: "account" };
+  if (shape.reason === "unauthorized" || shape.reason === "no-key") return { title: /* i18n: Error title when the host refused or can't see the access key pasted while putting the site online. */ intl.formatMessage({ id: "eil2vm6l", defaultMessage: "Check the access key" }), body: message, back: "key" };
+  if (shape.code === "forbidden" || shape.reason === "permission") return { title: /* i18n: Error title when the host's access key lacks a permission Galley needs to put the site online. */ intl.formatMessage({ id: "kgtnchiw", defaultMessage: "The access key is missing a permission" }), body: message, back: "key" };
+  if (shape.code === "conflict" || shape.reason === "taken") return { title: /* i18n: Error title when the project name typed while putting the site online is taken or not allowed by the host. */ intl.formatMessage({ id: "ydr6rmka", defaultMessage: "That name can’t be used" }), body: message, back: "name" };
+  if (shape.reason === "account-setup") return { title: /* i18n: Error title when the account (or team) on the host has to be set up further before the site can go online there. */ intl.formatMessage({ id: "ovpx26y7", defaultMessage: "The account needs one more step" }), body: message, back: "account" };
   if (shape.code === "busy") return { title: /* i18n: Error title when putting the site online is already under way. */ intl.formatMessage({ id: "rpbw3png", defaultMessage: "Already working on it" }), body: message, back: null };
   return {
     // i18n: Error title when putting the site online failed for another reason.
@@ -295,26 +293,22 @@ export function failureFor(error: { offline?: boolean; shape?: GalleyErrorShape 
 }
 
 /** A failed deploy job sends the person back to the step that can fix it, or nowhere (try again). */
-// i18n-server-text: picks the setup step to go back to by regexes over the job's English detail ("access key", "Choose a different name"…).
 export function nextStepForJob(job: Job): SetupStep | null {
-  const detail = job.detail ?? "";
-  if (/access key/i.test(detail)) return "key";
-  if (/can.t be used|Choose a different name/i.test(detail)) return "name";
-  if (/workers\.dev address|account/i.test(detail) && !/build/i.test(detail)) return "account";
+  if (job.reason === "unauthorized" || job.reason === "no-key" || job.reason === "permission") return "key";
+  if (job.reason === "taken") return "name";
+  if (job.reason === "account-setup") return "account";
   return null;
 }
 
 /** A failed job's headline, by what kind of trouble it was. */
-// i18n-server-text: picks the heading by regexes over the job's English detail ("build stopped", "Nothing was uploaded"…) and its label ("Making…").
 export function jobFailureTitle(job: Job): string {
-  const detail = job.detail ?? "";
   const intl = currentIntl();
-  if (/build stopped/i.test(detail)) return /* i18n: Heading of a failed attempt to put the site online: the site's own build stopped with an error. Above the host's explanation. */ intl.formatMessage({ id: "umv78ae7", defaultMessage: "The site couldn’t be built" });
-  if (/files|takes at most|takes files up to|takes up to/i.test(detail) && /Nothing was uploaded/.test(detail)) return /* i18n: Heading of a failed attempt to put the site online: the site has more or bigger files than the host takes. Above the host's explanation. */ intl.formatMessage({ id: "b8foug9c", defaultMessage: "The site is too big for this host" });
-  if (/can.t reach|took too long/i.test(detail)) return /* i18n: Heading of a failed attempt to put the site online: the host (Cloudflare, Vercel) couldn't be reached or took too long. Above the explanation. */ intl.formatMessage({ id: "sfzgpdo5", defaultMessage: "Couldn’t reach the host" });
-  if (/Nothing has been published/i.test(detail)) return /* i18n: Heading when Put live finds no published version to put on the live site. Above the explanation. */ intl.formatMessage({ id: "r4cy4und", defaultMessage: "Nothing to put live yet" });
-  if (/access key/i.test(detail)) return /* i18n: Heading of a failed attempt to put the site online because of the host's access key. Above the host's explanation. */ intl.formatMessage({ id: "ylpuvj1r", defaultMessage: "The access key needs attention" });
-  return job.label.startsWith("Making")
+  if (job.reason === "build") return /* i18n: Heading of a failed attempt to put the site online: the site's own build stopped with an error. Above the host's explanation. */ intl.formatMessage({ id: "umv78ae7", defaultMessage: "The site couldn’t be built" });
+  if (job.reason === "too-large") return /* i18n: Heading of a failed attempt to put the site online: the site has more or bigger files than the host takes. Above the host's explanation. */ intl.formatMessage({ id: "b8foug9c", defaultMessage: "The site is too big for this host" });
+  if (job.reason === "offline") return /* i18n: Heading of a failed attempt to put the site online: the host (Cloudflare, Vercel) couldn't be reached or took too long. Above the explanation. */ intl.formatMessage({ id: "sfzgpdo5", defaultMessage: "Couldn’t reach the host" });
+  if (job.reason === "unpublished") return /* i18n: Heading when Put live finds no published version to put on the live site. Above the explanation. */ intl.formatMessage({ id: "r4cy4und", defaultMessage: "Nothing to put live yet" });
+  if (job.reason === "unauthorized" || job.reason === "no-key" || job.reason === "permission") return /* i18n: Heading of a failed attempt to put the site online because of the host's access key. Above the host's explanation. */ intl.formatMessage({ id: "ylpuvj1r", defaultMessage: "The access key needs attention" });
+  return job.intent === "preview"
     ? /* i18n: Heading after making a preview link failed. Above the host's explanation. */ intl.formatMessage({ id: "r01qenhy", defaultMessage: "Couldn’t make the preview link" })
     : /* i18n: Heading after putting the site online failed. Above the host's explanation. */ intl.formatMessage({ id: "rbgtb74u", defaultMessage: "Couldn’t put the site online" });
 }

@@ -17,6 +17,7 @@ import { checkPageDraws, drawWarning } from "./draws";
 import { CHANGED_AFTER_READ, forgetVersion, rememberVersion, versionRead } from "./reads";
 import { defineTool, ok, READ_ONLY, refuse, type AssistantTool, type ToolContext } from "./types";
 import { siteImageryBrief } from "../../sitebrand/tools";
+import { say } from "../../messages/said";
 
 const BODY_PAGE = 8_000;
 const DATA_INLINE = 12_000;
@@ -403,7 +404,7 @@ async function toEditOps(input: EditOpInput[], ctx: ToolContext, path: string): 
     switch (op.op) {
       case "set":
       case "insert": {
-        if (!isJson(op.value)) throw new GalleyError("invalid", "One of the values isn't plain data (text, numbers, lists or objects).");
+        if (!isJson(op.value)) throw new GalleyError("invalid", say({ id: "kanimkuy", defaultMessage: "One of the values isn't plain data (text, numbers, lists or objects)." }));
         if (op.op === "set") {
           ops.push({ op: "set", path: toFieldPath(op.path), value: op.value as JsonValue });
           break;

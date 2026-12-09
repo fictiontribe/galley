@@ -24,6 +24,7 @@ import { decodePng, downscale, encodePng, isPng, paletteOf, type PaletteEntry } 
 import { readPdf, type PdfSummary } from "./pdf";
 import { readSvg, type SvgSummary } from "./svg";
 import type { BrandSource, SourceType } from "./types";
+import { say } from "../messages/said";
 
 export const SOURCE_LIMITS = {
   /** One file. */
@@ -85,9 +86,9 @@ export function sniff(bytes: Uint8Array): { type: SourceType; mime: string } {
   try {
     text = TEXT_DECODER.decode(bytes.subarray(0, Math.min(bytes.length, 4 * 1024 * 1024)));
   } catch {
-    throw new GalleyError("invalid", "That kind of file can't be read here. Add PDFs, pictures (PNG, JPG, WebP, GIF or SVG), or text notes.");
+    throw new GalleyError("invalid", say({ id: "ox5hu4ao", defaultMessage: "That kind of file can't be read here. Add PDFs, pictures (PNG, JPG, WebP, GIF or SVG), or text notes." }));
   }
-  if (text.includes("\u0000")) throw new GalleyError("invalid", "That kind of file can't be read here. Add PDFs, pictures (PNG, JPG, WebP, GIF or SVG), or text notes.");
+  if (text.includes("\u0000")) throw new GalleyError("invalid", say({ id: "ox5hu4ao", defaultMessage: "That kind of file can't be read here. Add PDFs, pictures (PNG, JPG, WebP, GIF or SVG), or text notes." }));
   const start = text.replace(/^﻿/, "").replace(/^\s*(<\?xml[\s\S]*?\?>)?\s*(<!--[\s\S]*?-->\s*)*(<!DOCTYPE[^>]*>\s*)?/i, "");
 
   if (/^<svg[\s>]/i.test(start)) return { type: "svg", mime: "image/svg+xml" };
@@ -95,7 +96,7 @@ export function sniff(bytes: Uint8Array): { type: SourceType; mime: string } {
 }
 
 const sha256 = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
-const megabytes = (bytes: number) => `${Math.round(bytes / (1024 * 1024))} MB`;
+const megabytes = (bytes: number) => Math.round(bytes / (1024 * 1024));
 
 /** A file name safe to keep: letters, digits, dots and dashes, its extension from the sniffed type. */
 export function safeSourceName(name: string, type: SourceType, mime: string): string {
@@ -168,11 +169,11 @@ export function preparePicture(png: Uint8Array): { analysis: Uint8Array; palette
 function dataUrlPng(value: string): Uint8Array {
   const match = /^data:image\/png;base64,([A-Za-z0-9+/=\s]+)$/.exec(value);
 
-  if (!match) throw new GalleyError("invalid", "The picture's preview couldn't be read. Add the file again.");
+  if (!match) throw new GalleyError("invalid", say({ id: "mv4mz3i5", defaultMessage: "The picture's preview couldn't be read. Add the file again." }));
   const bytes = Buffer.from(match[1]!.replace(/\s+/g, ""), "base64");
 
-  if (bytes.length > SOURCE_LIMITS.previewBytes) throw new GalleyError("invalid", "The picture's preview is too large. Add the file again.");
-  if (!isPng(bytes)) throw new GalleyError("invalid", "The picture's preview isn't a PNG. Add the file again.");
+  if (bytes.length > SOURCE_LIMITS.previewBytes) throw new GalleyError("invalid", say({ id: "jfla3olq", defaultMessage: "The picture's preview is too large. Add the file again." }));
+  if (!isPng(bytes)) throw new GalleyError("invalid", say({ id: "d9e2tvm1", defaultMessage: "The picture's preview isn't a PNG. Add the file again." }));
   return new Uint8Array(bytes);
 }
 
@@ -296,21 +297,21 @@ export function createSourceStore(home: string) {
 
     /** Takes one chunk; the last one finishes the upload and returns the source. */
     async receive(siteId: string, input: UploadChunk): Promise<{ uploadId: string; received: number; source: StoredSource | null }> {
-      if (!Number.isInteger(input.total) || input.total <= 0) throw new GalleyError("invalid", "That file is empty.");
-      if (input.total > SOURCE_LIMITS.fileBytes) throw new GalleyError("invalid", `That file is too large. Material can be up to ${megabytes(SOURCE_LIMITS.fileBytes)} a file.`);
+      if (!Number.isInteger(input.total) || input.total <= 0) throw new GalleyError("invalid", say({ id: "j6oerkqn", defaultMessage: "That file is empty." }));
+      if (input.total > SOURCE_LIMITS.fileBytes) throw new GalleyError("invalid", say({ id: "b5rmf49y", defaultMessage: "That file is too large. Material can be up to {megabytes, number} MB a file." }, { megabytes: megabytes(SOURCE_LIMITS.fileBytes) }));
       const chunk = Buffer.from(input.chunk.replace(/\s+/g, ""), "base64");
 
-      if (chunk.length === 0 || chunk.length > SOURCE_LIMITS.chunkBytes) throw new GalleyError("invalid", "That part of the upload couldn't be read. Add the file again.");
+      if (chunk.length === 0 || chunk.length > SOURCE_LIMITS.chunkBytes) throw new GalleyError("invalid", say({ id: "r5zj7msa", defaultMessage: "That part of the upload couldn't be read. Add the file again." }));
       let upload = input.uploadId ? uploads.get(input.uploadId) : undefined;
 
-      if (input.uploadId && !upload) throw new GalleyError("not-found", "That upload isn't going on any more. Add the file again.");
+      if (input.uploadId && !upload) throw new GalleyError("not-found", say({ id: "xbwblnmo", defaultMessage: "That upload isn't going on any more. Add the file again." }));
       if (!upload) {
-        if (input.offset !== 0) throw new GalleyError("invalid", "That upload has to start from the beginning. Add the file again.");
+        if (input.offset !== 0) throw new GalleyError("invalid", say({ id: "ryfbd5km", defaultMessage: "That upload has to start from the beginning. Add the file again." }));
         const existing = await list(siteId);
         const stagedBytes = existing.filter((s) => s.staged).reduce((sum, s) => sum + s.bytes, 0);
 
-        if (existing.length >= SOURCE_LIMITS.count) throw new GalleyError("invalid", `A brand can be set up from at most ${SOURCE_LIMITS.count} files. Remove some first.`);
-        if (stagedBytes + input.total > SOURCE_LIMITS.stagedBytes) throw new GalleyError("invalid", `That's more material than can wait to be saved at once (${megabytes(SOURCE_LIMITS.stagedBytes)}). Save the brand, or remove some files first.`);
+        if (existing.length >= SOURCE_LIMITS.count) throw new GalleyError("invalid", say({ id: "c882k98m", defaultMessage: "A brand can be set up from at most {count} files. Remove some first." }, { count: SOURCE_LIMITS.count }));
+        if (stagedBytes + input.total > SOURCE_LIMITS.stagedBytes) throw new GalleyError("invalid", say({ id: "zlnh8qpv", defaultMessage: "That's more material than can wait to be saved at once ({megabytes, number} MB). Save the brand, or remove some files first." }, { megabytes: megabytes(SOURCE_LIMITS.stagedBytes) }));
         const id = randomBytes(8).toString("hex");
 
         await mkdir(join(dirOf(siteId), "uploads"), { recursive: true });
@@ -318,8 +319,8 @@ export function createSourceStore(home: string) {
         await writeFile(upload.path, new Uint8Array(0));
         uploads.set(id, upload);
       }
-      if (input.offset !== upload.received) throw new GalleyError("conflict", "Parts of that upload arrived out of order. Add the file again.");
-      if (upload.received + chunk.length > upload.total) throw new GalleyError("invalid", "That upload is larger than it said it would be. Add the file again.");
+      if (input.offset !== upload.received) throw new GalleyError("conflict", say({ id: "bwwhm6kv", defaultMessage: "Parts of that upload arrived out of order. Add the file again." }));
+      if (upload.received + chunk.length > upload.total) throw new GalleyError("invalid", say({ id: "u41lpfov", defaultMessage: "That upload is larger than it said it would be. Add the file again." }));
       await appendFile(upload.path, chunk);
       upload.received += chunk.length;
       if (upload.received < upload.total) return { uploadId: upload.id, received: upload.received, source: null };

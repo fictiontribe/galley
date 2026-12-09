@@ -18,21 +18,25 @@ import { randomBytes } from "node:crypto";
 import type { MediaCheckResult, MediaCheckStep, MediaCheckStepId } from "./contract";
 import { getFollowing } from "./net";
 import { StoreError, type MediaStore, type PublicProblem, type StoredItem } from "./store";
+import { english, say, type Said } from "../messages/said";
+import { speak } from "../messages/language";
 
 /** A 1×1 PNG (67 bytes). Every store takes it, Cloudflare Images included. */
 export const TEST_PNG = Uint8Array.from(
   Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64")
 );
 
-export const CHECK_LABELS: Record<MediaCheckStepId, string> = {
-  settings: "The settings make sense",
-  reach: "Reach the service",
-  write: "Store a test picture",
-  read: "Read it back",
-  list: "List the site's files",
-  public: "Load it from the public address",
-  delete: "Remove the test picture",
+/** The steps of a storage check, as its list on the Media settings screen names them. */
+export const CHECK_LABELS: Record<MediaCheckStepId, Said> = {
+  settings: say({ id: "v559orbc", defaultMessage: "The settings make sense" }),
+  reach: say({ id: "lro7vekb", defaultMessage: "Reach the service" }),
+  write: say({ id: "ad1bnv3i", defaultMessage: "Store a test picture" }),
+  read: say({ id: "ifm59y9o", defaultMessage: "Read it back" }),
+  list: say({ id: "y5qvyb36", defaultMessage: "List the site's files" }),
+  public: say({ id: "x7ef502q", defaultMessage: "Load it from the public address" }),
+  delete: say({ id: "qwusbnb3", defaultMessage: "Remove the test picture" }),
 };
+const labelOf = (step: MediaCheckStepId): string => speak(CHECK_LABELS[step]);
 
 export interface CheckOptions {
   /** The name to store the test picture under ("lowfield/.galley-check-….png"); a random one when absent. */
@@ -43,13 +47,19 @@ export interface CheckOptions {
 }
 
 /** The settings step's own failure, before any store is made. */
-export function settingsFailure(problems: Array<{ field: MediaCheckStep["field"]; message: string }>): MediaCheckResult {
+export function settingsFailure(problems: Array<{ field: MediaCheckStep["field"]; message: Said }>): MediaCheckResult {
   const first = problems[0]!;
   const steps: MediaCheckStep[] = [
-    { id: "settings", label: CHECK_LABELS.settings, state: "failed", message: problems.map((p) => p.message).join(" "), ...(first.field ? { field: first.field } : {}) },
+    { id: "settings", label: labelOf("settings"), state: "failed", message: speak(inARow(problems.map((p) => p.message))), ...(first.field ? { field: first.field } : {}) },
   ];
 
-  return { ok: false, steps, message: first.message };
+  return { ok: false, steps, message: speak(first.message) };
+}
+
+/** Sentences said one after another, as one. */
+export function inARow(sentences: Said[]): Said {
+  // i18n: Two sentences in a row: {first}, then {rest}.
+  return sentences.reduceRight((rest, first) => say({ id: "gxm9azfe", defaultMessage: "{first} {rest}" }, { first, rest }));
 }
 
 export function testNameFor(prefix: string): string {
@@ -57,22 +67,23 @@ export function testNameFor(prefix: string): string {
 }
 
 export async function runCheck(store: MediaStore, options: CheckOptions = {}): Promise<MediaCheckResult> {
-  const steps: MediaCheckStep[] = [{ id: "settings", label: CHECK_LABELS.settings, state: "ok" }];
+  const steps: MediaCheckStep[] = [{ id: "settings", label: labelOf("settings"), state: "ok" }];
   const order: MediaCheckStepId[] = ["reach", "write", "read", "list", "public", "delete"];
   const doFetch = options.fetch ?? fetch;
   let stored: StoredItem | null = null;
-  let failure: { step: MediaCheckStepId; message: string; detail?: string } | null = null;
+  let failure: { step: MediaCheckStepId; said: Said; detail?: string } | null = null;
 
   const fail = (step: MediaCheckStepId, error: unknown) => {
-    const explained = error instanceof StoreError ? error : new StoreError(error instanceof Error ? error.message : String(error), { step });
+    // Not a StoreError: a technical failure, said as it is.
+    const explained = error instanceof StoreError ? error : new StoreError(english(error instanceof Error ? error.message : String(error)), { step });
 
-    steps.push({ id: step, label: CHECK_LABELS[step], state: "failed", message: explained.message, ...(explained.field ? { field: explained.field } : {}) });
-    failure = { step, message: explained.message, ...(explained.detail ? { detail: explained.detail } : {}) };
+    steps.push({ id: step, label: labelOf(step), state: "failed", message: speak(explained.said), ...(explained.field ? { field: explained.field } : {}) });
+    failure = { step, said: explained.said, ...(explained.detail ? { detail: explained.detail } : {}) };
   };
 
   for (const step of order) {
     if (failure) {
-      steps.push({ id: step, label: CHECK_LABELS[step], state: "skipped" });
+      steps.push({ id: step, label: labelOf(step), state: "skipped" });
       continue;
     }
     try {
@@ -86,13 +97,13 @@ export async function runCheck(store: MediaStore, options: CheckOptions = {}): P
         case "read": {
           const bytes = await store.get(stored!.key);
 
-          if (!bytes) throw new StoreError("The test picture was stored but can't be found again. The service may still be catching up: check again in a minute.", { step });
-          if (store.abilities.address === "key" && !sameBytes(bytes, TEST_PNG)) throw new StoreError("The test picture came back different from what was stored.", { step });
+          if (!bytes) throw new StoreError(say({ id: "dh470eih", defaultMessage: "The test picture was stored but can't be found again. The service may still be catching up: check again in a minute." }), { step });
+          if (store.abilities.address === "key" && !sameBytes(bytes, TEST_PNG)) throw new StoreError(say({ id: "db1aiax6", defaultMessage: "The test picture came back different from what was stored." }), { step });
           break;
         }
         case "list":
           if (!store.abilities.canList || !store.list) {
-            steps.push({ id: step, label: CHECK_LABELS[step], state: "skipped" });
+            steps.push({ id: step, label: labelOf(step), state: "skipped" });
             continue;
           }
           await store.list();
@@ -105,7 +116,7 @@ export async function runCheck(store: MediaStore, options: CheckOptions = {}): P
           stored = null;
           break;
       }
-      steps.push({ id: step, label: CHECK_LABELS[step], state: "ok" });
+      steps.push({ id: step, label: labelOf(step), state: "ok" });
     } catch (error) {
       fail(step, error);
     }
@@ -119,13 +130,21 @@ export async function runCheck(store: MediaStore, options: CheckOptions = {}): P
     } catch {
       const at = steps.find((s) => s.state === "failed");
 
-      if (at) at.message = `${at.message} The test picture “${left.key}” couldn't be removed either; delete it on the service's side.`;
+      const failed = failure as { said: Said } | null;
+
+      if (at && failed) {
+        // i18n: {problem} is why the check failed, a sentence of its own. {name} is the test picture's file name.
+        const also = say({ id: "wg8fn7or", defaultMessage: "{problem} The test picture “{name}” couldn't be removed either; delete it on the service's side." }, { problem: failed.said, name: left.key });
+
+        failed.said = also;
+        at.message = speak(also);
+      }
     }
   }
   if (!failure) return { ok: true, steps };
-  const { message, detail } = failure as { message: string; detail?: string };
+  const { said, detail } = failure as { said: Said; detail?: string };
 
-  return { ok: false, steps, message, ...(detail ? { detail } : {}) };
+  return { ok: false, steps, message: speak(said), ...(detail ? { detail } : {}) };
 }
 
 function sameBytes(a: Uint8Array, b: Uint8Array): boolean {
@@ -134,8 +153,12 @@ function sameBytes(a: Uint8Array, b: Uint8Array): boolean {
 
 async function checkPublic(store: MediaStore, item: StoredItem, doFetch: typeof fetch, timeoutMs: number): Promise<void> {
   const url = store.urlOf(item.key);
-  const problem = (kind: PublicProblem, detail?: string) =>
-    new StoreError(store.publicProblem?.(kind, url) ?? `The public address doesn't serve the test picture (${kind}).`, { step: "public", field: "publicUrl", ...(detail ? { detail } : {}) });
+  const problem = (kind: PublicProblem, detail?: string) => {
+    // i18n: {kind} is a technical word for what went wrong (unreachable, missing, refused, different); it stays as written.
+    const fallback = say({ id: "qbzd4ad6", defaultMessage: "The public address doesn't serve the test picture ({kind})." }, { kind });
+
+    return new StoreError(store.publicProblem?.(kind, url) ?? fallback, { step: "public", field: "publicUrl", ...(detail ? { detail } : {}) });
+  };
   let response: Response;
 
   try {

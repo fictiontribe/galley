@@ -18,7 +18,7 @@ export { createGcpHost, GCP_DEFAULT_REGION, GCP_DISK_GB, GCP_FOLDER, GCP_IMAGE, 
 export type { GcpSize } from "./gcp";
 export { GCP_APIS, GCP_PERMISSIONS, GCP_ROLES, normalizeServiceAccountKey, parseServiceAccountKey, serviceAccountKeyHint } from "./gcp-api";
 export { CLOUDFLARE_COST, createCloudflareEditorHost } from "./cloudflare";
-export { CLOUDFLARE_API, gapSentence } from "./cloudflare-api";
+export { CLOUDFLARE_API } from "./cloudflare-api";
 export { createOwnServerHost, OWN_SERVER_COST } from "./own-server";
 export { recordComment, TAG_KEY } from "./tag";
 export { recordPath, setupCodePath } from "./record";

@@ -98,5 +98,6 @@ back, so a retry can keep failing: the toast tells people to reload the page if 
 
 ## The server
 
-The server's messages get their own catalogs in its `src/locales`, made by the same tool with the
-same kind of ids, so they never ship to the browser.
+The server's messages have their own catalogs, in `packages/core/src/locales` (its README), made by
+the same tool with the same kind of ids from core's, the server's and import-wordpress's sources.
+They never ship to the browser: `scripts/i18n/check-web-bundle.mjs` fails CI if one does.

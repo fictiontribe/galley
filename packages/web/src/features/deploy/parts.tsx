@@ -62,8 +62,8 @@ export function DeployProgress({ job, intent }: { job: Job | null; intent: Setup
       <div className="deploy-progress__bar" aria-hidden="true">
         <span style={{ inlineSize: `${percent}%` }} />
       </div>
-      {/* i18n-server-text: compares the job detail with the server's English "Getting ready…" and says it in this editor's words. */}
-      <p className="deploy-progress__detail">{job?.detail && job.detail !== "Getting ready…" ? job.detail : /* i18n: Under the progress steps while putting the site online or making a preview link, before the host reports anything. */ intl.formatMessage({ id: "fabspc00", defaultMessage: "Getting ready…" })}</p>
+      {/* Until the job says what it is doing (progress past its start), this editor says it is getting ready. */}
+      <p className="deploy-progress__detail">{job?.detail && (job.progress ?? 0) > 0 ? job.detail : /* i18n: Under the progress steps while putting the site online or making a preview link, before the host reports anything. */ intl.formatMessage({ id: "fabspc00", defaultMessage: "Getting ready…" })}</p>
     </div>
   );
 }

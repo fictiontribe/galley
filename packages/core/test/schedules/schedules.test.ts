@@ -8,6 +8,7 @@ import { asEngine, BUILD_MODE_REFUSAL, SITE_SETTINGS_REFUSAL, withCaller } from 
 import { createEventBus, createSiteService } from "../../src/site";
 import { createScheduleService, isEntryLiveAt, normalizeFutureSchedule, parsePublishAt, renderScheduleWorkflow } from "../../src/schedules";
 import { withAccountAuthor } from "../../src/workspace/author";
+import { englishOf } from "../../src/messages/said";
 
 const starter = fileURLToPath(new URL("../../../../starters/astro-starter", import.meta.url));
 const dirs: string[] = [];
@@ -225,7 +226,7 @@ describe("ScheduleService", () => {
             holdOutOfWorkingTree: false,
           })
         )
-      ).rejects.toMatchObject({ code: "forbidden", message: SITE_SETTINGS_REFUSAL });
+      ).rejects.toMatchObject({ code: "forbidden", message: englishOf(SITE_SETTINGS_REFUSAL) });
       expect(await schedules.list(site)).toHaveLength(0);
       writeFileSync(cfgPath, origCfg, "utf8");
 
@@ -241,7 +242,7 @@ describe("ScheduleService", () => {
             holdOutOfWorkingTree: false,
           })
         )
-      ).rejects.toMatchObject({ code: "forbidden", message: BUILD_MODE_REFUSAL });
+      ).rejects.toMatchObject({ code: "forbidden", message: englishOf(BUILD_MODE_REFUSAL) });
       rmSync(join(root, buildFile), { force: true });
 
       // 4. Symlinks are refused during create and execution.

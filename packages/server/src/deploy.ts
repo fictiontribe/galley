@@ -6,7 +6,7 @@
  * the key into a 400 — a 401 would tell the UI the *app* session ended.
  */
 import { z } from "zod";
-import { GalleyError } from "@galley/core";
+import { GalleyError, say } from "@galley/core";
 import { DeployError, shapeForHttp, type DeployService } from "@galley/core/deploy";
 import type { SiteService } from "@galley/core/types";
 import { notFound } from "./errors";
@@ -58,14 +58,14 @@ export const deploymentsQuery = z.object({ limit: z.coerce.number().int().min(1)
 function deployOf(ctx: RouteContext): DeployService {
   const deploy = ctx.services.deploy;
 
-  if (!deploy) throw notFound("Putting sites online isn't available on this server.");
+  if (!deploy) throw notFound(say({ id: "kfcy0227", defaultMessage: "Putting sites online isn't available on this server." }));
   return deploy;
 }
 
 async function siteOf(c: Parameters<RouteTable["GET /api/sites/:siteId"]>[0], ctx: RouteContext): Promise<SiteService> {
   const site = await ctx.services.registry.get(c.req.param("siteId") ?? "");
 
-  if (!site) throw notFound("That site isn't open here. Open it again from the Sites screen.");
+  if (!site) throw notFound(say({ id: "cc8ldvtk", defaultMessage: "That site isn't open here. Open it again from the Sites screen." }));
   return site;
 }
 
@@ -153,7 +153,7 @@ export const deployRoutes: Pick<RouteTable, DeployRouteKey> = {
     const site = await siteOf(c, ctx);
     const deploymentId = (c.req.param("deploymentId") ?? "").trim();
 
-    if (!deploymentId || deploymentId.length > 200) throw new GalleyError("invalid", "Choose a deployment to make live.");
+    if (!deploymentId || deploymentId.length > 200) throw new GalleyError("invalid", say({ id: "xrholxe2", defaultMessage: "Choose a deployment to make live." }));
     return host(() => deploy.promote(site, deploymentId));
   },
 };

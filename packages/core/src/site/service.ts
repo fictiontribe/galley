@@ -36,7 +36,7 @@ import {
 } from "../content/index";
 import { listCollectionFiles } from "../content/entries/files";
 import type { ContentIndex, ValidationContext } from "../content/index";
-import { GalleyError } from "../errors";
+import { GalleyError, saidOf } from "../errors";
 import type {
   CatchUpResult,
   ChangeOrigin,
@@ -98,6 +98,8 @@ import { resolvePublishConfig, type PublishFacts } from "./publish-config";
 import { createKeyedLock, folderName, prettifyName } from "./util";
 import { isStoreAddress, type SiteMediaRouter } from "../media-storage/router";
 import { mayBeShown } from "../workspace/policy";
+import { english, say, type Said } from "../messages/said";
+import { speak } from "../messages/language";
 
 type Author = { name: string; email: string } | null;
 
@@ -256,9 +258,14 @@ const DEPENDENCY_FILES = new Set(["package.json", "package-lock.json", "npm-shri
 /** Text files above this size are not indexed (matches the index's own source limit). */
 const MAX_INDEX_BYTES = 6 * 1024 * 1024;
 
-const NOT_CONTENT = "This file isn't part of any collection, so it can't be opened as content.";
-const BUILD_OFF = "Build mode is turned off for this site, so only its content can be changed. The site's settings (ai.allowBuild) control it.";
-const GONE = "This item no longer exists. It may have been moved or deleted.";
+const NOT_CONTENT = say({ id: "k0t9c8cd", defaultMessage: "This file isn't part of any collection, so it can't be opened as content." });
+const BUILD_OFF = say({ id: "o5d4g8bg", defaultMessage: "Build mode is turned off for this site, so only its content can be changed. The site's settings (ai.allowBuild) control it." });
+/** Problems a settings validator found (each names the setting, in the validator's English), said as one sentence. */
+function settingsProblems(errors: string[]): Said {
+  // i18n: {problems} lists each problem, naming the setting; it stays in English.
+  return say({ id: "xbjgvb33", defaultMessage: "The site settings have {count, plural, =1 {a problem} other {# problems}}: {problems}" }, { count: errors.length, problems: errors.join(" ") });
+}
+const GONE = say({ id: "k7ojlkrj", defaultMessage: "This item no longer exists. It may have been moved or deleted." });
 
 function siteName(root: string, detected: SiteModel, config: GalleyConfig | null): string {
   if (config?.name?.trim()) return config.name.trim();
@@ -655,30 +662,31 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
   async function fromTemplate(collection: Collection, path: string, input: CreateEntryInput): Promise<string> {
     const template = (model.templates ?? []).find((candidate) => candidate.id === input.template);
 
-    if (!template) throw new GalleyError("invalid", "That template isn't one of this site's templates.", String(input.template));
+    if (!template) throw new GalleyError("invalid", say({ id: "x0hwkba4", defaultMessage: "That template isn't one of this site's templates." }), String(input.template));
     if (template.collection !== collection.id) {
-      throw new GalleyError("invalid", `The template “${template.label}” is for a different kind of entry, not a ${collection.singular}.`, template.id);
+      throw new GalleyError("invalid", say({ id: "mbhwut7v", defaultMessage: "The template “{label}” is for a different kind of entry, not a {singular}." }, { label: template.label, singular: collection.singular }), template.id);
     }
     const format = formatForPath(path) ?? collection.format;
 
     if ((formatForPath(template.file) ?? collection.format) !== format) {
-      throw new GalleyError("invalid", `The template “${template.label}” is in a different file format from this collection's entries, so it can't be used.`, template.file);
+      throw new GalleyError("invalid", say({ id: "dxwb1j5p", defaultMessage: "The template “{label}” is in a different file format from this collection's entries, so it can't be used." }, { label: template.label }), template.file);
     }
     let raw: string;
 
     // The settings name the file, and what it holds becomes the new entry: never a secrets file or one of the version history's own.
-    if (!mayBeShown(template.file)) throw new GalleyError("forbidden", `The template “${template.label}” names a file that can't be used as a template.`, template.file);
+    if (!mayBeShown(template.file)) throw new GalleyError("forbidden", say({ id: "m6as4qwk", defaultMessage: "The template “{label}” names a file that can't be used as a template." }, { label: template.label }), template.file);
     try {
       raw = await workspace.readText(template.file);
     } catch (error) {
       if (error instanceof GalleyError && error.code === "not-found") {
-        throw new GalleyError("not-found", `The template “${template.label}” is missing its file (${template.file}).`, template.file);
+        throw new GalleyError("not-found", say({ id: "jbc774vr", defaultMessage: "The template “{label}” is missing its file ({file})." }, { label: template.label, file: template.file }), template.file);
       }
       throw error;
     }
     const parsed = parseDocument(raw, format);
 
-    if (parsed.errors.length > 0) throw new GalleyError("invalid", `The template “${template.label}” can't be read: ${parsed.errors[0]}`, template.file);
+    // i18n: {label} is the template's name. {problem} is the file parser's own description of what is wrong, in English.
+    if (parsed.errors.length > 0) throw new GalleyError("invalid", say({ id: "oarcdgvq", defaultMessage: "The template “{label}” can't be read: {problem}" }, { label: template.label, problem: parsed.errors[0]! }), template.file);
     const ops: EditOp[] = Object.entries(input.data ?? {})
       .filter(([key, value]) => JSON.stringify(parsed.data[key]) !== JSON.stringify(value))
       .map(([key, value]) => ({ op: "set", path: [key], value }));
@@ -800,7 +808,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
    * refusal says more); a save from the page, or the assistant in a content
    * conversation, is refused here.
    */
-  function heldWriteRefusal(input: { path: string; collection: Collection | null; before: string | null; after: string | null; write: ContentWrite }): string | null {
+  function heldWriteRefusal(input: { path: string; collection: Collection | null; before: string | null; after: string | null; write: ContentWrite }): Said | null {
     const named = input.path;
     const real = realOf(named);
     const held = heldBelowBuild(input.write);
@@ -863,7 +871,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
     }
   }
 
-  const SETTINGS_CHANGED = "The site's settings changed since they were opened, so nothing was saved. Open them again, then make the change again.";
+  const SETTINGS_CHANGED = say({ id: "jhkjgnue", defaultMessage: "The site's settings changed since they were opened, so nothing was saved. Open them again, then make the change again." });
 
   /** The settings file as it is, or null when the site has none yet. */
   async function readSettingsFile(): Promise<Uint8Array | null> {
@@ -935,7 +943,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
    * wait for the install instead: a round is skipped, Get latest says so.
    */
   const previewInstalling = () => preview?.status().state === "installing";
-  const INSTALLING = "The preview is still installing the site's dependencies. Get the latest versions once it has finished.";
+  const INSTALLING = say({ id: "zzz70m80", defaultMessage: "The preview is still installing the site's dependencies. Get the latest versions once it has finished." });
 
   /** Set while newer versions are changing the files: a start asked for meanwhile waits for it (the preview's holdStart). */
   let bringingIn: { done: Promise<void>; finish: () => void } | null = null;
@@ -1097,7 +1105,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
     async saveConfig(config, options = {}) {
       // An assistant or AI tool changing the site's settings is a build-mode change.
       if (options.mode === "content") {
-        throw new GalleyError("forbidden", "Changing the site's settings needs build mode. Content mode can change pages, posts, data files and images only.");
+        throw new GalleyError("forbidden", say({ id: "rxyxfdxs", defaultMessage: "Changing the site's settings needs build mode. Content mode can change pages, posts, data files and images only." }));
       }
       if (options.mode === "build") requireBuildMode();
       if (options.mode === "build" && !model.ai.allowBuild) throw new GalleyError("forbidden", BUILD_OFF);
@@ -1108,7 +1116,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
       if (!result.ok) {
         throw new GalleyError(
           "invalid",
-          `The site settings have ${result.errors.length === 1 ? "a problem" : `${result.errors.length} problems`}: ${result.errors.join(" ")}`,
+          settingsProblems(result.errors),
           result.errors.join("\n")
         );
       }
@@ -1142,7 +1150,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
       if (options.mode === "build") requireBuildMode();
       const target = requireCollection(path);
 
-      if (!Array.isArray(ops)) throw new GalleyError("invalid", "The edit didn't say what to change.");
+      if (!Array.isArray(ops)) throw new GalleyError("invalid", say({ id: "yaqne9p0", defaultMessage: "The edit didn't say what to change." }));
       return editing(target.path, async () => {
         const read = await readEntryBytes(target.path);
         const raw = Buffer.from(read).toString("utf8");
@@ -1167,12 +1175,14 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
         const reason = heldWriteRefusal({ path: target.path, collection: target.collection, before: raw, after: result.content, write: { origin: options.origin ?? "user", ...(options.mode ? { mode: options.mode } : {}) } });
 
         if (reason) {
-          return { entry: await entryFromText(target.path, raw), applied: 0, refused: [...refused, ...kept.filter((item) => !refused.some((r) => r.index === item.index)).map((item) => ({ ...item, reason }))].sort((a, b) => a.index - b.index) };
+          const said = speak(reason);
+
+          return { entry: await entryFromText(target.path, raw), applied: 0, refused: [...refused, ...kept.filter((item) => !refused.some((r) => r.index === item.index)).map((item) => ({ ...item, reason: said }))].sort((a, b) => a.index - b.index) };
         }
         // A structural edit that leaves a readable file unreadable is a bug
         // somewhere below us; never let it reach the disk.
         if (parseDocument(raw, format).errors.length === 0 && parseDocument(result.content, format).errors.length > 0) {
-          const reason = "This change would have left the page unreadable, so nothing was changed.";
+          const reason = speak(say({ id: "m1uo6yc2", defaultMessage: "This change would have left the page unreadable, so nothing was changed." }));
 
           return {
             entry: await entryFromText(target.path, raw),
@@ -1193,9 +1203,9 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
       if (options.mode === "build") requireBuildMode();
       const collection = model.collections.find((candidate) => candidate.id === input?.collection);
 
-      if (!collection) throw new GalleyError("not-found", "That collection doesn't exist on this site.", String(input?.collection));
+      if (!collection) throw new GalleyError("not-found", say({ id: "a8g84toj", defaultMessage: "That collection doesn't exist on this site." }), String(input?.collection));
       if (collection.kind === "data" || !collection.create) {
-        throw new GalleyError("forbidden", `New items can't be added to ${collection.label} from here.`, collection.id);
+        throw new GalleyError("forbidden", say({ id: "zpy7m49v", defaultMessage: "New items can't be added to {label} from here." }, { label: collection.label }), collection.id);
       }
       const slug = normalizeSlug(String(input.slug ?? ""));
       const path = pathForSlug(collection, slug);
@@ -1203,13 +1213,13 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
       // A slug the collection's pattern doesn't cover (a nested slug in a flat
       // folder) would write a file the site never shows.
       if (collectionForPath(model, path)?.id !== collection.id) {
-        throw new GalleyError("invalid", `That address can't be used for a ${collection.singular}. Use plain words without slashes.`, path);
+        throw new GalleyError("invalid", say({ id: "lcckr4ir", defaultMessage: "That address can't be used for a {singular}. Use plain words without slashes." }, { singular: collection.singular }), path);
       }
       const text = input.template !== undefined ? await fromTemplate(collection, path, input) : serializeEntry(collection, input.data ?? {}, input.body);
       const codeRefusal = heldWriteRefusal({ path, collection, before: null, after: text, write: { origin: options.origin ?? "user", ...(options.mode ? { mode: options.mode } : {}) } });
 
       if (codeRefusal) throw new GalleyError("forbidden", codeRefusal, path);
-      const taken = new GalleyError("conflict", `A ${collection.singular} with that address already exists. Choose a different name.`, path);
+      const taken = new GalleyError("conflict", say({ id: "kcshl19h", defaultMessage: "A {singular} with that address already exists. Choose a different name." }, { singular: collection.singular }), path);
 
       return pathLock(path, async () => {
         if (await workspace.exists(path)) throw taken;
@@ -1227,7 +1237,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
       const target = requireCollection(path);
 
       if (target.collection.kind === "data") {
-        throw new GalleyError("forbidden", `${target.collection.label} can be edited but not deleted.`, target.path);
+        throw new GalleyError("forbidden", say({ id: "nrd0q1px", defaultMessage: "{label} can be edited but not deleted." }, { label: target.collection.label }), target.path);
       }
       // A delete held below build level may remove only what it could write.
       const held = heldWriteRefusal({ path: target.path, collection: target.collection, before: null, after: null, write: { origin: options.origin ?? "user", ...(options.mode ? { mode: options.mode } : {}) } });
@@ -1290,7 +1300,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
       const bytes = await workspace.readBytes(normalized);
 
       if (isBinary(bytes)) {
-        throw new GalleyError("invalid", "This file isn't text (it may be an image or another kind of file), so it can't be opened here.", normalized);
+        throw new GalleyError("invalid", say({ id: "xdi1d1bl", defaultMessage: "This file isn't text (it may be an image or another kind of file), so it can't be opened here." }), normalized);
       }
       return { path: normalized, content: Buffer.from(bytes).toString("utf8"), hash: hashContent(bytes), binary: false };
     },
@@ -1383,7 +1393,11 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
       const storeUploads = deps.media
         ? await deps.media.pending(service).catch((error: unknown) => {
             // Said plainly in Proof rather than shown as nothing.
-            problem = `The uploads in the site's media storage couldn't be looked up just now: ${error instanceof Error ? error.message : String(error)}`;
+            const reason = saidOf(error, english(error instanceof Error ? error.message : String(error)));
+            // i18n: Shown in Proof. {reason} is the storage's own sentence for what went wrong.
+            const said = say({ id: "gk5y9wso", defaultMessage: "The uploads in the site's media storage couldn't be looked up just now: {reason}" }, { reason });
+
+            problem = speak(said);
             return [];
           })
         : [];
@@ -1410,7 +1424,8 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
       if (deps.hooks?.beforeDiscard && targets.length > 0) {
         const refusal = await deps.hooks.beforeDiscard({ siteId: deps.id, paths: targets, actor });
 
-        if (typeof refusal === "string" && refusal.trim().length > 0) throw new GalleyError("forbidden", refusal);
+        // A plugin's own words: not ours to translate.
+        if (typeof refusal === "string" && refusal.trim().length > 0) throw new GalleyError("forbidden", english(refusal));
       }
       notifyActivity({ kind: "discard", phase: "start", actor, paths: targets });
       let failed = false;
@@ -1560,7 +1575,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
 
       try {
         const result = await workspace.catchUp(aroundBringIn()).catch((error: unknown) => {
-          if (error instanceof GalleyError && error.code === "busy" && error.message === INSTALLING) return null;
+          if (error instanceof GalleyError && error.code === "busy" && error.says(INSTALLING)) return null;
           throw error;
         });
 
@@ -1641,7 +1656,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
       if (options.mode === "build") requireBuildMode();
       if (options.mode === "build" && !model.ai.allowBuild) throw new GalleyError("forbidden", BUILD_OFF);
       if (!model.build) {
-        throw new GalleyError("unconfigured", "This site has no build command yet. Add one in the site settings (for example “npm run build”).");
+        throw new GalleyError("unconfigured", say({ id: "ytwwbqfs", defaultMessage: "This site has no build command yet. Add one in the site settings (for example “npm run build”)." }));
       }
       return runBuild(root, model.build.command, model.environment ? { env: model.environment } : {});
     },
@@ -1678,7 +1693,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
     const kind = entry?.kind as keyof typeof SITE_SETTINGS_RECORDS;
     const route = Object.hasOwn(SITE_SETTINGS_RECORDS, kind) ? SITE_SETTINGS_RECORDS[kind] : null;
 
-    if (!route) throw new GalleyError("invalid", "That isn't something the engine records in the site's settings.");
+    if (!route) throw new GalleyError("invalid", say({ id: "n057a0j2", defaultMessage: "That isn't something the engine records in the site's settings." }));
     requireLevel(levelFor(route) ?? "edit");
     // The record's keys, applied to the file as it is; when the file changed between reading it and writing it, applied again.
     await editing(PRODUCT.configFile, async () => {
@@ -1686,7 +1701,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
       const current = previous === null ? {} : ((await readConfig(root)) ?? {});
       const result = validateConfig(applyRecord(current, entry, model));
 
-      if (!result.ok) throw new GalleyError("invalid", `The site settings have ${result.errors.length === 1 ? "a problem" : `${result.errors.length} problems`}: ${result.errors.join(" ")}`, result.errors.join("\n"));
+      if (!result.ok) throw new GalleyError("invalid", settingsProblems(result.errors), result.errors.join("\n"));
       await writeSettingsFile(previous, updateConfigText(previous ? Buffer.from(previous).toString("utf8") : null, result.config), "user");
     });
     await settled();

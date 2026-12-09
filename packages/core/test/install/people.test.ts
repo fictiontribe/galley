@@ -16,6 +16,7 @@ import { ASK_ANOTHER_OWNER, createPeople, LAST_OWNER, LINK_REFUSED, type PeopleS
 import { openInstallState, sha256Hex, STATE_FILE, type InstallStore } from "../../src/install/state";
 import { INSTALL_SCHEMA_VERSION } from "../../src/install/types";
 import { tempDir } from "./helpers";
+import { englishOf } from "../../src/messages/said";
 
 const PASSWORD = "correct horse battery staple";
 const OTHER = "another long password here";
@@ -355,8 +356,8 @@ describe("invitations", () => {
     expect(people.list().invitations).toEqual([]);
     expect(store.read().links).toEqual([]);
     for (const code of [link.code, "A".repeat(43), "short", "", link.code.toLowerCase()]) {
-      expect((await refusal(() => people.checkLink(code))).message).toBe(LINK_REFUSED);
-      expect((await refusal(people.useLink(code, { password: PASSWORD, name: "Again" }))).message).toBe(LINK_REFUSED);
+      expect((await refusal(() => people.checkLink(code))).message).toBe(englishOf(LINK_REFUSED));
+      expect((await refusal(people.useLink(code, { password: PASSWORD, name: "Again" }))).message).toBe(englishOf(LINK_REFUSED));
     }
   });
 
@@ -366,13 +367,13 @@ describe("invitations", () => {
     const back = await people.invite(owner.id, { email: "back@example.com", role: "contributor" });
 
     expect(await people.cancelInvitation(owner.id, back.invitation.id)).toMatchObject({ email: "back@example.com" });
-    expect((await refusal(() => people.checkLink(back.link.code))).message).toBe(LINK_REFUSED);
+    expect((await refusal(() => people.checkLink(back.link.code))).message).toBe(englishOf(LINK_REFUSED));
     expect((await refusal(people.cancelInvitation(owner.id, back.invitation.id))).code).toBe("not-found");
     time.advance(INVITATION_DAYS * 24 * 60 * 60_000 - 1000);
     expect(people.checkLink(late.link.code).kind).toBe("invitation");
     time.advance(2000);
-    expect((await refusal(() => people.checkLink(late.link.code))).message).toBe(LINK_REFUSED);
-    expect((await refusal(people.useLink(late.link.code, { password: PASSWORD, name: "Late" }))).message).toBe(LINK_REFUSED);
+    expect((await refusal(() => people.checkLink(late.link.code))).message).toBe(englishOf(LINK_REFUSED));
+    expect((await refusal(people.useLink(late.link.code, { password: PASSWORD, name: "Late" }))).message).toBe(englishOf(LINK_REFUSED));
     expect(people.list().invitations).toEqual([]);
     // An invitation that ran out no longer blocks a new one to the same address.
     expect((await people.invite(owner.id, { email: "late@example.com", role: "contributor" })).invitation.email).toBe("late@example.com");
@@ -407,7 +408,7 @@ describe("new-password links", () => {
     const owners = { id: "sams-browser", issuedAt: store.nextIssuedAt(time.now(), owner.id), accountId: owner.id };
 
     expect(Date.parse(second.link.expiresAt) - time.now()).toBe(PASSWORD_LINK_MINUTES * 60_000);
-    expect((await refusal(() => people.checkLink(first.link.code))).message).toBe(LINK_REFUSED);
+    expect((await refusal(() => people.checkLink(first.link.code))).message).toBe(englishOf(LINK_REFUSED));
     expect(people.checkLink(second.link.code)).toEqual({ kind: "password", email: "ed@example.com", expiresAt: second.link.expiresAt });
     // The old password works until the link is used.
     expect((await people.verify("ed@example.com", PASSWORD)).ok).toBe(true);
@@ -420,7 +421,7 @@ describe("new-password links", () => {
     expect((await people.verify("ed@example.com", OTHER)).ok).toBe(true);
     expect(store.sessionValid(before)).toBe(false);
     expect(store.sessionValid(owners)).toBe(true);
-    expect((await refusal(people.useLink(second.link.code, { password: PASSWORD }))).message).toBe(LINK_REFUSED);
+    expect((await refusal(people.useLink(second.link.code, { password: PASSWORD }))).message).toBe(englishOf(LINK_REFUSED));
     // Invitations aren't listed with them, and a link never shows up in the People list.
     expect(people.list().invitations).toEqual([]);
   });
@@ -435,16 +436,16 @@ describe("new-password links", () => {
 
     await people.change(owner.id, ed.id, { disabled: true });
     await people.remove(owner.id, cy.id);
-    expect((await refusal(() => people.checkLink(off.link.code))).message).toBe(LINK_REFUSED);
-    expect((await refusal(() => people.checkLink(gone.link.code))).message).toBe(LINK_REFUSED);
+    expect((await refusal(() => people.checkLink(off.link.code))).message).toBe(englishOf(LINK_REFUSED));
+    expect((await refusal(() => people.checkLink(gone.link.code))).message).toBe(englishOf(LINK_REFUSED));
     // Switched back on, the old link stays dead: it was ended with the switch-off.
     await people.change(owner.id, ed.id, { disabled: false });
-    expect((await refusal(() => people.checkLink(off.link.code))).message).toBe(LINK_REFUSED);
+    expect((await refusal(() => people.checkLink(off.link.code))).message).toBe(englishOf(LINK_REFUSED));
     // A switched-off account gets no new link from an owner.
     await people.change(owner.id, ed.id, { disabled: true });
     expect((await refusal(people.passwordLink(owner.id, ed.id))).message).toMatch(/switched off/);
     time.advance(PASSWORD_LINK_MINUTES * 60_000 + 1);
-    expect((await refusal(people.useLink(expiring.link.code, { password: OTHER }))).message).toBe(LINK_REFUSED);
+    expect((await refusal(people.useLink(expiring.link.code, { password: OTHER }))).message).toBe(englishOf(LINK_REFUSED));
   });
 
   it("“forgot my password” makes one only for an enabled account, and says nothing either way", async () => {
@@ -470,7 +471,7 @@ describe("roles, switching off and removing", () => {
 
     // Nobody changes their own role, switches themselves off or removes themselves.
     for (const attempt of [people.change(owner.id, owner.id, { role: "editor" }), people.change(owner.id, owner.id, { disabled: true }), people.remove(owner.id, owner.id)]) {
-      expect((await refusal(attempt)).message).toBe(ASK_ANOTHER_OWNER);
+      expect((await refusal(attempt)).message).toBe(englishOf(ASK_ANOTHER_OWNER));
     }
     // Two owners: one can be switched off. Then the other is the last one who can sign in.
     const { before, after } = await people.change(owner.id, second.id, { disabled: true });
@@ -478,7 +479,7 @@ describe("roles, switching off and removing", () => {
     expect(before.disabled).toBe(false);
     expect(after.disabled).toBe(true);
     for (const attempt of [people.change(ed.id, owner.id, { role: "editor" }), people.change(ed.id, owner.id, { disabled: true }), people.remove(ed.id, owner.id)]) {
-      expect((await refusal(attempt)).message).toBe(LAST_OWNER);
+      expect((await refusal(attempt)).message).toBe(englishOf(LAST_OWNER));
     }
     // A switched-off owner doesn't count as one who can sign in, but can be removed.
     expect(await people.remove(owner.id, second.id)).toMatchObject({ id: second.id });

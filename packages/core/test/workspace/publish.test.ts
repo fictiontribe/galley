@@ -3,8 +3,12 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { git, type GitCommandError } from "../../src/workspace/git";
 import { compareUrl, createWorkspace, parseRemoteUrl, redactRemoteUrl, type Workspace } from "../../src/workspace/index";
-import { classifyLookError, classifyPullError } from "../../src/workspace/publish";
+import { englishOf } from "../../src/messages/said";
+import { classifyLookError as lookError, classifyPullError as pullError } from "../../src/workspace/publish";
 import { addBareRemote, cleanupAll, makeRepo, PUBLISH, sh, tempDir, WRITABLE, writeTree } from "./helpers";
+
+const classifyLookError = (stderr: string, timedOut: boolean): string => englishOf(lookError(stderr, timedOut));
+const classifyPullError = (stderr: string, timedOut: boolean): string => englishOf(pullError(stderr, timedOut));
 
 /**
  * Each test here runs dozens of real git processes one after another (60 for

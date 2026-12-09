@@ -14,6 +14,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PRODUCT, VERSION } from "@galley/core/brand";
 import { ImportError } from "../errors";
+import { english, say, type Said } from "@galley/core";
 
 export const USER_AGENT = `${PRODUCT.name}-WordPress-Import/${VERSION} (static site migration; read-only)`;
 
@@ -101,7 +102,7 @@ function sleep(ms: number, signal?: AbortSignal): Promise<void> {
 }
 
 function aborted(): ImportError {
-  return new ImportError("aborted", "The import was stopped. Nothing more was fetched.");
+  return new ImportError("aborted", say({ id: "rjam27hu", defaultMessage: "The import was stopped. Nothing more was fetched." }));
 }
 
 /** Connection failures waiting can't fix: nothing listening, no such host, the wrong protocol, a bad certificate. */
@@ -201,7 +202,11 @@ export function createFetcher(options: FetcherOptions = {}): Fetcher {
       } catch (error) {
         if (options.signal?.aborted) throw aborted();
         // The server's address guard said no: retrying can't change that, and the person needs its words.
-        if (error instanceof Error && error.name === "OutboundRefused") throw new ImportError("refused", error.message, (error as Error & { detail?: string }).detail);
+        if (error instanceof Error && error.name === "OutboundRefused") {
+          const refused = error as Error & { said?: Said; detail?: string };
+
+          throw new ImportError("refused", refused.said ?? english(error.message), refused.detail);
+        }
         failure = error;
       }
       if (response && !RETRY_STATUSES.has(response.status)) return response;
@@ -209,7 +214,7 @@ export function createFetcher(options: FetcherOptions = {}): Fetcher {
         if (response) return response;
         throw new ImportError(
           "unreachable",
-          "The site didn't answer. Check the address and your connection, then try again — what was already fetched is kept.",
+          say({ id: "nyf2glit", defaultMessage: "The site didn't answer. Check the address and your connection, then try again — what was already fetched is kept." }),
           failure instanceof Error ? `${url}: ${failure.message}` : url
         );
       }

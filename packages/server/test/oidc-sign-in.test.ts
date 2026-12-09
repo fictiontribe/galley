@@ -10,6 +10,7 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { afterAll, describe, expect, it, vi } from "vitest";
+import { englishOf } from "@galley/core/messages";
 import { APP_SECRET_ENV_NAMES, NO_PASSWORD_FOR_PROVIDER_ACCOUNT, needsName, sha256Hex, type AccountSession } from "@galley/core/install";
 import { readSession, SESSION_MAX_AGE_S } from "../src/auth";
 import { RETURN_PATH_LIMIT, safeReturnPath } from "../src/oidc/cookie";
@@ -659,14 +660,14 @@ describe("the accounts", () => {
     // An owner's link.
     const link = await call(port, "POST", `/api/people/${pat.id}/password-link`, { cookie: owner.cookies[0]! });
 
-    expect([link.status, link.body.error.message]).toEqual([409, NO_PASSWORD_FOR_PROVIDER_ACCOUNT]);
+    expect([link.status, link.body.error.message]).toEqual([409, englishOf(NO_PASSWORD_FOR_PROVIDER_ACCOUNT)]);
     // A link that exists anyway (made before the provider was set up): refused when used, the password still none.
     await install.store.update((draft) => {
       draft.links.push({ id: "earlier", kind: "password", codeSha256: sha256Hex(EARLIER_CODE), email: "pat@example.com", role: null, accountId: pat.id, createdBy: null, createdByName: "", createdAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 3_600_000).toISOString(), emailed: false });
     });
     const used = await call(port, "POST", "/api/auth/link", { body: { code: EARLIER_CODE, password: "a password of their own here" } });
 
-    expect([used.status, used.body.error.message]).toEqual([409, NO_PASSWORD_FOR_PROVIDER_ACCOUNT]);
+    expect([used.status, used.body.error.message]).toEqual([409, englishOf(NO_PASSWORD_FOR_PROVIDER_ACCOUNT)]);
     expect(install.store.account(pat.id)!.passwordHash).toBeNull();
     // The server's way back in, for an owner who signs in through the provider: a link that signs them in and sets no password.
     await server.close();

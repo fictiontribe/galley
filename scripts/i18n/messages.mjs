@@ -3,9 +3,10 @@
 // used: an object literal with a `defaultMessage` (in intl.formatMessage(…), in message({…}), in a
 // module constant, passed to any helper) or a JSX element with a defaultMessage attribute. Its
 // English stays in the source. Its `id` is written once, by extract, and never changes after that.
-// Its note for translators is a comment that starts with `i18n:`, right before the descriptor, the
-// call it is the first argument of, or the property, attribute, constant or return that takes it:
-// en.json carries the note, and the minifier drops it, so it never ships to the people using the app.
+// Its note for translators is a comment that starts with `i18n:`, right before the descriptor, a
+// call or `new` it is an argument of, the property, attribute, constant, return or throw that takes
+// it, or an `if` with no else whose one statement is that return or throw: en.json carries the
+// note, and the minifier drops it, so it never ships to the people using the app.
 //
 //   node scripts/i18n/messages.mjs extract --package <dir>
 //       write an id into each descriptor that has none, move a `description` field into its i18n
@@ -26,6 +27,12 @@
 // A translation (src/locales/<tag>.json) keeps `source`, a hash of the English it was made from, so
 // a change to the English shows as stale; `draft: true` marks one still to be reviewed. A stale
 // translation that isn't a draft would show people the old meaning as if it were checked.
+//
+// extract, check and restamp read `"i18n": { "sources": […], "registry": { "valueModule": "…" } }`
+// from the package's package.json, both optional. `sources` are other package directories, relative
+// to it, whose src is scanned into its catalog too (ids written there, paths named from the
+// package); with `valueModule`, messages.d.ts is a plain module, `export interface MessageValues`,
+// typed with that module's MessageValue.
 import { createHash, randomInt } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -41,6 +48,7 @@ const ts = createRequire(import.meta.url)("typescript");
 /** @typedef {Record<string, { message: string, description?: string, files: string[] }>} English en.json */
 /** @typedef {Record<string, { message: string, source: string, draft?: boolean }>} Translations <tag>.json */
 /** @typedef {{ messages: number, missing: string[], extra: string[], stale: string[], draft: string[], syntax: string[], mismatch: string[], malformed: string[] }} Comparison */
+/** @typedef {{ sources: string[], valueModule: string | undefined }} Config A package's `i18n` in its package.json: the other packages scanned into its catalog, and the module a plain-module registry takes MessageValue from. */
 
 const ENGLISH = "src/locales/en.json";
 const REGISTRY = "src/locales/messages.d.ts";
@@ -75,9 +83,9 @@ function commentText(text, { pos, end, kind }) {
   return inner.replace(/\s+/g, " ").trim();
 }
 
-/** Whether `parent` hands `child` on as its value: a call taking it first, parentheses, `as`, `satisfies`, an arrow function returning it. */
+/** Whether `parent` hands `child` on as its value: a call or `new` taking it as an argument, parentheses, `as`, `satisfies`, an arrow function returning it. */
 const handsOn = (parent, child) =>
-  (ts.isCallExpression(parent) && parent.arguments[0] === child) ||
+  ((ts.isCallExpression(parent) || ts.isNewExpression(parent)) && (parent.arguments?.includes(child) ?? false)) ||
   ts.isParenthesizedExpression(parent) ||
   ts.isAsExpression(parent) ||
   ts.isSatisfiesExpression(parent) ||
@@ -85,9 +93,9 @@ const handsOn = (parent, child) =>
 
 /**
  * The nodes an i18n comment may come right before, innermost first: the descriptor; what hands it
- * on (the call it is the first argument of, and so on); then the property, attribute, lone
- * constant, return or default export that takes the outermost of those. For a JSX element, its
- * attributes.
+ * on (a call or `new` it is an argument of, and so on); then the property, attribute, lone
+ * constant, return, throw or default export that takes the outermost of those, and the `if` with
+ * no else whose then-branch is that return or throw alone. For a JSX element, its attributes.
  */
 function noteAnchors(node, jsx) {
   if (jsx) return [node.attributes];
@@ -97,7 +105,11 @@ function noteAnchors(node, jsx) {
   const parent = outer.parent;
   if (ts.isPropertyAssignment(parent) && parent.initializer === outer) anchors.push(parent);
   else if (ts.isJsxExpression(parent) && ts.isJsxAttribute(parent.parent)) anchors.push(parent.parent);
-  else if (ts.isReturnStatement(parent) || ts.isExportAssignment(parent)) anchors.push(parent);
+  else if (ts.isReturnStatement(parent) || ts.isThrowStatement(parent)) {
+    anchors.push(parent);
+    const branch = ts.isBlock(parent.parent) && parent.parent.statements.length === 1 ? parent.parent : parent;
+    if (ts.isIfStatement(branch.parent) && branch.parent.thenStatement === branch && !branch.parent.elseStatement) anchors.push(branch.parent);
+  } else if (ts.isExportAssignment(parent)) anchors.push(parent);
   else if (ts.isVariableDeclaration(parent) && parent.initializer === outer && parent.parent.declarations.length === 1 && ts.isVariableStatement(parent.parent.parent)) anchors.push(parent.parent.parent);
   return anchors;
 }
@@ -153,7 +165,8 @@ export function findDescriptors(sourceText, fileName) {
   /** @type {Descriptor[]} */
   const descriptors = [];
   const errors = [];
-  const claimed = new Set();
+  /** A note's position → the line of the descriptor it belongs to. */
+  const claimed = new Map();
 
   /** `fields`: a field's name → the node to point at and its value (undefined when it has none, like `{ id }`). `siblings`: the properties or attributes the fields are among. */
   const take = (node, fields, siblings, at, jsx) => {
@@ -180,7 +193,12 @@ export function findDescriptors(sourceText, fileName) {
     }
     const anchors = noteAnchors(node, jsx);
     const note = findNote(sourceText, anchors);
-    if (note) claimed.add(note.at);
+    const first = note ? claimed.get(note.at) : undefined;
+    if (note && first === undefined) claimed.set(note.at, lineOf(node));
+    if (first !== undefined) {
+      const lines = first === lineOf(node) ? `both on line ${first}` : `on lines ${first} and ${lineOf(node)}`;
+      problems.push(`${fileName}:${lineAt(note.at)} this i18n comment is the note of two messages, ${lines}: give each its own note, right before it`);
+    }
     if (note && !note.text) problems.push(`${fileName}:${lineAt(note.at)} the i18n comment is empty`);
     if (note && field !== undefined) problems.push(`${fileName}:${lineOf(node)} has both an i18n comment and a description field; keep the comment`);
     const move = field !== undefined ? moveEdits(file, sourceText, anchors, fields.get("description").at, siblings, field.replace(/\s+/g, " ").trim()) : undefined;
@@ -214,7 +232,7 @@ export function findDescriptors(sourceText, fileName) {
     if (!MARKER.test(marker)) errors.push(`${fileName}:${lineAt(index)} write the note's marker as "i18n:", in lower case with the colon right after it, not ${JSON.stringify(marker)}`);
   }
   for (const { index } of sourceText.matchAll(NOTE_START)) {
-    if (!claimed.has(index)) errors.push(`${fileName}:${lineAt(index)} this i18n comment belongs to no message: put it right before the descriptor, the call that takes it, or the property, attribute, constant or return it is given to`);
+    if (!claimed.has(index)) errors.push(`${fileName}:${lineAt(index)} this i18n comment belongs to no message: put it right before the descriptor, the call that takes it, or the property, attribute, constant, return or throw it is given to`);
   }
   return { descriptors, errors };
 }
@@ -250,24 +268,32 @@ function placeholders(elements, found = new Map()) {
 }
 
 const VALUE_TYPES = { argument: "MessageValue", date: "Date | number", time: "Date | number", select: "string", number: "number", plural: "number", selectordinal: "number", tag: "MessageTag" };
+/** A plain-module registry's messages are formatted to text, which has no tags. */
+const MODULE_VALUE_TYPES = { ...VALUE_TYPES, tag: "never" };
 /** Widest first: a value used two ways gets the later (narrower) type, so `{n}` and `{n, plural, …}` make `n` a number. */
-const NARROWING = ["MessageValue", "Date | number", "string", "number", "MessageTag"];
+const NARROWING = ["MessageValue", "Date | number", "string", "number", "MessageTag", "never"];
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
 
-/** messages.d.ts for an English catalog: each id's values, for react-intl's `FormatjsIntl.MessageArguments`. */
-export function registryText(english) {
+/**
+ * messages.d.ts for an English catalog: each id's values, for react-intl's
+ * `FormatjsIntl.MessageArguments`, or with `valueModule` a plain module's `MessageValues`.
+ */
+export function registryText(english, valueModule) {
+  const types = valueModule === undefined ? VALUE_TYPES : MODULE_VALUE_TYPES;
+  const indent = valueModule === undefined ? "    " : "";
   const entries = Object.keys(english)
     .sort()
     .map((id) => {
       const values = [...placeholders(parse(english[id].message))].map(([name, kinds]) => {
-        const type = [...kinds].map((kind) => VALUE_TYPES[kind]).sort((a, b) => NARROWING.indexOf(b) - NARROWING.indexOf(a))[0];
+        const type = [...kinds].map((kind) => types[kind]).sort((a, b) => NARROWING.indexOf(b) - NARROWING.indexOf(a))[0];
         return `${IDENTIFIER.test(name) ? name : JSON.stringify(name)}: ${type}`;
       });
-      return `      ${JSON.stringify(id)}: {${values.length > 0 ? ` ${values.join("; ")} ` : ""}};`;
+      return `${indent}  ${JSON.stringify(id)}: {${values.length > 0 ? ` ${values.join("; ")} ` : ""}};`;
     });
-  const body = entries.length > 0 ? `{\n${entries.join("\n")}\n    }` : "{}";
-  return `// Generated by \`${EXTRACT}\` from the messages in src. Do not edit.
-import type { MessageTag, MessageValue } from "react-intl";
+  const body = entries.length > 0 ? `{\n${entries.join("\n")}\n${indent}}` : "{}";
+  const header = `// Generated by \`${EXTRACT}\` from the messages in src. Do not edit.\n`;
+  if (valueModule !== undefined) return `${header}import type { MessageValue } from ${JSON.stringify(valueModule)};\n\nexport interface MessageValues ${body}\n`;
+  return `${header}import type { MessageTag, MessageValue } from "react-intl";
 
 declare global {
   namespace FormatjsIntl {
@@ -403,18 +429,32 @@ const writeText = (dir, path, text) => {
   return true;
 };
 
-/** Every source file of the package, relative to it: src/**\/*.{ts,tsx}, without .d.ts files and src/locales. */
-function sourceFiles(dir) {
+/** Every source file of the package and of its `sources`, relative to the package: each one's src/**\/*.{ts,tsx}, without .d.ts files and its src/locales. */
+function sourceFiles(dir, sources) {
   const walk = (folder) => readdirSync(folder, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? walk(join(folder, entry.name)) : [join(folder, entry.name)]));
-  return walk(join(dir, "src"))
-    .map((path) => relative(dir, path).replace(/\\/g, "/"))
-    .filter((path) => /\.tsx?$/.test(path) && !path.endsWith(".d.ts") && !path.startsWith("src/locales/"))
+  const slashed = (path) => path.replace(/\\/g, "/");
+  return [dir, ...sources.map((source) => resolve(dir, source))]
+    .flatMap((root) => walk(join(root, "src")).filter((path) => !slashed(relative(root, path)).startsWith("src/locales/")))
+    .map((path) => slashed(relative(dir, path)))
+    .filter((path) => /\.tsx?$/.test(path) && !path.endsWith(".d.ts"))
     .sort();
 }
 
+/** @returns {{ config: Config, errors: string[] }} The package's `i18n` from its package.json; without one, only its own src, and react-intl's registry. */
+function readConfig(dir) {
+  const i18n = JSON.parse(readText(dir, "package.json") ?? "{}").i18n;
+  const config = { sources: i18n?.sources ?? [], valueModule: i18n?.registry?.valueModule };
+  const errors = [];
+  if (!Array.isArray(config.sources) || !config.sources.every((source) => typeof source === "string" && existsSync(join(resolve(dir, source), "src")))) {
+    errors.push(`i18n.sources in package.json must list package directories, relative to it, that have a src folder: ${JSON.stringify(config.sources)}`);
+  }
+  if (config.valueModule !== undefined && typeof config.valueModule !== "string") errors.push(`i18n.registry.valueModule in package.json must be a module's path: ${JSON.stringify(config.valueModule)}`);
+  return { config, errors };
+}
+
 /** @returns {{ path: string, text: string, descriptors: Descriptor[], errors: string[] }[]} */
-const scan = (dir) =>
-  sourceFiles(dir).map((path) => {
+const scan = (dir, sources) =>
+  sourceFiles(dir, sources).map((path) => {
     const text = readFileSync(join(dir, path), "utf8");
     return { path, text, ...(text.includes("defaultMessage") || /i18n[ \t]*:/i.test(text) ? findDescriptors(text, path) : { descriptors: [], errors: [] }) };
   });
@@ -478,8 +518,8 @@ function changedEnglish(previousText, english) {
   return Object.keys(english).filter((id) => typeof previous[id]?.message === "string" && previous[id].message !== english[id].message);
 }
 
-function extract(dir) {
-  const scanned = scan(dir);
+function extract(dir, { sources, valueModule }) {
+  const scanned = scan(dir, sources);
   const errors = [...scanned.flatMap((file) => file.errors), ...collect(scanned).errors];
   if (errors.length > 0) return failure(errors);
   const newId = idMaker(new Set(scanned.flatMap((file) => file.descriptors.map((descriptor) => descriptor.id)).filter(Boolean)));
@@ -495,7 +535,7 @@ function extract(dir) {
   const changed = changedEnglish(readText(dir, ENGLISH), english);
   const written = [];
   for (const [index, file] of files.entries()) if (file.text !== scanned[index].text && writeText(dir, file.path, file.text)) written.push(file.path);
-  for (const [path, text] of [[ENGLISH, json(english)], [REGISTRY, registryText(english)]]) if (writeText(dir, path, text)) written.push(path);
+  for (const [path, text] of [[ENGLISH, json(english)], [REGISTRY, registryText(english, valueModule)]]) if (writeText(dir, path, text)) written.push(path);
   const moved = inFields(scanned);
   const lines = [`${Object.keys(english).length} messages in ${files.filter((file) => file.descriptors.length > 0).length} files; ${unnamed(scanned)} new ids.`];
   if (moved > 0) lines.push(`Moved ${moved} ${moved === 1 ? "description" : "descriptions"} from a field into an i18n comment.`);
@@ -516,8 +556,8 @@ const COLUMNS = ["messages", "missing", "extra", "stale", "draft", "syntax", "mi
 const ERRORS = ["syntax", "mismatch", "malformed"];
 const STRICT = ["missing", "extra", "stale", "draft"];
 
-function check(dir, strict) {
-  const scanned = scan(dir);
+function check(dir, { sources, valueModule }, strict) {
+  const scanned = scan(dir, sources);
   const { english, errors } = collect(scanned);
   const problems = [...scanned.flatMap((file) => file.errors), ...errors];
   if (problems.length > 0) return failure(problems);
@@ -526,7 +566,7 @@ function check(dir, strict) {
   const failed = [...exactlyOneProblems(english).map((problem) => `en: ${problem}`)];
   const withoutId = unnamed(scanned);
   const described = inFields(scanned);
-  const expected = { [ENGLISH]: json(english), [REGISTRY]: registryText(english), [PSEUDO]: json(pseudoCatalog(english)) };
+  const expected = { [ENGLISH]: json(english), [REGISTRY]: registryText(english, valueModule), [PSEUDO]: json(pseudoCatalog(english)) };
   const outdated = Object.keys(expected).filter((path) => readText(dir, path) !== expected[path]);
   const reasons = outdated.map((path) => `${path} ${readText(dir, path) === undefined ? "is missing" : "differs"}`);
   if (described > 0) reasons.unshift(`${described} ${described === 1 ? "message keeps its" : "messages keep their"} description in a field, which ships to everyone`);
@@ -578,13 +618,13 @@ const USAGE = "usage: node scripts/i18n/messages.mjs <extract|compile|check> --p
  * `source`, so it is no longer stale, and with `reviewed` loses its draft mark. Refuses ids the
  * catalog or the English doesn't have, and translations that don't parse or take other values.
  */
-function restamp(dir, tag, ids, { all, reviewed }) {
+function restamp(dir, { sources }, tag, ids, { all, reviewed }) {
   if (!tag || (ids.length === 0) === !all) return { output: USAGE, code: 2 };
   const path = `src/locales/${tag}.json`;
   if (tag === "en" || path === PSEUDO) return failure([`${path} is made from the source; only translations are restamped.`]);
   const text = readText(dir, path);
   if (text === undefined) return failure([`${path} doesn't exist.`]);
-  const scanned = scan(dir);
+  const scanned = scan(dir, sources);
   const { english, errors } = collect(scanned);
   if (errors.length > 0 || scanned.some((file) => file.errors.length > 0)) return failure([...scanned.flatMap((file) => file.errors), ...errors]);
   let catalog;
@@ -618,14 +658,15 @@ export function run(args) {
   const at = rest.indexOf("--package");
   const dir = at >= 0 ? rest[at + 1] : undefined;
   if (!dir || dir.startsWith("--")) return { output: USAGE, code: 2 };
-  if (command === "extract") return extract(resolve(dir));
-  if (command === "compile") return compile(resolve(dir));
-  if (command === "check") return check(resolve(dir), rest.includes("--strict"));
-  if (command === "restamp") {
-    const [tag, ...ids] = rest.filter((arg, index) => !arg.startsWith("--") && rest[index - 1] !== "--package");
-    return restamp(resolve(dir), tag, ids, { all: rest.includes("--all"), reviewed: rest.includes("--reviewed") });
-  }
-  return { output: USAGE, code: 2 };
+  const root = resolve(dir);
+  if (command === "compile") return compile(root);
+  if (!["extract", "check", "restamp"].includes(command)) return { output: USAGE, code: 2 };
+  const { config, errors } = readConfig(root);
+  if (errors.length > 0) return failure(errors);
+  if (command === "extract") return extract(root, config);
+  if (command === "check") return check(root, config, rest.includes("--strict"));
+  const [tag, ...ids] = rest.filter((arg, index) => !arg.startsWith("--") && rest[index - 1] !== "--package");
+  return restamp(root, config, tag, ids, { all: rest.includes("--all"), reviewed: rest.includes("--reviewed") });
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {

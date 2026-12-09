@@ -10,6 +10,7 @@ import { countLines, isBinary, readIfExists } from "./files";
 import { runGit, splitNul, type Git, type RepoInfo } from "./git";
 import { shownWhereTheyAre } from "./paths";
 import { imageFacts } from "./media";
+import { say } from "../messages/said";
 
 export type PendingStatus = Exclude<ChangeStatus, "clean">;
 
@@ -380,7 +381,7 @@ export async function buildDiff(context: ChangeContext, path: string): Promise<F
   const after = await readIfExists(join(context.root, ...path.split("/")));
 
   if (!before && !after) {
-    throw new GalleyError("not-found", "That file doesn't exist, so there's nothing to compare.", path);
+    throw new GalleyError("not-found", say({ id: "iejxr6vo", defaultMessage: "That file doesn't exist, so there's nothing to compare." }), path);
   }
   const status: PendingStatus = !before ? "added" : !after ? "deleted" : "modified";
   const tooLarge = (before?.length ?? 0) > MAX_DIFF_BYTES || (after?.length ?? 0) > MAX_DIFF_BYTES;

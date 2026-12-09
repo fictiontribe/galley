@@ -27,7 +27,7 @@
 import type { Context, Hono, MiddlewareHandler } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { HTTPException } from "hono/http-exception";
-import { GalleyError, isGalleyError } from "@galley/core";
+import { GalleyError, isGalleyError, mapStrings, say } from "@galley/core";
 import { asOperator, OUTLIVED_REFUSAL, SIGN_IN_ENDED_REFUSAL, withCaller, type AccessLevel, type Account, type AccountRole } from "@galley/core/install";
 import { withSiteScope } from "@galley/core/site";
 import type { SiteService } from "@galley/core/types";
@@ -40,10 +40,10 @@ import { duringGet, guardSite } from "./site";
 import type { StartedExtension, StartedExtensions } from "./run";
 import type { ExtensionCaller, ExtensionRequest, JsonValue, SessionRef } from "./types";
 
-export const NOT_FROM_THE_EDITOR = "That request didn't come from the editor's own page, so it wasn't done.";
+export const NOT_FROM_THE_EDITOR = say({ id: "fu8vhfah", defaultMessage: "That request didn't come from the editor's own page, so it wasn't done." });
 export { isJson } from "./json";
-export const NOT_AN_ADDRESS = "There's nothing at this address.";
-const TOO_MUCH = "That's too much to send in one go.";
+export const NOT_AN_ADDRESS = say({ id: "bfttiowd", defaultMessage: "There's nothing at this address." });
+const TOO_MUCH = say({ id: "io9t16i6", defaultMessage: "That's too much to send in one go." });
 
 /** Who is calling, as the app's own guards worked it out. Null: nobody (the level check has already refused them). */
 export type MountCaller = { kind: "local" } | { kind: "operator" } | { kind: "person"; account: Account; session: SessionInfo };
@@ -82,11 +82,11 @@ async function readBody(c: Context): Promise<unknown> {
   try {
     return JSON.parse(text) as unknown;
   } catch {
-    throw invalid("The request body isn't valid JSON.");
+    throw invalid(say({ id: "eet5equ2", defaultMessage: "The request body isn't valid JSON." }));
   }
 }
 
-export const NOT_RUNNING = "That part of the editor isn't running just now. Try again in a moment; if it stays so, whoever runs this editor needs to restart it.";
+export const NOT_RUNNING = say({ id: "p7fzln0x", defaultMessage: "That part of the editor isn't running just now. Try again in a moment; if it stays so, whoever runs this editor needs to restart it." });
 
 function handlerFor(runtime: StartedExtensions, id: string, mounted: DeclaredRoute, deps: MountDeps): MiddlewareHandler {
   return async (c) => {
@@ -102,7 +102,7 @@ function handlerFor(runtime: StartedExtensions, id: string, mounted: DeclaredRou
     const readOnly = declared.method === "GET";
     const who = deps.callerOf(c);
 
-    if (!who) throw new AuthError("Sign in to continue.");
+    if (!who) throw new AuthError(say({ id: "icnjx0og", defaultMessage: "Sign in to continue." }));
     if (route.person && who.kind === "operator") throw forbidden(NEEDS_A_PERSON);
     const params = c.req.param() as Record<string, string>;
 
@@ -110,7 +110,7 @@ function handlerFor(runtime: StartedExtensions, id: string, mounted: DeclaredRou
     const siteId = declared.siteScoped ? (params.siteId ?? "") : null;
     const site = siteId === null ? null : await deps.site(siteId);
 
-    if (siteId !== null && !site) throw notFound("That site isn't open here. Open it again from the Sites screen.");
+    if (siteId !== null && !site) throw notFound(say({ id: "cc8ldvtk", defaultMessage: "That site isn't open here. Open it again from the Sites screen." }));
     if (site) extension.handed(site.id);
     const read = route.body ? await readBody(c) : undefined;
     const query: Record<string, string | undefined> = Object.create(null) as Record<string, string | undefined>;
@@ -154,18 +154,18 @@ function handlerFor(runtime: StartedExtensions, id: string, mounted: DeclaredRou
       result = await asCaller();
     } catch (error) {
       // Only the editor's own check answers "not signed in": the app sends a person to sign in when it sees a 401, whoever sent it.
-      if (error instanceof AuthError) throw new GalleyError("forbidden", extension.scrub(error.message));
-      if (error instanceof HTTPException && error.status === 401) throw new GalleyError("forbidden", "That isn't allowed.");
+      if (error instanceof AuthError) throw new GalleyError("forbidden", mapStrings(error.said, extension.scrub));
+      if (error instanceof HTTPException && error.status === 401) throw new GalleyError("forbidden", say({ id: "ybdrtco5", defaultMessage: "That isn't allowed." }));
       if (isGalleyError(error)) {
         const notSignedIn = error.code === "unauthorized" || error.status === 401;
 
-        throw new GalleyError(notSignedIn && error.code === "unauthorized" ? "forbidden" : error.code, extension.scrub(error.message), error.detail ? extension.scrub(error.detail) : undefined, notSignedIn ? 403 : error.status);
+        throw new GalleyError(notSignedIn && error.code === "unauthorized" ? "forbidden" : error.code, mapStrings(error.said, extension.scrub), error.detail ? extension.scrub(error.detail) : undefined, notSignedIn ? 403 : error.status);
       }
       throw error;
     } finally {
       answered = true;
     }
-    if (!isJson(result)) throw new GalleyError("internal", "That couldn't be done because of an unexpected problem. Try again.", `The extension “${extension.id}” answered ${declared.key} with something that isn't JSON.`);
+    if (!isJson(result)) throw new GalleyError("internal", say({ id: "sjs6xapc", defaultMessage: "That couldn't be done because of an unexpected problem. Try again." }), `The extension “${extension.id}” answered ${declared.key} with something that isn't JSON.`);
     return c.json(result);
   };
 }

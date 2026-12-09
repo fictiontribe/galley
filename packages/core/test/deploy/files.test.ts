@@ -2,7 +2,14 @@ import { createHash } from "node:crypto";
 import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { cloudflareHash, collectFiles, contentTypeFor, DeployError, defaultProjectName, eachLimited, projectNameProblem, sha1 } from "../../src/deploy/index";
+import { englishOf } from "../../src/messages/said";
+import { cloudflareHash, collectFiles, contentTypeFor, DeployError, defaultProjectName, eachLimited, projectNameProblem as problemOf, sha1 } from "../../src/deploy/index";
+
+const projectNameProblem = (name: string): string | null => {
+  const said = problemOf(name);
+
+  return said && englishOf(said);
+};
 import { CLOUDFLARE_INFO, CLOUDFLARE_TOKEN_TEMPLATE_URL } from "../../src/deploy/info";
 import { cleanupAll, tempDir, writeTree } from "../workspace/helpers";
 

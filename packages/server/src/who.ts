@@ -12,10 +12,11 @@ import { ROLE_NAMES, type Account } from "@galley/core/install";
 import { bearerToken, requestSession, safeEqual, type SessionInfo } from "./auth";
 import { AuthError, forbidden } from "./errors";
 import type { RouteContext } from "./routes";
+import { say } from "@galley/core";
 
 export type Caller = { kind: "token" } | { kind: "person"; session: SessionInfo; account: Account };
 
-export const NEEDS_A_PERSON = "That needs someone signed in to this editor in a browser; a script's access token can't do it.";
+export const NEEDS_A_PERSON = say({ id: "ncrmqaw6", defaultMessage: "That needs someone signed in to this editor in a browser; a script's access token can't do it." });
 
 const known = new WeakMap<Request, Caller | null>();
 
@@ -49,7 +50,7 @@ export function settleCaller(c: Context, caller: Caller | null): void {
 export function personOf(c: Context, ctx: RouteContext): { session: SessionInfo; account: Account } {
   const caller = callerOf(c, ctx);
 
-  if (!caller) throw new AuthError("Sign in to continue.");
+  if (!caller) throw new AuthError(say({ id: "icnjx0og", defaultMessage: "Sign in to continue." }));
   if (caller.kind === "token") throw forbidden(NEEDS_A_PERSON);
   return caller;
 }

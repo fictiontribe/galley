@@ -9,30 +9,6 @@ entry says how.
 
 ### Added
 
-- **Access tokens that expire.** A hosted install can get the site's
-  repository token from a program (`GALLEY_SITE_TOKEN_COMMAND`, with
-  `GALLEY_SITE_TOKEN_COMMAND_ENV` and `GALLEY_SITE_TOKEN_COMMAND_HOME`), set
-  in the server's environment only: run without a shell, from `/`, with a
-  short list of environment variables, 10 seconds and 16 KB of output, its
-  paths checked at start and at every run. It prints the token alone or in
-  git's credential format; the editor keeps the token in memory until shortly
-  before its stated expiry (an hour at most), runs the program at most once
-  at a time, and asks again once when the code host refuses a token.
-- **The editor's own copy of the repository** (`GALLEY_MIRROR_DIR`). A hosted
-  editor now reaches the code host only from its own copy of the repository,
-  outside the data folder, where git reads no system or global settings, no
-  `~/.netrc` and none of the site's, at an address pinned beside it that only
-  `GALLEY_SITE_REPOSITORY` in the environment changes
-  (`GALLEY_SITE_REPOSITORY_REPIN` confirms the pin when the install's record
-  differs). The site's repository exchanges versions with that copy as a pack
-  on a pipe, checked with `index-pack --strict`, with no key in reach. The
-  site's pre-push hook is run by the editor before a push, which then carries a
-  lease on what the hook was told. The image keeps it in `/mirror`, a volume
-  of its own: an install upgraded with a compose file from 0.5.0 or before
-  gets an unnamed volume there from Docker, on disk, with no change to its
-  files. The generated compose files name the volume.
-- `GALLEY_SITE_STARTER_LOOK` and `GALLEY_SITE_STARTER_NAME`: a starter's look
-  and name from the environment.
 - **Spanish.** The editor's own screens are in Spanish: choose **Español** in
   the Language setting. The translation was made with AI and reviewed against
   the English, and corrections from Spanish speakers are welcome. The newest
@@ -44,30 +20,167 @@ entry says how.
 
 - The Language setting marks a language that isn't fully translated yet
   **(beta)**, not **(preview)**, which read like the site's Preview.
+
+## 0.5.1 — 2026-12-09
+
+**The first published release of 0.5. It has everything in 0.5.0, which was
+tagged but never reached npm, and the changes below.** This release adds
+custom roles and sidebar views, and, on a hosted editor, access tokens that
+expire and the editor's own copy of the site's repository. The storefront
+starter is now downloaded when a site is made from it, which brings
+`galley-cms` back under its size limit. With 0.5.0's security fixes and
+the ones below, everyone should update. If you run a hosted editor, read
+**Upgrading a hosted editor** under Changed first.
+
+### Added
+
+- **Custom roles** on a hosted editor with accounts. On People, **New role**
+  names a role ("Writer"), gives it an Editor's or a Contributor's access,
+  fixed once the role is made, and chooses the screens it shows. An owner
+  gives it to someone beside their name or when inviting them, and it reads
+  *Writer (Contributor)*. Their sidebar and the command palette leave the
+  other screens out, and a screen opened by its address says **This isn't
+  part of your account.** Site home, Proof and the site's collections always
+  show. A custom role changes what people see, not what they may do. They
+  keep an Editor's or a Contributor's access, through the API and the
+  assistant too. Deleting a role leaves its people with that access. The
+  HTTP API: `POST /api/people/roles` and `PATCH`/`DELETE
+  /api/people/roles/:roleId` (owners), and `customRoleId` on
+  `POST /api/people/invitations` and `PATCH /api/people/:accountId`.
+- **Sidebar views.** **Sidebar view**, at the foot of a site's sidebar,
+  shows **Everything**, **Simple** (your content and Media), **Content &
+  Marketing**, **Publisher & Review**, or a view saved with **Save this
+  view**. **Customize sidebar** arranges it in place. Drag a row within its
+  group, or use **Move up**, **Move down** and **Hide**. Hidden rows wait
+  under **Hidden**, and Search still finds them. On a hosted editor the
+  arrangement is kept with your account (`sidebar` on `PATCH /api/account`);
+  elsewhere this browser keeps it.
+- **Access tokens that expire.** A hosted install can get the site's
+  repository token from a program (`GALLEY_SITE_TOKEN_COMMAND`, with
+  `GALLEY_SITE_TOKEN_COMMAND_ENV` and `GALLEY_SITE_TOKEN_COMMAND_HOME`), set
+  in the server's environment only. It runs without a shell, from `/`, with
+  a short list of environment variables, 10 seconds and 16 KB of output, and
+  its paths are checked at start and at every run. It prints the token alone
+  or in git's credential format; the editor keeps the token in memory until
+  shortly before its stated expiry (an hour at most), runs the program at
+  most once at a time, and asks again once when the code host refuses a
+  token. With the program set, every start needs `GALLEY_SITE_REPOSITORY`
+  (an `https://` address) and `GALLEY_MIRROR_DIR`, and refuses
+  `GALLEY_SITE_TOKEN`, an SSH address and a deploy key. A token the install
+  had stored is deleted at the first start with the program, so revoke it at
+  the code host too; backups made before still hold it. The program isn't
+  available on Windows.
+- **The editor's own copy of the repository** (`GALLEY_MIRROR_DIR`). A hosted
+  editor whose repository is on another machine now reaches the code host
+  only from its own copy of the repository, outside the data folder, at an
+  address pinned the first time it is needed. The pin comes from
+  `GALLEY_SITE_REPOSITORY` when it is set, else from the install's record,
+  and after that only `GALLEY_SITE_REPOSITORY` in the environment changes it
+  (`GALLEY_SITE_REPOSITORY_REPIN` confirms the pin when the record
+  differs). The site's repository exchanges versions with that copy, checked
+  object by object, with no key in reach, and the editor runs the site's
+  pre-push hook before a push. A missing or damaged copy is made again from
+  the pinned address, at most once an hour while that fails. The image keeps
+  the copy in a `/mirror` volume. Outside the image, set `GALLEY_MIRROR_DIR`
+  to a folder on a lasting disk, outside the data folder, that only the
+  server's user can write; without it the copy goes under the system's
+  temporary folder and is made and pinned again whenever that is cleared. An
+  editor hosted on Fly.io from the app has a volume at `/data` only, so its
+  copy is on the machine's own disk. The desktop app, local mode and
+  repositories on the server's own disk work as before.
+- `GALLEY_SITE_STARTER_LOOK` and `GALLEY_SITE_STARTER_NAME` give a starter's
+  look and name from the environment, beside `GALLEY_SITE_STARTER`.
+
+### Changed
+
+- **Upgrading a hosted editor.** Download a backup first, as before every
+  upgrade. If the editor's environment (`.env`, with Docker) has no
+  `GALLEY_SITE_REPOSITORY`, add it, with the repository address the install
+  already uses. Without it, the editor's new copy of the repository takes
+  its address from the install's record in the data folder, at the first
+  start and again whenever the copy starts over on an empty folder. With
+  Docker, set the image in `compose.yaml` to
+  `ghcr.io/fictiontribe/galley:0.5.1`, then run
+  `docker compose pull && docker compose up -d`. An editor the desktop app
+  hosts on Fly.io or Google Cloud is upgraded from the app.
+- **The image keeps the editor's copy of the repository in `/mirror`.** It
+  sets `GALLEY_MIRROR_DIR=/mirror` and declares `/mirror` a volume. A
+  `compose.yaml` written by 0.5.0 or before has no volume there, so Docker
+  makes an unnamed one. `docker compose up -d` keeps it when it recreates
+  the container, but `docker compose down` and then `up` starts a new one.
+  Give it a name. Add `- mirror:/mirror` under the editor's `volumes:` and
+  `mirror:` under the file's own `volumes:`, as `galley host recipe` and
+  the repository's `docker-compose.yml` now have them. With `docker run`,
+  mount a named volume at `/mirror` beside the one at `/data`. On a new
+  volume the copy is made again from the code host. Nothing in `/data`
+  changes.
 - **The storefront starter (`storefront`) is downloaded each time a site is
   made from it**, as Sarking is, instead of travelling inside `galley-cms`.
   Making a storefront site now needs an internet connection; offline, Galley
-  says it can't download the starter. Caddow, Ferrow and Lowfield still work
-  offline, and the `galley-cms` package is smaller.
-- Settings in `GIT_CONFIG_*` given to the server are no longer replaced in the
-  calls with the code host; settings in `/etc/gitconfig` are no longer read in
-  them. The key or token is handed to git by a credential helper written for
-  one call, in memory outside the data folder, instead of an askpass program
-  in the data folder.
-- `gh` no longer gets the server's secrets or runs in the checkout.
-- Current GitHub token shapes are cut out of logs, and kept tokens out of
-  every message the app shows.
-- A program the editor runs can no longer hold it up by leaving a process
-  behind that keeps its output open.
+  says it can't download the starter. The Caddow editorial starter, Ferrow
+  and Lowfield still work offline, and the `galley-cms` package is smaller.
+- The Caddow editorial starter's description and README now say its
+  photographs are AI-generated.
+- **More of the editor is ready for translation.** The editing loop (the
+  assistant, publishing, the preview, Arrange, Proof, content and media),
+  Forms and the inbox, Scripts, Redirects, Search & AI, Brand, Plugins,
+  Themes, Languages, the WordPress import, the sidebar and the command
+  palette now take their words from the message catalog. They stay in
+  English in every language until their translations arrive. English
+  changes only where a sentence had to become whole, or a number now follows
+  the app's language: counts of 1,000 or more get a thousands separator
+  ("Item 1,500"), a count of one takes the singular ("1 character"),
+  Redirects lists three hosts as "a, b, and c", a price under a cent shows
+  as "<$0.01", and a date in Search & AI from another year shows its year.
+- On a hosted editor, git no longer reads `/etc/gitconfig`, `~/.gitconfig`
+  or `~/.netrc` in the calls with the code host. Move a proxy, a CA bundle
+  or a sign-in into `GIT_CONFIG_*` or the environment. On an install with
+  an access token, settings in `GIT_CONFIG_*` are no longer replaced in
+  those calls.
+- On a hosted editor, `GIT_SSL_NO_VERIFY` no longer turns off certificate
+  checks in the calls with the code host, and the log says so at start. For
+  a certificate of your own, give its CA in `GIT_SSL_CAINFO`.
+- A hosted editor no longer takes an `http://` repository address. Use an
+  `https://` or SSH address.
+- A hosted editor running on Windows can no longer reach a repository on
+  another machine, because the copy's checks rest on file owners and modes,
+  which Windows doesn't keep. Run it on Linux or macOS, or in the image.
+- When the code host moves a repository to a new address on the same host,
+  the editor follows it and says once in the log where to point
+  `GALLEY_SITE_REPOSITORY`.
 
 ### Fixed
 
-- A desktop app built on macOS or Windows no longer refuses the Sarking and
-  storefront starters it downloads. Their archives now come out the same on
-  every system; before, one byte of the gzip header named the system that
-  built them, so the hash the app recorded didn't match the published one.
+- A desktop app built on macOS or Windows no longer refuses the Sarking
+  starter it downloads. Starter archives now come out the same on every
+  system; before, one byte of the gzip header named the system that built
+  them, so the hash the app recorded didn't match the published one.
+- A program the editor runs can no longer hold it up by leaving a process
+  behind that keeps its output open.
+- A plugin card's chips no longer split their line at a colon, so a hook
+  whose name has one shows in full.
+- A page of brand material from a source without a name reads "page 3 of
+  your material", not "page 3 of undefined".
+- A tenth copy of a theme no longer gets a name over 40 characters.
+
+### Security
+
+- **On a hosted editor, the site's own code and files no longer decide where
+  the repository's key or token goes.** Once the editor's copy of the
+  repository is pinned, the key or token goes only to the code host at that
+  address. Site code that runs as the server's user can still reach what
+  the server can, as before. **If you run a hosted editor, update, and set
+  `GALLEY_SITE_REPOSITORY`** (see **Upgrading a hosted editor**).
+- **The server's secrets are kept from the programs the editor runs for a
+  site**, the GitHub command line included.
+- **More tokens are kept out of what the editor writes and shows.** Current
+  GitHub token shapes are cut out of logs, and kept tokens out of every
+  message the app shows.
 
 ## 0.5.0 — 2026-12-08
+
+*Tagged, but never published to npm, because the `galley-cms` package was
+over its size limit. 0.5.1 is the first release with these changes.*
 
 **A redesigned, simpler admin: a shorter sidebar, a site home with three
 things on it, a quieter editor, and settings that fold away what is set once.
@@ -134,6 +247,17 @@ desktop app runs a site's own plugins and adapters only when allowed.
   `GET`/`PATCH /api/settings` and `GET`/`PATCH /api/account` carry `language`
   (one of `en`, `es`, `fr`, `pt-BR`, `ru`, `uk`, `ja`, `zh-Hans`, the testing
   pseudo-locale `en-XA`, or null for none chosen).
+- **The server answers in the person's language.** Errors and refusals, and
+  the e-mails it sends (invitations, new-password links, the notices to an
+  account's address), are said in the language each person chose, else the
+  install's default, else their browser's, else English. An e-mail goes in its
+  recipient's language; an invitation in the install's default, else the
+  inviting person's. The assistant answers in the person's language unless
+  they write in another. There are no translations of these yet: they arrive
+  with the rest. Error codes, logs, the command line and MCP stay English. The
+  HTTP API: an error's `message` follows the request's language
+  (`Accept-Language` when the person hasn't chosen one); `code` and `detail`
+  don't change.
 - **Russian and Ukrainian are set in type made to sit beside the brand's, and
   Japanese and Chinese in the computer's own.** Cyrillic letters use Golos
   Text next to Figtree and Source Serif 4 next to Newsreader, sized to match,

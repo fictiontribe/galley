@@ -5,6 +5,7 @@ import { existsSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { dirname, join, relative, sep } from "node:path";
 import { GalleyError } from "../errors";
+import { say } from "../messages/said";
 import type { BuildResult, PackageManager } from "../types";
 import { resolveCommand } from "./command";
 import { runCommand, tailLines } from "./exec";
@@ -175,8 +176,8 @@ export async function installDependencies(
   throw new GalleyError(
     "internal",
     result.timedOut
-      ? "Installing the site's dependencies took too long and was stopped. Check your internet connection and try again."
-      : "Installing the site's dependencies didn't work. The details below say why; fixing it usually needs a developer.",
+      ? say({ id: "xwoqdqxa", defaultMessage: "Installing the site's dependencies took too long and was stopped. Check your internet connection and try again." })
+      : say({ id: "b7ov5agq", defaultMessage: "Installing the site's dependencies didn't work. The details below say why; fixing it usually needs a developer." }),
     trimOutput(lines) || result.spawnError?.message
   );
 }

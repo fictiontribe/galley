@@ -1,6 +1,6 @@
 {
   "name": "galleycms",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "type": "module",
   "description": "Run Galley, the open-source AI CMS for static sites: npx galleycms (alias for galley-cms).",
   "keywords": [

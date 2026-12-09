@@ -16,6 +16,7 @@
  * editor writes and shows (workspace/key-shapes.ts). The values of the
  * variables it is given are cut from its error output.
  */
+import { english } from "../messages/said";
 import { readSync, openSync, closeSync, constants } from "node:fs";
 import { basename, isAbsolute, resolve } from "node:path";
 import { GalleyError } from "../errors";
@@ -86,7 +87,7 @@ export interface TokenCommandRead {
 
 /** A sentence for a setting that can't be used: the server doesn't start. */
 function refused(message: string): GalleyError {
-  return new GalleyError("invalid", message);
+  return new GalleyError("invalid", english(message));
 }
 
 const VARIABLE_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
@@ -462,7 +463,7 @@ interface Outcome {
 
 export class RepositoryKeyError extends GalleyError {
   constructor(message = KEY_UNAVAILABLE) {
-    super("git", message, undefined, 502);
+    super("git", english(message), undefined, 502);
     this.name = "RepositoryKeyError";
   }
 }

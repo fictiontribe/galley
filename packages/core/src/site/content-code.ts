@@ -41,6 +41,7 @@
  * owner declares a collection `plain` in the settings file.
  */
 import { createHash } from "node:crypto";
+import { say, type Said } from "../messages/said";
 import { BUILD_MODE_LEVEL } from "../install/route-access";
 import { BUILD_MODE_REFUSAL, callerMay, callerRefusal, callerViaPreview, guardedWorkNeedsCaller } from "../install/caller";
 import { collectionForPath, normalizePath, patternOf } from "../content/entries/paths";
@@ -78,34 +79,34 @@ export interface GuardContext {
 const DEFAULT_CONTEXT: GuardContext = { brandDir: DEFAULT_BRAND_DIR };
 
 /** Said when a save the previewed page asked for is refused, to an account below build-mode level: it says who can help. */
-export const PAGE_SAVE_REFUSAL =
-  "This change was asked for by the page in the preview, not made in the editor, so it may change only what an account without build mode could. Make the change in the form, or ask an owner or an editor of this editor.";
+// i18n: “Owner” and “editor” are account roles; “this editor” is this app. Build mode lets the assistant change the site's code (glossary). “The form” is the editor's form for the page.
+export const PAGE_SAVE_REFUSAL = say({ id: "q49w5a1d", defaultMessage: "This change was asked for by the page in the preview, not made in the editor, so it may change only what an account without build mode could. Make the change in the form, or ask an owner or an editor of this editor." });
 /** The same, to someone at build-mode level: they can make the change themselves, so only that is said. */
-export const PAGE_SAVE_REFUSAL_AT_BUILD_LEVEL =
-  "This change was asked for by the page in the preview, not made in the editor, so it may change only what an account without build mode could. Make the change in the form.";
+// i18n: Build mode lets the assistant change the site's code (glossary). “The form” is the editor's form for the page.
+export const PAGE_SAVE_REFUSAL_AT_BUILD_LEVEL = say({ id: "cmcjc1uv", defaultMessage: "This change was asked for by the page in the preview, not made in the editor, so it may change only what an account without build mode could. Make the change in the form." });
 
 /** The refusal for a save the previewed page asked for, in the words for whoever is signed in. */
-export function pageSaveRefusal(): string {
+export function pageSaveRefusal(): Said {
   return callerRefusal(callerMay(BUILD_MODE_LEVEL) ? PAGE_SAVE_REFUSAL_AT_BUILD_LEVEL : PAGE_SAVE_REFUSAL);
 }
 /** Said when the assistant, outside build mode (a content conversation, a writing batch, an AI client over MCP in content mode), would change what only build mode may. */
-export const ASSISTANT_CONTENT_REFUSAL =
-  "Outside build mode, the assistant may change only what an account without build mode could. Make this change in build mode, or yourself in the form.";
+// i18n: Build mode lets the assistant change the site's code (glossary). “The form” is the editor's form for the page.
+export const ASSISTANT_CONTENT_REFUSAL = say({ id: "g2bdip4g", defaultMessage: "Outside build mode, the assistant may change only what an account without build mode could. Make this change in build mode, or yourself in the form." });
 /** Said when a held write would add or change a Markdown page's `layout` on Astro. */
-export const LAYOUT_REFUSAL =
-  "A page's layout names code the site runs, so adding or changing one — or starting a page from a template that sets one — needs build mode. Keep the page's layout, or ask an owner or an editor of this editor.";
+// i18n: “Owner” and “editor” are account roles; “this editor” is this app. Build mode lets the assistant change the site's code (glossary).
+export const LAYOUT_REFUSAL = say({ id: "wvocfa2e", defaultMessage: "A page's layout names code the site runs, so adding or changing one — or starting a page from a template that sets one — needs build mode. Keep the page's layout, or ask an owner or an editor of this editor." });
 /** Said when a held write would add an image that isn't a picture, a PDF or a video file. */
-export const IMAGE_TARGET_REFUSAL =
-  "An image on this page has to be a picture (PNG, JPG, WebP, AVIF, GIF or SVG), a PDF or an MP4 file: the site's build loads whatever file an image names. Pick one of those, or ask an owner or an editor of this editor.";
+// i18n: “Owner” and “editor” are account roles; “this editor” is this app.
+export const IMAGE_TARGET_REFUSAL = say({ id: "luvwk3ea", defaultMessage: "An image on this page has to be a picture (PNG, JPG, WebP, AVIF, GIF or SVG), a PDF or an MP4 file: the site's build loads whatever file an image names. Pick one of those, or ask an owner or an editor of this editor." });
 /** Said when a held write would change a file an assistant reads as its instructions. */
-export const INSTRUCTION_FILE_REFUSAL =
-  "Assistants read a file with this name as their instructions, so it can only be changed in build mode. Give the page another name, or ask an owner or an editor of this editor.";
+// i18n: “Owner” and “editor” are account roles; “this editor” is this app. Build mode lets the assistant change the site's code (glossary).
+export const INSTRUCTION_FILE_REFUSAL = say({ id: "sjxuvq1r", defaultMessage: "Assistants read a file with this name as their instructions, so it can only be changed in build mode. Give the page another name, or ask an owner or an editor of this editor." });
 /** Said when a held write would put down a file that starts like a page's settings, on a site whose build turns such a file into a page. */
-export const RENDERED_FILE_REFUSAL =
-  "This file starts with --- like a page's settings, and this site's build turns such a file into a page, so it can only be saved in build mode. Remove the opening --- line, or ask an owner or an editor of this editor.";
+// i18n: “Owner” and “editor” are account roles; “this editor” is this app. Build mode lets the assistant change the site's code (glossary).
+export const RENDERED_FILE_REFUSAL = say({ id: "fzn9s6fr", defaultMessage: "This file starts with --- like a page's settings, and this site's build turns such a file into a page, so it can only be saved in build mode. Remove the opening --- line, or ask an owner or an editor of this editor." });
 /** Said when a held write's front matter is not one the editor and the site read the same way. */
-export const FRONT_MATTER_REFUSAL =
-  "This page's settings at the top have to start on its first line with ---, be valid YAML and not use merge keys (<<), so the editor and the site read them the same way. Fix the top of the page, or ask an owner or an editor of this editor.";
+// i18n: “Owner” and “editor” are account roles; “this editor” is this app. YAML stays as written.
+export const FRONT_MATTER_REFUSAL = say({ id: "jul5lzh1", defaultMessage: "This page's settings at the top have to start on its first line with ---, be valid YAML and not use merge keys (<<), so the editor and the site read them the same way. Fix the top of the page, or ask an owner or an editor of this editor." });
 
 /**
  * Whether this write is held to what an account below build level may do, and
@@ -121,7 +122,7 @@ export function heldBelowBuild(write: ContentWrite): HeldBy | null {
 }
 
 /** The refusal for a held write: the page's and the assistant's own words, else the level's (`levelSentence`). */
-function refusalFor(held: HeldBy, levelSentence: string): string {
+function refusalFor(held: HeldBy, levelSentence: Said): Said {
   if (held === "page") return pageSaveRefusal();
   if (held === "assistant") return callerRefusal(ASSISTANT_CONTENT_REFUSAL);
   return callerRefusal(levelSentence);
@@ -350,7 +351,7 @@ function allowedBelowBuild(path: string, model: SiteModel, context: GuardContext
  * allowlist; a delete may remove only what it could write. The service judges
  * both the name it was given and the real path the bytes reach.
  */
-export function contentWriteRefusal(path: string, model: SiteModel, write: ContentWrite, context: GuardContext = DEFAULT_CONTEXT): string | null {
+export function contentWriteRefusal(path: string, model: SiteModel, write: ContentWrite, context: GuardContext = DEFAULT_CONTEXT): Said | null {
   const held = heldBelowBuild(write);
 
   if (!held) return null;
@@ -373,7 +374,7 @@ function startsLikeFrontMatter(head: string): boolean {
  * templates. `head` is the start of the new text. Entries are the allowlist's;
  * a data folder (`_data`) is never rendered.
  */
-export function renderedAsPageRefusal(path: string, head: string, model: SiteModel, write: ContentWrite): string | null {
+export function renderedAsPageRefusal(path: string, head: string, model: SiteModel, write: ContentWrite): Said | null {
   const held = heldBelowBuild(write);
   const framework = model.framework.id;
 
@@ -812,7 +813,7 @@ export function astroMarkdownRefusal(
   write: ContentWrite,
   model: Pick<SiteModel, "media">,
   inSite: (path: string) => boolean = () => false
-): string | null {
+): Said | null {
   const held = heldBelowBuild(write);
 
   if (!held) return null;

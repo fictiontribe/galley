@@ -51,8 +51,15 @@ import { GalleyError } from "../errors";
 import { outsideAnyPerson } from "../install/caller";
 import type { FormSubmission } from "../kit";
 import type { FormForwarder } from "../forms/forward";
+import { say, type Said } from "../messages/said";
 
 const RANK: Record<PluginSource, number> = { site: 3, user: 2, builtin: 1 };
+
+/** Said when a plugin's hook, which may only read the site, tries to change it. */
+function hookOnlyReads(name: string): Said {
+  // i18n: {name} is a plugin's package name.
+  return say({ id: "i2v6tz7g", defaultMessage: "A plugin hook ({name}) can read the site but not change it." }, { name });
+}
 const LOG_LINES = 50;
 export const HOOK_TIMEOUT_MS = { before: 30_000, after: 60_000, setup: 15_000 };
 
@@ -497,7 +504,7 @@ export function createPluginRegistry(options: PluginRegistryOptions = {}): Plugi
 
   function siteContext(base: PluginContext, site: SiteService, name: string): SitePluginContext {
     // Hooks read; a hook that published or discarded from inside a publish would loop.
-    return { ...base, site: scopedSite(site, { readOnly: true, mode: "content", name, refusal: `A plugin hook (${name}) can read the site but not change it.` }), siteId: site.id };
+    return { ...base, site: scopedSite(site, { readOnly: true, mode: "content", name, refusal: hookOnlyReads(name) }), siteId: site.id };
   }
 
   type HookName = keyof PluginHooks;
@@ -663,7 +670,7 @@ export function createPluginRegistry(options: PluginRegistryOptions = {}): Plugi
 
       if (matching.length === 0) return false;
       if (matching.some((entry) => entry.required)) {
-        if (!value) throw new GalleyError("invalid", `${name} comes with the app and can't be turned off.`);
+        if (!value) throw new GalleyError("invalid", say({ id: "q96ytdiy", defaultMessage: "{name} comes with the app and can't be turned off." }, { name }));
         return true;
       }
       if (value) disabled.delete(name);
@@ -697,8 +704,8 @@ export function createPluginRegistry(options: PluginRegistryOptions = {}): Plugi
     async saveSettings(name, values, siteRoot) {
       const entry = findEntry(name, siteRoot);
 
-      if (!entry || !entry.plugin) throw new GalleyError("not-found", `There is no plugin called “${name.slice(0, 80)}” here.`);
-      if (!options.settings) throw new GalleyError("invalid", "Plugin settings can't be saved here.");
+      if (!entry || !entry.plugin) throw new GalleyError("not-found", say({ id: "dswavkr4", defaultMessage: "There is no plugin called “{name}” here." }, { name: name.slice(0, 80) }));
+      if (!options.settings) throw new GalleyError("invalid", say({ id: "vd8xdlmr", defaultMessage: "Plugin settings can't be saved here." }));
       await options.settings.save(owner(entry), values);
       await context(entry).catch(() => undefined);
       emit();

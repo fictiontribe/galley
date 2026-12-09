@@ -19,7 +19,7 @@ import { existsSync, readdirSync, realpathSync, statSync } from "node:fs";
 import { mkdir, realpath, rm, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
-import { GalleyError } from "../errors";
+import { GalleyError, saidOf } from "../errors";
 import type { SiteMediaRouter } from "../media-storage/router";
 import type {
   AddSitesResult,
@@ -49,6 +49,8 @@ import { createPreviewPolicy, DEFAULT_PREVIEW_POLICY, type PreviewPolicy, type P
 import { probeSite, scanForSites, type ScanLimits } from "./scan";
 import { createSiteStore, GROUP_COLORS, MAX_GROUP_NAME, MAX_NOTE, type SiteRecord } from "./store";
 import { folderName, siteIdFor } from "./util";
+import { say, type Said } from "../messages/said";
+import { speak } from "../messages/language";
 
 export interface SiteRegistryOptions {
   /** Galley home dir: registry file and per-site state live here. */
@@ -117,8 +119,8 @@ export interface GalleySiteRegistry extends SiteRegistry {
 const FACTS_CONCURRENCY = 2;
 const MAX_BULK_ADD = 500;
 
-const INSTALL_FAILED_NOTE =
-  "The site was created, but installing its dependencies didn't work. The preview will try again when it starts.";
+const INSTALL_FAILED_NOTE = say({ id: "dpxiuug8", defaultMessage: "The site was created, but installing its dependencies didn't work. The preview will try again when it starts." });
+const SITE_READY = say({ id: "c2axppzx", defaultMessage: "The site is ready." });
 
 /** realpath of the deepest existing ancestor, plus the rest — for paths that may not exist yet. */
 function realish(path: string): string {
@@ -144,8 +146,9 @@ function isWithin(parent: string, child: string): boolean {
   return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel) && rel.split(sep)[0] !== "..");
 }
 
-function messageOf(error: unknown, fallback: string): string {
-  return error instanceof GalleyError ? error.message : fallback;
+/** What went wrong, for a job's detail or a skipped folder's reason: the error's own sentence, else `fallback`, said now. */
+function messageOf(error: unknown, fallback: Said): string {
+  return speak(saidOf(error, fallback));
 }
 
 /** "https://host/acme/marketing-site.git" → "marketing-site". */
@@ -260,28 +263,28 @@ export async function createSiteRegistry(options: SiteRegistryOptions): Promise<
   function refuseAppFolder(real: string): void {
     if (options.installSite !== undefined && real === installSiteReal()) return;
     if (isWithin(homeReal, real) && !(isWithin(sitesReal, real) && real !== sitesReal)) {
-      throw new GalleyError("forbidden", "That folder holds this app's own settings, so it can't be opened as a site.", real);
+      throw new GalleyError("forbidden", say({ id: "aajrgtlu", defaultMessage: "That folder holds this app's own settings, so it can't be opened as a site." }), real);
     }
   }
 
   function checkOpenable(path: unknown): string {
-    if (typeof path !== "string" || path.trim() === "") throw new GalleyError("invalid", "Choose a folder to open.");
-    if (!isAbsolute(path)) throw new GalleyError("invalid", "Use the folder's full location, starting from the top of the disk.", path);
+    if (typeof path !== "string" || path.trim() === "") throw new GalleyError("invalid", say({ id: "qjf64aee", defaultMessage: "Choose a folder to open." }));
+    if (!isAbsolute(path)) throw new GalleyError("invalid", say({ id: "ix6pzdgc", defaultMessage: "Use the folder's full location, starting from the top of the disk." }), path);
     let isDirectory: boolean;
 
     try {
       isDirectory = statSync(path).isDirectory();
     } catch {
-      throw new GalleyError("not-found", "That folder doesn't exist. Check the location and try again.", path);
+      throw new GalleyError("not-found", say({ id: "uqlgdcp7", defaultMessage: "That folder doesn't exist. Check the location and try again." }), path);
     }
-    if (!isDirectory) throw new GalleyError("invalid", "That's a file, not a folder. Choose the folder the site is in.", path);
+    if (!isDirectory) throw new GalleyError("invalid", say({ id: "e5gvhzvl", defaultMessage: "That's a file, not a folder. Choose the folder the site is in." }), path);
     const real = realpathSync(path);
 
     if (dirname(real) === real) {
-      throw new GalleyError("forbidden", "The whole disk can't be opened as a site. Choose the site's own folder.", real);
+      throw new GalleyError("forbidden", say({ id: "syoyvlmc", defaultMessage: "The whole disk can't be opened as a site. Choose the site's own folder." }), real);
     }
     if (real === userHome) {
-      throw new GalleyError("forbidden", "Your home folder can't be opened as a site. Choose the site's own folder inside it.", real);
+      throw new GalleyError("forbidden", say({ id: "bgiv8x2t", defaultMessage: "Your home folder can't be opened as a site. Choose the site's own folder inside it." }), real);
     }
     refuseAppFolder(real);
     return real;
@@ -330,7 +333,7 @@ export async function createSiteRegistry(options: SiteRegistryOptions): Promise<
   });
 
   async function openAt(id: string, root: string): Promise<OpenSite> {
-    if (disposed) throw new GalleyError("busy", "The app is shutting down.");
+    if (disposed) throw new GalleyError("busy", say({ id: "d2gcusn0", defaultMessage: "The app is shutting down." }));
     const live = openNow(id);
 
     if (live) {
@@ -492,28 +495,28 @@ export async function createSiteRegistry(options: SiteRegistryOptions): Promise<
   function requireRecord(id: string): SiteRecord {
     const record = store.get(id);
 
-    if (!record) throw new GalleyError("not-found", "That site isn't in the list any more.", id);
+    if (!record) throw new GalleyError("not-found", say({ id: "ls2s2msl", defaultMessage: "That site isn't in the list any more." }), id);
     return record;
   }
 
   function requireGroup(id: string): SiteGroup {
     const group = store.groups().find((candidate) => candidate.id === id);
 
-    if (!group) throw new GalleyError("not-found", "That group doesn't exist any more.", id);
+    if (!group) throw new GalleyError("not-found", say({ id: "etit3ih9", defaultMessage: "That group doesn't exist any more." }), id);
     return group;
   }
 
   function groupName(raw: unknown): string {
     const name = typeof raw === "string" ? raw.trim().replace(/\s+/g, " ") : "";
 
-    if (!name) throw new GalleyError("invalid", "Give the group a name.");
-    if (name.length > MAX_GROUP_NAME) throw new GalleyError("invalid", `Keep the group's name under ${MAX_GROUP_NAME} characters.`);
+    if (!name) throw new GalleyError("invalid", say({ id: "oo160c0s", defaultMessage: "Give the group a name." }));
+    if (name.length > MAX_GROUP_NAME) throw new GalleyError("invalid", say({ id: "g0cz057q", defaultMessage: "Keep the group's name under {maxGroupName} characters." }, { maxGroupName: MAX_GROUP_NAME }));
     return name;
   }
 
   function groupColor(raw: unknown): SiteGroup["color"] {
     if (GROUP_COLORS.includes(raw as SiteGroup["color"])) return raw as SiteGroup["color"];
-    throw new GalleyError("invalid", "Choose one of the group colours.", String(raw));
+    throw new GalleyError("invalid", say({ id: "trdimkbj", defaultMessage: "Choose one of the group colours." }), String(raw));
   }
 
   const sitesChanged = () => options.events.emit({ type: "sites.updated" });
@@ -554,13 +557,14 @@ export async function createSiteRegistry(options: SiteRegistryOptions): Promise<
     async clone(request: CloneSiteRequest): Promise<Job> {
       const url = typeof request?.url === "string" ? request.url.trim() : "";
 
-      if (!url) throw new GalleyError("invalid", "Paste the address of the repository to download.");
+      if (!url) throw new GalleyError("invalid", say({ id: "c257tq2e", defaultMessage: "Paste the address of the repository to download." }));
       const name = repositoryName(url);
       const target = request.directory ? resolve(request.directory) : freeDirectory(options.sitesDir, name);
 
       refuseAppFolder(realish(target));
       const existed = existsSync(target);
-      const job = jobs.start("clone", `Downloading ${name}`);
+      // i18n: A job's label while a site is downloaded from its repository. {name} is the repository's name.
+      const job = jobs.start("clone", speak(say({ id: "iqg9m4fn", defaultMessage: "Downloading {name}" }, { name })));
 
       void (async () => {
         try {
@@ -568,15 +572,15 @@ export async function createSiteRegistry(options: SiteRegistryOptions): Promise<
           await cloneRepository({ url, directory: target, ...(request.branch ? { branch: request.branch } : {}) }, (detail, progress) =>
             job.update({ detail, ...(progress !== undefined ? { progress } : {}) })
           );
-          job.update({ detail: "Opening the site", progress: 1 });
+          job.update({ detail: speak(say({ id: "flvjh1xy", defaultMessage: "Opening the site" })), progress: 1 });
           const service = await openAt(siteIdFor(target), realpathSync(target));
 
-          job.finish("done", { siteId: service.id, progress: 1, detail: "The site is ready." });
+          job.finish("done", { siteId: service.id, progress: 1, detail: speak(SITE_READY) });
         } catch (error) {
           // cloneRepository cleans up after itself; this covers a failure after
           // the download (opening the site), so no unlisted copy is left behind.
           if (!existed) await rm(target, { recursive: true, force: true }).catch(() => undefined);
-          job.finish("error", { detail: messageOf(error, "The site couldn't be downloaded.") });
+          job.finish("error", { detail: messageOf(error, say({ id: "lp4owhs8", defaultMessage: "The site couldn't be downloaded." })) });
         }
       })();
       return job.snapshot();
@@ -585,11 +589,11 @@ export async function createSiteRegistry(options: SiteRegistryOptions): Promise<
     async create(request: CreateSiteRequest): Promise<Job> {
       const name = typeof request?.name === "string" ? request.name.trim() : "";
 
-      if (!name || !/[\p{L}\p{N}]/u.test(name)) throw new GalleyError("invalid", "Give the site a name with at least one letter or number.");
-      if (name.length > 100) throw new GalleyError("invalid", "That name is too long. Keep it under 100 characters.");
+      if (!name || !/[\p{L}\p{N}]/u.test(name)) throw new GalleyError("invalid", say({ id: "owfspe36", defaultMessage: "Give the site a name with at least one letter or number." }));
+      if (name.length > 100) throw new GalleyError("invalid", say({ id: "fd7zg7tn", defaultMessage: "That name is too long. Keep it under 100 characters." }));
       const starter = (await listStarters(options.startersDir)).find((candidate) => candidate.id === request.starter);
 
-      if (!starter) throw new GalleyError("not-found", "That starter couldn't be found.", String(request.starter));
+      if (!starter) throw new GalleyError("not-found", say({ id: "b2e1ea2m", defaultMessage: "That starter couldn't be found." }), String(request.starter));
       const starterDir = join(options.startersDir, starter.id);
 
       await checkLook(starterDir, request.look);
@@ -597,12 +601,17 @@ export async function createSiteRegistry(options: SiteRegistryOptions): Promise<
 
       refuseAppFolder(realish(target));
       const existed = existsSync(target);
-      const job = jobs.start("create", `Creating ${name}`);
+      // i18n: A job's label while a new site is made. {name} is the site's name.
+      const job = jobs.start("create", speak(say({ id: "g5f40pzc", defaultMessage: "Creating {name}" }, { name })));
 
       void (async () => {
         try {
-          job.update({ detail: "Copying the starter", progress: 0.1 });
-          let note: string | undefined;
+          job.update({
+            // i18n: A starter is a ready-made site to begin from.
+            detail: speak(say({ id: "eagov5sw", defaultMessage: "Copying the starter" })),
+            progress: 0.1,
+          });
+          let note: Said | undefined;
 
           await scaffoldSite({
             starterDir,
@@ -610,11 +619,16 @@ export async function createSiteRegistry(options: SiteRegistryOptions): Promise<
             name,
             ...(request.look ? { look: request.look } : {}),
             author: await author(),
-            onDownload: (size) => job.update({ detail: `Downloading the starter (${size})`, progress: 0.05 }),
+            onDownload: (size) =>
+              job.update({
+                // i18n: A starter is a ready-made site to begin from. {size} is its download size, such as 2.4 MB.
+                detail: speak(say({ id: "p83vsce3", defaultMessage: "Downloading the starter ({size})" }, { size })),
+                progress: 0.05,
+              }),
             // Installed before the first version is recorded, so the lock file
             // it writes is in that version and the site starts with no changes.
             beforeFirstVersion: async (root) => {
-              job.update({ detail: "Installing the site's dependencies", progress: 0.3 });
+              job.update({ detail: speak(say({ id: "cl0h0v6b", defaultMessage: "Installing the site's dependencies" })), progress: 0.3 });
               try {
                 await install(root, (line) => {
                   const text = line.trim();
@@ -629,10 +643,10 @@ export async function createSiteRegistry(options: SiteRegistryOptions): Promise<
           });
           const service = await openAt(siteIdFor(target), realpathSync(target));
 
-          job.finish("done", { siteId: service.id, progress: 1, detail: note ?? "The site is ready." });
+          job.finish("done", { siteId: service.id, progress: 1, detail: speak(note ?? SITE_READY) });
         } catch (error) {
           if (!existed) await rm(target, { recursive: true, force: true }).catch(() => undefined);
-          job.finish("error", { detail: messageOf(error, "The site couldn't be created.") });
+          job.finish("error", { detail: messageOf(error, say({ id: "vozcnnuh", defaultMessage: "The site couldn't be created." })) });
         }
       })();
       return job.snapshot();
@@ -667,7 +681,7 @@ export async function createSiteRegistry(options: SiteRegistryOptions): Promise<
       if (patch?.note !== undefined) {
         const note = typeof patch.note === "string" ? patch.note.trim() : "";
 
-        if (note.length > MAX_NOTE) throw new GalleyError("invalid", `Keep the note under ${MAX_NOTE} characters.`);
+        if (note.length > MAX_NOTE) throw new GalleyError("invalid", say({ id: "cy8lyvrc", defaultMessage: "Keep the note under {maxNote} characters." }, { maxNote: MAX_NOTE }));
         if (note) next.note = note;
         else delete next.note;
       }
@@ -721,7 +735,7 @@ export async function createSiteRegistry(options: SiteRegistryOptions): Promise<
       const wanted = Array.isArray(ids) ? ids.map(String) : [];
 
       if (wanted.length !== groups.length || new Set(wanted).size !== wanted.length || !groups.every((group) => wanted.includes(group.id))) {
-        throw new GalleyError("invalid", "The groups changed while you were arranging them. Try again.");
+        throw new GalleyError("invalid", say({ id: "lqp52ejl", defaultMessage: "The groups changed while you were arranging them. Try again." }));
       }
       await store.setGroups(wanted.map((id) => groups.find((group) => group.id === id)!));
       sitesChanged();
@@ -731,17 +745,17 @@ export async function createSiteRegistry(options: SiteRegistryOptions): Promise<
     async scan(request, signal) {
       const path = typeof request?.path === "string" ? request.path.trim() : "";
 
-      if (!path) throw new GalleyError("invalid", "Choose the folder your sites are in.");
-      if (!isAbsolute(path)) throw new GalleyError("invalid", "Use the folder's full location, starting from the top of the disk.", path);
+      if (!path) throw new GalleyError("invalid", say({ id: "f66fbjax", defaultMessage: "Choose the folder your sites are in." }));
+      if (!isAbsolute(path)) throw new GalleyError("invalid", say({ id: "ix6pzdgc", defaultMessage: "Use the folder's full location, starting from the top of the disk." }), path);
       let real: string;
 
       try {
         real = await realpath(path);
         if (!(await stat(real)).isDirectory()) throw new Error("not a folder");
       } catch {
-        throw new GalleyError("not-found", "That folder doesn't exist. Check the location and try again.", path);
+        throw new GalleyError("not-found", say({ id: "uqlgdcp7", defaultMessage: "That folder doesn't exist. Check the location and try again." }), path);
       }
-      if (dirname(real) === real) throw new GalleyError("forbidden", "The whole disk can't be searched. Choose the folder your sites are in.", real);
+      if (dirname(real) === real) throw new GalleyError("forbidden", say({ id: "wpoz2p8o", defaultMessage: "The whole disk can't be searched. Choose the folder your sites are in." }), real);
       const outcome = await scanForSites(real, {
         ...(request.depth !== undefined ? { depth: request.depth } : {}),
         ...(signal ? { signal } : {}),
@@ -769,8 +783,8 @@ export async function createSiteRegistry(options: SiteRegistryOptions): Promise<
     async addMany(request) {
       const paths = Array.isArray(request?.paths) ? [...new Set(request.paths.filter((path): path is string => typeof path === "string"))] : [];
 
-      if (paths.length === 0) throw new GalleyError("invalid", "Choose at least one site to add.");
-      if (paths.length > MAX_BULK_ADD) throw new GalleyError("invalid", `Add at most ${MAX_BULK_ADD} sites at a time.`);
+      if (paths.length === 0) throw new GalleyError("invalid", say({ id: "skbgewbm", defaultMessage: "Choose at least one site to add." }));
+      if (paths.length > MAX_BULK_ADD) throw new GalleyError("invalid", say({ id: "o9xah044", defaultMessage: "Add at most {maxBulkAdd} sites at a time." }, { maxBulkAdd: MAX_BULK_ADD }));
       const group = request.group ? requireGroup(request.group).id : undefined;
       const result: AddSitesResult = { added: [], skipped: [] };
       const records: SiteRecord[] = [];
@@ -783,7 +797,7 @@ export async function createSiteRegistry(options: SiteRegistryOptions): Promise<
           // Exactly the checks "Open a folder" makes.
           real = checkOpenable(path);
         } catch (error) {
-          result.skipped.push({ path, reason: messageOf(error, "That folder can't be added.") });
+          result.skipped.push({ path, reason: messageOf(error, say({ id: "w53mcybq", defaultMessage: "That folder can't be added." })) });
           continue;
         }
         const id = siteIdFor(real);

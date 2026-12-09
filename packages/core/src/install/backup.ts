@@ -50,6 +50,8 @@ import { createGunzip, createGzip } from "node:zlib";
 import { PRODUCT, VERSION } from "../brand";
 import { GalleyError } from "../errors";
 import { INSTALL_SCHEMA_VERSION } from "./types";
+import type { Said } from "../messages/said";
+import { say } from "../messages/said";
 
 export const BACKUP_MAGIC = Buffer.from([0x89, 0x42, 0x41, 0x4b, 0x0d, 0x0a, 0x1a, 0x0a]);
 export const BACKUP_FORMAT_VERSION = 1;
@@ -107,21 +109,23 @@ export type BackupProblem = "not-a-backup" | "newer-format" | "wrong-passphrase"
 export class BackupError extends GalleyError {
   constructor(
     readonly problem: BackupProblem,
-    message: string
+    said: Said
   ) {
     // Never "unauthorized": a wrong passphrase isn't a sign-in that ended, and a 401 would send the app to its sign-in screen.
-    super("invalid", message);
+    super("invalid", said);
     this.name = "BackupError";
   }
 }
 
-const NOTHING_CHANGED = "Nothing was changed.";
-const problems: Record<Exclude<BackupProblem, "newer-schema">, string> = {
-  "not-a-backup": `That file isn't a backup made by ${PRODUCT.name}. ${NOTHING_CHANGED}`,
-  "newer-format": `That backup was made by a newer version of ${PRODUCT.name}. Update this editor, then restore it. ${NOTHING_CHANGED}`,
-  "wrong-passphrase": `That passphrase doesn't open this backup. Check it (capitals count) and try again. ${NOTHING_CHANGED}`,
-  damaged: `That backup file is damaged or incomplete, so it can't be restored. Download it again or use another backup. ${NOTHING_CHANGED}`,
-  unsafe: `That backup holds something that would be written outside the data folder, so it was refused. ${NOTHING_CHANGED}`,
+const NOTHING_CHANGED = say({ id: "evmshyps", defaultMessage: "Nothing was changed." });
+const problems: Record<Exclude<BackupProblem, "newer-schema">, Said> = {
+  "not-a-backup": say({ id: "dbs06eyy", defaultMessage: "That file isn't a backup made by {product}. {nothingChanged}" }, { product: PRODUCT.name, nothingChanged: NOTHING_CHANGED }),
+  // i18n: “This editor” is this app.
+  "newer-format": say({ id: "smc2awsm", defaultMessage: "That backup was made by a newer version of {product}. Update this editor, then restore it. {nothingChanged}" }, { product: PRODUCT.name, nothingChanged: NOTHING_CHANGED }),
+  "wrong-passphrase": say({ id: "zlgf2b0t", defaultMessage: "That passphrase doesn't open this backup. Check it (capitals count) and try again. {nothingChanged}" }, { nothingChanged: NOTHING_CHANGED }),
+  damaged: say({ id: "qk8tcwnq", defaultMessage: "That backup file is damaged or incomplete, so it can't be restored. Download it again or use another backup. {nothingChanged}" }, { nothingChanged: NOTHING_CHANGED }),
+  // i18n: The data folder is the folder on the server where this editor keeps everything.
+  unsafe: say({ id: "mpaimbqy", defaultMessage: "That backup holds something that would be written outside the data folder, so it was refused. {nothingChanged}" }, { nothingChanged: NOTHING_CHANGED }),
 };
 
 function fail(problem: Exclude<BackupProblem, "newer-schema">): never {
@@ -369,7 +373,7 @@ export function tarFlavour(): Promise<TarFlavour> {
     let out = "";
 
     child.stdout.on("data", (chunk: Buffer) => (out += chunk.toString("utf8")));
-    child.once("error", () => reject(new GalleyError("unconfigured", "Backups need the tar program, which isn't installed on this server. Install it (the tar package), then try again.")));
+    child.once("error", () => reject(new GalleyError("unconfigured", say({ id: "ff296z2y", defaultMessage: "Backups need the tar program, which isn't installed on this server. Install it (the tar package), then try again." }))));
     child.once("close", () => resolveFlavour(/GNU tar/i.test(out) ? "gnu" : "bsd"));
   });
   flavour.catch(() => {
@@ -387,8 +391,8 @@ function runTar(args: string[], options: { cwd: string; stdout?: "pipe" | "ignor
     if (stderr.length < 4000) stderr += chunk.toString("utf8");
   });
   const exited = new Promise<void>((resolveExit, reject) => {
-    child.once("error", (error) => reject(new GalleyError("unconfigured", "Backups need the tar program, which isn't installed on this server. Install it (the tar package), then try again.", error.message)));
-    child.once("close", (code, signal) => (code === 0 ? resolveExit() : reject(new GalleyError("internal", "The backup couldn't be read or written by tar.", `tar ${signal ?? `exited ${code}`}: ${stderr.trim().slice(-1000)}`))));
+    child.once("error", (error) => reject(new GalleyError("unconfigured", say({ id: "ff296z2y", defaultMessage: "Backups need the tar program, which isn't installed on this server. Install it (the tar package), then try again." }), error.message)));
+    child.once("close", (code, signal) => (code === 0 ? resolveExit() : reject(new GalleyError("internal", say({ id: "xa65yd8d", defaultMessage: "The backup couldn't be read or written by tar." }), `tar ${signal ?? `exited ${code}`}: ${stderr.trim().slice(-1000)}`))));
   });
 
   return { child, exited };
@@ -808,7 +812,7 @@ export async function openBackup(source: Readable, passphrase: string, staging: 
       if (manifest.schema > INSTALL_SCHEMA_VERSION) {
         throw new BackupError(
           "newer-schema",
-          `That backup was made by a newer version of ${PRODUCT.name} (data version ${manifest.schema}; this editor reads up to ${INSTALL_SCHEMA_VERSION}). Update this editor, then restore it. ${NOTHING_CHANGED}`
+          say({ id: "gkk5za42", defaultMessage: "That backup was made by a newer version of {product} (data version {schema}; this editor reads up to {installSchemaVersion}). Update this editor, then restore it. {nothingChanged}" }, { product: PRODUCT.name, schema: manifest.schema, installSchemaVersion: INSTALL_SCHEMA_VERSION, nothingChanged: NOTHING_CHANGED })
         );
       }
       const rest = head.subarray(4 + length);

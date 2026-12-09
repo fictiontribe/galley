@@ -21,6 +21,7 @@
  */
 import type { MediaLocation } from "../types";
 import type { MediaCheckStepId, MediaStoreFieldId, MediaStoreLocation } from "./contract";
+import { englishOf, type Said } from "../messages/said";
 
 export interface MediaStoreAbilities {
   /** Which files it takes. `types`: MIME types, or "any" for whatever the library takes. */
@@ -83,14 +84,17 @@ export class StoreNameTaken extends Error {
  * secret).
  */
 export class StoreError extends Error {
+  /** What a person is told; `message` is its English, for logs. */
+  readonly said: Said;
   readonly step: MediaCheckStepId | null;
   readonly field: MediaStoreFieldId | null;
   readonly detail: string | null;
   /** Retrying later may work (network, rate limit). */
   readonly transient: boolean;
 
-  constructor(message: string, options: { step?: MediaCheckStepId | null; field?: MediaStoreFieldId | null; detail?: string | null; transient?: boolean } = {}) {
-    super(message);
+  constructor(said: Said, options: { step?: MediaCheckStepId | null; field?: MediaStoreFieldId | null; detail?: string | null; transient?: boolean } = {}) {
+    super(englishOf(said));
+    this.said = said;
     this.name = "StoreError";
     this.step = options.step ?? null;
     this.field = options.field ?? null;
@@ -147,7 +151,7 @@ export interface MediaStore {
    */
   otherBases?(): string[];
   /** What to tell the person when the public address doesn't serve a stored file the way it should. */
-  publicProblem?(kind: PublicProblem, url: string): string;
+  publicProblem?(kind: PublicProblem, url: string): Said;
 }
 
 /** missing: 404; refused: 401/403; different: other bytes (or not a picture); unreachable: no answer. */
