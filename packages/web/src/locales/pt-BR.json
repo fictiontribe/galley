@@ -1007,6 +1007,11 @@
     "message": "Para quem",
     "source": "ca15ebc0"
   },
+  "bbr57oob": {
+    "message": "{kind, select, section {A página deixou de ser exibida depois que você moveu “{name}”. Clique em Desfazer para deixar a página como estava. Suas outras alterações estão a salvo.} other {A página deixou de ser exibida depois que você moveu “{name}”. Clique em Desfazer para deixar a página como estava. Suas outras alterações estão a salvo.}}",
+    "source": "1131eebc",
+    "draft": true
+  },
   "bbsh4yye": {
     "message": "Rascunho criado em {path} para “{keyword}”. Confira e publique na Revisão.",
     "source": "b5cc8e35"
@@ -1479,10 +1484,6 @@
     "message": "Abas da tela Plugins",
     "source": "5bcb0d94"
   },
-  "busvbvhd": {
-    "message": "Mais opções de {label}",
-    "source": "1a928536"
-  },
   "buwlblbt": {
     "message": "Cancelar",
     "source": "19766ed6"
@@ -1582,10 +1583,6 @@
   "bz94ktjm": {
     "message": "Este código é executado no site no ar com as respostas do visitante, e só se o desenvolvedor do site tiver permitido código em formulários. Só adicione código de alguém em quem você confia; ele aguarda na Revisão como qualquer outra alteração.",
     "source": "ee333532"
-  },
-  "bzavg0s1": {
-    "message": "A página deixou de ser exibida depois que você moveu “{name}”. Clique em Desfazer para deixar a página como estava. Suas outras alterações estão a salvo.",
-    "source": "44ed5f71"
   },
   "bze6410c": {
     "message": "Excluir",
@@ -2443,6 +2440,11 @@
   "d4l355u3": {
     "message": "Versões mais novas recebidas",
     "source": "959629a9"
+  },
+  "d4nqzrfb": {
+    "message": "{kind, select, section {Não foi possível alterar “{name}”} other {Não foi possível alterar “{name}”}}",
+    "source": "aa04087e",
+    "draft": true
   },
   "d4qe7uic": {
     "message": "Um evento na página, para o seu próprio código",
@@ -6625,10 +6627,6 @@
     "message": "Adicionar no fim",
     "source": "1b2d62f0"
   },
-  "i9amaczf": {
-    "message": "Item movido: {name}",
-    "source": "e03fcae4"
-  },
   "i9d2auq5": {
     "message": "Pontuação",
     "source": "441ed0b9"
@@ -6808,6 +6806,11 @@
   "ifhr7aps": {
     "message": "Só e-mail corporativo",
     "source": "5937ac05"
+  },
+  "ifiqr8h3": {
+    "message": "{kind, select, section {Item duplicado: {name}} other {Item duplicado: {name}}}",
+    "source": "8bcce264",
+    "draft": true
   },
   "ifj3gkwo": {
     "message": "Dê ao editor um endereço público ou envie o formulário para um webhook ou para o seu CRM.",
@@ -7017,10 +7020,6 @@
   "ioxu53xy": {
     "message": "Mostrar mais",
     "source": "f5c9bd13"
-  },
-  "ioymviqr": {
-    "message": "Não foi possível alterar “{name}”",
-    "source": "f89e1240"
   },
   "ip02e4n2": {
     "message": "Logo, variante {variant}",
@@ -8494,10 +8493,6 @@
     "message": "Abrir a página",
     "source": "911fa06e"
   },
-  "kkpksaes": {
-    "message": "Item duplicado: {name}",
-    "source": "bd66dd1f"
-  },
   "kkw77p3w": {
     "message": "A cópia é “{id}”. Ela ainda não está em nenhuma página.",
     "source": "d39230fd"
@@ -9842,10 +9837,6 @@
     "message": "Não foi possível abrir essa página",
     "source": "f4b01753"
   },
-  "m7jbyqzy": {
-    "message": "A página deixou de ser exibida depois que você removeu “{name}”. Clique em Desfazer para deixar a página como estava. Suas outras alterações estão a salvo.",
-    "source": "c5dc35a2"
-  },
   "m7xa93ci": {
     "message": "Não foi possível abrir essa pasta",
     "source": "03b1e029"
@@ -10041,10 +10032,6 @@
   "mfi9r76a": {
     "message": "Abrir no site",
     "source": "99a427d0"
-  },
-  "mfixeoyk": {
-    "message": "Opções de {label}",
-    "source": "1cc79d0b"
   },
   "mfphouar": {
     "message": "Não foi possível ajustar a página",
@@ -10455,6 +10442,11 @@
     "message": "Os códigos da visita em que o formulário foi enviado.",
     "source": "bb19580e"
   },
+  "mxiul93e": {
+    "message": "{kind, select, section {Item removido: {name}} other {Item removido: {name}}}",
+    "source": "2a53bb81",
+    "draft": true
+  },
   "mxki2pvq": {
     "message": "Texto de exemplo",
     "source": "f4b24fed"
@@ -10856,6 +10848,11 @@
   "nhlh7097": {
     "message": "Copiar",
     "source": "e21f935f"
+  },
+  "nhw11ywz": {
+    "message": "{kind, select, section {Mais opções de {label}} other {Mais opções de {label}}}",
+    "source": "5b6c7ef9",
+    "draft": true
   },
   "ni2oxhmj": {
     "message": "Adicione uma página",
@@ -11372,6 +11369,11 @@
   "o7ddd7lv": {
     "message": "{label}<faint> · opcional</faint>",
     "source": "d32a6d3d"
+  },
+  "o7lq7r3w": {
+    "message": "{kind, select, section {A página deixou de ser exibida depois que você duplicou “{name}”. Clique em Desfazer para deixar a página como estava. Suas outras alterações estão a salvo.} other {A página deixou de ser exibida depois que você duplicou “{name}”. Clique em Desfazer para deixar a página como estava. Suas outras alterações estão a salvo.}}",
+    "source": "7315a035",
+    "draft": true
   },
   "o8lsrw73": {
     "message": "Deixadas de fora",
@@ -13314,10 +13316,6 @@
   "qkzqukfj": {
     "message": "O destino deve começar com /",
     "source": "7613ca64"
-  },
-  "ql10u22r": {
-    "message": "Item removido: {name}",
-    "source": "bd422d50"
   },
   "qlaj9zj4": {
     "message": "Seguindo o sistema agora. Segure, clique com o botão direito ou pressione ↓ para mais opções",
@@ -15604,6 +15602,11 @@
     "message": "Mais detalhado",
     "source": "1a048cef"
   },
+  "tfu0sbaf": {
+    "message": "{kind, select, section {A página deixou de ser exibida depois que você removeu “{name}”. Clique em Desfazer para deixar a página como estava. Suas outras alterações estão a salvo.} other {A página deixou de ser exibida depois que você removeu “{name}”. Clique em Desfazer para deixar a página como estava. Suas outras alterações estão a salvo.}}",
+    "source": "4ad28d9d",
+    "draft": true
+  },
   "tfujmely": {
     "message": "Enviar agora",
     "source": "58803287"
@@ -17748,10 +17751,6 @@
     "message": "Novo site",
     "source": "a379f8be"
   },
-  "w3vyce88": {
-    "message": "A página deixou de ser exibida depois que você duplicou “{name}”. Clique em Desfazer para deixar a página como estava. Suas outras alterações estão a salvo.",
-    "source": "bb82d76b"
-  },
   "w3vztuto": {
     "message": "Seu nome é {name}. Altere em <link>Sua conta</link>.",
     "source": "05233818"
@@ -19384,6 +19383,11 @@
     "message": "~{input, plural, one {# de entrada} other {# de entrada}} / ~{output, plural, one {# token de saída} other {# tokens de saída}} · equivalente a ~{credits, plural, one {# crédito} other {# créditos}} · {model}",
     "source": "34257c32"
   },
+  "y7w00obe": {
+    "message": "{kind, select, section {Opções de {label}} other {Opções de {label}}}",
+    "source": "b8027776",
+    "draft": true
+  },
   "y7xqg22w": {
     "message": "Mensagem",
     "source": "2f77668a"
@@ -19587,6 +19591,11 @@
   "yftvb02x": {
     "message": "Deixar como está",
     "source": "7a9b13ca"
+  },
+  "yfym0glm": {
+    "message": "{kind, select, section {Item movido: {name}} other {Item movido: {name}}}",
+    "source": "a0622cc0",
+    "draft": true
   },
   "yg1r7ydl": {
     "message": "Está faltando algo nesse endereço de e-mail. Ele deve ser parecido com name@example.com.",

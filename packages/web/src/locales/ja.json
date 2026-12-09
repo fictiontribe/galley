@@ -1007,6 +1007,11 @@
     "message": "対象",
     "source": "ca15ebc0"
   },
+  "bbr57oob": {
+    "message": "{kind, select, section {「{name}」を移動した後、ページを表示できなくなりました。「取り消す」を押すとページが元の状態に戻ります。ほかの変更は失われていません。} other {「{name}」を移動した後、ページを表示できなくなりました。「取り消す」を押すとページが元の状態に戻ります。ほかの変更は失われていません。}}",
+    "source": "1131eebc",
+    "draft": true
+  },
   "bbsh4yye": {
     "message": "キーワード「{keyword}」向けに {path} の下書きを作成しました。「校正」で確認して公開してください。",
     "source": "b5cc8e35"
@@ -1479,10 +1484,6 @@
     "message": "プラグインの表示",
     "source": "5bcb0d94"
   },
-  "busvbvhd": {
-    "message": "{label}のその他の操作",
-    "source": "1a928536"
-  },
   "buwlblbt": {
     "message": "キャンセル",
     "source": "19766ed6"
@@ -1582,10 +1583,6 @@
   "bz94ktjm": {
     "message": "このコードは、訪問者の回答を使って本番サイトで実行されます。ただし、サイトの開発者がフォームのコードを許可している場合に限ります。信頼できる人のコードだけを追加してください。ほかの変更と同じく、「校正」で公開待ちになります。",
     "source": "ee333532"
-  },
-  "bzavg0s1": {
-    "message": "「{name}」を移動した後、ページを表示できなくなりました。「取り消す」を押すとページが元の状態に戻ります。ほかの変更は失われていません。",
-    "source": "44ed5f71"
   },
   "bze6410c": {
     "message": "削除",
@@ -2443,6 +2440,11 @@
   "d4l355u3": {
     "message": "新しいバージョンを取り込みました",
     "source": "959629a9"
+  },
+  "d4nqzrfb": {
+    "message": "{kind, select, section {「{name}」を変更できませんでした} other {「{name}」を変更できませんでした}}",
+    "source": "aa04087e",
+    "draft": true
   },
   "d4qe7uic": {
     "message": "独自のコード向けのページイベント",
@@ -6625,10 +6627,6 @@
     "message": "末尾に追加",
     "source": "1b2d62f0"
   },
-  "i9amaczf": {
-    "message": "{name}を移動しました",
-    "source": "e03fcae4"
-  },
   "i9d2auq5": {
     "message": "句読点",
     "source": "441ed0b9"
@@ -6808,6 +6806,11 @@
   "ifhr7aps": {
     "message": "勤務先のメールアドレスのみ",
     "source": "5937ac05"
+  },
+  "ifiqr8h3": {
+    "message": "{kind, select, section {{name}を複製しました} other {{name}を複製しました}}",
+    "source": "8bcce264",
+    "draft": true
   },
   "ifj3gkwo": {
     "message": "エディターに外部からアクセスできるアドレスを設定するか、フォームの送信先を Webhook や CRM にしてください。",
@@ -7017,10 +7020,6 @@
   "ioxu53xy": {
     "message": "さらに表示",
     "source": "f5c9bd13"
-  },
-  "ioymviqr": {
-    "message": "「{name}」を変更できませんでした",
-    "source": "f89e1240"
   },
   "ip02e4n2": {
     "message": "ロゴ（{variant}）",
@@ -8494,10 +8493,6 @@
     "message": "ページを開く",
     "source": "911fa06e"
   },
-  "kkpksaes": {
-    "message": "{name}を複製しました",
-    "source": "bd66dd1f"
-  },
   "kkw77p3w": {
     "message": "複製の ID は「{id}」です。まだどのページにも表示されていません。",
     "source": "d39230fd"
@@ -9842,10 +9837,6 @@
     "message": "そのページを開けませんでした",
     "source": "f4b01753"
   },
-  "m7jbyqzy": {
-    "message": "「{name}」を削除した後、ページを表示できなくなりました。「取り消す」を押すとページが元の状態に戻ります。ほかの変更は失われていません。",
-    "source": "c5dc35a2"
-  },
   "m7xa93ci": {
     "message": "そのフォルダーを開けませんでした",
     "source": "03b1e029"
@@ -10041,10 +10032,6 @@
   "mfi9r76a": {
     "message": "サイトで開く",
     "source": "99a427d0"
-  },
-  "mfixeoyk": {
-    "message": "{label}のメニュー",
-    "source": "1cc79d0b"
   },
   "mfphouar": {
     "message": "ページを調整できませんでした",
@@ -10455,6 +10442,11 @@
     "message": "フォームが送信された訪問のコードです。",
     "source": "bb19580e"
   },
+  "mxiul93e": {
+    "message": "{kind, select, section {{name}を削除しました} other {{name}を削除しました}}",
+    "source": "2a53bb81",
+    "draft": true
+  },
   "mxki2pvq": {
     "message": "プレースホルダー",
     "source": "f4b24fed"
@@ -10856,6 +10848,11 @@
   "nhlh7097": {
     "message": "コピー",
     "source": "e21f935f"
+  },
+  "nhw11ywz": {
+    "message": "{kind, select, section {{label}のその他の操作} other {{label}のその他の操作}}",
+    "source": "5b6c7ef9",
+    "draft": true
   },
   "ni2oxhmj": {
     "message": "ページを追加",
@@ -11372,6 +11369,11 @@
   "o7ddd7lv": {
     "message": "{label}<faint> · 任意</faint>",
     "source": "d32a6d3d"
+  },
+  "o7lq7r3w": {
+    "message": "{kind, select, section {「{name}」を複製した後、ページを表示できなくなりました。「取り消す」を押すとページが元の状態に戻ります。ほかの変更は失われていません。} other {「{name}」を複製した後、ページを表示できなくなりました。「取り消す」を押すとページが元の状態に戻ります。ほかの変更は失われていません。}}",
+    "source": "7315a035",
+    "draft": true
   },
   "o8lsrw73": {
     "message": "除外",
@@ -13314,10 +13316,6 @@
   "qkzqukfj": {
     "message": "リダイレクト先は / で始めてください",
     "source": "7613ca64"
-  },
-  "ql10u22r": {
-    "message": "{name}を削除しました",
-    "source": "bd422d50"
   },
   "qlaj9zj4": {
     "message": "現在はシステムに合わせています。長押し、右クリック、または ↓ キーでその他の選択肢を表示",
@@ -15604,6 +15602,11 @@
     "message": "最も丁寧",
     "source": "1a048cef"
   },
+  "tfu0sbaf": {
+    "message": "{kind, select, section {「{name}」を削除した後、ページを表示できなくなりました。「取り消す」を押すとページが元の状態に戻ります。ほかの変更は失われていません。} other {「{name}」を削除した後、ページを表示できなくなりました。「取り消す」を押すとページが元の状態に戻ります。ほかの変更は失われていません。}}",
+    "source": "4ad28d9d",
+    "draft": true
+  },
   "tfujmely": {
     "message": "今すぐ送信",
     "source": "58803287"
@@ -17748,10 +17751,6 @@
     "message": "新しいサイト",
     "source": "a379f8be"
   },
-  "w3vyce88": {
-    "message": "「{name}」を複製した後、ページを表示できなくなりました。「取り消す」を押すとページが元の状態に戻ります。ほかの変更は失われていません。",
-    "source": "bb82d76b"
-  },
   "w3vztuto": {
     "message": "あなたの名前は{name}です。「<link>マイアカウント</link>」で変更できます。",
     "source": "05233818"
@@ -19384,6 +19383,11 @@
     "message": "入力 約 {input, plural, other {#}} / 出力 約 {output, plural, other {# トークン}} · 約 {credits, plural, other {# クレジット}}相当 · {model}",
     "source": "34257c32"
   },
+  "y7w00obe": {
+    "message": "{kind, select, section {{label}のメニュー} other {{label}のメニュー}}",
+    "source": "b8027776",
+    "draft": true
+  },
   "y7xqg22w": {
     "message": "メッセージ",
     "source": "2f77668a"
@@ -19587,6 +19591,11 @@
   "yftvb02x": {
     "message": "このままにする",
     "source": "7a9b13ca"
+  },
+  "yfym0glm": {
+    "message": "{kind, select, section {{name}を移動しました} other {{name}を移動しました}}",
+    "source": "a0622cc0",
+    "draft": true
   },
   "yg1r7ydl": {
     "message": "メールアドレスの一部が欠けているようです。name@example.com のような形式で入力してください。",

@@ -1007,6 +1007,11 @@
     "message": "Pour",
     "source": "ca15ebc0"
   },
+  "bbr57oob": {
+    "message": "{kind, select, section {L’affichage s’est arrêté après le déplacement de « {name} ». « Annuler » remet la page dans son état précédent. Vos autres modifications ne sont pas perdues.} other {L’affichage s’est arrêté après le déplacement de « {name} ». « Annuler » remet la page dans son état précédent. Vos autres modifications ne sont pas perdues.}}",
+    "source": "1131eebc",
+    "draft": true
+  },
   "bbsh4yye": {
     "message": "Brouillon créé pour « {keyword} » : {path}. Vérifiez-le et publiez-le depuis Relecture.",
     "source": "b5cc8e35"
@@ -1479,10 +1484,6 @@
     "message": "Vues des extensions",
     "source": "5bcb0d94"
   },
-  "busvbvhd": {
-    "message": "Plus d’options pour {label}",
-    "source": "1a928536"
-  },
   "buwlblbt": {
     "message": "Annuler",
     "source": "19766ed6"
@@ -1582,10 +1583,6 @@
   "bz94ktjm": {
     "message": "Ce code s’exécute sur le site en ligne avec les réponses du visiteur, et seulement si le développeur du site a autorisé le code dans les formulaires. N’ajoutez que du code venant d’une personne de confiance ; il attend dans Relecture comme toute autre modification.",
     "source": "ee333532"
-  },
-  "bzavg0s1": {
-    "message": "L’affichage s’est arrêté après le déplacement de « {name} ». « Annuler » remet la page dans son état précédent. Vos autres modifications ne sont pas perdues.",
-    "source": "44ed5f71"
   },
   "bze6410c": {
     "message": "Supprimer",
@@ -2443,6 +2440,11 @@
   "d4l355u3": {
     "message": "Versions plus récentes récupérées",
     "source": "959629a9"
+  },
+  "d4nqzrfb": {
+    "message": "{kind, select, section {Impossible de modifier « {name} »} other {Impossible de modifier « {name} »}}",
+    "source": "aa04087e",
+    "draft": true
   },
   "d4qe7uic": {
     "message": "Un événement de page, pour votre propre code",
@@ -6625,10 +6627,6 @@
     "message": "Ajouter à la fin",
     "source": "1b2d62f0"
   },
-  "i9amaczf": {
-    "message": "Élément déplacé : {name}",
-    "source": "e03fcae4"
-  },
   "i9d2auq5": {
     "message": "Ponctuation",
     "source": "441ed0b9"
@@ -6808,6 +6806,11 @@
   "ifhr7aps": {
     "message": "E-mail professionnel uniquement",
     "source": "5937ac05"
+  },
+  "ifiqr8h3": {
+    "message": "{kind, select, section {Élément dupliqué : {name}} other {Élément dupliqué : {name}}}",
+    "source": "8bcce264",
+    "draft": true
   },
   "ifj3gkwo": {
     "message": "Donnez une adresse publique à l’éditeur, ou envoyez plutôt le formulaire à un webhook ou à votre CRM.",
@@ -7017,10 +7020,6 @@
   "ioxu53xy": {
     "message": "Afficher plus",
     "source": "f5c9bd13"
-  },
-  "ioymviqr": {
-    "message": "Impossible de modifier « {name} »",
-    "source": "f89e1240"
   },
   "ip02e4n2": {
     "message": "Logo (variante {variant})",
@@ -8494,10 +8493,6 @@
     "message": "Ouvrir la page",
     "source": "911fa06e"
   },
-  "kkpksaes": {
-    "message": "Élément dupliqué : {name}",
-    "source": "bd66dd1f"
-  },
   "kkw77p3w": {
     "message": "La copie s’appelle « {id} ». Elle n’apparaît encore sur aucune page.",
     "source": "d39230fd"
@@ -9842,10 +9837,6 @@
     "message": "Impossible d’ouvrir cette page",
     "source": "f4b01753"
   },
-  "m7jbyqzy": {
-    "message": "L’affichage s’est arrêté après le retrait de « {name} ». « Annuler » remet la page dans son état précédent. Vos autres modifications ne sont pas perdues.",
-    "source": "c5dc35a2"
-  },
   "m7xa93ci": {
     "message": "Impossible d’ouvrir ce dossier",
     "source": "03b1e029"
@@ -10041,10 +10032,6 @@
   "mfi9r76a": {
     "message": "Ouvrir sur le site",
     "source": "99a427d0"
-  },
-  "mfixeoyk": {
-    "message": "Options pour {label}",
-    "source": "1cc79d0b"
   },
   "mfphouar": {
     "message": "Impossible d’ajuster la page",
@@ -10455,6 +10442,11 @@
     "message": "Les codes de la visite au cours de laquelle le formulaire a été envoyé.",
     "source": "bb19580e"
   },
+  "mxiul93e": {
+    "message": "{kind, select, section {Élément retiré : {name}} other {Élément retiré : {name}}}",
+    "source": "2a53bb81",
+    "draft": true
+  },
   "mxki2pvq": {
     "message": "Texte indicatif",
     "source": "f4b24fed"
@@ -10856,6 +10848,11 @@
   "nhlh7097": {
     "message": "Copier",
     "source": "e21f935f"
+  },
+  "nhw11ywz": {
+    "message": "{kind, select, section {Plus d’options pour {label}} other {Plus d’options pour {label}}}",
+    "source": "5b6c7ef9",
+    "draft": true
   },
   "ni2oxhmj": {
     "message": "Ajoutez une page",
@@ -11372,6 +11369,11 @@
   "o7ddd7lv": {
     "message": "{label}<faint> · facultatif</faint>",
     "source": "d32a6d3d"
+  },
+  "o7lq7r3w": {
+    "message": "{kind, select, section {L’affichage s’est arrêté après la duplication de « {name} ». « Annuler » remet la page dans son état précédent. Vos autres modifications ne sont pas perdues.} other {L’affichage s’est arrêté après la duplication de « {name} ». « Annuler » remet la page dans son état précédent. Vos autres modifications ne sont pas perdues.}}",
+    "source": "7315a035",
+    "draft": true
   },
   "o8lsrw73": {
     "message": "Écartées",
@@ -13314,10 +13316,6 @@
   "qkzqukfj": {
     "message": "La destination doit commencer par /",
     "source": "7613ca64"
-  },
-  "ql10u22r": {
-    "message": "Élément retiré : {name}",
-    "source": "bd422d50"
   },
   "qlaj9zj4": {
     "message": "Apparence actuelle : comme le système. Maintenez, faites un clic droit ou appuyez sur ↓ pour plus de choix",
@@ -15604,6 +15602,11 @@
     "message": "Très approfondi",
     "source": "1a048cef"
   },
+  "tfu0sbaf": {
+    "message": "{kind, select, section {L’affichage s’est arrêté après le retrait de « {name} ». « Annuler » remet la page dans son état précédent. Vos autres modifications ne sont pas perdues.} other {L’affichage s’est arrêté après le retrait de « {name} ». « Annuler » remet la page dans son état précédent. Vos autres modifications ne sont pas perdues.}}",
+    "source": "4ad28d9d",
+    "draft": true
+  },
   "tfujmely": {
     "message": "Envoyer maintenant",
     "source": "58803287"
@@ -17748,10 +17751,6 @@
     "message": "Nouveau site",
     "source": "a379f8be"
   },
-  "w3vyce88": {
-    "message": "L’affichage s’est arrêté après la duplication de « {name} ». « Annuler » remet la page dans son état précédent. Vos autres modifications ne sont pas perdues.",
-    "source": "bb82d76b"
-  },
   "w3vztuto": {
     "message": "Votre nom : {name}. Modifiez-le dans <link>Votre compte</link>.",
     "source": "05233818"
@@ -19384,6 +19383,11 @@
     "message": "~{input, plural, one {# jeton en entrée} other {# jetons en entrée}} / ~{output, plural, one {# jeton en sortie} other {# jetons en sortie}} · ~{credits, plural, one {# crédit} other {# crédits}} en équivalent · {model}",
     "source": "34257c32"
   },
+  "y7w00obe": {
+    "message": "{kind, select, section {Options pour {label}} other {Options pour {label}}}",
+    "source": "b8027776",
+    "draft": true
+  },
   "y7xqg22w": {
     "message": "Message",
     "source": "2f77668a"
@@ -19587,6 +19591,11 @@
   "yftvb02x": {
     "message": "Laisser tel quel",
     "source": "7a9b13ca"
+  },
+  "yfym0glm": {
+    "message": "{kind, select, section {Élément déplacé : {name}} other {Élément déplacé : {name}}}",
+    "source": "a0622cc0",
+    "draft": true
   },
   "yg1r7ydl": {
     "message": "Il manque quelque chose à cette adresse e-mail. Elle doit ressembler à name@example.com.",

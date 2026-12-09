@@ -131,9 +131,9 @@ describe("list actions on the entry's queue", () => {
     await actions.move(0, 1)?.done;
     expect(lastListAction(store)).toMatchObject({ action: { kind: "move", name: "hero" }, index: null });
     await actions.duplicate(0)?.done;
-    expect(lastListAction(store)?.action).toEqual({ kind: "duplicate", name: "features" });
+    expect(lastListAction(store)?.action).toEqual({ kind: "duplicate", noun: "section", name: "features" });
     await actions.remove(0)?.done;
-    expect(lastListAction(store)?.action).toEqual({ kind: "remove", name: "features" });
+    expect(lastListAction(store)?.action).toEqual({ kind: "remove", noun: "section", name: "features" });
   });
 
   it("Undo falls back to the inverse op when something else changed since", async () => {

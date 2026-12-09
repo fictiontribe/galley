@@ -1763,6 +1763,13 @@
       "src/features/wizard/steps.tsx"
     ]
   },
+  "bbr57oob": {
+    "message": "{kind, select, section {It stopped drawing after moving “{name}”. Undo puts the page back as it was. Your other changes are safe.} other {It stopped drawing after moving “{name}”. Undo puts the page back as it was. Your other changes are safe.}}",
+    "description": "Under “This page couldn’t be drawn.” when it broke right after a section or list item was moved; an Undo button follows. {name} is its label (“Hero”). {kind} is section for a section of the page, other for an item of a list.",
+    "files": [
+      "src/features/builder/declined.ts"
+    ]
+  },
   "bbsh4yye": {
     "message": "{path} was drafted for “{keyword}”. Review and publish from Proof.",
     "description": "Toast after the assistant drafted a new page for a search query (Search & AI). {path} is the new page's file; {keyword} is the search query. Proof is a screen (glossary term).",
@@ -2589,13 +2596,6 @@
       "src/features/plugins/PluginsScreen.tsx"
     ]
   },
-  "busvbvhd": {
-    "message": "More for {label}",
-    "description": "Screen reader name of the button that opens a section or list item's menu. {label} is its label, such as “Hero” or “Question 2”.",
-    "files": [
-      "src/features/content/fields/items/ItemCard.tsx"
-    ]
-  },
   "buwlblbt": {
     "message": "Cancel",
     "description": "Button that closes the Add a language dialog without adding.",
@@ -2769,13 +2769,6 @@
     "description": "Forms, After sending, Run custom code: a warning over the code. Proof is the screen where changes wait before they are published.",
     "files": [
       "src/features/forms/after/ActionBody.tsx"
-    ]
-  },
-  "bzavg0s1": {
-    "message": "It stopped drawing after moving “{name}”. Undo puts the page back as it was. Your other changes are safe.",
-    "description": "Under “This page couldn’t be drawn.” when it broke right after a section or list item was moved; an Undo button follows. {name} is its label (“Hero”).",
-    "files": [
-      "src/features/builder/declined.ts"
     ]
   },
   "bze6410c": {
@@ -4274,6 +4267,13 @@
     "description": "Toast title on a hosted editor that took in versions of the site published elsewhere (its repository). Version is a glossary term.",
     "files": [
       "src/lib/sync.ts"
+    ]
+  },
+  "d4nqzrfb": {
+    "message": "{kind, select, section {Couldn’t change “{name}”} other {Couldn’t change “{name}”}}",
+    "description": "Toast title when a change to a section or list item (a move, a copy, a removal) can't be saved; the reason follows. {name} is its label, such as “Hero” or “Question 2”. {kind} is section for a section of the page, other for an item of a list.",
+    "files": [
+      "src/features/content/fields/items/listActions.ts"
     ]
   },
   "d4qe7uic": {
@@ -11592,13 +11592,6 @@
       "src/features/builder/ArrangePanel.tsx"
     ]
   },
-  "i9amaczf": {
-    "message": "{name} moved",
-    "description": "Toast title after dragging a section or list item to another place. {name} is its label, such as “Hero” or “Question 2”.",
-    "files": [
-      "src/features/content/fields/items/listActions.ts"
-    ]
-  },
   "i9d2auq5": {
     "message": "Punctuation",
     "description": "Brand screen, voice: label for the site's punctuation rules. Short.",
@@ -11912,6 +11905,13 @@
     "description": "Field settings of an Email field, Checks: a switch that refuses personal mailboxes.",
     "files": [
       "src/features/forms/inspector/ValidationEditor.tsx"
+    ]
+  },
+  "ifiqr8h3": {
+    "message": "{kind, select, section {{name} duplicated} other {{name} duplicated}}",
+    "description": "Toast title after duplicating a section or list item. {name} is its label, such as “Hero” or “Question 2”. {kind} is section for a section of the page, other for an item of a list.",
+    "files": [
+      "src/features/content/fields/items/listActions.ts"
     ]
   },
   "ifj3gkwo": {
@@ -12276,13 +12276,6 @@
     "description": "Inbox: button under the list that loads more submissions.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
-    ]
-  },
-  "ioymviqr": {
-    "message": "Couldn’t change “{name}”",
-    "description": "Toast title when a change to a section or list item (a move, a copy, a removal) can't be saved; the reason follows. {name} is its label, such as “Hero” or “Question 2”.",
-    "files": [
-      "src/features/content/fields/items/listActions.ts"
     ]
   },
   "ip02e4n2": {
@@ -14861,13 +14854,6 @@
       "src/features/forms/embed/UseThisForm.tsx"
     ]
   },
-  "kkpksaes": {
-    "message": "{name} duplicated",
-    "description": "Toast title after duplicating a section or list item. {name} is its label, such as “Hero” or “Question 2”.",
-    "files": [
-      "src/features/content/fields/items/listActions.ts"
-    ]
-  },
   "kkw77p3w": {
     "message": "The copy is “{id}”. It isn’t on any page yet.",
     "description": "Forms: toast body after Duplicate. {id} is the copy's form id, such as contact-copy.",
@@ -17220,13 +17206,6 @@
       "src/screens/open/OpenScreen.tsx"
     ]
   },
-  "m7jbyqzy": {
-    "message": "It stopped drawing after removing “{name}”. Undo puts the page back as it was. Your other changes are safe.",
-    "description": "Under “This page couldn’t be drawn.” when it broke right after a section or list item was removed; an Undo button follows. {name} is its label (“Hero”).",
-    "files": [
-      "src/features/builder/declined.ts"
-    ]
-  },
   "m7xa93ci": {
     "message": "Couldn’t open that folder",
     "description": "Toast title when a folder chosen in the desktop app's folder picker couldn't be opened as a site; the body says why.",
@@ -17568,13 +17547,6 @@
     "description": "Item in an entry's menu in a collection's list: open its page on the site in a new tab. Short.",
     "files": [
       "src/features/content/collection/EntryRow.tsx"
-    ]
-  },
-  "mfixeoyk": {
-    "message": "{label} options",
-    "description": "Screen reader name of a section or list item's menu. {label} is its label, such as “Hero” or “Question 2”.",
-    "files": [
-      "src/features/content/fields/items/ItemCard.tsx"
     ]
   },
   "mfphouar": {
@@ -18298,6 +18270,13 @@
       "src/features/forms/editor/Palette.tsx"
     ]
   },
+  "mxiul93e": {
+    "message": "{kind, select, section {{name} removed} other {{name} removed}}",
+    "description": "Toast title after removing a section or list item. {name} is its label, such as “Hero” or “Question 2”. {kind} is section for a section of the page, other for an item of a list.",
+    "files": [
+      "src/features/content/fields/items/listActions.ts"
+    ]
+  },
   "mxki2pvq": {
     "message": "Placeholder",
     "description": "Field settings: label of the field's placeholder, the faint words inside it before visitors type.",
@@ -18996,6 +18975,13 @@
     "description": "Capture settings dialog: button that copies the new key. Short.",
     "files": [
       "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
+  "nhw11ywz": {
+    "message": "{kind, select, section {More for {label}} other {More for {label}}}",
+    "description": "Screen reader name of the button that opens a section or list item's menu. {label} is its label, such as “Hero” or “Question 2”. {kind} is section for a section of the page, other for an item of a list.",
+    "files": [
+      "src/features/content/fields/items/ItemCard.tsx"
     ]
   },
   "ni2oxhmj": {
@@ -19906,6 +19892,13 @@
     "description": "The name of a plugin's optional secret setting, then a faint \"optional\". {label} is the setting's name from the plugin, like \"API key\".",
     "files": [
       "src/features/plugins/PluginSettings.tsx"
+    ]
+  },
+  "o7lq7r3w": {
+    "message": "{kind, select, section {It stopped drawing after duplicating “{name}”. Undo puts the page back as it was. Your other changes are safe.} other {It stopped drawing after duplicating “{name}”. Undo puts the page back as it was. Your other changes are safe.}}",
+    "description": "Under “This page couldn’t be drawn.” when it broke right after a section or list item was duplicated; an Undo button follows. {name} is its label (“Hero”). {kind} is section for a section of the page, other for an item of a list.",
+    "files": [
+      "src/features/builder/declined.ts"
     ]
   },
   "o8lsrw73": {
@@ -23301,13 +23294,6 @@
     "description": "Toast title on Search & AI's Backlinks tab when a redirect's destination isn't an address on the site (it must start with “/”).",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
-    ]
-  },
-  "ql10u22r": {
-    "message": "{name} removed",
-    "description": "Toast title after removing a section or list item. {name} is its label, such as “Hero” or “Question 2”.",
-    "files": [
-      "src/features/content/fields/items/listActions.ts"
     ]
   },
   "qlaj9zj4": {
@@ -27308,6 +27294,13 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
+  "tfu0sbaf": {
+    "message": "{kind, select, section {It stopped drawing after removing “{name}”. Undo puts the page back as it was. Your other changes are safe.} other {It stopped drawing after removing “{name}”. Undo puts the page back as it was. Your other changes are safe.}}",
+    "description": "Under “This page couldn’t be drawn.” when it broke right after a section or list item was removed; an Undo button follows. {name} is its label (“Hero”). {kind} is section for a section of the page, other for an item of a list.",
+    "files": [
+      "src/features/builder/declined.ts"
+    ]
+  },
   "tfujmely": {
     "message": "Send now",
     "description": "Toast button that sends versions not yet at the site's host. Short.",
@@ -31082,13 +31075,6 @@
       "src/features/wizard/NewSiteScreen.tsx"
     ]
   },
-  "w3vyce88": {
-    "message": "It stopped drawing after duplicating “{name}”. Undo puts the page back as it was. Your other changes are safe.",
-    "description": "Under “This page couldn’t be drawn.” when it broke right after a section or list item was duplicated; an Undo button follows. {name} is its label (“Hero”).",
-    "files": [
-      "src/features/builder/declined.ts"
-    ]
-  },
   "w3vztuto": {
     "message": "Yours is {name}. Change it in <link>Your account</link>.",
     "description": "App settings › You: the name the person signed in publishes under. {name} is their name. <link> is a link to the Your account screen (glossary term).",
@@ -33945,6 +33931,13 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "y7w00obe": {
+    "message": "{kind, select, section {{label} options} other {{label} options}}",
+    "description": "Screen reader name of a section or list item's menu. {label} is its label, such as “Hero” or “Question 2”. {kind} is section for a section of the page, other for an item of a list.",
+    "files": [
+      "src/features/content/fields/items/ItemCard.tsx"
+    ]
+  },
   "y7xqg22w": {
     "message": "Message",
     "description": "Forms, After sending, Show a thank-you message: the field for the thank-you's text.",
@@ -34300,6 +34293,13 @@
     "description": "Button in the click-to-edit popover that closes it without saving. Short.",
     "files": [
       "src/features/preview/EditAssist.tsx"
+    ]
+  },
+  "yfym0glm": {
+    "message": "{kind, select, section {{name} moved} other {{name} moved}}",
+    "description": "Toast title after dragging a section or list item to another place. {name} is its label, such as “Hero” or “Question 2”. {kind} is section for a section of the page, other for an item of a list.",
+    "files": [
+      "src/features/content/fields/items/listActions.ts"
     ]
   },
   "yg1r7ydl": {

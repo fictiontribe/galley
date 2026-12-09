@@ -1007,6 +1007,11 @@
     "message": "面向",
     "source": "ca15ebc0"
   },
+  "bbr57oob": {
+    "message": "{kind, select, section {移动“{name}”后，页面无法绘制。点击“撤销”可将页面恢复原样。你的其他更改都还在。} other {移动“{name}”后，页面无法绘制。点击“撤销”可将页面恢复原样。你的其他更改都还在。}}",
+    "source": "1131eebc",
+    "draft": true
+  },
   "bbsh4yye": {
     "message": "已为“{keyword}”起草 {path}。在“校对”中查看并发布。",
     "source": "b5cc8e35"
@@ -1479,10 +1484,6 @@
     "message": "插件视图",
     "source": "5bcb0d94"
   },
-  "busvbvhd": {
-    "message": "{label} 的更多操作",
-    "source": "1a928536"
-  },
   "buwlblbt": {
     "message": "取消",
     "source": "19766ed6"
@@ -1582,10 +1583,6 @@
   "bz94ktjm": {
     "message": "这段代码会在正式站点上使用访客的填写内容运行，并且仅在站点开发者允许表单代码时才会运行。只添加你信任的人提供的代码；它会像其他所有更改一样在“校对”中等待。",
     "source": "ee333532"
-  },
-  "bzavg0s1": {
-    "message": "移动“{name}”后，页面无法绘制。点击“撤销”可将页面恢复原样。你的其他更改都还在。",
-    "source": "44ed5f71"
   },
   "bze6410c": {
     "message": "删除",
@@ -2443,6 +2440,11 @@
   "d4l355u3": {
     "message": "已获取较新版本",
     "source": "959629a9"
+  },
+  "d4nqzrfb": {
+    "message": "{kind, select, section {无法修改“{name}”} other {无法修改“{name}”}}",
+    "source": "aa04087e",
+    "draft": true
   },
   "d4qe7uic": {
     "message": "页面事件，供你自己的代码使用",
@@ -6625,10 +6627,6 @@
     "message": "添加到末尾",
     "source": "1b2d62f0"
   },
-  "i9amaczf": {
-    "message": "已移动 {name}",
-    "source": "e03fcae4"
-  },
   "i9d2auq5": {
     "message": "标点",
     "source": "441ed0b9"
@@ -6808,6 +6806,11 @@
   "ifhr7aps": {
     "message": "仅限工作邮箱",
     "source": "5937ac05"
+  },
+  "ifiqr8h3": {
+    "message": "{kind, select, section {已创建 {name} 的副本} other {已创建 {name} 的副本}}",
+    "source": "8bcce264",
+    "draft": true
   },
   "ifj3gkwo": {
     "message": "请为编辑器设置一个公开地址，或改为将表单发送到 Webhook 或你的 CRM。",
@@ -7017,10 +7020,6 @@
   "ioxu53xy": {
     "message": "显示更多",
     "source": "f5c9bd13"
-  },
-  "ioymviqr": {
-    "message": "无法修改“{name}”",
-    "source": "f89e1240"
   },
   "ip02e4n2": {
     "message": "标志（{variant}）",
@@ -8494,10 +8493,6 @@
     "message": "打开页面",
     "source": "911fa06e"
   },
-  "kkpksaes": {
-    "message": "已创建 {name} 的副本",
-    "source": "bd66dd1f"
-  },
   "kkw77p3w": {
     "message": "副本为“{id}”。它尚未用于任何页面。",
     "source": "d39230fd"
@@ -9842,10 +9837,6 @@
     "message": "无法打开该页面",
     "source": "f4b01753"
   },
-  "m7jbyqzy": {
-    "message": "移除“{name}”后，页面无法绘制。点击“撤销”可将页面恢复原样。你的其他更改都还在。",
-    "source": "c5dc35a2"
-  },
   "m7xa93ci": {
     "message": "无法打开该文件夹",
     "source": "03b1e029"
@@ -10041,10 +10032,6 @@
   "mfi9r76a": {
     "message": "在站点上打开",
     "source": "99a427d0"
-  },
-  "mfixeoyk": {
-    "message": "{label} 操作",
-    "source": "1cc79d0b"
   },
   "mfphouar": {
     "message": "无法调整页面",
@@ -10455,6 +10442,11 @@
     "message": "取自提交表单那次访问的代码。",
     "source": "bb19580e"
   },
+  "mxiul93e": {
+    "message": "{kind, select, section {已移除 {name}} other {已移除 {name}}}",
+    "source": "2a53bb81",
+    "draft": true
+  },
   "mxki2pvq": {
     "message": "占位文字",
     "source": "f4b24fed"
@@ -10856,6 +10848,11 @@
   "nhlh7097": {
     "message": "复制",
     "source": "e21f935f"
+  },
+  "nhw11ywz": {
+    "message": "{kind, select, section {{label} 的更多操作} other {{label} 的更多操作}}",
+    "source": "5b6c7ef9",
+    "draft": true
   },
   "ni2oxhmj": {
     "message": "添加页面",
@@ -11372,6 +11369,11 @@
   "o7ddd7lv": {
     "message": "{label}<faint> · 可选</faint>",
     "source": "d32a6d3d"
+  },
+  "o7lq7r3w": {
+    "message": "{kind, select, section {复制“{name}”后，页面无法绘制。点击“撤销”可将页面恢复原样。你的其他更改都还在。} other {复制“{name}”后，页面无法绘制。点击“撤销”可将页面恢复原样。你的其他更改都还在。}}",
+    "source": "7315a035",
+    "draft": true
   },
   "o8lsrw73": {
     "message": "已排除",
@@ -13314,10 +13316,6 @@
   "qkzqukfj": {
     "message": "目标地址必须以 / 开头",
     "source": "7613ca64"
-  },
-  "ql10u22r": {
-    "message": "已移除 {name}",
-    "source": "bd422d50"
   },
   "qlaj9zj4": {
     "message": "当前跟随系统。长按、右键点击或按 ↓ 键查看更多选项",
@@ -15604,6 +15602,11 @@
     "message": "最细致",
     "source": "1a048cef"
   },
+  "tfu0sbaf": {
+    "message": "{kind, select, section {移除“{name}”后，页面无法绘制。点击“撤销”可将页面恢复原样。你的其他更改都还在。} other {移除“{name}”后，页面无法绘制。点击“撤销”可将页面恢复原样。你的其他更改都还在。}}",
+    "source": "4ad28d9d",
+    "draft": true
+  },
   "tfujmely": {
     "message": "立即推送",
     "source": "58803287"
@@ -17748,10 +17751,6 @@
     "message": "新建站点",
     "source": "a379f8be"
   },
-  "w3vyce88": {
-    "message": "复制“{name}”后，页面无法绘制。点击“撤销”可将页面恢复原样。你的其他更改都还在。",
-    "source": "bb82d76b"
-  },
   "w3vztuto": {
     "message": "你的姓名是 {name}。请在<link>“账号”</link>中更改。",
     "source": "05233818"
@@ -19384,6 +19383,11 @@
     "message": "输入约 {input, plural, other {#}} / 输出约 {output, plural, other {# 个词元}} · 相当于约 {credits, plural, other {# 积分}} · {model}",
     "source": "34257c32"
   },
+  "y7w00obe": {
+    "message": "{kind, select, section {{label} 操作} other {{label} 操作}}",
+    "source": "b8027776",
+    "draft": true
+  },
   "y7xqg22w": {
     "message": "消息",
     "source": "2f77668a"
@@ -19587,6 +19591,11 @@
   "yftvb02x": {
     "message": "保持原样",
     "source": "7a9b13ca"
+  },
+  "yfym0glm": {
+    "message": "{kind, select, section {已移动 {name}} other {已移动 {name}}}",
+    "source": "a0622cc0",
+    "draft": true
   },
   "yg1r7ydl": {
     "message": "这个邮箱地址不完整。格式应类似 name@example.com。",
