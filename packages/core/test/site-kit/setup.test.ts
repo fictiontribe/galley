@@ -146,6 +146,10 @@ describe("Set it up for me", () => {
     expect(outcome.status.ready).toBe(false);
     expect(outcome.status.assistantRequest).toContain("publish a version AI assistants can read (astro.config.ts: ");
     expect(outcome.status.assistantRequest).toMatch(/^Finish setting up the site kit on this site\. Use build mode: connect forms to the site’s content \(src\/content\.config\.ts: /);
+    // Each reason whole after “because”, as main's request said it.
+    expect(outcome.status.assistantRequest).toContain(" — set-up left it because src/content.config.ts spreads collections in from elsewhere, so where the forms collection goes isn’t clear; and add the scripts to the page layout (");
+    expect(outcome.status.assistantRequest).toContain(" — set-up left it because 2 files write their own <html>, <head> and <body> (src/layouts/Base.astro, src/layouts/Landing.astro), so which one every page uses isn’t clear; and publish a version AI assistants can read (");
+    expect(outcome.status.assistantRequest).toMatch(/ — set-up left it because astro\.config\.ts builds its integrations with code, so where the kit’s build step goes isn’t clear\. Change only what that needs, run the build to check it, then tell me what changed\.$/);
     // The site's own code is untouched.
     const changed = (await site.changes()).files.map((file) => file.path);
 
@@ -207,7 +211,8 @@ describe("Set it up for me", () => {
     setCatalogForTests("fr", {
       f41yiimw: "Ajouter les fichiers du kit",
       rwb0k120: "Relier les formulaires au contenu du site",
-      n0jsmmxx: "{file} reprend ses collections d’ailleurs : où mettre celle des formulaires n’est pas clair.",
+      n0jsmmxx: "{file} reprend ses collections d’ailleurs : où mettre celle des formulaires n’est pas clair",
+      lxfsqckh: "{reason}.",
       jevjzr5f: "{step, select, collection {relier les formulaires au contenu du site} other {une autre étape}}{withCode, select, no {} other { ({file})}}, laissé parce que {reason}",
       p5a1jc2f: "Termine l’installation du kit sur ce site, en mode build : {tasks}.",
     });
@@ -221,6 +226,29 @@ describe("Set it up for me", () => {
     );
     // The next request, in English, isn't said from the French one.
     expect((await planSiteKit(site)).status.steps.find((step) => step.id === "collection")?.label).toBe("Connect forms to the site’s content");
+  }, 180_000);
+
+  it("ends a left step's reason with the language's own full stop, and says the reason whole after “because”", async () => {
+    const root = preKitSite((dir) => {
+      const config = readFileSync(join(dir, "src/content.config.ts"), "utf8");
+
+      writeFileSync(join(dir, "src/content.config.ts"), config.replace("export const collections = { pages, blog, team };", "const all = { pages, blog, team };\nexport const collections = { ...all };"));
+    });
+    const { site } = await openSite(root);
+
+    setCatalogForTests("ja", {
+      n0jsmmxx: "{file} はコレクションをほかから読み込むので、フォームのコレクションの置き場所が分かりません",
+      lxfsqckh: "{reason}。",
+      jevjzr5f: "{step, select, collection {フォームをサイトのコンテンツにつなぐ} other {ほかの手順}}{withCode, select, no {} other {（{file}）}}：{reason}ため、設定では行いませんでした",
+      p5a1jc2f: "このサイトのサイトキットの設定を仕上げてください。ビルドモードで：{tasks}。",
+    });
+    const plan = await withLanguage({ language: "ja", installDefault: null }, () => planSiteKit(site));
+
+    setCatalogForTests("ja", null);
+    expect(plan.status.steps.find((step) => step.id === "collection")?.detail).toBe("src/content.config.ts はコレクションをほかから読み込むので、フォームのコレクションの置き場所が分かりません。");
+    expect(plan.status.assistantRequest).toBe(
+      "このサイトのサイトキットの設定を仕上げてください。ビルドモードで：フォームをサイトのコンテンツにつなぐ（src/content.config.ts）：src/content.config.ts はコレクションをほかから読み込むので、フォームのコレクションの置き場所が分かりませんため、設定では行いませんでした。",
+    );
   }, 180_000);
 
   it("says plainly that the kit is Astro-only on another framework, and writes nothing", async () => {

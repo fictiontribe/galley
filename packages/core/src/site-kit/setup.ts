@@ -51,12 +51,12 @@ const ADD_SCRIPTS = say({ id: "z0fcjegl", defaultMessage: "Add the scripts setup
 const CONNECT_FORMS = say({ id: "rwb0k120", defaultMessage: "Connect forms to the site’s content" });
 // i18n: A step of “Set it up for me” (Forms and Scripts), in its list: adding the scripts to the layout every page of the site uses.
 const ADD_LAYOUT = say({ id: "miulokkt", defaultMessage: "Add the scripts to the page layout" });
-// i18n: Why “Set it up for me” (Forms and Scripts) left adding the scripts to the page layout: no file in the site writes a whole page. <html>, <head>, <body> and src/ stay as written.
-const NO_LAYOUT = message({ id: "a9h018wk", defaultMessage: "No layout in src/ writes its own '<'html>, '<'head> and '<'body>, so where the scripts go isn’t clear." });
+// i18n: Why “Set it up for me” (Forms and Scripts) left adding the scripts to the page layout: no file in the site writes a whole page. <html>, <head>, <body> and src/ stay as written. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.
+const NO_LAYOUT = message({ id: "a9h018wk", defaultMessage: "No layout in src/ writes its own '<'html>, '<'head> and '<'body>, so where the scripts go isn’t clear" });
 /* i18n: Why “Set it up for me” (Forms and Scripts) left adding the scripts to the page layout: several files write a whole page.
    {count} is how many (2 or more); {files} up to three of their paths, separated by commas, with … when there are more. <html>,
-   <head> and <body> stay as written. */
-const MANY_LAYOUTS = message({ id: "itfqyvlw", defaultMessage: "{count, plural, other {# files write their own '<'html>, '<'head> and '<'body> ({files}), so which one every page uses isn’t clear.}}" });
+   <head> and <body> stay as written. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant. */
+const MANY_LAYOUTS = message({ id: "itfqyvlw", defaultMessage: "{count, plural, other {# files write their own '<'html>, '<'head> and '<'body> ({files}), so which one every page uses isn’t clear}}" });
 
 /** The scripts setup a site starts with: nothing loads, and the banner asks once a script needs consent. */
 export const FIRST_SCRIPTS = { consent: { mode: "banner", googleConsentMode: true }, scripts: [] } as const;
@@ -159,12 +159,18 @@ export interface PlanOptions {
   captureReachable?: boolean;
 }
 
-/** A step as the plan makes it: its words said once the plan is done. A step that is left always says why. */
+/**
+ * A step as the plan makes it: its words said once the plan is done. A step that is left always says why, as a clause
+ * without its full stop: said as a sentence under the step, and after “because” in the request for the assistant.
+ */
 type PlannedStep = { id: SiteKitStep["id"]; label: Said; snippet?: SiteKitStep["snippet"] } & ({ state: "done" | "ready" } | { state: "left"; detail: Said });
+
+// i18n: Why “Set it up for me” (Forms and Scripts) left a step, said as a sentence under the step in its list. {reason} is why, without a full stop at the end (“The site has no content config (src/content.config.ts) to add the forms collection to”).
+const REASON_SENTENCE = message({ id: "lxfsqckh", defaultMessage: "{reason}." });
 
 /** A planned step as the answer carries it, in the request's language. */
 function stepSaid(step: PlannedStep): SiteKitStep {
-  return { id: step.id, label: speak(step.label), state: step.state, ...(step.state === "left" ? { detail: speak(step.detail) } : {}), ...(step.snippet ? { snippet: step.snippet } : {}) };
+  return { id: step.id, label: speak(step.label), state: step.state, ...(step.state === "left" ? { detail: speak(say(REASON_SENTENCE, { reason: step.detail })) } : {}), ...(step.snippet ? { snippet: step.snippet } : {}) };
 }
 
 interface Planned {
@@ -219,7 +225,8 @@ async function kitFiles(site: SiteService, kit: KitBundle, options: PlanOptions)
    the assistant, when it left some steps: one step it left. step is which: copying the site kit's files, a forms folder with a
    first form, the scripts setup, connecting forms to the site's content, the scripts in the page layout, or the version of the
    site AI assistants can read. withCode is no when there are no lines of code to add; {file} is the file they go in and {code}
-   the lines, both kept as written. {reason} is why set-up left the step, a sentence without its final full stop. */
+   the lines, both kept as written. {reason} is why set-up left the step, said after “because” (“The site has no content
+   config (src/content.config.ts) to add the forms collection to”). */
 const LEFT_STEP = message({
   id: "jevjzr5f",
   defaultMessage:
@@ -228,14 +235,11 @@ const LEFT_STEP = message({
 // i18n: In the request “Set it up for me” (Forms and Scripts) offers for the assistant: two or more of the steps it left, one after the other. {first} is one step; {rest} the next ones.
 const AND_THEN = message({ id: "i9ol9r6t", defaultMessage: "{first}; and {rest}" });
 
-/** What a request says of a step's reason: its sentence without the final full stop. */
-const clause = (sentence: Said) => speak(sentence).replace(/[.。]$/u, "");
-
 /** The request for the assistant, in the person's own words, when set-up left steps: whole sentences, said where the answer is made. */
 function leftRequest(steps: PlannedStep[]): Said | undefined {
   const parts = steps.flatMap((step) =>
     step.state === "left"
-      ? [say(LEFT_STEP, { step: step.id, withCode: step.snippet ? "yes" : "no", file: step.snippet?.file ?? "", code: step.snippet?.code.replace(/\n/g, " ") ?? "", reason: clause(step.detail) })]
+      ? [say(LEFT_STEP, { step: step.id, withCode: step.snippet ? "yes" : "no", file: step.snippet?.file ?? "", code: step.snippet?.code.replace(/\n/g, " ") ?? "", reason: step.detail })]
       : [],
   );
 
@@ -293,8 +297,8 @@ export async function planSiteKit(site: SiteService, options: PlanOptions = {}):
         id: "files",
         label: ADD_FILES,
         state: "left",
-        // i18n: Why “Set it up for me” (Forms and Scripts) left copying the site kit's files: the folder they go in already has other files. {files} is up to three of their paths, separated by commas, with … when there are more.
-        detail: say({ id: "cmhqjcsd", defaultMessage: "src/galley/ already holds files that aren't the kit’s ({files}), so they are left as they are." }, { files: `${files.foreign.slice(0, 3).join(", ")}${files.foreign.length > 3 ? "…" : ""}` }),
+        // i18n: Why “Set it up for me” (Forms and Scripts) left copying the site kit's files: the folder they go in already has other files. {files} is up to three of their paths, separated by commas, with … when there are more. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.
+        detail: say({ id: "cmhqjcsd", defaultMessage: "src/galley/ already holds files that aren't the kit’s ({files}), so they are left as they are" }, { files: `${files.foreign.slice(0, 3).join(", ")}${files.foreign.length > 3 ? "…" : ""}` }),
       });
     } else {
       steps.push({ id: "files", label: files.present && !files.current ? UPDATE_FILES : ADD_FILES, state: files.current ? "done" : "ready" });
@@ -313,8 +317,8 @@ export async function planSiteKit(site: SiteService, options: PlanOptions = {}):
       id: "forms",
       label: ADD_FORMS,
       state: "left",
-      // i18n: Why “Set it up for me” (Forms and Scripts) left adding a forms folder: the site already has a collection named forms. {path} is that collection's folder.
-      detail: say({ id: "vskuv15n", defaultMessage: "The site already has a collection called “forms” in {path}, which isn’t one of the kit’s." }, { path: otherForms.path }),
+      // i18n: Why “Set it up for me” (Forms and Scripts) left adding a forms folder: the site already has a collection named forms. {path} is that collection's folder. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.
+      detail: say({ id: "vskuv15n", defaultMessage: "The site already has a collection called “forms” in {path}, which isn’t one of the kit’s" }, { path: otherForms.path }),
     });
   } else {
     steps.push({
@@ -335,8 +339,8 @@ export async function planSiteKit(site: SiteService, options: PlanOptions = {}):
       id: "scripts",
       label: ADD_SCRIPTS,
       state: "left",
-      // i18n: Why “Set it up for me” (Forms and Scripts) left adding the scripts setup: its file is already there with something else in it. {file} is its path (src/data/scripts.json).
-      detail: say({ id: "ns6aag39", defaultMessage: "{file} already exists and isn’t a scripts setup." }, { file: SCRIPTS_FILE }),
+      // i18n: Why “Set it up for me” (Forms and Scripts) left adding the scripts setup: its file is already there with something else in it. {file} is its path (src/data/scripts.json). No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.
+      detail: say({ id: "ns6aag39", defaultMessage: "{file} already exists and isn’t a scripts setup" }, { file: SCRIPTS_FILE }),
     });
   } else {
     steps.push({ id: "scripts", label: ADD_SCRIPTS, state: "ready" });
@@ -365,8 +369,8 @@ export async function planSiteKit(site: SiteService, options: PlanOptions = {}):
       id: "collection",
       label: CONNECT_FORMS,
       state: "left",
-      // i18n: Why “Set it up for me” (Forms and Scripts) left connecting forms to the site's content: the site has no content config file. src/content.config.ts is a path, kept as written.
-      detail: say({ id: "nnjk3h5g", defaultMessage: "The site has no content config (src/content.config.ts) to add the forms collection to." }),
+      // i18n: Why “Set it up for me” (Forms and Scripts) left connecting forms to the site's content: the site has no content config file. src/content.config.ts is a path, kept as written. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.
+      detail: say({ id: "nnjk3h5g", defaultMessage: "The site has no content config (src/content.config.ts) to add the forms collection to" }),
       snippet: { file: "src/content.config.ts", code: `import { defineCollection } from "astro:content";\nimport { glob } from "astro/loaders";\nimport { formSchema } from "./galley/schema.js";\n\nexport const collections = {\n  forms: ${FORMS_COLLECTION_LINE},\n};` },
     });
   } else {
@@ -480,8 +484,8 @@ integrations: [galley()],` });
       id: "visibility",
       label: VISIBILITY_LABEL,
       state: "left",
-      // i18n: Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): the site has no astro.config file. astro.config is a file name, kept as written.
-      detail: say({ id: "b06xsful", defaultMessage: "The site has no astro.config file to turn the kit’s build step on in." }),
+      // i18n: Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): the site has no astro.config file. astro.config is a file name, kept as written. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.
+      detail: say({ id: "b06xsful", defaultMessage: "The site has no astro.config file to turn the kit’s build step on in" }),
       snippet: snippet("astro.config.mjs"),
     };
   }
