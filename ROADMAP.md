@@ -100,6 +100,10 @@ what is built; when something here ships, it moves to the
   screens in other languages, as previews for now; the site kit, adapter kit
   and plugin kit on npm as `@galleycms/*`, and `npx galleycms`; security
   fixes for the hosted editor, the desktop app, the preview and the site kit.
+- **0.5.1**: the first published release with everything in 0.5.0, which
+  was tagged but never reached npm; custom roles and sidebar views; access
+  tokens that expire and the editor's own copy of the repository on a hosted
+  editor; the storefront starter downloaded when a site is made from it.
 - **On the website**: [a tour of the app](https://galley.fictiontribe.com/tour/)
   and [fourteen how-to guides](https://galley.fictiontribe.com/how-to/), with
   pictures.

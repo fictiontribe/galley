@@ -5,10 +5,40 @@ All notable changes to Galley, newest first. Versions follow
 may change the configuration file, the HTTP API or the adapter API, and the
 entry says how.
 
-## Unreleased
+## 0.5.1 — 2026-12-09
+
+**The first published release of 0.5. It has everything in 0.5.0, which was
+tagged but never reached npm, and the changes below.** This release adds
+custom roles and sidebar views, and, on a hosted editor, access tokens that
+expire and the editor's own copy of the site's repository. The storefront
+starter is now downloaded when a site is made from it, which brings
+`galley-cms` back under its size limit. With 0.5.0's security fixes and
+the ones below, everyone should update. If you run the hosted editor with
+Docker, read **Upgrading a Docker install** under Changed first.
 
 ### Added
 
+- **Custom roles** on a hosted editor with accounts. On People, **New role**
+  names a role ("Writer"), gives it an Editor's or a Contributor's access,
+  fixed once the role is made, and chooses the screens it shows. An owner
+  gives it to someone beside their name or when inviting them, and it reads
+  *Writer (Contributor)*. Their sidebar and the command palette leave the
+  other screens out, and a screen opened by its address says **This isn’t
+  part of your account.** Site home, Proof and the site's collections always
+  show. A custom role changes what people see, not what they may do. They
+  keep an Editor's or a Contributor's access, through the API and the
+  assistant too. Deleting a role leaves its people with that access. The
+  HTTP API: `POST /api/people/roles` and `PATCH`/`DELETE
+  /api/people/roles/:roleId` (owners), and `customRoleId` on
+  `POST /api/people/invitations` and `PATCH /api/people/:accountId`.
+- **Sidebar views.** **Sidebar view**, at the foot of a site's sidebar,
+  shows **Everything**, **Simple** (your content and Media), **Content &
+  Marketing**, **Publisher & Review**, or a view saved with **Save this
+  view**. **Customize sidebar** arranges it in place: drag a row within its
+  group, or use **Move up**, **Move down** and **Hide**. Hidden rows wait
+  under **Hidden**, and Search still finds them. On a hosted editor the
+  arrangement is kept with your account (`sidebar` on `PATCH /api/account`);
+  elsewhere this browser keeps it.
 - **Access tokens that expire.** A hosted install can get the site's
   repository token from a program (`GALLEY_SITE_TOKEN_COMMAND`, with
   `GALLEY_SITE_TOKEN_COMMAND_ENV` and `GALLEY_SITE_TOKEN_COMMAND_HOME`), set
@@ -19,38 +49,55 @@ entry says how.
   before its stated expiry (an hour at most), runs the program at most once
   at a time, and asks again once when the code host refuses a token.
 - **The editor's own copy of the repository** (`GALLEY_MIRROR_DIR`). A hosted
-  editor now reaches the code host only from its own copy of the repository,
-  outside the data folder, where git reads no system or global settings, no
-  `~/.netrc` and none of the site's, at an address pinned beside it that only
-  `GALLEY_SITE_REPOSITORY` in the environment changes
-  (`GALLEY_SITE_REPOSITORY_REPIN` confirms the pin when the install's record
-  differs). The site's repository exchanges versions with that copy as a pack
-  on a pipe, checked with `index-pack --strict`, with no key in reach. The
-  site's pre-push hook is run by the editor before a push, which then carries a
-  lease on what the hook was told. The image keeps it in `/mirror`, a volume
-  of its own: an install upgraded with a compose file from 0.5.0 or before
-  gets an unnamed volume there from Docker, on disk, with no change to its
-  files. The generated compose files name the volume.
+  editor whose repository is on another machine now reaches the code host
+  only from its own copy of the repository, outside the data folder, at an
+  address pinned beside it that only `GALLEY_SITE_REPOSITORY` in the
+  environment changes (`GALLEY_SITE_REPOSITORY_REPIN` confirms the pin when
+  the install's record differs). The site's repository exchanges versions
+  with that copy, checked object by object, with no key in reach, and the
+  editor runs the site's pre-push hook before a push. A missing or damaged
+  copy is made again from the pinned address, at most once an hour while
+  that fails. The image keeps the copy in a `/mirror` volume (see
+  **Upgrading a Docker install**). The desktop app, local mode and
+  repositories on the server's own disk work as before.
 - `GALLEY_SITE_STARTER_LOOK` and `GALLEY_SITE_STARTER_NAME`: a starter's look
-  and name from the environment.
+  and name from the environment, beside `GALLEY_SITE_STARTER`.
 
 ### Changed
 
+- **Upgrading a Docker install.** The image now sets
+  `GALLEY_MIRROR_DIR=/mirror` and declares `/mirror` a volume for the
+  editor's copy of the repository. A `compose.yaml` written by 0.5.0 or
+  before has no volume there, so Docker makes an unnamed one: the copy is on
+  disk, is kept when `docker compose up -d` recreates the container, and
+  nothing in `/data` changes. To keep it for good, name it: add
+  `- mirror:/mirror` under the editor's `volumes:` and `mirror:` under the
+  file's own `volumes:`, as `galley host recipe` and the repository's
+  `docker-compose.yml` now have them. With `docker run`, mount a named volume
+  at `/mirror` beside the one at `/data`. The copy is never in a backup; on a
+  fresh volume it is made again from the code host.
 - **The storefront starter (`storefront`) is downloaded each time a site is
   made from it**, as Sarking is, instead of travelling inside `galley-cms`.
   Making a storefront site now needs an internet connection; offline, Galley
   says it can't download the starter. Caddow, Ferrow and Lowfield still work
   offline, and the `galley-cms` package is smaller.
-- Settings in `GIT_CONFIG_*` given to the server are no longer replaced in the
-  calls with the code host; settings in `/etc/gitconfig` are no longer read in
-  them. The key or token is handed to git by a credential helper written for
-  one call, in memory outside the data folder, instead of an askpass program
-  in the data folder.
-- `gh` no longer gets the server's secrets or runs in the checkout.
-- Current GitHub token shapes are cut out of logs, and kept tokens out of
-  every message the app shows.
-- A program the editor runs can no longer hold it up by leaving a process
-  behind that keeps its output open.
+- **More of the editor is ready for translation.** The editing loop (the
+  assistant, publishing, the preview, Arrange, Proof, content and media),
+  Forms and the inbox, Scripts, Redirects, Search & AI, Brand, Plugins,
+  Themes, Languages, the WordPress import, the sidebar and the command
+  palette now take their words from the message catalog. They stay in
+  English in every language until their translations arrive. English
+  changes only where a sentence had to become whole, or a number now follows
+  the app's language: counts of 1,000 or more get a thousands separator
+  ("Item 1,500"), a count of one takes the singular ("1 character"),
+  Redirects lists three hosts as "a, b, and c", a price under a cent shows
+  as "<$0.01", and a date in Search & AI from another year shows its year.
+- On a hosted editor, settings in `GIT_CONFIG_*` given to the server are no
+  longer replaced in the calls with the code host, and `/etc/gitconfig` is
+  no longer read in them.
+- On a hosted editor, `GIT_SSL_NO_VERIFY` no longer turns off certificate
+  checks in the calls with the code host, and the log says so at start. For
+  a certificate of your own, give its CA in `GIT_SSL_CAINFO`.
 
 ### Fixed
 
@@ -58,8 +105,27 @@ entry says how.
   storefront starters it downloads. Their archives now come out the same on
   every system; before, one byte of the gzip header named the system that
   built them, so the hash the app recorded didn't match the published one.
+- A program the editor runs can no longer hold it up by leaving a process
+  behind that keeps its output open.
+
+### Security
+
+- **On a hosted editor, nothing the site writes in its own repository or in
+  the data folder decides where the repository's key or token goes.** Git
+  calls that carry the key run only in the editor's own copy of the
+  repository, and the key reaches git for one call at a time, in memory
+  outside the data folder, instead of through a program kept in the data
+  folder. **If you run a hosted editor, update.**
+- **The editor no longer gives the server's secrets to `gh`**, the GitHub
+  command line it runs, and no longer runs it in the site's folder.
+- **More tokens are kept out of what the editor writes and shows.** Current
+  GitHub token shapes are cut out of logs, and kept tokens out of every
+  message the app shows.
 
 ## 0.5.0 — 2026-12-08
+
+*Tagged, but never published to npm, because the `galley-cms` package was
+over its size limit. 0.5.1 is the first release with these changes.*
 
 **A redesigned, simpler admin: a shorter sidebar, a site home with three
 things on it, a quieter editor, and settings that fold away what is set once.
