@@ -7,8 +7,10 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { createFileSecretStore, createImageService, createSettingsService, createVideoService } from "../../src/ai/index";
+import { keyCode } from "../../src/ai/images/providers";
 import { readUsage } from "../../src/ai/usage";
-import { builtinPlugin, createPluginRegistry, createPluginSettingsStore, definePlugin, PLUGIN_API_VERSION, ProviderError, type PluginRegistry, type VideoJobState } from "../../src/plugins/index";
+import { imageHandle } from "../../src/plugins/adapt";
+import { builtinPlugin, createPluginRegistry, createPluginSettingsStore, definePlugin, PLUGIN_API_VERSION, ProviderError, type PluginRegistry, type PluginSettingField, type VideoJobState } from "../../src/plugins/index";
 import type { ServerEvent } from "../../src/types";
 import { disposeAll, makeSite, openSite, tempDir } from "../site/helpers";
 import { setCatalogForTests, withLanguage } from "../../src/messages/language";
@@ -129,6 +131,24 @@ describe("a plugin's image provider", () => {
       message: expect.stringContaining("can't work from reference images"),
     });
     await expect(images.generate({ prompt: "See-through logo", transparent: true })).rejects.toMatchObject({ code: "invalid", message: expect.stringContaining("transparent") });
+  });
+});
+
+describe("a trusted plugin's key for one of the app's own", () => {
+  it("is asked for as main asked: by the plugin's label, by the app's own words when they read the same, else as an API key", async () => {
+    const handle = (label: string, field: { secretName: string; label?: string }) =>
+      imageHandle(
+        { id: label.toLowerCase(), label, keySetting: "key", defaultModel: "m", models: () => [{ id: "m", label: "M" }], generate: async () => [] },
+        { name: "galley-plugin-trusted", trusted: true, fields: [{ key: "key", secret: true, ...field } as PluginSettingField], context: async () => ({}) as never, secret: () => ({ configured: async () => false, read: async () => null }) },
+      );
+    const handles = [handle("Pictures", { secretName: "cloudflare" }), handle("Team", { secretName: "openai", label: "Team OpenAI key" }), handle("Own", { secretName: "openai", label: "OpenAI API key" })];
+    const settings = createSettingsService({ home: tempDir("plugin-key-"), env: {}, imageProviders: () => handles });
+
+    await expect(settings.update({ images: { provider: "pictures" } })).rejects.toMatchObject({ code: "invalid", message: "Add an API key first, then choose Pictures." });
+    await expect(settings.update({ images: { provider: "team" } })).rejects.toMatchObject({ code: "invalid", message: "Add a Team OpenAI key first, then choose Team." });
+    await expect(settings.update({ images: { provider: "own" } })).rejects.toMatchObject({ code: "invalid", message: "Add an OpenAI API key first, then choose Own." });
+    // Only the app's own words are translated as its own: a label of the plugin's stays its text.
+    expect(handles.map((item) => keyCode(item.key!))).toEqual(["unnamed", "other", "openai"]);
   });
 });
 

@@ -37,10 +37,17 @@ export function withArticle(label: string): string {
   return `${/^[aeiou]/i.test(label) ? "an" : "a"} ${label}`;
 }
 
-/** The key a provider needs, as the "Add … key" messages select on it: openai or google (the app's own), unnamed (a plugin's key setting without a label), or other (said as its `phrase`). */
+/** The app's own keys as the openai and google branches of the messages below say them. */
+const OWN_PHRASES: Partial<Record<SecretName, string>> = { openai: "an OpenAI API key", google: "a Google AI API key" };
+
+/**
+ * The key a provider needs, as the "Add … key" messages select on it: unnamed (a key setting without a label),
+ * openai or google (the app's own, when its label reads as the message's own words do), or other (said as its
+ * `phrase`). A trusted plugin's own label for one of the app's keys is its text, so it stays `other`.
+ */
 export function keyCode(key: NonNullable<ProviderKey>): string {
-  if (key.kind === "builtin") return key.secret;
-  return key.phrase === null ? "unnamed" : "other";
+  if (key.phrase === null) return "unnamed";
+  return key.kind === "builtin" && OWN_PHRASES[key.secret] === key.phrase ? key.secret : "other";
 }
 
 /** Whether a provider's key is there, through whichever path holds it. */
