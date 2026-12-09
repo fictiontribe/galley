@@ -21,7 +21,9 @@
  */
 import type { MediaLocation } from "../types";
 import type { MediaCheckStepId, MediaStoreFieldId, MediaStoreLocation } from "./contract";
-import { englishOf, type Said } from "../messages/said";
+import { PSEUDO_LANGUAGE, SOURCE_LANGUAGE } from "../app-language";
+import { currentLanguage } from "../messages/language";
+import { englishOf, say, type Said } from "../messages/said";
 
 export interface MediaStoreAbilities {
   /** Which files it takes. `types`: MIME types, or "any" for whatever the library takes. */
@@ -107,8 +109,8 @@ export interface MediaStore {
   readonly location: MediaStoreLocation;
   /** "r2", "s3", "s3-compatible" or "cloudflare-images". */
   readonly connector: string;
-  /** "Cloudflare R2". */
-  readonly name: string;
+  /** A product's name as it is written ("Cloudflare R2"), or words said in the reader's language ("S3-compatible storage"). */
+  readonly name: string | Said;
   readonly abilities: MediaStoreAbilities;
   /** The service answers, and the key may at least look (the check's "reach" step). */
   reach(): Promise<void>;
@@ -166,16 +168,38 @@ export interface FileFacts {
 }
 
 /** Why a store won't take a file, in one sentence; null when it will. */
-export function refusal(store: Pick<MediaStore, "abilities" | "name">, file: FileFacts): string | null {
+export function refusal(store: Pick<MediaStore, "abilities" | "name">, file: FileFacts): Said | null {
   const { accepts } = store.abilities;
+  const name = store.name;
 
-  if (accepts.types !== "any" && !accepts.types.includes(file.type)) return `${store.name} takes only pictures (${describeTypes(accepts.types)}).`;
-  if (file.size > accepts.maxBytes) return `${store.name} takes files up to ${megabytes(accepts.maxBytes)}.`;
+  // i18n: Why a file goes elsewhere than a media store. {name} is the store's name, such as Cloudflare Images; {types} lists the kinds of picture it takes, such as “PNG, JPG or WebP”.
+  if (accepts.types !== "any" && !accepts.types.includes(file.type)) return say({ id: "y2qybpw1", defaultMessage: "{name} takes only pictures ({types})." }, { name, types: orList(accepts.types.map((type) => TYPE_NAMES[type] ?? type)) });
+  // i18n: Why a file goes elsewhere than a media store. {name} is the store's name, such as Cloudflare Images; {megabytes} is the largest file it takes, in megabytes.
+  if (file.size > accepts.maxBytes) return say({ id: "l74xpex1", defaultMessage: "{name} takes files up to {megabytes} MB." }, { name, megabytes: Math.round((accepts.maxBytes / (1024 * 1024)) * 10) / 10 });
   if (file.width && file.height) {
-    if (accepts.maxSide && Math.max(file.width, file.height) > accepts.maxSide) return `${store.name} takes pictures up to ${accepts.maxSide.toLocaleString("en")} pixels on a side.`;
-    if (accepts.maxPixels && file.width * file.height > accepts.maxPixels) return `${store.name} takes pictures up to ${Math.round(accepts.maxPixels / 1_000_000)} megapixels.`;
+    // i18n: Why a picture goes elsewhere than a media store. {name} is the store's name, such as Cloudflare Images; {side} is a number of pixels.
+    if (accepts.maxSide && Math.max(file.width, file.height) > accepts.maxSide) return say({ id: "tuvwu77t", defaultMessage: "{name} takes pictures up to {side} pixels on a side." }, { name, side: accepts.maxSide });
+    // i18n: Why a picture goes elsewhere than a media store. {name} is the store's name, such as Cloudflare Images; {megapixels} is a number of megapixels (millions of pixels).
+    if (accepts.maxPixels && file.width * file.height > accepts.maxPixels) return say({ id: "ahhbhkgc", defaultMessage: "{name} takes pictures up to {megapixels, plural, one {# megapixel} other {# megapixels}}." }, { name, megapixels: Math.round(accepts.maxPixels / 1_000_000) });
   }
   return null;
+}
+
+/** Lists in the language of the work in progress: English keeps its own joins, another language writes a list its way. */
+function listIn(items: readonly string[], type: "conjunction" | "disjunction", english: () => string): string {
+  const language = currentLanguage();
+
+  return language === SOURCE_LANGUAGE ? english() : new Intl.ListFormat(language === PSEUDO_LANGUAGE ? SOURCE_LANGUAGE : language, { type, style: "narrow" }).format(items);
+}
+
+/** "PNG, JPG or WebP". */
+function orList(items: readonly string[]): string {
+  return listIn(items, "disjunction", () => (items.length > 1 ? `${items.slice(0, -1).join(", ")} or ${items[items.length - 1]}` : (items[0] ?? "")));
+}
+
+/** "a, b, c", as the web's commaList. */
+export function commaList(items: readonly string[]): string {
+  return listIn(items, "conjunction", () => items.join(", "));
 }
 
 const TYPE_NAMES: Record<string, string> = {
@@ -190,22 +214,12 @@ const TYPE_NAMES: Record<string, string> = {
   "video/mp4": "MP4",
 };
 
-function describeTypes(types: string[]): string {
-  const names = types.map((type) => TYPE_NAMES[type] ?? type);
-
-  return names.length > 1 ? `${names.slice(0, -1).join(", ")} or ${names[names.length - 1]}` : (names[0] ?? "");
-}
-
-function megabytes(bytes: number): string {
-  return `${Math.round((bytes / (1024 * 1024)) * 10) / 10} MB`;
-}
-
 /** Where one file goes, and why it didn't go to a store that was tried first. */
 export interface Placement {
   location: MediaLocation;
   store: MediaStore | null;
   /** Each store that was tried first and why it didn't take the file. */
-  passedOver: Array<{ location: MediaStoreLocation; reason: string }>;
+  passedOver: Array<{ location: MediaStoreLocation; reason: Said }>;
 }
 
 /**

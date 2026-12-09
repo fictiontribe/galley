@@ -15,11 +15,13 @@ import { ADDRESS_TAIL, cleanKey, escapePattern, StoreError, StoreNameTaken, type
 import { PRODUCT } from "../brand";
 import { english, say, type Said } from "../messages/said";
 
-export const BUCKET_CONNECTOR_NAMES: Record<string, string> = {
-  r2: "Cloudflare R2",
-  s3: "Amazon S3",
-  "s3-compatible": "S3-compatible storage",
-};
+/** A bucket's service as sentences name it: a product's name as written, else words. */
+export function bucketStoreName(connector: string): string | Said {
+  if (connector === "r2") return "Cloudflare R2";
+  if (connector === "s3") return "Amazon S3";
+  // i18n: The name of the service a site's media bucket is on, inside sentences such as “{name} doesn't know that Access Key ID.”: compatible is any store that speaks the S3 API; other is a service this version doesn't know.
+  return say({ id: "tz3cntfs", defaultMessage: "{service, select, compatible {S3-compatible storage} other {the storage service}}" }, { service: connector === "s3-compatible" ? "compatible" : "other" });
+}
 
 /** What the library takes; a bucket takes all of it. */
 export const BUCKET_MAX_BYTES = 25 * 1024 * 1024;
@@ -56,7 +58,7 @@ export interface BucketStoreOptions {
 
 export function createBucketStore(options: BucketStoreOptions): MediaStore & { client: S3Client } {
   const { config } = options;
-  const name = BUCKET_CONNECTOR_NAMES[config.connector] ?? "the storage service";
+  const name = bucketStoreName(config.connector);
   const prefix = normalizePrefix(config.prefix);
   const publicBase = config.publicUrl.replace(/\/+$/, "");
   const client = createS3Client({

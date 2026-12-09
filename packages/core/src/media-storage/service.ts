@@ -36,7 +36,7 @@ import { ADDRESS_TAIL, escapePattern, parseStorePath, placeFile, StoreError, Sto
 import { keyUnder } from "./bucket-store";
 import { PRODUCT } from "../brand";
 import { english, mapStrings, say, type Said } from "../messages/said";
-import { speak } from "../messages/language";
+import { inSharedLanguage, speak } from "../messages/language";
 
 // i18n: “Account › Cloudflare Images › Edit” is Cloudflare's own permission label.
 const PASTE_IMAGES_TOKEN = say({ id: "imj16fm2", defaultMessage: "Paste an API token with Account › Cloudflare Images › Edit." });
@@ -485,12 +485,12 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
       if (!stores.length) return toRepository();
       const checked = checkUpload(upload);
       const placement = placeFile(stores, { type: checked.type, size: upload.data.byteLength, ...(checked.width && checked.height ? { width: checked.width, height: checked.height } : {}) });
-      const why = placement.passedOver.map((passed) => passed.reason).join(" ");
+      const why = passedOverWhy(placement.passedOver.map((passed) => passed.reason));
 
       if (!placement.store) {
         const item = await toRepository();
 
-        return why ? { ...item, placement: `Kept in the repository: ${why}` } : item;
+        return why ? { ...item, placement: speak(keptIn(null, why)) } : item;
       }
       const store = placement.store;
       const { subfolder } = mediaSubfolder((await site.model()).media, upload.directory);
@@ -524,7 +524,7 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
         };
 
         await library.update(site.id, (items) => [...items.filter((item) => !(item.location === entry.location && item.key === entry.key)), entry]);
-        return { ...itemOf(entry), ...(why ? { placement: `Kept in ${placeName(store)}: ${why}` } : {}) };
+        return { ...itemOf(entry), ...(why ? { placement: speak(keptIn(store, why)) } : {}) };
       }
       throw new GalleyError("conflict", say({ id: "ifqsxdaz", defaultMessage: "Too many files already use that name. Pick a different name." }), checked.base);
     },
@@ -655,7 +655,10 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
       moving.set(site.id, job.id);
       starting.delete(site.id);
       // How it ended is kept before the job says so: whoever hears the job end can read the whole of it at once.
-      void runMove(await moveContext(site, (detail, progress) => job.update({ detail, progress })), request).then(
+      const context = await moveContext(site, (detail, progress) => job.update({ detail, progress }));
+
+      // What the move says is kept for the site's status, which everyone reads: said in the install's shared language.
+      void inSharedLanguage(() => runMove(context, request)).then(
         async (outcome) => {
           await rememberMove(site.id, request, outcome);
           // Done unless something went wrong. A file that stays because code or a template uses it is the move working as meant.
@@ -1064,8 +1067,19 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
   return service;
 }
 
-function placeName(store: MediaStore): string {
-  return store.location === "bucket" ? "the bucket" : store.name;
+/** Why a file went past the stores tried first: one sentence for each. */
+function passedOverWhy(reasons: Said[]): Said | null {
+  if (reasons.length === 0) return null;
+  // i18n: Two sentences, one after the other: why a file passed over the media stores tried first. {first} and {second} are whole sentences.
+  return reasons.reduce((first, second) => say({ id: "pe7o4azj", defaultMessage: "{first} {second}" }, { first, second }));
+}
+
+/** Where a new file was kept, and why it wasn't the first place tried. */
+function keptIn(store: MediaStore | null, why: Said): Said {
+  /* i18n: Shown after an upload, when a file went somewhere other than the first place media goes. {why} says why, in
+     a sentence or two; {name} is a media store's name, such as Cloudflare Images. repository is the site's own files;
+     bucket is the site's storage bucket. */
+  return say({ id: "ei01hs1v", defaultMessage: "{place, select, repository {Kept in the repository: {why}} bucket {Kept in the bucket: {why}} other {Kept in {name}: {why}}}" }, { place: store ? store.location : "repository", name: store?.name ?? "", why });
 }
 
 /** A store's file as the library shows it. */
