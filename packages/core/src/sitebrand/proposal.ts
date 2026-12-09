@@ -711,7 +711,7 @@ export function buildProposal(input: BuildInput): BrandProposal {
         ? /* i18n: Brand, an answer to that question: the file's colour. {hex} is a colour value; {page} a page number in {source}, the file's name (when {named} is yes). */ say({ id: "mlla83m7", defaultMessage: "{named, select, yes {{hex}, as on page {page} of {source}} other {{hex}, as on page {page} of your material}}" }, { named, source, hex: candidate.hex, page: stated.evidence.sourcePage })
         : /* i18n: Brand, an answer to that question: the file's colour. {hex} is a colour value; {source} is the file's name (when {named} is yes). */ say({ id: "xh3telk7", defaultMessage: "{named, select, yes {{hex}, as {source} says} other {{hex}, as your material says}}" }, { named, source, hex: candidate.hex });
       // i18n: Brand, an answer to that question: the colour the proposal has. {value} is a colour value such as #1A1A1A.
-      const ours = say({ id: "ues3bvoc", defaultMessage: "{where, select, page {{value}, as the site uses} file {{value}, as the site's styles say} other {{value}, as another source says}}" }, { where, value: current.value });
+      const ours = say({ id: "ues3bvoc", defaultMessage: "{where, select, page {{value}, as the site uses} file {{value}, as the site's styles says} other {{value}, as another source says}}" }, { where, value: current.value });
 
       questions.push({
         id,
