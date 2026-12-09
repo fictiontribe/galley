@@ -156,8 +156,8 @@
     ]
   },
   "a9h018wk": {
-    "message": "No layout in src/ writes its own '<'html>, '<'head> and '<'body>, so where the scripts go isn’t clear.",
-    "description": "Why “Set it up for me” (Forms and Scripts) left adding the scripts to the page layout: no file in the site writes a whole page. <html>, <head>, <body> and src/ stay as written.",
+    "message": "No layout in src/ writes its own '<'html>, '<'head> and '<'body>, so where the scripts go isn’t clear",
+    "description": "Why “Set it up for me” (Forms and Scripts) left adding the scripts to the page layout: no file in the site writes a whole page. <html>, <head>, <body> and src/ stay as written. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
     "files": [
       "src/site-kit/setup.ts"
     ]
@@ -524,8 +524,8 @@
     ]
   },
   "b06xsful": {
-    "message": "The site has no astro.config file to turn the kit’s build step on in.",
-    "description": "Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): the site has no astro.config file. astro.config is a file name, kept as written.",
+    "message": "The site has no astro.config file to turn the kit’s build step on in",
+    "description": "Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): the site has no astro.config file. astro.config is a file name, kept as written. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
     "files": [
       "src/site-kit/setup.ts"
     ]
@@ -1206,8 +1206,8 @@
     ]
   },
   "c9u41phb": {
-    "message": "{file} doesn’t have exactly one `export default defineConfig('{'`.",
-    "description": "Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): astro.config exports its settings more than once, or in a way it can't find. {file} is its path; the code in backticks stays as written.",
+    "message": "{file} doesn’t have exactly one `export default defineConfig('{'`",
+    "description": "Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): astro.config exports its settings more than once, or in a way it can't find. {file} is its path; the code in backticks stays as written. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
     "files": [
       "src/site-kit/wiring.ts"
     ]
@@ -1426,8 +1426,8 @@
     ]
   },
   "cmhqjcsd": {
-    "message": "src/galley/ already holds files that aren't the kit’s ({files}), so they are left as they are.",
-    "description": "Why “Set it up for me” (Forms and Scripts) left copying the site kit's files: the folder they go in already has other files. {files} is up to three of their paths, separated by commas, with … when there are more.",
+    "message": "src/galley/ already holds files that aren't the kit’s ({files}), so they are left as they are",
+    "description": "Why “Set it up for me” (Forms and Scripts) left copying the site kit's files: the folder they go in already has other files. {files} is up to three of their paths, separated by commas, with … when there are more. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
     "files": [
       "src/site-kit/setup.ts"
     ]
@@ -1482,8 +1482,8 @@
     ]
   },
   "crcaqsxp": {
-    "message": "{file} spreads its settings in from elsewhere, so where the kit’s build step goes isn’t clear.",
-    "description": "Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): astro.config takes its settings from elsewhere. {file} is its path.",
+    "message": "{file} spreads its settings in from elsewhere, so where the kit’s build step goes isn’t clear",
+    "description": "Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): astro.config takes its settings from elsewhere. {file} is its path. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
     "files": [
       "src/site-kit/wiring.ts"
     ]
@@ -1939,8 +1939,8 @@
     ]
   },
   "djd9xxej": {
-    "message": "{file} doesn’t have exactly one '<'head> written in it.",
-    "description": "Why “Set it up for me” (Forms and Scripts) left adding the scripts to the page layout: the layout has no <head> of its own, or more than one. {file} is the layout's path; <head> is HTML, kept as written.",
+    "message": "{file} doesn’t have exactly one '<'head> written in it",
+    "description": "Why “Set it up for me” (Forms and Scripts) left adding the scripts to the page layout: the layout has no <head> of its own, or more than one. {file} is the layout's path; <head> is HTML, kept as written. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
     "files": [
       "src/site-kit/wiring.ts"
     ]
@@ -2052,7 +2052,7 @@
   },
   "dqn0cyry": {
     "message": "{key, select, us_central1 {Iowa ({region})} us_east1 {South Carolina ({region})} us_east4 {Northern Virginia ({region})} us_east5 {Columbus ({region})} us_south1 {Dallas ({region})} us_west1 {Oregon ({region})} us_west2 {Los Angeles ({region})} us_west3 {Salt Lake City ({region})} us_west4 {Las Vegas ({region})} northamerica_northeast1 {Montréal ({region})} northamerica_northeast2 {Toronto ({region})} southamerica_east1 {São Paulo ({region})} europe_west1 {Belgium ({region})} europe_west2 {London ({region})} europe_west3 {Frankfurt ({region})} europe_west4 {Netherlands ({region})} europe_west6 {Zurich ({region})} europe_west8 {Milan ({region})} europe_west9 {Paris ({region})} europe_north1 {Finland ({region})} europe_central2 {Warsaw ({region})} europe_southwest1 {Madrid ({region})} asia_east1 {Taiwan ({region})} asia_east2 {Hong Kong ({region})} asia_northeast1 {Tokyo ({region})} asia_northeast3 {Seoul ({region})} asia_south1 {Mumbai ({region})} asia_southeast1 {Singapore ({region})} australia_southeast1 {Sydney ({region})} me_west1 {Tel Aviv ({region})} africa_south1 {Johannesburg ({region})} other {{region}}}",
-    "description": "A Google Cloud region: the place its computers are, then its code in brackets, in the list of places the hosted editor can run and in sentences such as “A fixed address in {region}”. Use the places' usual names in your language; {region} is the region's code, shown as it is.",
+    "description": "A Google Cloud region: the place its computers are, then its code in brackets, in the list of places the hosted editor can run and in sentences such as “A fixed address in {region}”. Use the places' usual names in your language; {region} is the region's code (us-central1), or the code of a zone in it (us-central1-a) where the sentence is about the zone, shown as it is.",
     "files": [
       "src/hosting/gcp.ts"
     ]
@@ -2135,7 +2135,7 @@
   },
   "dt33zmk6": {
     "message": "{size} in {zone}, at {ip}",
-    "description": "What was created on Google Cloud, as the removal lists it later: the virtual machine. {size} is Google's name for its size (e2-small); {zone} Google's code for where it runs (us-central1-a); {ip} its fixed internet address. Keep {ip}: the app reads the address from this line.",
+    "description": "What was created on Google Cloud, as the removal lists it later: the virtual machine. {size} is Google's name for its size (e2-small); {zone} where it runs: its region's name with the zone's code, such as “Iowa (us-central1-a)”; {ip} its fixed internet address. Keep {ip}: the app reads the address from this line.",
     "files": [
       "src/hosting/gcp.ts"
     ]
@@ -2768,8 +2768,8 @@
     ]
   },
   "euxquzgj": {
-    "message": "{file} doesn’t have exactly one '<'body> written in it.",
-    "description": "Why “Set it up for me” (Forms and Scripts) left adding the scripts to the page layout: the layout has no <body> of its own, or more than one. {file} is the layout's path; <body> is HTML, kept as written.",
+    "message": "{file} doesn’t have exactly one '<'body> written in it",
+    "description": "Why “Set it up for me” (Forms and Scripts) left adding the scripts to the page layout: the layout has no <body> of its own, or more than one. {file} is the layout's path; <body> is HTML, kept as written. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
     "files": [
       "src/site-kit/wiring.ts"
     ]
@@ -3200,8 +3200,8 @@
     ]
   },
   "fpxqotma": {
-    "message": "{file}'s collections couldn’t be read to the end.",
-    "description": "Why “Set it up for me” (Forms and Scripts) left connecting forms to the site's content: the content config's list of collections doesn't end where it should. {file} is the config's path.",
+    "message": "{file}'s collections couldn’t be read to the end",
+    "description": "Why “Set it up for me” (Forms and Scripts) left connecting forms to the site's content: the content config's list of collections doesn't end where it should. {file} is the config's path. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
     "files": [
       "src/site-kit/wiring.ts"
     ]
@@ -3381,8 +3381,8 @@
     ]
   },
   "g23na428": {
-    "message": "{file} builds its collections with code, so where the forms collection goes isn’t clear.",
-    "description": "Why “Set it up for me” (Forms and Scripts) left connecting forms to the site's content: the content config makes its collections with code. {file} is the config's path.",
+    "message": "{file} builds its collections with code, so where the forms collection goes isn’t clear",
+    "description": "Why “Set it up for me” (Forms and Scripts) left connecting forms to the site's content: the content config makes its collections with code. {file} is the config's path. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
     "files": [
       "src/site-kit/wiring.ts"
     ]
@@ -3665,7 +3665,7 @@
   },
   "gi3drw87": {
     "message": "{gigabytes} GB in {zone}",
-    "description": "What was created on Google Cloud, as the removal lists it later: the disk. {gigabytes} is its size in GB; {zone} Google's code for where it is (us-central1-a).",
+    "description": "What was created on Google Cloud, as the removal lists it later: the disk. {gigabytes} is its size in GB; {zone} where it is: its region's name with the zone's code, such as “Iowa (us-central1-a)”.",
     "files": [
       "src/hosting/gcp.ts"
     ]
@@ -4821,8 +4821,8 @@
     ]
   },
   "itfqyvlw": {
-    "message": "{count, plural, other {# files write their own '<'html>, '<'head> and '<'body> ({files}), so which one every page uses isn’t clear.}}",
-    "description": "Why “Set it up for me” (Forms and Scripts) left adding the scripts to the page layout: several files write a whole page. {count} is how many (2 or more); {files} up to three of their paths, separated by commas, with … when there are more. <html>, <head> and <body> stay as written.",
+    "message": "{count, plural, other {# files write their own '<'html>, '<'head> and '<'body> ({files}), so which one every page uses isn’t clear}}",
+    "description": "Why “Set it up for me” (Forms and Scripts) left adding the scripts to the page layout: several files write a whole page. {count} is how many (2 or more); {files} up to three of their paths, separated by commas, with … when there are more. <html>, <head> and <body> stay as written. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
     "files": [
       "src/site-kit/setup.ts"
     ]
@@ -4897,8 +4897,8 @@
     ]
   },
   "iyezerhd": {
-    "message": "{file} doesn’t export its settings as `export default defineConfig('{ … }')`, so where the kit’s build step goes isn’t clear.",
-    "description": "Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): astro.config isn't written the usual way. {file} is its path; the code in backticks stays as written.",
+    "message": "{file} doesn’t export its settings as `export default defineConfig('{ … }')`, so where the kit’s build step goes isn’t clear",
+    "description": "Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): astro.config isn't written the usual way. {file} is its path; the code in backticks stays as written. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
     "files": [
       "src/site-kit/wiring.ts"
     ]
@@ -5168,7 +5168,7 @@
   },
   "jevjzr5f": {
     "message": "{step, select, files {add the site kit’s files} forms {add a forms folder and a first form} scripts {add the scripts setup} collection {connect forms to the site’s content} layout {add the scripts to the page layout} other {publish a version AI assistants can read}}{withCode, select, no {} other { ({file}: {code})}} — set-up left it because {reason}",
-    "description": "The request “Set it up for me” (Forms and Scripts) offers to put in the person's chat box, as their own message to the assistant, when it left some steps: one step it left. step is which: copying the site kit's files, a forms folder with a first form, the scripts setup, connecting forms to the site's content, the scripts in the page layout, or the version of the site AI assistants can read. withCode is no when there are no lines of code to add; {file} is the file they go in and {code} the lines, both kept as written. {reason} is why set-up left the step, a sentence without its final full stop.",
+    "description": "The request “Set it up for me” (Forms and Scripts) offers to put in the person's chat box, as their own message to the assistant, when it left some steps: one step it left. step is which: copying the site kit's files, a forms folder with a first form, the scripts setup, connecting forms to the site's content, the scripts in the page layout, or the version of the site AI assistants can read. withCode is no when there are no lines of code to add; {file} is the file they go in and {code} the lines, both kept as written. {reason} is why set-up left the step, said after “because” (“The site has no content config (src/content.config.ts) to add the forms collection to”).",
     "files": [
       "src/site-kit/setup.ts"
     ]
@@ -6335,8 +6335,8 @@
     ]
   },
   "lk8jylun": {
-    "message": "{file} uses the name “{name}” for something other than Astro’s {name}.",
-    "description": "Why “Set it up for me” (Forms and Scripts) left connecting forms to the site's content: the content config uses one of Astro's names (defineCollection, glob) for something else. {file} is the config's path; {name} that name, as written in code.",
+    "message": "{file} uses the name “{name}” for something other than Astro’s {name}",
+    "description": "Why “Set it up for me” (Forms and Scripts) left connecting forms to the site's content: the content config uses one of Astro's names (defineCollection, glob) for something else. {file} is the config's path; {name} that name, as written in code. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
     "files": [
       "src/site-kit/wiring.ts"
     ]
@@ -6475,8 +6475,8 @@
     ]
   },
   "lugr9qkg": {
-    "message": "{file} doesn’t have exactly one `export const collections = '{'`.",
-    "description": "Why “Set it up for me” (Forms and Scripts) left connecting forms to the site's content: the content config declares its collections more than once, or in a way it can't find. {file} is the config's path; the code in backticks stays as written.",
+    "message": "{file} doesn’t have exactly one `export const collections = '{'`",
+    "description": "Why “Set it up for me” (Forms and Scripts) left connecting forms to the site's content: the content config declares its collections more than once, or in a way it can't find. {file} is the config's path; the code in backticks stays as written. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
     "files": [
       "src/site-kit/wiring.ts"
     ]
@@ -6507,6 +6507,13 @@
     "description": "Forms › Where it goes, the destination Galley inbox: one line about it, under its name in the list to pick from and on its card.",
     "files": [
       "src/kit-words.ts"
+    ]
+  },
+  "lxfsqckh": {
+    "message": "{reason}.",
+    "description": "Why “Set it up for me” (Forms and Scripts) left a step, said as a sentence under the step in its list. {reason} is why, without a full stop at the end (“The site has no content config (src/content.config.ts) to add the forms collection to”).",
+    "files": [
+      "src/site-kit/setup.ts"
     ]
   },
   "lxp61sax": {
@@ -6598,8 +6605,8 @@
     ]
   },
   "m205gijs": {
-    "message": "{file} keeps its settings on one line, so where the kit’s build step goes isn’t clear.",
-    "description": "Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): astro.config writes all its settings on one line. {file} is its path.",
+    "message": "{file} keeps its settings on one line, so where the kit’s build step goes isn’t clear",
+    "description": "Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): astro.config writes all its settings on one line. {file} is its path. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
     "files": [
       "src/site-kit/wiring.ts"
     ]
@@ -6822,8 +6829,8 @@
     ]
   },
   "mecb52ta": {
-    "message": "{file}'s integrations couldn’t be read to the end.",
-    "description": "Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): astro.config's list of integrations doesn't end where it should. {file} is its path.",
+    "message": "{file}'s integrations couldn’t be read to the end",
+    "description": "Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): astro.config's list of integrations doesn't end where it should. {file} is its path. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
     "files": [
       "src/site-kit/wiring.ts"
     ]
@@ -7246,8 +7253,8 @@
     ]
   },
   "n0jsmmxx": {
-    "message": "{file} spreads collections in from elsewhere, so where the forms collection goes isn’t clear.",
-    "description": "Why “Set it up for me” (Forms and Scripts) left connecting forms to the site's content: the content config takes collections from other files. {file} is the config's path.",
+    "message": "{file} spreads collections in from elsewhere, so where the forms collection goes isn’t clear",
+    "description": "Why “Set it up for me” (Forms and Scripts) left connecting forms to the site's content: the content config takes collections from other files. {file} is the config's path. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
     "files": [
       "src/site-kit/wiring.ts"
     ]
@@ -7590,8 +7597,8 @@
     ]
   },
   "nnjk3h5g": {
-    "message": "The site has no content config (src/content.config.ts) to add the forms collection to.",
-    "description": "Why “Set it up for me” (Forms and Scripts) left connecting forms to the site's content: the site has no content config file. src/content.config.ts is a path, kept as written.",
+    "message": "The site has no content config (src/content.config.ts) to add the forms collection to",
+    "description": "Why “Set it up for me” (Forms and Scripts) left connecting forms to the site's content: the site has no content config file. src/content.config.ts is a path, kept as written. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
     "files": [
       "src/site-kit/setup.ts"
     ]
@@ -7656,8 +7663,8 @@
     ]
   },
   "ns6aag39": {
-    "message": "{file} already exists and isn’t a scripts setup.",
-    "description": "Why “Set it up for me” (Forms and Scripts) left adding the scripts setup: its file is already there with something else in it. {file} is its path (src/data/scripts.json).",
+    "message": "{file} already exists and isn’t a scripts setup",
+    "description": "Why “Set it up for me” (Forms and Scripts) left adding the scripts setup: its file is already there with something else in it. {file} is its path (src/data/scripts.json). No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
     "files": [
       "src/site-kit/setup.ts"
     ]
@@ -11068,8 +11075,8 @@
     ]
   },
   "u8ai09jf": {
-    "message": "{file} doesn’t export its collections as `export const collections = '{ … }'`.",
-    "description": "Why “Set it up for me” (Forms and Scripts) left connecting forms to the site's content: the content config isn't written the usual way. {file} is the config's path; the code in backticks stays as written.",
+    "message": "{file} doesn’t export its collections as `export const collections = '{ … }'`",
+    "description": "Why “Set it up for me” (Forms and Scripts) left connecting forms to the site's content: the content config isn't written the usual way. {file} is the config's path; the code in backticks stays as written. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
     "files": [
       "src/site-kit/wiring.ts"
     ]
@@ -11812,8 +11819,8 @@
     ]
   },
   "vskuv15n": {
-    "message": "The site already has a collection called “forms” in {path}, which isn’t one of the kit’s.",
-    "description": "Why “Set it up for me” (Forms and Scripts) left adding a forms folder: the site already has a collection named forms. {path} is that collection's folder.",
+    "message": "The site already has a collection called “forms” in {path}, which isn’t one of the kit’s",
+    "description": "Why “Set it up for me” (Forms and Scripts) left adding a forms folder: the site already has a collection named forms. {path} is that collection's folder. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
     "files": [
       "src/site-kit/setup.ts"
     ]
@@ -12774,8 +12781,8 @@
     ]
   },
   "xjvo6r6x": {
-    "message": "{file} already has a collection called “forms” that isn’t the site kit’s.",
-    "description": "Why “Set it up for me” (Forms and Scripts) left a step: the site's content config already has a collection named forms that isn't the site kit's. {file} is the config's path.",
+    "message": "{file} already has a collection called “forms” that isn’t the site kit’s",
+    "description": "Why “Set it up for me” (Forms and Scripts) left a step: the site's content config already has a collection named forms that isn't the site kit's. {file} is the config's path. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
     "files": [
       "src/site-kit/wiring.ts"
     ]
@@ -13106,8 +13113,8 @@
     ]
   },
   "y93tmstu": {
-    "message": "{file}'s integrations couldn’t be found as written.",
-    "description": "Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): astro.config's list of integrations isn't where it seemed. {file} is its path.",
+    "message": "{file}'s integrations couldn’t be found as written",
+    "description": "Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): astro.config's list of integrations isn't where it seemed. {file} is its path. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
     "files": [
       "src/site-kit/wiring.ts"
     ]
@@ -13178,8 +13185,8 @@
     ]
   },
   "ydhob1ta": {
-    "message": "{file} already uses the name “{name}” for something else.",
-    "description": "Why “Set it up for me” (Forms and Scripts) left a step: a name it would add to a file of the site's code is already used there. {file} is the file's path; {name} the name, as written in code (forms, formSchema, Scripts, galley).",
+    "message": "{file} already uses the name “{name}” for something else",
+    "description": "Why “Set it up for me” (Forms and Scripts) left a step: a name it would add to a file of the site's code is already used there. {file} is the file's path; {name} the name, as written in code (forms, formSchema, Scripts, galley). No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
     "files": [
       "src/site-kit/wiring.ts"
     ]
@@ -13315,8 +13322,8 @@
     ]
   },
   "yq6sbafo": {
-    "message": "{file} builds its integrations with code, so where the kit’s build step goes isn’t clear.",
-    "description": "Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): astro.config makes its list of integrations with code. {file} is its path.",
+    "message": "{file} builds its integrations with code, so where the kit’s build step goes isn’t clear",
+    "description": "Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): astro.config makes its list of integrations with code. {file} is its path. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
     "files": [
       "src/site-kit/wiring.ts"
     ]
@@ -13405,8 +13412,8 @@
     ]
   },
   "yvf4eku6": {
-    "message": "{file}'s settings couldn’t be read to the end.",
-    "description": "Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): astro.config's settings don't end where they should. {file} is its path.",
+    "message": "{file}'s settings couldn’t be read to the end",
+    "description": "Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): astro.config's settings don't end where they should. {file} is its path. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
     "files": [
       "src/site-kit/wiring.ts"
     ]
@@ -13782,8 +13789,8 @@
     ]
   },
   "zl3llo84": {
-    "message": "{file}'s frontmatter has no closing ---.",
-    "description": "Why “Set it up for me” (Forms and Scripts) left adding the scripts to the page layout: the layout's frontmatter (the code block between --- lines at its top) isn't closed. {file} is the layout's path; --- stays as written.",
+    "message": "{file}'s frontmatter has no closing ---",
+    "description": "Why “Set it up for me” (Forms and Scripts) left adding the scripts to the page layout: the layout's frontmatter (the code block between --- lines at its top) isn't closed. {file} is the layout's path; --- stays as written. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
     "files": [
       "src/site-kit/wiring.ts"
     ]
@@ -13843,7 +13850,7 @@
   },
   "zpc4vufk": {
     "message": "An IPv6 address of its own (free)",
-    "description": "What the plan will create on Fly.io: an internet address of the app's own.",
+    "description": "What the plan will create on Fly.io: an internet address of the app's own. Keep “IPv6”: the list shows no other name for it.",
     "files": [
       "src/hosting/fly.ts"
     ]

@@ -3550,6 +3550,7 @@ declare global {
       "p922paq6": {};
       "p979avkk": { publisher: string };
       "p97plfhh": {};
+      "p98hjtcm": { amount: MessageValue; unit: MessageValue };
       "p9fdqy00": {};
       "p9jmad91": {};
       "p9rrauti": {};

@@ -24822,6 +24822,13 @@
       "src/features/language/LanguageField.tsx"
     ]
   },
+  "p98hjtcm": {
+    "message": "{amount} ({unit})",
+    "description": "A model's price, in the video model menu and the video generator's cost line, when the service names what one price buys in its own words. {amount} is a price in US dollars or in Galley AI credits (“$0.25”, “100 credits”); {unit} is the service's own name for what it buys, in English as the service sends it (“per clip 720p”, “per generation”).",
+    "files": [
+      "src/lib/format.ts"
+    ]
+  },
   "p9fdqy00": {
     "message": "Where to make the key",
     "description": "Button in the dialog “Host the editor online”, step Connect: opens the host's page where an access key is made, in a new tab. Keep it short.",

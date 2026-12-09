@@ -986,6 +986,7 @@ export interface MessageValues {
   "luvwk3ea": {};
   "lvb7lwh8": {};
   "lxdn30vc": {};
+  "lxfsqckh": { reason: MessageValue };
   "lxp61sax": { bucket: MessageValue };
   "lxqq85v8": {};
   "lxrgal11": {};
