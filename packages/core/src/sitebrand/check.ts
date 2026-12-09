@@ -73,7 +73,7 @@ export function checkChanges(brand: SiteBrandFile, files: ChangedFile[], options
           const bg = now(ground.token) ?? ground.value;
           const ratio = contrastRatio(fg, bg);
 
-          if (ratio < 4.5 && pair.ratio >= 4.5) items.push({ kind: "contrast", text: /* i18n: Brand check of the changes waiting in Proof: colours that became hard to read. {text} is a colour role starting the sentence, such as “Muted text”; {ground} a colour role, such as “background”; {ratio} a contrast ratio such as 3.9. */ speak(say({ id: "bswfkajt", defaultMessage: "{text} on the {ground} is now {ratio}:1, which is hard to read." }, { text: roleStart(text.role), ground: rolePhrase(ground.role), ratio: ratio.toFixed(1) })), path: file.path });
+          if (ratio < 4.5 && pair.ratio >= 4.5) items.push({ kind: "contrast", text: /* i18n: Brand check of the changes waiting in Proof: colours that became hard to read. {text} is a colour role starting the sentence, such as “Muted text”; {ground} a colour role, such as “background”; {ratio} a contrast ratio such as 3.9. */ speak(say({ id: "bswfkajt", defaultMessage: "{text} on the {ground} is now {ratio, number, ::.0}:1, which is hard to read." }, { text: roleStart(text.role), ground: rolePhrase(ground.role), ratio: Number(ratio.toFixed(1)) })), path: file.path });
         }
       }
     }

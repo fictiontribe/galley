@@ -230,7 +230,7 @@ export interface MessageValues {
   "bsi4ezwq": {};
   "bst5eakn": { count: number };
   "bstehi9g": {};
-  "bswfkajt": { text: MessageValue; ground: MessageValue; ratio: MessageValue };
+  "bswfkajt": { text: MessageValue; ground: MessageValue; ratio: number };
   "bszk5zxt": {};
   "btp1tr2q": { count: number };
   "btuwjhqv": { hours: MessageValue; diskRate: number; addressRate: number };
@@ -874,7 +874,7 @@ export interface MessageValues {
   "grrjpa4j": { count: number };
   "grw50k47": {};
   "gsh5iz54": {};
-  "gsky7tul": { what: string; text: MessageValue; ground: MessageValue; ratio: MessageValue; where: MessageValue };
+  "gsky7tul": { what: string; text: MessageValue; ground: MessageValue; ratio: number; where: MessageValue };
   "gsnbn817": {};
   "gt611opj": {};
   "gtwpfl57": {};
@@ -1575,6 +1575,7 @@ export interface MessageValues {
   "mm0qc8ib": {};
   "mmirdxmb": {};
   "mmn2jhz3": {};
+  "mmn9tgiq": { ratio: number };
   "mn3fwo2v": { count: number; name: MessageValue; blocks: MessageValue };
   "mnx9bf2l": { number: MessageValue };
   "moe69hd5": {};
@@ -2214,7 +2215,7 @@ export interface MessageValues {
   "rvgimocd": {};
   "rw0jaoen": { source: MessageValue; rule: MessageValue };
   "rwb0k120": {};
-  "rwem81es": { what: string; text: MessageValue; ground: MessageValue; ratio: MessageValue };
+  "rwem81es": { what: string; text: MessageValue; ground: MessageValue; ratio: number };
   "rwrlbrsj": {};
   "rwyznlpd": {};
   "rwzsw1hc": { product: MessageValue; bucket: MessageValue };
@@ -2387,7 +2388,7 @@ export interface MessageValues {
   "tc3tz3y6": { count: number; names: MessageValue; field: MessageValue; collection: MessageValue };
   "tcocp1tk": {};
   "tcq6h17h": {};
-  "tcqaj1qq": { pages: number; size: MessageValue };
+  "tcqaj1qq": { pages: number; size: number };
   "tcv1ukkn": { keyFileWords: MessageValue };
   "tcz7fl34": { hostname: MessageValue };
   "td8cb23p": {};
@@ -2562,7 +2563,7 @@ export interface MessageValues {
   "uyw3iovk": {};
   "uyxt2dlj": {};
   "v0ru111e": {};
-  "v0tviei4": { text: MessageValue; ground: MessageValue; ratio: MessageValue };
+  "v0tviei4": { text: MessageValue; ground: MessageValue; ratio: number };
   "v18y8rw0": {};
   "v1gn366x": {};
   "v1ocshvq": {};

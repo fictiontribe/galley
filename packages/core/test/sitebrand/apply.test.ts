@@ -92,6 +92,14 @@ describe("Apply to the site", () => {
     const pale = planApply(brand({ colors: [color("text", "text", "#EEEEEE")] }), FILE, STARTER_TOKENS, new Set());
 
     expect(pale.plan.warnings.join(" ")).toMatch(/Text on the background would be 1\.\d:1/);
+    setCatalogForTests("ru", { v0tviei4: "{text} на {ground}: {ratio, number, ::.0}:1, читать трудно." });
+    try {
+      const said = withLanguage({ language: "ru", installDefault: null }, () => planApply(brand({ colors: [color("text", "text", "#EEEEEE")] }), FILE, STARTER_TOKENS, new Set()));
+
+      expect(said.plan.warnings).toContainEqual(expect.stringMatching(/^Text на background: 1,\d:1, читать трудно\.$/));
+    } finally {
+      setCatalogForTests("ru", null);
+    }
   });
 });
 
@@ -120,6 +128,14 @@ describe("Brand check", () => {
     const items = checkChanges(withTokens, [{ path: FILE, after: tokens, added: [{ line: 2, text: "  --color-text: #E0E0E0;" }] }], { brandDir: "galley/brand" });
 
     expect(items.find((i) => i.kind === "contrast")?.text).toMatch(/^Text on the background is now 1\.\d:1, which is hard to read\.$/);
+    setCatalogForTests("ru", { bswfkajt: "{text} на {ground} теперь {ratio, number, ::.0}:1, читать трудно." });
+    try {
+      const said = withLanguage({ language: "ru", installDefault: null }, () => checkChanges(withTokens, [{ path: FILE, after: tokens, added: [{ line: 2, text: "  --color-text: #E0E0E0;" }] }], { brandDir: "galley/brand" }));
+
+      expect(said.find((i) => i.kind === "contrast")?.text).toMatch(/^Text на background теперь 1,\d:1, читать трудно\.$/);
+    } finally {
+      setCatalogForTests("ru", null);
+    }
   });
 });
 

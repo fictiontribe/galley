@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { scanDeclared } from "../../src/sitebrand/declared";
 import { mergeMeasurements, parseMeasurements } from "../../src/sitebrand/measured";
 import { buildCandidates, buildProposal, roleFromName } from "../../src/sitebrand/proposal";
+import { setCatalogForTests, withLanguage } from "../../src/messages/language";
 import { parseBrandFile, readingSchema, synthesisSchema } from "../../src/sitebrand/schema";
 import type { StoredSource } from "../../src/sitebrand/sources";
 import { emptyReading, measuredPage, synthesis } from "./fixtures";
@@ -146,6 +147,23 @@ describe("the proposal", () => {
     expect(finding("Accent, pressed")).toBe("Body text in the pressed accent colour on #F1EEE9 is 3.9:1 on the home page and /pricing/.");
     expect(finding("Accent hover")).toBe("Body text in the pressed accent colour on #F1EEE9 is 3.9:1 on the home page and /pricing/.");
     expect(finding("Slate")).toBe("Body text in Slate on #F1EEE9 is 3.9:1 on the home page and /pricing/.");
+  });
+
+  it("writes a hard-to-read pair's ratio in the reader's language", () => {
+    const candidates = buildCandidates({ declared: null, measured, sources: [], website: null });
+
+    setCatalogForTests("ru", {
+      gsky7tul: "{what, select, body {Основной текст {text} на {ground}: {ratio, number, ::.0}:1 {where}.} other {Текст {text} на {ground}: {ratio, number, ::.0}:1 {where}.}}",
+      gcfoz9jr: "{count, plural, =1 {на {a}} =2 {на {a} и {b}} other {на {a}, {b} и {c}}}",
+      eoho08tf: "главной странице",
+    });
+    try {
+      const proposal = withLanguage({ language: "ru", installDefault: null }, () => buildProposal({ ...pack, candidates, sources: [], from: "site", declared: null, previous: null, now, cost: null, model: null, synthesis: synthesis() }));
+
+      expect(proposal.findings.map((f) => f.text)).toContain("Основной текст #59606B на #F1EEE9: 3,9:1 на главной странице и /pricing/.");
+    } finally {
+      setCatalogForTests("ru", null);
+    }
   });
 
   it("leaves out text measured on a ground it doesn't sit on (1.0:1), from the findings and the pairs", () => {

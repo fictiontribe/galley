@@ -133,7 +133,7 @@ export function planApply(brand: SiteBrandFile, file: string, content: string, i
     if (!fg || !bg) continue;
     const ratio = contrastRatio(fg, bg);
 
-    if (ratio < (text === "accent" ? 3 : 4.5)) warnings.push(/* i18n: Brand, a warning before applying the brand. {text} is a colour role starting the sentence, such as “Muted text”; {ground} a colour role, such as “background”; {ratio} a contrast ratio such as 2.9. */ speak(say({ id: "v0tviei4", defaultMessage: "{text} on the {ground} would be {ratio}:1, which is hard to read." }, { text: roleStart(text), ground: rolePhrase(ground), ratio: ratio.toFixed(1) })));
+    if (ratio < (text === "accent" ? 3 : 4.5)) warnings.push(/* i18n: Brand, a warning before applying the brand. {text} is a colour role starting the sentence, such as “Muted text”; {ground} a colour role, such as “background”; {ratio} a contrast ratio such as 2.9. */ speak(say({ id: "v0tviei4", defaultMessage: "{text} on the {ground} would be {ratio, number, ::.0}:1, which is hard to read." }, { text: roleStart(text), ground: rolePhrase(ground), ratio: Number(ratio.toFixed(1)) })));
   }
   let next = content;
 

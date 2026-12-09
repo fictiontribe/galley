@@ -1548,7 +1548,7 @@
     ]
   },
   "bswfkajt": {
-    "message": "{text} on the {ground} is now {ratio}:1, which is hard to read.",
+    "message": "{text} on the {ground} is now {ratio, number, ::.0}:1, which is hard to read.",
     "description": "Brand check of the changes waiting in Proof: colours that became hard to read. {text} is a colour role starting the sentence, such as “Muted text”; {ground} a colour role, such as “background”; {ratio} a contrast ratio such as 3.9.",
     "files": [
       "src/sitebrand/check.ts"
@@ -5889,7 +5889,7 @@
     ]
   },
   "gsky7tul": {
-    "message": "{what, select, body {Body text in {text} on {ground} is {ratio}:1 {where}.} links {Links in {text} on {ground} are {ratio}:1 {where}.} button {Button text in {text} on {ground} is {ratio}:1 {where}.} headings {Headings in {text} on {ground} are {ratio}:1 {where}.} other {Text in {text} on {ground} is {ratio}:1 {where}.}}",
+    "message": "{what, select, body {Body text in {text} on {ground} is {ratio, number, ::.0}:1 {where}.} links {Links in {text} on {ground} are {ratio, number, ::.0}:1 {where}.} button {Button text in {text} on {ground} is {ratio, number, ::.0}:1 {where}.} headings {Headings in {text} on {ground} are {ratio, number, ::.0}:1 {where}.} other {Text in {text} on {ground} is {ratio, number, ::.0}:1 {where}.}}",
     "description": "Brand, a finding that text is hard to read. {text} and {ground} are colours: a name, a value such as #6B7280, or a role such as “the muted text colour”; {ratio} is a contrast ratio such as 3.1; {where} says on which pages, such as “on /about/ and /contact/”.",
     "files": [
       "src/sitebrand/proposal.ts"
@@ -10611,6 +10611,13 @@
       "src/hosting/own-server.ts"
     ]
   },
+  "mmn9tgiq": {
+    "message": "{ratio, number, ::.0}:1",
+    "description": "Brand, one contrast ratio in a list of them, such as “4.6:1”. {ratio} is its first number, with one decimal.",
+    "files": [
+      "src/sitebrand/service.ts"
+    ]
+  },
   "mn3fwo2v": {
     "message": "{count, plural, =1 {WordPress generated a “{name}” block here when the page was shown; it has no content of its own, so its place is marked in the page.} other {WordPress generated # blocks here when the page was shown ({blocks}); they have no content of their own, so their places are marked in the page.}}",
     "description": "A note on one imported page, in the WordPress import's report. {name} is a WordPress block's name; {blocks} is two or more block names, each in quotes, as a list; {count} is how many.",
@@ -14914,7 +14921,7 @@
     ]
   },
   "rwem81es": {
-    "message": "{what, select, body {Body text in {text} on {ground} is {ratio}:1.} links {Links in {text} on {ground} are {ratio}:1.} button {Button text in {text} on {ground} is {ratio}:1.} headings {Headings in {text} on {ground} are {ratio}:1.} other {Text in {text} on {ground} is {ratio}:1.}}",
+    "message": "{what, select, body {Body text in {text} on {ground} is {ratio, number, ::.0}:1.} links {Links in {text} on {ground} are {ratio, number, ::.0}:1.} button {Button text in {text} on {ground} is {ratio, number, ::.0}:1.} headings {Headings in {text} on {ground} are {ratio, number, ::.0}:1.} other {Text in {text} on {ground} is {ratio, number, ::.0}:1.}}",
     "description": "Brand, a finding that text is hard to read. {text} and {ground} are colours: a name, a value such as #6B7280, or a role such as “the muted text colour”; {ratio} is a contrast ratio such as 3.1.",
     "files": [
       "src/sitebrand/proposal.ts"
@@ -16076,7 +16083,7 @@
     ]
   },
   "tcqaj1qq": {
-    "message": "{pages, plural, =0 {Too long to read in full ({size} MB); only its colours and fonts were taken. Export the pages that matter as a smaller PDF and add that.} other {Too long to read in full (# pages, {size} MB); only its colours and fonts were taken. Export the pages that matter as a smaller PDF and add that.}}",
+    "message": "{pages, plural, =0 {Too long to read in full ({size, number} MB); only its colours and fonts were taken. Export the pages that matter as a smaller PDF and add that.} other {Too long to read in full (# pages, {size, number} MB); only its colours and fonts were taken. Export the pages that matter as a smaller PDF and add that.}}",
     "description": "Brand, under a PDF someone added that is too long to read whole. {pages} is its number of pages (0 when unknown); {size} its size in megabytes.",
     "files": [
       "src/sitebrand/service.ts"
@@ -17249,7 +17256,7 @@
     ]
   },
   "v0tviei4": {
-    "message": "{text} on the {ground} would be {ratio}:1, which is hard to read.",
+    "message": "{text} on the {ground} would be {ratio, number, ::.0}:1, which is hard to read.",
     "description": "Brand, a warning before applying the brand. {text} is a colour role starting the sentence, such as “Muted text”; {ground} a colour role, such as “background”; {ratio} a contrast ratio such as 2.9.",
     "files": [
       "src/sitebrand/apply.ts"

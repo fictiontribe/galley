@@ -35,7 +35,8 @@ import { siteBrandFileSchema } from "./schema";
 import type { ApplyPlan, BrandCheckItem, BrandProposal, BrandSource, BrandStep, DriftReport, MeasureSummary, SiteBrandFile, SiteBrandState, SourceManifest } from "./types";
 import { mayBeShown } from "../workspace/policy";
 import { say, type Said } from "../messages/said";
-import { speak } from "../messages/language";
+import { currentLanguage, speak } from "../messages/language";
+import { formatList } from "../lists";
 
 export interface SiteBrandServiceOptions {
   home: string;
@@ -88,6 +89,12 @@ const STYLE_GLOB = "**/*.{css,scss,sass,less,pcss,astro,vue,svelte}";
  */
 const SCAN_WAIT_MS = 800;
 const FONT_TYPES: Record<string, string> = { woff2: "font/woff2", woff: "font/woff", ttf: "font/ttf", otf: "font/otf" };
+
+/** One contrast ratio, such as “4.6:1”. */
+function ratioSaid(ratio: number): Said {
+  // i18n: Brand, one contrast ratio in a list of them, such as “4.6:1”. {ratio} is its first number, with one decimal.
+  return say({ id: "mmn9tgiq", defaultMessage: "{ratio, number, ::.0}:1" }, { ratio: Number(ratio.toFixed(1)) });
+}
 
 /** Reads a font package's stylesheet from the site's own node_modules — only @fontsource packages, only .css. */
 export function fontPackageReader(root: string): FontPackageReader {
@@ -392,7 +399,7 @@ export function createSiteBrandService(options: SiteBrandServiceOptions) {
       const pages = source.facts.pdf?.pages ?? source.pages ?? 0;
 
       if (bytes.length > PDF_LIMITS.maxBytes || pages > PDF_LIMITS.maxPages) {
-        source.limited = /* i18n: Brand, under a PDF someone added that is too long to read whole. {pages} is its number of pages (0 when unknown); {size} its size in megabytes. */ speak(say({ id: "tcqaj1qq", defaultMessage: "{pages, plural, =0 {Too long to read in full ({size} MB); only its colours and fonts were taken. Export the pages that matter as a smaller PDF and add that.} other {Too long to read in full (# pages, {size} MB); only its colours and fonts were taken. Export the pages that matter as a smaller PDF and add that.}}" }, { pages, size: Math.round(bytes.length / 1048576) }));
+        source.limited = /* i18n: Brand, under a PDF someone added that is too long to read whole. {pages} is its number of pages (0 when unknown); {size} its size in megabytes. */ speak(say({ id: "tcqaj1qq", defaultMessage: "{pages, plural, =0 {Too long to read in full ({size, number} MB); only its colours and fonts were taken. Export the pages that matter as a smaller PDF and add that.} other {Too long to read in full (# pages, {size, number} MB); only its colours and fonts were taken. Export the pages that matter as a smaller PDF and add that.}}" }, { pages, size: Math.round(bytes.length / 1048576) }));
         return null;
       }
       if (source.facts.pdf?.encrypted) {
@@ -894,7 +901,7 @@ export function createSiteBrandService(options: SiteBrandServiceOptions) {
       const verdict = !affected.length
         ? null
         : failing === 0
-          ? /* i18n: Brand, after the assistant's answer to a change asked for in words. {ratios} lists contrast ratios such as “4.6:1, 7.1:1”. */ say({ id: "yhak4j8o", defaultMessage: "Contrast checked: {ratios} — still easy to read." }, { ratios: affected.map((p) => `${p.ratio}:1`).join(", ") })
+          ? /* i18n: Brand, after the assistant's answer to a change asked for in words. {ratios} lists contrast ratios such as “4.6:1, 7.1:1”. */ say({ id: "yhak4j8o", defaultMessage: "Contrast checked: {ratios} — still easy to read." }, { ratios: formatList(currentLanguage(), affected.map((p) => speak(ratioSaid(p.ratio))), { style: "narrow" }) })
           : /* i18n: Brand, after the assistant's answer to a change asked for in words. {count} is how many pairs of text and background colours became hard to read. */ say({ id: "lvey7sd9", defaultMessage: "{count, plural, one {Contrast checked: # pair is now hard to read.} other {Contrast checked: # pairs are now hard to read.}}" }, { count: failing });
       const reply = result.data.reply.trim().slice(0, 400);
 
