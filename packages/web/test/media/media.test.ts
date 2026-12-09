@@ -93,6 +93,10 @@ describe("the name offered for a generated picture", () => {
 
   it("keeps short prompts whole and copes with odd ones", () => {
     expect(fileNameFromPrompt("Undyed wool on the cutting table")).toBe("undyed-wool-on-the-cutting-table");
+    expect(fileNameFromPrompt("Красное пальто на крючке")).toBe("красное-пальто-на-крючке");
+    expect(fileNameFromPrompt("Café & crème")).toBe("cafe-and-creme");
+    expect(fileNameFromPrompt("!!!")).toBe("image");
+    expect(fileNameFromPrompt("!!!", NAME_LENGTH, "video")).toBe("video");
     expect(fileNameFromPrompt("The coat of the season")).toBe("coat-of-the-season");
     expect(fileNameFromPrompt("A portrait in the")).toBe("portrait");
     expect(fileNameFromPrompt("   ")).toBe("image");

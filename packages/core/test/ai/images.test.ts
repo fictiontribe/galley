@@ -125,6 +125,8 @@ describe("candidates", () => {
     expect(name.startsWith("very-long-description")).toBe(true);
     expect(filenameFromPrompt("Café crème")).toBe("cafe-creme");
     expect(filenameFromPrompt("!!!")).toBe("image");
+    expect(filenameFromPrompt("Красное пальто на железном крючке")).toBe("красное-пальто-на-железном-крючке");
+    expect(filenameFromPrompt("朝の光の中の木のテーブル")).toBe("朝の光の中の木のテーブル");
   });
 });
 

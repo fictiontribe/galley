@@ -3,9 +3,10 @@
  * words of the prompt cut "A wool coat on an iron hook against…" to
  * `a-wool-coat-on-an-iron`, mid-phrase. Now: whole words up to a length,
  * then no joining word left dangling at either end, so the name reads as a
- * phrase: `wool-coat-on-an-iron-hook`.
+ * phrase: `wool-coat-on-an-iron-hook`. Words in any script stay ("красное-пальто"),
+ * as the server keeps them.
  */
-import { suggestSlug } from "@/features/content/collection/slug";
+import { cutMediaName, mediaNameWords } from "@galley/core/media-name";
 
 /** Words that only join others: a name never starts or ends on one. */
 const JOINING = new Set([
@@ -16,8 +17,9 @@ const JOINING = new Set([
 /** Longest a suggested name runs, in characters; it ends at a word. */
 export const NAME_LENGTH = 40;
 
-export function fileNameFromPrompt(prompt: string, max = NAME_LENGTH): string {
-  const words = suggestSlug(prompt).split("-").filter(Boolean);
+/** `fallback` is the name when the prompt has no words: "video" for a film. */
+export function fileNameFromPrompt(prompt: string, max = NAME_LENGTH, fallback = "image"): string {
+  const words = mediaNameWords(prompt.replace(/&/g, " and ").replace(/['’]/g, "")).split("-").filter(Boolean);
   const kept: string[] = [];
   let length = 0;
 
@@ -29,5 +31,5 @@ export function fileNameFromPrompt(prompt: string, max = NAME_LENGTH): string {
   }
   while (kept.length > 1 && JOINING.has(kept[kept.length - 1]!)) kept.pop();
   while (kept.length > 1 && JOINING.has(kept[0]!)) kept.shift();
-  return kept.join("-").slice(0, max).replace(/-+$/, "") || "image";
+  return cutMediaName(kept.join("-"), max) || fallback;
 }

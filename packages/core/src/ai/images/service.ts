@@ -8,6 +8,7 @@ import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises"
 import { join } from "node:path";
 import { imageSize } from "image-size";
 import { GalleyError } from "../../errors";
+import { cutMediaName, mediaNameWords } from "../../media-name";
 import type {
   ChangeOrigin,
   ImageAspect,
@@ -78,15 +79,10 @@ interface CandidateMeta {
   createdAt: number;
 }
 
-/** "A lighthouse at dusk, flat illustration" → "lighthouse-at-dusk-flat-illustration" (≤ 60 chars, whole words). */
+/** "A lighthouse at dusk, flat illustration" → "lighthouse-at-dusk-flat-illustration" (≤ 60 chars, whole words, in any script: media-name.ts). */
 export function filenameFromPrompt(prompt: string): string {
-  const words = prompt
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim()
-    .split(" ")
+  const words = mediaNameWords(prompt)
+    .split("-")
     .filter((word) => word && !["a", "an", "the", "of", "with", "and", "in", "on", "for"].includes(word));
   let name = "";
 
@@ -96,7 +92,7 @@ export function filenameFromPrompt(prompt: string): string {
     if (next.length > 60) break;
     name = next;
   }
-  return name || (words[0] ?? "image").slice(0, 60) || "image";
+  return name || cutMediaName(words[0] ?? "", 60) || "image";
 }
 
 function sanitizeFilename(name: string): string {

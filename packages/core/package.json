@@ -21,6 +21,7 @@
     "./messages": "./src/messages/index.ts",
     "./messages/said": "./src/messages/said.ts",
     "./brand": "./src/brand.ts",
+    "./media-name": "./src/media-name.ts",
     "./content": "./src/content/index.ts",
     "./workspace": "./src/workspace/index.ts",
     "./site": "./src/site/index.ts",
