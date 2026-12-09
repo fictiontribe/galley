@@ -71,10 +71,6 @@
     "message": "Peça algo sobre este formulário",
     "source": "ae030656"
   },
-  "a48r3b4h": {
-    "message": "o serviço",
-    "source": "310fdb89"
-  },
   "a4kcpels": {
     "message": "Gasto até agora: {cost} ({tokens, plural, =0 {# tokens} one {# token} other {# tokens}})",
     "source": "bec89726"

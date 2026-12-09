@@ -71,10 +71,6 @@
     "message": "Pedir cambios en este formulario",
     "source": "ae030656"
   },
-  "a48r3b4h": {
-    "message": "el servicio",
-    "source": "310fdb89"
-  },
   "a4kcpels": {
     "message": "Gastado: {cost} ({tokens, plural, one {# token} other {# tokens}})",
     "source": "bec89726"

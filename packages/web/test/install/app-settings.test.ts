@@ -64,6 +64,21 @@ describe("App settings", () => {
     await until(() => expect(savedBeside("Model").textContent).toBe("Saved"));
   });
 
+  it("says whose git name versions use before one is saved here, and never an empty one", async () => {
+    const machine = (author: { name: string; email: string }) =>
+      startServer({
+        mode: "local",
+        handlers: (handlers) => ({ ...handlers, "GET /api/settings": async (request) => ({ ...((await handlers["GET /api/settings"]!(request)) as object), author, authorSaved: false }) }),
+      });
+    page = await renderApp(await machine({ name: "Ada Lovelace", email: "ada@example.com" }), "/settings");
+    await until(() => expect(document.querySelector("#you")?.textContent).toContain("so versions use this computer’s name: Ada Lovelace (ada@example.com)."));
+    await page.unmount();
+
+    page = await renderApp(await machine({ name: "Ada Lovelace", email: "" }), "/settings");
+    await until(() => expect(document.querySelector("#you")?.textContent).toContain("this computer’s git settings don’t have both a name and an e-mail address, so versions get a placeholder name."));
+    expect(document.querySelector("#you")?.textContent).not.toContain("()");
+  });
+
   it("saves You when the pair is left whole, with no Save button", async () => {
     const server = await openSettings();
     const you = document.querySelector("#you")!;

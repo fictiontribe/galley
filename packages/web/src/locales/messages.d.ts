@@ -22,7 +22,6 @@ declare global {
       "a3ufppgx": {};
       "a3yeqwxp": {};
       "a45e3qzm": {};
-      "a48r3b4h": {};
       "a4kcpels": { cost: MessageValue; tokens: number };
       "a4kt3o0t": {};
       "a4nlzbe8": {};
@@ -4003,6 +4002,7 @@ declare global {
       "tu8fglnz": {};
       "tu8ullhi": {};
       "tubjjuqo": {};
+      "tuc9p5lg": { place: string };
       "tumr4z2z": {};
       "tuqsgjgc": { type: MessageValue; number: MessageValue };
       "tv4gy27a": {};
@@ -4051,6 +4051,7 @@ declare global {
       "u45zroxc": { name: MessageValue };
       "u49qv7i0": {};
       "u4fl511f": {};
+      "u4kbb32r": { amount: MessageValue };
       "u4tdqcu7": {};
       "u53s799h": { size: MessageValue };
       "u5kfqqyh": {};

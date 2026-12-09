@@ -71,10 +71,6 @@
     "message": "Votre demande pour ce formulaire",
     "source": "ae030656"
   },
-  "a48r3b4h": {
-    "message": "le service",
-    "source": "310fdb89"
-  },
   "a4kcpels": {
     "message": "Dépensé : {cost} ({tokens, plural, one {# jeton} other {# jetons}})",
     "source": "bec89726"

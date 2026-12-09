@@ -71,10 +71,6 @@
     "message": "Запит щодо цієї форми",
     "source": "ae030656"
   },
-  "a48r3b4h": {
-    "message": "сервіс",
-    "source": "310fdb89"
-  },
   "a4kcpels": {
     "message": "Витрачено: {cost} ({tokens, plural, one {# токен} few {# токени} many {# токенів} other {# токена}})",
     "source": "bec89726"

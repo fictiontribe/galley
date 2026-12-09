@@ -71,10 +71,6 @@
     "message": "このフォームの変更を依頼",
     "source": "ae030656"
   },
-  "a48r3b4h": {
-    "message": "このサービス",
-    "source": "310fdb89"
-  },
   "a4kcpels": {
     "message": "使用額：{cost}（{tokens, plural, other {# トークン}}）",
     "source": "bec89726"

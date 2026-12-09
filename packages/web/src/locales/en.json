@@ -125,13 +125,6 @@
       "src/features/forms/editor/FormBuilder.tsx"
     ]
   },
-  "a48r3b4h": {
-    "message": "the service",
-    "description": "Stands for the video service's name in the cost line while none is chosen yet (“the service doesn’t publish a price for this model…”).",
-    "files": [
-      "src/features/media/video/GenerateVideoPanel.tsx"
-    ]
-  },
   "a4kcpels": {
     "message": "Spent: {cost} ({tokens, plural, other {# tokens}})",
     "description": "In the translate dialog while it translates: what it has cost so far. {cost} is US dollars (for example “~$0.42”, ~ meaning about); {tokens} is how many tokens.",
@@ -3284,7 +3277,7 @@
   },
   "cd5mvec9": {
     "message": "under {amount}",
-    "description": "A price too small to show, in the cost of rebuilding pages with the assistant. {amount} is the smallest price shown, in US dollars ($0.01).",
+    "description": "The cost of rebuilding pages with the assistant when it is too small to show. {amount} is the smallest price shown, in US dollars ($0.01).",
     "files": [
       "src/features/import/logic.ts"
     ]
@@ -14324,7 +14317,7 @@
   },
   "k81y2s64": {
     "message": "about {low}–{high}",
-    "description": "The estimated cost of rebuilding pages with the assistant, as a range. {low} and {high} are prices in US dollars (for example “$0.40” and “$1.20”); {low} may be “under $0.01”.",
+    "description": "The estimated cost of rebuilding pages with the assistant, as a range. {low} and {high} are prices in US dollars (for example “$0.40” and “$1.20”).",
     "files": [
       "src/features/import/logic.ts"
     ]
@@ -27994,6 +27987,13 @@
       "src/features/brand/useBrand.ts"
     ]
   },
+  "tuc9p5lg": {
+    "message": "Not set here yet, and {place, select, server {the server’s} other {this computer’s}} git settings don’t have both a name and an e-mail address, so versions get a placeholder name.",
+    "description": "App settings › You, before a name is saved here, when the git settings of the server (on a hosted editor) or of this computer lack a name, an e-mail address or both. {place} is “server” or “computer”.",
+    "files": [
+      "src/screens/settings/AppSettingsScreen.tsx"
+    ]
+  },
   "tumr4z2z": {
     "message": "Couldn’t fetch search data",
     "description": "Toast title when search data couldn't be fetched for Search & AI. The toast's text is the error, from the server.",
@@ -28328,6 +28328,13 @@
     "description": "Text under “Nothing to publish.” on Site home, for a Contributor (who may not publish). Editor and owner are roles.",
     "files": [
       "src/screens/site-home/SiteHomeScreen.tsx"
+    ]
+  },
+  "u4kbb32r": {
+    "message": "up to about {amount}",
+    "description": "The estimated cost of rebuilding pages with the assistant, when the least it may cost is too small to show. {amount} is the most, a price in US dollars (for example “$1.20”).",
+    "files": [
+      "src/features/import/logic.ts"
     ]
   },
   "u4tdqcu7": {
@@ -31952,7 +31959,7 @@
   },
   "wqd0f56q": {
     "message": "about {amount}",
-    "description": "The estimated cost of rebuilding pages with the assistant. {amount} is a price in US dollars (for example “$0.42”), or “under $0.01”.",
+    "description": "The estimated cost of rebuilding pages with the assistant. {amount} is a price in US dollars (for example “$0.42”).",
     "files": [
       "src/features/import/logic.ts"
     ]

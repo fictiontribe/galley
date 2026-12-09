@@ -71,10 +71,6 @@
     "message": "Спросить об этой форме",
     "source": "ae030656"
   },
-  "a48r3b4h": {
-    "message": "сервис",
-    "source": "310fdb89"
-  },
   "a4kcpels": {
     "message": "Потрачено: {cost} ({tokens, plural, one {# токен} few {# токена} many {# токенов} other {# токена}})",
     "source": "bec89726"

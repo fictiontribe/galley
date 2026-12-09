@@ -71,10 +71,6 @@
     "message": "就此表单提问",
     "source": "ae030656"
   },
-  "a48r3b4h": {
-    "message": "该服务",
-    "source": "310fdb89"
-  },
   "a4kcpels": {
     "message": "已花费：{cost}（{tokens, plural, other {# 个词元}}）",
     "source": "bec89726"
