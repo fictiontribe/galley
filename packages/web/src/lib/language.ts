@@ -41,16 +41,16 @@ export const LANGUAGE_NAMES: Readonly<Record<AppLanguage, string>> = {
 
 /**
  * The languages whose words are all translated and reviewed. Only these are
- * picked from the browser; the others are previews, used only when chosen (by
+ * picked from the browser; the others are in beta, used only when chosen (by
  * the person, or by an owner as a hosted install's default) and marked
- * "(preview)" in the setting, so nobody lands in a half-translated app because
+ * "(beta)" in the setting, so nobody lands in a half-translated app because
  * of their browser. A language joins this set once its catalog has every
  * message and no drafts (test/i18n/finished-languages.test.ts holds that).
  */
 export const FINISHED_LANGUAGES: ReadonlySet<AppLanguage> = new Set<AppLanguage>([SOURCE_LANGUAGE]);
 
 /** A listed language that isn't finished yet: used only when chosen (by the person or an owner's install default), never from the browser. */
-export function isPreviewLanguage(language: AppLanguage, finished: ReadonlySet<AppLanguage> = FINISHED_LANGUAGES): boolean {
+export function isBetaLanguage(language: AppLanguage, finished: ReadonlySet<AppLanguage> = FINISHED_LANGUAGES): boolean {
   return language !== PSEUDO_LANGUAGE && !finished.has(language);
 }
 
@@ -60,7 +60,7 @@ export function isPreviewLanguage(language: AppLanguage, finished: ReadonlySet<A
  * region ("es-MX" → es, "pt-PT" → pt-BR, "zh-CN" → zh-Hans). Chinese written
  * in Traditional characters ("zh-TW", "zh-Hant") is not Simplified Chinese,
  * so it matches nothing and the next language is tried. The pseudo-language
- * is never matched from the browser: it is only ever chosen. Nor is a preview
+ * is never matched from the browser: it is only ever chosen. Nor is a beta
  * language (one not in `finished`): the browser's next language is tried.
  */
 export function matchBrowserLanguage(wanted: readonly string[], finished: ReadonlySet<AppLanguage> = FINISHED_LANGUAGES): AppLanguage | null {
