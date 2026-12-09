@@ -127,4 +127,10 @@ describe("an item's note in a needs-a-look group", () => {
     expect(noteAdds({ title: "Glaze notes", note: "Description was written from the opening paragraph" }, { title: "Description was written from the opening paragraph" })).toBe(false);
     expect(noteAdds({ title: "Glaze notes", note: "https://old.example/a.jpg — Couldn't download it — the old site answered 404." }, { title: "Files that didn't come across" })).toBe(true);
   });
+
+  it("leaves out the credited author under its heading on reports kept from before codes, as main did", () => {
+    const heading = { title: "On WordPress it was written by “Ann”, who isn't in Authors; it's credited to the person chosen for the import" };
+
+    expect(noteAdds({ title: "Glaze notes", note: "On WordPress it was written by “Bob”, who isn't in Authors; it's credited to the person chosen for the import." }, heading)).toBe(false);
+  });
 });

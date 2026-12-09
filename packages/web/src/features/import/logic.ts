@@ -103,12 +103,13 @@ const SAID_BY_HEADING: ReadonlySet<ImportNoteCode> = new Set<ImportNoteCode>([
 /**
  * Whether an item of a "needs a look" group shows its note: only when the
  * note says more than the item's title and the group's heading. Decided by
- * the note's code; a report kept from before codes compares the server's
- * own words with each other.
+ * the note's code; a report kept from before codes (written in English)
+ * compares the server's own words, as the report did then.
  */
 export function noteAdds(item: ImportReportItem, group: Pick<ImportReportView["needsLook"][number], "title">): boolean {
   if (item.note === item.title || item.note === group.title) return false;
-  return !(item.code && SAID_BY_HEADING.has(item.code));
+  if (!item.code) return !/credited to the person chosen/.test(item.note);
+  return !SAID_BY_HEADING.has(item.code);
 }
 
 /** "Bringing over posts — 41 of 312". */
