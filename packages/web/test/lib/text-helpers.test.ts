@@ -78,3 +78,12 @@ describe("sentences side by side", () => {
     expect(format.spaceAfter("已保存？")).toBe("");
   });
 });
+
+describe("typed numbers", () => {
+  it("keep English's digits and take the language's decimal sign", async () => {
+    await intl.showLanguage("en");
+    expect([previewValue(3.5), previewValue(1234.125)]).toEqual(["3.5", "1234.125"]);
+    await inLanguage("fr");
+    expect(previewValue(3.5)).toBe("3,5");
+  });
+});

@@ -52,7 +52,7 @@ export function previewValue(value: JsonValue | undefined): string {
     return value
       ? /* i18n: In the list of edits that weren't saved, beside a switch the person turned on. */ currentIntl().formatMessage({ id: "c8vrx5cj", defaultMessage: "on" })
       : /* i18n: In the list of edits that weren't saved, beside a switch the person turned off. */ currentIntl().formatMessage({ id: "cns4dapf", defaultMessage: "off" });
-  if (typeof value === "number") return String(value);
+  if (typeof value === "number") return currentIntl().formatNumber(value, { useGrouping: false, maximumFractionDigits: 20 });
   if (Array.isArray(value))
     return value.every((item) => typeof item === "string")
       ? currentIntl().formatList(value, { style: "narrow" })

@@ -787,7 +787,6 @@ declare global {
       "e0ksl3lb": { colors: MessageValue };
       "e0qaehzd": {};
       "e0vjxgi8": {};
-      "e12rf2fq": { name: MessageValue; percent: number; size: MessageValue };
       "e196yyzn": {};
       "e1q7xdj6": {};
       "e1qglzqd": { enter: MessageValue; modEnter: MessageValue };
@@ -2712,6 +2711,7 @@ declare global {
       "nf26jl48": { path: MessageValue };
       "nflc1pwp": { size: MessageValue };
       "nflxxd98": {};
+      "nfn5ygyf": { area: MessageValue };
       "nfzylog3": {};
       "ngpcr4rl": {};
       "nh8xnf1o": {};
@@ -2738,7 +2738,6 @@ declare global {
       "nmup4bta": {};
       "nmvdhokq": {};
       "nn1fladq": {};
-      "nn7hc2a8": { area: MessageValue };
       "nn9k2fob": {};
       "nnmrad0r": {};
       "nnrkyn4o": {};
@@ -3319,6 +3318,7 @@ declare global {
       "qi2bp52u": {};
       "qi2tklwg": {};
       "qicgrjqf": { when: MessageValue };
+      "qick2mcx": { size: MessageValue; percent: MessageValue };
       "qiodoqa0": {};
       "qioniwr2": {};
       "qiuvh158": {};
@@ -3582,6 +3582,7 @@ declare global {
       "rr5uz47h": {};
       "rr8yfego": {};
       "rrgzyk3f": {};
+      "rrjhl60x": { name: MessageValue; percent: MessageValue; size: MessageValue };
       "rrlbne1r": {};
       "rrub5jbp": { plugin: MessageValue };
       "rrxzcu7l": {};
@@ -4214,7 +4215,6 @@ declare global {
       "uxvphm6e": {};
       "uxwy600s": { count: number };
       "uybvbdpo": { count: number };
-      "uyecxl0y": { size: MessageValue; percent: MessageValue };
       "uygesft6": {};
       "uyirppyo": {};
       "uyl7dc4z": {};

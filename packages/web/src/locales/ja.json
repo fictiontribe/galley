@@ -3131,10 +3131,6 @@
     "message": "AI へのリクエスト",
     "source": "504b99bc"
   },
-  "e12rf2fq": {
-    "message": "{name} をアップロード中（{size} 中 {percent, number}%）",
-    "source": "8291515f"
-  },
   "e196yyzn": {
     "message": "名前",
     "source": "dcd1d522"
@@ -10831,6 +10827,11 @@
     "message": "取り消し中…",
     "source": "62daa93a"
   },
+  "nfn5ygyf": {
+    "message": "ページの {area}",
+    "source": "92b36523",
+    "draft": true
+  },
   "nfzylog3": {
     "message": "受信トレイ",
     "source": "94835ea2"
@@ -10934,10 +10935,6 @@
   "nn1fladq": {
     "message": "このブラウザーから受信用アドレスにアクセスできませんでした。",
     "source": "d254599f"
-  },
-  "nn7hc2a8": {
-    "message": "ページの {area}%",
-    "source": "99b36767"
   },
   "nn9k2fob": {
     "message": "フォーム",
@@ -13255,6 +13252,11 @@
     "message": "更新：{when}",
     "source": "f0a6d28a"
   },
+  "qick2mcx": {
+    "message": "{size} を追加中… {percent}",
+    "source": "f34a9f1d",
+    "draft": true
+  },
   "qiodoqa0": {
     "message": "サイト設定を開く",
     "source": "52a9f8b8"
@@ -14306,6 +14308,11 @@
   "rrgzyk3f": {
     "message": "リスト",
     "source": "6f202f54"
+  },
+  "rrjhl60x": {
+    "message": "{name} をアップロード中（{size} 中 {percent}）",
+    "source": "4d0d204f",
+    "draft": true
   },
   "rrlbne1r": {
     "message": "テーマと外観は各ユーザーが選び、それぞれのブラウザーに保存されます。サイドバー下部の 2 つのスイッチでも変更できます。",
@@ -16834,10 +16841,6 @@
   "uybvbdpo": {
     "message": "{count, plural, other {# 行変更}}",
     "source": "cd0d1848"
-  },
-  "uyecxl0y": {
-    "message": "{size} を追加中… {percent}%",
-    "source": "600d07ae"
   },
   "uygesft6": {
     "message": "回答を挿入",

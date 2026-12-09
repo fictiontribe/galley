@@ -3131,10 +3131,6 @@
     "message": "Solicitudes a la IA",
     "source": "504b99bc"
   },
-  "e12rf2fq": {
-    "message": "Subiendo {name}: {percent, number} % de {size}",
-    "source": "8291515f"
-  },
   "e196yyzn": {
     "message": "Nombre",
     "source": "dcd1d522"
@@ -10831,6 +10827,11 @@
     "message": "Deshaciendo…",
     "source": "62daa93a"
   },
+  "nfn5ygyf": {
+    "message": "{area} de la página",
+    "source": "92b36523",
+    "draft": true
+  },
   "nfzylog3": {
     "message": "Bandeja de entrada",
     "source": "94835ea2"
@@ -10934,10 +10935,6 @@
   "nn1fladq": {
     "message": "No se pudo llegar a la dirección de captura desde este navegador.",
     "source": "d254599f"
-  },
-  "nn7hc2a8": {
-    "message": "{area}% de la página",
-    "source": "99b36767"
   },
   "nn9k2fob": {
     "message": "Formularios",
@@ -13255,6 +13252,11 @@
     "message": "Actualizado ({when})",
     "source": "f0a6d28a"
   },
+  "qick2mcx": {
+    "message": "Agregando {size}… {percent}",
+    "source": "f34a9f1d",
+    "draft": true
+  },
   "qiodoqa0": {
     "message": "Abrir Configuración del sitio",
     "source": "52a9f8b8"
@@ -14306,6 +14308,11 @@
   "rrgzyk3f": {
     "message": "Lista",
     "source": "6f202f54"
+  },
+  "rrjhl60x": {
+    "message": "Subiendo {name}: {percent} de {size}",
+    "source": "4d0d204f",
+    "draft": true
   },
   "rrlbne1r": {
     "message": "Cada persona elige su propio tema y su apariencia, que se guardan en su navegador. Los dos interruptores al pie de la barra lateral también los cambian.",
@@ -16834,10 +16841,6 @@
   "uybvbdpo": {
     "message": "{count, plural, one {# línea cambiada} other {# líneas cambiadas}}",
     "source": "cd0d1848"
-  },
-  "uyecxl0y": {
-    "message": "Agregando {size}… {percent}%",
-    "source": "600d07ae"
   },
   "uygesft6": {
     "message": "Insertar una respuesta",

@@ -5480,13 +5480,6 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
-  "e12rf2fq": {
-    "message": "Uploading {name} — {percent, number}% of {size}",
-    "description": "While an export file uploads. {name} is the file's name; {percent} how much of it is sent; {size} its size (for example “12 MB”).",
-    "files": [
-      "src/features/import/SourceStep.tsx"
-    ]
-  },
   "e196yyzn": {
     "message": "Name",
     "description": "Column heading in a table of DNS records to create: the record's name (www, @). Use the word DNS providers use in the language. Short.",
@@ -18956,6 +18949,13 @@
       "src/features/proof/UndoPublishDialog.tsx"
     ]
   },
+  "nfn5ygyf": {
+    "message": "{area} of the page",
+    "description": "After a color found on the site but not in its brand: how much of the page it covers. {area} is a percentage, with its % sign, such as “12.5%”.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
   "nfzylog3": {
     "message": "Inbox",
     "description": "Breadcrumb and window title of the Inbox, where form submissions arrive.",
@@ -19136,13 +19136,6 @@
     "description": "Inbox: why a test submission failed: the request didn't get through. The capture address is where the site's forms send submissions.",
     "files": [
       "src/features/inbox/data.ts"
-    ]
-  },
-  "nn7hc2a8": {
-    "message": "{area}% of the page",
-    "description": "After a color found on the site but not in its brand: how much of the page it covers. {area} is a percentage, such as 12.5.",
-    "files": [
-      "src/features/brand/BrandScreen.tsx"
     ]
   },
   "nn9k2fob": {
@@ -23205,6 +23198,13 @@
       "src/features/seo/IntelligencePanels.tsx"
     ]
   },
+  "qick2mcx": {
+    "message": "Adding {size}… {percent}",
+    "description": "Beside a file being uploaded to media. {size} is its size, such as “2.4 MB”; {percent} is how much has been sent, with its % sign (“42%”).",
+    "files": [
+      "src/features/media/UploadList.tsx"
+    ]
+  },
   "qiodoqa0": {
     "message": "Open site settings",
     "description": "Button under “The preview stopped” that opens Site settings at its Preview section.",
@@ -25045,6 +25045,13 @@
     "description": "Tooltip and screen reader label of the view switch's second button on the Sites screen: sites as a list of rows. Keep it to a word.",
     "files": [
       "src/screens/sites/SitesScreen.tsx"
+    ]
+  },
+  "rrjhl60x": {
+    "message": "Uploading {name} — {percent} of {size}",
+    "description": "While an export file uploads. {name} is the file's name; {percent} how much of it is sent, with its % sign (“42%”); {size} its size (for example “12 MB”).",
+    "files": [
+      "src/features/import/SourceStep.tsx"
     ]
   },
   "rrlbne1r": {
@@ -29470,13 +29477,6 @@
     "description": "Screen reader text of the tally beside a changed file: lines changed or moved in its code.",
     "files": [
       "src/ui/ChangeCount.tsx"
-    ]
-  },
-  "uyecxl0y": {
-    "message": "Adding {size}… {percent}%",
-    "description": "Beside a file being uploaded to media. {size} is its size, such as “2.4 MB”; {percent} is how much has been sent, a whole number.",
-    "files": [
-      "src/features/media/UploadList.tsx"
     ]
   },
   "uygesft6": {
