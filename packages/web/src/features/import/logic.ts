@@ -129,7 +129,7 @@ function outcome(standing: NonNullable<ImportReportView["standing"]>): "both" | 
   return standing.published ? "published" : "discarded";
 }
 
-/** For a sentence that names who puts changes live (may.ts `whoPublishes`): you, or an editor or owner. */
+/** The `publisher` value of a sentence that says who puts changes live (`{publisher, select, you {…} other {…}}`): you, or an editor or owner. */
 const publisher = (mayPublish: boolean) => (mayPublish ? "you" : "other");
 
 /**
