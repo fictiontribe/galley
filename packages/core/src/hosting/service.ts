@@ -37,7 +37,7 @@ import { checkGcpKey, GCP_APIS } from "./gcp-api";
 import { handover as sendHandover, healthz, readyz, type InstallTarget } from "./install-client";
 import { defaultImage, installEnvironment } from "./recipe";
 import { deleteRecord, forgetSetupCode, readRecord, readSetupCode, writeRecord, writeSetupCode } from "./record";
-import { builtInEditorHosts, EDITOR_HOSTS_ABSENT } from "./registry";
+import { builtInEditorHosts, editorHostsAbsent } from "./registry";
 import type {
   EditorConfig,
   EditorHost,
@@ -524,7 +524,7 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
     },
 
     absent() {
-      return EDITOR_HOSTS_ABSENT.map((entry) => ({ ...entry }));
+      return editorHostsAbsent();
     },
 
     async connect(hostId, input = {}) {

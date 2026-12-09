@@ -11,6 +11,8 @@ import { createFlyHost } from "./fly";
 import { createGcpHost } from "./gcp";
 import { createOwnServerHost } from "./own-server";
 import type { EditorHost, EditorHostAbsent } from "./types";
+import { speak } from "../messages/language";
+import { say } from "../messages/said";
 
 export const BUILT_IN_EDITOR_HOSTS = ["fly", "gcp", "cloudflare", "own-server"] as const;
 
@@ -31,19 +33,25 @@ export function builtInEditorHosts(): EditorHost[] {
 
 /**
  * Hosts people may expect that can't run an editor today, each with the one
- * sentence that says why (from their own docs, read 2026-11-23).
+ * sentence that says why (from their own docs, read 2026-11-23), in the
+ * language of the request asking.
  */
-export const EDITOR_HOSTS_ABSENT: EditorHostAbsent[] = [
-  {
-    name: "Vercel",
-    reason: `Vercel can't run the editor: it runs short functions that stop after a few minutes, on a disk that doesn't keep files, and ${PRODUCT.name} needs a computer that stays on with a disk that keeps your unpublished changes — put the site on Vercel, and the editor on Fly.io or a server of your own.`,
-  },
-  {
-    name: "Netlify",
-    reason: "Netlify can't run the editor: its functions stop after at most 15 minutes and its servers empty their disk whenever they stop, so unpublished changes would be lost — put the site on Netlify, and the editor on Fly.io or a server of your own.",
-  },
-  {
-    name: "Cloudflare Containers",
-    reason: "Cloudflare's containers can't hold the editor yet: they start again with a fresh disk after every sleep, restart or update, so unpublished changes would be lost — choose “Cloudflare, in front of a computer of yours” instead.",
-  },
-];
+export function editorHostsAbsent(): EditorHostAbsent[] {
+  return [
+    {
+      name: "Vercel",
+      // i18n: Why a host people may expect isn't offered for the hosted editor. {product} is the editor's name. Vercel, Fly.io: company names.
+      reason: speak(say({ id: "jc6507hc", defaultMessage: "Vercel can't run the editor: it runs short functions that stop after a few minutes, on a disk that doesn't keep files, and {product} needs a computer that stays on with a disk that keeps your unpublished changes — put the site on Vercel, and the editor on Fly.io or a server of your own." }, { product: PRODUCT.name })),
+    },
+    {
+      name: "Netlify",
+      // i18n: Why a host people may expect isn't offered for the hosted editor. Netlify, Fly.io: company names.
+      reason: speak(say({ id: "ue3yeubp", defaultMessage: "Netlify can't run the editor: its functions stop after at most 15 minutes and its servers empty their disk whenever they stop, so unpublished changes would be lost — put the site on Netlify, and the editor on Fly.io or a server of your own." })),
+    },
+    {
+      name: "Cloudflare Containers",
+      // i18n: Why a host people may expect isn't offered for the hosted editor. “Cloudflare, in front of a computer of yours” is the name of a host this app offers: use the words of that name.
+      reason: speak(say({ id: "ksp9d542", defaultMessage: "Cloudflare's containers can't hold the editor yet: they start again with a fresh disk after every sleep, restart or update, so unpublished changes would be lost — choose “Cloudflare, in front of a computer of yours” instead." })),
+    },
+  ];
+}

@@ -27,13 +27,13 @@ export { HostingError, scrubHostingError, scrubText, secretParts, shapeForHttp }
 export type { HostingReason } from "./errors";
 export { createHostingService, PLAN_TTL_MS, repositoryAddress } from "./service";
 export type { HostingService, HostingServiceOptions } from "./service";
-export { BUILT_IN_EDITOR_HOSTS, builtInEditorHosts, EDITOR_HOSTS_ABSENT, registerEditorHost } from "./registry";
+export { BUILT_IN_EDITOR_HOSTS, builtInEditorHosts, editorHostsAbsent, registerEditorHost } from "./registry";
 export { createFlyHost, FLY_API, FLY_DEFAULT_REGION, FLY_REGIONS, flyCost, volumeName } from "./fly";
 export { createGcpHost, GCP_DEFAULT_REGION, GCP_DISK_GB, GCP_FOLDER, GCP_IMAGE, GCP_LABEL, GCP_SIZES, gcpCost, gcpNames, gcpRecipeFiles, gcpStartupScript, regionName } from "./gcp";
 export type { GcpSize } from "./gcp";
 export { GCP_APIS, GCP_PERMISSIONS, GCP_ROLES, normalizeServiceAccountKey, parseServiceAccountKey, serviceAccountKeyHint } from "./gcp-api";
 export { CLOUDFLARE_COST, createCloudflareEditorHost } from "./cloudflare";
 export { CLOUDFLARE_API } from "./cloudflare-api";
-export { createOwnServerHost, OWN_SERVER_COST } from "./own-server";
+export { createOwnServerHost, ownServerCost } from "./own-server";
 export { recordComment, TAG_KEY } from "./tag";
 export { recordPath, setupCodePath } from "./record";
