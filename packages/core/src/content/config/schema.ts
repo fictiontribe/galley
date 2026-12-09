@@ -5,7 +5,60 @@
 import { z } from "zod";
 
 import { CONFIG_SCHEMA_URL, PRODUCT } from "../../brand";
+import { speak } from "../../messages/language";
+import { message, say, type Descriptor, type Said, type Values } from "../../messages/said";
 import type { GalleyConfig } from "../../types";
+
+/**
+ * What a check found wrong with one setting: said when a config is checked, in the language of whoever's work that
+ * is (never when the schema is built), and shown after the setting's name and a colon.
+ */
+function problem(descriptor: Descriptor, values?: Values): { error: () => string } {
+  return { error: () => speak(say(descriptor, values)) };
+}
+
+// i18n: What is wrong with a field's data source setting, shown after the setting's name and a colon. “shopify-products” is an example id: keep it as written.
+const DATA_SOURCE_ID = message({ id: "lykc7s2c", defaultMessage: "must be a data source id, like “shopify-products”." });
+// i18n: What is wrong with a template's id setting, shown after the setting's name and a colon. “landing-page” is an example id: keep it as written.
+const TEMPLATE_ID = message({ id: "a2v4ludv", defaultMessage: "must be letters, digits and dashes, like “landing-page”." });
+// i18n: What is wrong with a web address setting, shown after the setting's name and a colon.
+const HTTPS_ONLY = message({ id: "sgtf3lt2", defaultMessage: "must start with https://." });
+// i18n: What is wrong with the media storage connector setting, shown after the setting's name and a colon. The quoted ids are kept as written.
+const CONNECTOR_ID = message({ id: "dwsorx18", defaultMessage: "must be a connector id, like “r2”, “s3” or “s3-compatible”." });
+// i18n: What is wrong with the media storage bucket setting, shown after the setting's name and a colon.
+const BUCKET_NAME = message({ id: "kjyxzmtd", defaultMessage: "must be a bucket name: 3 to 63 lowercase letters, digits, dots and dashes." });
+// i18n: What is wrong with the Cloudflare Images account setting, shown after the setting's name and a colon.
+const CLOUDFLARE_ACCOUNT = message({ id: "ibj1ps67", defaultMessage: "must be the 32-character Cloudflare account ID." });
+// i18n: What is wrong with the Cloudflare Images scope setting (the mark the editor puts on a site's pictures), shown after the setting's name and a colon. {product} is the editor's name.
+const IMAGES_SCOPE = message({ id: "grg58q16", defaultMessage: "must be the mark {product} made: lowercase letters, digits and dashes." });
+// i18n: What is wrong with the Cloudflare Images variant setting, shown after the setting's name and a colon. “public” is an example name: keep it as written.
+const VARIANT_NAME = message({ id: "dmgwuti8", defaultMessage: "must be a variant's name, like “public”." });
+// i18n: What is wrong with a site address (domain) setting, shown after the setting's name and a colon. “www.example.com” is an example: keep it as written.
+const HOST_NAME = message({ id: "m63mapei", defaultMessage: "must be a host name like “www.example.com”." });
+// i18n: What is wrong with the setting that names where the site is put online, shown after the setting's name and a colon. The quoted ids are kept as written.
+const DEPLOY_TARGET = message({ id: "qp6l9ghh", defaultMessage: "must be a host id, like “cloudflare” or “vercel”." });
+// i18n: What is wrong with the hosting project name setting, shown after the setting's name and a colon. “my-site” is an example: keep it as written.
+const PROJECT_NAME = message({ id: "oj8kjrxm", defaultMessage: "must be lowercase letters, digits and dashes (up to 54), like “my-site”." });
+// i18n: What is wrong with the hosted editor's address setting, shown after the setting's name and a colon. The quoted address is an example: keep it as written.
+const EDITOR_ADDRESS = message({ id: "c2xeb4gc", defaultMessage: "must be the editor's https:// address, with nothing after the name, like “https://cms.example.com”." });
+// i18n: What is wrong with the setting that names where the hosted editor runs, shown after the setting's name and a colon. The quoted ids are kept as written.
+const EDITOR_HOST = message({ id: "td8cb23p", defaultMessage: "must be a host id, like “fly”, “cloudflare” or “own-server”." });
+// i18n: What is wrong with the setting that names the Redirects list's file, shown after the setting's name and a colon. The quoted path is an example: keep it as written.
+const REDIRECTS_FILE = message({ id: "iah4qz61", defaultMessage: "must be a JSON file inside the site, like “src/data/redirects.json”." });
+// i18n: What is wrong with a domain setting for Cloudflare redirects, shown after the setting's name and a colon. “www.example.com” is an example: keep it as written.
+const DOMAIN_NAME = message({ id: "znralur8", defaultMessage: "must be a domain name, like “www.example.com”." });
+// i18n: What is wrong with a site language's code setting, shown after the setting's name and a colon. The quoted codes are examples: keep them as written.
+const LANGUAGE_CODE = message({ id: "iciltbpx", defaultMessage: "must be a BCP-47 language code, like “en”, “es” or “fr-CA”." });
+// i18n: What is wrong with a site language's address prefix setting, shown after the setting's name and a colon. The quoted prefixes are examples: keep them as written.
+const LANGUAGE_PREFIX = message({ id: "iw5gm3ae", defaultMessage: "must be lowercase letters, digits and dashes, like “es” or “pt-br”." });
+// i18n: What is wrong with the site's default language setting, shown after the setting's name and a colon. “en” is an example code: keep it as written.
+const DEFAULT_LANGUAGE_CODE = message({ id: "nl6ro4od", defaultMessage: "must be a BCP-47 language code, like “en”." });
+// i18n: What is wrong with the framework setting (which adapter reads the site), shown after the setting's name and a colon. The quoted ids are examples: keep them as written.
+const FRAMEWORK_ID = message({ id: "cx055y5y", defaultMessage: "must be an adapter id: lowercase letters, digits and dashes, like “astro” or “eleventy”." });
+// i18n: What is wrong with the brand folder setting, shown after the setting's name and a colon. The quoted path is an example: keep it as written.
+const BRAND_FOLDER = message({ id: "m69ghls5", defaultMessage: "must be a folder inside the site, like “galley/brand”." });
+// i18n: What is wrong with the brand stylesheet setting, shown after the setting's name and a colon. The quoted path is an example: keep it as written.
+const TOKENS_FILE = message({ id: "ited2lrf", defaultMessage: "must be a stylesheet inside the site, like “src/styles/tokens.css”." });
 
 const FIELD_TYPES = ["string", "text", "markdown", "number", "boolean", "date", "datetime", "image", "url", "color", "select", "tags", "list", "object", "blocks", "reference", "json"] as const;
 const FORMATS = ["markdown", "mdx", "json", "yaml", "toml"] as const;
@@ -35,7 +88,7 @@ const fieldConfig: z.ZodType<unknown> = z
     hidden: z.boolean().optional(),
     dataSource: z
       .string()
-      .regex(/^[a-z][a-z0-9-]*$/, { message: "must be a data source id, like “shopify-products”." })
+      .regex(/^[a-z][a-z0-9-]*$/, problem(DATA_SOURCE_ID))
       .optional()
       .describe("Pick the value from a plugin's data source (a product, a collection). The file keeps a plain string."),
     get of() {
@@ -89,7 +142,7 @@ const collectionConfig = z
 
 const templateConfig = z
   .object({
-    id: z.string().regex(/^[a-z0-9][a-z0-9-]*$/i, { message: "must be letters, digits and dashes, like “landing-page”." }),
+    id: z.string().regex(/^[a-z0-9][a-z0-9-]*$/i, problem(TEMPLATE_ID)),
     label: z.string().min(1),
     description: z.string().optional(),
     collection: z.string().min(1).describe("The collection a new entry made from it goes in."),
@@ -101,13 +154,13 @@ const templateConfig = z
 const mediaRoot = z.object({ dir: z.string().min(1), publicPath: z.string().min(1) }).strict();
 
 /** An https:// address (http:// only for this computer, which the engine allows only when not hosted). */
-const webAddress = z.string().url().refine((value) => /^https:\/\//i.test(value) || /^http:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?(\/|$)/i.test(value), { message: "must start with https://." });
+const webAddress = z.string().url().refine((value) => /^https:\/\//i.test(value) || /^http:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?(\/|$)/i.test(value), problem(HTTPS_ONLY));
 
 /** Ids only: the access key and its secret are kept in the site's key store, never in this file. */
 const mediaStorage = z
   .object({
-    connector: z.string().regex(ADAPTER_ID, { message: "must be a connector id, like “r2”, “s3” or “s3-compatible”." }).describe("Which kind of bucket: “r2” (Cloudflare R2), “s3” (Amazon S3), or “s3-compatible” (another S3-compatible store)."),
-    bucket: z.string().regex(/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/, { message: "must be a bucket name: 3 to 63 lowercase letters, digits, dots and dashes." }).describe("The bucket's name."),
+    connector: z.string().regex(ADAPTER_ID, problem(CONNECTOR_ID)).describe("Which kind of bucket: “r2” (Cloudflare R2), “s3” (Amazon S3), or “s3-compatible” (another S3-compatible store)."),
+    bucket: z.string().regex(/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/, problem(BUCKET_NAME)).describe("The bucket's name."),
     account: z.string().max(64).optional().describe("Cloudflare R2: the account ID the bucket is in."),
     region: z.string().max(40).optional().describe("Amazon S3: the bucket's Region code (“eu-west-1”). S3-compatible: the store's region name."),
     endpoint: webAddress.optional().describe("The store's S3 address. S3-compatible stores, and R2 buckets in a jurisdiction. https:// only."),
@@ -122,10 +175,10 @@ const mediaStorage = z
 const mediaImages = z
   .object({
     connector: z.literal("cloudflare-images").describe("Cloudflare Images."),
-    account: z.string().regex(/^[0-9a-f]{32}$/, { message: "must be the 32-character Cloudflare account ID." }).describe("The Cloudflare account ID."),
+    account: z.string().regex(/^[0-9a-f]{32}$/, problem(CLOUDFLARE_ACCOUNT)).describe("The Cloudflare account ID."),
     accountHash: z.string().min(8).max(64).describe("The Images account hash, from Hosted Images › Developer Resources."),
-    scope: z.string().regex(/^[a-z0-9-]{8,64}$/, { message: "must be the mark Galley made: lowercase letters, digits and dashes." }).optional().describe("This site's mark on its pictures in the account (Cloudflare's creator field); made by Galley when connecting. Only pictures with it are listed, shown, moved or deleted."),
-    variant: z.string().regex(/^[A-Za-z0-9_-]{1,99}$/, { message: "must be a variant's name, like “public”." }).optional().describe("The variant pages ask for. Default: public."),
+    scope: z.string().regex(/^[a-z0-9-]{8,64}$/, problem(IMAGES_SCOPE, { product: PRODUCT.name })).optional().describe("This site's mark on its pictures in the account (Cloudflare's creator field); made by Galley when connecting. Only pictures with it are listed, shown, moved or deleted."),
+    variant: z.string().regex(/^[A-Za-z0-9_-]{1,99}$/, problem(VARIANT_NAME)).optional().describe("The variant pages ask for. Default: public."),
     deliveryUrl: webAddress.optional().describe("Deliver from a domain of the same Cloudflare account (its /cdn-cgi/imagedelivery/ path). Default: https://imagedelivery.net."),
   })
   .strict()
@@ -136,7 +189,7 @@ const DEPLOY_PROJECT = /^[a-z0-9](?:[a-z0-9-]{0,52}[a-z0-9])?$/;
 
 const deployDomainConfig = z
   .object({
-    hostname: z.string().regex(/^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/, { message: "must be a host name like “www.example.com”." }),
+    hostname: z.string().regex(/^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/, problem(HOST_NAME)),
     attached: z.boolean(),
     pending: z.boolean().optional(),
   })
@@ -144,9 +197,9 @@ const deployDomainConfig = z
 
 const deployConfig = z
   .object({
-    target: z.string().regex(ADAPTER_ID, { message: "must be a host id, like “cloudflare” or “vercel”." }),
+    target: z.string().regex(ADAPTER_ID, problem(DEPLOY_TARGET)),
     account: z.string().min(1).max(100),
-    project: z.string().regex(DEPLOY_PROJECT, { message: "must be lowercase letters, digits and dashes (up to 54), like “my-site”." }),
+    project: z.string().regex(DEPLOY_PROJECT, problem(PROJECT_NAME)),
     productionUrl: z.string().url().optional(),
     defaultUrl: z.string().url().optional(),
     domain: deployDomainConfig.optional(),
@@ -166,9 +219,9 @@ const editorConfig = z
     url: z
       .string()
       .url()
-      .regex(/^https:\/\/[^/?#]+\/?$/, { message: "must be the editor's https:// address, with nothing after the name, like “https://cms.example.com”." })
+      .regex(/^https:\/\/[^/?#]+\/?$/, problem(EDITOR_ADDRESS))
       .describe("The editor's address, like https://cms.example.com."),
-    host: z.string().regex(ADAPTER_ID, { message: "must be a host id, like “fly”, “cloudflare” or “own-server”." }).optional().describe("Where it is hosted: fly, cloudflare, own-server, or a plugin's host."),
+    host: z.string().regex(ADAPTER_ID, problem(EDITOR_HOST)).optional().describe("Where it is hosted: fly, cloudflare, own-server, or a plugin's host."),
   })
   .strict();
 
@@ -176,14 +229,14 @@ const redirectsConfig = z
   .object({
     file: z
       .string()
-      .regex(/^(?!\/)(?!.*\.\.)[^\\]+\.json$/, { message: "must be a JSON file inside the site, like “src/data/redirects.json”." })
+      .regex(/^(?!\/)(?!.*\.\.)[^\\]+\.json$/, problem(REDIRECTS_FILE))
       .optional()
       .describe("The redirects list, relative to the repository root. Default: beside the site's data files."),
     host: z.enum(["cloudflare", "netlify", "vercel", "other"]).optional().describe("Where the site is served from, when `deploy` doesn't say. Decides which redirect file is generated."),
     cloudflare: z
       .object({
         account: z.string().min(1).max(100).optional(),
-        hostnames: z.array(z.string().regex(/^[a-z0-9-]+(\.[a-z0-9-]+)+$/, { message: "must be a domain name, like “www.example.com”." })).max(20).optional(),
+        hostnames: z.array(z.string().regex(/^[a-z0-9-]+(\.[a-z0-9-]+)+$/, problem(DOMAIN_NAME))).max(20).optional(),
       })
       .strict()
       .optional()
@@ -196,16 +249,16 @@ const LOCALE_PREFIX = /^[a-z0-9][a-z0-9-]{0,31}$/;
 
 const i18nLocaleConfig = z
   .object({
-    code: z.string().regex(LOCALE_CODE, { message: "must be a BCP-47 language code, like “en”, “es” or “fr-CA”." }).describe("BCP-47 language code (for example “en”, “es”, “pt-BR”)."),
+    code: z.string().regex(LOCALE_CODE, problem(LANGUAGE_CODE)).describe("BCP-47 language code (for example “en”, “es”, “pt-BR”)."),
     label: z.string().min(1).max(60).describe("Human-readable label shown in selectors and the editor."),
-    prefix: z.string().regex(LOCALE_PREFIX, { message: "must be lowercase letters, digits and dashes, like “es” or “pt-br”." }).optional().describe("Optional URL path prefix. Defaults to the lowercase language code."),
+    prefix: z.string().regex(LOCALE_PREFIX, problem(LANGUAGE_PREFIX)).optional().describe("Optional URL path prefix. Defaults to the lowercase language code."),
     direction: z.enum(["ltr", "rtl"]).optional().describe("Text direction: “ltr” (default) or “rtl”."),
   })
   .strict();
 
 const i18nConfig = z
   .object({
-    defaultLocale: z.string().regex(LOCALE_CODE, { message: "must be a BCP-47 language code, like “en”." }).describe("The default language code; must match one entry in `locales`."),
+    defaultLocale: z.string().regex(LOCALE_CODE, problem(DEFAULT_LANGUAGE_CODE)).describe("The default language code; must match one entry in `locales`."),
     locales: z.array(i18nLocaleConfig).min(1).max(50).describe("Languages configured for the site."),
     strategy: z.enum(["folder", "suffix"]).optional().describe("How translated files sit beside default ones: “folder” (`es/about.md`, default) or “suffix” (`about.es.md`)."),
     prefixDefaultLocale: z.boolean().optional().describe("Whether default-locale URLs carry their locale prefix (`/en/pricing/` vs `/pricing/`). Default: false."),
@@ -219,12 +272,22 @@ const i18nConfig = z
       const lower = locale.code.toLowerCase();
 
       if (seen.has(lower)) {
-        ctx.addIssue({ code: "custom", path: ["locales", index, "code"], message: `“${locale.code}” is listed more than once.` });
+        ctx.addIssue({
+          code: "custom",
+          path: ["locales", index, "code"],
+          // i18n: A problem with the site's languages in the site settings file, shown after the setting's name and a colon. {code} is a language code, such as fr-CA.
+          message: speak(say({ id: "d4ehb5r4", defaultMessage: "“{code}” is listed more than once." }, { code: locale.code })),
+        });
       }
       seen.add(lower);
     });
     if (!seen.has(i18n.defaultLocale.toLowerCase())) {
-      ctx.addIssue({ code: "custom", path: ["defaultLocale"], message: `“${i18n.defaultLocale}” must match one of the configured locales.` });
+      ctx.addIssue({
+        code: "custom",
+        path: ["defaultLocale"],
+        // i18n: A problem with the site's default language in the site settings file, shown after the setting's name and a colon. {code} is a language code, such as en.
+        message: speak(say({ id: "pq40d7wg", defaultMessage: "“{code}” must match one of the configured locales." }, { code: i18n.defaultLocale })),
+      });
     }
   });
 
@@ -234,7 +297,7 @@ export const galleyConfigSchema = z
     name: z.string().optional(),
     framework: z
       .string()
-      .regex(ADAPTER_ID, { message: "must be an adapter id: lowercase letters, digits and dashes, like “astro” or “eleventy”." })
+      .regex(ADAPTER_ID, problem(FRAMEWORK_ID))
       .optional()
       .describe(FRAMEWORK_DESCRIPTION),
     adapters: z.array(z.string().min(1)).optional().describe(ADAPTERS_DESCRIPTION),
@@ -269,9 +332,9 @@ export const galleyConfigSchema = z
     editor: editorConfig.optional().describe("Where this site's editor is hosted online, when it has one. An address and the host's id: no secrets, safe to publish."),
     siteBrand: z
       .object({
-        dir: z.string().regex(/^(?!\/)(?!.*\.\.)[A-Za-z0-9._/-]+$/, { message: "must be a folder inside the site, like “galley/brand”." }).optional(),
+        dir: z.string().regex(/^(?!\/)(?!.*\.\.)[A-Za-z0-9._/-]+$/, problem(BRAND_FOLDER)).optional(),
         largeFileMB: z.number().min(0).max(1000).optional(),
-        tokensFile: z.string().regex(/^(?!\/)(?!.*\.\.)[^\\]+\.(css|scss|less|pcss)$/, { message: "must be a stylesheet inside the site, like “src/styles/tokens.css”." }).optional(),
+        tokensFile: z.string().regex(/^(?!\/)(?!.*\.\.)[^\\]+\.(css|scss|less|pcss)$/, problem(TOKENS_FILE)).optional(),
       })
       .strict()
       .optional()
@@ -282,45 +345,74 @@ export const galleyConfigSchema = z
     const seen = new Set<string>();
 
     (config.templates ?? []).forEach((template, index) => {
-      if (seen.has(template.id)) ctx.addIssue({ code: "custom", path: ["templates", index, "id"], message: `“${template.id}” is used by another template too.` });
+      if (seen.has(template.id)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["templates", index, "id"],
+          // i18n: A problem with a template in the site settings file, shown after the setting's name and a colon. {id} is the template's id, such as landing-page.
+          message: speak(say({ id: "qzzzdqg4", defaultMessage: "“{id}” is used by another template too." }, { id: template.id })),
+        });
+      }
       seen.add(template.id);
     });
   });
 
-function where(path: PropertyKey[]): string {
-  if (path.length === 0) return "The config";
+/** Where a problem is: the setting's path, such as `collections[1].format`, or the whole file when it has none. */
+function where(path: PropertyKey[]): string | Said {
+  // i18n: Stands for the whole site settings file where a setting's name would go, as in “The config: should be an object.”.
+  if (path.length === 0) return say({ id: "b9x8rnpf", defaultMessage: "The config" });
   return path.reduce<string>((out, segment) => (typeof segment === "number" ? `${out}[${segment}]` : out ? `${out}.${String(segment)}` : String(segment)), "");
 }
 
 /** Turns zod issues into sentences: `collections[1].format: must be one of markdown, mdx, …`. */
-export function describeIssues(error: z.ZodError): string[] {
+export function describeIssues(error: z.ZodError): Said[] {
   return error.issues.map((issue) => {
-    const at = where(issue.path);
+    const setting = where(issue.path);
 
     switch (issue.code) {
       case "unrecognized_keys":
-        return `${at}: “${issue.keys.join("”, “")}” ${issue.keys.length === 1 ? "is not a setting" : "are not settings"} ${PRODUCT.name} knows.`;
+        // i18n: A problem in the site settings file. {setting} is where it is, such as collections[0], or “The config” for the whole file. {keys} are the names it doesn't know, as written in the file and joined by ”, “. {product} is the editor's name.
+        return say(
+          { id: "b0kdg9oa", defaultMessage: "{setting}: {count, plural, =1 {“{keys}” is not a setting {product} knows.} other {“{keys}” are not settings {product} knows.}}" },
+          { setting, count: issue.keys.length, keys: issue.keys.join("”, “"), product: PRODUCT.name }
+        );
       case "invalid_value":
-        return `${at}: must be one of ${issue.values.map((value) => JSON.stringify(value)).join(", ")}.`;
+        // i18n: A problem in the site settings file. {setting} is the setting's name, such as collections[1].format. {values} lists the values it takes, as written in the file.
+        return say({ id: "gesbrmf9", defaultMessage: "{setting}: must be one of {values}." }, { setting, values: issue.values.map((value) => JSON.stringify(value)).join(", ") });
       case "invalid_type":
         // zod does not echo the input back, but its message says when nothing was given.
-        return /received undefined/.test(issue.message) ? `${at}: is required.` : `${at}: should be ${issue.expected === "array" ? "a list" : `a ${issue.expected}`}.`;
+        // i18n: A problem in the site settings file. {setting} is the setting's name, such as templates[0].file.
+        if (/received undefined/.test(issue.message)) return say({ id: "gp40hfej", defaultMessage: "{setting}: is required." }, { setting });
+        // i18n: A problem in the site settings file. {setting} is the setting's name, such as dev.port, or “The config” for the whole file. {expected} is the kind of value the setting takes; one the branches don't name is a name the settings check gives it (such as date), kept as written.
+        return say(
+          { id: "xok21sh9", defaultMessage: "{setting}: should be {expected, select, array {a list} object {an object} number {a number} string {a string} boolean {a boolean} record {a record} other {a {expected}}}." },
+          { setting, expected: issue.expected }
+        );
       case "invalid_format":
-        if (issue.format === "regex") return `${at}: ${issue.message}`;
-        return `${at}: should be a valid ${issue.format === "url" ? "web address (https://…)" : issue.format}.`;
+        // i18n: A problem in the site settings file. {setting} is the setting's name, such as urls.production. {format} is the kind of text the setting takes; one other than a web address is a name the settings check gives it (such as email), kept as written.
+        if (issue.format !== "regex") return say({ id: "xt112q0d", defaultMessage: "{setting}: should be a valid {format, select, url {web address (https://…)} other {{format}}}." }, { setting, format: issue.format });
+        return settingProblem(setting, issue.message);
       case "too_small":
-        return `${at}: must not be empty.`;
+        // i18n: A problem in the site settings file. {setting} is the setting's name, such as collections[0].id.
+        return say({ id: "uux2h08g", defaultMessage: "{setting}: must not be empty." }, { setting });
       default:
-        return `${at}: ${issue.message}`;
+        return settingProblem(setting, issue.message);
     }
   });
+}
+
+/** A check's own problem after the setting's name: a phrase said when the config was checked, or the check's own English. */
+function settingProblem(setting: string | Said, problem: string): Said {
+  // i18n: A problem in the site settings file. {setting} is the setting's name, such as templates[0].id. {problem} says what is wrong with it, a phrase such as “must be a host id” or a sentence.
+  return say({ id: "so0dhh9w", defaultMessage: "{setting}: {problem}" }, { setting, problem });
 }
 
 export function validateConfig(value: unknown): { ok: true; config: GalleyConfig } | { ok: false; errors: string[] } {
   const result = galleyConfigSchema.safeParse(value);
 
   if (result.success) return { ok: true, config: result.data as GalleyConfig };
-  return { ok: false, errors: describeIssues(result.error) };
+  // Said here, in the language of whoever's work this is: the callers put them in a sentence of that language.
+  return { ok: false, errors: describeIssues(result.error).map(speak) };
 }
 
 export { CONFIG_SCHEMA_URL };

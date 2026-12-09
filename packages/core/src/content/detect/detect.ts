@@ -24,9 +24,14 @@ import { formatForPath } from "../document/parse";
 import { absolute } from "../entries/files";
 import { normalizePath } from "../entries/paths";
 import { collectionNames } from "../util/text";
+import { speak } from "../../messages/language";
+import { message as descriptor, say } from "../../messages/said";
 import { applySiteKit } from "../../site-kit/detect";
 import { builtFromGlobs } from "./built-from";
 import { inspectCollection } from "./inspect";
+
+// i18n: A note in Site settings, under how the site was read. {configFile} is the site settings file's name, galley.config.json; {framework} is the name of the adapter it picks, such as Astro.
+export const FRAMEWORK_SET = descriptor({ id: "z7rmqino", defaultMessage: "{configFile} sets the framework to {framework}." });
 
 /** No adapter hook may hold detection up longer than this. */
 const HOOK_TIMEOUT_MS = 10_000;
@@ -471,7 +476,7 @@ export async function runDetection(root: string, options: DetectOptions = {}): P
       const bid = candidates.find((candidate) => candidate.id === forced.id)?.match;
 
       chosen = { adapter: forced, match: bid ?? { confidence: 0 } };
-      notes.push(`${PRODUCT.configFile} sets the framework to ${forced.name}.`);
+      notes.push(speak(say(FRAMEWORK_SET, { configFile: PRODUCT.configFile, framework: forced.name })));
     } else if (!forced) {
       notes.push(`${PRODUCT.configFile} sets the framework to “${options.framework}”, but no adapter with that id is available, so ${chosen.adapter.name} was used. Name the adapter in “adapters” to load it.`);
     }
