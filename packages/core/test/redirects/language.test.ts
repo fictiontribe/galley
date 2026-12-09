@@ -6,9 +6,11 @@
  * French.
  */
 import { afterEach, describe, expect, it } from "vitest";
+import { toolByName } from "../../src/ai/tools/index";
+import type { ToolContext } from "../../src/ai/tools/types";
 import { GalleyError } from "../../src/errors";
 import { format, setCatalogForTests, withLanguage } from "../../src/messages/language";
-import { createRedirectsService, type RedirectsService } from "../../src/redirects/index";
+import { checkRedirects, createRedirectsService, routesFrom, type Redirect, type RedirectsService } from "../../src/redirects/index";
 import { createEventBus } from "../../src/site/index";
 import type { Settings } from "../../src/types";
 import { disposeAll, makeSite, openSite, sh, tempDir, until, writeTree } from "../site/helpers";
@@ -54,6 +56,39 @@ describe("refusing a list", () => {
     expect((error as GalleyError).message).toBe("Redirect 2: the old address must start with “/”.");
     setCatalogForTests("fr", { wg3g9wn3: "Redirection n° {number} : l’ancienne adresse doit commencer par « / »." });
     expect(format((error as GalleyError).said, "fr")).toBe("Redirection n° 2 : l’ancienne adresse doit commencer par « / ».");
+  });
+});
+
+describe("the checks", () => {
+  const routes = routesFrom([{ url: "/about/", title: "About us" }]);
+  const r = (from: string, to: string): Redirect => ({ from, to, status: 301 });
+  const list = [r("/a/", "/about/"), r("/a/", "/about/"), r("/Team/", "/about/"), r("/team/", "/about/"), r("/?p=1", "/about/")];
+  const messages = () => Object.fromEntries(checkRedirects(list, { routes, host: "netlify" }).map((issue) => [issue.code, issue.message]));
+
+  it("say counts as plurals, addresses as values and lists in the language's own form, the host as a select", () => {
+    expect(messages()).toMatchObject({
+      duplicate: "/a/ is listed 2 times. Only the first counts.",
+      "case-twin": "/Team/ and /team/ differ only in capital letters. Most hosts treat them as different addresses, so both are kept.",
+      "from-query": "/?p=1 has a query string. Netlify matches it only when a visitor's query is exactly this.",
+    });
+    setCatalogForTests("fr", {
+      sx004eut: "{from} figure {count, plural, one {# fois} other {# fois}}. Seule la première compte.",
+      lhbf8o4g: "{addresses} ne diffèrent que par les majuscules.",
+      g5dexuye: "{host, select, cloudflare {{from} : Cloudflare.} netlify {{from} : Netlify.} vercel {{from} : Vercel.} other {{from} : autre.}}",
+    });
+    expect(inFrench(messages)).toMatchObject({ duplicate: "/a/ figure 2 fois. Seule la première compte.", "case-twin": "/Team/ et /team/ ne diffèrent que par les majuscules.", "from-query": "/?p=1 : Netlify." });
+  });
+
+  it("stay English for the assistant and MCP, whatever the person's language", async () => {
+    const root = makeSite();
+
+    writeTree(root, { "src/data/redirects.json": '{\n  "redirects": [\n    {"from":"/a/","to":"/about/","status":301},\n    {"from":"/a/","to":"/about/","status":301}\n  ]\n}\n' });
+    const { site } = await openSite(root);
+
+    setCatalogForTests("fr", { sx004eut: "{from} figure {count, plural, one {# fois} other {# fois}}." });
+    const outcome = await inFrench(() => toolByName("check_redirects")!.run({}, { site, mode: "content" } as unknown as ToolContext));
+
+    expect(JSON.parse(outcome.content as string).issues).toMatchObject([{ code: "duplicate", message: "/a/ is listed 2 times. Only the first counts." }]);
   });
 });
 
