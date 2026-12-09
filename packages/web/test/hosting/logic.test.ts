@@ -270,6 +270,8 @@ describe("what is created and removed, in plain words", () => {
     expect(resourceWords({ kind: "certificate", id: "", name: "cms.example.com", detail: "HTTPS certificate for cms.example.com", namedInDetail: true }).name).toBeNull();
     expect(resourceWords({ kind: "app", id: "", name: "site-editor", detail: "The editor's app, also reachable at site-editor.fly.dev" }).name).toBe("site-editor");
     expect(resourceWords({ kind: "widget", id: "", name: "w1", detail: "A widget" })).toEqual({ what: null, name: "w1", detail: "A widget" });
+    // A detail that is only the name: the name is said once, as on main, never left out with it.
+    expect(resourceWords({ kind: "widget", id: "", name: "w1", detail: "w1", namedInDetail: true })).toEqual({ what: null, name: "w1", detail: null });
   });
 
   it("puts Google Cloud's DNS names on Cloudflare too, and names its network, address and disk", () => {

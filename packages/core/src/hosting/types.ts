@@ -163,8 +163,11 @@ export interface HostedResource {
  * A resource as a host gives it and a record keeps it. Its detail is a
  * sentence, said when an answer shows it (a built-in host's), or words as
  * written (a plugin host's, or a record kept before details were sentences).
+ * A sentence holding the name as a value is found to name it; one whose own
+ * words say the name ("An IPv6 address of its own") is marked `namedInDetail`
+ * by the host where it is made.
  */
-export interface RecordedResource extends Omit<HostedResource, "detail" | "namedInDetail"> {
+export interface RecordedResource extends Omit<HostedResource, "detail"> {
   detail?: string | Said;
 }
 

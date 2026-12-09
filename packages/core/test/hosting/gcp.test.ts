@@ -32,6 +32,7 @@ import { cleanupAll, sh, tempDir, writeTree } from "../workspace/helpers";
 import { startFakeCloudflareHosting, type FakeCloudflareHosting } from "./fakes/cloudflare";
 import { FAKE_PROJECT, GRANTED_ALL, startFakeGcp, startupEnvironment, testServiceAccountKey, type FakeGcp, type FakeGcpOptions } from "./fakes/gcp";
 import { startFakeInstall, type FakeInstall } from "./fakes/install";
+import { expectNamedAsOnMain } from "./rows";
 
 const ZONE_ID = "zone0123456789abcdef0123456789ab";
 const ADDRESSES = { editor: "cms.example.com", preview: "cms-preview.example.com", live: "cms-live.example.com" };
@@ -261,6 +262,16 @@ describe("hosting the editor on Google Cloud", () => {
     await expect(hosting.create(harness.site, plan.id, false)).rejects.toThrow("Nothing was created: the plan needs a yes first.");
     expect(gcp!.writes()).toEqual([]);
     expectNoSecrets(JSON.stringify([account, plan, small]));
+  });
+
+  it("names each row's thing once, as main's screens did: the plan, the record and the removal", async () => {
+    const { hosting, harness } = await rig();
+    const plan = await hosting.plan(harness.site, request());
+
+    expectNamedAsOnMain(plan.resources);
+    await finished(hosting, await hosting.create(harness.site, plan.id, true));
+    expectNamedAsOnMain((await hosting.status(harness.site)).record!.resources);
+    expectNamedAsOnMain((await hosting.removal(harness.site)).resources);
   });
 
   it("the whole life: create, hand over, upgrade, back up, remove exactly what was made and nothing like it", async () => {

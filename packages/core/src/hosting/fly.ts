@@ -452,7 +452,7 @@ export function createFlyHost(): EditorHost {
       const resources: RecordedResource[] = [
         { kind: "app", id: "", name: request.name, detail: /* i18n: What the plan will create on Fly.io: the app. {address} is its own Fly.io address (acme-editor.fly.dev). */ say({ id: "bz3y9brz", defaultMessage: "The editor's app, also reachable at {address}" }, { address: `${request.name}.fly.dev` }) },
         { kind: "ip", id: "", name: "shared IPv4", detail: /* i18n: What the plan will create on Fly.io: an internet address shared with other apps. */ say({ id: "os2sklcn", defaultMessage: "A shared IPv4 address (free)" }) },
-        { kind: "ip", id: "", name: "IPv6", detail: /* i18n: What the plan will create on Fly.io: an internet address of the app's own. */ say({ id: "zpc4vufk", defaultMessage: "An IPv6 address of its own (free)" }) },
+        { kind: "ip", id: "", name: "IPv6", namedInDetail: true, detail: /* i18n: What the plan will create on Fly.io: an internet address of the app's own. Keep “IPv6”: the list shows no other name for it. */ say({ id: "zpc4vufk", defaultMessage: "An IPv6 address of its own (free)" }) },
         {
           kind: "volume",
           id: "",

@@ -526,7 +526,7 @@ export function resourceWords(resource: HostedResource, known: KnownNames = {}):
   const name = resource.name.trim() || null;
   if (detail && name && detail === name) detail = null;
   const what = RESOURCE_WORDS[resource.kind];
-  return { what: what ? currentIntl().formatMessage(what) : null, name: name && resource.namedInDetail ? null : name, detail };
+  return { what: what ? currentIntl().formatMessage(what) : null, name: name && detail && resource.namedInDetail ? null : name, detail };
 }
 
 /**

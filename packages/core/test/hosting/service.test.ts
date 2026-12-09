@@ -30,6 +30,7 @@ import { cleanupAll, sh, tempDir, writeTree } from "../workspace/helpers";
 import { startFakeCloudflareHosting, type FakeCloudflareHosting, type FakeCloudflareHostingOptions } from "./fakes/cloudflare";
 import { startFakeFly, type FakeFly, type FakeFlyOptions } from "./fakes/fly";
 import { startFakeInstall, type FakeInstall } from "./fakes/install";
+import { expectNamedAsOnMain } from "./rows";
 
 const ACCOUNT = "acc0123456789abcdef0123456789abc";
 const ZONE = "zone0123456789abcdef0123456789ab";
@@ -683,6 +684,29 @@ describe("a site inside a larger repository", () => {
   });
 });
 
+describe("each row names its thing once", () => {
+  it("on Fly.io with Cloudflare's DNS: the plan, the record and the removal", async () => {
+    const { hosting, harness } = await rig();
+    const plan = await hosting.plan(harness.site, request("fly", { options: { region: "lhr" } }));
+
+    expect(plan.resources.find((resource) => resource.name === "IPv6")).toMatchObject({ detail: "An IPv6 address of its own (free)", namedInDetail: true });
+    expectNamedAsOnMain(plan.resources);
+    await finished(hosting, await hosting.create(harness.site, plan.id, true));
+    expectNamedAsOnMain((await hosting.status(harness.site)).record!.resources);
+    expectNamedAsOnMain((await hosting.removal(harness.site)).resources);
+  });
+
+  it("behind Cloudflare: the plan, the record and the removal", async () => {
+    const { hosting, harness } = await rig();
+    const plan = await hosting.plan(harness.site, request("cloudflare"));
+
+    expectNamedAsOnMain(plan.resources);
+    await finished(hosting, await hosting.create(harness.site, plan.id, true));
+    expectNamedAsOnMain((await hosting.status(harness.site)).record!.resources);
+    expectNamedAsOnMain((await hosting.removal(harness.site)).resources);
+  });
+});
+
 describe("in the person's language", () => {
   afterEach(() => setCatalogForTests("fr", null));
 
@@ -737,7 +761,7 @@ describe("in the person's language", () => {
     const plan = await inFrench(() => hosting.plan(harness.site, request("fly", { options: { region: "lhr" } })));
 
     // A detail that names its thing is flagged, so a screen needn't read the words to know.
-    expect(plan.resources.filter((resource) => resource.namedInDetail).map((resource) => resource.kind)).toEqual(["certificate", "certificate", "certificate", "dns-record", "dns-record", "dns-record"]);
+    expect(plan.resources.filter((resource) => resource.namedInDetail).map((resource) => resource.kind)).toEqual(["ip", "certificate", "certificate", "certificate", "dns-record", "dns-record", "dns-record"]);
     await finished(hosting, await inFrench(() => hosting.create(harness.site, plan.id, true)));
     const detailOf = (removal: { resources: Array<{ kind: string; detail?: string }> }, kind: string) => removal.resources.find((resource) => resource.kind === kind)!.detail;
 
