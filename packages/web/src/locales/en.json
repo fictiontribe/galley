@@ -19560,7 +19560,7 @@
   },
   "nz5mkka2": {
     "message": "This site has nowhere to keep {details}.",
-    "description": "Under which WordPress detail fills which field. {details} is a list of WordPress details with no field on this site (for example “excerpt and sticky”).",
+    "description": "Under which WordPress detail fills which field. {details} is a list of WordPress details with no field on this site, in the server's words (for example “featured images and authors”).",
     "files": [
       "src/features/import/PlanStep.tsx"
     ]
@@ -32085,7 +32085,7 @@
   },
   "wtrfcita": {
     "message": "from {field}",
-    "description": "Beside a field of this site: the WordPress detail that fills it. {field} is that detail's name (for example “excerpt”).",
+    "description": "Beside a field of this site: the WordPress detail that fills it. {field} is that detail in the server's words, a phrase (for example “the excerpt” or “the SEO description, else the excerpt”).",
     "files": [
       "src/features/import/PlanStep.tsx"
     ]
