@@ -3683,6 +3683,13 @@
       "src/workspace/scaffold.ts"
     ]
   },
+  "frha8jb9": {
+    "message": "{first} and {second}",
+    "description": "In the publish message made when someone publishes without writing one: two page names (\"Home page and Pricing\").",
+    "files": [
+      "src/site/enrich.ts"
+    ]
+  },
   "frihcoag": {
     "message": "Google sets no length limit but cuts titles to fit the screen, so the end of a long title may not be seen.",
     "description": "Search & AI, Site checks: why the finding “Title likely cut short in results” matters, shown under it.",
@@ -4225,6 +4232,13 @@
     "message": "Give the store's region name (“us-east-1” if it gives none).",
     "files": [
       "src/media-storage/info.ts"
+    ]
+  },
+  "gl9l21jr": {
+    "message": "{list}; {item}",
+    "description": "In the publish message made when someone publishes without writing one: joins one more part to the ones before it (\"Update About; add 2 images\"). {list} is the parts before; {item} this one.",
+    "files": [
+      "src/site/enrich.ts"
     ]
   },
   "gm95qpnm": {
@@ -5440,6 +5454,13 @@
       "../server/src/extensions/mount.ts"
     ]
   },
+  "ipso8tky": {
+    "message": "Home page",
+    "description": "The site's home page, named in the publish message made when someone publishes without writing one (in place of its title).",
+    "files": [
+      "src/site/enrich.ts"
+    ]
+  },
   "iqg9m4fn": {
     "message": "Downloading {name}",
     "description": "A job's label while a site is downloaded from its repository. {name} is the repository's name.",
@@ -5490,6 +5511,13 @@
     "message": "Ready to review",
     "files": [
       "src/sitebrand/service.ts"
+    ]
+  },
+  "it4qerik": {
+    "message": "{first}, {second}, {third} and {count, plural, one {# more} other {# more}}",
+    "description": "In the publish message made when someone publishes without writing one: three page names and how many more pages there are (\"About, Team, Pricing and 2 more\"). {count} is that number, at least 1.",
+    "files": [
+      "src/site/enrich.ts"
     ]
   },
   "ited2lrf": {
@@ -6867,6 +6895,13 @@
       "src/workspace/git.ts"
     ]
   },
+  "l5u5er9l": {
+    "message": "Update {path}",
+    "description": "The commit message of a scheduled release of one file that has no summary of its own. {path} is the file's path in the site.",
+    "files": [
+      "src/schedules/runner.ts"
+    ]
+  },
   "l6y9fp76": {
     "message": "That doesn't look like a Secret Access Key: one long word, shown once when the key was made.",
     "files": [
@@ -7576,6 +7611,20 @@
       "src/hosting/gcp-api.ts"
     ]
   },
+  "m7jxnlkz": {
+    "message": "{first}, {second} and {third}",
+    "description": "In the publish message made when someone publishes without writing one: three page names (\"About, Team and Pricing\").",
+    "files": [
+      "src/site/enrich.ts"
+    ]
+  },
+  "m7s2dz2p": {
+    "message": "Scheduled update ({count, plural, one {# file} other {# files}})",
+    "description": "The commit message of a scheduled release of several files when no note was written. {count} is how many, at least 2.",
+    "files": [
+      "src/schedules/runner.ts"
+    ]
+  },
   "m86qj7v3": {
     "message": "The site's own build stopped with a problem, so nothing was uploaded and the live site is as it was. The last lines it printed are below; fixing it usually needs whoever looks after the site's code.",
     "files": [
@@ -8048,6 +8097,13 @@
     "message": "The site is showing an older version right now, so there's nowhere to publish. Your edits are safe. Ask a developer to switch it back to the latest version, then try again.",
     "files": [
       "src/workspace/publish.ts"
+    ]
+  },
+  "n0m9jgej": {
+    "message": "{form, select, start {Change {count, plural, one {# site file} other {# site files}}} other {change {count, plural, one {# site file} other {# site files}}}}",
+    "description": "A part of the publish message made when someone publishes without writing one: other files of the site changed (its code or settings). {count} is how many. {form} is a code: start, the message's first words (a capital in English); other, after a “;”.",
+    "files": [
+      "src/site/enrich.ts"
     ]
   },
   "n0maymlx": {
@@ -9282,6 +9338,13 @@
       "src/workspace/git.ts"
     ]
   },
+  "p3lju1w9": {
+    "message": "{form, select, start {{verb, select, add {Add {names}} remove {Remove {names}} other {Update {names}}}} other {{verb, select, add {add {names}} remove {remove {names}} other {update {names}}}}}",
+    "description": "A part of the publish message made when someone publishes without writing one: pages updated, added or removed. {names} is one to three page names, or three and how many more; {verb} is a code. {form} is a code: start, the message's first words (a capital in English); other, after a “;”.",
+    "files": [
+      "src/site/enrich.ts"
+    ]
+  },
   "p45uhm2h": {
     "message": "Add a name. It's what this editor shows, and what your publishes carry.",
     "files": [
@@ -9889,6 +9952,13 @@
     "message": "“{name}” wasn't deleted: {reason}",
     "files": [
       "src/media-storage/service.ts"
+    ]
+  },
+  "q5ne042s": {
+    "message": "{kind, select, image {{count, plural, one {# image} other {# images}}} video {{count, plural, one {# video} other {# videos}}} pdf {{count, plural, one {# PDF} other {# PDFs}}} other {{count, plural, one {# file} other {# files}}}}",
+    "description": "In the publish message made when someone publishes without writing one: how many media files (“2 images”). {kind} is a code: image, video, pdf (a PDF document) or file; {count} is how many.",
+    "files": [
+      "src/site/enrich.ts"
     ]
   },
   "q5w03j6u": {
@@ -15034,6 +15104,13 @@
     "description": "A row of “What is stored where” on the People and server page of a hosted editor: the files and notes the Brand screen keeps.",
     "files": [
       "src/install/storage.ts"
+    ]
+  },
+  "zwgd5vao": {
+    "message": "{form, select, start {{verb, select, add {Add {things}} replace {Replace {things}} other {Remove {things}}}} other {{verb, select, add {add {things}} replace {replace {things}} other {remove {things}}}}}",
+    "description": "A part of the publish message made when someone publishes without writing one: media files added, replaced or removed. {things} is how many and what (“2 images”); {verb} is a code. {form} is a code: start, the message's first words (a capital in English); other, after a “;”.",
+    "files": [
+      "src/site/enrich.ts"
     ]
   },
   "zx3hk12v": {

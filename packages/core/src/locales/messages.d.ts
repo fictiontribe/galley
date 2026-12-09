@@ -555,6 +555,7 @@ export interface MessageValues {
   "fqywihc4": {};
   "fr00p5wl": { adapter: MessageValue; reason: MessageValue };
   "frark8o6": {};
+  "frha8jb9": { first: MessageValue; second: MessageValue };
   "frihcoag": {};
   "frk0td5h": {};
   "frq2giwm": { field: MessageValue; kind: string };
@@ -637,6 +638,7 @@ export interface MessageValues {
   "gkh1mtf4": { kind: string };
   "gkk5za42": { product: MessageValue; schema: MessageValue; installSchemaVersion: MessageValue; nothingChanged: MessageValue };
   "gl4h6y6t": {};
+  "gl9l21jr": { list: MessageValue; item: MessageValue };
   "gm95qpnm": {};
   "gmi6o2gz": {};
   "gmihkckb": {};
@@ -819,6 +821,7 @@ export interface MessageValues {
   "in6quk3n": {};
   "io9miph4": { field: MessageValue };
   "io9t16i6": {};
+  "ipso8tky": {};
   "iqg9m4fn": { name: MessageValue };
   "iqzagokx": {};
   "ir2idmjg": {};
@@ -827,6 +830,7 @@ export interface MessageValues {
   "irsik808": {};
   "iscsbe4e": {};
   "isx3gaex": {};
+  "it4qerik": { first: MessageValue; second: MessageValue; third: MessageValue; count: number };
   "ited2lrf": {};
   "itlaxlhc": {};
   "itmbcn6m": {};
@@ -1035,6 +1039,7 @@ export interface MessageValues {
   "l3fdng53": {};
   "l4nu5ma9": {};
   "l538ladd": {};
+  "l5u5er9l": { path: MessageValue };
   "l6y9fp76": {};
   "l778wt4a": { name: MessageValue };
   "l7fb7sod": {};
@@ -1142,6 +1147,8 @@ export interface MessageValues {
   "m6wbu9ja": {};
   "m7fxy0z9": { reply: MessageValue };
   "m7j3qaez": {};
+  "m7jxnlkz": { first: MessageValue; second: MessageValue; third: MessageValue };
+  "m7s2dz2p": { count: number };
   "m86qj7v3": {};
   "m8ad316f": {};
   "m8ifsb9w": {};
@@ -1214,6 +1221,7 @@ export interface MessageValues {
   "n03oo367": {};
   "n057a0j2": {};
   "n0ah974z": {};
+  "n0m9jgej": { form: string; count: number };
   "n0maymlx": {};
   "n15wqadv": {};
   "n18nm06t": {};
@@ -1400,6 +1408,7 @@ export interface MessageValues {
   "p09p0kmb": { invitedBy: MessageValue; host: MessageValue };
   "p0m3ke6e": {};
   "p2896aem": { command: MessageValue };
+  "p3lju1w9": { form: string; verb: string; names: MessageValue };
   "p45uhm2h": {};
   "p4cbd1yi": {};
   "p65npmq1": { count: number };
@@ -1492,6 +1501,7 @@ export interface MessageValues {
   "q4q5hxml": {};
   "q544z9nv": { name: MessageValue };
   "q5b6qlwc": { name: MessageValue; reason: MessageValue };
+  "q5ne042s": { kind: string; count: number };
   "q5w03j6u": {};
   "q6uet1b8": {};
   "q7ex0tk5": {};
@@ -2273,6 +2283,7 @@ export interface MessageValues {
   "zvj8acv2": {};
   "zvqfdzd3": { count: number };
   "zw3dgxno": {};
+  "zwgd5vao": { form: string; verb: string; things: MessageValue };
   "zx3hk12v": {};
   "zy8rq3ki": { megabytes: MessageValue };
   "zybbkv0s": {};

@@ -4,11 +4,13 @@
  * seconds — a deterministic summary does. Never throws.
  */
 import type Anthropic from "@anthropic-ai/sdk";
-import { speak } from "../messages/language";
-import { englishOf, say, type Said } from "../messages/said";
+import { PSEUDO_LANGUAGE, SOURCE_LANGUAGE } from "../app-language";
+import { currentLanguage, inSharedLanguage, speak } from "../messages/language";
+import { say, type Said } from "../messages/said";
 import type { ChangeSet, FileChange } from "../types";
 import { safeDetail } from "./errors";
 import { costFor, SUMMARY_MODEL } from "./models";
+import { languageLine } from "./prompt";
 
 export const DESCRIBE_TIMEOUT_MS = 3_000;
 
@@ -34,11 +36,11 @@ function pageName(file: Pick<FileChange, "path" | "title" | "url" | "kind">): Sa
   return file.path.split("/").pop() ?? file.path;
 }
 
-/** The page's name in English, for the model that writes the note. */
+/** The page's name in the language of the work in progress, for the model that writes the note. */
 export function pageNameOf(file: Pick<FileChange, "path" | "title" | "url" | "kind">): string {
   const name = pageName(file);
 
-  return typeof name === "string" ? name : englishOf(name);
+  return typeof name === "string" ? name : speak(name);
 }
 
 /* i18n: In the suggested publish note: joins two names ("Home page and About") or two parts ("Update About and add 1 image"). {first}
@@ -121,9 +123,20 @@ function noteOf(changes: ChangeSet): Said {
   return say({ id: "ijjdxpo6", defaultMessage: "{first}, {second}, {third}, and {fourth}" }, { first: first!, second: rest[0]!, third: rest[1]!, fourth: rest[2]! });
 }
 
-/** The note in the language of the work in progress: "Update Home page and About page", "Update 7 pages and posts". */
+/**
+ * The note in the shared language (the install's default; a local app's own
+ * language), whoever asks: a commit message is read by everyone, in the
+ * site's history. "Update Home page and About page", "Update 7 pages and posts".
+ */
 export function deterministicSummary(changes: ChangeSet): string {
-  return speak(noteOf(changes));
+  return inSharedLanguage(() => speak(noteOf(changes)));
+}
+
+/** What the model is told about the note's language: nothing in English, so the English request stays as it was. */
+function languageAsk(): string {
+  const language = currentLanguage();
+
+  return language === SOURCE_LANGUAGE || language === PSEUDO_LANGUAGE ? "" : `\n${languageLine(language)}. Write the sentence in that language.`;
 }
 
 export interface DescribeDeps {
@@ -132,7 +145,16 @@ export interface DescribeDeps {
   log(line: string): void;
 }
 
+/**
+ * The note for `changes`, in the shared language like `deterministicSummary`.
+ * The changes' own summaries should be said in it too: the server reads them
+ * in the shared language before asking (routes' publish/message).
+ */
 export async function describeChangeSet(changes: ChangeSet, deps: DescribeDeps): Promise<string> {
+  return inSharedLanguage(() => describeInScope(changes, deps));
+}
+
+async function describeInScope(changes: ChangeSet, deps: DescribeDeps): Promise<string> {
   const fallback = deterministicSummary(changes);
 
   if (!deps.client || changes.files.length === 0) return fallback;
@@ -154,7 +176,7 @@ export async function describeChangeSet(changes: ChangeSet, deps: DescribeDeps):
         output_config: { effort: "low" },
         system:
           "You write the one-line message saved with a website update when it is published. Write a single plain sentence in the imperative, under 72 characters, naming what changed the way an editor would (pages, posts, images, sections) — no file names, no technical words, no quotes, no full stop at the end. Reply with the sentence only.",
-        messages: [{ role: "user", content: `These are the changes being published:\n${JSON.stringify(listing)}` }],
+        messages: [{ role: "user", content: `These are the changes being published:\n${JSON.stringify(listing)}${languageAsk()}` }],
       },
       { signal: AbortSignal.timeout(DESCRIBE_TIMEOUT_MS), maxRetries: 0, timeout: DESCRIBE_TIMEOUT_MS }
     );

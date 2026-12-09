@@ -4,12 +4,11 @@
  * from the same facts.
  */
 import { buildEntry, collectionForPath, diffFields, formatForPath, parseDocument, summarizeChange, type SummaryForm } from "../content/index";
-import { speak } from "../messages/language";
-import { say } from "../messages/said";
+import { inSharedLanguage, speak } from "../messages/language";
+import { say, type Said } from "../messages/said";
 import type { ChangeEnricher } from "../workspace/index";
 import { isMediaFile } from "../workspace/index";
 import type { ChangeKind, ChangeSet, Collection, FileChange, SiteModel } from "../types";
-import { joinWords, plural } from "./util";
 
 const IMAGE = /\.(png|jpe?g|gif|webp|avif|svg|ico|bmp|tiff?|heic)$/i;
 const VIDEO = /\.(mp4|webm|mov|m4v)$/i;
@@ -20,11 +19,6 @@ function mediaKind(path: string): "image" | "video" | "pdf" | "file" {
   if (VIDEO.test(path)) return "video";
   if (/\.pdf$/i.test(path)) return "pdf";
   return "file";
-}
-
-/** Its English noun, for the default publish message written into the repository's history. */
-function mediaNoun(path: string): string {
-  return { image: "image", video: "video", pdf: "PDF", file: "file" }[mediaKind(path)];
 }
 
 function leaf(path: string): string {
@@ -106,52 +100,89 @@ export function sortChanges(set: ChangeSet): ChangeSet {
   return { ...set, files };
 }
 
+// i18n: The site's home page, named in the publish message made when someone publishes without writing one (in place of its title).
+const HOME_PAGE = say({ id: "ipso8tky", defaultMessage: "Home page" });
+
 /**
  * A short name for a page in a publish message. Entry titles are often long
  * SEO titles ("Lowfield Studio — architecture for…"); a commit subject wants
  * "Home page" or "Pricing".
  */
-function shortName(file: FileChange): string {
+function shortName(file: FileChange): Said | string {
   const slug = file.path.replace(/\.[^./]+$/, "").split("/");
   const last = slug[slug.length - 1] === "index" || slug[slug.length - 1] === "_index" ? slug[slug.length - 2] : slug[slug.length - 1];
 
   // The app's name for it everywhere (Proof, the editor, the assistant's publish note).
-  if (file.url === "/") return "Home page";
+  if (file.url === "/") return HOME_PAGE;
   if (file.title && file.title.length <= 40) return file.title;
   const words = (last ?? leaf(file.path)).replace(/[-_]+/g, " ").trim();
 
   return words ? words.charAt(0).toUpperCase() + words.slice(1) : leaf(file.path);
 }
 
-function names(files: FileChange[]): string {
-  const shown = files.slice(0, 3).map(shortName);
+/** "Home page", "Home page and Pricing", "About, Team and Pricing", "About, Team, Pricing and 2 more". */
+function names(files: FileChange[]): Said | string {
+  const [first, second, third] = files.slice(0, 3).map(shortName);
 
-  return files.length > 3 ? `${shown.join(", ")} and ${files.length - 3} more` : joinWords(shown);
+  if (files.length === 1) return first!;
+  // i18n: In the publish message made when someone publishes without writing one: two page names ("Home page and Pricing").
+  if (files.length === 2) return say({ id: "frha8jb9", defaultMessage: "{first} and {second}" }, { first: first!, second: second! });
+  // i18n: In the publish message made when someone publishes without writing one: three page names ("About, Team and Pricing").
+  if (files.length === 3) return say({ id: "m7jxnlkz", defaultMessage: "{first}, {second} and {third}" }, { first: first!, second: second!, third: third! });
+  /* i18n: In the publish message made when someone publishes without writing one: three page names and how many more pages there
+     are ("About, Team, Pricing and 2 more"). {count} is that number, at least 1. */
+  return say({ id: "it4qerik", defaultMessage: "{first}, {second}, {third} and {count, plural, one {# more} other {# more}}" }, { first: first!, second: second!, third: third!, count: files.length - 3 });
 }
 
-/** "Update Home page and Pricing; add 2 images" — the default publish message. */
+type Clause = (form: "start" | "inline") => Said;
+
+/**
+ * "Update Home page and Pricing; add 2 images": the publish message made when
+ * someone publishes without writing one, in the shared language (the
+ * install's default; a local app's own language), as a commit message is read
+ * by everyone in the site's history. Empty when nothing changed.
+ */
 export function describeChanges(files: FileChange[]): string {
   const content = files.filter((file) => file.kind === "content");
   const media = files.filter((file) => file.kind === "media");
   const rest = files.filter((file) => file.kind !== "content" && file.kind !== "media");
-  const clauses: string[] = [];
+  const clauses: Clause[] = [];
   const byStatus = (list: FileChange[], status: FileChange["status"]) => list.filter((file) => file.status === status);
 
-  if (byStatus(content, "modified").length) clauses.push(`update ${names(byStatus(content, "modified"))}`);
-  if (byStatus(content, "added").length) clauses.push(`add ${names(byStatus(content, "added"))}`);
-  if (byStatus(content, "deleted").length) clauses.push(`remove ${names(byStatus(content, "deleted"))}`);
+  for (const [status, verb] of [["modified", "update"], ["added", "add"], ["deleted", "remove"]] as const) {
+    const list = byStatus(content, status);
+
+    if (list.length === 0) continue;
+    /* i18n: A part of the publish message made when someone publishes without writing one: pages updated, added or removed. {names} is
+       one to three page names, or three and how many more; {verb} is a code. {form} is a code: start, the message's first words (a
+       capital in English); other, after a “;”. */
+    clauses.push((form) => say({ id: "p3lju1w9", defaultMessage: "{form, select, start {{verb, select, add {Add {names}} remove {Remove {names}} other {Update {names}}}} other {{verb, select, add {add {names}} remove {remove {names}} other {update {names}}}}}" }, { form, verb, names: names(list) }));
+  }
   for (const [status, verb] of [["added", "add"], ["modified", "replace"], ["deleted", "remove"]] as const) {
     const list = byStatus(media, status);
 
     if (list.length === 0) continue;
-    const nouns = new Set(list.map((file) => mediaNoun(file.path)));
-    const noun = nouns.size === 1 ? [...nouns][0]! : "file";
+    const kinds = new Set(list.map((file) => mediaKind(file.path)));
+    const kind = kinds.size === 1 ? [...kinds][0]! : "file";
+    /* i18n: In the publish message made when someone publishes without writing one: how many media files (“2 images”). {kind} is a
+       code: image, video, pdf (a PDF document) or file; {count} is how many. */
+    const things = say({ id: "q5ne042s", defaultMessage: "{kind, select, image {{count, plural, one {# image} other {# images}}} video {{count, plural, one {# video} other {# videos}}} pdf {{count, plural, one {# PDF} other {# PDFs}}} other {{count, plural, one {# file} other {# files}}}}" }, { kind, count: list.length });
 
-    clauses.push(`${verb} ${plural(list.length, noun)}`);
+    /* i18n: A part of the publish message made when someone publishes without writing one: media files added, replaced or removed.
+       {things} is how many and what (“2 images”); {verb} is a code. {form} is a code: start, the message's first words (a capital
+       in English); other, after a “;”. */
+    clauses.push((form) => say({ id: "zwgd5vao", defaultMessage: "{form, select, start {{verb, select, add {Add {things}} replace {Replace {things}} other {Remove {things}}}} other {{verb, select, add {add {things}} replace {replace {things}} other {remove {things}}}}}" }, { form, verb, things }));
   }
-  if (rest.length) clauses.push(`change ${plural(rest.length, "site file")}`);
+  if (rest.length) {
+    /* i18n: A part of the publish message made when someone publishes without writing one: other files of the site changed (its
+       code or settings). {count} is how many. {form} is a code: start, the message's first words (a capital in English); other,
+       after a “;”. */
+    clauses.push((form) => say({ id: "n0m9jgej", defaultMessage: "{form, select, start {Change {count, plural, one {# site file} other {# site files}}} other {change {count, plural, one {# site file} other {# site files}}}}" }, { form, count: rest.length }));
+  }
   if (clauses.length === 0) return "";
-  const sentence = clauses.join("; ");
+  const [first, ...more] = clauses.map((clause, index) => clause(index === 0 ? "start" : "inline"));
+  // i18n: In the publish message made when someone publishes without writing one: joins one more part to the ones before it ("Update About; add 2 images"). {list} is the parts before; {item} this one.
+  const sentence = more.reduce((list, item) => say({ id: "gl9l21jr", defaultMessage: "{list}; {item}" }, { list, item }), first!);
 
-  return sentence.charAt(0).toUpperCase() + sentence.slice(1);
+  return inSharedLanguage(() => speak(sentence));
 }
