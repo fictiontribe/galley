@@ -19,7 +19,7 @@ export interface JobHandle {
    * `immediate`: a step the person must see even when the next one follows
    * within the interval — emitted now, never coalesced into a later update.
    */
-  update(patch: Partial<Pick<Job, "progress" | "detail" | "label" | "siteId" | "intent" | "automatic">>, options?: { immediate?: boolean }): void;
+  update(patch: Partial<Pick<Job, "progress" | "detail" | "label" | "siteId">>, options?: { immediate?: boolean }): void;
   /** Finish the job and emit straight away. Later calls are ignored. */
   finish(state: "done" | "error", patch?: Partial<Pick<Job, "progress" | "detail" | "siteId" | "url" | "output" | "reason">>): void;
   snapshot(): Job;
@@ -48,9 +48,9 @@ export function createJobTracker(events: EventBus) {
   };
 
   return {
-    start(kind: Job["kind"], label: string): JobHandle {
+    start(kind: Job["kind"], label: string, aim: Partial<Pick<Job, "intent" | "automatic">> = {}): JobHandle {
       prune();
-      const tracked: Tracked = { job: { id: randomUUID(), kind, label, state: "running", startedAt: Date.now() }, lastEmit: 0, timer: null };
+      const tracked: Tracked = { job: { id: randomUUID(), kind, label, ...aim, state: "running", startedAt: Date.now() }, lastEmit: 0, timer: null };
 
       jobs.set(tracked.job.id, tracked);
       emit(tracked);

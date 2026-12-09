@@ -122,12 +122,20 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
     }
   }
 
+  /**
+   * The saved language, kept from the first read and every write: each API
+   * request asks for it (server/src/language.ts), and only this service writes
+   * the file. A hand edit is read at the next start.
+   */
+  let savedLanguage: Promise<AppLanguage | null> | null = null;
+
   async function save(data: Stored): Promise<void> {
     await mkdir(home, { recursive: true });
     const temp = join(home, `.settings-${randomUUID()}.tmp`);
 
     await writeFile(temp, `${JSON.stringify(data, null, 2)}\n`);
     await rename(temp, file);
+    savedLanguage = Promise.resolve(data.language ?? null);
   }
 
   const siteSettings = createSiteSettingsStore(home);
@@ -280,8 +288,9 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
       return (await load()).appearance?.look;
     },
 
-    async language() {
-      return (await load()).language ?? null;
+    language() {
+      savedLanguage ??= load().then((data) => data.language ?? null);
+      return savedLanguage;
     },
 
     update(patch) {

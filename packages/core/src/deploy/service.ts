@@ -504,7 +504,8 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
         : start.auto
           ? say({ id: "ubafwxg8", defaultMessage: "Putting the published version live" })
           : say({ id: "g523qzxh", defaultMessage: "Putting the site online" });
-    const tracked = jobs.start("deploy", speak(label));
+    // What it is for is known from its first event, so the app never reads a deploy job without it.
+    const tracked = jobs.start("deploy", speak(label), { intent: start.kind === "production" ? "production" : "preview", ...(start.auto ? { automatic: true as const } : {}) });
     // Job events are rate-limited for the UI; a waiting caller (the CLI) hears every step.
     const listeners = new Set<(job: Job) => void>();
     const job: JobHandle = {
@@ -524,7 +525,7 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
       },
     };
 
-    job.update({ siteId: site.id, intent: start.kind === "production" ? "production" : "preview", ...(start.auto ? { automatic: true as const } : {}), detail: speak(say({ id: "emclx5iu", defaultMessage: "Getting ready…" })), progress: 0 }, STEP);
+    job.update({ siteId: site.id, detail: speak(say({ id: "emclx5iu", defaultMessage: "Getting ready…" })), progress: 0 }, STEP);
     lastJob.set(site.id, job.id);
     const done = execute(site, config, start, job).then(
       (record) => {

@@ -2,6 +2,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
+import { AuthError, RateLimitError } from "../src/errors";
 import { english } from "@galley/core/messages";
 import { GalleyError } from "@galley/core";
 import type { SiteService } from "@galley/core/types";
@@ -131,5 +132,14 @@ describe("brand", () => {
     const meta = await json(await testApp({}, { brand: { productName: "Inkwell", byline: "", accent: "#123456" } }).raw("GET", "/api/meta"));
 
     expect(meta.brand).toEqual({ productName: "Inkwell", byline: "", accent: "#123456" });
+  });
+});
+
+describe("refusals handed text", () => {
+  it("say it as written, the way GalleyError does, rather than failing to read it", () => {
+    for (const error of [new AuthError("Sign in again." as never), new RateLimitError("Wait a minute." as never)]) {
+      expect(error.said).toEqual({ kind: "english", text: error.message });
+    }
+    expect(new AuthError("Sign in again." as never).message).toBe("Sign in again.");
   });
 });

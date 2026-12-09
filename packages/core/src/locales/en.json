@@ -560,6 +560,12 @@
       "src/site/registry.ts"
     ]
   },
+  "bgosd80q": {
+    "message": "The chosen model isn't available to this API key. Pick another model in Settings.",
+    "files": [
+      "src/ai/errors.ts"
+    ]
+  },
   "bjiij1g9": {
     "message": "Check the user's inline policy is the one Galley shows, with this bucket's name and folder.",
     "files": [
@@ -610,6 +616,12 @@
     "message": "There's no import report for this site yet.",
     "files": [
       "../server/src/import.ts"
+    ]
+  },
+  "buq60b2q": {
+    "message": "The assistant's service had a problem. Try again in a minute.",
+    "files": [
+      "src/ai/errors.ts"
     ]
   },
   "buuxe8xh": {
@@ -1662,6 +1674,12 @@
       "src/plugins/settings.ts"
     ]
   },
+  "erunnxmh": {
+    "message": "The assistant has had too many requests in a short time. Wait a minute, then try again.",
+    "files": [
+      "src/ai/errors.ts"
+    ]
+  },
   "es3g2h3u": {
     "message": "Files go in the bucket's “{folder}” folder.",
     "description": "{folder} is the site's folder in the bucket.",
@@ -1979,6 +1997,12 @@
     "description": "{hostname} is a web address, such as www.example.com.",
     "files": [
       "src/deploy/service.ts"
+    ]
+  },
+  "fng6kehd": {
+    "message": "This API key isn't allowed to use the chosen model. Pick another model in Settings, or check the key's access.",
+    "files": [
+      "src/ai/errors.ts"
     ]
   },
   "fq5sp9lj": {
@@ -2359,6 +2383,12 @@
     "message": "An attached file arrived empty. Attach it again.",
     "files": [
       "src/ai/runtime.ts"
+    ]
+  },
+  "gsnbn817": {
+    "message": "The assistant is overloaded right now. Try again in a minute.",
+    "files": [
+      "src/ai/errors.ts"
     ]
   },
   "guf1clkf": {
@@ -3110,6 +3140,13 @@
       "src/deploy/files.ts"
     ]
   },
+  "j389tp3g": {
+    "message": "The assistant can't connect: {host} rejected the API key. That address comes from GALLEY_ANTHROPIC_BASE_URL; check the key is one it accepts, or remove that setting to use the public API.",
+    "description": "{host} is the address of an operator's own gateway to the assistant; GALLEY_ANTHROPIC_BASE_URL is a setting's name, kept as it is.",
+    "files": [
+      "src/ai/errors.ts"
+    ]
+  },
   "j3as0c85": {
     "message": "Asking {name} to answer {hostname}…",
     "description": "{name} is a host, such as Cloudflare. {hostname} is a web address.",
@@ -3248,6 +3285,12 @@
     "message": "That doesn't look like an address. Type it like “www.example.com”, without spaces.",
     "files": [
       "src/deploy/domains.ts"
+    ]
+  },
+  "jgkhco1f": {
+    "message": "That message is too large to send. Try fewer or smaller images.",
+    "files": [
+      "src/ai/errors.ts"
     ]
   },
   "jhkjgnue": {
@@ -4455,6 +4498,12 @@
       "src/workspace/publish.ts"
     ]
   },
+  "n15wqadv": {
+    "message": "The assistant took too long to answer, so the request was stopped. Try again in a moment.",
+    "files": [
+      "src/ai/errors.ts"
+    ]
+  },
   "n1nnvh9g": {
     "message": "Type your current password to change your e-mail.",
     "files": [
@@ -4589,6 +4638,12 @@
     "message": "Enter the HubSpot form ID first: the long code in the form's address in HubSpot.",
     "files": [
       "src/forms/introspect.ts"
+    ]
+  },
+  "nlru25pf": {
+    "message": "The assistant stopped unexpectedly. Nothing else was changed. Try again.",
+    "files": [
+      "src/ai/errors.ts"
     ]
   },
   "nltlqmt3": {
@@ -5500,6 +5555,12 @@
     "message": "That folder doesn't exist, so there's no site to open there.",
     "files": [
       "../server/src/routes.ts"
+    ]
+  },
+  "qcf6n76f": {
+    "message": "The assistant's API account is out of credit. Add credit to the account, then try again.",
+    "files": [
+      "src/ai/errors.ts"
     ]
   },
   "qcmz8tl8": {
@@ -6544,6 +6605,12 @@
       "src/workspace/publish.ts"
     ]
   },
+  "tvtzpz43": {
+    "message": "The assistant couldn't accept that request. Try again; if it keeps happening, start a new conversation.",
+    "files": [
+      "src/ai/errors.ts"
+    ]
+  },
   "tvxd8vas": {
     "message": "Create the owner's account first.",
     "files": [
@@ -7004,6 +7071,12 @@
     "message": "This image provider can't work from reference images. Choose another provider, or leave the references out.",
     "files": [
       "src/ai/images/service.ts"
+    ]
+  },
+  "vlw3co4g": {
+    "message": "Couldn't reach the assistant. Check this computer's internet connection, then try again.",
+    "files": [
+      "src/ai/errors.ts"
     ]
   },
   "vnmwgnq0": {
@@ -7754,6 +7827,12 @@
     "message": "List the site's files",
     "files": [
       "src/media-storage/check.ts"
+    ]
+  },
+  "y6b0cf33": {
+    "message": "The assistant can't connect: the API key in Settings was rejected. Add a fresh key in Settings.",
+    "files": [
+      "src/ai/errors.ts"
     ]
   },
   "y7o465yb": {

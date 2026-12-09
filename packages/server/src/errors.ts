@@ -2,7 +2,7 @@ import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { GalleyError, isGalleyError } from "@galley/core";
-import { englishOf, say, speak, type Said } from "@galley/core/messages";
+import { english, englishOf, say, speak, type Said } from "@galley/core/messages";
 import type { GalleyErrorShape } from "@galley/core/types";
 import { cutKeptKeys, cutKeyShapes } from "@galley/core/workspace";
 
@@ -27,6 +27,8 @@ export class AuthError extends Error {
   readonly said: Said;
 
   constructor(said: Said) {
+    // As GalleyError: a caller the type checker doesn't see may still hand over text, shown as written.
+    said = typeof said === "string" ? english(said) : said;
     super(englishOf(said));
     this.name = "AuthError";
     this.said = said;
@@ -38,6 +40,8 @@ export class RateLimitError extends Error {
   readonly said: Said;
 
   constructor(said: Said) {
+    // As GalleyError: a caller the type checker doesn't see may still hand over text, shown as written.
+    said = typeof said === "string" ? english(said) : said;
     super(englishOf(said));
     this.name = "RateLimitError";
     this.said = said;
