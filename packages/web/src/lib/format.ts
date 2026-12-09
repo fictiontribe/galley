@@ -214,6 +214,16 @@ export function joinWords(items: string[], conjunction: "and" | "or" = "and"): s
   return `${items.slice(0, -1).join(", ")}, ${conjunction} ${items[items.length - 1]}`;
 }
 
+/** What goes between a sentence and the next: a space, or nothing after a full stop that takes none (Japanese and Chinese "。"). */
+export function spaceAfter(sentence: string): string {
+  return /[。！？]$/.test(sentence) ? "" : " ";
+}
+
+/** Sentences one after another: "Saved. Publish when ready." but "保存しました。公開できます。" */
+export function sentences(parts: readonly string[]): string {
+  return parts.reduce((text, part) => (text ? `${text}${spaceAfter(text)}${part}` : part), "");
+}
+
 /**
  * Items that may hold commas of their own, such as files with their reasons: English parts them with semicolons
  * ("a.png (too large, over 25 MB); b.png (not found)"), another language as it writes a list ("a.png（…）、b.png（…）").

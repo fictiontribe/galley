@@ -68,3 +68,13 @@ describe("lists built in code", () => {
     expect(previewValue(["a", "b"])).toBe("a、b");
   });
 });
+
+describe("sentences side by side", () => {
+  it("take a space between them, except after a full stop that takes none", () => {
+    expect(format.sentences(["Saved.", "Publish when ready."])).toBe("Saved. Publish when ready.");
+    expect(format.sentences(["保存しました。", "公開できます。"])).toBe("保存しました。公開できます。");
+    expect(format.sentences(["已保存。", "File too large."])).toBe("已保存。File too large.");
+    expect(format.sentences(["One."])).toBe("One.");
+    expect(format.spaceAfter("已保存？")).toBe("");
+  });
+});

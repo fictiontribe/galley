@@ -5,7 +5,7 @@
  * make it an error.
  */
 import type { MediaMovePlan, MediaMoveResult } from "@galley/core/media-storage/contract";
-import { bytes, joinClauses } from "@/lib/format";
+import { bytes, joinClauses, sentences } from "@/lib/format";
 import { currentIntl } from "@/lib/intl";
 
 /** The heading over how a move ended. */
@@ -142,7 +142,7 @@ function copiesWords(plan: MediaMovePlan): string {
           { removes: plan.removes, stays: stay.length, users },
         );
 
-  return why ? `${kept} ${why}` : kept;
+  return why ? sentences([kept, why]) : kept;
 }
 
 /** What a move will do, before it does anything: the sentences of the dialog that asks. */
@@ -231,5 +231,5 @@ export function planWords(plan: MediaMovePlan): string {
       ),
     );
   }
-  return parts.join(" ");
+  return sentences(parts);
 }
