@@ -5,4 +5,3 @@
 # running `node scripts/check-literal-text.mjs --update-baseline` in packages/web.
 src/additions 1
 src/features 1
-src/features/hosting 189

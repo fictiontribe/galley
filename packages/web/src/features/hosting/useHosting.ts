@@ -8,6 +8,7 @@
 import { create } from "zustand";
 import type { Job } from "@galley/core/types";
 import { api, errorShape } from "@/lib/api";
+import { currentIntl } from "@/lib/intl";
 import { useServerEvent } from "@/lib/events";
 import { invalidate, useQuery } from "@/lib/query";
 import { useJobs } from "@/lib/stores/jobs";
@@ -59,7 +60,13 @@ export function useLatestEditorJob(siteId: string): Job | null {
 export function openInNewTab(address: () => Promise<string | null>, failure: { title: string }): void {
   const tab = window.open("", "_blank");
   if (!tab) {
-    notify({ tone: "warning", title: "Couldn’t open a new tab", body: "The browser blocked it. Allow pop-ups for this app, then try again." });
+    notify({
+      tone: "warning",
+      // i18n: Toast title when the browser stopped this app from opening a new tab (for the preview or a hosted editor's first run).
+      title: currentIntl().formatMessage({ id: "d782duvu", defaultMessage: "Couldn’t open a new tab" }),
+      // i18n: Under “Couldn’t open a new tab”.
+      body: currentIntl().formatMessage({ id: "okgrzuuq", defaultMessage: "The browser blocked it. Allow pop-ups for this app, then try again." }),
+    });
     return;
   }
   tab.opener = null;
@@ -75,7 +82,10 @@ export function openInNewTab(address: () => Promise<string | null>, failure: { t
 
 /** The install's first-run link, asked for at the moment of the click and opened in a new tab. */
 export function openFirstRun(siteId: string): void {
-  openInNewTab(async () => (await api("POST /api/sites/:siteId/editor/setup-link", { params: { siteId } })).url, { title: "Couldn’t open first run" });
+  openInNewTab(async () => (await api("POST /api/sites/:siteId/editor/setup-link", { params: { siteId } })).url, {
+    // i18n: Toast title when the hosted editor's first run (its one-time setup page) couldn't be opened; the reason follows. First run is a screen's name.
+    title: currentIntl().formatMessage({ id: "z819rv6g", defaultMessage: "Couldn’t open first run" }),
+  });
 }
 
 /** Start an upgrade or removal; the job goes into the store at once so its progress shows before the first event. */

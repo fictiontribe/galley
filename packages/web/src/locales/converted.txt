@@ -69,3 +69,4 @@ src/features/inbox
 src/features/redirects
 src/features/forms
 src/features/install
+src/features/hosting

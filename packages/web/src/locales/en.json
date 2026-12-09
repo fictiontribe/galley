@@ -209,6 +209,13 @@
       "src/features/themes/ThemesScreen.tsx"
     ]
   },
+  "a53qchws": {
+    "message": "Deleted {count, plural, one {# thing} other {# things}}.",
+    "description": "In the dialog “Remove the hosted editor” once it's removed: how many things were deleted, where the host didn't say.",
+    "files": [
+      "src/features/hosting/logic.ts"
+    ]
+  },
   "a57j5ahy": {
     "message": "New google api key",
     "description": "App settings › Images: screen reader name of the field for a new Google key. Google is a company name: write it as the company does, whatever the case of the English.",
@@ -384,6 +391,13 @@
       "src/features/forms/file/SetupState.tsx"
     ]
   },
+  "a99t2yqb": {
+    "message": "Connect {host}",
+    "description": "Title of the dialog “Host the editor online”, step Connect: give the host an access key. {host} is its name (Fly.io, Google Cloud…).",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "a9a7ec33": {
     "message": "{status, select, added {(added)} modified {(modified)} other {(deleted)}}",
     "description": "After a file's path in a scheduled release's list: whether the release adds, edits or deletes it. In parentheses.",
@@ -529,6 +543,13 @@
     "description": "Confirm button that takes a site off this app's list. Remove is a glossary term, not Delete. Keep it short.",
     "files": [
       "src/screens/sites/SitesScreen.tsx"
+    ]
+  },
+  "adhcjxug": {
+    "message": "A fixed address",
+    "description": "A row in the list of what is created on a host: a reserved internet address that stays the same (Google Cloud).",
+    "files": [
+      "src/features/hosting/logic.ts"
     ]
   },
   "adu06ysr": {
@@ -725,6 +746,13 @@
     "description": "Status bar: versions published in this editor that haven't reached the site's host yet. Version is a glossary term.",
     "files": [
       "src/app/StatusBar.tsx"
+    ]
+  },
+  "aimtl4h7": {
+    "message": "The tunnel",
+    "description": "A row in the list of what is created on a host: the secure tunnel (Cloudflare Tunnel) that reaches the person's own computer.",
+    "files": [
+      "src/features/hosting/logic.ts"
     ]
   },
   "aiove6m9": {
@@ -1070,6 +1098,13 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "apx4mwpa": {
+    "message": "free",
+    "description": "The price of one line of the plan's cost (a disk, an address) when it costs nothing, where the others show a price (“$1.50”). Lower case, short.",
+    "files": [
+      "src/features/hosting/parts.tsx"
+    ]
+  },
   "apz9dohu": {
     "message": "Create a plugin with AI",
     "description": "Title of the dialog that turns a description into a plugin, written by AI.",
@@ -1138,6 +1173,13 @@
     "description": "Tooltip on your own role in People's list: you can't change it yourself. An owner is a person with the Owner role.",
     "files": [
       "src/features/accounts/People.tsx"
+    ]
+  },
+  "as8byuyr": {
+    "message": "Remove the hosted editor",
+    "description": "The button in its dialog that removes the hosted editor (the app, running on a host) and what was created for it.",
+    "files": [
+      "src/features/hosting/RemoveEditorDialog.tsx"
     ]
   },
   "ascdklb5": {
@@ -1224,6 +1266,13 @@
       "src/features/forms/inspector/OptionsEditor.tsx"
     ]
   },
+  "au2xr40i": {
+    "message": "The editor makes its own key for it — you’ll add that key to the repository during first run.",
+    "description": "Under the switch “The repository’s address”. First run is the hosted editor's one-time setup page.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "au77akqv": {
     "message": "Site home",
     "description": "Sidebar item for Site home, the site's start screen. Glossary term.",
@@ -1250,6 +1299,13 @@
     "description": "Screen reader name of the row of folder names above the folder list, each a step of the path.",
     "files": [
       "src/screens/sites/FolderBrowserDialog.tsx"
+    ]
+  },
+  "aukv94ow": {
+    "message": "Checking what the key can do on {host}…",
+    "description": "In the dialog “Host the editor online”, step Connect, while the key is checked. {host} is the host's name (Fly.io, Google Cloud…).",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "aumlwgce": {
@@ -1308,6 +1364,13 @@
       "src/app/nav.ts"
     ]
   },
+  "awfvxuxp": {
+    "message": "It holds a one-time code that lets this editor connect, so it’s hidden. Copy or download it as it is.",
+    "description": "In place of a file's text while it is hidden (hosting the editor on your own computer). “This editor” is the new hosted editor (the app).",
+    "files": [
+      "src/features/hosting/parts.tsx"
+    ]
+  },
   "awg99mav": {
     "message": "Clearing",
     "description": "Site settings › Connections: the Use the shared key button while this site's own key is being removed.",
@@ -1327,6 +1390,13 @@
     "description": "Toast title after a plugin's on/off setting is switched off; the toast's body is the setting's name.",
     "files": [
       "src/features/plugins/PluginSettings.tsx"
+    ]
+  },
+  "awp7sten": {
+    "message": "Nothing has been created yet.",
+    "description": "At the end of the step “Check the plan”, before the button that creates the editor.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "ax4nis84": {
@@ -1574,6 +1644,13 @@
       "src/features/scripts/ScriptsScreen.tsx"
     ]
   },
+  "b1af2dbc": {
+    "message": "Anything already created is listed on the Online screen, where you can remove it.",
+    "description": "Under the reason putting the editor online failed. Online is the screen's name.",
+    "files": [
+      "src/features/hosting/parts.tsx"
+    ]
+  },
   "b1f0p7xy": {
     "message": "It leaves the site when {publisher, select, you {you publish} other {an editor or owner publishes}}. Until then, Undo brings it back.",
     "description": "Toast body after deleting an entry. Undo is the toast's button. {publisher} is you when the person may publish, other when an editor or owner (roles) has to.",
@@ -1749,6 +1826,13 @@
       "src/features/forms/list/NewFormDialog.tsx"
     ]
   },
+  "b4ouq28j": {
+    "message": "An estimate, not a quote: prices read {date} · <link>{host}’s prices</link>",
+    "description": "Under the plan's cost in the dialog “Host the editor online”. {date} is the day this app last read the host's prices (“23 Nov 2026”); {host} is the host's name (Fly.io, Google Cloud…). The part in <link> opens the host's price page.",
+    "files": [
+      "src/features/hosting/parts.tsx"
+    ]
+  },
   "b4q2van7": {
     "message": "{count, plural, one {# leads nowhere} other {# lead nowhere}}",
     "description": "Redirects, Health: heading over the redirects whose new address has nothing at it (a page was deleted or renamed). {count} is how many.",
@@ -1882,6 +1966,13 @@
       "src/features/scripts/PagesEditor.tsx"
     ]
   },
+  "b77o4xw5": {
+    "message": "“{account}”",
+    "description": "An account's name on a host, in quotation marks, in a list of them (“Studio”, “Personal”).",
+    "files": [
+      "src/features/hosting/logic.ts"
+    ]
+  },
   "b7au50di": {
     "message": "Consent",
     "description": "Label of the choice of the consent a script needs from the visitor.",
@@ -1943,6 +2034,13 @@
     "description": "Button that saves a custom role's new name and screens. Keep it short.",
     "files": [
       "src/features/accounts/CustomRoles.tsx"
+    ]
+  },
+  "ba6ssmiv": {
+    "message": "Couldn’t check what would be removed",
+    "description": "Error in the dialog “Remove the hosted editor” when the list of what would be deleted couldn't be read; the reason follows.",
+    "files": [
+      "src/features/hosting/RemoveEditorDialog.tsx"
     ]
   },
   "baf9zj3p": {
@@ -2246,6 +2344,13 @@
       "src/features/forms/after/ActionBody.tsx"
     ]
   },
+  "bhusr6u2": {
+    "message": "Back",
+    "description": "Button in the dialog “Host the editor online”: goes to the step before. Short.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "bhv9lu5h": {
     "message": "The site's live address",
     "description": "Small heading above the person's own domain once it shows the site.",
@@ -2358,6 +2463,13 @@
       "src/features/brand/words.ts"
     ]
   },
+  "bkkh8fc9": {
+    "message": "What it will be handed",
+    "description": "Heading in the step “Check the plan” over what the new hosted editor gets from this site. Same words as the step's title.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "bkny4ms8": {
     "message": "Actions",
     "description": "Redirects: screen reader name of the table's last column, with each row's edit and delete buttons.",
@@ -2370,6 +2482,13 @@
     "description": "Button in a site's Details dialog: opens the site in this app. Keep it short.",
     "files": [
       "src/features/sites/dialogs.tsx"
+    ]
+  },
+  "bkqj0nky": {
+    "message": "Choose where the editor runs. It’s yours: on your own account or computer, with its own sign-in.",
+    "description": "First step of the dialog “Host the editor online”, above the list of hosts. The editor is the app.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "bku53eyj": {
@@ -2617,6 +2736,20 @@
       "src/features/forms/editor/Palette.tsx"
     ]
   },
+  "bplbkuqb": {
+    "message": "Starting",
+    "description": "The hosted editor's state on the Online screen's Editor online card: it is starting up. Short.",
+    "files": [
+      "src/features/hosting/logic.ts"
+    ]
+  },
+  "bpm3knfz": {
+    "message": "The repository’s address",
+    "description": "Switch in the step “What it will be handed”: give the hosted editor the address of the site's code repository (on GitHub or the like).",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "bq1gj96c": {
     "message": "Cloudflare Images connected",
     "description": "Toast title after Cloudflare Images (a product name) was connected.",
@@ -2657,6 +2790,13 @@
     "description": "Search & AI, the last sentence of the note on how the site was checked, when the build checked is older than the latest changes.",
     "files": [
       "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
+  "bqo310eg": {
+    "message": "About {amount} a month",
+    "description": "A host's estimated cost on its own line (a host's choice in the dialog “Host the editor online”, the plan's cost). {amount} is a price with its currency sign (“$13”, “€4.50”).",
+    "files": [
+      "src/features/hosting/logic.ts"
     ]
   },
   "br8ob9qo": {
@@ -2825,6 +2965,13 @@
     "description": "Field settings, Options: button that opens a dialog to paste the options, one per line.",
     "files": [
       "src/features/forms/inspector/OptionsEditor.tsx"
+    ]
+  },
+  "bub49k1w": {
+    "message": "Make the plan again",
+    "description": "Button under an error in the step “Check the plan”: tries to make the plan (what will be created, and its cost) again.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "buggnq9t": {
@@ -3275,6 +3422,13 @@
       "src/features/accounts/ForgotPassword.tsx"
     ]
   },
+  "c4rirddg": {
+    "message": "Everything is ready. Start the editor on your computer with these files and steps.",
+    "description": "In the dialog “Host the editor online” when the files to run the editor on the person's own computer are ready.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "c4usgr6k": {
     "message": "Published",
     "description": "Toast title after Publish now on a scheduled release went live.",
@@ -3394,6 +3548,13 @@
       "src/features/accounts/LinkScreen.tsx"
     ]
   },
+  "c7zrcgg1": {
+    "message": "Open the page",
+    "description": "Link after something an access key can't do (in the host's words), in the dialog “Host the editor online”: opens the host's page to fix it. Short.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "c8a90fvu": {
     "message": "Add credits in Galley Cloud",
     "description": "App settings › AI credits: link after the credits-used-up alert, opens Galley Cloud in a new tab. Galley Cloud is a product name.",
@@ -3469,6 +3630,13 @@
     "description": "Search & AI, what the site kit is set to publish for AI agents. {files} is a comma list of what it publishes, such as “llms.txt, agent.md (a short guide for agents)”; {file} is the site's settings file, shown in code type.",
     "files": [
       "src/features/seo/AiPanel.tsx"
+    ]
+  },
+  "c9htnxd1": {
+    "message": "What it costs",
+    "description": "Heading in the step “Check the plan” over the estimated cost.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "c9iklh4h": {
@@ -3625,6 +3793,13 @@
       "src/features/import/ImportScreen.tsx"
     ]
   },
+  "cc8epf99": {
+    "message": "Technical details",
+    "description": "Fold under a failure while hosting the editor, with the host's raw output.",
+    "files": [
+      "src/features/hosting/parts.tsx"
+    ]
+  },
   "ccadzdgx": {
     "message": "Digits only",
     "description": "Form builder, a field's settings: a choice in “Must look like”. Short.",
@@ -3744,6 +3919,13 @@
       "src/features/themes/model.ts"
     ]
   },
+  "cf9gktgw": {
+    "message": "Where the editor runs",
+    "description": "Screen reader name of the list of hosts in the dialog “Host the editor online”.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "cfevbh0w": {
     "message": "Nothing to connect.",
     "description": "Heading of the connect page when no sign-in through the identity provider is waiting to be connected.",
@@ -3798,6 +3980,13 @@
     "description": "Progress line in Clone a site while the copy starts, before the server reports what it is doing.",
     "files": [
       "src/screens/sites/CloneDialog.tsx"
+    ]
+  },
+  "ch77jwns": {
+    "message": "Couldn’t remove all of it",
+    "description": "Title of the dialog “Remove the hosted editor” when removing stopped with some of it left.",
+    "files": [
+      "src/features/hosting/RemoveEditorDialog.tsx"
     ]
   },
   "chci4kl5": {
@@ -3980,6 +4169,13 @@
     "description": "Under “This editor has no site yet.” The server page is People and server (glossary term), where an owner sees what the editor is connected to.",
     "files": [
       "src/app/Frames.tsx"
+    ]
+  },
+  "cm4asc15": {
+    "message": "Keep going in the background",
+    "description": "Button in the dialog “Remove the hosted editor” while it is being removed: closes the dialog, and removing goes on.",
+    "files": [
+      "src/features/hosting/RemoveEditorDialog.tsx"
     ]
   },
   "cma884iy": {
@@ -4437,6 +4633,13 @@
       "src/features/brand/measure.ts"
     ]
   },
+  "cxa15agg": {
+    "message": "The key can create the editor on {host}.",
+    "description": "In the dialog “Host the editor online”, step Connect, once the key checks out. {host} is the host's name (Fly.io, Google Cloud…). The editor is the app.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "cxet35c8": {
     "message": "Add your email too. Versions record both.",
     "description": "App settings › You: error when a name is typed but no e-mail. Version is a glossary term.",
@@ -4829,6 +5032,13 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
+  "d5zhf1uk": {
+    "message": "Empty: made from the editor’s address",
+    "description": "Under a name field in the fold “Change these names”: left empty, the field's name is made from the editor's address.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "d69hs331": {
     "message": "Show the form",
     "description": "Button in the click-to-edit popover for an image: shows the page's form beside the preview. Short.",
@@ -4857,6 +5067,13 @@
       "src/app/CommandPalette.tsx"
     ]
   },
+  "d782duvu": {
+    "message": "Couldn’t open a new tab",
+    "description": "Toast title when the browser stopped this app from opening a new tab (for the preview or a hosted editor's first run).",
+    "files": [
+      "src/features/hosting/useHosting.ts"
+    ]
+  },
   "d7yxu5m2": {
     "message": "Missing — paste it again",
     "description": "Beside Key or Token in the media storage dialog when the saved key is gone.",
@@ -4883,6 +5100,13 @@
     "description": "Status line under the preview when an edit made by clicking on the page left the stored text as it was.",
     "files": [
       "src/features/preview/useClickToEdit.ts"
+    ]
+  },
+  "d8wkrays": {
+    "message": "Account",
+    "description": "Field label in the dialog “Host the editor online”: a menu of the person's accounts on the host.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "d9d5unrg": {
@@ -5088,6 +5312,13 @@
       "src/features/media/video/GenerateVideoPanel.tsx"
     ]
   },
+  "ddne3euk": {
+    "message": "{address} isn’t answering yet. Check the steps, give it a minute, then check again.",
+    "description": "In the dialog “Host the editor online” after “I’ve done these — check”, when the hosted editor doesn't answer yet. {address} is its address (cms.example.com).",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "ddo4tyur": {
     "message": "{label} you add show up here.",
     "description": "Under “No … yet.” for a collection whose entries aren't pages of their own. {label} is the collection's name, from the site's config, such as “Authors”.",
@@ -5198,6 +5429,20 @@
     "description": "Text under “Sign in to edit.” when there are two ways in: the organization's sign-in service, or an e-mail and password from an invitation. {provider} is the service's name, such as Okta or Google. Owner is a role.",
     "files": [
       "src/screens/login/LoginScreen.tsx"
+    ]
+  },
+  "dh7zksob": {
+    "message": "Where it runs",
+    "description": "Field label in the dialog “Host the editor online”: a menu of the host's places (regions) to run the editor in.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
+  "dh9lkdq4": {
+    "message": "Lets the hosted editor put the site online with Vercel. A copy.",
+    "description": "Under the tick box “The Vercel key, ending in …” in the dialog “Host the editor online”. “A copy”: the key stays on this computer too.",
+    "files": [
+      "src/features/hosting/logic.ts"
     ]
   },
   "dhkursjm": {
@@ -5536,6 +5781,13 @@
       "src/features/content/form/sharing.ts"
     ]
   },
+  "dq2bzw25": {
+    "message": "Continue",
+    "description": "Main button in the dialog “Host the editor online”: goes to the next step. Short.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "dq2efwix": {
     "message": "The accent’s text color",
     "description": "Brand screen, start of a contrast pair, as in \"The accent’s text color on background\": the color made for text on the accent, used on another color.",
@@ -5576,6 +5828,13 @@
     "description": "What the site's own settings file (galley.config.json) is called wherever a person reads it: in Proof, a publish note, the editor. The same words as the Site settings screen.",
     "files": [
       "src/lib/format.ts"
+    ]
+  },
+  "dqk1jfqn": {
+    "message": "Getting it ready…",
+    "description": "Title of the dialog “Host the editor online” while the files to run the editor on the person's own computer are made.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "dqzjpe5r": {
@@ -5809,6 +6068,13 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "dvit0lag": {
+    "message": "Removing the hosted editor…",
+    "description": "Title of the dialog “Remove the hosted editor” while it is being removed.",
+    "files": [
+      "src/features/hosting/RemoveEditorDialog.tsx"
+    ]
+  },
   "dvlz71p8": {
     "message": "Couldn’t load the image providers",
     "description": "Error in the image generator when its list of image services can't be loaded.",
@@ -6024,6 +6290,13 @@
     "description": "Add many: answers yes to “Is that this site?”: addresses on that domain are read as this site's own.",
     "files": [
       "src/features/redirects/AddManyDialog.tsx"
+    ]
+  },
+  "dzy7yrny": {
+    "message": "Download",
+    "description": "Button on a file to run (hosting the editor on your own computer): saves it as a file. Short.",
+    "files": [
+      "src/features/hosting/parts.tsx"
     ]
   },
   "e0a2t651": {
@@ -6402,6 +6675,13 @@
     "description": "Heading of the page that confirms connecting your account to the identity provider. {provider} is its name (“Acme ID”).",
     "files": [
       "src/features/accounts/ConnectScreen.tsx"
+    ]
+  },
+  "each3e3o": {
+    "message": "Opening the preview",
+    "description": "Name of a hidden frame that lets this browser into the site's preview on a hosted editor (Brand screen). Assistive technology is told to skip it.",
+    "files": [
+      "src/features/hosting/previewLinks.tsx"
     ]
   },
   "eax2c70x": {
@@ -7272,11 +7552,25 @@
       "src/features/themes/ThemesScreen.tsx"
     ]
   },
+  "es6627ss": {
+    "message": "Optional",
+    "description": "Badge beside an access key's name in the dialog “Host the editor online”, step Connect: the key isn't needed. Short.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "es80f0do": {
     "message": "Password",
     "description": "Heading of the Your account section that changes your password. Keep it short.",
     "files": [
       "src/features/accounts/AccountScreen.tsx"
+    ]
+  },
+  "esfn42pt": {
+    "message": "The OpenAI key, ending in {hint}",
+    "description": "A tick box in the dialog “Host the editor online”, step “What it will be handed”: hand this key to the hosted editor. {hint} is the key's last four characters. OpenAI is a company name.",
+    "files": [
+      "src/features/hosting/logic.ts"
     ]
   },
   "esft6h7b": {
@@ -7524,6 +7818,13 @@
       "src/features/sites/dialogs.tsx"
     ]
   },
+  "exqkmw0v": {
+    "message": "Get the files",
+    "description": "Main button in the step “Check the plan” for an editor the person runs on their own computer: makes its files. Short.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "exwo68vj": {
     "message": "{count, plural, one {# SEO title kept.} other {# SEO titles kept.}}",
     "description": "Under “Search rankings” before an import. {count} is how many page titles set for search engines come across.",
@@ -7531,11 +7832,25 @@
       "src/features/import/PlanStep.tsx"
     ]
   },
+  "exx4bncc": {
+    "message": "Step {step} of {steps}",
+    "description": "Eyebrow above each question of the dialog “Host the editor online”. {step} is this question's number, {steps} how many there are.",
+    "files": [
+      "src/features/hosting/logic.ts"
+    ]
+  },
   "ey5y388i": {
     "message": "Nothing was added. A theme file says what it is in a few lines; this one has problems:",
     "description": "Under the title of the dialog when a file can't be imported as a theme; the list of problems follows.",
     "files": [
       "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
+  "eyashg93": {
+    "message": "Version {version}",
+    "description": "A fact on the Online screen's Editor online card: the hosted editor's version (“0.1.0”). Short.",
+    "files": [
+      "src/features/hosting/EditorOnline.tsx"
     ]
   },
   "eyc8excm": {
@@ -7564,6 +7879,13 @@
     "description": "Button that tries to open the page again. Keep it short.",
     "files": [
       "src/screens/open/OpenScreen.tsx"
+    ]
+  },
+  "ez6o3mfs": {
+    "message": "Nothing on an account. Stop the editor on your own computer too.",
+    "description": "In the dialog “Remove the hosted editor”, when nothing was created on an account (the editor runs on the person's own computer).",
+    "files": [
+      "src/features/hosting/RemoveEditorDialog.tsx"
     ]
   },
   "ez7y34xq": {
@@ -7909,6 +8231,13 @@
       "src/screens/site-home/SiteHomeScreen.tsx"
     ]
   },
+  "f5qv0jph": {
+    "message": "On {provider} it can add the editor’s names to {domains}.",
+    "description": "In the dialog “Host the editor online”, step Connect, after checking a key: the domains it can add the editor's three names to. {provider} is Cloudflare (a company name); {domains} the domains, joined with “and” (example.com and example.org).",
+    "files": [
+      "src/features/hosting/logic.ts"
+    ]
+  },
   "f5szp4q1": {
     "message": "{width} × {height} px",
     "description": "A picture's width and height in pixels, in the media details.",
@@ -8070,6 +8399,13 @@
       "src/features/forms/inspector/FieldInspector.tsx"
     ]
   },
+  "f9sww7qt": {
+    "message": "Check the plan",
+    "description": "Title of the dialog “Host the editor online”, last step: read what will be created, and its cost, before saying yes. Plan: the steps it will take, not a paid plan.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "f9vmp9il": {
     "message": "Couldn’t load the storage settings",
     "description": "Error in the media storage dialog when its settings can't be loaded.",
@@ -8180,6 +8516,13 @@
     "description": "Site settings section listing notes on how Galley worked out the site's settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "fc0jpa5r": {
+    "message": "Closest to the people who edit is quickest.",
+    "description": "Under the field “Where it runs”: the place closest to the people who edit the site is quickest.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "fc4m1i6a": {
@@ -8518,6 +8861,13 @@
       "src/screens/site-settings/ConnectionsSection.tsx"
     ]
   },
+  "finvjp03": {
+    "message": "Lets the hosted editor make images with OpenAI. A copy.",
+    "description": "Under the tick box “The OpenAI key, ending in …” in the dialog “Host the editor online”. “A copy”: the key stays on this computer too.",
+    "files": [
+      "src/features/hosting/logic.ts"
+    ]
+  },
   "fis5x22t": {
     "message": "The value sent when this option is chosen",
     "description": "Field settings, Options: tooltip of the box with the value sent for an option.",
@@ -8777,6 +9127,13 @@
       "src/features/forms/destinations/ProviderSettings.tsx"
     ]
   },
+  "fntlnhbw": {
+    "message": "The editor uses three names: its own, one for the preview of your changes, and one to compare against the live site. All three must be on a domain that’s yours.",
+    "description": "In the dialog “Host the editor online”, under the editor's address. The editor is the app; the names are web addresses.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "fohr7c9c": {
     "message": "Save key",
     "description": "App settings: button that saves the API key pasted in the field. Keep it short.",
@@ -8803,6 +9160,13 @@
     "description": "Form settings, Spam protection: a switch for a hidden field only bots fill in (a honeypot).",
     "files": [
       "src/features/forms/inspector/FormSettings.tsx"
+    ]
+  },
+  "fox1jwui": {
+    "message": "Short name",
+    "description": "Field label in the dialog “Host the editor online”: a short name (like acme-editor) that everything created on the host carries.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "fox5x8t6": {
@@ -9034,6 +9398,13 @@
     "description": "App settings: button at the top of the screen that signs this person out of a hosted editor. Keep it short.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
+    ]
+  },
+  "fu2qeos3": {
+    "message": "Lets the assistant answer on the hosted editor. A copy.",
+    "description": "Under the tick box “The assistant’s key, ending in …” in the dialog “Host the editor online”. “A copy”: the key stays on this computer too.",
+    "files": [
+      "src/features/hosting/logic.ts"
     ]
   },
   "fu7igfyo": {
@@ -9527,6 +9898,13 @@
       "src/features/forms/canvas/Canvas.tsx"
     ]
   },
+  "g7apdi8b": {
+    "message": "Published versions are signed with them.",
+    "description": "Under the switch “The publishing name and e-mail”.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "g7eewvn4": {
     "message": "This form’s file can’t be read.",
     "description": "Forms list: in place of where a form sends, when its file can't be read and the server gave no reason.",
@@ -9716,6 +10094,13 @@
       "src/features/plugins/PluginsScreen.tsx"
     ]
   },
+  "gbsbgdhb": {
+    "message": "Nothing was on an account. Stop the editor on your own computer too.",
+    "description": "In the dialog “Remove the hosted editor” once it's removed, when nothing had been created on an account (the editor ran on the person's own computer).",
+    "files": [
+      "src/features/hosting/logic.ts"
+    ]
+  },
   "gbsdeoi7": {
     "message": "All sites",
     "description": "Link at the foot of the site switcher to the Sites screen, the list of every site. Keep it short.",
@@ -9863,6 +10248,13 @@
       "src/features/redirects/WhereCard.tsx"
     ]
   },
+  "gfic7fbo": {
+    "message": "Couldn’t upgrade the editor",
+    "description": "Heading of the failure on the Online screen's Editor online card when upgrading the hosted editor failed; the host's reason follows.",
+    "files": [
+      "src/features/hosting/EditorOnline.tsx"
+    ]
+  },
   "gg7elsfl": {
     "message": "Add…",
     "description": "Button that opens a box to paste the value of a plugin's secret setting that has none. Keep it short.",
@@ -9903,6 +10295,20 @@
     "description": "A group's colour (screen reader label and tooltip of its swatch): a yellow-brown earth colour.",
     "files": [
       "src/features/sites/dialogs.tsx"
+    ]
+  },
+  "ggs2rk80": {
+    "message": "What will be created elsewhere",
+    "description": "Heading in the step “Check the plan” over the numbered list of what will be made, where the host didn't say where.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
+  "gh29ac74": {
+    "message": "Lets the hosted editor make images with Google. A copy.",
+    "description": "Under the tick box “The Google AI key, ending in …” in the dialog “Host the editor online”. “A copy”: the key stays on this computer too.",
+    "files": [
+      "src/features/hosting/logic.ts"
     ]
   },
   "gh4v74dj": {
@@ -10057,6 +10463,13 @@
     "description": "Form builder: the first breadcrumb in the top bar while the site's name is still loading. Short.",
     "files": [
       "src/features/forms/editor/FormBuilder.tsx"
+    ]
+  },
+  "gj7wla7o": {
+    "message": "Just the name, like cms.example.com.",
+    "description": "Under the field “The editor’s address”. cms.example.com is an example address: keep it as is.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "gj7ymc0j": {
@@ -10311,6 +10724,13 @@
       "src/features/wizard/steps.tsx"
     ]
   },
+  "go5u2j4l": {
+    "message": "Why not {hosts}?",
+    "description": "A fold under the list of hosts in the dialog “Host the editor online”, opening why some hosts can't run the editor. {hosts} is their names, joined with “or” (“Vercel, Netlify or Cloudflare Containers”).",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "goa0v89f": {
     "message": "{count, plural, one {# unchanged word} other {# unchanged words}}",
     "description": "Tooltip of the “…” that stands for unchanged words left out of a proofed change.",
@@ -10526,6 +10946,13 @@
     "description": "Toast title when comparing the site's pages with the brand failed.",
     "files": [
       "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "gsxs8ksw": {
+    "message": "The live address",
+    "description": "Switch in the step “What it will be handed”: give the hosted editor the live site's address.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "gt6z0ahh": {
@@ -10934,6 +11361,13 @@
       "src/features/media/MediaScreen.tsx"
     ]
   },
+  "h1x4n9jb": {
+    "message": "Running",
+    "description": "The hosted editor's state on the Online screen's Editor online card: it answers. Short.",
+    "files": [
+      "src/features/hosting/logic.ts"
+    ]
+  },
   "h1xkvl0e": {
     "message": "Its fields, pane and suggestions washed in pencil",
     "description": "Themes screen, hint under the Assistant choice Washed. Pencil is the theme's accent color.",
@@ -10967,6 +11401,13 @@
     "description": "One of the three appearance choices (a menu item and a segmented control). Keep it short.",
     "files": [
       "src/lib/theme.ts"
+    ]
+  },
+  "h32epief": {
+    "message": "Deleted {count, plural, one {# thing} other {# things}} from {place} and {more, plural, other {#}}.",
+    "description": "In the dialog “Remove the hosted editor” once it's removed: things deleted in two places, the second not named. {count} things on {place}, a host (Fly.io…), and {more} more things elsewhere. English leaves out the noun after {more}; give it every plural form your language needs.",
+    "files": [
+      "src/features/hosting/logic.ts"
     ]
   },
   "h33b5ptp": {
@@ -11016,6 +11457,13 @@
     "description": "On Site home, one part of the list of what is waiting to be published: pages or files deleted. Lower case.",
     "files": [
       "src/features/proof/changes.ts"
+    ]
+  },
+  "h4e1h1th": {
+    "message": "{cost} · prices read {date}",
+    "description": "Under a host's name in the dialog “Host the editor online”. {cost} is what it costs (“About $13 a month”, “No monthly cost”); {date} the day this app last read the host's prices (“23 Nov 2026”).",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "h4f59j1j": {
@@ -11347,6 +11795,13 @@
       "src/features/plugins/PluginsScreen.tsx"
     ]
   },
+  "hc34vuay": {
+    "message": "The live comparison’s name",
+    "description": "Field label in the fold “Change these names”: the address of the hosted editor's live comparison (to compare changes with the live site).",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "hcbe86eo": {
     "message": "Saving",
     "description": "Site settings › Connections: the Save author button while the author is being saved.",
@@ -11452,6 +11907,13 @@
       "src/app/CommandPalette.tsx"
     ]
   },
+  "hejvhaak": {
+    "message": "No keys on this computer that the editor could use.",
+    "description": "Under Keys in the step “What it will be handed”, when no key stored here is one the hosted editor could use.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "hesxtqud": {
     "message": "Sign out",
     "description": "Button in Your account that signs you out of this browser. Keep it short.",
@@ -11485,6 +11947,13 @@
     "description": "Forms: the built-in destination that keeps submissions in the app's Inbox, named on its card, the form list and the Test run. Short.",
     "files": [
       "src/features/forms/logic/providers.ts"
+    ]
+  },
+  "hfrzyuu9": {
+    "message": "Couldn’t put the editor online",
+    "description": "Heading of the failure on the Online screen's Editor online card when putting the editor online failed; the host's reason follows.",
+    "files": [
+      "src/features/hosting/EditorOnline.tsx"
     ]
   },
   "hfsldppz": {
@@ -11590,6 +12059,20 @@
     "description": "Brand screen label over one of the brand's fonts: what it is used for. \"display\" is the headings' font, \"body\" running text's, \"mono\" code's and labels'. Short.",
     "files": [
       "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "hhbu2btv": {
+    "message": "The Google AI key, ending in {hint}",
+    "description": "A tick box in the dialog “Host the editor online”, step “What it will be handed”: hand this key to the hosted editor. {hint} is the key's last four characters. Google AI is a company's service.",
+    "files": [
+      "src/features/hosting/logic.ts"
+    ]
+  },
+  "hhf9eshl": {
+    "message": "The preview’s name",
+    "description": "Field label in the fold “Change these names”: the address of the hosted editor's preview.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "hhn4yl34": {
@@ -11767,6 +12250,13 @@
       "src/features/media/MediaScreen.tsx"
     ]
   },
+  "hm8grsfp": {
+    "message": "What happened",
+    "description": "Heading of the host's reason, under “Putting the editor online didn’t finish”.",
+    "files": [
+      "src/features/hosting/EditorOnline.tsx"
+    ]
+  },
   "hma97vxw": {
     "message": "Undo",
     "description": "Forms: the toast's button that takes the imported fields out again. Short.",
@@ -11935,6 +12425,13 @@
       "src/lib/sync.ts"
     ]
   },
+  "hrfu3btl": {
+    "message": "Couldn’t check the {host} account",
+    "description": "Error in the dialog “Host the editor online”, step Connect, when the stored key couldn't be checked with the host; the reason follows. {host} is the host's name (Fly.io, Google Cloud…).",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "hrmo5y6u": {
     "message": "It’s on {first} and {second}.",
     "description": "Forms, Use this form: the two pages a form already shows on. {first} and {second} are page names (Contact, Home page).",
@@ -12068,6 +12565,13 @@
       "src/features/install/InstallScreen.tsx"
     ]
   },
+  "htbsf7sp": {
+    "message": "Created for you on your account",
+    "description": "Under a host's name in the dialog “Host the editor online”: the host creates the editor on the person's own account there (Fly.io, Google Cloud).",
+    "files": [
+      "src/features/hosting/logic.ts"
+    ]
+  },
   "htk8r8bx": {
     "message": "Keep pictures in Cloudflare Images",
     "description": "Title of the media storage dialog's form for Cloudflare Images (a product name).",
@@ -12143,6 +12647,13 @@
     "description": "Label of the Add a language dialog's menu: which way the language's text runs.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "hv8s4nn8": {
+    "message": "Keys",
+    "description": "Heading over the tick boxes of keys (the assistant's, OpenAI's…) that may be copied to the hosted editor. Short.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "hv9kig1n": {
@@ -12248,6 +12759,13 @@
     "description": "Add a script dialog, custom script: load the script from its web address. Short (a segmented control).",
     "files": [
       "src/features/scripts/AddScriptDialog.tsx"
+    ]
+  },
+  "hy88xare": {
+    "message": "Kept",
+    "description": "Heading in the dialog “Remove the hosted editor” once it's removed, over what was kept on purpose (the host's own account, the site's repository).",
+    "files": [
+      "src/features/hosting/RemoveEditorDialog.tsx"
     ]
   },
   "hybe94wm": {
@@ -12423,6 +12941,13 @@
     "description": "The Copy details button in a plugin's details, after it copied them. Keep it short.",
     "files": [
       "src/features/plugins/PluginDrawer.tsx"
+    ]
+  },
+  "i2g9odm5": {
+    "message": "You can go on without it. What it would do is then listed as steps to do by hand.",
+    "description": "Under an optional access key's field in the dialog “Host the editor online”, step Connect.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "i2oh3hsy": {
@@ -12607,6 +13132,13 @@
       "src/features/redirects/words.ts"
     ]
   },
+  "i5u5j32g": {
+    "message": "Not now",
+    "description": "Button on the first step of the dialog “Host the editor online”: closes it. Short.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "i601us77": {
     "message": "{count, plural, one {# image} other {# images}}",
     "description": "App settings › Usage: how many images were made in the period, after the count of requests. Keep it short.",
@@ -12738,6 +13270,13 @@
     "description": "Label of the Translation memory tab's field for the original text. {code} is the default language's code (for example “en”).",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "i8fr07hf": {
+    "message": "The Vercel key, ending in {hint}",
+    "description": "A tick box in the dialog “Host the editor online”, step “What it will be handed”: hand this key to the hosted editor. {hint} is the key's last four characters. Vercel is a company name.",
+    "files": [
+      "src/features/hosting/logic.ts"
     ]
   },
   "i8hwrvwf": {
@@ -13153,6 +13692,13 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
+  "igyrdi5n": {
+    "message": "Copy",
+    "description": "Button on a file to run (hosting the editor on your own computer): copies its text. Short.",
+    "files": [
+      "src/features/hosting/parts.tsx"
+    ]
+  },
   "igza3m5g": {
     "message": "Found {collections, plural, one {# collection} other {# collections}} with {pages, plural, one {# page} other {# pages}}.",
     "description": "Toast after Detect again in Site settings. A collection is a kind of content (pages, posts, products).",
@@ -13398,6 +13944,13 @@
       "src/features/forms/inspector/OptionsEditor.tsx"
     ]
   },
+  "ilykhgrm": {
+    "message": "What will be created on {place}",
+    "description": "Heading in the step “Check the plan” over the numbered list of what will be made on one host. {place} is the host (Fly.io, Cloudflare…).",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "imbih8ut": {
     "message": "Undo",
     "description": "Toast button that undoes Put back. Short.",
@@ -13573,6 +14126,13 @@
       "src/features/forms/canvas/CanvasField.tsx"
     ]
   },
+  "iqfdbxqh": {
+    "message": "Copy",
+    "description": "Button beside the text of a step the person does by hand (hosting the editor): copies it. Short.",
+    "files": [
+      "src/features/hosting/parts.tsx"
+    ]
+  },
   "iqi7v3sf": {
     "message": "Move to group…",
     "description": "Item in a site's menu on the Sites screen: opens the dialog that moves the site to another group. Group is a glossary term.",
@@ -13739,6 +14299,13 @@
     "description": "Under the Inbox heading.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "iwbhgdiv": {
+    "message": "None is set here, so first run asks for them.",
+    "description": "Under the switch “The publishing name and e-mail” when none is set on this computer. First run is the hosted editor's one-time setup page.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "iwjy7zb1": {
@@ -14238,6 +14805,13 @@
       "src/features/scripts/AddScriptDialog.tsx"
     ]
   },
+  "j9kd5xkr": {
+    "message": "Couldn’t remove all of it",
+    "description": "Heading of the failure in the dialog “Remove the hosted editor” when removing stopped with some of it left; the host's reason follows.",
+    "files": [
+      "src/features/hosting/RemoveEditorDialog.tsx"
+    ]
+  },
   "j9lsgrb9": {
     "message": "Rewrite the opening",
     "description": "Search & AI button and dialog title for a batch: the assistant rewrites the opening paragraph of several pages.",
@@ -14278,6 +14852,13 @@
     "description": "Second phase in the list shown while a new site is made: its packages are installed.",
     "files": [
       "src/features/wizard/NewSiteScreen.tsx"
+    ]
+  },
+  "jak1vgel": {
+    "message": "Go back and choose another.",
+    "description": "Under “That host isn’t offered any more”.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "jak4tsyh": {
@@ -14376,6 +14957,13 @@
     "description": "Column heading of the Glossary table: how the term is translated.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "jdbywgfo": {
+    "message": "So changes can be compared with what visitors see.",
+    "description": "Under the switch “The live address”: visitors are the people viewing the published site.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "jdkp9o8r": {
@@ -14644,6 +15232,13 @@
       "src/features/content/form/scaffold.ts"
     ]
   },
+  "jj1fa5e6": {
+    "message": "Still to do",
+    "description": "Heading on the Online screen's Editor online card over the steps and files the person still has to run for the hosted editor.",
+    "files": [
+      "src/features/hosting/EditorOnline.tsx"
+    ]
+  },
   "jj58ic52": {
     "message": "{name} · {size} uploaded",
     "description": "After a backup file has been uploaded for restoring. {name} is the file's name; {size} its size (“2.4 MB”).",
@@ -14663,6 +15258,13 @@
     "description": "Sidebar item and command palette entry: the site's measured colors, fonts, voice and logo. Glossary term.",
     "files": [
       "src/app/nav.ts"
+    ]
+  },
+  "jjui6e0u": {
+    "message": "Couldn’t put the editor online",
+    "description": "Heading of the failure in the dialog “Host the editor online” when putting the editor online failed; the host's reason follows.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "jjvzsnjr": {
@@ -14691,6 +15293,13 @@
     "description": "Under “The preview stopped” when the site's preview gave no reason of its own.",
     "files": [
       "src/features/preview/PreviewStates.tsx"
+    ]
+  },
+  "jkhx5m22": {
+    "message": "What it will be handed",
+    "description": "Title of the dialog “Host the editor online”, step 4: what the new hosted editor gets from this site.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "jkux416k": {
@@ -14866,6 +15475,13 @@
     "description": "Forms, a destination: label over the values sent with every submission whatever the visitor answers.",
     "files": [
       "src/features/forms/destinations/ConstantsList.tsx"
+    ]
+  },
+  "jomcmkc4": {
+    "message": "The Cloudflare key, ending in {hint}",
+    "description": "A tick box in the dialog “Host the editor online”, step “What it will be handed”: hand this key to the hosted editor. {hint} is the key's last four characters. Cloudflare is a company name.",
+    "files": [
+      "src/features/hosting/logic.ts"
     ]
   },
   "jopugyes": {
@@ -15092,6 +15708,13 @@
       "src/features/redirects/CloudflareDialog.tsx"
     ]
   },
+  "jsn8k4ep": {
+    "message": "The computer",
+    "description": "A row in the list of what is created on a host: the computer (virtual machine) the hosted editor runs on.",
+    "files": [
+      "src/features/hosting/logic.ts"
+    ]
+  },
   "jsngrac2": {
     "message": "It stops loading on the site when {publisher, select, you {you publish} other {an editor or owner publishes}}. Undo puts it back where it was, turned off.",
     "description": "Toast body after removing a script that was on, for someone who may not turn scripts on (so Undo brings it back off). {publisher} is you for someone who may publish, other for a Contributor; editor and owner are roles. Undo is the toast's button.",
@@ -15286,6 +15909,13 @@
     "description": "Toast title when a section or list item just added can't be saved; the reason follows. {kind} is section for a section of the page, other for an item of a list, whose name {one} comes from the site's config, in lower case, such as “question”.",
     "files": [
       "src/features/content/fields/items/listActions.ts"
+    ]
+  },
+  "jx3vj6mh": {
+    "message": "On {host}",
+    "description": "A fact on the Online screen's Editor online card: where the hosted editor runs. {host} is the host's name (Fly.io, Google Cloud…). Short.",
+    "files": [
+      "src/features/hosting/EditorOnline.tsx"
     ]
   },
   "jx632tvx": {
@@ -15496,6 +16126,13 @@
     "description": "Sample sidebar item on the Themes screen. Short.",
     "files": [
       "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
+  "k35rtd9a": {
+    "message": "Checking…",
+    "description": "The button “I’ve started it — check” on the Online screen's Editor online card while it checks. Short.",
+    "files": [
+      "src/features/hosting/EditorOnline.tsx"
     ]
   },
   "k3k0zg4s": {
@@ -16163,6 +16800,13 @@
       "src/features/seo/IntelligencePanels.tsx"
     ]
   },
+  "kg639ilo": {
+    "message": "Everything created carries it, so you can find it on the host. Lowercase letters, digits and dashes.",
+    "description": "Under the field “Short name”. The host is a company like Fly.io.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "kg9czt4n": {
     "message": "New",
     "description": "Beside a change in the Publish dialog's list: the page or file is new. Short.",
@@ -16196,6 +16840,13 @@
     "description": "A next step on the WordPress import's report: pages made with a page builder (a WordPress layout plugin) to rebuild from this site's sections.",
     "files": [
       "src/features/import/logic.ts"
+    ]
+  },
+  "khpy01kf": {
+    "message": "Making the plan…",
+    "description": "The main button in the step “Check the plan” while the plan (what will be created, and its cost) is made. Short.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "khs9437m": {
@@ -16476,6 +17127,13 @@
     "description": "Under a plugin's setting that comes from the environment the app was started in.",
     "files": [
       "src/features/plugins/PluginSettings.tsx"
+    ]
+  },
+  "knwq3jld": {
+    "message": "Some of it was created on {host}. Remove it, then host the editor again.",
+    "description": "On the Online screen's Editor online card when putting the editor online stopped half-way. {host} is the host's name (Fly.io, Google Cloud…).",
+    "files": [
+      "src/features/hosting/EditorOnline.tsx"
     ]
   },
   "ko06tfib": {
@@ -16989,6 +17647,13 @@
       "src/features/media/video/VideoJobs.tsx"
     ]
   },
+  "kykyqsf3": {
+    "message": "Checking…",
+    "description": "The button “I’ve done these — check” while it checks that the hosted editor answers. Short.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "kyqwfpgg": {
     "message": "Read as a drawing: its colors and shape. Never run.",
     "description": "Brand screen, under an SVG drawing someone added: what reading it will do. \"Never run\" means its code is never executed.",
@@ -17122,6 +17787,13 @@
       "src/features/forms/embed/UseThisForm.tsx"
     ]
   },
+  "l20c8ud5": {
+    "message": "The disk",
+    "description": "A row in the list of what is created on a host: the disk that keeps the hosted editor's files (Google Cloud).",
+    "files": [
+      "src/features/hosting/logic.ts"
+    ]
+  },
   "l2657fi2": {
     "message": "Google Cloud key file",
     "description": "App settings: name of the Google Cloud key file, over its row. Google Cloud is a product name.",
@@ -17190,6 +17862,13 @@
     "description": "Confirm button of the Reschedule release dialog. Short.",
     "files": [
       "src/features/proof/ScheduledList.tsx"
+    ]
+  },
+  "l3nc1xmu": {
+    "message": "Writing the files",
+    "description": "Second of two stages while the files are made for an editor the person starts on their own computer.",
+    "files": [
+      "src/features/hosting/logic.ts"
     ]
   },
   "l3zbnu7h": {
@@ -17309,6 +17988,13 @@
     "description": "Error title on People and server when its details couldn't be loaded.",
     "files": [
       "src/features/install/InstallScreen.tsx"
+    ]
+  },
+  "l6lt7szd": {
+    "message": "You can close this. It keeps going, and the Online screen shows how it’s getting on.",
+    "description": "Under the progress while the editor is put online. Online is the screen's name.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "l6spjk1e": {
@@ -17773,6 +18459,13 @@
       "src/app/SidebarViews.tsx"
     ]
   },
+  "lft4xw95": {
+    "message": "Waiting for it to answer",
+    "description": "Second of three stages while the editor is put online on a host: waiting until the new editor answers.",
+    "files": [
+      "src/features/hosting/logic.ts"
+    ]
+  },
   "lg00i4js": {
     "message": "Connected · key ending <mono>{hint}</mono> · set when the app was started",
     "description": "App settings: status of an API key that is set. {hint} is the key's last four characters, in code type. The key was given when the app was started (an environment variable), so it can't be changed here.",
@@ -17808,6 +18501,13 @@
       "src/features/media/useUploads.ts"
     ]
   },
+  "lh32tnv4": {
+    "message": "Couldn’t load the places the editor can run",
+    "description": "Error in the dialog “Host the editor online” when the list of hosts couldn't be read; the reason follows.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "lhbdio35": {
     "message": "Status",
     "description": "Label in the media details: whether a file is published. Short.",
@@ -17834,6 +18534,13 @@
     "description": "Opening line of the own-domain dialog. www.example.com is a sample domain: keep it.",
     "files": [
       "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "lho526gb": {
+    "message": "Handing the site over",
+    "description": "Last of three stages while the editor is put online on a host: giving the new editor the site.",
+    "files": [
+      "src/features/hosting/logic.ts"
     ]
   },
   "lhx8j6ik": {
@@ -17904,6 +18611,13 @@
     "description": "Status filter on the Plugins screen's Installed tab: plugins with a problem or a missing setting. Keep it short.",
     "files": [
       "src/features/plugins/PluginsScreen.tsx"
+    ]
+  },
+  "lj7ipajf": {
+    "message": "Getting ready…",
+    "description": "Under the progress bar while the editor is put online or changed, before the host has said anything.",
+    "files": [
+      "src/features/hosting/parts.tsx"
     ]
   },
   "ljgf8cht": {
@@ -18135,6 +18849,13 @@
     "description": "Stands for a person with neither a name nor an e-mail: the owner of an editor set up before it had accounts. It is shown on its own (the account menu, People's list) and as the person's name inside other sentences (“Remove {name}?”). Owner is a role name.",
     "files": [
       "src/features/accounts/logic.ts"
+    ]
+  },
+  "loy0h1b7": {
+    "message": "Putting the editor online didn’t finish",
+    "description": "Title of the Online screen's Editor online card when putting the editor online stopped half-way.",
+    "files": [
+      "src/features/hosting/EditorOnline.tsx"
     ]
   },
   "lp2lm1cf": {
@@ -18851,6 +19572,13 @@
       "src/features/seo/IntelligencePanels.tsx"
     ]
   },
+  "m58nc9cu": {
+    "message": "Deleted {count, plural, one {# thing} other {# things}} and {more, plural, other {#}} from {morePlace}.",
+    "description": "In the dialog “Remove the hosted editor” once it's removed: things deleted in two places, the first not named. {count} things somewhere, {more} more things on {morePlace}, a host (Fly.io, Cloudflare…). English leaves out the noun after {more}; give it every plural form your language needs.",
+    "files": [
+      "src/features/hosting/logic.ts"
+    ]
+  },
   "m5g25svs": {
     "message": "{provider} — unavailable",
     "description": "Option of the video generator's service menu on Galley Cloud, for a service that isn't available. {provider} is its name.",
@@ -19003,6 +19731,13 @@
     "description": "Command palette entry outside the site on a hosted editor (which has one site): goes back to it.",
     "files": [
       "src/app/CommandPalette.tsx"
+    ]
+  },
+  "m91fkohe": {
+    "message": "A key is saved, ending in {hint}.",
+    "description": "In the dialog “Host the editor online”, step Connect, when a key is stored on this computer. {hint} is its last four characters (“cf01”).",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "m955wir4": {
@@ -19327,6 +20062,13 @@
       "src/features/content/fields/items/ItemCard.tsx"
     ]
   },
+  "mfjvn59q": {
+    "message": "The publishing name and e-mail",
+    "description": "Switch in the step “What it will be handed”: give the hosted editor the name and e-mail versions are published under (the publishing author).",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "mfn7mkgw": {
     "message": "{name}’s e-mail is {email} now",
     "description": "Toast title after changing someone's e-mail in People. {name} is their name (or their old e-mail); {email} is the new e-mail.",
@@ -19467,6 +20209,13 @@
       "src/features/media/video/GenerateVideoPanel.tsx"
     ]
   },
+  "mipl0jbl": {
+    "message": "Editor online",
+    "description": "Section heading on the Online screen, above the editor running online (Host the editor online). Glossary term “Editor online”.",
+    "files": [
+      "src/features/hosting/EditorOnline.tsx"
+    ]
+  },
   "miq0hhai": {
     "message": "Couldn’t change that",
     "description": "Toast title when the switch “Put changes live every time I publish” couldn't be saved.",
@@ -19535,6 +20284,13 @@
     "description": "Forms, After sending: small heading over the preview of what replaces the form once it is sent.",
     "files": [
       "src/features/forms/after/AfterSending.tsx"
+    ]
+  },
+  "ml6p53de": {
+    "message": "Change these names",
+    "description": "A fold in the dialog “Host the editor online” with fields to type the preview's and the live comparison's addresses.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "ml8ergub": {
@@ -19766,6 +20522,13 @@
     "description": "Form builder: a note for a few seconds after the open form's file changed outside the app (in a code editor, or by a pull).",
     "files": [
       "src/features/forms/editor/FormBuilder.tsx"
+    ]
+  },
+  "mpvvl2q4": {
+    "message": "Editor",
+    "description": "In the list of the hosted editor's three addresses: the editor's own (the app). Short.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "mq04v4sd": {
@@ -20081,6 +20844,13 @@
     "description": "Heading on the WordPress import's report over what someone should check.",
     "files": [
       "src/features/import/ReportStep.tsx"
+    ]
+  },
+  "mwrc4qc9": {
+    "message": "No preview or live comparison name can be made from this address. Open “Change these names” and type them.",
+    "description": "Error under the field “The preview’s name” in the dialog “Host the editor online”, when the editor's address (like cms.example.com) can't give the other two names. “Change these names” is the fold the fields are in: use its words. The live comparison is the hosted editor's third address, for comparing changes with the live site.",
+    "files": [
+      "src/features/hosting/logic.ts"
     ]
   },
   "mwtmpte1": {
@@ -20459,6 +21229,13 @@
     "description": "Forms, After sending, Notify another service: hint under Address.",
     "files": [
       "src/features/forms/after/ActionBody.tsx"
+    ]
+  },
+  "n50n899c": {
+    "message": "What the keys can reach",
+    "description": "Screen reader name of the list of the host's accounts and domains a checked key can use.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "n5corrwb": {
@@ -21007,6 +21784,13 @@
       "src/features/forms/file/SetupState.tsx"
     ]
   },
+  "njj6g9ps": {
+    "message": "Empty: {name}",
+    "description": "Under a name field in the fold “Change these names”: left empty, the field takes this name. {name} is it (cms-preview.example.com).",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "njqcuogc": {
     "message": "Sending…",
     "description": "Inbox, Sent on: the Send again or Retry button while it sends.",
@@ -21019,6 +21803,13 @@
     "description": "Text under “This editor isn’t set up yet.”. The setup link is a link that works once and opens the editor's first run; owner is a role.",
     "files": [
       "src/screens/login/LoginScreen.tsx"
+    ]
+  },
+  "nk4kwbdj": {
+    "message": "Couldn’t check for an editor online",
+    "description": "Error on the Online screen's Editor online section when the hosted editor's state couldn't be read; the reason follows.",
+    "files": [
+      "src/features/hosting/EditorOnline.tsx"
     ]
   },
   "nkf4m31h": {
@@ -21103,6 +21894,13 @@
     "description": "Inbox: small heading over the list of the site's forms. Short.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "nnc55vc8": {
+    "message": "This site has no live address yet, so first run asks for it.",
+    "description": "Under the switch “The live address” when the site has none yet. First run is the hosted editor's one-time setup page.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "nnijxjhk": {
@@ -21285,6 +22083,13 @@
     "description": "Heading over the screens in the sidebar's Content group, in the role dialog's checklist. Same word as the sidebar's label.",
     "files": [
       "src/features/accounts/CustomRoles.tsx"
+    ]
+  },
+  "nsin0ag3": {
+    "message": "The three names",
+    "description": "Heading in the step “Check the plan” over the hosted editor's three addresses (its own, the preview's, the live comparison's).",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "nsm0yexq": {
@@ -21966,11 +22771,25 @@
       "src/features/accounts/LinkScreen.tsx"
     ]
   },
+  "o6y5xelx": {
+    "message": "Version {from} → {to}. Its disk and everything on it stay as they are.",
+    "description": "Under the Upgrade button on the Online screen's Editor online card. {from} is the hosted editor's version now, {to} the one it would get (“0.0.9”, “0.1.0”). Its disk keeps the editor's files.",
+    "files": [
+      "src/features/hosting/logic.ts"
+    ]
+  },
   "o6zf4sq4": {
     "message": "Shadows",
     "description": "Brand screen subheading: the brand's shadows. Short.",
     "files": [
       "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "o71hjknp": {
+    "message": "Deleted {count, plural, one {# thing} other {# things}} from {place} and {more, plural, other {#}} from {morePlace}.",
+    "description": "In the dialog “Remove the hosted editor” once it's removed: things deleted in two places. {count} things on {place}, a host (Fly.io, Google Cloud…), and {more} more things on {morePlace} (Cloudflare). English leaves out the noun after {more}; give it every plural form your language needs.",
+    "files": [
+      "src/features/hosting/logic.ts"
     ]
   },
   "o7ddd7lv": {
@@ -21980,11 +22799,25 @@
       "src/features/plugins/PluginSettings.tsx"
     ]
   },
+  "o7zu7ic1": {
+    "message": "Starting…",
+    "description": "The Upgrade button on the Online screen's Editor online card while the upgrade starts. Short.",
+    "files": [
+      "src/features/hosting/EditorOnline.tsx"
+    ]
+  },
   "o891kk81": {
     "message": "Check",
     "description": "Button in first run's Connect the site: checks the editor can reach the repository, without connecting it. Short.",
     "files": [
       "src/features/install/setup/SiteStep.tsx"
+    ]
+  },
+  "o8dqy8xg": {
+    "message": "I’ve started it — check",
+    "description": "Button on the Online screen's Editor online card, after the steps to start the hosted editor: checks that it answers.",
+    "files": [
+      "src/features/hosting/EditorOnline.tsx"
     ]
   },
   "o8lsrw73": {
@@ -22281,6 +23114,13 @@
       "src/features/accounts/ConnectScreen.tsx"
     ]
   },
+  "odw514no": {
+    "message": "The editor isn’t answering yet. Check the steps, give it a minute, then check again.",
+    "description": "On the Online screen's Editor online card after “I’ve started it — check”, when the hosted editor (the app) doesn't answer yet.",
+    "files": [
+      "src/features/hosting/EditorOnline.tsx"
+    ]
+  },
   "odzb2ods": {
     "message": "No pages match this filter",
     "description": "Empty state of the Languages screen's Pages tab when the filter and search leave no page.",
@@ -22370,6 +23210,13 @@
     "description": "Forms: link to the documentation on how the live site's forms reach this app's inbox.",
     "files": [
       "src/features/forms/file/InboxAddress.tsx"
+    ]
+  },
+  "ogjms0pf": {
+    "message": "You’ll do this step by hand.",
+    "description": "After something an access key can't do, in the dialog “Host the editor online”, when the person can do that step themselves later.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "ogwvm4lf": {
@@ -22547,6 +23394,13 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "okgrzuuq": {
+    "message": "The browser blocked it. Allow pop-ups for this app, then try again.",
+    "description": "Under “Couldn’t open a new tab”.",
+    "files": [
+      "src/features/hosting/useHosting.ts"
+    ]
+  },
   "okjhcrs2": {
     "message": "Custom code is only offered on sites where build mode is allowed.",
     "description": "Forms, After sending: why Run custom code is off in the Add a step menu, on a site whose settings keep build mode off.",
@@ -22561,6 +23415,13 @@
       "src/features/scripts/ScriptRow.tsx"
     ]
   },
+  "okt9upq3": {
+    "message": "Up to about {top} a month — it sleeps while nobody is using it, so it usually costs much less",
+    "description": "The plan's cost in the dialog “Host the editor online”, for a computer that sleeps while nobody uses the editor, when only the most it costs is known. {top} is a price with its currency sign (“$13”).",
+    "files": [
+      "src/features/hosting/logic.ts"
+    ]
+  },
   "ol0ada5t": {
     "message": "Not set yet.",
     "description": "Server page, under Publishing name, when none is set.",
@@ -22573,6 +23434,13 @@
     "description": "Line under a job in the activity tray once it finished, when the job reports nothing more.",
     "files": [
       "src/app/ActivityTray.tsx"
+    ]
+  },
+  "ol9qmgfp": {
+    "message": "I’ve done these — check",
+    "description": "Button in the dialog “Host the editor online”, after the steps by hand: checks that the hosted editor answers.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "om1i7ipm": {
@@ -22771,6 +23639,13 @@
       "src/features/proof/changes.ts"
     ]
   },
+  "or904c3t": {
+    "message": "Kept on this computer only. Afterwards only its last four characters are shown.",
+    "description": "Under an access key's field in the dialog “Host the editor online”, step Connect.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "orfhmmsr": {
     "message": "{count, plural, one {Rebuild # page} other {Rebuild # pages}}",
     "description": "The rebuild-all dialog's main button. {count} is how many pages it rebuilds.",
@@ -22790,6 +23665,13 @@
     "description": "Shown in place of the Connect it link, after “The assistant isn’t connected.”, for someone who can't connect it. “It” is the assistant; owner is a role.",
     "files": [
       "src/screens/site-home/SiteHomeScreen.tsx"
+    ]
+  },
+  "org3woib": {
+    "message": "This site has no repository address, so first run asks for one.",
+    "description": "Under the switch “The repository’s address” when this site has none. First run is the hosted editor's one-time setup page.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "orx8ozev": {
@@ -22881,6 +23763,13 @@
     "description": "Field label in Your account › Sign in with the identity provider: the password you sign in with now, to confirm it's you.",
     "files": [
       "src/features/accounts/AccountScreen.tsx"
+    ]
+  },
+  "ou48q10s": {
+    "message": "On its host",
+    "description": "A fact on the Online screen's Editor online card, when the site's settings don't say which host the editor runs on. Short.",
+    "files": [
+      "src/features/hosting/EditorOnline.tsx"
     ]
   },
   "oucu1miu": {
@@ -23114,6 +24003,13 @@
       "src/features/deploy/Domain.tsx"
     ]
   },
+  "ozlcltcf": {
+    "message": "The disk",
+    "description": "A row in the list of what is created on a host: the disk that keeps the hosted editor's files (a host's “volume”).",
+    "files": [
+      "src/features/hosting/logic.ts"
+    ]
+  },
   "ozopre7v": {
     "message": "Label",
     "description": "Brand screen type scale label: the text style of small labels. Short.",
@@ -23224,6 +24120,13 @@
     "description": "Toast title when the AI crawler choices couldn't be saved (Search & AI). The toast's text is the error, from the server.",
     "files": [
       "src/features/seo/AiPanel.tsx"
+    ]
+  },
+  "p14bdg8g": {
+    "message": "About {low} to {top} a month — it sleeps while nobody is using it",
+    "description": "The plan's cost in the dialog “Host the editor online”, for a computer that sleeps while nobody uses the editor. {low} and {top} are prices with their currency sign (“$2”, “$13”).",
+    "files": [
+      "src/features/hosting/logic.ts"
     ]
   },
   "p14elfi1": {
@@ -23359,6 +24262,13 @@
       "src/features/chat/ChatPanel.tsx"
     ]
   },
+  "p50hs20r": {
+    "message": "Deleted from {place}",
+    "description": "Heading in the dialog “Remove the hosted editor” over the numbered list of what will be deleted on one host. {place} is the host (Fly.io, Cloudflare…).",
+    "files": [
+      "src/features/hosting/RemoveEditorDialog.tsx"
+    ]
+  },
   "p5avdba5": {
     "message": "Nothing was deleted by this app. The folder may have been moved or renamed — it used to be at <code>{folder}</code>.",
     "description": "Under “This site’s folder is missing.” {folder} is the folder's former path on disk, shown in code type.",
@@ -23385,6 +24295,13 @@
     "description": "Last phase in the list shown while a new site is made.",
     "files": [
       "src/features/wizard/NewSiteScreen.tsx"
+    ]
+  },
+  "p5rucc2g": {
+    "message": "Show",
+    "description": "Button on a file holding a one-time code (hosting the editor on your own computer): shows its text. Short.",
+    "files": [
+      "src/features/hosting/parts.tsx"
     ]
   },
   "p5uip2mk": {
@@ -23532,6 +24449,13 @@
     "description": "Hint under the default language in App settings on a hosted install. Your account is the screen where each person sets their own.",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "p9fdqy00": {
+    "message": "Where to make the key",
+    "description": "Button in the dialog “Host the editor online”, step Connect: opens the host's page where an access key is made, in a new tab.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "p9jmad91": {
@@ -23707,6 +24631,20 @@
     "description": "Tag in the top bar beside an open form: it has changes not yet published. Short.",
     "files": [
       "src/features/forms/editor/FormBuilder.tsx"
+    ]
+  },
+  "pcsakzoj": {
+    "message": "{address} isn’t answering yet. Check the steps, give it a minute, then check again.",
+    "description": "On the Online screen's Editor online card after “I’ve started it — check”, when the hosted editor doesn't answer yet. {address} is its address (cms.example.com).",
+    "files": [
+      "src/features/hosting/EditorOnline.tsx"
+    ]
+  },
+  "pd0u1fjp": {
+    "message": "Checking…",
+    "description": "The Check button beside an access key's field while it checks the key with the host. Short.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "pdcvzbkm": {
@@ -24108,6 +25046,13 @@
       "src/features/deploy/Online.tsx"
     ]
   },
+  "plpn5rvz": {
+    "message": "The editor, the preview and the live comparison each need a name of their own.",
+    "description": "Error under the field “The preview’s name” in the dialog “Host the editor online”, when two of the three addresses are the same. The editor is the app; the live comparison is the hosted editor's third address.",
+    "files": [
+      "src/features/hosting/logic.ts"
+    ]
+  },
   "plw4wr3k": {
     "message": "Show in File Explorer",
     "description": "Item in a site's menu on the Sites screen, on Windows: shows the site's folder in File Explorer (use Windows' own name for it in your language).",
@@ -24374,6 +25319,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "pqvtqyxd": {
+    "message": "What it costs",
+    "description": "Screen reader name of the cost box in the dialog “Host the editor online”, step “Check the plan”.",
+    "files": [
+      "src/features/hosting/parts.tsx"
+    ]
+  },
   "pr0na85m": {
     "message": "with sound",
     "description": "Part of the line under the video model menu: the model adds sound. Short.",
@@ -24393,6 +25345,13 @@
     "description": "Item in the Add sites menu on the Sites screen: opens the Clone a site dialog. Clone is a glossary term.",
     "files": [
       "src/screens/sites/SitesScreen.tsx"
+    ]
+  },
+  "prcyhcg5": {
+    "message": "The app",
+    "description": "A row in the list of what is created on a host: the app the hosted editor runs as (a host's “app”, like on Fly.io).",
+    "files": [
+      "src/features/hosting/logic.ts"
     ]
   },
   "pre0ccsl": {
@@ -24661,6 +25620,13 @@
       "src/features/plugins/directory.ts"
     ]
   },
+  "px6kxdmh": {
+    "message": "Connect the host",
+    "description": "Title of the dialog “Host the editor online”, step Connect, when the chosen host isn't offered any more.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "pxarg8q4": {
     "message": "Remove the rule",
     "description": "Form builder: button that removes a rule (“Show only when…”, a destination's condition).",
@@ -24708,6 +25674,13 @@
     "description": "First choice in the Sites screen's framework filter: show sites of every kind. Keep it short.",
     "files": [
       "src/screens/sites/SitesScreen.tsx"
+    ]
+  },
+  "pxzku0ln": {
+    "message": "Use a different key",
+    "description": "Link-style button beside “A key is saved, ending in …”: shows the field to paste another key.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "py6jcagk": {
@@ -24848,6 +25821,13 @@
     "description": "Forms and Scripts: the close button of the assistant's panel (an icon; its tooltip and screen reader label).",
     "files": [
       "src/features/forms/file/AssistantPanel.tsx"
+    ]
+  },
+  "q14qlgmu": {
+    "message": "Open first run to create the owner’s account and connect the repository with the editor’s own key. The link works once.",
+    "description": "In the dialog “Host the editor online” once the editor is online, before the button “Open first run” (the hosted editor's one-time setup page). Owner is a role.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "q15fa3y6": {
@@ -25037,6 +26017,13 @@
     "description": "Redirects: a choice in the Kind menu when editing a redirect. 301 is the status code. Short.",
     "files": [
       "src/features/redirects/words.ts"
+    ]
+  },
+  "q5k2acwd": {
+    "message": "Couldn’t ask {host} what it offers",
+    "description": "Error in the dialog “Host the editor online” when the host couldn't be asked about its places and choices; the reason follows. {host} is the host's name.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "q5pdf6v7": {
@@ -25354,6 +26341,13 @@
       "src/features/install/setup/DetailsStep.tsx"
     ]
   },
+  "qe0l9a2n": {
+    "message": "Deleted {count, plural, one {# thing} other {# things}} from {place}.",
+    "description": "In the dialog “Remove the hosted editor” once it's removed: how many things were deleted, and where. {place} is a host (Fly.io, Cloudflare…).",
+    "files": [
+      "src/features/hosting/logic.ts"
+    ]
+  },
   "qeir95j2": {
     "message": "Off",
     "description": "Beside the switch of a plugin's setting that lets the assistant act outside the app: it is off. Keep it short.",
@@ -25380,6 +26374,13 @@
     "description": "Forms: toast title after fields were imported from a destination's form. {provider} is the destination, such as HubSpot.",
     "files": [
       "src/features/forms/destinations/ImportFields.tsx"
+    ]
+  },
+  "qewo070r": {
+    "message": "Putting the editor online…",
+    "description": "Title of the dialog “Host the editor online” while the host creates the editor.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "qexmjdb1": {
@@ -25557,6 +26558,13 @@
       "src/screens/sites/CloneDialog.tsx"
     ]
   },
+  "qi2to8os": {
+    "message": "Couldn’t check the editor",
+    "description": "Error in the dialog “Host the editor online” when checking whether the hosted editor answers failed; the reason follows. The editor is the app.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "qicgrjqf": {
     "message": "Updated {when}",
     "description": "Search & AI, when search data was last fetched. {when} is a short date and time, already in this language, such as “Nov 30, 10:15 AM”.",
@@ -25632,6 +26640,13 @@
     "description": "Under “This site isn’t in your list.” Forgetting a site removes it from the Sites list without deleting its folder.",
     "files": [
       "src/app/Frames.tsx"
+    ]
+  },
+  "qjv8fabk": {
+    "message": "Checking…",
+    "description": "The Continue button in the dialog “Host the editor online” while it checks with the host. Short.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "qjydzffi": {
@@ -25879,6 +26894,13 @@
       "src/features/media/GeneratePanel.tsx"
     ]
   },
+  "qpn54s27": {
+    "message": "The files",
+    "description": "Heading in the step “Check the plan” over the files to run the editor on the person's own computer.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "qpyxckn4": {
     "message": "Spreadsheet (CSV)",
     "description": "Redirects, Download menu: the list as a spreadsheet. CSV is a file format.",
@@ -26026,6 +27048,13 @@
       "src/features/scripts/ConsentCard.tsx"
     ]
   },
+  "qu58t9c1": {
+    "message": "Preview",
+    "description": "In the list of the hosted editor's three addresses: the preview's (the site with unpublished changes). Short.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "qu6z9ucd": {
     "message": "Rebuild all…",
     "description": "Button on the WordPress import's report that opens the dialog to rebuild every page-builder page with the assistant.",
@@ -26087,6 +27116,13 @@
     "description": "Command palette hint beside Open the proof and Publish changes: how many changes are waiting to be published.",
     "files": [
       "src/app/CommandPalette.tsx"
+    ]
+  },
+  "qvvtb40s": {
+    "message": "Each one is a copy: it stays on this computer too. None is sent unless you tick it.",
+    "description": "Under Keys in the step “What it will be handed”, above the keys' tick boxes.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "qvwnqm75": {
@@ -26306,6 +27342,13 @@
       "src/features/preview/PreviewPane.tsx"
     ]
   },
+  "r0fmwyr4": {
+    "message": "Lets the hosted editor put the site online with Cloudflare. A copy.",
+    "description": "Under the tick box “The Cloudflare key, ending in …” in the dialog “Host the editor online”. “A copy”: the key stays on this computer too.",
+    "files": [
+      "src/features/hosting/logic.ts"
+    ]
+  },
   "r0gv5wdn": {
     "message": "Already chosen for you",
     "description": "Add a script dialog: heading over the choices made for a new script (when it loads, where, consent, pages).",
@@ -26367,6 +27410,13 @@
     "description": "Button in Save this view: closes it without saving. Keep it short.",
     "files": [
       "src/app/SidebarViews.tsx"
+    ]
+  },
+  "r1pd0cl0": {
+    "message": "No monthly cost",
+    "description": "A host's cost on its own line (a host's choice in the dialog “Host the editor online”, the plan's cost), when it costs nothing a month.",
+    "files": [
+      "src/features/hosting/logic.ts"
     ]
   },
   "r1v46ye2": {
@@ -26675,6 +27725,13 @@
     "description": "Command palette heading over the screens and pages it can jump to.",
     "files": [
       "src/app/CommandPalette.tsx"
+    ]
+  },
+  "r7buk3ky": {
+    "message": "Getting it ready",
+    "description": "First of two stages while the files are made for an editor the person starts on their own computer (the dialog “Host the editor online”).",
+    "files": [
+      "src/features/hosting/logic.ts"
     ]
   },
   "r7dxlm45": {
@@ -27140,6 +28197,13 @@
       "src/features/redirects/AddManyDialog.tsx"
     ]
   },
+  "rj0b8t3m": {
+    "message": "Couldn’t back up the editor",
+    "description": "Toast title when Back up on the Online screen's Editor online card failed; the reason follows. The editor is the hosted app.",
+    "files": [
+      "src/features/hosting/EditorOnline.tsx"
+    ]
+  },
   "rj17sstf": {
     "message": "agent.md (a short guide for agents)",
     "description": "Search & AI, an item in the list of what the site publishes for AI agents (“This site publishes …”). agent.md is a file name.",
@@ -27203,6 +28267,20 @@
       "src/features/brand/Specimen.tsx"
     ]
   },
+  "rkrmnzqw": {
+    "message": "Keep going in the background",
+    "description": "Button in the dialog “Host the editor online” while the editor is put online: closes the dialog, and the work goes on.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
+  "rks64n0a": {
+    "message": "The hosted editor is removed",
+    "description": "Title of the dialog “Remove the hosted editor” once it is removed.",
+    "files": [
+      "src/features/hosting/RemoveEditorDialog.tsx"
+    ]
+  },
   "rl45ngs8": {
     "message": "This page changed outside the app. The form shows the latest version.",
     "description": "Brief note above the form after the page's file changed outside Galley (in a code editor, say).",
@@ -27264,6 +28342,13 @@
     "description": "Forms: heading of the form builder's tab for where submissions are sent (the destinations).",
     "files": [
       "src/features/forms/destinations/Destinations.tsx"
+    ]
+  },
+  "rlu18np8": {
+    "message": "Couldn’t start removing it",
+    "description": "Error in the dialog “Remove the hosted editor” when removing couldn't start; the reason follows.",
+    "files": [
+      "src/features/hosting/RemoveEditorDialog.tsx"
     ]
   },
   "rm314w6b": {
@@ -27441,6 +28526,13 @@
       "src/features/seo/BatchDialog.tsx"
     ]
   },
+  "roltzcbj": {
+    "message": "Deleted",
+    "description": "Heading in the dialog “Remove the hosted editor” over the numbered list of what will be deleted, where the host didn't say where it is.",
+    "files": [
+      "src/features/hosting/RemoveEditorDialog.tsx"
+    ]
+  },
   "rp2s7oln": {
     "message": "Add at least one page.",
     "description": "New-site steps, Sound and look step: shown when the list of pages the site should have is empty.",
@@ -27474,6 +28566,13 @@
     "description": "Under the next step “Rebuild the page-builder pages”. {count} is how many pages. Sections are the site's own building blocks for pages.",
     "files": [
       "src/features/import/logic.ts"
+    ]
+  },
+  "rpxdmupo": {
+    "message": "Can’t be reached",
+    "description": "The hosted editor's state on the Online screen's Editor online card: it doesn't answer. Short.",
+    "files": [
+      "src/features/hosting/logic.ts"
     ]
   },
   "rpz34t0s": {
@@ -27665,6 +28764,13 @@
       "src/features/redirects/RedirectTable.tsx"
     ]
   },
+  "ruo0o772": {
+    "message": "A name at your domain’s provider",
+    "description": "A row in the list of what is created on a host: a DNS record, said plainly, at the company that runs the person's domain.",
+    "files": [
+      "src/features/hosting/logic.ts"
+    ]
+  },
   "ruo6j8dq": {
     "message": "Videos",
     "description": "Screen reader name of the videos being made or waiting to be saved, at the top of Media.",
@@ -27812,6 +28918,13 @@
       "src/features/install/setup/DetailsStep.tsx"
     ]
   },
+  "rza718tx": {
+    "message": "Deleted",
+    "description": "Heading in the dialog “Remove the hosted editor” over what will be deleted.",
+    "files": [
+      "src/features/hosting/RemoveEditorDialog.tsx"
+    ]
+  },
   "rzapt3ow": {
     "message": "Back",
     "description": "Set the redirects on Cloudflare dialog: back from the plan to the account and domains. Short.",
@@ -27845,6 +28958,13 @@
     "description": "Forms, Use this form: when {count} section types (two or more) on the site can show a form, and the first is offered. {section} is its name (Contact, Form). {fit} is this when it is made for this form, any when it shows any form, other when it is made for another form, named by {form} (its id, such as newsletter).",
     "files": [
       "src/features/forms/logic/embed.ts"
+    ]
+  },
+  "rzyo1qmt": {
+    "message": "Close",
+    "description": "Button that closes the dialog “Host the editor online” after it failed. Short.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "s03xyoan": {
@@ -27924,11 +29044,25 @@
       "src/features/plugins/PluginsScreen.tsx"
     ]
   },
+  "s28mtega": {
+    "message": "Open the page",
+    "description": "Button under a step the person does by hand (hosting the editor): opens the host's page for that step in a new tab. Short.",
+    "files": [
+      "src/features/hosting/parts.tsx"
+    ]
+  },
   "s2ljo91i": {
     "message": "When one more starts, the one used longest ago stops",
     "description": "Hint under the Running at once field in App settings › Previews.",
     "files": [
       "src/screens/settings/PreviewsSection.tsx"
+    ]
+  },
+  "s2prgn6r": {
+    "message": "Not known",
+    "description": "The hosted editor's state on the Online screen's Editor online card, when it couldn't be checked. Short.",
+    "files": [
+      "src/features/hosting/logic.ts"
     ]
   },
   "s2xtvwts": {
@@ -28022,6 +29156,13 @@
       "src/features/chat/undone.ts"
     ]
   },
+  "s4x3w5es": {
+    "message": "{host} needs an access key so this app can see what your account can do — and, once you say yes, create the editor there.",
+    "description": "Step Connect of the dialog “Host the editor online”, above the key fields. {host} is the host's name (Fly.io, Google Cloud…). The editor is the app.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "s4ymees1": {
     "message": "An editor or owner can add or change custom code. It stays as it is.",
     "description": "Forms, After sending, Run custom code: in place of the code, for a Contributor (whose role doesn't include build mode). Editor and owner are roles.",
@@ -28071,6 +29212,13 @@
       "src/features/deploy/Domain.tsx"
     ]
   },
+  "s63f37hv": {
+    "message": "Creating it on your account",
+    "description": "First of three stages shown while the editor is put online on a host (the dialog “Host the editor online”): making it on the person's account there.",
+    "files": [
+      "src/features/hosting/logic.ts"
+    ]
+  },
   "s657a0fb": {
     "message": "Outdated",
     "description": "Option of the Languages screen's status filter: pages whose translation was made from an older version of the original.",
@@ -28104,6 +29252,13 @@
     "description": "The Publish dialog's main button while it schedules. Short.",
     "files": [
       "src/features/proof/PublishDialog.tsx"
+    ]
+  },
+  "s6u8bn7r": {
+    "message": "Nothing is created on an account. You start the editor yourself with the files below.",
+    "description": "In the step “Check the plan”, for an editor the person runs on their own computer. The files are listed under it.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "s7ljlo8x": {
@@ -28174,6 +29329,13 @@
     "description": "Button on Bring your WordPress site's first step that goes on to the second.",
     "files": [
       "src/features/import/ImportScreen.tsx"
+    ]
+  },
+  "s9kwcp1t": {
+    "message": "Its address and choices",
+    "description": "Title of the dialog “Host the editor online”, step 3: the hosted editor's address and the host's choices.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "s9lc4gxa": {
@@ -28372,6 +29534,13 @@
       "src/features/redirects/RedirectsScreen.tsx"
     ]
   },
+  "sdyhksc7": {
+    "message": "Couldn’t start creating the editor",
+    "description": "Error in the dialog “Host the editor online” when creating the hosted editor (the app) couldn't start; the reason follows.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "se34ydzx": {
     "message": "is",
     "description": "Form builder, a destination's condition: the word between the field and the answer, read as “<field> is <answer>”. Lower case. Short.",
@@ -28426,6 +29595,13 @@
     "description": "Forms: heading of the form builder's tab for what happens once a form is sent.",
     "files": [
       "src/features/forms/after/AfterSending.tsx"
+    ]
+  },
+  "sfu9n4i2": {
+    "message": "Open the server page",
+    "description": "Button after backing up a hosted editor whose host can't copy its disk: opens the editor's People and server page, where its backup is downloaded.",
+    "files": [
+      "src/features/hosting/EditorOnline.tsx"
     ]
   },
   "sfygyt9s": {
@@ -28545,6 +29721,13 @@
     "description": "Inbox: title of the error shown when the chosen form's submissions can't be loaded.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "siam2242": {
+    "message": "Back up",
+    "description": "Button on the Online screen's Editor online card: copies the hosted editor's disk on its host, or offers its backup. Short.",
+    "files": [
+      "src/features/hosting/EditorOnline.tsx"
     ]
   },
   "sid3oy0c": {
@@ -28708,11 +29891,25 @@
       "src/features/media/storage/ConnectBucketDialog.tsx"
     ]
   },
+  "sm5cns8o": {
+    "message": "Remove the editor at {address}?",
+    "description": "Title of the dialog that removes a hosted editor (the app, running on a host). {address} is its address (cms.example.com).",
+    "files": [
+      "src/features/hosting/RemoveEditorDialog.tsx"
+    ]
+  },
   "sm8mct3j": {
     "message": "{count, plural, other {View all #}}",
     "description": "Button on Search & AI's Overview tab that opens the Competitors tab. {count} is how many content gaps there are. Keep it short.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "smgmbx2u": {
+    "message": "Create the editor",
+    "description": "Main button in the step “Check the plan”: creates the hosted editor on the host. The editor is the app. Short.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "smp5ue4p": {
@@ -28827,6 +30024,13 @@
       "src/features/redirects/WhereCard.tsx"
     ]
   },
+  "sph02suv": {
+    "message": "This has to be fixed before the editor can be created:",
+    "description": "Above what an access key can't do (in the host's words), in the dialog “Host the editor online”, when that stops the editor (the app) being created.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "spui8gvo": {
     "message": "Paste its address, or drop an export file. Nothing on the old site changes — this only reads what it shows visitors.",
     "description": "Under the first step's heading in Bring your WordPress site.",
@@ -28846,6 +30050,13 @@
     "description": "Chip on a plugin's card in the Plugins screen's Directory: what it adds (an action the assistant can take in chat). Keep it short.",
     "files": [
       "src/features/plugins/directory.ts"
+    ]
+  },
+  "sq8vih6o": {
+    "message": "Done",
+    "description": "Button that closes the dialog “Host the editor online” once the editor is online. Short.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "sqq1o083": {
@@ -29156,6 +30367,13 @@
       "src/features/brand/Start.tsx"
     ]
   },
+  "swn0md6g": {
+    "message": "The plan was more than fifteen minutes old, so it was made again. Check it once more.",
+    "description": "In the step “Check the plan” of the dialog “Host the editor online”, when the plan (what will be created, and its cost) had to be made again.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "swpdy3hu": {
     "message": "Edit the whole file as text",
     "description": "Tooltip of the Source option above an entry's form.",
@@ -29443,6 +30661,13 @@
       "src/features/redirects/words.ts"
     ]
   },
+  "t2cpmtps": {
+    "message": "What you’ll do",
+    "description": "Heading in the step “Check the plan” over the steps to start the editor on the person's own computer.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "t2dl22i0": {
     "message": "Kind",
     "description": "Label in a site's Details dialog, beside the site's framework and its version (such as Astro 5.2). Keep it short.",
@@ -29476,6 +30701,13 @@
     "description": "Status bar: the connection to the app's server dropped and the app is trying again.",
     "files": [
       "src/app/StatusBar.tsx"
+    ]
+  },
+  "t3j27ng5": {
+    "message": "Couldn’t open the preview",
+    "description": "Toast title when a link to the site's preview (on a hosted editor) couldn't be opened in a new tab; the reason follows.",
+    "files": [
+      "src/features/hosting/previewLinks.tsx"
     ]
   },
   "t3l6kuez": {
@@ -29609,6 +30841,13 @@
     "description": "Error title when removing the redirects from Cloudflare failed. The reason follows.",
     "files": [
       "src/features/redirects/CloudflareDialog.tsx"
+    ]
+  },
+  "t6870dti": {
+    "message": "A few steps by hand",
+    "description": "Title of the dialog “Host the editor online” when the editor is created but the person has steps to do themselves.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "t6a4czox": {
@@ -29898,6 +31137,13 @@
       "src/screens/sites/SitesScreen.tsx"
     ]
   },
+  "tba53v8x": {
+    "message": "To version {to}. Its disk and everything on it stay as they are.",
+    "description": "Under the Upgrade button on the Online screen's Editor online card, when its version now isn't known. {to} is the version it would get (“0.1.0”). Its disk keeps the editor's files.",
+    "files": [
+      "src/features/hosting/logic.ts"
+    ]
+  },
   "tbltvjmy": {
     "message": "More for {label}",
     "description": "Form builder: screen reader label of the button that opens a field's menu. {label} is the field's label.",
@@ -30120,6 +31366,13 @@
     "description": "A next step on the WordPress import's report when the import was stopped part-way.",
     "files": [
       "src/features/import/logic.ts"
+    ]
+  },
+  "tfgud80o": {
+    "message": "Couldn’t make the plan",
+    "description": "Error in the dialog “Host the editor online” when the plan (what will be created, and its cost) couldn't be made; the reason follows.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "tfkqiwbn": {
@@ -30533,6 +31786,13 @@
     "description": "Forms, Where it goes: under “Submissions don’t go anywhere yet.”.",
     "files": [
       "src/features/forms/destinations/Destinations.tsx"
+    ]
+  },
+  "toks25o0": {
+    "message": "Nothing else leaves this computer. Whoever opens the editor’s setup link creates its owner’s account, and the editor gets its own key for the repository — this computer’s aren’t copied.",
+    "description": "At the end of the step “What it will be handed”. The setup link opens the hosted editor's first run; owner is a role (Owner); the editor is the app.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "tovyif7r": {
@@ -30969,6 +32229,13 @@
       "src/features/preview/PreviewPane.tsx"
     ]
   },
+  "txmp2tmq": {
+    "message": "Choose the account the editor goes in.",
+    "description": "Error under the Account menu in the dialog “Host the editor online”: an account on the host (Fly.io, Google Cloud…). The editor is the app.",
+    "files": [
+      "src/features/hosting/logic.ts"
+    ]
+  },
   "txpo639k": {
     "message": "From the list",
     "description": "Redirects: heading over the host's redirect file as the list would write it. Short.",
@@ -31088,6 +32355,13 @@
       "src/features/content/fields/ImageField.tsx"
     ]
   },
+  "u00g2nbq": {
+    "message": "Starting…",
+    "description": "The button “Remove the hosted editor” while removing starts. Short.",
+    "files": [
+      "src/features/hosting/RemoveEditorDialog.tsx"
+    ]
+  },
   "u011qabo": {
     "message": "Didn’t come across",
     "description": "Heading on the WordPress import's report over what the import couldn't bring.",
@@ -31116,6 +32390,13 @@
       "src/features/brand/Specimen.tsx"
     ]
   },
+  "u1bk4oko": {
+    "message": "Open first run",
+    "description": "Button that opens the hosted editor's first run (its one-time setup page) in a new tab. Glossary term “First run”.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "u1bvat8f": {
     "message": "{count, plural, other {Up to # pages. The rest stay on the list for later.}}",
     "description": "Hint under “Write at most” in the assistant's writing dialog (Search & AI). {count} is how many pages could be written (always more than one).",
@@ -31128,6 +32409,13 @@
     "description": "App settings: toast title when signing out fails; the body is the server's reason.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
+    ]
+  },
+  "u1ojrmg2": {
+    "message": "The three names",
+    "description": "Screen reader name of the list of the hosted editor's three addresses (its own, the preview's, the live comparison's).",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "u1q09a5j": {
@@ -31480,6 +32768,13 @@
       "src/features/media/video/VideoJobs.tsx"
     ]
   },
+  "u915oipm": {
+    "message": "Using the key this app was started with, ending in {hint}.",
+    "description": "In the dialog “Host the editor online”, step Connect, when the key came from this app's start-up settings. {hint} is its last four characters (“cf01”).",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "u91y3k7t": {
     "message": "Undo",
     "description": "Toast button that brings back the main text as it was before Put back. Short.",
@@ -31613,6 +32908,13 @@
       "src/features/content/fields/items/ItemCard.tsx"
     ]
   },
+  "ub90fpas": {
+    "message": "Keep it",
+    "description": "Button in the dialog “Remove the hosted editor”: closes it without removing anything. Short.",
+    "files": [
+      "src/features/hosting/RemoveEditorDialog.tsx"
+    ]
+  },
   "ubb7tlmd": {
     "message": "Users › Profile › Application passwords",
     "description": "WordPress's menu path to where application passwords are made, quoted in Bring your WordPress site. Use the labels WordPress shows in your language (Users, then Profile, then its Application passwords section); › joins them.",
@@ -31648,11 +32950,32 @@
       "src/features/install/setup/SetupScreen.tsx"
     ]
   },
+  "uc743zih": {
+    "message": "Nothing from this site is handed over. The editor’s first run asks for what it needs.",
+    "description": "In the dialog “Host the editor online”, step “Check the plan”, under “What it will be handed”, when everything was turned off. First run is the hosted editor's one-time setup page.",
+    "files": [
+      "src/features/hosting/parts.tsx"
+    ]
+  },
+  "uce0m65m": {
+    "message": "Host the editor online",
+    "description": "Button on the Online screen's Editor online card that opens the guided setup. Glossary term “Host the editor online”.",
+    "files": [
+      "src/features/hosting/EditorOnline.tsx"
+    ]
+  },
   "ucf6grbp": {
     "message": "Couldn’t make that image",
     "description": "Error title in the image generator when making images failed.",
     "files": [
       "src/features/media/GeneratePanel.tsx"
+    ]
+  },
+  "uci8dkeg": {
+    "message": "Created in “{account}” on {host}.",
+    "description": "In the dialog “Host the editor online”, when the person has one account on the host. {account} is its name, {host} the host's (Fly.io, Google Cloud…).",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "ucibo3rh": {
@@ -31683,6 +33006,20 @@
       "src/features/seo/EntryPanel.tsx"
     ]
   },
+  "ud0emkaj": {
+    "message": "On your domains:",
+    "description": "Before addresses on the person's own domains, to pick for the hosted editor instead of typing one.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
+  "ud418zc0": {
+    "message": "Close",
+    "description": "Button that closes the dialog “Remove the hosted editor” once removing has finished. Short.",
+    "files": [
+      "src/features/hosting/RemoveEditorDialog.tsx"
+    ]
+  },
   "ud9rsgyl": {
     "message": "Text on the paper and on a sheet, a button, the current place in the sidebar, the assistant’s field, proof stamps, people, focus and the table, all drawn in this theme.",
     "description": "Screen reader description of the Themes screen's sample. Paper, sheet and table are theme colors and surfaces; proof stamps are the small badges on Proof.",
@@ -31695,6 +33032,13 @@
     "description": "Toast body under “Bucket connected”. {named} is yes when {store} holds the bucket's service, such as Cloudflare R2.",
     "files": [
       "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
+  "udi49kwe": {
+    "message": "A network of its own",
+    "description": "A row in the list of what is created on a host: a private network made for the hosted editor alone (Google Cloud).",
+    "files": [
+      "src/features/hosting/logic.ts"
     ]
   },
   "udll9tvp": {
@@ -31752,6 +33096,13 @@
     "description": "Title of the setup dialog and its button for going back to the account step after a failure. {noun} is team on Vercel, account on Cloudflare.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "ueribfbm": {
+    "message": "Type {address} to confirm",
+    "description": "Label of the field in the dialog “Remove the hosted editor” where the person types the editor's address to say yes. {address} is it (cms.example.com).",
+    "files": [
+      "src/features/hosting/RemoveEditorDialog.tsx"
     ]
   },
   "uf29y1ba": {
@@ -31845,6 +33196,13 @@
       "src/features/install/setup/DetailsStep.tsx"
     ]
   },
+  "uhuwac6n": {
+    "message": "Where on {host} it’s created.",
+    "description": "Under the field Account. {host} is the host's name (Fly.io, Google Cloud…).",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "uic0z43j": {
     "message": "{count, plural, one {# rule} other {# rules}}",
     "description": "Toast after removing a form field: how many “show only when…” rules named it and went with it. Part of a list, such as “2 rules and 1 mapping”.",
@@ -31934,6 +33292,13 @@
     "description": "Field settings: a section that opens, with the name the answer is sent under and where a value comes from.",
     "files": [
       "src/features/forms/inspector/FieldInspector.tsx"
+    ]
+  },
+  "ukmumywq": {
+    "message": "Check",
+    "description": "Button beside an access key's field in the dialog “Host the editor online”: asks the host what the key can do. Short.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "uknji9tu": {
@@ -32116,6 +33481,13 @@
     "description": "Command palette heading over the other sites it can switch to. Sites is a glossary term.",
     "files": [
       "src/app/CommandPalette.tsx"
+    ]
+  },
+  "upcvs7eo": {
+    "message": "You start it on a computer of your own",
+    "description": "Under a host's name in the dialog “Host the editor online”: the person starts the editor on a computer of their own, with files this app gives them.",
+    "files": [
+      "src/features/hosting/logic.ts"
     ]
   },
   "upvjxnbu": {
@@ -32419,6 +33791,13 @@
       "src/features/plugins/PluginsScreen.tsx"
     ]
   },
+  "ux3lwxo7": {
+    "message": "Start it on your computer",
+    "description": "Title of the dialog “Host the editor online” when the files are ready to start the editor on the person's own computer.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "ux55m35q": {
     "message": "Dismiss",
     "description": "Tooltip of the × that removes a video from the list at the top of Media. Short.",
@@ -32494,6 +33873,13 @@
     "description": "Heading of the list of scheduled releases on Proof: how many there are.",
     "files": [
       "src/features/proof/ScheduledList.tsx"
+    ]
+  },
+  "uy8y0ja6": {
+    "message": "Live comparison",
+    "description": "In the list of the hosted editor's three addresses: the live comparison's (to compare changes with the live site). Short.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "uybvbdpo": {
@@ -32783,6 +34169,13 @@
       "src/features/scripts/ScriptsScreen.tsx"
     ]
   },
+  "v40sjrqu": {
+    "message": "I’ve started it — check",
+    "description": "Button in the dialog “Host the editor online”, after the steps to start the editor on the person's own computer: checks that it answers.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "v4cwwcdk": {
     "message": "None of the repository’s copies are removed: {count, plural, =1 {the file is} other {all # are}} still used by {users}.",
     "description": "In the dialog before moving the site's files out of its repository, when every copy stays. {count} is how many files stay; {users} is a comma list of the files that still use them.",
@@ -33028,6 +34421,13 @@
       "src/features/plugins/PluginDirectory.tsx"
     ]
   },
+  "v9ngsg9y": {
+    "message": "Finish setting it up",
+    "description": "Button on the Online screen's Editor online card: opens the hosted editor's first run (its one-time setup page) in a new tab.",
+    "files": [
+      "src/features/hosting/EditorOnline.tsx"
+    ]
+  },
   "v9pyedcq": {
     "message": "Drop the file it saves (it ends in .xml) here.",
     "description": "Step 3 of how to export a WordPress site. Keep “.xml”.",
@@ -33105,6 +34505,13 @@
       "src/features/content/fields/ImageField.tsx"
     ]
   },
+  "vb0hv50w": {
+    "message": "Remove what was created",
+    "description": "Button on the Online screen's Editor online card when putting the editor online stopped half-way: removes what the host made.",
+    "files": [
+      "src/features/hosting/EditorOnline.tsx"
+    ]
+  },
   "vb85pc3s": {
     "message": "The proposal",
     "description": "Search & AI, link to the llms.txt proposal (the document that describes it).",
@@ -33138,6 +34545,13 @@
     "description": "Sidebar item and command palette entry: third-party code added to the site's pages. Glossary term.",
     "files": [
       "src/app/nav.ts"
+    ]
+  },
+  "vbwpszlt": {
+    "message": "Couldn’t check the editor",
+    "description": "Toast title when checking whether the hosted editor answers failed; the reason follows. The editor is the hosted app.",
+    "files": [
+      "src/features/hosting/EditorOnline.tsx"
     ]
   },
   "vbxrbh7p": {
@@ -33728,6 +35142,13 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "vrvlksth": {
+    "message": "Kept",
+    "description": "Heading in the dialog “Remove the hosted editor” over what stays after removing it (the host's own account, the site's repository).",
+    "files": [
+      "src/features/hosting/RemoveEditorDialog.tsx"
+    ]
+  },
   "vrygrdio": {
     "message": "Title",
     "description": "Scripts, Consent: the field for the consent banner's title.",
@@ -34001,6 +35422,13 @@
       "src/screens/site-settings/ConnectionsSection.tsx"
     ]
   },
+  "vy41h6zi": {
+    "message": "Edit this site from any browser, not just this computer. The editor runs on your own account with a host, with its own sign-in: you create its first account, then invite the people who work on the site.",
+    "description": "On the Online screen's Editor online card when the site has no hosted editor yet. The editor is the app; a host is a company like Fly.io.",
+    "files": [
+      "src/features/hosting/EditorOnline.tsx"
+    ]
+  },
   "vyajt8d7": {
     "message": "Read it from this site",
     "description": "Button on the Brand screen that reads the brand from the site's own pages and code.",
@@ -34083,6 +35511,13 @@
     "description": "Button that saves someone's new e-mail, in People. Keep it short.",
     "files": [
       "src/features/accounts/People.tsx"
+    ]
+  },
+  "w00c1da2": {
+    "message": "Couldn’t finish",
+    "description": "Heading of the failure on the Online screen's Editor online card when a step on the hosted editor failed; the host's reason follows.",
+    "files": [
+      "src/features/hosting/EditorOnline.tsx"
     ]
   },
   "w02mydhz": {
@@ -34232,6 +35667,13 @@
       "src/features/forms/logic/fieldTypes.ts"
     ]
   },
+  "w39ssgse": {
+    "message": "The site’s settings now note the editor’s address. That change shows in Proof, to publish like any other.",
+    "description": "In the dialog “Host the editor online” once the editor is online. The site's settings are its settings file (Site settings); Proof is the screen of changes waiting to be published.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "w3d5y2wa": {
     "message": "Your account",
     "description": "The Your account screen's name (a glossary term): its breadcrumb, window title and heading.",
@@ -34377,6 +35819,13 @@
     "description": "Screen reader name of the Copy button beside the site's live address on the Online screen.",
     "files": [
       "src/features/deploy/Online.tsx"
+    ]
+  },
+  "w66wc2u3": {
+    "message": "It’s created on {host}. A few things are left for you to do.",
+    "description": "In the dialog “Host the editor online” when the host has created the editor but steps are left for the person. {host} is the host's name (Fly.io, Google Cloud…).",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "w688vgd2": {
@@ -34636,6 +36085,13 @@
     "description": "Shown on the confirm button, in place of its label, while a site, or a group, is being removed. Keep it short.",
     "files": [
       "src/screens/sites/SitesScreen.tsx"
+    ]
+  },
+  "wcmxr0pm": {
+    "message": "What you’ll do by hand",
+    "description": "Heading in the step “Check the plan” over the steps the host's access key can't do, which the person does themselves.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "wcq01etp": {
@@ -34939,6 +36395,13 @@
       "src/features/forms/inspector/FieldInspector.tsx"
     ]
   },
+  "wk0sm5u3": {
+    "message": "The editor’s address",
+    "description": "Field label in the dialog “Host the editor online”: the hosted editor's web address. The editor is the app.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "wk8xyk7i": {
     "message": "The others who use this editor see your new name from now on.",
     "description": "Toast body after saving your name in Your account, for a Contributor (who doesn't publish). \"This editor\" is the hosted app.",
@@ -34951,6 +36414,13 @@
     "description": "Empty state of the Languages screen while the site has only one content language.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "wk9su9yk": {
+    "message": "It was set up from another computer, so it can be opened here, but upgraded or removed only from there or on the host itself.",
+    "description": "On the Online screen's Editor online card when another computer put this hosted editor online.",
+    "files": [
+      "src/features/hosting/EditorOnline.tsx"
     ]
   },
   "wkbensi6": {
@@ -35238,6 +36708,13 @@
     "description": "Scripts, on a site without the site kit: under the heading. “Set it up for me” is the button below; Proof is the screen of changes waiting to be published.",
     "files": [
       "src/features/forms/file/SetupState.tsx"
+    ]
+  },
+  "wqv2ci2g": {
+    "message": "Give it these permissions, in this order:",
+    "description": "Above the host's own list of permissions an access key needs, in the dialog “Host the editor online”.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "wr57yewq": {
@@ -36276,6 +37753,13 @@
       "src/features/wizard/steps.tsx"
     ]
   },
+  "xer0yx7e": {
+    "message": "The assistant’s key, ending in {hint}",
+    "description": "A tick box in the dialog “Host the editor online”, step “What it will be handed”: hand this key to the hosted editor. {hint} is the key's last four characters (“9f3a”). The assistant is the AI you chat with.",
+    "files": [
+      "src/features/hosting/logic.ts"
+    ]
+  },
   "xeuoqxdr": {
     "message": "No sites in “{folder}”.",
     "description": "Add sites from a folder, when the folder has no sites in it. {folder} is the folder's name.",
@@ -36358,6 +37842,13 @@
     "description": "Title of the dialog that asks before removing the redirects this app set on Cloudflare.",
     "files": [
       "src/features/redirects/CloudflareDialog.tsx"
+    ]
+  },
+  "xh47qwji": {
+    "message": "Its subnet",
+    "description": "A row in the list of what is created on a host: the subnet of the editor's own network (Google Cloud).",
+    "files": [
+      "src/features/hosting/logic.ts"
     ]
   },
   "xh7w6v9t": {
@@ -36479,6 +37970,13 @@
       "src/screens/site-home/SiteHomeScreen.tsx"
     ]
   },
+  "xl8y3lgh": {
+    "message": "A certificate",
+    "description": "A row in the list of what is created on a host: the HTTPS certificate for the hosted editor's address.",
+    "files": [
+      "src/features/hosting/logic.ts"
+    ]
+  },
   "xlgt3b6h": {
     "message": "Named by {site}",
     "description": "Heading over the plugins a site's own settings file names, on the Plugins screen. {site} is the site's name, like \"Lind Studio\".",
@@ -36542,11 +38040,32 @@
       "src/screens/site-settings/ConnectionsSection.tsx"
     ]
   },
+  "xn4dxqbe": {
+    "message": "What the new editor gets from this site, so it opens ready to work. Turn off anything it shouldn’t have.",
+    "description": "Step “What it will be handed” of the dialog “Host the editor online”, above switches for what the new hosted editor (the app) gets from this site.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
+  "xn9yxd8m": {
+    "message": "Backing up…",
+    "description": "The Back up button on the Online screen's Editor online card while it works. Short.",
+    "files": [
+      "src/features/hosting/EditorOnline.tsx"
+    ]
+  },
   "xncyr2c7": {
     "message": "The bucket policy",
     "description": "Screen reader name of the bucket policy text to paste (Amazon S3).",
     "files": [
       "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
+  "xne9lkxv": {
+    "message": "A firewall rule",
+    "description": "A row in the list of what is created on a host: a firewall rule that lets web traffic in (Google Cloud).",
+    "files": [
+      "src/features/hosting/logic.ts"
     ]
   },
   "xnf8tna3": {
@@ -36647,11 +38166,25 @@
       "src/features/forms/inspector/FormSettings.tsx"
     ]
   },
+  "xpvjwno3": {
+    "message": "Hide",
+    "description": "Button on a file holding a one-time code (hosting the editor on your own computer): hides its text again. Short.",
+    "files": [
+      "src/features/hosting/parts.tsx"
+    ]
+  },
   "xpwp1pza": {
     "message": "Couldn’t use that address",
     "description": "Title of the own-domain dialog after attaching the domain failed.",
     "files": [
       "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "xqh69f5l": {
+    "message": "Open its server page",
+    "description": "Button beside the warning in the dialog “Remove the hosted editor”: opens the hosted editor's People and server page, where its backup is downloaded. Short.",
+    "files": [
+      "src/features/hosting/RemoveEditorDialog.tsx"
     ]
   },
   "xqq9ts3e": {
@@ -36757,6 +38290,13 @@
     "description": "A country in the menu of regions to fetch search data for (Search & AI).",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "xshljx94": {
+    "message": "Starting…",
+    "description": "The button “Create the editor” (or “Get the files”) while creating starts. Short.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "xsj3csgb": {
@@ -37088,6 +38628,13 @@
       "src/features/forms/inspector/FormSettings.tsx"
     ]
   },
+  "y0e09aib": {
+    "message": "Remove the hosted editor",
+    "description": "Button on the Online screen's Editor online card: opens the dialog that removes the hosted editor and what was created for it.",
+    "files": [
+      "src/features/hosting/EditorOnline.tsx"
+    ]
+  },
   "y0joorxa": {
     "message": "Enter the passphrase the backup was sealed with.",
     "description": "Error under the Passphrase field when restoring a backup, when it is empty. The passphrase seals the backup file; it is not the sign-in password.",
@@ -37319,6 +38866,13 @@
       "src/features/i18n/EditorLocaleBar.tsx"
     ]
   },
+  "y67tuh7t": {
+    "message": "Later",
+    "description": "Button in the dialog “Host the editor online” that closes it, leaving the steps by hand for later (the Online screen keeps them). Short.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "y6cjw5zy": {
     "message": "Other addresses allowed to send",
     "description": "Capture settings dialog: label of the box for more web addresses that may send submissions.",
@@ -37382,6 +38936,13 @@
       "src/features/forms/after/ActionBody.tsx"
     ]
   },
+  "y7zeswfy": {
+    "message": "Host the editor online",
+    "description": "Title of the dialog's first step: choose where the editor runs. Glossary term “Host the editor online”.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "y84a4a4g": {
     "message": "in the site, {file}",
     "description": "Brand screen, after a file's kind and size: where the file is kept. {file} is its path in the site, such as galley/brand/sources/logo.svg. Lower case.",
@@ -37396,11 +38957,25 @@
       "src/screens/sites/SiteViews.tsx"
     ]
   },
+  "y8874f7c": {
+    "message": "Couldn’t put the editor online",
+    "description": "Title of the dialog “Host the editor online” when putting the editor online failed.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "y88b3ghg": {
     "message": "It works once, and stops working {when}. It isn’t shown again: {kind, select, invitation {to send a new one, take this invitation back and invite them again.} other {to get another, make a new one here.}}",
     "description": "Under a one-time link in People, which is shown only this once. {when} is how long until it stops working, as Intl says it: “in 7 days”, “in 45 minutes”, or “now”. The last sentence says how to get another: for an invitation, take it back and invite the person again; for a new-password link, make a new one.",
     "files": [
       "src/features/accounts/parts.tsx"
+    ]
+  },
+  "y8aww9au": {
+    "message": "An address",
+    "description": "A row in the list of what is created on a host: the internet (IP) address the hosted editor answers at.",
+    "files": [
+      "src/features/hosting/logic.ts"
     ]
   },
   "y8do5gj7": {
@@ -37921,6 +39496,13 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "yjbfvdel": {
+    "message": "What will be created",
+    "description": "Heading in the step “Check the plan” over what will be made on the host.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "yjdmhytv": {
     "message": "Not started",
     "description": "State of a page in the rebuild-all queue after it was stopped before this page. Keep it short.",
@@ -37947,6 +39529,13 @@
     "description": "Button in the media storage dialog; asks before moving. Cloudflare Images is a product name.",
     "files": [
       "src/features/media/storage/MoveFiles.tsx"
+    ]
+  },
+  "yk2bi8zy": {
+    "message": "The editor isn’t answering yet. Check the steps, give it a minute, then check again.",
+    "description": "In the dialog “Host the editor online” after “I’ve done these — check”, when the hosted editor (the app) doesn't answer yet.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "yk39ebl3": {
@@ -38171,6 +39760,13 @@
     "description": "Screen reader name of the folding card, on a page built from sections, with the fields for search results and shared links.",
     "files": [
       "src/features/content/SharingCard.tsx"
+    ]
+  },
+  "ypf5lggl": {
+    "message": "Couldn’t start the upgrade",
+    "description": "Toast title when Upgrade on the Online screen's Editor online card couldn't start; the reason follows.",
+    "files": [
+      "src/features/hosting/EditorOnline.tsx"
     ]
   },
   "ypmnr1yn": {
@@ -38444,6 +40040,13 @@
     "description": "Error title in the new-site steps when the list of starters couldn't be loaded.",
     "files": [
       "src/features/wizard/steps.tsx"
+    ]
+  },
+  "ywsac2qn": {
+    "message": "Waiting for first run",
+    "description": "The hosted editor's state on the Online screen's Editor online card: it runs, but nobody has opened its first run (its one-time setup page) yet. Short.",
+    "files": [
+      "src/features/hosting/logic.ts"
     ]
   },
   "ywsp7o2p": {
@@ -38747,6 +40350,13 @@
       "src/features/forms/embed/UseThisForm.tsx"
     ]
   },
+  "z5zkp2v6": {
+    "message": "Upgrade to {version}",
+    "description": "Button on the Online screen's Editor online card: puts this app's newer version on the hosted editor. {version} is that version (“0.1.0”).",
+    "files": [
+      "src/features/hosting/EditorOnline.tsx"
+    ]
+  },
   "z64x7nv8": {
     "message": "Preview starting",
     "description": "Chip on a site: its preview (the site's own dev server) is starting on this computer.",
@@ -38836,6 +40446,13 @@
     "description": "App settings › You, when the person signed in has no name set. <link> is a link to the Your account screen (glossary term).",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
+    ]
+  },
+  "z819rv6g": {
+    "message": "Couldn’t open first run",
+    "description": "Toast title when the hosted editor's first run (its one-time setup page) couldn't be opened; the reason follows. First run is a screen's name.",
+    "files": [
+      "src/features/hosting/useHosting.ts"
     ]
   },
   "z81z1yph": {
@@ -38948,6 +40565,13 @@
     "description": "Under “No … yet.” for a collection whose entries are pages on the site. {label} is the collection's name, from the site's config, such as “Posts”.",
     "files": [
       "src/features/content/CollectionScreen.tsx"
+    ]
+  },
+  "z91yjjnq": {
+    "message": "See the plan",
+    "description": "Main button in the step “What it will be handed”: goes on to “Check the plan”. Short.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
   "z95poua4": {
@@ -39300,6 +40924,13 @@
       "src/features/forms/logic/actions.ts"
     ]
   },
+  "zgqw8kj4": {
+    "message": "That host isn’t offered any more",
+    "description": "In the dialog “Host the editor online” when the host chosen in step 1 has gone from the list.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "zgzua17x": {
     "message": "Save settings",
     "description": "Capture settings dialog: button that saves it.",
@@ -39361,6 +40992,13 @@
     "description": "App settings section heading: the service that makes images from a description.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
+    ]
+  },
+  "zi6ogkus": {
+    "message": "Left alone",
+    "description": "Heading in the dialog “Remove the hosted editor” over things it won't delete (each with the host's reason), like a name another site uses.",
+    "files": [
+      "src/features/hosting/RemoveEditorDialog.tsx"
     ]
   },
   "zi79hpe9": {
@@ -39832,6 +41470,13 @@
       "src/features/brand/Specimen.tsx"
     ]
   },
+  "zsmu1i5r": {
+    "message": "The editor’s address",
+    "description": "Small heading over the new hosted editor's address once it is online.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "zsvm42v0": {
     "message": "One part of the set-up is left: {step}",
     "description": "Scripts: a notice when one step of the site kit's set-up is still left. {step} is that step's name as the set-up list shows it, such as “Scripts in the layout”.",
@@ -39865,6 +41510,13 @@
     "description": "Hint under a script's setting: a sample value. {sample} is the sample, such as G-XXXXXXX.",
     "files": [
       "src/features/scripts/AddScriptDialog.tsx"
+    ]
+  },
+  "ztqecvwr": {
+    "message": "On {host} it can create the editor in {accounts}.",
+    "description": "In the dialog “Host the editor online”, step Connect, after checking a key: where on the host it can create the editor (the app). {host} is the host's name (Fly.io, Google Cloud…); {accounts} its accounts, each in quotation marks, joined with “or” (“Studio” or “Personal”).",
+    "files": [
+      "src/features/hosting/logic.ts"
     ]
   },
   "ztw5odme": {
@@ -39930,6 +41582,13 @@
       "src/features/seo/VisibilityScreen.tsx"
     ]
   },
+  "zuwv0eoc": {
+    "message": "This site also has an editor online",
+    "description": "Title of the Online screen's Editor online card when the site has a hosted editor. The editor is the app.",
+    "files": [
+      "src/features/hosting/EditorOnline.tsx"
+    ]
+  },
   "zv37g5mp": {
     "message": "{count, plural, one {# field} other {# fields}}",
     "description": "Beside “Other fields” in the form: how many there are.",
@@ -39979,6 +41638,13 @@
       "src/features/plugins/words.ts"
     ]
   },
+  "zw9ewgb0": {
+    "message": "The editor is online",
+    "description": "Title of the dialog “Host the editor online” once the hosted editor (the app) answers.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
   "zwiuxfxf": {
     "message": "New fly.io access key",
     "description": "App settings: screen reader name of the field for a new Fly.io key. Fly.io is a company name: write it as the company does, whatever the case of the English.",
@@ -39991,6 +41657,13 @@
     "description": "Toast button that opens Proof, the screen of changes waiting to be published. Glossary term.",
     "files": [
       "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "zwx250ii": {
+    "message": "Couldn’t remove all of it",
+    "description": "Heading of the failure on the Online screen's Editor online card when removing the hosted editor stopped with some of it left; the host's reason follows.",
+    "files": [
+      "src/features/hosting/EditorOnline.tsx"
     ]
   },
   "zx0k1po8": {
@@ -40124,6 +41797,13 @@
     "description": "Under “Connect the site.” when whoever runs the server set the repository when starting it.",
     "files": [
       "src/features/install/setup/SiteStep.tsx"
+    ]
+  },
+  "zzz5zu48": {
+    "message": "Choose an account",
+    "description": "The Account menu's text before one is chosen.",
+    "files": [
+      "src/features/hosting/HostEditorDialog.tsx"
     ]
   }
 }

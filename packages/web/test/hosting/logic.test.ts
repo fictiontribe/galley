@@ -9,7 +9,6 @@ import {
   choiceProblems,
   chosenAccount,
   costHeadline,
-  costPhrase,
   creationStages,
   credentialName,
   displayRepository,
@@ -171,10 +170,10 @@ describe("the answers", () => {
 
 describe("words", () => {
   it("says money roughly, never as a quote", () => {
-    expect(costPhrase(COST)).toBe("about $13 a month");
-    expect(costPhrase({ monthly: 4.5, currency: "USD" })).toBe("about $4.50 a month");
-    expect(costPhrase({ monthly: 9.99, currency: "EUR" })).toBe("about €9.99 a month");
-    expect(costPhrase({ monthly: 0, currency: "USD" })).toBe("no monthly cost");
+    expect(costHeadline(COST)).toBe("About $13 a month");
+    expect(costHeadline({ monthly: 4.5, currency: "USD" })).toBe("About $4.50 a month");
+    expect(costHeadline({ monthly: 9.99, currency: "EUR" })).toBe("About €9.99 a month");
+    expect(costHeadline({ monthly: 0, currency: "USD" })).toBe("No monthly cost");
     expect(priceDate("2026-11-23", "en-GB")).toBe("23 Nov 2026");
   });
 
@@ -204,7 +203,7 @@ describe("the card", () => {
     // A create that stopped half-way: only removing is left.
     expect(cardState({ ...STATUS, record: RECORD })).toBe("unfinished");
     expect(editorAddress({ ...STATUS, record: RECORD })).toBe("cms.example.com");
-    expect(upgradeLine({ ...STATUS, record: RECORD, runningVersion: null })).toBe("Version 0.0.9 → 0.1.0");
+    expect(upgradeLine({ ...STATUS, record: RECORD, runningVersion: null })).toBe("Version 0.0.9 → 0.1.0. Its disk and everything on it stay as they are.");
   });
 
   it("removes only when the address is typed as shown", () => {
