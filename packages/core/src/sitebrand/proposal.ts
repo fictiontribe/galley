@@ -105,7 +105,7 @@ const ROLE_WORDS: Record<ColorRole, string> = {
   "text-muted": "muted text",
   accent: "accent",
   "accent-text": "text on the accent",
-  "accent-strong": "accent hover",
+  "accent-strong": "accent, pressed",
   border: "border",
   "inverse-background": "dark ground",
   "inverse-text": "text on the dark ground",
@@ -117,6 +117,16 @@ const ROLE_WORDS: Record<ColorRole, string> = {
 
 export function roleWords(role: ColorRole): string {
   return ROLE_WORDS[role];
+}
+
+/** What `roleWords` said before, still in brand files saved then. */
+const EARLIER_ROLE_WORDS: Partial<Record<ColorRole, string>> = { "accent-strong": "accent hover" };
+
+/** A colour's name is only its role's words: the name a colour gets when nothing names it. */
+function namedByRole(name: string, role: ColorRole): boolean {
+  const words = name.toLowerCase();
+
+  return words === ROLE_WORDS[role] || words === EARLIER_ROLE_WORDS[role];
 }
 
 /** The role's key in a message's select: ICU keys can't have hyphens. */
@@ -144,14 +154,14 @@ const ROLE_KEY: Record<ColorRole, string> = {
  * site's brand file.
  */
 export function rolePhrase(role: ColorRole): Said {
-  // i18n: Brand, a colour role's name inside a sentence, in lower case, such as “for {role}” or “on the {role}”. “Ground” is a background a block of the page sits on; “accent hover” is the accent's colour when the pointer is over it.
-  return say({ id: "ufqtreyu", defaultMessage: "{role, select, background {background} surface {surface} surfaceMuted {muted surface} text {text} textMuted {muted text} accent {accent} accentText {text on the accent} accentStrong {accent hover} border {border} inverseBackground {dark ground} inverseText {text on the dark ground} positive {positive} negative {negative} notice {notice} other {colour}}" }, { role: ROLE_KEY[role] });
+  // i18n: Brand, a colour role's name inside a sentence, in lower case, such as “for {role}” or “on the {role}”. “Ground” is a background a block of the page sits on; “accent, pressed” is the accent's colour while a button is pressed.
+  return say({ id: "ufqtreyu", defaultMessage: "{role, select, background {background} surface {surface} surfaceMuted {muted surface} text {text} textMuted {muted text} accent {accent} accentText {text on the accent} accentStrong {accent, pressed} border {border} inverseBackground {dark ground} inverseText {text on the dark ground} positive {positive} negative {negative} notice {notice} other {colour}}" }, { role: ROLE_KEY[role] });
 }
 
 /** The same at the start of a sentence ("Muted text on the …"). */
 export function roleStart(role: ColorRole): Said {
-  // i18n: Brand, a colour role's name starting a sentence, such as “{role} on the background would be 2.1:1, which is hard to read.” “Ground” is a background a block of the page sits on; “accent hover” is the accent's colour when the pointer is over it.
-  return say({ id: "dw99bygc", defaultMessage: "{role, select, background {Background} surface {Surface} surfaceMuted {Muted surface} text {Text} textMuted {Muted text} accent {Accent} accentText {Text on the accent} accentStrong {Accent hover} border {Border} inverseBackground {Dark ground} inverseText {Text on the dark ground} positive {Positive} negative {Negative} notice {Notice} other {Colour}}" }, { role: ROLE_KEY[role] });
+  // i18n: Brand, a colour role's name starting a sentence, such as “{role} on the background would be 2.1:1, which is hard to read.” “Ground” is a background a block of the page sits on; “accent, pressed” is the accent's colour while a button is pressed.
+  return say({ id: "dw99bygc", defaultMessage: "{role, select, background {Background} surface {Surface} surfaceMuted {Muted surface} text {Text} textMuted {Muted text} accent {Accent} accentText {Text on the accent} accentStrong {Accent, pressed} border {Border} inverseBackground {Dark ground} inverseText {Text on the dark ground} positive {Positive} negative {Negative} notice {Notice} other {Colour}}" }, { role: ROLE_KEY[role] });
 }
 
 // ─────────────────────────────────────────────────────────────── candidates
@@ -596,7 +606,7 @@ export function measuredFindings(measured: MergedMeasurements | null, colors: Br
     if (!brand) return hex;
     const name = brand.name.trim();
 
-    return name && name.toLowerCase() !== roleWords(brand.role) ? name : /* i18n: Brand, a brand colour named by its role inside a sentence about contrast, such as “Body text in the muted text colour on the background colour is 3.1:1.” “Ground” is a background a block of the page sits on. */ say({ id: "v2ev5tz4", defaultMessage: "{role, select, background {the background colour} surface {the surface colour} surfaceMuted {the muted surface colour} text {the text colour} textMuted {the muted text colour} accent {the accent colour} accentText {the text on the accent colour} accentStrong {the accent hover colour} border {the border colour} inverseBackground {the dark ground colour} inverseText {the text on the dark ground colour} positive {the positive colour} negative {the negative colour} notice {the notice colour} other {the colour colour}}" }, { role: ROLE_KEY[brand.role] });
+    return name && !namedByRole(name, brand.role) ? name : /* i18n: Brand, a brand colour named by its role inside a sentence about contrast, such as “Body text in the muted text colour on the background colour is 3.1:1.” “Ground” is a background a block of the page sits on; “the pressed accent colour” is the accent's colour while a button is pressed. */ say({ id: "v2ev5tz4", defaultMessage: "{role, select, background {the background colour} surface {the surface colour} surfaceMuted {the muted surface colour} text {the text colour} textMuted {the muted text colour} accent {the accent colour} accentText {the text on the accent colour} accentStrong {the pressed accent colour} border {the border colour} inverseBackground {the dark ground colour} inverseText {the text on the dark ground colour} positive {the positive colour} negative {the negative colour} notice {the notice colour} other {the colour}}" }, { role: ROLE_KEY[brand.role] });
   };
 
   for (const pair of measured.pairs.slice(0, 40)) {

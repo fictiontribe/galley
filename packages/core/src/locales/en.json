@@ -1555,8 +1555,8 @@
     ]
   },
   "bszk5zxt": {
-    "message": "The brand file can't be read (it couldn't be read).",
-    "description": "Brand, when the site's brand file can't be read.",
+    "message": "It doesn't fit the brand format.",
+    "description": "Brand screen, under the title “The brand file can't be read.”: why, when nothing more is known.",
     "files": [
       "src/sitebrand/files.ts"
     ]
@@ -3427,8 +3427,8 @@
     ]
   },
   "dw99bygc": {
-    "message": "{role, select, background {Background} surface {Surface} surfaceMuted {Muted surface} text {Text} textMuted {Muted text} accent {Accent} accentText {Text on the accent} accentStrong {Accent hover} border {Border} inverseBackground {Dark ground} inverseText {Text on the dark ground} positive {Positive} negative {Negative} notice {Notice} other {Colour}}",
-    "description": "Brand, a colour role's name starting a sentence, such as “{role} on the background would be 2.1:1, which is hard to read.” “Ground” is a background a block of the page sits on; “accent hover” is the accent's colour when the pointer is over it.",
+    "message": "{role, select, background {Background} surface {Surface} surfaceMuted {Muted surface} text {Text} textMuted {Muted text} accent {Accent} accentText {Text on the accent} accentStrong {Accent, pressed} border {Border} inverseBackground {Dark ground} inverseText {Text on the dark ground} positive {Positive} negative {Negative} notice {Notice} other {Colour}}",
+    "description": "Brand, a colour role's name starting a sentence, such as “{role} on the background would be 2.1:1, which is hard to read.” “Ground” is a background a block of the page sits on; “accent, pressed” is the accent's colour while a button is pressed.",
     "files": [
       "src/sitebrand/proposal.ts"
     ]
@@ -6625,8 +6625,8 @@
     ]
   },
   "hwxthdzs": {
-    "message": "The brand file can't be read (the file: {reason}).",
-    "description": "Brand, when the site's brand file doesn't fit the format at all. {reason} is what is wrong: technical, in English.",
+    "message": "It doesn't fit the brand format: {reason}.",
+    "description": "Brand screen, under the title “The brand file can't be read.”: why, when the file as a whole doesn't fit the format. {reason} is what is wrong: technical, in English.",
     "files": [
       "src/sitebrand/files.ts"
     ]
@@ -8743,8 +8743,8 @@
     ]
   },
   "kha4nrp9": {
-    "message": "“{found}” — the brand guide says “{instead}”.",
-    "description": "Brand check of the changes waiting in Proof: a word the brand's voice guide says to avoid. {found} is the word as written; {instead} the word the guide asks for.",
+    "message": "“{found}” — the voice guide says “{instead}”.",
+    "description": "Brand check of the changes waiting in Proof: a word the brand's voice guide says to avoid. {found} is the word as written; {instead} the word the voice guide asks for. “Voice guide” is the Brand screen's name for it.",
     "files": [
       "src/sitebrand/check.ts"
     ]
@@ -12322,8 +12322,8 @@
     ]
   },
   "ongx9z3e": {
-    "message": "The brand file can't be read ({path}: {reason}).",
-    "description": "Brand, when the site's brand file doesn't fit the format. {path} is where in the file, {reason} what is wrong: both technical, in English.",
+    "message": "It doesn't fit the brand format at {path}: {reason}.",
+    "description": "Brand screen, under the title “The brand file can't be read.”: why, when the file doesn't fit the format. {path} is where in the file, {reason} what is wrong: both technical, in English.",
     "files": [
       "src/sitebrand/files.ts"
     ]
@@ -16840,8 +16840,8 @@
     ]
   },
   "ufqtreyu": {
-    "message": "{role, select, background {background} surface {surface} surfaceMuted {muted surface} text {text} textMuted {muted text} accent {accent} accentText {text on the accent} accentStrong {accent hover} border {border} inverseBackground {dark ground} inverseText {text on the dark ground} positive {positive} negative {negative} notice {notice} other {colour}}",
-    "description": "Brand, a colour role's name inside a sentence, in lower case, such as “for {role}” or “on the {role}”. “Ground” is a background a block of the page sits on; “accent hover” is the accent's colour when the pointer is over it.",
+    "message": "{role, select, background {background} surface {surface} surfaceMuted {muted surface} text {text} textMuted {muted text} accent {accent} accentText {text on the accent} accentStrong {accent, pressed} border {border} inverseBackground {dark ground} inverseText {text on the dark ground} positive {positive} negative {negative} notice {notice} other {colour}}",
+    "description": "Brand, a colour role's name inside a sentence, in lower case, such as “for {role}” or “on the {role}”. “Ground” is a background a block of the page sits on; “accent, pressed” is the accent's colour while a button is pressed.",
     "files": [
       "src/sitebrand/proposal.ts"
     ]
@@ -17290,8 +17290,8 @@
     ]
   },
   "v2ev5tz4": {
-    "message": "{role, select, background {the background colour} surface {the surface colour} surfaceMuted {the muted surface colour} text {the text colour} textMuted {the muted text colour} accent {the accent colour} accentText {the text on the accent colour} accentStrong {the accent hover colour} border {the border colour} inverseBackground {the dark ground colour} inverseText {the text on the dark ground colour} positive {the positive colour} negative {the negative colour} notice {the notice colour} other {the colour colour}}",
-    "description": "Brand, a brand colour named by its role inside a sentence about contrast, such as “Body text in the muted text colour on the background colour is 3.1:1.” “Ground” is a background a block of the page sits on.",
+    "message": "{role, select, background {the background colour} surface {the surface colour} surfaceMuted {the muted surface colour} text {the text colour} textMuted {the muted text colour} accent {the accent colour} accentText {the text on the accent colour} accentStrong {the pressed accent colour} border {the border colour} inverseBackground {the dark ground colour} inverseText {the text on the dark ground colour} positive {the positive colour} negative {the negative colour} notice {the notice colour} other {the colour}}",
+    "description": "Brand, a brand colour named by its role inside a sentence about contrast, such as “Body text in the muted text colour on the background colour is 3.1:1.” “Ground” is a background a block of the page sits on; “the pressed accent colour” is the accent's colour while a button is pressed.",
     "files": [
       "src/sitebrand/proposal.ts"
     ]
@@ -18903,8 +18903,8 @@
     ]
   },
   "xdfvtkdd": {
-    "message": "That brand file can't be used: the file: {reason}.",
-    "description": "Brand, importing another site's brand that doesn't fit at all. {reason} is a technical description in English of what is wrong.",
+    "message": "That brand file can't be used: {reason}.",
+    "description": "Brand, importing another site's brand that doesn't fit at all. {reason} is a technical description in English of what is wrong with the file as a whole.",
     "files": [
       "src/sitebrand/export.ts"
     ]

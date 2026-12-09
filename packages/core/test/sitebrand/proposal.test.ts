@@ -134,6 +134,20 @@ describe("the proposal", () => {
     expect(texts.some((t) => /^Body text in #59606B on #F1EEE9 is 3\.9:1 on the home page\.$/.test(t))).toBe(true);
   });
 
+  it("names a colour by its role when its name is only the role's words, the ones it has now or had before", () => {
+    const candidates = buildCandidates({ declared: null, measured, sources: [], website: null });
+    const muted = candidates.colors.find((c) => c.hex === "#59606B")!.id;
+    const finding = (name: string) => {
+      const proposal = buildProposal({ ...pack, candidates, sources: [], from: "site", declared: null, previous: null, now, cost: null, model: null, synthesis: synthesis({ colors: [{ candidate: muted, role: "accent-strong", name, usage: "" }] }) });
+
+      return proposal.findings.find((f) => /^Body text in /.test(f.text))?.text;
+    };
+
+    expect(finding("Accent, pressed")).toBe("Body text in the pressed accent colour on #F1EEE9 is 3.9:1 on the home page and /pricing/.");
+    expect(finding("Accent hover")).toBe("Body text in the pressed accent colour on #F1EEE9 is 3.9:1 on the home page and /pricing/.");
+    expect(finding("Slate")).toBe("Body text in Slate on #F1EEE9 is 3.9:1 on the home page and /pricing/.");
+  });
+
   it("leaves out text measured on a ground it doesn't sit on (1.0:1), from the findings and the pairs", () => {
     const base = measuredPage("/");
     const page = measuredPage("/", { pairs: [...base.pairs, { text: "#FBF9F6", background: "#FBF9F6", area: 5_000, count: 6, roles: ["link"], ratio: 1 }] });

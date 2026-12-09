@@ -111,7 +111,7 @@ describe("Brand check", () => {
       ["words", "src/content/pages/index.md", 3, "Commit"],
       ["words", "src/content/pages/index.md", 3, "deploy"],
     ]);
-    expect(items[2]!.text).toBe("“Commit” — the brand guide says “Publish”.");
+    expect(items[2]!.text).toBe("“Commit” — the voice guide says “Publish”.");
   });
 
   it("notices a tokens change that makes text hard to read", () => {
