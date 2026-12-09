@@ -17201,7 +17201,7 @@
   },
   "kpvtyju3": {
     "message": "Shows {screens}",
-    "description": "Under a custom role in People and in the invite form: the screens it shows, besides those always shown. {screens} is a list of screen names, “Media, Forms, and Brand”.",
+    "description": "Under a custom role in People and in the invite form: the screens it shows, besides those always shown. {screens} is a list of screen names joined by commas alone (“Media, Forms, Search & AI”), since a name can hold its own “and”.",
     "files": [
       "src/features/accounts/CustomRoles.tsx"
     ]

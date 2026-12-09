@@ -102,7 +102,7 @@ describe("Custom roles in People", () => {
     await click(byText(openDialog(), "button", "Make role"));
     await until(() => expect(calls(server, "POST", /^\/api\/people\/roles$/)).toHaveLength(1));
     expect(calls(server, "POST", /^\/api\/people\/roles$/)[0]?.body).toEqual({ name: "  Writers ", base: "contributor", screens: ["media", "brand"] });
-    await until(() => expect(roleItem("Writers")?.textContent).toContain("Contributor access · Shows Media and Brand"));
+    await until(() => expect(roleItem("Writers")?.textContent).toContain("Contributor access · Shows Media, Brand"));
 
     await click(byText(document, "button", "New role"));
     await until(() => expect(openDialog().textContent).toContain("New role"));
@@ -125,7 +125,7 @@ describe("Custom roles in People", () => {
     await type(field(openDialog(), "Name"), "Blog writers");
     await click(byText(openDialog(), "button", "Save role"));
     await until(() => expect(calls(server, "PATCH", /^\/api\/people\/roles\//).at(-1)?.body).toEqual({ name: "Blog writers", screens: ["media", "brand"] }));
-    await until(() => expect(roleItem("Blog writers")?.textContent).toContain("Shows Media and Brand"));
+    await until(() => expect(roleItem("Blog writers")?.textContent).toContain("Shows Media, Brand"));
     await until(() => expect(row("Jo Chen").querySelector("select")?.selectedOptions[0]?.textContent).toBe("Blog writers (Contributor)"));
 
     await click(byText(roleItem("Blog writers")!, "button", "Delete…"));

@@ -41,9 +41,9 @@ export function shownLine(intl: IntlShape, role: CustomRole): string {
   const names = screensFor(role.base, (id) => role.screens.includes(id)).map((screen) => screen.fullName ?? screen.label);
   return names.length > 0
     ? intl.formatMessage(
-        // i18n: Under a custom role in People and in the invite form: the screens it shows, besides those always shown. {screens} is a list of screen names, “Media, Forms, and Brand”.
+        // i18n: Under a custom role in People and in the invite form: the screens it shows, besides those always shown. {screens} is a list of screen names joined by commas alone (“Media, Forms, Search & AI”), since a name can hold its own “and”.
         { id: "kpvtyju3", defaultMessage: "Shows {screens}" },
-        { screens: intl.formatList(names) },
+        { screens: intl.formatList(names, { style: "narrow" }) },
       )
     : /* i18n: Under a custom role in People and in the invite form, when it shows no screen beyond those always shown. Site home and Proof are glossary terms. */ intl.formatMessage({ id: "pc8j5cl2", defaultMessage: "Shows only Site home, Proof, and the collections" });
 }
