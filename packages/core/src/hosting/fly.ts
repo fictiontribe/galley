@@ -96,10 +96,10 @@ export function flyCost(memory: 1024 | 2048, sleeps: boolean): CostEstimate {
     : /* i18n: Part of the note under the hosted editor's cost on Fly.io, when it stays awake. */ say({ id: "cylw598n", defaultMessage: "It stays awake, so it answers at once." });
   const pricesNote =
     memory === 2048
-      ? /* i18n: Part of the note under the hosted editor's cost on Fly.io, with 2 GB of memory. Ashburn, Virginia is where a Fly.io region is; Fly.io prints no 2 GB price, so it is worked out. */ say({ id: "f3fv1dne", defaultMessage: "Prices for Ashburn, Virginia; other regions cost a little more. The 2 GB price is worked out from Fly.io's rates ($2.19 for 256 MB, $6.00 for each further GB)." })
+      ? /* i18n: Part of the note under the hosted editor's cost on Fly.io, with 2 GB of memory. Ashburn, Virginia is where a Fly.io region is; Fly.io prints no 2 GB price, so it is worked out. {small} is a month's price for 256 MB; {gigabyte} a month's price for each GB more. */ say({ id: "f3fv1dne", defaultMessage: "Prices for Ashburn, Virginia; other regions cost a little more. The 2 GB price is worked out from Fly.io's rates ({small, number, ::currency/USD} for 256 MB, {gigabyte, number, ::currency/USD} for each further GB)." }, { small: 2.19, gigabyte: 6 })
       : /* i18n: Part of the note under the hosted editor's cost on Fly.io, with 1 GB of memory. Ashburn, Virginia is where a Fly.io region is. */ say({ id: "fqeddnb0", defaultMessage: "Prices for Ashburn, Virginia; other regions cost a little more." });
-  // i18n: Part of the note under the hosted editor's cost on Fly.io: its free plan and how its disk grows.
-  const cardNote = say({ id: "xfzprto3", defaultMessage: "Fly.io needs a card on the account; it covers $5 of use a month on its free plan. The disk grows by itself up to 10 GB, at $0.15 a month for each further GB." });
+  // i18n: Part of the note under the hosted editor's cost on Fly.io: its free plan and how its disk grows. {free} is the use a month the free plan covers, in whole dollars; {disk} a month's price for each GB more.
+  const cardNote = say({ id: "xfzprto3", defaultMessage: "Fly.io needs a card on the account; it covers {free, number, ::currency/USD precision-integer} of use a month on its free plan. The disk grows by itself up to 10 GB, at {disk, number, ::currency/USD} a month for each further GB." }, { free: 5, disk: RATES.diskGb });
 
   return {
     monthly: awake,

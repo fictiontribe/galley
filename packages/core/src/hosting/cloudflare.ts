@@ -151,8 +151,8 @@ export function zoneProblem(zones: CfZone[] | null, addresses: EditorAddresses):
         problem: {
           // i18n: {host} is a web address, such as a.cms.example.com; {zone} its domain, such as example.com.
           message: say({ id: "jfoxjlpg", defaultMessage: "{host} is more than one level below {zone}, and Cloudflare's free certificate covers only one level (like cms.{zone})." }, { host, zone: zone.name }),
-          // i18n: {zone} is a domain, such as example.com.
-          fix: say({ id: "rhahnd3i", defaultMessage: "Use names one level below {zone}, like cms.{zone} — or order an Advanced Certificate for these names on Cloudflare (from $10 a month)." }, { zone: zone.name }),
+          // i18n: {zone} is a domain, such as example.com; {price} is the least Cloudflare's Advanced Certificate costs a month, in whole dollars.
+          fix: say({ id: "rhahnd3i", defaultMessage: "Use names one level below {zone}, like cms.{zone} — or order an Advanced Certificate for these names on Cloudflare (from {price, number, ::currency/USD precision-integer} a month)." }, { zone: zone.name, price: 10 }),
         },
       };
     }
