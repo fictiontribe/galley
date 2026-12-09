@@ -9,6 +9,7 @@
  */
 import { createHash } from "node:crypto";
 import { PRODUCT } from "../brand";
+import { say, type Said } from "../messages/said";
 import { serializeList } from "./file";
 import { canonicalOrder } from "./match";
 import { encodePath, isAbsoluteUrl, isWildcard, pathOnly, queryOf, wildcardPrefix } from "./path";
@@ -141,13 +142,23 @@ function regexEscape(value: string): string {
 }
 
 /** Cloudflare Bulk Redirects' list form of one redirect (also used by the API sync). */
-export function bulkItem(redirect: Redirect, hostname: string): { source: string; target: string; subpath: boolean; suffix: boolean } | { reason: string } {
-  if (queryOf(redirect.from)) return { reason: "Bulk Redirects can't match an old address by its query string." };
+export function bulkItem(redirect: Redirect, hostname: string): { source: string; target: string; subpath: boolean; suffix: boolean } | { reason: Said } {
+  if (queryOf(redirect.from)) {
+    return {
+      // i18n: Set the redirects on Cloudflare dialog: why a redirect can't go on Cloudflare, beside its old address. Bulk Redirects is Cloudflare's name for the feature; the query string is the part after “?”.
+      reason: say({ id: "ljf477c3", defaultMessage: "Bulk Redirects can't match an old address by its query string." }),
+    };
+  }
   const wildcard = isWildcard(redirect.from);
   const target = isAbsoluteUrl(redirect.to) ? redirect.to : `https://${hostname}${redirect.to}`;
 
   if (!wildcard) return { source: `${hostname}${encodePath(redirect.from)}`, target: address(target), subpath: false, suffix: false };
-  if (redirect.to.includes(":splat") && !redirect.to.endsWith(":splat")) return { reason: "Bulk Redirects can only add what “*” matched at the end of the new address." };
+  if (redirect.to.includes(":splat") && !redirect.to.endsWith(":splat")) {
+    return {
+      // i18n: Set the redirects on Cloudflare dialog: why a redirect can't go on Cloudflare, beside its old address. Bulk Redirects is Cloudflare's name for the feature; “*” is the wildcard, the rest of an address.
+      reason: say({ id: "fxshxxwb", defaultMessage: "Bulk Redirects can only add what “*” matched at the end of the new address." }),
+    };
+  }
   return {
     source: `${hostname}${encodePath(wildcardPrefix(redirect.from))}`,
     target: address(redirect.to.endsWith(":splat") ? target.slice(0, -":splat".length) : target),

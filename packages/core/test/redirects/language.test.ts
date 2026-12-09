@@ -156,6 +156,18 @@ describe("setting the redirects on Cloudflare", () => {
     expect(redirects.job(job.id)?.detail).toBe("Cloudflare a maintenant 2 redirections pour www.lowfield.example et lowfield.example.");
   });
 
+  it("says the plan's notes and why a redirect can't go on Cloudflare in the request's language", async () => {
+    const fake = createFakeCloudflare();
+    const { site, redirects } = await rig({ fake, config: { redirects: { host: "cloudflare", cloudflare: { account: fake.account, hostnames: ["www.lowfield.example"] } } } });
+
+    await redirects.save(site, { redirects: [{ from: "/old-about/", to: "/about/", status: 301 }, { from: "/?p=1", to: "/about/", status: 301 }], baseHash: null });
+    setCatalogForTests("fr", { n1sgx0qu: "Elles s’appliquent sur le domaine du site.", ljf477c3: "Bulk Redirects ne lit pas la requête." });
+    const plan = await inFrench(() => redirects.cloudflarePlan(site));
+
+    expect(plan.notes.at(-1)).toBe("Elles s’appliquent sur le domaine du site.");
+    expect(plan.skipped).toEqual([{ from: "/?p=1", reason: "Bulk Redirects ne lit pas la requête." }]);
+  });
+
   it("says why to set them on Cloudflare when the list is longer than Cloudflare's file takes, its limits as numbers", async () => {
     const fake = createFakeCloudflare();
     const { site, redirects } = await rig({ fake, config: { redirects: { host: "cloudflare", cloudflare: { account: fake.account, hostnames: ["www.lowfield.example"] } } } });
