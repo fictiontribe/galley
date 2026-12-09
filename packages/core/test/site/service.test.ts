@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { GalleyError } from "../../src/errors";
+import { setCatalogForTests, withLanguage } from "../../src/messages/language";
 import type { EditOp, JsonValue } from "../../src/types";
 import {
   addBareRemote,
@@ -65,6 +66,20 @@ async function rejects(promise: Promise<unknown>): Promise<GalleyError> {
 }
 
 describe("site model", () => {
+  it("says its notes in the shared language when someone's work reloads it, since it serves everyone", async () => {
+    const { site } = await openSite(makeSite());
+
+    setCatalogForTests("fr", { lizmks8i: "{configFile} appliqué." });
+    try {
+      await withLanguage({ language: "fr", installDefault: null }, () => site.refresh());
+      expect((await site.model()).notes).toContain("Applied galley.config.json.");
+      await withLanguage({ language: "en", installDefault: "fr" }, () => site.refresh());
+      expect((await site.model()).notes).toContain("galley.config.json appliqué.");
+    } finally {
+      setCatalogForTests("fr", null);
+    }
+  });
+
   it("finds the starter's collections and data files, with publish settings from git", async () => {
     const root = makeSite();
     const { site } = await openSite(root);
