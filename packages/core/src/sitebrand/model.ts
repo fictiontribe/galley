@@ -22,7 +22,7 @@ import { addUsage, emptyUsage, isShapeRejection } from "../ai/loop";
 import { supportsServerFallback } from "../ai/models";
 import type { Effort, TurnUsage } from "../types";
 import { normalizeSynthesis, readingSchema, revisionSchema, synthesisSchema, type Reading, type Revision, type Synthesis } from "./schema";
-import { english, say } from "../messages/said";
+import { say } from "../messages/said";
 
 /** What the API takes per request, with room for the prompt and the encoding. */
 export const PDF_LIMITS = { maxBytes: 22 * 1024 * 1024, maxPages: 100 } as const;
@@ -90,8 +90,7 @@ function failure(error: unknown, client: Anthropic): GalleyError {
   const described = describeApiFailure(error, { baseURL: client.baseURL });
 
   if (described.aborted) return new GalleyError("busy", say({ id: "brup0a9v", defaultMessage: "Stopped." }), "aborted");
-  // The assistant's own description of the failure (ai/errors.ts), in English until it is a message of its own.
-  return new GalleyError("ai", english(described.message), safeDetail(error, 500));
+  return new GalleyError("ai", described.said, safeDetail(error, 500));
 }
 
 /** One structured call. Returns the parsed answer and what it cost. */

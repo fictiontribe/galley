@@ -113,7 +113,7 @@ describe("Galley Cloud proxy error surfacing", () => {
     const body = { type: "error", error: { type: "billing_error", message, details: { error_code: code } }, request_id: "req_1" };
     const sdkError = Anthropic.APIError.generate(status, body, undefined, new Headers());
 
-    expect(describeApiFailure(sdkError, { baseURL: "https://cloud.galleycms.com/ai/anthropic" })).toEqual({
+    expect(describeApiFailure(sdkError, { baseURL: "https://cloud.galleycms.com/ai/anthropic" })).toMatchObject({
       aborted: false,
       message,
     });
