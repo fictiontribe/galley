@@ -8,7 +8,7 @@
     "source": "94a9eac4"
   },
   "a1adlxyu": {
-    "message": "{host} でのリダイレクトの扱い",
+    "message": "「{host}」でのリダイレクトの扱い",
     "source": "13821f85"
   },
   "a1esf4op": {
@@ -220,7 +220,7 @@
     "source": "1ae0aad6"
   },
   "a99t2yqb": {
-    "message": "{host} を接続",
+    "message": "「{host}」を接続",
     "source": "4a13302d"
   },
   "a9a7ec33": {
@@ -543,6 +543,10 @@
     "message": "{count, plural, other {# 件の旧アドレスは新しいアドレスにリダイレクトされます。引っ越し後に確認できます。}}",
     "source": "57c38547"
   },
+  "ancqppc8": {
+    "message": "リダイレクトのオプション",
+    "source": "09595926"
+  },
   "ane75bb8": {
     "message": "{group}のメニュー",
     "source": "564e1cba"
@@ -630,6 +634,10 @@
   "apz9dohu": {
     "message": "AI でプラグインを作成",
     "source": "4f0e60f6"
+  },
+  "aq71jf0u": {
+    "message": "Webhook",
+    "source": "4814f62c"
   },
   "aq8cp64h": {
     "message": "{action, select, inspect {確認} setUp {セットアップ} configure {設定} other {詳細}}",
@@ -740,7 +748,7 @@
     "source": "98bca2fa"
   },
   "aukv94ow": {
-    "message": "{host} でのキーの権限を確認中…",
+    "message": "「{host}」でのキーの権限を確認中…",
     "source": "bd2ad08c"
   },
   "aumlwgce": {
@@ -770,6 +778,10 @@
   "avs4z9ff": {
     "message": "このサイトをオンラインにする",
     "source": "d65d299e"
+  },
+  "aw0hsiua": {
+    "message": "リダイレクト（Pages）",
+    "source": "8c995de5"
   },
   "awehj3fh": {
     "message": "多言語",
@@ -911,6 +923,10 @@
     "message": "この画像は複数の場所で使われています。",
     "source": "96c4642c"
   },
+  "b0me6za7": {
+    "message": "Marketo のアドレス",
+    "source": "2c949ff3"
+  },
   "b0od7rlr": {
     "message": "（空欄）",
     "source": "d29a0939"
@@ -1039,8 +1055,12 @@
     "message": "始め方",
     "source": "eb3f51dc"
   },
+  "b4obncfc": {
+    "message": "タイトルと説明文",
+    "source": "74e1f19a"
+  },
   "b4ouq28j": {
-    "message": "見積もりではなく概算です。{date}時点の料金 · <link>{host} の料金</link>",
+    "message": "見積もりではなく概算です。{date}時点の料金 · <link>「{host}」の料金</link>",
     "source": "ac31e8aa"
   },
   "b4q2van7": {
@@ -1755,6 +1775,10 @@
     "message": "1 件追加",
     "source": "156e294d"
   },
+  "bw7idevd": {
+    "message": "スクリプトのアドレスがない場合に使います。書かれたとおりに実行されます。",
+    "source": "211eafb1"
+  },
   "bwgi2iwh": {
     "message": "校正",
     "source": "7fbb3ccf"
@@ -1810,6 +1834,10 @@
   "byko9k0s": {
     "message": "フォームとスクリプトを設定できませんでした",
     "source": "e17862e7"
+  },
+  "bykq7ky5": {
+    "message": "送信方法",
+    "source": "e595f17f"
   },
   "byu1ukb9": {
     "message": "プレビュー実行中",
@@ -2023,6 +2051,10 @@
     "message": "ページを開く",
     "source": "911fa06e"
   },
+  "c894jghu": {
+    "message": "北米以外のアカウントのみ（例：eu1）。",
+    "source": "a406faf2"
+  },
   "c8a90fvu": {
     "message": "Galley Cloud でクレジットを追加",
     "source": "9a94049d"
@@ -2198,6 +2230,10 @@
   "cdxd3e20": {
     "message": "半角英小文字、数字、ハイフンを使ってください。",
     "source": "b42ce9e4"
+  },
+  "cdymbv7b": {
+    "message": "リダイレクトとリライト",
+    "source": "9638fd47"
   },
   "ce8rycpo": {
     "message": "復元",
@@ -2451,6 +2487,10 @@
     "message": "動画を生成するプラグインがオンになっていません。",
     "source": "332b4eab"
   },
+  "cofe514p": {
+    "message": "HubSpot トラッキングコード",
+    "source": "3f8534ae"
+  },
   "cokvp7s9": {
     "message": "入力 {input} · 出力 {output}",
     "source": "7cdf9711"
@@ -2496,7 +2536,7 @@
     "source": "479f7172"
   },
   "cqd1i3oi": {
-    "message": "{reason} 編集内容は失われていません。",
+    "message": "{reason}編集内容は失われていません。",
     "source": "726ae76d"
   },
   "cqi98vp2": {
@@ -2615,6 +2655,10 @@
     "message": "今はしない",
     "source": "a0e63d7c"
   },
+  "cvv3vyte": {
+    "message": "Netlify は、公開されたサイトの _redirects というファイルを上から順に読み、最初に一致したルールを使います。",
+    "source": "8a4afc07"
+  },
   "cvxp14y1": {
     "message": "書式",
     "source": "29d4198e"
@@ -2626,6 +2670,10 @@
   "cwgltsxm": {
     "message": "{type} の値をコピー",
     "source": "17f213a3"
+  },
+  "cwnfb9e3": {
+    "message": "{field, select, preview {プレビューのアドレスは、cms.example.com のように、「{scheme}//」を含めず名前だけにしてください。} live {本番比較のアドレスは、cms.example.com のように、「{scheme}//」を含めず名前だけにしてください。} other {エディターのアドレスは、cms.example.com のように、「{scheme}//」を含めず名前だけにしてください。}}",
+    "source": "60a53d52"
   },
   "cwrcjnu1": {
     "message": "校正で調整",
@@ -2644,7 +2692,7 @@
     "source": "efd4f1eb"
   },
   "cxa15agg": {
-    "message": "このキーで {host} にエディターを作成できます。",
+    "message": "このキーで「{host}」にエディターを作成できます。",
     "source": "347ba34d"
   },
   "cxet35c8": {
@@ -2791,6 +2839,10 @@
     "message": "サービス",
     "source": "d677190e"
   },
+  "d37e3uxj": {
+    "message": "{field, select, preview {プレビューのアドレスに使えるのは、cms.example.com のように、英字、数字、ハイフン、ドットだけです。} live {本番比較のアドレスに使えるのは、cms.example.com のように、英字、数字、ハイフン、ドットだけです。} other {エディターのアドレスに使えるのは、cms.example.com のように、英字、数字、ハイフン、ドットだけです。}}",
+    "source": "e1e81afd"
+  },
   "d3cnqnm2": {
     "message": "まだこのファイルを使っているページがあります：{pages}。先に{count, plural, =1 {そのページ} other {それらのページ}}から外して、公開してください。",
     "source": "7b4fb278"
@@ -2927,6 +2979,10 @@
     "message": "削除",
     "source": "c3812fc4"
   },
+  "d9kt7pb3": {
+    "message": "測定 ID",
+    "source": "5ae2bbed"
+  },
   "d9le4hzx": {
     "message": "{pages}への未公開の編集が破棄されます。公開済みの内容はそのまま残ります。",
     "source": "f58556f6"
@@ -2982,6 +3038,10 @@
   "dbf292e5": {
     "message": "独自のチェック",
     "source": "9f3c17ea"
+  },
+  "dbjcvjew": {
+    "message": "件名",
+    "source": "68971283"
   },
   "dbkmldnn": {
     "message": "起動中",
@@ -3251,6 +3311,10 @@
     "message": "校正",
     "source": "7fbb3ccf"
   },
+  "domzbf6i": {
+    "message": "frame（デフォルト）：バックグラウンドで送信され、訪問者はページに留まります。navigate：訪問者は Salesforce に移動し、その後、戻り先のアドレスに移動します。",
+    "source": "87410df7"
+  },
   "dora34j2": {
     "message": "{paths} ほか {count, plural, other {# 件}}",
     "source": "52e01ad5"
@@ -3312,7 +3376,7 @@
     "source": "ee76415d"
   },
   "dq4dcnp6": {
-    "message": "{reason} 何も変更されていません。",
+    "message": "{reason}何も変更されていません。",
     "source": "ca275886"
   },
   "dqbm0fbf": {
@@ -3416,7 +3480,7 @@
     "source": "65001aa9"
   },
   "dt3w4cnt": {
-    "message": "{reason} アシスタントなら変更できます。",
+    "message": "{reason}アシスタントなら変更できます。",
     "source": "0941c621"
   },
   "dtdre98c": {
@@ -3530,6 +3594,10 @@
   "dwqmqyqz": {
     "message": "{hook, select, beforePublish {公開の前に毎回チェックするステップ} afterPublish {公開の後に毎回実行されるステップ} afterDeploy {サイトをオンラインにした後に毎回実行されるステップ} onSubmission {フォームの送信ごとに実行されるステップ} other {「{hook}」のときに実行されるステップ}}",
     "source": "8e8dd37f"
+  },
+  "dwrqvi15": {
+    "message": "{field, select, preview {プレビューのアドレスが長すぎて、ドメイン名として使えません。} live {本番比較のアドレスが長すぎて、ドメイン名として使えません。} other {エディターのアドレスが長すぎて、ドメイン名として使えません。}}",
+    "source": "25083051"
   },
   "dxfov1me": {
     "message": "{count, plural, other {# 件すべて表示}}",
@@ -3779,6 +3847,10 @@
     "message": "{problem}（{count, number}）",
     "source": "a946c8e6"
   },
+  "e7agajfj": {
+    "message": "「acme-editor」のように、英小文字、数字、ハイフン（連続は不可）を使い、英字で始めて英字か数字で終わる名前にしてください。",
+    "source": "667d9a51"
+  },
   "e7ef5ict": {
     "message": "日付ピッカーで表示できない形式のため、入力されたとおりに保存しています。",
     "source": "8d6af28e"
@@ -3814,6 +3886,10 @@
   "each3e3o": {
     "message": "プレビューを開いています",
     "source": "13499794"
+  },
+  "eakycs32": {
+    "message": "frame（デフォルト）または navigate。Salesforce と同じです。",
+    "source": "85efa83c"
   },
   "eax2c70x": {
     "message": "{kind, select, section {セクションを追加した後、ページを表示できなくなりました。「取り消す」を押してセクションを取り除くか、フォームで内容を入力してください。ほかの変更は失われていません。} other {{one}を追加した後、ページを表示できなくなりました。「取り消す」を押して取り除くか、フォームで内容を入力してください。ほかの変更は失われていません。}}",
@@ -3854,6 +3930,10 @@
   "ebqxji8u": {
     "message": "編集者またはオーナーが取り込めます。",
     "source": "6f6dc31d"
+  },
+  "ebutso62": {
+    "message": "Plausible の設定の「Site installation」にあります（pa-….js のファイル名）。2025 年 10 月より前に設定したサイトでは、代わりにドメインを指定できます。",
+    "source": "19f76331"
   },
   "ebw3xnvc": {
     "message": "解除中…",
@@ -3903,9 +3983,17 @@
     "message": "解像度",
     "source": "d4055faf"
   },
+  "ed94edv3": {
+    "message": "JavaScript 無効時のフレーム",
+    "source": "d80afd4a"
+  },
   "edixgx6g": {
     "message": "画像 {number}、{width} × {height}",
     "source": "be3a4bc9"
+  },
+  "ednb9wd7": {
+    "message": "このサイト用に作成したキーを探し、「Edit」を押します（キーの横にある 3 つの点のメニューにあります）。",
+    "source": "52b34a7b"
   },
   "ee3koxtn": {
     "message": "保存内容と保存場所",
@@ -4030,6 +4118,10 @@
   "eiduz9bv": {
     "message": "取り消す",
     "source": "a8283ade"
+  },
+  "eihm6ffy": {
+    "message": "{field, select, preview {プレビューのアドレスには、cms.example.com のようにドメインが必要です。} live {本番比較のアドレスには、cms.example.com のようにドメインが必要です。} other {エディターのアドレスには、cms.example.com のようにドメインが必要です。}}",
+    "source": "70e331ff"
   },
   "eihvtmbp": {
     "message": "{number}. {title}",
@@ -4170,6 +4262,10 @@
   "engvl1sf": {
     "message": "ファイルを保存できませんでした",
     "source": "280a5e55"
+  },
+  "enmq9858": {
+    "message": "Cloudflare は /page と /page/ を別のアドレスとして扱うため、それぞれにリダイレクトが必要です。",
+    "source": "426e9066"
   },
   "enqn3e92": {
     "message": "送信中…",
@@ -4479,6 +4575,10 @@
     "message": "何も追加されていません。テーマファイルは数行で内容を記述しますが、このファイルには次の問題があります：",
     "source": "cd5d5a32"
   },
+  "ey9et6ij": {
+    "message": "ピクセル ID",
+    "source": "b794ab02"
+  },
   "eyashg93": {
     "message": "バージョン {version}",
     "source": "a1874512"
@@ -4784,7 +4884,7 @@
     "source": "6be3f002"
   },
   "f9i74by5": {
-    "message": "{reason} バージョンはここに保存されたままなので、あとで送信できます。",
+    "message": "{reason}バージョンはここに保存されたままなので、あとで送信できます。",
     "source": "5609dd6a"
   },
   "f9mi6t20": {
@@ -4987,6 +5087,10 @@
     "message": "このリンクは、{when}または使用した時点で無効になります。",
     "source": "a7aaa5ba"
   },
+  "fg4ddz7i": {
+    "message": "独自のスクリプト",
+    "source": "fd761ee1"
+  },
   "fg6wa6c8": {
     "message": "追加購入分",
     "source": "f78626cc"
@@ -5092,7 +5196,7 @@
     "source": "62daa93a"
   },
   "fjolb9zi": {
-    "message": "{error} 何も削除されていません。",
+    "message": "{error}何も削除されていません。",
     "source": "3fb48272"
   },
   "fkb55no4": {
@@ -5274,6 +5378,10 @@
   "fq9b8109": {
     "message": "トピック",
     "source": "7e61847d"
+  },
+  "fqakvl85": {
+    "message": "スクリプトのアドレス",
+    "source": "0ae9a9e8"
   },
   "fqd1ggxg": {
     "message": "{role, select, owner {オーナー} editor {編集者} other {寄稿者}}",
@@ -5491,9 +5599,17 @@
     "message": "回答",
     "source": "b2a3aa60"
   },
+  "fytmg1f5": {
+    "message": "空欄にすると、サイト全体に設定したアドレスを使います。",
+    "source": "965f2ee0"
+  },
   "fyvfesmw": {
     "message": "未ログイン",
     "source": "a9549d7d"
+  },
+  "fzjn1qk7": {
+    "message": "Cloudflare のドキュメントには、大文字と小文字が区別されるかどうかの記載がありません。旧アドレスは元のとおり正確に入力してください。",
+    "source": "cd340087"
   },
   "fzov0pnx": {
     "message": "完了",
@@ -5771,6 +5887,10 @@
     "message": "すべてのサイト",
     "source": "abeab43d"
   },
+  "gc45gm85": {
+    "message": "フォームハンドラーのアドレス",
+    "source": "f923af8b"
+  },
   "gcbv35rf": {
     "message": "公開時刻",
     "source": "56335ca3"
@@ -5842,6 +5962,10 @@
   "gf6wstur": {
     "message": "ページで選択したテキスト",
     "source": "67d65661"
+  },
+  "gf9v4oh0": {
+    "message": "北米以外のアカウントのみ（例：eu1）。",
+    "source": "a406faf2"
   },
   "gfdl733r": {
     "message": "コンテンツ",
@@ -5958,6 +6082,10 @@
   "giu2bt0s": {
     "message": "シークレットの値",
     "source": "6ef47d98"
+  },
+  "gizde4hr": {
+    "message": "Cloudflare の「API Tokens」ページ（「My Profile › API Tokens」）を開きます。",
+    "source": "11e2326f"
   },
   "gizo0sva": {
     "message": "アプリ設定",
@@ -6199,6 +6327,10 @@
     "message": "リポジトリはまだこのエディターのキーを受け付けていません。書き込みの権限を付けてキーを追加してから、もう一度チェックしてください。ここでほかに必要な操作はありません。",
     "source": "8b8fc861"
   },
+  "gr394a8e": {
+    "message": "「Account Resources」に、サイトのドメインがあるアカウントが含まれていることを確認します。",
+    "source": "72c6dca1"
+  },
   "gr3ojowe": {
     "message": "元に戻しています",
     "source": "583fa30e"
@@ -6244,7 +6376,7 @@
     "source": "11f1c47e"
   },
   "gseppilu": {
-    "message": "{reason} 変更内容はここに残っています。",
+    "message": "{reason}変更内容はここに残っています。",
     "source": "5a9e2ba6"
   },
   "gsoks2pm": {
@@ -6334,6 +6466,10 @@
   "gwjejss4": {
     "message": "このページではセクションの配置を変更できません。",
     "source": "55775526"
+  },
+  "gwlmewk6": {
+    "message": "任意。フォームハンドラーの Success Location と同じアドレスです。このサイト上のページにすると、フォームが成功と失敗を区別できます。",
+    "source": "d5953f3b"
   },
   "gx2re7hw": {
     "message": "最大 {max} ページです。不要なものは削除してください。",
@@ -6603,6 +6739,10 @@
     "message": "{count, plural, =1 {1 件を修正できませんでした} other {# 件を修正できませんでした}}",
     "source": "81cba4d5"
   },
+  "h6e4wuc7": {
+    "message": "Plausible を自分でホストしている場合のみ。",
+    "source": "daccc476"
+  },
   "h6iwi6ig": {
     "message": "見えないチェックを追加します。送信先での検証が必要です。",
     "source": "a0d53c18"
@@ -6735,6 +6875,10 @@
     "message": "検索をクリアするか、ディレクトリに切り替えてプラグインを探すか生成してください。",
     "source": "4e934f28"
   },
+  "hc0bmyup": {
+    "message": "'<'body> の後に、Google の旧来の '<'noscript> フレームも追加します。コンテナに同意が不要なページでのみ使います。",
+    "source": "e171f57e"
+  },
   "hc34vuay": {
     "message": "本番比較の名前",
     "source": "d06be551"
@@ -6747,8 +6891,12 @@
     "message": "リポジトリから応答がありました。このエディターからの変更を受け付けます。",
     "source": "4939a9b4"
   },
+  "hcc4viqf": {
+    "message": "送信内容を任意のアドレスに送ります（自動化ツール、関数、独自のサービスなど）。",
+    "source": "11ed56a1"
+  },
   "hcgv9cw0": {
-    "message": "{reason} 変更内容はここに残り、公開待ちのままです。",
+    "message": "{reason}変更内容はここに残り、公開待ちのままです。",
     "source": "1fb94a77"
   },
   "hckbs7ve": {
@@ -6931,6 +7079,10 @@
     "message": "編集を続ける",
     "source": "e76fd2ad"
   },
+  "hiar0u62": {
+    "message": "もう一度「Add more」を押し、「Account › Bulk URL Redirects › Edit」を選びます。",
+    "source": "6cbbe4b5"
+  },
   "hingef7n": {
     "message": "アプリが応答しません。アプリが動作中か確認してから、もう一度お試しください。何も変更されていません。",
     "source": "24839e30"
@@ -6942,6 +7094,10 @@
   "hj79uxjy": {
     "message": "7 日間",
     "source": "7f920bb6"
+  },
+  "hjkcbeox": {
+    "message": "ヒートマップとセッションの記録。",
+    "source": "4addcce5"
   },
   "hjmmd8bk": {
     "message": "ブランドを読み取れませんでした",
@@ -7096,7 +7252,7 @@
     "source": "677358c7"
   },
   "hrfu3btl": {
-    "message": "{host} のアカウントを確認できませんでした",
+    "message": "「{host}」のアカウントを確認できませんでした",
     "source": "7bcb5d32"
   },
   "hrmo5y6u": {
@@ -7387,6 +7543,10 @@
     "message": "コピーしました",
     "source": "8d525e5f"
   },
+  "i27vxy36": {
+    "message": "Marketo の訪問者トラッキング。",
+    "source": "4606b25a"
+  },
   "i2g9odm5": {
     "message": "なくても続行できます。その場合、このキーで行う作業は手作業の手順として表示されます。",
     "source": "3bb2dbe1"
@@ -7559,6 +7719,10 @@
     "message": "{item}を追加",
     "source": "19daf8f7"
   },
+  "i7rmzan9": {
+    "message": "インデックス登録",
+    "source": "cc24d96e"
+  },
   "i82buzmj": {
     "message": "このページをチェックできませんでした。{error}",
     "source": "8ff79afb"
@@ -7622,6 +7786,10 @@
   "iall8zgo": {
     "message": "すべてのサイト",
     "source": "abeab43d"
+  },
+  "iaroy3tz": {
+    "message": "Cookie を使わない、プライバシーに配慮したページ分析。",
+    "source": "6d8aa6f9"
   },
   "iaun31px": {
     "message": "組み込み",
@@ -7690,6 +7858,14 @@
   "icnzqcaf": {
     "message": "{count, plural, other {要対応 # 件}}",
     "source": "032132d0"
+  },
+  "icqf15j4": {
+    "message": "HubSpot の訪問者トラッキング、チャット、ポップアップ。",
+    "source": "71531912"
+  },
+  "iczfjm7q": {
+    "message": "{kind, select, wordpress {WordPress からの引っ越しのリダイレクト} other {{path} にすでにあるリダイレクト}}",
+    "source": "ef45791a"
   },
   "id33l3ao": {
     "message": "変更できませんでした",
@@ -7944,7 +8120,7 @@
     "source": "4c6031d1"
   },
   "ilbvrzje": {
-    "message": "{reason} 変更は引き続き「校正」で公開待ちです。",
+    "message": "{reason}変更は引き続き「校正」で公開待ちです。",
     "source": "e15060a2"
   },
   "ilh40347": {
@@ -7988,7 +8164,7 @@
     "source": "0bb71a07"
   },
   "imy77zhz": {
-    "message": "{reason} 変更内容はここに残っています。",
+    "message": "{reason}変更内容はここに残っています。",
     "source": "5a9e2ba6"
   },
   "in7anxij": {
@@ -8008,7 +8184,7 @@
     "source": "5af38e79"
   },
   "ioson2f4": {
-    "message": "{reason} 何も追加されていません。",
+    "message": "{reason}何も追加されていません。",
     "source": "51e7eb6e"
   },
   "iou8hiad": {
@@ -8096,7 +8272,7 @@
     "source": "68954bd0"
   },
   "isnpbz8g": {
-    "message": "{reason} エディターからアシスタントに依頼できます。",
+    "message": "{reason}エディターからアシスタントに依頼できます。",
     "source": "fa29e2fd"
   },
   "itcw93j9": {
@@ -8283,9 +8459,17 @@
     "message": "コンテンツのギャップ（{count}）",
     "source": "1bb3a9cc"
   },
+  "j2or2x0x": {
+    "message": "{field, select, preview {プレビューのアドレスが入力されていません。cms.example.com のような名前を入力してください。} live {本番比較のアドレスが入力されていません。cms.example.com のような名前を入力してください。} other {エディターのアドレスが入力されていません。cms.example.com のような名前を入力してください。}}",
+    "source": "0c19e4cb"
+  },
   "j2s1jn52": {
     "message": "追加先のグループ",
     "source": "4ec71fcf"
+  },
+  "j387g3vm": {
+    "message": "このアプリは、このホスティング先用のリダイレクトを書き込めません。ホスティング先の形式でダウンロードし、そのドキュメントの説明に従って追加してください。",
+    "source": "9a3b2ecf"
   },
   "j39vja7v": {
     "message": "再チェック",
@@ -8350,6 +8534,10 @@
   "j53f8hz4": {
     "message": "このセクションには切り替えられるオプションがありません。テキストと画像は「コンテンツを編集」で変更できます。",
     "source": "6004a1de"
+  },
+  "j5dfvfnt": {
+    "message": "コンテンツ内の {pages, plural, other {# 件のエントリー}}と、レンダリング後の {sampled, plural, other {# ページ}}をチェックしました。",
+    "source": "27219801"
   },
   "j5duo0n0": {
     "message": "このキーは {noun, select, team {{count, plural, other {# 件のチーム}}} other {{count, plural, other {# 件のアカウント}}}}にアクセスできます。{host} で 1 つに制限できます。<link>設定場所はこちら</link>。",
@@ -8647,9 +8835,17 @@
     "message": "まだ不明",
     "source": "347d3069"
   },
+  "jgdgq21d": {
+    "message": "{field, select, preview {プレビューのアドレスは、cms.example.com のように、パスを含めず名前だけにしてください。} live {本番比較のアドレスは、cms.example.com のように、パスを含めず名前だけにしてください。} other {エディターのアドレスは、cms.example.com のように、パスを含めず名前だけにしてください。}}",
+    "source": "ee6f686d"
+  },
   "jgfmho6p": {
     "message": "検索順位、キーワード調査、競合とのギャップ、被リンク、AI での引用を調べるには、自分の検索データの認証情報を接続します。{place, select, server {サーバー} other {このコンピューター}}にのみ保存されます。",
     "source": "df1a05cc"
+  },
+  "jglqjmis": {
+    "message": "設定によるリダイレクトと制限",
+    "source": "a1e93832"
   },
   "jgn7e75b": {
     "message": "この種類のファイルはここでは読み取れません。",
@@ -8754,6 +8950,10 @@
   "jlojdl1l": {
     "message": "回答を検索",
     "source": "90b4f497"
+  },
+  "jlv46emw": {
+    "message": "Write キー",
+    "source": "4fea45c1"
   },
   "jlyggznz": {
     "message": "調査中…",
@@ -8991,6 +9191,10 @@
     "message": "{name} は削除されませんでした",
     "source": "38f0c60e"
   },
+  "jtnv4ab2": {
+    "message": "json（デフォルト）または form。",
+    "source": "7e238085"
+  },
   "jtqfnjtt": {
     "message": "{publisher, select, you {公開する} other {編集者またはオーナーが公開する}}と、サイトから削除されます。それまでは取り消せます。この{one}の削除は変更として「校正」に残り、そこで破棄できます。",
     "source": "f86fdefe"
@@ -9080,7 +9284,7 @@
     "source": "7add1696"
   },
   "jx3vj6mh": {
-    "message": "{host} で実行",
+    "message": "「{host}」で実行",
     "source": "69b166e1"
   },
   "jx632tvx": {
@@ -9203,6 +9407,10 @@
     "message": "別の場所",
     "source": "1ce3adc3"
   },
+  "k2zeef4f": {
+    "message": "vercel.json のリダイレクト",
+    "source": "cdb43613"
+  },
   "k35rtd9a": {
     "message": "チェック中…",
     "source": "ec963ffc"
@@ -9263,6 +9471,10 @@
     "message": "処理中",
     "source": "a92f0449"
   },
+  "k50hlaci": {
+    "message": "データリージョン",
+    "source": "7adcbfed"
+  },
   "k55pdfzx": {
     "message": "「オンライン」で変更",
     "source": "09e9106d"
@@ -9278,6 +9490,10 @@
   "k5ug94m4": {
     "message": "承諾待ちの招待",
     "source": "92599ed3"
+  },
+  "k60rst8t": {
+    "message": "コンテナ ID",
+    "source": "e4f3d7fb"
   },
   "k67io0ct": {
     "message": "通知",
@@ -9572,7 +9788,7 @@
     "source": "804ba6d4"
   },
   "kfi56c7m": {
-    "message": "新しいファイルは{named, select, yes { {store}} other {バケット}}（{bucket}）に保存され、{host} から読み込まれます。",
+    "message": "新しいファイルは{named, select, yes {「{store}」} other {バケット}}（{bucket}）に保存され、{host} から読み込まれます。",
     "source": "2b8bb10a"
   },
   "kfl2o6kz": {
@@ -9772,7 +9988,7 @@
     "source": "cc317ca3"
   },
   "knwq3jld": {
-    "message": "一部が {host} 上に作成されました。それを削除してから、もう一度エディターをオンラインでホストしてください。",
+    "message": "一部が「{host}」上に作成されました。それを削除してから、もう一度エディターをオンラインでホストしてください。",
     "source": "6e5df46e"
   },
   "ko06tfib": {
@@ -9790,6 +10006,10 @@
   "kodzkgab": {
     "message": "詳細…",
     "source": "b26266ab"
+  },
+  "koolaxwd": {
+    "message": "Vercel は、大文字と小文字を区別して、旧アドレスを書かれたとおりに照合します。",
+    "source": "831c4cf9"
   },
   "kp4j9h7y": {
     "message": "語り口",
@@ -9975,6 +10195,10 @@
     "message": "サイトに反映しました",
     "source": "b64ac05f"
   },
+  "kvdz47wl": {
+    "message": "Vercel は /page と /page/ を別のアドレスとして扱います。ただし、サイトの末尾スラッシュの設定で両方をまとめている場合は除きます。",
+    "source": "7ca97139"
+  },
   "kvre5xmp": {
     "message": "{label} を追加",
     "source": "c5143fae"
@@ -10151,6 +10375,10 @@
     "message": "ディスク",
     "source": "3b0050ee"
   },
+  "l24hhi3z": {
+    "message": "パートナー ID",
+    "source": "de21f349"
+  },
   "l2657fi2": {
     "message": "Google Cloud のキーファイル",
     "source": "fbab2ffd"
@@ -10294,6 +10522,10 @@
   "l87mir9m": {
     "message": "このサイトをオンラインにするために使う Cloudflare のアクセスキーです。",
     "source": "8bcbf034"
+  },
+  "l8i9m6cu": {
+    "message": "スクリプトのアドレス",
+    "source": "0ae9a9e8"
   },
   "l8o8z2w7": {
     "message": "メディアを読み込めませんでした",
@@ -10631,6 +10863,10 @@
     "message": "訪問者のブラウザーは、このアプリの受信トレイ <code>{address}</code> にアクセスできます。設定すると、{publisher, select, you {公開後に} other {編集者またはオーナーが公開した後に}}本番サイトのフォームがそこに送信されます。",
     "source": "28ec86a2"
   },
+  "ljzl66w6": {
+    "message": "エディターに「acme-editor」のような短い名前を付けてください。",
+    "source": "3c7ac63e"
+  },
   "lkhts7vj": {
     "message": "取得中",
     "source": "853b3f41"
@@ -10654,6 +10890,10 @@
   "llgtnbnj": {
     "message": "{time}にログアウトされました。もう一度ログインしてください。",
     "source": "3684fc36"
+  },
+  "lljutw64": {
+    "message": "送信方法",
+    "source": "e595f17f"
   },
   "llt5991n": {
     "message": "常にオン",
@@ -10787,6 +11027,10 @@
     "message": "言語を {file} に追加し、「校正」で公開待ちにします。公開するまでは何も変わりません。",
     "source": "00404662"
   },
+  "lpzm6x8r": {
+    "message": "{field, select, preview {プレビューのアドレスは、cms.example.com のように、ポート番号を含めず名前だけにしてください。} live {本番比較のアドレスは、cms.example.com のように、ポート番号を含めず名前だけにしてください。} other {エディターのアドレスは、cms.example.com のように、ポート番号を含めず名前だけにしてください。}}",
+    "source": "152c7b6a"
+  },
   "lq12av83": {
     "message": "（なし）",
     "source": "00b02571"
@@ -10912,7 +11156,7 @@
     "source": "fd37b80c"
   },
   "lv1czh24": {
-    "message": "{from} から読み取りました。",
+    "message": "{from}から読み取りました。",
     "source": "56223725"
   },
   "lvmrdszi": {
@@ -11151,6 +11395,10 @@
     "message": "送信しました",
     "source": "c16bc82b"
   },
+  "m4h8r8bs": {
+    "message": "Web サイトからのお問い合わせ",
+    "source": "3545294c"
+  },
   "m4pu9exr": {
     "message": "ページを開いています…",
     "source": "2981eb2a"
@@ -11235,6 +11483,10 @@
     "message": "検索ボリューム、キーワード難易度、検索意図、サイトがすでにそのトピックを扱っているかを調べます。",
     "source": "e0501fd4"
   },
+  "m86d71s0": {
+    "message": "Hub ID",
+    "source": "a2150e2b"
+  },
   "m88n83j1": {
     "message": "これらの画像を見て",
     "source": "088ad4de"
@@ -11282,6 +11534,10 @@
   "mabzyyk6": {
     "message": "このサイトの設定では構築モードがオフのため、スクリプトを追加したりオンにしたりすることは誰にもできません。スクリプトは訪問者全員のブラウザーで実行されるためです。オーナーは「サイト設定 › アシスタント」で「構築モードを許可」をオンにできます。スクリプトをオフにする、削除する、読み込む場所を変えることは引き続きできます。",
     "source": "94126fd9"
+  },
+  "maf5l71o": {
+    "message": "受信用アドレス",
+    "source": "14bf5fbc"
   },
   "magc84wr": {
     "message": "挿入済み",
@@ -11556,7 +11812,7 @@
     "source": "380923bd"
   },
   "mkphxhyx": {
-    "message": "{pages, plural, other {# ページ}}{templates, plural, =0 {} other {と # 件のページテンプレート}}にある {references, plural, other {# か所}}が、{to, select, repository {サイト内のアドレス} other {完全なアドレス}}を指すようになります。",
+    "message": "{pages, plural, other {# ページ}}{templates, plural, =0 {} other {と # 件のテンプレート}}にある {references, plural, other {# か所}}が、{to, select, repository {サイト内のアドレス} other {完全なアドレス}}を指すようになります。",
     "source": "d6a9882c"
   },
   "mkt6o5yv": {
@@ -12027,6 +12283,10 @@
     "message": "通らなかったときのメッセージ",
     "source": "212d6939"
   },
+  "n1m10csq": {
+    "message": "見出しと本文",
+    "source": "3f433cf9"
+  },
   "n1o8c9yp": {
     "message": "「{name}」を上に移動",
     "source": "4000b216"
@@ -12082,6 +12342,10 @@
   "n3k31glg": {
     "message": "自分自身に転送している",
     "source": "a99ab974"
+  },
+  "n3zv3mfr": {
+    "message": "画像",
+    "source": "be7e2f20"
   },
   "n411sjqx": {
     "message": "すべての言語",
@@ -12375,6 +12639,10 @@
     "message": "このエディターの全員からこのテーマがなくなります。使用中のユーザーはデフォルトのテーマに戻ります。サイトには影響しません。",
     "source": "02856410"
   },
+  "ngtjzslf": {
+    "message": "Web-to-Lead でリードを作成します。",
+    "source": "94aa51f9"
+  },
   "nh8xnf1o": {
     "message": "無題",
     "source": "f59ab8d1"
@@ -12463,6 +12731,10 @@
     "message": "どのページでも未使用",
     "source": "8665a55b"
   },
+  "nl3ymvwf": {
+    "message": "1 つのコンテナで、ほかのタグをまとめて読み込みます。",
+    "source": "d9756fe1"
+  },
   "nla2mv31": {
     "message": "資料から設定",
     "source": "a5b779ba"
@@ -12475,9 +12747,17 @@
     "message": "検索と AI の各セクション",
     "source": "effae8db"
   },
+  "nlmg1dt0": {
+    "message": "宛先",
+    "source": "9bcbb3bc"
+  },
   "nm9btpr3": {
     "message": "このサイトのスクリプトは、まだここで管理されていません。",
     "source": "eb791360"
+  },
+  "nmdm9t01": {
+    "message": "構造化データ",
+    "source": "6a2dc311"
   },
   "nmtyg55h": {
     "message": "未使用：ページが表示されておらず、そのサイトのエディターも開かれていない状態",
@@ -12519,12 +12799,16 @@
     "message": "名前が長すぎます。100 文字以内にしてください。",
     "source": "93c630d9"
   },
+  "nntwwo7g": {
+    "message": "サイトのドメイン（旧スクリプト）",
+    "source": "ac9ef038"
+  },
   "nnxsz6dq": {
     "message": "プレビュー停止中",
     "source": "30d26a25"
   },
   "no2uf11m": {
-    "message": "{reason} メディアには何も追加されていません。",
+    "message": "{reason}メディアには何も追加されていません。",
     "source": "ead14d2c"
   },
   "nondo7x7": {
@@ -12554,6 +12838,10 @@
   "npmd2ct1": {
     "message": "どの訪問から",
     "source": "8034eec5"
+  },
+  "npubkkn0": {
+    "message": "ホスティング先によって異なります。",
+    "source": "360b7c9e"
   },
   "npwjwnf5": {
     "message": "{count, plural, =1 {{name} をアップロードしました} other {# 件のファイルをアップロードしました}}",
@@ -12642,6 +12930,10 @@
   "ntkoxf9r": {
     "message": "キャンセル",
     "source": "19766ed6"
+  },
+  "ntma1moy": {
+    "message": "Bulk Redirects",
+    "source": "8ac95443"
   },
   "ntupgvdy": {
     "message": "{count, plural, other {# 件の変更を適用}}",
@@ -12788,7 +13080,7 @@
     "source": "8aacdf42"
   },
   "nz5mkka2": {
-    "message": "このサイトには {details} を保存する場所がありません。",
+    "message": "このサイトには{details}を保存する場所がありません。",
     "source": "f87464a0"
   },
   "nzc1jdzp": {
@@ -12882,6 +13174,10 @@
   "o1dn5oxq": {
     "message": "追加するものを選んでください。入力を求められるのは必要な項目だけです。",
     "source": "2b725610"
+  },
+  "o1j012kf": {
+    "message": "メールソフト",
+    "source": "67c2e1d6"
   },
   "o1le5hs4": {
     "message": "キャンセル",
@@ -13231,6 +13527,10 @@
     "message": "ページ",
     "source": "9046da16"
   },
+  "oenqry7e": {
+    "message": "Marketo のフォームの配信元（ランディングページのドメインまたは app-xx.marketo.com）。",
+    "source": "04e5f33e"
+  },
   "of6fa1t3": {
     "message": "各ページの見出し、長さ、言葉。",
     "source": "221e55b3"
@@ -13322,6 +13622,14 @@
   "oiscccrk": {
     "message": "{role, select, owner {オーナー} editor {編集者} other {寄稿者}}（{provider} で設定）",
     "source": "2843c4ab"
+  },
+  "oittsc6w": {
+    "message": "形式",
+    "source": "2f343666"
+  },
+  "oiurqr5r": {
+    "message": "Account Engagement のフォームハンドラーに送信します。",
+    "source": "84c3a4bb"
   },
   "oiv9km0d": {
     "message": "すべての端末でログアウト",
@@ -13679,6 +13987,10 @@
     "message": "元に戻しています…",
     "source": "56bcd935"
   },
+  "oyi475cl": {
+    "message": "プロジェクト ID",
+    "source": "e511470b"
+  },
   "oyocb8pi": {
     "message": "チェック",
     "source": "9d60841e"
@@ -13967,6 +14279,10 @@
     "message": "各ユーザーが「マイアカウント」で自分で選ぶまでの表示言語です。個人の選択が変わることはありません。",
     "source": "fd804c56"
   },
+  "p98hjtcm": {
+    "message": "{amount}（{unit}）",
+    "source": "dd5d464f"
+  },
   "p9fdqy00": {
     "message": "キーの作成ページ",
     "source": "863c8b0b"
@@ -14079,6 +14395,10 @@
     "message": "チェック中…",
     "source": "ec963ffc"
   },
+  "pd7489xa": {
+    "message": "Google アナリティクスでのページビューとイベント。",
+    "source": "28293eb9"
+  },
   "pdcvzbkm": {
     "message": "検索順位、キーワード調査、競合とのギャップ、被リンク、AI での引用に使う API キー（login:password または base64）です。",
     "source": "3a61fbc3"
@@ -14175,9 +14495,17 @@
     "message": "{count, plural, other {# 件の SEO タイトルを引き継ぎました。}}",
     "source": "b800a1f7"
   },
+  "ph3ca1de": {
+    "message": "アプリ ID",
+    "source": "3c2f1e20"
+  },
   "ph3iwfye": {
     "message": "バージョン履歴を読み込めませんでした",
     "source": "f086ab83"
+  },
+  "phnmgz0x": {
+    "message": "フォーム ID",
+    "source": "174a129e"
   },
   "phrgx0g5": {
     "message": "公開を一時停止しています",
@@ -14400,7 +14728,7 @@
     "source": "480663b1"
   },
   "ponhqtmy": {
-    "message": "{reason} バージョンはここに保存されたままです。",
+    "message": "{reason}バージョンはここに保存されたままです。",
     "source": "d1430668"
   },
   "popft1dr": {
@@ -14864,7 +15192,7 @@
     "source": "2d8eb111"
   },
   "q5k2acwd": {
-    "message": "{host} で選べる項目を取得できませんでした",
+    "message": "「{host}」で選べる項目を取得できませんでした",
     "source": "9e7c967d"
   },
   "q5pdf6v7": {
@@ -14890,6 +15218,10 @@
   "q6cmuxco": {
     "message": "起動すると、変更を加えたページを訪問者と同じ見え方で確認できます。",
     "source": "ace23c98"
+  },
+  "q6hijbds": {
+    "message": "Intercom のワークスペースがホストされている地域：us（デフォルト）、eu、au。",
+    "source": "10082dd7"
   },
   "q6jey63o": {
     "message": "送信できなかったとき",
@@ -14919,6 +15251,10 @@
     "message": "名前",
     "source": "dcd1d522"
   },
+  "q7z4sjbn": {
+    "message": "Netlify は訪問者のクエリ文字列を新アドレスに引き継ぎ、旧アドレスをクエリパラメーターで照合することもできます。",
+    "source": "0489f1b8"
+  },
   "q8e64qht": {
     "message": "リダイレクトはホスティング先のファイルを通じて機能します。選ぶのは一度だけで、サイトと一緒に保存されます。",
     "source": "9ce119fb"
@@ -14930,6 +15266,10 @@
   "q8iwuw2m": {
     "message": "すべて表示",
     "source": "2150d8df"
+  },
+  "q8nb4juy": {
+    "message": "Cloudflare は、公開されたサイトの _redirects というファイルを読み、ページを配信する前に適用します。ファイルはサイトと一緒に配置されるため、アクセスキーは不要です。",
+    "source": "73a3b926"
   },
   "q8t19gbw": {
     "message": "このフィールドのその他の操作",
@@ -15050,6 +15390,14 @@
   "qe0l9a2n": {
     "message": "{place} から {count, plural, other {# 件}}を削除しました。",
     "source": "1716ac43"
+  },
+  "qe6kcft4": {
+    "message": "送信内容はこのアプリの受信トレイに届き、メール通知や転送も使えます。デフォルトです。",
+    "source": "5fa0c370"
+  },
+  "qeb7nb1f": {
+    "message": "{field, select, preview {プレビューのアドレスは、IP アドレスではなく名前にしてください。HTTPS には cms.example.com のような名前が必要です。} live {本番比較のアドレスは、IP アドレスではなく名前にしてください。HTTPS には cms.example.com のような名前が必要です。} other {エディターのアドレスは、IP アドレスではなく名前にしてください。HTTPS には cms.example.com のような名前が必要です。}}",
+    "source": "0b0da862"
   },
   "qeir95j2": {
     "message": "オフ",
@@ -15659,6 +16007,10 @@
     "message": "月額費用なし",
     "source": "8940187a"
   },
+  "r1s1u987": {
+    "message": "成功時の移動先",
+    "source": "934014b9"
+  },
   "r1v46ye2": {
     "message": "技術的な詳細",
     "source": "890ab358"
@@ -15935,6 +16287,10 @@
     "message": "サイトがこの Cloudflare アカウントの独自ドメインにあり、トラフィックが Cloudflare を経由している（オレンジ色の雲）場合にのみ機能します。workers.dev のアドレスでは機能しません。",
     "source": "e069025c"
   },
+  "rceu76wa": {
+    "message": "ヒートマップとセッションの記録。",
+    "source": "4addcce5"
+  },
   "rcs5gsiv": {
     "message": "ファイルを削除できませんでした",
     "source": "d1dd10aa"
@@ -15980,7 +16336,7 @@
     "source": "e788d0b3"
   },
   "re8381u6": {
-    "message": "{reason} 入力した内容はそのまま残っています。",
+    "message": "{reason}入力した内容はそのまま残っています。",
     "source": "fe1fb30b"
   },
   "reh3aumm": {
@@ -16115,6 +16471,10 @@
     "message": "復元できませんでした",
     "source": "32520ace"
   },
+  "rjjt1igz": {
+    "message": "Intercom のメッセンジャー。",
+    "source": "8e5e157f"
+  },
   "rjpl1ecz": {
     "message": "このエディターのテーマフォルダーにある {file} は除外されました：{reason}",
     "source": "737e25cf"
@@ -16240,7 +16600,7 @@
     "source": "1063de53"
   },
   "rn8f576e": {
-    "message": "{host} のままにする",
+    "message": "「{host}」のままにする",
     "source": "68717ba3"
   },
   "rnag40p6": {
@@ -16571,6 +16931,10 @@
     "message": "役割を削除",
     "source": "ac18d11a"
   },
+  "s1qrmwgz": {
+    "message": "戻り先のアドレス",
+    "source": "6659c2a3"
+  },
   "s1qvhuku": {
     "message": "翻訳先の言語",
     "source": "4ed6a4f4"
@@ -16643,6 +17007,10 @@
     "message": "公開しましたが、まだサイトに反映されていません：{reason}",
     "source": "ee9cea8a"
   },
+  "s4ipnzxm": {
+    "message": "「Continue to summary」を押し、次に「Update token」を押します。キーは変わらないため、貼り付け直す必要はありません。",
+    "source": "b9ab6b8e"
+  },
   "s4mrh5ki": {
     "message": "カテゴリーで絞り込み",
     "source": "a9b0a2e6"
@@ -16656,7 +17024,7 @@
     "source": "00f36944"
   },
   "s4x3w5es": {
-    "message": "このアプリがアカウントでできることを確認し、承認後にエディターを作成するために、{host} のアクセスキーが必要です。",
+    "message": "このアプリがアカウントでできることを確認し、承認後にエディターを作成するために、「{host}」のアクセスキーが必要です。",
     "source": "5f6efbf5"
   },
   "s4ymees1": {
@@ -16751,6 +17119,10 @@
     "message": "最近",
     "source": "690dbe9d"
   },
+  "s9b47bhv": {
+    "message": "コンテンツ内の {pages, plural, other {# 件のエントリー}}と、レンダリング後の {sampled, plural, other {# ページ}}（全 {total, number} ページからのサンプル）をチェックしました。",
+    "source": "a7bc9175"
+  },
   "s9jdveef": {
     "message": "続行",
     "source": "31fbef16"
@@ -16803,6 +17175,10 @@
     "message": "クリックして編集",
     "source": "0678e31f"
   },
+  "sbfyx964": {
+    "message": "Facebook 広告と Instagram 広告のコンバージョントラッキング。",
+    "source": "310c8fb4"
+  },
   "sbq4s8ii": {
     "message": "プラグイン",
     "source": "9514b7ff"
@@ -16834,6 +17210,10 @@
   "scuyqry7": {
     "message": "{name} を追加",
     "source": "2cc06c85"
+  },
+  "scwstj7s": {
+    "message": "任意。Salesforce がリードを受け付けた後、訪問者をここに移動させます。",
+    "source": "4c0df488"
   },
   "scy0vfq7": {
     "message": "検索を中止",
@@ -16955,6 +17335,10 @@
     "message": "縦横比",
     "source": "e0e49270"
   },
+  "sgz7437a": {
+    "message": "コード",
+    "source": "340f4630"
+  },
   "sh22dpmf": {
     "message": "記録先",
     "source": "bb487c2f"
@@ -16966,6 +17350,10 @@
   "sh94jwix": {
     "message": "画像一覧を閉じる",
     "source": "7eda6baa"
+  },
+  "shj4rl0c": {
+    "message": "データリージョン",
+    "source": "7adcbfed"
   },
   "shjbh7hw": {
     "message": "サイトのデザインに直接書き込まれているため、ここでは編集できません。",
@@ -17543,6 +17931,10 @@
     "message": "プレビューを開けませんでした",
     "source": "644bce19"
   },
+  "t3jv8eil": {
+    "message": "Hub ID",
+    "source": "a2150e2b"
+  },
   "t3l6kuez": {
     "message": "プラグインを読み込み中",
     "source": "52fabe38"
@@ -17778,6 +18170,10 @@
   "tb00jatx": {
     "message": "スターター",
     "source": "262b4ff6"
+  },
+  "tb443hiq": {
+    "message": "回答を入力した状態で、訪問者自身のメールソフトを開きます。最後の手段です。何も保存されません。",
+    "source": "bd3e8e90"
   },
   "tb84myuy": {
     "message": "「ステップ」を削除しました",
@@ -18443,6 +18839,10 @@
     "message": "このページの後で停止",
     "source": "ee33b628"
   },
+  "ty3za7zv": {
+    "message": "組織「{organization}」",
+    "source": "a0afbded"
+  },
   "ty56iyo6": {
     "message": "削除済み",
     "source": "b48ff39c"
@@ -18647,6 +19047,10 @@
     "message": "自分のテーマを選んでください。このブラウザーに保存されます。いずれかのテーマをもとに新しく作成することもできます。",
     "source": "24f91194"
   },
+  "u6tt8llg": {
+    "message": "言葉での依頼",
+    "source": "818b372f"
+  },
   "u6tu0bkg": {
     "message": "このフォームの送信内容はすべてスパムにあります。",
     "source": "1f94831a"
@@ -18746,6 +19150,14 @@
   "u954twao": {
     "message": "{count, plural, other {要対応のサイト # 件}}",
     "source": "7c57336f"
+  },
+  "u95h1kxe": {
+    "message": "フォーム ID",
+    "source": "174a129e"
+  },
+  "u961ze92": {
+    "message": "Vercel は、サイトのビルド時に vercel.json のリダイレクトの一覧を読み、サイトを配信するすべての場所で適用します。",
+    "source": "5445ce6b"
   },
   "u99aqba3": {
     "message": "戻る",
@@ -18852,7 +19264,7 @@
     "source": "54fe354f"
   },
   "uci8dkeg": {
-    "message": "{host} の「{account}」に作成されます。",
+    "message": "「{host}」の「{account}」に作成されます。",
     "source": "ade406d7"
   },
   "ucibo3rh": {
@@ -18884,7 +19296,7 @@
     "source": "d4be5686"
   },
   "udd8p0ze": {
-    "message": "新しいファイルは{named, select, yes { {store} } other {バケット}}に保存されます。リポジトリにある既存のファイルはそのまま残ります。",
+    "message": "新しいファイルは{named, select, yes {「{store}」} other {バケット}}に保存されます。リポジトリにある既存のファイルはそのまま残ります。",
     "source": "741406e0"
   },
   "udi49kwe": {
@@ -18980,7 +19392,7 @@
     "source": "0932e7bf"
   },
   "uhuwac6n": {
-    "message": "{host} 上の作成先です。",
+    "message": "「{host}」上の作成先です。",
     "source": "f17bbeaf"
   },
   "uic0z43j": {
@@ -19163,6 +19575,10 @@
     "message": "空白や改行だけが変更されています。",
     "source": "ed9de639"
   },
+  "uq5ihc57": {
+    "message": "スクリプト ID",
+    "source": "017bd144"
+  },
   "uq7auycc": {
     "message": "大文字と小文字だけが違う",
     "source": "70216e82"
@@ -19214,6 +19630,10 @@
   "us1njb5x": {
     "message": "{count, plural, other {# ページをこのサイトのセクションで作り直す}}",
     "source": "7870af16"
+  },
+  "usn5ubed": {
+    "message": "Netlify は、大文字と小文字を区別して、パスを書かれたとおりに照合します。",
+    "source": "a4e11c2b"
   },
   "usra9jhn": {
     "message": "Galley AI クレジット",
@@ -19615,6 +20035,10 @@
     "message": "翻訳",
     "source": "8fe14769"
   },
+  "v78ybv89": {
+    "message": "任意。フォームハンドラーの Error Location と同じ、このサイト上のアドレスです。",
+    "source": "13a7dbf6"
+  },
   "v7eqman8": {
     "message": "読みやすい",
     "source": "dc7a6ca6"
@@ -19767,6 +20191,10 @@
     "message": "{label}ボタン（フォームの設定を編集）",
     "source": "d9dac7c2"
   },
+  "vclivyzd": {
+    "message": "アドレス",
+    "source": "56ef8f20"
+  },
   "vcrb51ne": {
     "message": "このサイトの公開済みのバージョンを、新しい順にすべて表示します。公開を取り消すと、それを打ち消す新しいバージョンが追加されます。ここから消えるものはありません。",
     "source": "6c853842"
@@ -19880,7 +20308,7 @@
     "source": "1a6bff3e"
   },
   "vj8ls73x": {
-    "message": "新しい画像は Cloudflare Images に保存され、サイズ調整のうえ WebP または AVIF で配信されます。ほかのファイルは{named, select, yes { {store}} other {バケット}}（{bucket}）に保存されます。",
+    "message": "新しい画像は Cloudflare Images に保存され、サイズ調整のうえ WebP または AVIF で配信されます。ほかのファイルは{named, select, yes {「{store}」} other {バケット}}（{bucket}）に保存されます。",
     "source": "8f57e513"
   },
   "vjcg0pvw": {
@@ -19906,6 +20334,10 @@
   "vk9ayz5m": {
     "message": "リストより古い（アプリの外で変更）",
     "source": "86580f3e"
+  },
+  "vkauvk3m": {
+    "message": "エラー時の移動先",
+    "source": "96311168"
   },
   "vkc0o4e8": {
     "message": "取り消す",
@@ -19934,6 +20366,10 @@
   "vlfmdcu3": {
     "message": "{count, plural, other {要対応のサイト # 件}}",
     "source": "7c57336f"
+  },
+  "vlmffyx7": {
+    "message": "{kind, select, wordpress {「WordPress からの引っ越しのリダイレクト」} other {{path} にすでにあるリダイレクト}}を取り込む（{count, number}）",
+    "source": "d50ad6d7"
   },
   "vlpwxxke": {
     "message": "その変更を加えられませんでした。",
@@ -20003,6 +20439,10 @@
     "message": "0 クレジット（$0.00）：すべて翻訳メモリと 100% 一致",
     "source": "c9ccf7ae"
   },
+  "vo4n7w1b": {
+    "message": "データリージョン",
+    "source": "7adcbfed"
+  },
   "voazy91s": {
     "message": "「校正」で公開待ちのものはありません",
     "source": "8c407f2c"
@@ -20043,6 +20483,10 @@
     "message": "よくある質問を下書き",
     "source": "8867e6cf"
   },
+  "vpuljn3q": {
+    "message": "リダイレクト（Workers の静的アセット）",
+    "source": "1c124a82"
+  },
   "vpuxocfw": {
     "message": "タイプ",
     "source": "baaddf70"
@@ -20066,6 +20510,10 @@
   "vr0ipv8o": {
     "message": "このページを表示できませんでした。",
     "source": "af27bfe8"
+  },
+  "vr4s3xc2": {
+    "message": "HubSpot のフォームに送信するので、ワークフロー、リスト、通知が通常どおり動きます。",
+    "source": "f94f2fb6"
   },
   "vrayu4mu": {
     "message": "このフォルダーを開けませんでした",
@@ -20154,6 +20602,10 @@
   "vu8kwz9t": {
     "message": "校正",
     "source": "7fbb3ccf"
+  },
+  "vu9bi9j3": {
+    "message": "Munchkin ID",
+    "source": "e110c368"
   },
   "vuendadz": {
     "message": "現在のパスワード",
@@ -20323,6 +20775,10 @@
     "message": "{name}のコピー",
     "source": "938a6418"
   },
+  "w0tigz8b": {
+    "message": "コンテンツ内の {pages, plural, other {# 件のエントリー}}をチェックしました。",
+    "source": "2e015b87"
+  },
   "w0yjzzoi": {
     "message": "今はしない",
     "source": "a0e63d7c"
@@ -20468,7 +20924,7 @@
     "source": "da4a085a"
   },
   "w66wc2u3": {
-    "message": "{host} に作成されました。残りの作業がいくつかあります。",
+    "message": "「{host}」に作成されました。残りの作業がいくつかあります。",
     "source": "38b92d2d"
   },
   "w688vgd2": {
@@ -20480,7 +20936,7 @@
     "source": "ba37f20b"
   },
   "w6jle69s": {
-    "message": "{reason} クレジットは使われていません。",
+    "message": "{reason}クレジットは使われていません。",
     "source": "15ba79f1"
   },
   "w6r0nrls": {
@@ -20891,6 +21347,10 @@
     "message": "すべて（{count, number}）",
     "source": "7c1ca7d0"
   },
+  "wntr082m": {
+    "message": "Vercel は訪問者のクエリ文字列を新アドレスに引き継ぎます。旧アドレスはクエリパラメーターで照合できます。",
+    "source": "6a90f2ef"
+  },
   "wnwouj1r": {
     "message": "コンバージョン名",
     "source": "7558ca29"
@@ -20902,6 +21362,10 @@
   "wo0ls8no": {
     "message": "パスフレーズ",
     "source": "e7611f05"
+  },
+  "wo1rryae": {
+    "message": "Netlify は /page と /page/ を同じアドレスとして照合するため、1 つのリダイレクトで両方に対応できます。",
+    "source": "5ee2eada"
   },
   "wo8ccysi": {
     "message": "このアプリでの名前",
@@ -21064,7 +21528,7 @@
     "source": "2bbd72c0"
   },
   "wtrfcita": {
-    "message": "{field} から",
+    "message": "{field}から",
     "source": "80617514"
   },
   "wu6tk8m3": {
@@ -21147,6 +21611,10 @@
     "message": "キーワード「{keyword}」の現在の上位検索結果",
     "source": "e882d24f"
   },
+  "wxl4thvt": {
+    "message": "リンク",
+    "source": "9024c197"
+  },
   "wxocbdmt": {
     "message": "公開を予約…",
     "source": "10e27907"
@@ -21174,6 +21642,10 @@
   "wy44hnf7": {
     "message": "{label} を保存しました",
     "source": "1e37a2e5"
+  },
+  "wy7a9440": {
+    "message": "LinkedIn 広告のコンバージョントラッキングとオーディエンス。",
+    "source": "cbe42a55"
   },
   "wyb9n6pc": {
     "message": "削除",
@@ -21306,6 +21778,10 @@
   "x3p5vz8w": {
     "message": "校正で確認",
     "source": "14f72514"
+  },
+  "x3x9igde": {
+    "message": "サイト ID",
+    "source": "cb011f79"
   },
   "x3z6j462": {
     "message": "オフの場合は、訪問者が押すボタンが表示されます。",
@@ -21719,6 +22195,10 @@
     "message": "フィールドを削除",
     "source": "7afbf568"
   },
+  "xmdmb4z3": {
+    "message": "AI からの見え方",
+    "source": "82d29662"
+  },
   "xmpbv5l7": {
     "message": "キーを追加…",
     "source": "8d735279"
@@ -21798,6 +22278,10 @@
   "xoqit3vz": {
     "message": "「このチャット」を削除しますか？",
     "source": "25a6b9f4"
+  },
+  "xouykjz7": {
+    "message": "組織 ID",
+    "source": "1f466322"
   },
   "xoxy79uy": {
     "message": "GitHub などのコードの保管先からサイトをコピーして、ここで編集します。",
@@ -22127,6 +22611,10 @@
     "message": "1 色",
     "source": "5f337c1b"
   },
+  "y2uuzwa6": {
+    "message": "{field, select, preview {プレビューのアドレスにはワイルドカードを使えません。cms.example.com のように、名前を 1 つ入力してください。} live {本番比較のアドレスにはワイルドカードを使えません。cms.example.com のように、名前を 1 つ入力してください。} other {エディターのアドレスにはワイルドカードを使えません。cms.example.com のように、名前を 1 つ入力してください。}}",
+    "source": "8ad5ba4f"
+  },
   "y2uw07ac": {
     "message": "別のドメインを追加…",
     "source": "ec5ce500"
@@ -22146,6 +22634,10 @@
   "y3fkvs8i": {
     "message": "再試行",
     "source": "d8b8392e"
+  },
+  "y3sjz0rh": {
+    "message": "そのほかのスクリプト。読み込むファイルか、実行するコードを指定します。",
+    "source": "39aa5c2e"
   },
   "y3tfj02r": {
     "message": "残り",
@@ -22532,7 +23024,7 @@
     "source": "57425973"
   },
   "yhci5pud": {
-    "message": "{reason} バージョンはここに保存されたままです。",
+    "message": "{reason}バージョンはここに保存されたままです。",
     "source": "d1430668"
   },
   "yhjrvty1": {
@@ -22660,9 +23152,8 @@
     "source": "f4ab3e14"
   },
   "ym9kqll8": {
-    "message": "{unit, select, image {画像 1 枚あたり {amount}} megapixel {100 万画素あたり {amount}} second {1 秒あたり {amount}} video {動画 1 本あたり {amount}} clip {クリップ 1 本あたり {amount}} tokens {出力 100 万トークンあたり {amount}} other {{amount}}}",
-    "source": "809f4ff4",
-    "draft": true
+    "message": "{unit, select, image {画像 1 枚あたり {amount}} megapixel {100 万画素あたり {amount}} request {リクエスト 1 回あたり {amount}} second {1 秒あたり {amount}} video {動画 1 本あたり {amount}} tokens {出力 100 万トークンあたり {amount}} other {{amount}}}",
+    "source": "a503a0c2"
   },
   "ymicq8yd": {
     "message": "ページの head 内",
@@ -22737,7 +23228,7 @@
     "source": "59ca333d"
   },
   "ypmnr1yn": {
-    "message": "{reason} 料金は発生していません。",
+    "message": "{reason}料金は発生していません。",
     "source": "ff61c6a2"
   },
   "ypta7t0y": {
@@ -22980,6 +23471,10 @@
     "message": "完全一致のアドレスが先、ワイルドカードが後で、それぞれ具体的なものから順に並びます。これはどのホスティング先でも必要な順序で、リストが自動で保ちます。",
     "source": "93d9e31b"
   },
+  "z13t5y5y": {
+    "message": "Marketo のフォーム経由で送信し、入力チェック、既知の訪問者の照合、キャンペーンをそのまま使えます。",
+    "source": "8d48eb9e"
+  },
   "z1lj2v4w": {
     "message": "ログインできるユーザー、保存されたキー、バックアップ、サーバーのページを含め、すべての操作ができます。",
     "source": "7e7cdd72"
@@ -22989,7 +23484,7 @@
     "source": "eab55e98"
   },
   "z1ts6qwc": {
-    "message": "{reason} ここでは何も変更されていません。",
+    "message": "{reason}ここでは何も変更されていません。",
     "source": "6d2a2c1a"
   },
   "z22cg7us": {
@@ -23120,6 +23615,10 @@
     "message": "ID が G-ABC123 の GA4 を追加して、同意を得てから読み込むようにして",
     "source": "23eea44c"
   },
+  "z7s4rimv": {
+    "message": "イベントを 1 つの流れにまとめて、ほかのツールに送ります。",
+    "source": "53bc2223"
+  },
   "z7wju9cg": {
     "message": "名前はまだ設定されていません。「<link>マイアカウント</link>」で変更してください。",
     "source": "6b21ad1f"
@@ -23219,6 +23718,10 @@
   "z9fcoa43": {
     "message": "読みにくい",
     "source": "032aa360"
+  },
+  "z9uk1fz1": {
+    "message": "「Permissions」で「Add more」を押し、「Account › Account Filter Lists › Edit」を選びます。",
+    "source": "d590e55d"
   },
   "zadm6yuv": {
     "message": "読み取り専用",
@@ -23336,6 +23839,10 @@
     "message": "セクションの種類を検索",
     "source": "aa7e7437"
   },
+  "zf16hv75": {
+    "message": "Munchkin ID",
+    "source": "e110c368"
+  },
   "zf1dhu50": {
     "message": "Cloudflare に設定できませんでした",
     "source": "39050568"
@@ -23387,6 +23894,10 @@
   "zgjo3exp": {
     "message": "アイコン",
     "source": "eae96e02"
+  },
+  "zgke9651": {
+    "message": "Cloudflare はクエリ文字列（「?」以降の部分）で旧アドレスを照合できません。新アドレスにはクエリ文字列を含められます。",
+    "source": "a775af78"
   },
   "zgnyvku8": {
     "message": "処理中…次の依頼を入力できます",
@@ -23573,7 +24084,7 @@
     "source": "2cf7a09e"
   },
   "zmzfnawf": {
-    "message": "{reason} ここでは何も変更されていません。",
+    "message": "{reason}ここでは何も変更されていません。",
     "source": "6d2a2c1a"
   },
   "zn2qs0is": {
@@ -23612,6 +24123,10 @@
     "message": "AI クレジット",
     "source": "75813321"
   },
+  "zoc3r7kb": {
+    "message": "その他のホスティング先",
+    "source": "3abe4294"
+  },
   "zoho2tmh": {
     "message": "今はしない",
     "source": "a0e63d7c"
@@ -23641,7 +24156,7 @@
     "source": "6db1aafc"
   },
   "zphc4971": {
-    "message": "{reason} 編集内容は失われていません。",
+    "message": "{reason}編集内容は失われていません。",
     "source": "726ae76d"
   },
   "zpp5dyn5": {
@@ -23737,7 +24252,7 @@
     "source": "882113ea"
   },
   "ztqecvwr": {
-    "message": "{host} では、{accounts}にエディターを作成できます。",
+    "message": "「{host}」では、{accounts}にエディターを作成できます。",
     "source": "c71d4720"
   },
   "ztw5odme": {
@@ -23775,6 +24290,10 @@
   "zush15yv": {
     "message": "{domain} の順位付きキーワード {keywords, plural, other {# 件}}と改善候補 {wins, plural, other {# 件}}を読み込みました。",
     "source": "a9d3c753"
+  },
+  "zuukxfip": {
+    "message": "名前は {limit, plural, other {# 文字}}以内にしてください。",
+    "source": "7312adce"
   },
   "zuwv0eoc": {
     "message": "このサイトにはオンラインエディターもあります",
