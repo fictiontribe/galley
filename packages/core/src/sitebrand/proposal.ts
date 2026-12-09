@@ -615,7 +615,8 @@ export function measuredFindings(measured: MergedMeasurements | null, colors: Br
   }
   for (const font of measured.fonts) {
     if (font.status !== "error") continue;
-    const page = font.pages.find((item) => typeof item === "string" && item.trim());
+    const first = font.pages[0];
+    const page = typeof first === "string" && first.trim() ? first : undefined;
     // i18n: Brand, a finding that a font didn't load. {family} is the font's name; {page} is the page's address, such as /about/.
     const text = say({ id: "etvqs2l6", defaultMessage: "{place, select, home {The font {family} failed to load on the home page; visitors see the fallback.} page {The font {family} failed to load on {page}; visitors see the fallback.} other {The font {family} failed to load on a page; visitors see the fallback.}}" }, { place: page === undefined ? "none" : page === "/" ? "home" : "page", family: font.family, page: page ?? "" });
 
@@ -689,7 +690,7 @@ export function buildProposal(input: BuildInput): BrandProposal {
       const sameSource = current.evidence.some((e) => e.kind === "source" && e.source === stated.evidence.source);
       const where = current.evidence.find((e) => e.kind === "page") ? "page" : current.evidence.find((e) => e.kind === "file") ? "file" : "other";
       const source = stated.evidence.sourceName ?? "";
-      const named = stated.evidence.sourceName ? "yes" : "no";
+      const named = typeof stated.evidence.sourceName === "string" ? "yes" : "no";
 
       if (stated.role === "other") continue;
       if (!QUESTION_ROLES.has(stated.role) || sameSource) {

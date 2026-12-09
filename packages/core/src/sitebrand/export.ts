@@ -50,6 +50,7 @@ export function readBundle(value: unknown): { brand: SiteBrandFile; guide: strin
     if (parsed.issue?.path) throw new GalleyError("invalid", say({ id: "j6b2bzeo", defaultMessage: "That brand file can't be used: {problem}." }, { problem: `${parsed.issue.path}: ${parsed.issue.reason}` }));
     // i18n: Brand, importing another site's brand that doesn't fit at all. {reason} is a technical description in English of what is wrong.
     if (parsed.issue) throw new GalleyError("invalid", say({ id: "xdfvtkdd", defaultMessage: "That brand file can't be used: the file: {reason}." }, { reason: parsed.issue.reason }));
+    // i18n: Brand, importing another site's brand that couldn't be read at all.
     throw new GalleyError("invalid", say({ id: "dqia4ipw", defaultMessage: "That brand file can't be used: it couldn't be read." }));
   }
   const guide = typeof raw.guide === "string" ? raw.guide.slice(0, 100_000) : null;
