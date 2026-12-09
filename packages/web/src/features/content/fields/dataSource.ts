@@ -6,8 +6,7 @@
  */
 import type { MediaConfig } from "@galley/core/types";
 import { thumbnailSource } from "@/features/media/mediaPaths";
-import { currentIntl, currentLanguage } from "@/lib/intl";
-import { SOURCE_LANGUAGE } from "@/lib/language";
+import { currentIntl } from "@/lib/intl";
 
 /** How many results a search asks for. */
 export const PICK_LIMIT = 12;
@@ -28,35 +27,16 @@ export function pickImageSrc(image: string | undefined, previewUrl: string | nul
   return thumbnailSource(image, media, raw);
 }
 
-/**
- * Where a source's items are. Sources are labelled in English as what they
- * hold and where ("Products in the shop"), so the place is the part after
- * " in ". Only while the app speaks English: a plugin's label is its own
- * text, so in another language it is named whole rather than cut into a
- * sentence of that language.
- */
-function placeOf(sourceLabel: string): string | undefined {
-  if (currentLanguage() !== SOURCE_LANGUAGE) return undefined;
-  return /\sin\s(.+)$/i.exec(sourceLabel.trim())?.[1];
-}
-
-/**
- * The line shown when a saved value is gone from its source: "No longer in
- * the shop". A label without a place falls back to naming the source.
- */
+/** The line shown when a saved value is gone from its source: "No longer offered by Team directory". */
 export function goneLine(sourceLabel: string): string {
-  const place = placeOf(sourceLabel);
-  return place
-    ? /* i18n: On a picked value its data source no longer has (a plugin's products, say). {place} is where the source's items are, from the plugin, such as “the shop”. */ currentIntl().formatMessage({ id: "v89fer15", defaultMessage: "No longer in {place}" }, { place })
-    : /* i18n: On a picked value its data source no longer has (a plugin's products, say). {source} is the source's name, from the plugin, such as “Team directory”. */ currentIntl().formatMessage({ id: "q57q8m9v", defaultMessage: "No longer offered by {source}" }, { source: sourceLabel.trim() });
+  // i18n: On a picked value its data source no longer has (a plugin's products, say). {source} is the source's name, from the plugin, such as “Team directory”.
+  return currentIntl().formatMessage({ id: "q57q8m9v", defaultMessage: "No longer offered by {source}" }, { source: sourceLabel.trim() });
 }
 
 /** `goneLine` and what follows from it, for a field with room to say it. */
 export function goneSentence(sourceLabel: string): string {
-  const place = placeOf(sourceLabel);
-  return place
-    ? /* i18n: On a picked value its data source no longer has (a plugin's products, say). {place} is where the source's items are, from the plugin, such as “the shop”. */ currentIntl().formatMessage({ id: "f4owygp3", defaultMessage: "No longer in {place}. The page leaves it out until you choose another." }, { place })
-    : /* i18n: On a picked value its data source no longer has (a plugin's products, say). {source} is the source's name, from the plugin, such as “Team directory”. */ currentIntl().formatMessage({ id: "fyoyhz6k", defaultMessage: "No longer offered by {source}. The page leaves it out until you choose another." }, { source: sourceLabel.trim() });
+  // i18n: On a picked value its data source no longer has (a plugin's products, say). {source} is the source's name, from the plugin, such as “Team directory”.
+  return currentIntl().formatMessage({ id: "fyoyhz6k", defaultMessage: "No longer offered by {source}. The page leaves it out until you choose another." }, { source: sourceLabel.trim() });
 }
 
 /** The highlighted result after an arrow key, or null for any other key (Home and End stay with the text box's caret). */

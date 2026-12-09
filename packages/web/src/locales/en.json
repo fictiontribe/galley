@@ -7519,7 +7519,7 @@
   },
   "eomi33lj": {
     "message": "The page leaves it out until you choose another.",
-    "description": "Tooltip of “No longer in …” on a list row whose picked value its data source no longer has.",
+    "description": "Tooltip of “No longer offered by …” on a list row whose picked value its data source no longer has.",
     "files": [
       "src/features/content/fields/DataSourceField.tsx"
     ]
@@ -8320,13 +8320,6 @@
     "description": "Forms: toast button that opens the copy of a form in the form builder. Short.",
     "files": [
       "src/features/forms/list/FormList.tsx"
-    ]
-  },
-  "f4owygp3": {
-    "message": "No longer in {place}. The page leaves it out until you choose another.",
-    "description": "On a picked value its data source no longer has (a plugin's products, say). {place} is where the source's items are, from the plugin, such as “the shop”.",
-    "files": [
-      "src/features/content/fields/dataSource.ts"
     ]
   },
   "f4pbxb93": {
@@ -35133,13 +35126,6 @@
     "description": "Search & AI, about agent-readable versions (llms.txt and markdown copies of pages). {google} is “Google”, the company.",
     "files": [
       "src/features/seo/AiPanel.tsx"
-    ]
-  },
-  "v89fer15": {
-    "message": "No longer in {place}",
-    "description": "On a picked value its data source no longer has (a plugin's products, say). {place} is where the source's items are, from the plugin, such as “the shop”.",
-    "files": [
-      "src/features/content/fields/dataSource.ts"
     ]
   },
   "v89floug": {

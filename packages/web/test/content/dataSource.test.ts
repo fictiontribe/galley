@@ -22,15 +22,14 @@ describe("data-source picker", () => {
     expect(pickImageSrc("/elsewhere/coat.webp", null, media, raw)).toBeNull();
   });
 
-  it("says where a gone value was", () => {
-    expect(goneLine("Products in the shop")).toBe("No longer in the shop");
-    expect(goneLine("Collections in the shop")).toBe("No longer in the shop");
+  it("names the source a gone value was in whole, never cutting its label apart", () => {
+    expect(goneLine("Products in the shop")).toBe("No longer offered by Products in the shop");
     expect(goneLine("Team directory")).toBe("No longer offered by Team directory");
+    expect(goneSentence("Products in the shop")).toBe("No longer offered by Products in the shop. The page leaves it out until you choose another.");
   });
 
-  it("names a plugin's source whole in another language, never cutting its English label into that language's sentence", async () => {
+  it("names a plugin's source whole in another language too", async () => {
     setCatalogForTests("fr", {
-      v89fer15: { message: "Ne figure plus dans {place}", source: "00000000" },
       q57q8m9v: { message: "N’est plus proposé par {source}", source: "00000000" },
       fyoyhz6k: { message: "N’est plus proposé par {source}. La page l’omet jusqu’à un autre choix.", source: "00000000" },
     });
@@ -38,7 +37,6 @@ describe("data-source picker", () => {
     expect(goneLine("Products in the shop")).toBe("N’est plus proposé par Products in the shop");
     expect(goneSentence("Products in the shop")).toBe("N’est plus proposé par Products in the shop. La page l’omet jusqu’à un autre choix.");
     await showLanguage("en");
-    expect(goneLine("Products in the shop")).toBe("No longer in the shop");
   });
 
   it("moves through the results with the arrow keys, wrapping, and leaves other keys alone", () => {
