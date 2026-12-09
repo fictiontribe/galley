@@ -23,12 +23,12 @@ afterEach(async () => {
   await disposeAll();
 });
 
-async function rig(options: { config?: object; fake?: FakeCloudflare } = {}) {
+async function rig(options: { config?: object; fake?: FakeCloudflare; files?: Record<string, string> } = {}) {
   const bus = createEventBus();
   const root = makeSite();
 
-  if (options.config) {
-    writeTree(root, { "galley.config.json": JSON.stringify({ name: "Lowfield Studio", collections: [{ id: "pages", url: "/{slug}/" }], ...options.config }, null, 2) });
+  if (options.config || options.files) {
+    writeTree(root, { ...options.files, ...(options.config ? { "galley.config.json": JSON.stringify({ name: "Lowfield Studio", collections: [{ id: "pages", url: "/{slug}/" }], ...options.config }, null, 2) } : {}) });
     sh(root, "add", "-A");
     sh(root, "commit", "-q", "-m", "Config");
   }
@@ -57,6 +57,21 @@ describe("refusing a list", () => {
   });
 });
 
+describe("the overview", () => {
+  it("says the host suggestion and the WordPress import's list in the request's language", async () => {
+    const { site, redirects } = await rig({ files: { "netlify.toml": "[build]\n", "wordpress-import/_redirects": "/old-about/ /about/ 301\n" } });
+    const english = await redirects.overview(site);
+
+    expect(english.host.suggestion).toEqual({ id: "netlify", reason: "This site has a netlify.toml file, so it looks like it's on Netlify." });
+    expect(english.imports).toMatchObject([{ path: "wordpress-import/_redirects", label: "The WordPress import's redirects" }]);
+    setCatalogForTests("fr", { y22zn82y: "Ce site a un fichier netlify.toml : il semble être sur Netlify.", os7ivavi: "Redirections du rapatriement WordPress" });
+    const french = await inFrench(() => redirects.overview(site));
+
+    expect(french.host.suggestion?.reason).toBe("Ce site a un fichier netlify.toml : il semble être sur Netlify.");
+    expect(french.imports[0]?.label).toBe("Redirections du rapatriement WordPress");
+  });
+});
+
 describe("setting the redirects on Cloudflare", () => {
   it("says the job's progress and outcome in the language of the person who started it, the count a plural and the domains a list", async () => {
     const fake = createFakeCloudflare();
@@ -64,6 +79,8 @@ describe("setting the redirects on Cloudflare", () => {
     const { site, redirects } = await rig({ fake, config: { redirects: { host: "cloudflare", cloudflare: { account: fake.account, hostnames } } } });
 
     await redirects.save(site, { redirects: [{ from: "/old-about/", to: "/about/", status: 301 }], baseHash: null });
+    setCatalogForTests("fr", { czuc1ml6: "Le fichier qui accompagne le site couvre déjà cette liste." });
+    expect((await inFrench(() => redirects.overview(site))).cloudflare?.reason).toBe("Le fichier qui accompagne le site couvre déjà cette liste.");
     setCatalogForTests("fr", { ebarhecx: "Vérification de Cloudflare…", npa32exd: "Cloudflare a maintenant {count, plural, one {# redirection} other {# redirections}} pour {hostnames}." });
     const plan = await redirects.cloudflarePlan(site);
     const job = await inFrench(() => redirects.cloudflareApply(site, { planId: plan.id }));
@@ -71,5 +88,14 @@ describe("setting the redirects on Cloudflare", () => {
     expect(job.detail).toBe("Vérification de Cloudflare…");
     await until(() => redirects.job(job.id)?.state !== "running");
     expect(redirects.job(job.id)?.detail).toBe("Cloudflare a maintenant 2 redirections pour www.lowfield.example et lowfield.example.");
+  });
+
+  it("says why to set them on Cloudflare when the list is longer than Cloudflare's file takes, its limits as numbers", async () => {
+    const fake = createFakeCloudflare();
+    const { site, redirects } = await rig({ fake, config: { redirects: { host: "cloudflare", cloudflare: { account: fake.account, hostnames: ["www.lowfield.example"] } } } });
+    const list = Array.from({ length: 2001 }, (_, index) => ({ from: `/old-${index}/`, to: "/about/", status: 301 as const }));
+    const overview = await redirects.save(site, { redirects: list, baseHash: null });
+
+    expect(overview.cloudflare?.reason).toBe("This list is longer than Cloudflare's file takes (2,000 exact addresses and 100 wildcards), so the extra ones only work if they're set on Cloudflare.");
   });
 });

@@ -10,8 +10,14 @@
  * redirect comes back rejected with its line number and a reason, never
  * approximated.
  */
+import { speak } from "../messages/language";
+import { say, type Said } from "../messages/said";
 import { readNewAddress, readOldAddress, type AddressContext } from "./path";
 import type { ParsedRedirect, ParseResult, RedirectInputFormat, RedirectStatus, RejectedLine } from "./types";
+
+/* i18n: Redirects: the name of the list of redirects the WordPress import made, on the Redirects screen and in Add many. Keep it
+   the same as the name the import's report gives it. */
+export const WORDPRESS_LIST = say({ id: "os7ivavi", defaultMessage: "The WordPress import's redirects" });
 
 export interface ParseOptions extends AddressContext {
   /** The uploaded file's name, when there was one: "_redirects", ".htaccess", "nginx.conf" decide the format outright. */
@@ -20,19 +26,27 @@ export interface ParseOptions extends AddressContext {
   source?: string;
 }
 
-const FORMAT_LABELS: Record<RedirectInputFormat, string> = {
-  columns: "A list of old and new addresses",
-  "redirects-file": "A _redirects file (Netlify or Cloudflare)",
-  apache: "Apache configuration (.htaccess)",
-  nginx: "nginx configuration",
-  "cloudflare-csv": "A Cloudflare Bulk Redirects list",
-  json: "A redirects list in JSON",
-  "vercel-json": "Vercel redirects (vercel.json)",
-  wordpress: "The WordPress import's redirects",
-};
+/** The kind of list that was read, as Add many names it after “Understood N lines ·”. */
+const FORMAT_LABELS = {
+  // i18n: Redirects, Add many: the kind of list that was read (pasted columns of old and new addresses), after “Understood 12 lines ·”.
+  columns: say({ id: "ixa5cquv", defaultMessage: "A list of old and new addresses" }),
+  // i18n: Redirects, Add many: the kind of list that was read, after “Understood 12 lines ·”. _redirects is a file name: keep it as it is. Netlify and Cloudflare are product names.
+  "redirects-file": say({ id: "fwq2n3ij", defaultMessage: "A _redirects file (Netlify or Cloudflare)" }),
+  // i18n: Redirects, Add many: the kind of list that was read, after “Understood 12 lines ·”. Apache is a web server; .htaccess its file name.
+  apache: say({ id: "lzpxbkeh", defaultMessage: "Apache configuration (.htaccess)" }),
+  // i18n: Redirects, Add many: the kind of list that was read, after “Understood 12 lines ·”. nginx is a web server, written in lower case.
+  nginx: say({ id: "kw5k735t", defaultMessage: "nginx configuration" }),
+  // i18n: Redirects, Add many: the kind of list that was read, after “Understood 12 lines ·”. Bulk Redirects is Cloudflare's name for the feature: use the name Cloudflare shows in your language.
+  "cloudflare-csv": say({ id: "kgx7j1qt", defaultMessage: "A Cloudflare Bulk Redirects list" }),
+  // i18n: Redirects, Add many: the kind of list that was read, after “Understood 12 lines ·”.
+  json: say({ id: "dcung2mm", defaultMessage: "A redirects list in JSON" }),
+  // i18n: Redirects, Add many: the kind of list that was read, after “Understood 12 lines ·”. vercel.json is a file name.
+  "vercel-json": say({ id: "npmej5yb", defaultMessage: "Vercel redirects (vercel.json)" }),
+  wordpress: WORDPRESS_LIST,
+} satisfies Record<RedirectInputFormat, Said>;
 
 export function formatLabel(format: RedirectInputFormat): string {
-  return FORMAT_LABELS[format];
+  return speak(FORMAT_LABELS[format]);
 }
 
 type LineKind = "columns" | "redirects-file" | "apache" | "nginx" | "cloudflare-csv";
@@ -539,7 +553,7 @@ function finish(outcomes: Array<{ line: number; text: string; outcome: LineOutco
   }
   return {
     format,
-    formatLabel: FORMAT_LABELS[format],
+    formatLabel: formatLabel(format),
     redirects,
     rejected,
     ignored: skipped,

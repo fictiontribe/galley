@@ -39,7 +39,7 @@ import { asGeneratedRedirects } from "./generated";
 export { slashStyleOf } from "./locate";
 import { canonicalOrder } from "./match";
 import { hostOf as hostOfUrl, isAbsoluteUrl, isWildcard, lookupKey } from "./path";
-import { parseRedirects } from "./parse";
+import { parseRedirects, WORDPRESS_LIST } from "./parse";
 import { reviewImport } from "./review";
 import { siteRoutes, type SiteRoutes } from "./routes";
 import { readState, updateState } from "./state";
@@ -135,9 +135,27 @@ function siteHostsOf(model: SiteModel, extra: string[] = []): string[] {
 function suggestHost(site: SiteService): { id: RedirectHostId; reason: string } | undefined {
   const has = (path: string) => existsSync(site.resolvePath(path));
 
-  if (has("netlify.toml")) return { id: "netlify", reason: "This site has a netlify.toml file, so it looks like it's on Netlify." };
-  if (has("vercel.json")) return { id: "vercel", reason: "This site has a vercel.json file, so it looks like it's on Vercel." };
-  if (has("wrangler.toml") || has("wrangler.json") || has("wrangler.jsonc")) return { id: "cloudflare", reason: "This site has a Wrangler file, so it looks like it's on Cloudflare." };
+  if (has("netlify.toml")) {
+    return {
+      id: "netlify",
+      // i18n: Redirects: under “Where is this site hosted?”, why Netlify is suggested. netlify.toml is a file name.
+      reason: speak(say({ id: "y22zn82y", defaultMessage: "This site has a netlify.toml file, so it looks like it's on Netlify." })),
+    };
+  }
+  if (has("vercel.json")) {
+    return {
+      id: "vercel",
+      // i18n: Redirects: under “Where is this site hosted?”, why Vercel is suggested. vercel.json is a file name.
+      reason: speak(say({ id: "f5k6pwje", defaultMessage: "This site has a vercel.json file, so it looks like it's on Vercel." })),
+    };
+  }
+  if (has("wrangler.toml") || has("wrangler.json") || has("wrangler.jsonc")) {
+    return {
+      id: "cloudflare",
+      // i18n: Redirects: under “Where is this site hosted?”, why Cloudflare is suggested. Wrangler is Cloudflare's tool for publishing sites; its settings file is wrangler.toml.
+      reason: speak(say({ id: "yg3dwq9q", defaultMessage: "This site has a Wrangler file, so it looks like it's on Cloudflare." })),
+    };
+  }
   return undefined;
 }
 
@@ -277,10 +295,15 @@ export function createRedirectsService(options: RedirectsServiceOptions): Redire
     const keyConfigured = Boolean(await options.settings.readSecret("cloudflare").catch(() => null));
     const outOfDate = state.cloudflare ? itemsHash(desiredItems(canonicalOrder(list), state.cloudflare.hostnames).items) !== state.cloudflare.itemsHash : false;
     const jobId = lastJob.get(site.id) ?? null;
-    let reason: string;
-
-    if (usageOver) reason = `This list is longer than Cloudflare's file takes (${HOST_INFO.cloudflare.limits.static!.toLocaleString("en-US")} exact addresses and ${HOST_INFO.cloudflare.limits.dynamic} wildcards), so the extra ones only work if they're set on Cloudflare.`;
-    else reason = "The file that travels with the site already covers this list. Setting them on Cloudflare as well makes them work at your domain even before a page is published, and for any site on it.";
+    const reason = usageOver
+      ? /* i18n: Redirects, Also set them on Cloudflare: why setting them on Cloudflare (Bulk Redirects) is suggested. {exact} and {wildcards} are the limits of Cloudflare's _redirects file (2,000 and 100). */ say(
+          { id: "yif8b28a", defaultMessage: "This list is longer than Cloudflare's file takes ({exact, plural, one {# exact address} other {# exact addresses}} and {wildcards, plural, one {# wildcard} other {# wildcards}}), so the extra ones only work if they're set on Cloudflare." },
+          { exact: HOST_INFO.cloudflare.limits.static!, wildcards: HOST_INFO.cloudflare.limits.dynamic! },
+        )
+      : /* i18n: Redirects, Also set them on Cloudflare: what setting them on Cloudflare (Bulk Redirects) adds when the site's own file already holds the list. */ say({
+          id: "czuc1ml6",
+          defaultMessage: "The file that travels with the site already covers this list. Setting them on Cloudflare as well makes them work at your domain even before a page is published, and for any site on it.",
+        });
     return {
       relevant: host === "cloudflare",
       keyConfigured,
@@ -288,7 +311,7 @@ export function createRedirectsService(options: RedirectsServiceOptions): Redire
       accountFrom: fromDeploy ? "deploy" : model.redirects?.cloudflare?.account ? "config" : null,
       hostnames,
       recommended: usageOver,
-      reason,
+      reason: speak(reason),
       permissions: CLOUDFLARE_BULK_PERMISSIONS,
       last: state.cloudflare,
       outOfDate,
@@ -344,11 +367,17 @@ export function createRedirectsService(options: RedirectsServiceOptions): Redire
     // So the offer can stay on a list that already has redirects, until these are in it.
     const inList = new Set(list.map((redirect) => lookupKey(redirect.from)));
     const candidates = [
-      { path: "wordpress-import/redirects.mjs", label: "The WordPress import's redirects" },
-      { path: "wordpress-import/_redirects", label: "The WordPress import's redirects" },
+      { path: "wordpress-import/redirects.mjs", label: speak(WORDPRESS_LIST) },
+      { path: "wordpress-import/_redirects", label: speak(WORDPRESS_LIST) },
     ];
 
-    if (derived && (derived.state === "foreign" || derived.state === "hand-edited") && derived.current) candidates.push({ path: derived.path, label: `The redirects already in ${derived.path}` });
+    if (derived && (derived.state === "foreign" || derived.state === "hand-edited") && derived.current) {
+      candidates.push({
+        path: derived.path,
+        // i18n: Redirects: the name of a list of redirects the site's own host file already holds, offered to bring in. {path} is the file's path, such as public/_redirects.
+        label: speak(say({ id: "y3eruym4", defaultMessage: "The redirects already in {path}" }, { path: derived.path })),
+      });
+    }
     const seen = new Set<string>();
 
     for (const candidate of candidates) {
