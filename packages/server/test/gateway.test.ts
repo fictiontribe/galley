@@ -11,7 +11,9 @@ import net from "node:net";
 import type { Duplex } from "node:stream";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { OVERLAY_SCRIPT_PATH, PROXY_HEALTH_PATH } from "@galley/core/api";
+import type { GalleyError } from "@galley/core";
 import { PRODUCT } from "@galley/core/brand";
+import { format, setCatalogForTests } from "@galley/core/messages";
 import { startBaselineProxy, startPreviewProxy } from "@galley/core/workspace";
 import {
   createPreviewGateway,
@@ -481,6 +483,30 @@ describe("routing", () => {
     expect(() => createPreviewGateway({ previewOrigin: EDITOR, liveOrigin: `https://${LIVE_HOST}`, editorOrigin: EDITOR, auth })).toThrow(/hostname of their own/);
     expect(() => createPreviewGateway({ previewOrigin: `https://${PREVIEW_HOST}`, liveOrigin: `https://${PREVIEW_HOST}:8443`, editorOrigin: EDITOR, auth })).toThrow(/hostname of their own/);
     expect(() => createPreviewGateway({ previewOrigin: "cms-preview", liveOrigin: `https://${LIVE_HOST}`, editorOrigin: EDITOR, auth })).toThrow(/full address/);
+  });
+
+  it("names the address that is wrong by which it is, in the same English as before", () => {
+    const auth = fakeAuth().auth;
+    const refusal = (options: { previewOrigin?: string; liveOrigin?: string; editorOrigin?: string }) => {
+      try {
+        createPreviewGateway({ previewOrigin: `https://${PREVIEW_HOST}`, liveOrigin: `https://${LIVE_HOST}`, editorOrigin: EDITOR, auth, ...options });
+      } catch (error) {
+        return error as GalleyError;
+      }
+      throw new Error("No refusal");
+    };
+
+    expect(refusal({ previewOrigin: "cms-preview" }).message).toBe("The preview address must be a full address like https://cms-preview.example.com, not “cms-preview”.");
+    expect(refusal({ liveOrigin: "ftp://cms-live.example.com" }).message).toBe("The live comparison address must start with https:// (or http://), not “ftp:”.");
+    expect(refusal({ editorOrigin: "cms" }).message).toBe("The editor address must be a full address like https://cms-preview.example.com, not “cms”.");
+    const live = refusal({ liveOrigin: "ftp://cms-live.example.com" }).said;
+
+    setCatalogForTests("fr", { [live.kind === "message" ? live.id! : ""]: "{what, select, preview {Aperçu : pas « {protocol} ».} live {Comparaison : pas « {protocol} ».} other {Éditeur : pas « {protocol} ».}}" });
+    try {
+      expect(format(live, "fr")).toBe("Comparaison : pas « ftp: ».");
+    } finally {
+      setCatalogForTests("fr", null);
+    }
   });
 });
 
