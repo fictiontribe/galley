@@ -479,10 +479,9 @@ export function PublishDialog({ siteId, open, onClose }: PublishDialogProps) {
           only && !outcome
             ? intl.formatMessage(
                 /* i18n: Under the Publish dialog's title when one change waits. {name} is the page or file's name; {summary} is what
-                   changed, in the server's words, starting lower case (“changed the eyebrow.”). */
+                   changed, said by the server in the form that follows a name and a colon (“changed the eyebrow.”). */
                 { id: "avka468v", defaultMessage: "{name}: {summary}" },
-                // i18n-server-text: lower-cases the first letter of the server's English change summary to fit it after "{name}:".
-                { name: nameOf(only), summary: `${only.summary.charAt(0).toLowerCase()}${only.summary.slice(1)}` },
+                { name: nameOf(only), summary: only.summaryInline ?? only.summary },
               )
             : undefined
         }
