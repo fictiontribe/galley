@@ -52,7 +52,7 @@ function AttentionLine({ list, onInspect }: { list: PluginList; onInspect: (plug
           /* i18n: At the top of the Plugins screen, when plugins have problems. {count} is how many; {names} is their
              names, a comma list, like "OpenRouter, Shopify". */
           { id: "gbmest7p", defaultMessage: "{count, plural, one {# plugin isn’t working: {names}.} other {# plugins aren’t working: {names}.}}" },
-          { count: broken.length, names: intl.formatList(broken.map((plugin) => plugin.displayName), { type: "unit" }) },
+          { count: broken.length, names: intl.formatList(broken.map((plugin) => plugin.displayName), { style: "narrow" }) },
         )}
       </span>
       <Button size="sm" variant="quiet" onClick={() => onInspect(broken[0]!)}>

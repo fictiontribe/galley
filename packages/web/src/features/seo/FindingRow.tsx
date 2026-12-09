@@ -79,12 +79,10 @@ function Evidence({ finding, address, description }: { finding: Finding; address
               ? /* i18n: Search & AI, a label before the other pages that have the same title or text as this one. */ intl.formatMessage({ id: "lc8g8cwl", defaultMessage: "Same as" })
               : /* i18n: Search & AI, a label before the pages a finding is about. */ intl.formatMessage({ id: "oejyp20r", defaultMessage: "Pages" })}
           </span>{" "}
-          {evidence.pages.map((page, index) => (
-            <span key={`${page.path ?? page.url}-${index}`}>
-              {index > 0 ? ", " : ""}
-              {name(page)}
-            </span>
-          ))}
+          {intl.formatList(
+            evidence.pages.map((page, index) => <span key={`${page.path ?? page.url}-${index}`}>{name(page)}</span>),
+            { style: "narrow" },
+          )}
         </p>
       ) : null}
     </div>

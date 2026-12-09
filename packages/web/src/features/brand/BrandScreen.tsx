@@ -84,7 +84,7 @@ function Progress({ state, measuring, onCancel }: { state: SiteBrandState; measu
               {intl.formatMessage(
                 // i18n: Brand screen, while reading: the fonts found so far. {fonts} is a list of font names, such as "Inter, Newsreader".
                 { id: "osxftytf", defaultMessage: "Fonts: {fonts}" },
-                { fonts: intl.formatList(partial.typography.fonts.map((f) => f.family), { type: "unit" }) },
+                { fonts: intl.formatList(partial.typography.fonts.map((f) => f.family), { style: "narrow" }) },
               )}
             </p>
           ) : null}
@@ -372,7 +372,7 @@ function DriftDialog({ report, onClose }: { report: DriftReport | null; onClose:
                  page addresses (e.g. "/, /pricing/"); {count} how many colors and fonts match. English says "things"
                  for every number. */
               { id: "h0sar19z", defaultMessage: "Measured {pages}. {count, plural, other {# things match the brand.}}" },
-              { pages: intl.formatList(report.pages, { type: "unit" }), count: report.matching },
+              { pages: intl.formatList(report.pages, { style: "narrow" }), count: report.matching },
             )
           : undefined
       }
@@ -394,7 +394,7 @@ function DriftDialog({ report, onClose }: { report: DriftReport | null; onClose:
                         { area: item.area },
                       )}`
                     : ""}{" "}
-                  · {intl.formatList(item.where, { type: "unit" })}
+                  · {intl.formatList(item.where, { style: "narrow" })}
                 </li>
               ))}
             </ul>

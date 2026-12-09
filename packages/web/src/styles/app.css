@@ -71,6 +71,9 @@ html, body { overflow: hidden; }
 .app-nav__chevron { display: inline-flex; color: var(--ink-tertiary); }
 /* Customizing the sidebar: a row takes a grip and small buttons, goes nowhere, and a rule shows where a dragged row would land. Only in the full sidebar. */
 .app-nav__row { gap: var(--space-1); padding-inline-end: 2px; cursor: default; }
+/* The row's tools leave the name little room: a name longer than that (a longer language) takes a second line instead of being cut. */
+.app-nav__row { block-size: auto; min-block-size: 30px; }
+.app-nav__row > .app-nav__text { white-space: normal; overflow-wrap: break-word; hyphens: auto; line-height: 1.25; padding-block: 3px; }
 .app-nav__row[draggable="true"] { cursor: grab; }
 .app-nav__sub > .app-nav__row { padding-inline-start: var(--space-2); }
 .app-nav__grip { color: var(--ink-tertiary); }
@@ -330,7 +333,11 @@ html, body { overflow: hidden; }
 .app-palette__option[aria-selected="true"] { background: var(--accent-subtle); color: var(--ink-primary); }
 .app-palette__option[aria-selected="true"] .g-icon { color: var(--accent-text); }
 .app-palette__label { color: var(--ink-primary); font-weight: var(--weight-medium); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.app-palette__hint { margin-inline-start: auto; padding-inline-start: var(--space-4); color: var(--ink-tertiary); font-size: var(--text-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-inline-size: 50%; }
+.app-palette__hint { margin-inline-start: auto; padding-inline-start: var(--space-4); color: var(--ink-tertiary); font-size: var(--text-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1000 auto; min-inline-size: 0; }
+/* The hint takes whatever room its label leaves (a longer language needs it), and gives way first; the label keeps at least 65% of the row. */
+.app-palette__label:has(+ .app-palette__hint) { max-inline-size: 65%; }
+/* Like the page descriptions: no word or character left alone on a hint's last line (a narrow column in Chinese left "器。"). */
+.g-hint { text-wrap: pretty; }
 .app-palette__empty { margin: 0; padding: var(--space-6) var(--space-3); color: var(--ink-tertiary); text-align: center; }
 .app-palette__foot { display: flex; gap: var(--space-4); padding: var(--space-2) var(--space-4); border-block-start: var(--border-hair) solid var(--border-subtle); font-size: var(--text-xs); color: var(--ink-tertiary); background: color-mix(in srgb, var(--surface-sunken) 45%, var(--surface-overlay)); }
 .app-palette__foot > span { display: inline-flex; gap: 4px; align-items: center; }
@@ -525,7 +532,7 @@ html, body { overflow: hidden; }
 /* A second group of sections (site settings' Connections, after the form) keeps the rule and the room between sections. */
 .app-settings__sections + .app-settings__sections > .app-settings__section:first-child { border-block-start: var(--border-hair) solid var(--border-default); padding-block-start: var(--space-8); }
 .app-settings__section-head { display: grid; gap: var(--space-1); }
-.app-settings__section-text { margin: 0; color: var(--ink-secondary); max-inline-size: 62ch; }
+.app-settings__section-text { margin: 0; color: var(--ink-secondary); max-inline-size: 62ch; text-wrap: pretty; }
 .app-settings__section-body { display: grid; gap: var(--space-5); align-content: start; }
 .app-settings__advanced { padding-block-start: var(--space-8); border-block-start: var(--border-hair) solid var(--border-default); }
 .app-settings__advanced[open] > summary { margin-block-end: var(--space-8); }
