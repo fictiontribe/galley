@@ -735,7 +735,7 @@ export function createFlyHost(): EditorHost {
           input.onProgress({ detail: speak(/* i18n: A job's progress line while removing the hosted editor. */ say({ id: "gplsee4z", defaultMessage: "Deleting the editor's disk…" })) });
           await flyDelete(ctx, key, `${app(appName)}/volumes/${encodeURIComponent(resource.id)}`, /* i18n: A step, after “Fly.io couldn't”: lower case, in the infinitive. */ say({ id: "oir65ziy", defaultMessage: "delete the editor's disk" }));
         } else if (resource.kind === "ip") {
-          const which = resource.name === "shared IPv4" ? "v4" : resource.name === "IPv6" ? "v6" : "other";
+          const which: "v4" | "v6" | "other" = resource.name === "shared IPv4" ? "v4" : resource.name === "IPv6" ? "v6" : "other";
 
           input.onProgress({ detail: speak(/* i18n: A job's progress line while removing the hosted editor on Fly.io: one of its internet addresses goes back to Fly.io. {name} is that address's name on the record. */ say({ id: "iybmzb2o", defaultMessage: "{which, select, v4 {Giving back the shared IPv4 address…} v6 {Giving back the IPv6 address…} other {Giving back the {name} address…}}" }, { which, name: resource.name })) });
           await flyDelete(ctx, key, `${app(appName)}/ip_assignments/${encodeURIComponent(resource.id)}`, /* i18n: A step, after “Fly.io couldn't”: lower case, in the infinitive. */ say({ id: "vhn42rc9", defaultMessage: "give back an address" }));

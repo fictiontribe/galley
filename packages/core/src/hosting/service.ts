@@ -156,16 +156,16 @@ export function repositoryAddress(remote: string | undefined | null): string | n
   return /^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+:[^\s]+$/.test(value) ? value : null;
 }
 
-/** How putting a self-run editor online ends, or a managed one whose DNS names are added by hand: the first step still to do, when the host named one. */
+/** How putting a self-run editor online ends, or a managed one whose DNS names are added by hand: the first step still to do, when the host listed one (its title as given, even an empty one). */
 function stillToDo(selfRun: boolean, step: string | undefined): Said {
   if (selfRun) {
     // i18n: How putting the editor online ended when the person starts it on their own computer. {step} is the title of the first step still to do, in the person's language.
-    if (step) return say({ id: "lem3j879", defaultMessage: "Ready to start: {step}." }, { step });
+    if (step !== undefined) return say({ id: "lem3j879", defaultMessage: "Ready to start: {step}." }, { step });
     // i18n: How putting the editor online ended when the person starts it on their own computer, the steps unnamed.
     return say({ id: "uqbt757i", defaultMessage: "Ready to start: start the files." });
   }
   // i18n: How putting the editor online ended when something is still to do by hand (the DNS names). {step} is the title of the first step, in the person's language.
-  if (step) return say({ id: "y55peipo", defaultMessage: "Created. Still to do: {step}." }, { step });
+  if (step !== undefined) return say({ id: "y55peipo", defaultMessage: "Created. Still to do: {step}." }, { step });
   // i18n: How putting the editor online ended when something is still to do by hand, the steps unnamed.
   return say({ id: "fdm223vg", defaultMessage: "Created. Still to do: the steps listed." });
 }

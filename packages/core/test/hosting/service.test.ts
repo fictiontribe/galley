@@ -15,7 +15,9 @@ import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { tunnelRefusal } from "../../src/hosting/cloudflare-api";
+import { setCatalogForTests, withLanguage } from "../../src/messages/language";
 import { englishOf } from "../../src/messages/said";
+import catalog from "../../src/locales/en.json" with { type: "json" };
 import { createHostingService, type HostingService } from "../../src/hosting/service";
 import { recordPath } from "../../src/hosting/record";
 import { recordComment, TAG_KEY } from "../../src/hosting/tag";
@@ -677,5 +679,48 @@ describe("a site inside a larger repository", () => {
     const plan = await hosting.plan(harness.site, request("own-server", { handover: { repository: true, identity: false, liveAddress: false, keys: [] } }));
 
     expect(plan.handover.map((line) => line.label)).toEqual(["Repository", "Branch it publishes to"]);
+  });
+});
+
+describe("in the person's language", () => {
+  afterEach(() => setCatalogForTests("fr", null));
+
+  /** A message's id, found by its English in the catalog extract writes. */
+  const idOf = (english: string) => {
+    const found = Object.entries(catalog as Record<string, { message: string }>).find(([, entry]) => entry.message === english || entry.message.startsWith(english));
+
+    if (!found) throw new Error(`No message “${english}”`);
+    return found[0];
+  };
+  const inFrench = <T>(run: () => Promise<T>) => withLanguage({ language: "fr", installDefault: null }, run);
+
+  it("says the hosts, the account, the plan and the job as the request asking says them, never keeping one language for the next", async () => {
+    const { hosting, harness, home } = await rig();
+
+    setCatalogForTests("fr", {
+      [idOf("Fly.io access key")]: "Clé d’accès Fly.io",
+      [idOf("{region, select, iad {Ashburn, Virginia (US)}")]: "{region, select, lhr {Londres (Royaume-Uni)} other {{region}}}",
+      [idOf("Repository")]: "Dépôt",
+      [idOf("A {gigabytes} GB disk in {region}")]: "Un disque de {gigabytes} Go à {region}, jusqu’à {limit} Go",
+      // The disk's and the computer's lines: the same English, two messages (their notes differ).
+      ...Object.fromEntries(Object.entries(catalog as Record<string, { message: string }>).filter(([, entry]) => entry.message === "{gigabytes} GB in {region}").map(([id]) => [id, "{gigabytes} Go à {region}"])),
+      [idOf("{action, select, create {Putting the editor online}")]: "{action, select, create {Mise en ligne de l’éditeur} upgrade {Mise à jour de l’éditeur} other {Suppression de l’éditeur}}",
+    });
+    const fly = (hosts: Awaited<ReturnType<HostingService["hosts"]>>) => hosts.find((host) => host.id === "fly")!;
+
+    expect(fly(await inFrench(() => hosting.hosts())).credentials[0]!.label).toBe("Clé d’accès Fly.io");
+    expect(fly(await hosting.hosts()).credentials[0]!.label).toBe("Fly.io access key");
+    expect((await inFrench(() => hosting.connect("fly"))).regions.find((region) => region.id === "lhr")!.name).toBe("Londres (Royaume-Uni)");
+    const plan = await inFrench(() => hosting.plan(harness.site, request("fly", { options: { region: "lhr" } })));
+
+    expect(plan.handover[0]!.label).toBe("Dépôt");
+    // The place is a sentence of its own inside another, said in the same language.
+    expect(plan.resources.find((resource) => resource.kind === "volume")!.detail).toBe("Un disque de 3 Go à Londres (Royaume-Uni), jusqu’à 10 Go");
+    const job = await inFrench(() => hosting.create(harness.site, plan.id, true));
+
+    expect(job).toMatchObject({ editorHost: "create", label: "Mise en ligne de l’éditeur" });
+    expect(await finished(hosting, job)).toMatchObject({ editorHost: "create", label: "Mise en ligne de l’éditeur", state: "done" });
+    // What the record keeps was said when it was written, in the language of whoever's work it was.
+    expect(record(home).resources.find((resource: { kind: string }) => resource.kind === "volume").detail).toBe("3 Go à Londres (Royaume-Uni)");
   });
 });
