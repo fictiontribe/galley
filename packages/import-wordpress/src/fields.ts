@@ -151,16 +151,16 @@ export function mapRoles(collection: Collection): RoleMap {
   return map;
 }
 
-/** Where a field gets its value, in words: the phrase after “from” in the import's plan. */
+/** Where a field gets its value, in words: the whole phrase beside the field in the import's plan (“from the title”). */
 export function roleWords(role: Role): Said {
-  /* i18n: The WordPress import's plan, after “from”: the WordPress detail a field of this site gets its value from. A noun
-     phrase. {role} picks which. The SEO title and SEO description are the ones an SEO plugin keeps; the excerpt is
-     WordPress's short summary; “hide from search engines” is the SEO plugin's setting. */
+  /* i18n: The WordPress import's plan, beside a field of this site: the WordPress detail it gets its value from, as a phrase
+     starting with “from”. {role} picks which. The SEO title and SEO description are the ones an SEO plugin keeps; the
+     excerpt is WordPress's short summary; “hide from search engines” is the SEO plugin's setting. */
   return say(
     {
       id: "jh3hw4tu",
       defaultMessage:
-        "{role, select, title {the title} seoTitle {the SEO title} description {the SEO description, else the excerpt, else the opening paragraph} seoDescription {the SEO description} excerpt {the excerpt} date {the publication date} updated {the date it was last changed} author {the author} tags {the tags} categories {the categories} image {the featured image} imageAlt {the featured image's alt text} draft {whether it was published} canonical {the canonical address set in the SEO plugin} noindex {the SEO plugin's “hide from search engines” setting} other {the slug}}",
+        "{role, select, title {from the title} seoTitle {from the SEO title} description {from the SEO description, else the excerpt, else the opening paragraph} seoDescription {from the SEO description} excerpt {from the excerpt} date {from the publication date} updated {from the date it was last changed} author {from the author} tags {from the tags} categories {from the categories} image {from the featured image} imageAlt {from the featured image's alt text} draft {from whether it was published} canonical {from the canonical address set in the SEO plugin} noindex {from the SEO plugin's “hide from search engines” setting} other {from the slug}}",
     },
     { role }
   );

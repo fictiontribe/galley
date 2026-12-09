@@ -37697,13 +37697,6 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
-  "wtrfcita": {
-    "message": "from {field}",
-    "description": "Beside a field of this site: the WordPress detail that fills it. {field} is that detail in the server's words, a phrase (for example “the excerpt” or “the SEO description, else the excerpt”).",
-    "files": [
-      "src/features/import/PlanStep.tsx"
-    ]
-  },
   "wu6tk8m3": {
     "message": "Once the site has pages, this shows how search engines and AI assistants see them.",
     "description": "Search & AI's empty state, when the site has no pages yet.",

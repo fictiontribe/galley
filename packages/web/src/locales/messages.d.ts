@@ -5389,7 +5389,6 @@ declare global {
       "wtc3x6b1": { name: MessageValue };
       "wtl53yx5": { label: MessageValue };
       "wtlnd7n5": {};
-      "wtrfcita": { field: MessageValue };
       "wu6tk8m3": {};
       "wu8p6223": {};
       "wucjzlhb": {};

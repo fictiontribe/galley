@@ -100,9 +100,9 @@ function question(id: PlanQuestion["id"], text: Said, options: PlanQuestion["opt
 }
 
 /** A field filled from the WordPress text: a note on the item, and the heading over every item it applies to. */
-/* i18n: The WordPress import's plan, after “from”: where a description field gets its value when the SEO description has a
-   field of its own. A noun phrase; the excerpt is WordPress's short summary. */
-const EXCERPT_FIRST = say({ id: "qxorqhs7", defaultMessage: "the excerpt, else the opening paragraph" });
+/* i18n: The WordPress import's plan, beside a description field of this site: where it gets its value when the SEO description
+   has a field of its own. A phrase starting with “from”; the excerpt is WordPress's short summary. */
+const EXCERPT_FIRST = say({ id: "qxorqhs7", defaultMessage: "from the excerpt, else the opening paragraph" });
 // i18n: The WordPress import: the name shown for a WordPress item that has no title.
 const UNTITLED = say({ id: "b700qhkm", defaultMessage: "(untitled)" });
 // i18n: In a question of the WordPress import's plan, the name of the author field when the site's field has none.
@@ -155,8 +155,8 @@ function contentField(content: CollectionTarget["content"]): FieldMapping[] {
         field: "(body)",
         // i18n: The WordPress import's plan: the name of an entry's main text, in the list of this site's fields.
         label: speak(say({ id: "u48z2bh4", defaultMessage: "Body" })),
-        // i18n: The WordPress import's plan, after “from”: the entry's main text comes from the WordPress content. A noun phrase.
-        from: speak(say({ id: "r1zkqqtb", defaultMessage: "the content, converted to Markdown" })),
+        // i18n: The WordPress import's plan, beside the entry's main text: it comes from the WordPress content. A phrase starting with “from”.
+        from: speak(say({ id: "r1zkqqtb", defaultMessage: "from the content, converted to Markdown" })),
       },
     ];
   }
@@ -166,8 +166,8 @@ function contentField(content: CollectionTarget["content"]): FieldMapping[] {
       field: content.field,
       // i18n: The WordPress import's plan: the name of an entry's sections, in the list of this site's fields. Sections are the blocks a page is built from.
       label: speak(say({ id: "zji0bi6d", defaultMessage: "Sections" })),
-      // i18n: The WordPress import's plan, after “from”: the WordPress content becomes one section. A noun phrase. {blockType} is the section type's id, such as “rich-text”.
-      from: speak(say({ id: "nmw0lijw", defaultMessage: "the content, as one “{blockType}” section" }, { blockType: content.blockType })),
+      // i18n: The WordPress import's plan, beside the entry's sections: the WordPress content becomes one section. A phrase starting with “from”. {blockType} is the section type's id, such as “rich-text”.
+      from: speak(say({ id: "nmw0lijw", defaultMessage: "from the content, as one “{blockType}” section" }, { blockType: content.blockType })),
     },
   ];
 }

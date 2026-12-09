@@ -103,13 +103,7 @@ export function PlanStep({ plan, answers, onAnswer, busy }: PlanStepProps) {
                   {destination.fields.map((field) => (
                     <div key={field.label} className="imp-pairs__row">
                       <dt>{field.label}</dt>
-                      <dd>
-                        {intl.formatMessage(
-                          // i18n: Beside a field of this site: the WordPress detail that fills it. {field} is that detail in the server's words, a phrase (for example “the excerpt” or “the SEO description, else the excerpt”).
-                          { id: "wtrfcita", defaultMessage: "from {field}" },
-                          { field: field.from },
-                        )}
-                      </dd>
+                      <dd>{field.from}</dd>
                     </div>
                   ))}
                 </dl>

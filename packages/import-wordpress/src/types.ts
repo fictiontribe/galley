@@ -249,6 +249,7 @@ export interface PlanQuestion {
 export interface FieldMapping {
   field: string;
   label: string;
+  /** The whole phrase, shown as it is: “from the title”. */
   from: string;
 }
 

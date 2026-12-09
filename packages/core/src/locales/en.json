@@ -7956,8 +7956,8 @@
     ]
   },
   "jh3hw4tu": {
-    "message": "{role, select, title {the title} seoTitle {the SEO title} description {the SEO description, else the excerpt, else the opening paragraph} seoDescription {the SEO description} excerpt {the excerpt} date {the publication date} updated {the date it was last changed} author {the author} tags {the tags} categories {the categories} image {the featured image} imageAlt {the featured image's alt text} draft {whether it was published} canonical {the canonical address set in the SEO plugin} noindex {the SEO plugin's “hide from search engines” setting} other {the slug}}",
-    "description": "The WordPress import's plan, after “from”: the WordPress detail a field of this site gets its value from. A noun phrase. {role} picks which. The SEO title and SEO description are the ones an SEO plugin keeps; the excerpt is WordPress's short summary; “hide from search engines” is the SEO plugin's setting.",
+    "message": "{role, select, title {from the title} seoTitle {from the SEO title} description {from the SEO description, else the excerpt, else the opening paragraph} seoDescription {from the SEO description} excerpt {from the excerpt} date {from the publication date} updated {from the date it was last changed} author {from the author} tags {from the tags} categories {from the categories} image {from the featured image} imageAlt {from the featured image's alt text} draft {from whether it was published} canonical {from the canonical address set in the SEO plugin} noindex {from the SEO plugin's “hide from search engines” setting} other {from the slug}}",
+    "description": "The WordPress import's plan, beside a field of this site: the WordPress detail it gets its value from, as a phrase starting with “from”. {role} picks which. The SEO title and SEO description are the ones an SEO plugin keeps; the excerpt is WordPress's short summary; “hide from search engines” is the SEO plugin's setting.",
     "files": [
       "../import-wordpress/src/fields.ts"
     ]
@@ -11436,8 +11436,8 @@
     ]
   },
   "nmw0lijw": {
-    "message": "the content, as one “{blockType}” section",
-    "description": "The WordPress import's plan, after “from”: the WordPress content becomes one section. A noun phrase. {blockType} is the section type's id, such as “rich-text”.",
+    "message": "from the content, as one “{blockType}” section",
+    "description": "The WordPress import's plan, beside the entry's sections: the WordPress content becomes one section. A phrase starting with “from”. {blockType} is the section type's id, such as “rich-text”.",
     "files": [
       "../import-wordpress/src/plan.ts"
     ]
@@ -14138,8 +14138,8 @@
     ]
   },
   "qxorqhs7": {
-    "message": "the excerpt, else the opening paragraph",
-    "description": "The WordPress import's plan, after “from”: where a description field gets its value when the SEO description has a field of its own. A noun phrase; the excerpt is WordPress's short summary.",
+    "message": "from the excerpt, else the opening paragraph",
+    "description": "The WordPress import's plan, beside a description field of this site: where it gets its value when the SEO description has a field of its own. A phrase starting with “from”; the excerpt is WordPress's short summary.",
     "files": [
       "../import-wordpress/src/plan.ts"
     ]
@@ -14242,8 +14242,8 @@
     ]
   },
   "r1zkqqtb": {
-    "message": "the content, converted to Markdown",
-    "description": "The WordPress import's plan, after “from”: the entry's main text comes from the WordPress content. A noun phrase.",
+    "message": "from the content, converted to Markdown",
+    "description": "The WordPress import's plan, beside the entry's main text: it comes from the WordPress content. A phrase starting with “from”.",
     "files": [
       "../import-wordpress/src/plan.ts"
     ]

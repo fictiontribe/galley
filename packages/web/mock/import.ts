@@ -86,8 +86,8 @@ export function createMockImport(mock: MockBackend) {
         siteName: "Lowfield Studio",
         counts: { posts: TOTALS.posts, pages: TOTALS.pages, images: TOTALS.media, authors: 3, categories: 4, tags: 10 },
         destinations: [
-          { kind: "posts", collection: "blog", label: "Journal", count: TOTALS.posts, fields: [{ label: "Title", from: "the title" }, { label: "Date", from: "the publication date" }, { label: "Author", from: "the author" }, { label: "Tags", from: "the tags" }, { label: "Image", from: "the featured image" }], unmapped: ["SEO titles (the page title is used instead)"] },
-          { kind: "pages", collection: "pages", label: "Pages", count: TOTALS.pages, fields: [{ label: "Title", from: "the title" }, { label: "Description", from: "the SEO description" }], unmapped: [] },
+          { kind: "posts", collection: "blog", label: "Journal", count: TOTALS.posts, fields: [{ label: "Title", from: "from the title" }, { label: "Date", from: "from the publication date" }, { label: "Author", from: "from the author" }, { label: "Tags", from: "from the tags" }, { label: "Image", from: "from the featured image" }], unmapped: ["SEO titles (the page title is used instead)"] },
+          { kind: "pages", collection: "pages", label: "Pages", count: TOTALS.pages, fields: [{ label: "Title", from: "from the title" }, { label: "Description", from: "from the SEO description" }], unmapped: [] },
         ],
         builders: [{ name: "Elementor", count: 4, titles: ["Garden design", "Planting plans", "Workshops", "Our approach"] }],
         skipped: [{ title: "Services", kind: "page", reason: "A page already lives at /services/." }],

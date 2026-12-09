@@ -55,13 +55,13 @@ describe("planning against the real starter", () => {
     expect(plan.pages?.collection).toBe("pages");
     expect(plan.pages?.content).toEqual({ kind: "body" });
     expect(Object.fromEntries(plan.posts!.fields.map((m) => [m.field, m.from]))).toMatchObject({
-      title: "the title",
-      date: "the publication date",
-      author: "the author",
-      tags: "the tags",
-      image: "the featured image",
-      imageAlt: "the featured image's alt text",
-      draft: "whether it was published",
+      title: "from the title",
+      date: "from the publication date",
+      author: "from the author",
+      tags: "from the tags",
+      image: "from the featured image",
+      imageAlt: "from the featured image's alt text",
+      draft: "from whether it was published",
     });
     // No SEO title field on the starter: kept out, and said so.
     expect(plan.posts!.unmapped).toContain("SEO titles (the page title is used instead)");
