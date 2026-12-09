@@ -431,7 +431,12 @@ correct anything an adapter or the engine got wrong.
 
 ## Testing with the kit
 
-Install the conformance kit as a dev dependency:
+The conformance kit is not on npm yet. Until it is, work from a clone of
+Galley. `examples/adapter-eleventy` uses the kit from `packages/adapter-kit`
+(`"@galleycms/adapter-kit": "workspace:*"`), and
+`node packages/adapter-kit/bin/galley-adapter-check.js <adapter> <fixture>`
+runs the check on any adapter. Once the kit is on npm, install it as a dev
+dependency:
 
 ```sh
 npm install --save-dev @galleycms/adapter-kit

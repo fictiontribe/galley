@@ -71,7 +71,7 @@ Every key but `name` and `apiVersion` is optional: `adapters`, `imageProviders`,
 
 `examples/plugin-example` in the repository is the template to copy: a script integration (Fathom), a publish webhook and a word-count tool, with tests using `@galleycms/plugin-kit`'s checks and test doubles. The docs added, listed, turned off and on, and removed it with the commands above.
 
-Every contribution's shape, the hooks and their guarantees, settings and secrets, testing, naming and publishing: [`docs/plugins.md`]({repository}/blob/main/docs/plugins.md). `@galleycms/plugin-kit` is on npm from 0.5.1; its source is `packages/plugin-kit` in the repository.
+Every contribution's shape, the hooks and their guarantees, settings and secrets, testing, naming and publishing: [`docs/plugins.md`]({repository}/blob/main/docs/plugins.md). `@galleycms/plugin-kit` is not on npm yet; it is `packages/plugin-kit` in the repository, and `examples/plugin-example` uses it from there.
 
 ## Next
 

@@ -12,7 +12,7 @@ A form is **one JSON file** in the site — `src/content/forms/contact.json` —
 
 ```astro
 ---
-import { Form } from "../galley/components/index.js"; // vendored; "@galleycms/astro/components" from npm
+import { Form } from "../galley/components/index.js"; // vendored ("@galleycms/astro/components" is not on npm yet)
 ---
 <Form id="contact" />
 ```

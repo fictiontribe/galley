@@ -98,7 +98,7 @@ what is built; when something here ships, it moves to the
   set once); scheduled publishing; search data in Search & AI; translating a
   site's content, with a translation memory and a glossary; the editor's own
   screens in other languages, as previews for now; the site kit, adapter kit
-  and plugin kit on npm as `@galleycms/*`, and `npx galleycms`; security
+  and plugin kit packaged as `@galleycms/*` (not on npm yet); security
   fixes for the hosted editor, the desktop app, the preview and the site kit.
 - **0.5.1**: the first published release with everything in 0.5.0, which
   was tagged but never reached npm; custom roles and sidebar views; access
@@ -143,6 +143,10 @@ Built and waiting to be proven, or being built.
   installed app is opened in the build; they are unsigned, and no person has
   used the app there yet.
 - **The starters listed in Astro's catalogue** of themes.
+- **The kits on npm.** `@galleycms/astro`, `@galleycms/adapter-kit` and
+  `@galleycms/plugin-kit` are packed and checked on every release but didn't
+  reach npm with 0.5.1. The `galleycms` alias waits for npm to approve the
+  name.
 
 ## Later
 

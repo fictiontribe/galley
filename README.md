@@ -222,7 +222,7 @@ option or setting it names has to exist.
 | [`packages/core`](packages/core) | The engine: detection, surgical edits, the workspace and git, the preview, the assistant |
 | [`packages/server`](packages/server) | The HTTP API, live events, the web UI, local and hosted security |
 | [`packages/cli`](packages/cli) | `galley-cms` on npm, the `galley` command |
-| [`packages/galleycms`](packages/galleycms) | `galleycms` on npm, alias for `galley-cms` (`npx galleycms`) |
+| [`packages/galleycms`](packages/galleycms) | `galleycms`, an alias for `galley-cms`. Not on npm yet, because npm refused the name as too similar to `galley-cms`. Use `npx galley-cms` |
 | [`packages/create-galley`](packages/create-galley) | `create-galley` on npm, behind `npm create galley` |
 | [`packages/web`](packages/web) | The React UI |
 | [`packages/overlay`](packages/overlay) | The click-to-edit script in the preview |
@@ -262,9 +262,10 @@ change between minor versions ([what the numbers mean](RELEASING.md#what-the-ver
   setting redirects on Cloudflare itself (Bulk Redirects); attaching a fresh
   own domain on the real services; a hosted editor's own key accepted by a
   code host end to end.
-- **Kits (`@galleycms/*`)**: the site kit (`@galleycms/astro`, which sites
-  can also carry vendored), `@galleycms/adapter-kit` and `@galleycms/plugin-kit`
-  are on npm from 0.5.1. The plugins remain built into
+- **Kits (`@galleycms/*`)**: the site kit (`@galleycms/astro`),
+  `@galleycms/adapter-kit` and `@galleycms/plugin-kit` are not on npm yet.
+  Sites carry the site kit vendored, and adapters and plugins are written and
+  checked from a clone of this repository. The plugins remain built into
   `galley-cms`.
 
 Every push runs the type checks, the tests, the app build and the site build
