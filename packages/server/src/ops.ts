@@ -18,7 +18,7 @@ import { mkdir, readdir, rm, stat } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { english, englishOf, GalleyError, say, type Said } from "@galley/core";
+import { englishOf, GalleyError, say, type Said } from "@galley/core";
 import { speak } from "@galley/core/messages";
 import { PRODUCT } from "@galley/core/brand";
 import {
@@ -175,7 +175,7 @@ export function createInstallOps(options: InstallOpsOptions): InstallOps {
       const applied = await staged.apply();
       const previousKey = Buffer.from(options.cookieKey);
 
-      let pinNote: string | null = null;
+      let pinNote: Said | null = null;
 
       try {
         pinNote = await install.reload();
@@ -195,7 +195,7 @@ export function createInstallOps(options: InstallOpsOptions): InstallOps {
       const restored = pinNote
         ? /* i18n: The last line of a restore, when the restored editor's repository settings disagree. {pinNote} is a whole sentence (or a few) saying how. */ say(
             { id: "woq1fy59", defaultMessage: "The backup is back in place. Everyone signs in again, with the accounts and passwords the backup was made with. {pinNote}" },
-            { pinNote: english(pinNote) },
+            { pinNote },
           )
         : /* i18n: The last line of a restore of a backup of the whole editor. */ say({ id: "mmirdxmb", defaultMessage: "The backup is back in place. Everyone signs in again, with the accounts and passwords the backup was made with." });
 

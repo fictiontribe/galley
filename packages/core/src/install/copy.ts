@@ -38,16 +38,18 @@ import { inputFolderWithoutKeys, NOWHERE_SAFE, writeExclusive, type KeyFolder } 
 import { checkOwnedPath, insideDataFolder, NOT_ON_WINDOWS, ownPrivateFolderProblem, serverUid } from "./owned-path";
 import { runPrePush } from "./prepush";
 import { describeAddress, KEY_UNAVAILABLE, RepositoryKeyError, type KeyPurpose, type KeySource } from "./token-command";
-import { english, say } from "../messages/said";
+import { english, englishOf, say, type Said } from "../messages/said";
 
 export const MIRROR_DIR = "GALLEY_MIRROR_DIR";
 
 // ─────────────────────────────────────────────────────────────── sentences
 
-export const COPY_REFUSED =
-  "This editor's own copy of the repository isn't as it left it, so it didn't reach the code host. Whoever runs it can see why in its log.";
-export const NOWHERE_FOR_COPY = "This editor has nowhere outside its data folder to keep its copy of the repository. Whoever runs it can set GALLEY_MIRROR_DIR.";
-export const NO_KEY = "This editor has no access key for the site's repository.";
+// i18n: Said on a hosted editor when publishing or getting the latest versions is refused: its own copy of the site's repository was changed by something else. The code host is where the repository lives (GitHub, GitLab…).
+export const COPY_REFUSED = say({ id: "b59lpeqz", defaultMessage: "This editor's own copy of the repository isn't as it left it, so it didn't reach the code host. Whoever runs it can see why in its log." });
+// i18n: Said on a hosted editor when it has no folder for its own copy of the site's repository. GALLEY_MIRROR_DIR is a setting's name: keep it as written.
+export const NOWHERE_FOR_COPY = say({ id: "q126uky4", defaultMessage: "This editor has nowhere outside its data folder to keep its copy of the repository. Whoever runs it can set GALLEY_MIRROR_DIR." });
+// i18n: Said on a hosted editor when no access key for the site's repository is set.
+export const NO_KEY = say({ id: "aap4dwnm", defaultMessage: "This editor has no access key for the site's repository." });
 export const KEY_REFUSED = say({ id: "q3a28dkg", defaultMessage: "The code host didn't accept the access key this editor was given." });
 export const HANDOVER_MISMATCH = say({ id: "zubyh996", defaultMessage: "The site's version history didn't take the code host's versions as expected, so nothing was changed." });
 export const VERSION_REFUSED = say({
@@ -67,8 +69,15 @@ export const BEHIND_AT_PUSH = say({
 });
 
 /** What every refused call says when the install's record in the data folder names another address than the pin. */
-export function pinDiffers(pinned: string, record: string | null): string {
-  return `This editor is pinned to ${pinned}, but the record in its data folder, which the site's code can write, now ${record ? `names ${record}` : "names no repository, or can't be read"}. Nothing was sent to either. If ${pinned} is right, start it once with GALLEY_SITE_REPOSITORY_REPIN=${pinned}. If the repository really moved, set GALLEY_SITE_REPOSITORY to its new address yourself; don't copy ${record ? "that address" : "anything"} from here.`;
+export function pinDiffers(pinned: string, record: string | null): Said {
+  /* i18n: Said on a hosted editor when publishing or getting the latest versions is refused: the repository address it
+     was set up with and the one in its data folder differ. {pinned} and {record} are repository addresses.
+     GALLEY_SITE_REPOSITORY_REPIN and GALLEY_SITE_REPOSITORY are settings' names: keep them as written. */
+  if (record) return say({ id: "j5u0wrbm", defaultMessage: "This editor is pinned to {pinned}, but the record in its data folder, which the site's code can write, now names {record}. Nothing was sent to either. If {pinned} is right, start it once with GALLEY_SITE_REPOSITORY_REPIN={pinned}. If the repository really moved, set GALLEY_SITE_REPOSITORY to its new address yourself; don't copy that address from here." }, { pinned, record });
+  /* i18n: Said on a hosted editor when publishing or getting the latest versions is refused: the record of its
+     repository address in its data folder is gone or unreadable. {pinned} is a repository address.
+     GALLEY_SITE_REPOSITORY_REPIN and GALLEY_SITE_REPOSITORY are settings' names: keep them as written. */
+  return say({ id: "e8pp4914", defaultMessage: "This editor is pinned to {pinned}, but the record in its data folder, which the site's code can write, now names no repository, or can't be read. Nothing was sent to either. If {pinned} is right, start it once with GALLEY_SITE_REPOSITORY_REPIN={pinned}. If the repository really moved, set GALLEY_SITE_REPOSITORY to its new address yourself; don't copy anything from here." }, { pinned });
 }
 
 // ─────────────────────────────────────────────────────────────── the fixed settings
@@ -122,8 +131,8 @@ export interface Pin {
 
 /** A failure of the copy the editor didn't leave it in: every call with the code host is refused. */
 export class CopyRefusal extends GalleyError {
-  constructor(message: string, detail?: string) {
-    super("git", english(message), detail, 502);
+  constructor(said: Said, detail?: string) {
+    super("git", said, detail, 502);
     this.name = "CopyRefusal";
   }
 }
@@ -489,7 +498,8 @@ export function createEditorCopy(options: EditorCopyOptions): EditorCopy {
 
   function requireDir(): string {
     // Every check of the copy rests on owners and modes, which Windows doesn't keep: said plainly, before anything else.
-    if ((options.platform ?? process.platform) === "win32") throw new CopyRefusal(NOT_ON_WINDOWS);
+    // Whoever runs the editor reads this one: it is about where it runs.
+    if ((options.platform ?? process.platform) === "win32") throw new CopyRefusal(english(NOT_ON_WINDOWS));
     if (!dir) throw new CopyRefusal(NOWHERE_FOR_COPY);
     return dir;
   }
@@ -509,7 +519,7 @@ export function createEditorCopy(options: EditorCopyOptions): EditorCopy {
     if (!existsSync(home)) await mkdir(home, { mode: 0o700 });
   }
 
-  function refuse(why: string, message = COPY_REFUSED): never {
+  function refuse(why: string, message: Said = COPY_REFUSED): never {
     options.log(`The editor's copy of the repository was refused: ${why}. Nothing was sent to the code host.`);
     throw new CopyRefusal(message, why);
   }
@@ -561,7 +571,7 @@ export function createEditorCopy(options: EditorCopyOptions): EditorCopy {
       if (!(record.kind === "none" && input.allowNoRecord) && !(record.kind === "address" && record.address === pin.address)) {
         const shown = record.kind === "address" ? record.address : null;
 
-        sayOnce(`differs:${pin.address}:${shown ?? "-"}`, pinDiffers(pin.address, shown));
+        sayOnce(`differs:${pin.address}:${shown ?? "-"}`, englishOf(pinDiffers(pin.address, shown)));
         throw new CopyRefusal(pinDiffers(pin.address, shown));
       }
     }
@@ -639,7 +649,7 @@ export function createEditorCopy(options: EditorCopyOptions): EditorCopy {
     const folder = options.keyFolder();
 
     if (!folder) {
-      sayOnce("no-key-folder", `Repository: ${NOWHERE_SAFE} ${options.keyFolderProblem() ?? ""}`.trim());
+      sayOnce("no-key-folder", `Repository: ${englishOf(NOWHERE_SAFE)} ${options.keyFolderProblem() ?? ""}`.trim());
       throw new RepositoryKeyError(NOWHERE_SAFE);
     }
     const source: KeySource | null = call.trialKey

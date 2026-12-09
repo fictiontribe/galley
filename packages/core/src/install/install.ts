@@ -36,7 +36,7 @@ import { createSingleSiteRegistry, type SingleSiteRegistry } from "./single-site
 import { hasOwner, mintSetupCode, otherIssuer, SITE_FOLDER, type InstallStore } from "./state";
 import type { StartingValues } from "./starting";
 import type { DeployKeyInfo, InstallFixed, InstallMeta, InstallSite, SetupHandover, SetupStatus, SiteAccessCheck, SiteConnectRequest } from "./types";
-import { english, mapStrings, type Said, sameMessage, say } from "../messages/said";
+import { english, englishOf, mapStrings, type Said, sameMessage, say } from "../messages/said";
 import { speak } from "../messages/language";
 
 const SECRET_NAMES: SecretName[] = ["anthropic", "openai", "google", "cloudflare", "vercel"];
@@ -156,7 +156,7 @@ export interface Install {
    * the state again and reopen the site. Returns a sentence when the restored
    * record names another repository than the one this editor is pinned to.
    */
-  reload(): Promise<string | null>;
+  reload(): Promise<Said | null>;
   /** The editor's own copy of the repository (tests, the server's start). */
   readonly copy: EditorCopy;
   dispose(): Promise<void>;
@@ -819,7 +819,7 @@ export function createInstall(options: InstallOptions): Install {
         // git's own words (the download's) are read again for this editor's way in; other refusals are already plain.
         const said =
           error instanceof CopyRefusal || error instanceof RepositoryKeyError
-            ? english(error.message)
+            ? error.said
             : error instanceof GalleyError && error.code === "git" && error.detail
             ? accessProblem(error.detail, access)
             : error instanceof GalleyError && error.code !== "internal"
@@ -898,7 +898,7 @@ export function createInstall(options: InstallOptions): Install {
   }
 
   /** The record against the pin, said when they differ: at start, and after a restore. Rewritten to the pin with GALLEY_SITE_REPOSITORY_REPIN=<pin>. */
-  async function compareRecord(notices: string[], atStart: boolean): Promise<string | null> {
+  async function compareRecord(notices: string[], atStart: boolean): Promise<Said | null> {
     const pinned = pinnedNow();
     const recorded = store.read().site;
 
@@ -922,7 +922,7 @@ export function createInstall(options: InstallOptions): Install {
     }
     const sentence = pinDiffers(pinned.address, shown);
 
-    notices.push(sentence);
+    notices.push(englishOf(sentence));
     if (repin) notices.push(`GALLEY_SITE_REPOSITORY_REPIN is ${repin}, which isn't the pinned address, so it changed nothing.`);
     return sentence;
   }
@@ -964,10 +964,10 @@ export function createInstall(options: InstallOptions): Install {
         await storeAccessToken(home, fromEnvironment);
         notices.push("GALLEY_SITE_TOKEN from the server's environment is now the site's stored access key.");
       } else {
-        notices.push(`The site's repository needs an access key, and none is set (neither GALLEY_SITE_TOKEN_COMMAND nor a stored key). ${NO_KEY} Editing, previewing and publishing here go on; set GALLEY_SITE_TOKEN or GALLEY_SITE_TOKEN_COMMAND and start it again to reach the code host.`);
+        notices.push(`The site's repository needs an access key, and none is set (neither GALLEY_SITE_TOKEN_COMMAND nor a stored key). ${englishOf(NO_KEY)} Editing, previewing and publishing here go on; set GALLEY_SITE_TOKEN or GALLEY_SITE_TOKEN_COMMAND and start it again to reach the code host.`);
       }
     }
-    if (network && reach.settings.mirror.problem === "nowhere") notices.push(NOWHERE_FOR_COPY);
+    if (network && reach.settings.mirror.problem === "nowhere") notices.push(englishOf(NOWHERE_FOR_COPY));
     else if (network && reach.settings.mirror.fallback && reach.settings.mirror.dir) {
       notices.push(
         `This editor keeps its own copy of the site's repository in ${reach.settings.mirror.dir}, under the system's temporary folder. It is made again, with the address it is pinned to, whenever that folder is cleared (each time trusting GALLEY_SITE_REPOSITORY or, without it, the install's record), and another user of this server can block it by making that folder first. Set GALLEY_MIRROR_DIR to a folder outside the data folder to avoid both.`

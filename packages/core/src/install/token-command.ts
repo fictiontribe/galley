@@ -16,7 +16,7 @@
  * editor writes and shows (workspace/key-shapes.ts). The values of the
  * variables it is given are cut from its error output.
  */
-import { english } from "../messages/said";
+import { english, say, type Said } from "../messages/said";
 import { readSync, openSync, closeSync, constants } from "node:fs";
 import { basename, isAbsolute, resolve } from "node:path";
 import { GalleyError } from "../errors";
@@ -50,8 +50,8 @@ export const FAILURE_MEMORY_MS = 10_000;
 const STALE_FETCH_MARGIN_MS = 60_000;
 
 /** What the person in the app is told when no key could be had. Never the program's own words. */
-export const KEY_UNAVAILABLE =
-  "This editor couldn't get an access key for the site's repository, so it didn't reach the code host. Your changes are safe here. Whoever runs this editor can see why in its log.";
+// i18n: Said on a hosted editor when publishing or getting the latest versions couldn't start: no access key for the site's repository could be had. The code host is where the site's repository lives (GitHub, GitLab…).
+export const KEY_UNAVAILABLE = say({ id: "viih3xmx", defaultMessage: "This editor couldn't get an access key for the site's repository, so it didn't reach the code host. Your changes are safe here. Whoever runs this editor can see why in its log." });
 
 /** Environment variables passed to the command from the handed environment, besides the named ones. */
 const ALLOWED_NAMES = new Set([
@@ -462,8 +462,8 @@ interface Outcome {
 }
 
 export class RepositoryKeyError extends GalleyError {
-  constructor(message = KEY_UNAVAILABLE) {
-    super("git", english(message), undefined, 502);
+  constructor(said: Said = KEY_UNAVAILABLE) {
+    super("git", said, undefined, 502);
     this.name = "RepositoryKeyError";
   }
 }
@@ -650,7 +650,7 @@ export function createTokenSource(options: TokenSourceOptions): TokenSource {
 }
 
 /** The stored key (`keys/site-token`) as a source: read at each call, never kept in memory. */
-export function storedKeySource(read: () => Promise<string | null>, missing: string): KeySource {
+export function storedKeySource(read: () => Promise<string | null>, missing: Said): KeySource {
   return {
     async get() {
       const key = (await read().catch(() => null))?.trim() ?? "";

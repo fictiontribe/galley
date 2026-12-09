@@ -2,6 +2,7 @@
  * Regressions found by a security review of the repository key's program and
  * the editor's copy: each fails on the code before its fix.
  */
+import { englishOf } from "../../src/messages/said";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { chmodSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
@@ -377,7 +378,7 @@ describe.runIf(POSIX)("the program's variables are cut from its own error output
     for (const event of sent) bus.emit(event);
     expect(seen).toEqual(sent);
     expect(cutKeptKeys("src/layouts/default.astro")).toBe("src/layouts/default.astro");
-    await expect(source.get({ purpose: "fetch", description: { protocol: "https", host: "git.test", path: "o/s.git" } })).rejects.toThrow(KEY_UNAVAILABLE);
+    await expect(source.get({ purpose: "fetch", description: { protocol: "https", host: "git.test", path: "o/s.git" } })).rejects.toThrow(englishOf(KEY_UNAVAILABLE));
     const said = log.join("\n");
 
     expect(said).toMatch(/exited with 1; the last line of its error output: profile \[redacted\] in \[redacted\] refused \[redacted\]/);
@@ -460,14 +461,14 @@ describe.runIf(POSIX)("a missing copy that can't be made again", () => {
       rmSync(join(copy.dir!, "state", "copy"), { recursive: true });
       listenToCopy((event) => events.push(event));
       // The key can't be had: the copy is made and seeded from the site, then the fetch fails.
-      await expect(copy.ensure({ seedFrom: site })).rejects.toThrow(NOWHERE_SAFE);
+      await expect(copy.ensure({ seedFrom: site })).rejects.toThrow(englishOf(NOWHERE_SAFE));
       expect(remakes()).toBe(1);
-      await expect(copy.ensure({ seedFrom: site })).rejects.toThrow(NOWHERE_SAFE);
-      await expect(copy.ensure({ seedFrom: site })).rejects.toThrow(NOWHERE_SAFE);
+      await expect(copy.ensure({ seedFrom: site })).rejects.toThrow(englishOf(NOWHERE_SAFE));
+      await expect(copy.ensure({ seedFrom: site })).rejects.toThrow(englishOf(NOWHERE_SAFE));
       expect(remakes()).toBe(1);
       expect(log.filter((line) => /couldn't be made again .*tried again in an hour/.test(line))).toHaveLength(1);
       clock += 60 * 60_000;
-      await expect(copy.ensure({ seedFrom: site })).rejects.toThrow(NOWHERE_SAFE);
+      await expect(copy.ensure({ seedFrom: site })).rejects.toThrow(englishOf(NOWHERE_SAFE));
       expect(remakes()).toBe(2);
     } finally {
       listenToCopy(null);
