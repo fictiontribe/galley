@@ -760,8 +760,10 @@ export interface FileChange {
   bodyChanged?: boolean;
   /** For images: what the file is now (absent when it was deleted). */
   media?: { type: string; size: number; width?: number; height?: number };
-  /** One plain-language line: "Changed the heading and 2 other fields". */
+  /** One plain-language line: "Changed the heading and 2 other fields.", in the words of whoever asked. */
   summary: string;
+  /** The same line as it reads after a name and a colon ("About: changed the heading."). Absent from records made before it was sent. */
+  summaryInline?: string;
 }
 
 /** Everything that differs between the working tree and the last commit. */

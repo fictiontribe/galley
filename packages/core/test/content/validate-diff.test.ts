@@ -1,6 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import { buildContentIndex, buildEntry, detectSite, diffFields, labelForKey, summarizeChange, validateEntry } from "../../src/content/index";
+import { summarizeChangeSaid } from "../../src/content/diff/summary";
+import { setCatalogForTests, withLanguage } from "../../src/messages/language";
+import { isSaid, type Said } from "../../src/messages/said";
 import type { ValidationContext } from "../../src/content/index";
 import { ASTRO, placeOf } from "./helpers";
 
@@ -112,6 +115,8 @@ describe("diffFields", () => {
 });
 
 describe("summarizeChange", () => {
+  afterEach(() => setCatalogForTests("fr", null));
+
   const change = (label: string, kind: "added" | "removed" | "changed" = "changed") => ({ field: [label], label, place: placeOf(label), kind });
 
   it("says what changed in one plain sentence", () => {
@@ -122,6 +127,26 @@ describe("summarizeChange", () => {
     expect(summarizeChange({ status: "added", title: "Night watch", singular: "blog post", fieldChanges: [], bodyChanged: false })).toBe("Added the blog post “Night watch”.");
     expect(summarizeChange({ status: "deleted", title: "Old page", singular: "page", fieldChanges: [], bodyChanged: false })).toBe("Deleted the page “Old page”.");
     expect(summarizeChange({ status: "modified", fieldChanges: [], bodyChanged: false })).toBe("Made formatting changes only.");
+  });
+
+  it("says the same words after a name and a colon, and in the asking person's language, with no English case surgery", () => {
+    const input = { status: "modified" as const, fieldChanges: [change("Hero › Heading"), change("Title"), change("Tags")], bodyChanged: true };
+
+    expect(summarizeChange(input, "inline")).toBe("changed the heading and 2 other fields, and edited the main text.");
+    expect(summarizeChange({ status: "added", title: "Night watch", singular: "blog post", fieldChanges: [], bodyChanged: false }, "inline")).toBe("added the blog post “Night watch”.");
+    const clause = summarizeChangeSaid(input);
+    const ids = (said: Said): string[] => (said.kind === "message" ? [said.id ?? "", ...Object.values(said.values).flatMap((value) => (isSaid(value) ? ids(value) : []))] : []);
+    const [whole, first, name] = ids(clause);
+
+    setCatalogForTests("fr", {
+      [whole!]: "{clause} et {count, plural, one {# autre champ} other {# autres champs}}, et le texte principal a changé.",
+      [first!]: "{form, select, start {{verb, select, added {Ajout de {name}} removed {Retrait de {name}} moved {Déplacement de {name}} other {Modification de {name}}}} other {{verb, select, added {ajout de {name}} removed {retrait de {name}} moved {déplacement de {name}} other {modification de {name}}}}}",
+      [name!]: "« {type} »",
+    });
+    const inFrench = (form: "start" | "inline") => withLanguage({ language: "fr", installDefault: null }, () => summarizeChange(input, form));
+
+    expect(inFrench("start")).toBe("Modification de « heading » et 2 autres champs, et le texte principal a changé.");
+    expect(inFrench("inline")).toBe("modification de « heading » et 2 autres champs, et le texte principal a changé.");
   });
 });
 

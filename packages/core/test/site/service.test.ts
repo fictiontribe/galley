@@ -177,7 +177,14 @@ describe("entries", () => {
       summary: "Changed the heading.",
     });
     expect(changes.files[0]!.fieldChanges).toEqual([
-      { field: ["sections", 0, "heading"], label: "Sections › 1 (Hero) › Heading", kind: "changed", before: HERO_HEADING, after: "Make the most of the house you have." },
+      {
+        field: ["sections", 0, "heading"],
+        label: "Sections › 1 (Hero) › Heading",
+        place: [{ kind: "field", label: "Sections" }, { kind: "item", index: 0, type: "Hero" }, { kind: "field", label: "Heading" }],
+        kind: "changed",
+        before: HERO_HEADING,
+        after: "Make the most of the house you have.",
+      },
     ]);
     expect(of("changes.updated")).toEqual([{ type: "changes.updated", siteId: "test-site", paths: [HOME], origin: "user" }]);
   });
@@ -433,6 +440,9 @@ describe("media", () => {
       ["media", item.path],
     ]);
     expect(files[1]!.summary).toBe("Added the image hero-shot.png");
+    // The same words as they read after a name and a colon (the Publish dialog's "hero-shot.png: added the image hero-shot.png").
+    expect(files[1]!.summaryInline).toBe("added the image hero-shot.png");
+    expect(files[0]!.summaryInline).toMatch(/^changed the /);
   });
 });
 
