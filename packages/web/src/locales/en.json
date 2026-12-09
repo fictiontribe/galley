@@ -29415,6 +29415,13 @@
       "src/screens/site-home/SiteHomeScreen.tsx"
     ]
   },
+  "rvv8lm79": {
+    "message": "{page} (#{position, number})",
+    "description": "Search & AI: a page with its place in search results, as in “/coats/ (#5)”, beside a search query. {page} is the page's path or title; {position} is its rank in the search results. Write the rank your language's way.",
+    "files": [
+      "src/features/seo/logic.ts"
+    ]
+  },
   "rvvcbycd": {
     "message": "Layout",
     "description": "Form settings, Appearance: label of the choice of how the fields are laid out.",

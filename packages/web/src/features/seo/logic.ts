@@ -40,6 +40,10 @@ export const CHATGPT = "ChatGPT";
    Cloud workspace owner or admin. */
 export const AI_OFF_LINE = message({ id: "ec56b2xt", defaultMessage: "AI is switched off for this site. A workspace manager can turn it on in {cloud}." });
 
+/* i18n: Search & AI: a page with its place in search results, as in “/coats/ (#5)”, beside a search query. {page} is the
+   page's path or title; {position} is its rank in the search results. Write the rank your language's way. */
+export const PAGE_RANK = message({ id: "rvv8lm79", defaultMessage: "{page} (#{position, number})" });
+
 /** Who says so: the source's publisher, as it writes its own name ("Google", "W3C"). */
 export function sourceOwner(finding: Finding): string | null {
   return finding.source?.owner ?? null;

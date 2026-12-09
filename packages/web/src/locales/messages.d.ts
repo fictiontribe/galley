@@ -4206,6 +4206,7 @@ declare global {
       "ruo0o772": {};
       "ruo6j8dq": {};
       "rvknp6e7": {};
+      "rvv8lm79": { page: MessageValue; position: number };
       "rvvcbycd": {};
       "rw24zmi7": {};
       "rw5ekjxo": {};
