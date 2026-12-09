@@ -103,6 +103,8 @@ the ones below, everyone should update. If you run a hosted editor, read
   Making a storefront site now needs an internet connection; offline, Galley
   says it can't download the starter. The Caddow editorial starter, Ferrow
   and Lowfield still work offline, and the `galley-cms` package is smaller.
+- The Caddow editorial starter's description and README now say its
+  photographs are AI-generated.
 - **More of the editor is ready for translation.** The editing loop (the
   assistant, publishing, the preview, Arrange, Proof, content and media),
   Forms and the inbox, Scripts, Redirects, Search & AI, Brand, Plugins,
