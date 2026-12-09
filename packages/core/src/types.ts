@@ -1258,7 +1258,8 @@ export interface ModelListPrice {
   per: "image" | "megapixel" | "request" | "million-output-tokens" | "second" | "video";
   /**
    * The service's own name for what one price buys, when it names it more closely than `per` (an OpenRouter SKU:
-   * "per clip 720p", "per generation"). Its words, not the app's: shown as written, in brackets after the price.
+   * "per clip 720p", "per generation"). The app says the shapes it knows (per video, clip or generation, then a detail
+   * such as a resolution) in its own words; a name in another shape is shown as written, in brackets after the price.
    */
   perLabel?: string;
 }
