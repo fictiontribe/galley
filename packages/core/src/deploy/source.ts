@@ -7,8 +7,8 @@
  * site, so an unpublished edit can't slip onto the live site and the person's
  * folder isn't touched. The worktree is of the whole repository, so a site in
  * a monorepo sub-folder sees the published versions of everything it reaches
- * by relative path; installed packages are linked in (modules.ts) rather than
- * installed again.
+ * by relative path; installed packages are reused (modules.ts) rather than
+ * installed again. Next.js needs a local copy for Turbopack's filesystem root.
  *
  * A preview is the opposite: the working tree exactly as it is, pending
  * changes included, built by the site's own build command where it lives.
@@ -20,7 +20,7 @@ import { join } from "node:path";
 import type { DeployKind, SiteModel, SiteService } from "../types";
 import { git, installDependencies, runBuild, runGit } from "../workspace/index";
 import { DeployError } from "./errors";
-import { linkInstalledPackages } from "./modules";
+import { copyInstalledPackages, linkInstalledPackages } from "./modules";
 import { normalizeRepoPath } from "../workspace/paths";
 import { mayBeShown } from "../workspace/policy";
 import { say, type Said } from "../messages/said";
@@ -128,7 +128,8 @@ async function buildPublished(site: SiteService, model: SiteModel, onDetail: (de
     registered = true;
     const siteDir = info.prefix ? join(worktree, ...info.prefix.replace(/\/+$/, "").split("/")) : worktree;
     // Every node_modules the working tree has (the site's, the repository root's, workspace packages'), at the same places.
-    const linked = await linkInstalledPackages(info.topLevel, worktree);
+    const preparePackages = model.framework.id === "next" ? copyInstalledPackages : linkInstalledPackages;
+    const linked = await preparePackages(info.topLevel, worktree);
 
     if (linked === 0 && !existsSync(join(siteDir, "node_modules")) && existsSync(join(siteDir, "package.json"))) {
       // i18n: A progress line while the published version is built to be put online.
