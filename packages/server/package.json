@@ -24,6 +24,7 @@
     "@galley/import-wordpress": "workspace:*",
     "@galley/mcp": "workspace:*",
     "@galley/overlay": "workspace:*",
+    "@galley/plugin-gemini": "workspace:*",
     "@galley/plugin-openrouter": "workspace:*",
     "@galley/plugin-shopify": "workspace:*",
     "@hono/node-server": "^2.1.11",

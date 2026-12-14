@@ -28,6 +28,17 @@ entry says how.
   a scripted reply. [Plugins](docs/plugins.md#assistant-providers) has the
   contract and a worked example.
 
+- **The assistant can run on Google's Gemini models**, with your own Google
+  AI API key: the same key Galley already uses for making images, so there
+  is one key to add. A new first-party plugin, `@galley/plugin-gemini`, adds
+  Gemini as an assistant provider with five models (Gemini 4 Hydrogen, the
+  default, Neon and Carbon, Gemini 3.8 Flash and Gemini 3.5 Flash Lite).
+  Nothing changes until Gemini is chosen: Anthropic stays the default.
+  Requests go straight to Google and are billed to that Google account, and
+  each asks Google not to store it. Translation, search descriptions,
+  publish summaries and reading a site's brand still need an Anthropic key.
+  `GALLEY_GOOGLE_BASE_URL` now covers these requests too.
+
 ### Changed
 
 - The Language setting marks a language that isn't fully translated yet

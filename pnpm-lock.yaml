@@ -208,6 +208,16 @@ importers:
         specifier: ^0.28.2
         version: 0.28.2
 
+  packages/plugins/gemini:
+    dependencies:
+      '@galleycms/plugin-kit':
+        specifier: workspace:*
+        version: link:../../plugin-kit
+    devDependencies:
+      '@galley/core':
+        specifier: workspace:*
+        version: link:../../core
+
   packages/plugins/openrouter:
     dependencies:
       '@galleycms/plugin-kit':
@@ -242,6 +252,9 @@ importers:
       '@galley/overlay':
         specifier: workspace:*
         version: link:../overlay
+      '@galley/plugin-gemini':
+        specifier: workspace:*
+        version: link:../plugins/gemini
       '@galley/plugin-openrouter':
         specifier: workspace:*
         version: link:../plugins/openrouter

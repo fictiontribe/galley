@@ -1,0 +1,37 @@
+{
+  "name": "@galley/plugin-gemini",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Run Galley's assistant on Google's Gemini models, with your own Google AI API key.",
+  "keywords": [
+    "galley",
+    "galley-plugin",
+    "gemini",
+    "google",
+    "assistant"
+  ],
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fictiontribe/galley.git",
+    "directory": "packages/plugins/gemini"
+  },
+  "galley": {
+    "apiVersion": 1
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "smoke": "node --import tsx test/live-smoke.mts"
+  },
+  "dependencies": {
+    "@galleycms/plugin-kit": "workspace:*"
+  },
+  "devDependencies": {
+    "@galley/core": "workspace:*"
+  }
+}
