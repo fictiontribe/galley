@@ -37,7 +37,9 @@ entry says how.
   Requests go straight to Google and are billed to that Google account, and
   each asks Google not to store it. Translation, search descriptions,
   publish summaries and reading a site's brand still need an Anthropic key.
-  `GALLEY_GOOGLE_BASE_URL` now covers these requests too.
+  `GALLEY_GOOGLE_BASE_URL` now covers these requests too. To switch, add
+  the Google key and choose **Gemini** under App settings › Assistant ›
+  Service; the choice only appears once that key is there.
 
 ### Changed
 

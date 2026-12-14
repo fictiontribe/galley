@@ -29,7 +29,7 @@ Removing a site from the list (`DELETE /api/sites/<id>`) forgets its entry, its 
 
 ## Secrets
 
-The keys Galley uses: Anthropic for the assistant; OpenAI or Google for images; Cloudflare or Vercel for putting sites online; OpenRouter (through its plugin) for images and videos. For every key the order is:
+The keys Galley uses: Anthropic for the assistant; OpenAI or Google for images (the Google key also [runs the assistant on Gemini](/docs/reference/assistant/#run-it-on-gemini-instead), if you choose that); Cloudflare or Vercel for putting sites online; OpenRouter (through its plugin) for images and videos. For every key the order is:
 
 1. **the site's own key** (Site settings › Connections), so a client's site bills the client;
 2. **the environment** the app was started from;
@@ -39,7 +39,7 @@ The keys Galley uses: Anthropic for the assistant; OpenAI or Google for images; 
 | --- | --- | --- |
 | Assistant | `ANTHROPIC_API_KEY` | starts with `sk-ant-` |
 | OpenAI images | `OPENAI_API_KEY` | starts with `sk-` (and isn't an Anthropic key) |
-| Google images | `GEMINI_API_KEY`, then `GOOGLE_API_KEY` | one word, 20 characters or more |
+| Google images, and the assistant on Gemini | `GEMINI_API_KEY`, then `GOOGLE_API_KEY` | one word, 20 characters or more |
 | Cloudflare | `CLOUDFLARE_API_TOKEN` | checked with Cloudflare before it is saved |
 | Vercel | `VERCEL_TOKEN` | checked with Vercel before it is saved |
 

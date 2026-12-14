@@ -113,6 +113,12 @@ export interface MockOptions {
   emit: (event: ServerEvent) => void;
 }
 
+/** The Gemini plugin's models, as it ships them (packages/plugins/gemini/src/models.ts). */
+const GEMINI_MODELS = [
+  { id: "gemini-4-hydrogen", label: "Gemini 4 Hydrogen", blurb: "The default. The lowest-priced of the Gemini 4 models; a good everyday choice.", inputPrice: 1.5, outputPrice: 7.5 },
+  { id: "gemini-4-neon", label: "Gemini 4 Neon", blurb: "The middle Gemini 4 model, at twice Hydrogen's price.", inputPrice: 3, outputPrice: 15 },
+];
+
 export class MockBackend {
   readonly sites = new Map<string, MockSite>();
   readonly threads = new Map<string, ChatThread[]>();
@@ -186,8 +192,19 @@ export class MockBackend {
   }
 
   fullSettings(): Settings {
+    // As the engine does: Gemini (its first-party plugin) is offered beside the built-in service, and can be the one in use once the Google key is there.
+    const anthropic = this.settings.ai.providers[0]!;
+    const gemini = { id: "gemini", label: "Gemini", configured: this.secrets.google.configured, models: GEMINI_MODELS, defaultModel: GEMINI_MODELS[0]!.id };
+    const assistant = this.settings.ai.provider === gemini.id && gemini.configured ? gemini : anthropic;
+    const ai = {
+      ...this.settings.ai,
+      provider: assistant.id,
+      model: assistant.models.some((model) => model.id === this.settings.ai.model) ? this.settings.ai.model : assistant.defaultModel,
+      models: assistant.models,
+      providers: [anthropic, gemini],
+    };
     const providers = PROVIDERS.map((p) => (p.id === "openai" ? { ...p, configured: this.secrets.openai.configured } : p.id === "google" ? { ...p, configured: this.secrets.google.configured } : p));
-    return { ...this.settings, images: { ...this.settings.images, providers: [...providers, ...this.pluginImageProviders()] }, secrets: Object.values(this.secrets) };
+    return { ...this.settings, ai, images: { ...this.settings.images, providers: [...providers, ...this.pluginImageProviders()] }, secrets: Object.values(this.secrets) };
   }
 
   setPreview(siteId: string, status: PreviewStatus): PreviewStatus {

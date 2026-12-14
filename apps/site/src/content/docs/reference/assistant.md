@@ -25,6 +25,18 @@ Both are in App settings › Assistant and stored in `settings.json` in the Gall
 
 The list lives in [`packages/core/src/ai/models.ts`]({repository}/blob/main/packages/core/src/ai/models.ts).
 
+## Run it on Gemini instead
+
+The assistant runs on one service at a time: Anthropic, or Google's Gemini models through the first-party Gemini plugin. Anthropic is the default, and nothing changes until you choose otherwise.
+
+1. Add a Google AI API key in App settings › Images (the same key makes images), or start the app with `GEMINI_API_KEY`.
+2. In App settings › Assistant, a **Service** choice appears once that key is there. Choose **Gemini**.
+3. Pick a model. Gemini 4 Hydrogen is the default; the list shows each model's price, as it does for Claude.
+
+Chat requests then go from the Galley server to `generativelanguage.googleapis.com` (or `GALLEY_GOOGLE_BASE_URL`) and are billed to that Google account. Each asks Google not to store it.
+
+What stays on Anthropic: translation, search descriptions, the Publish window's suggested note, the Brand screen's voice guide and **Rebuild** after an import. Without an Anthropic key those are unavailable, as before. Workspaces on Galley AI credits are not offered the choice yet.
+
 ## What it costs
 
 You pay Anthropic directly, on your own account, at their prices. Galley adds nothing and sees no bill. Settings shows each model's list price next to it, and **Usage** (`GET /api/usage`) estimates what this computer has spent — today, the last 7 and 30 days, per model — from the token counts each response reports. It is an estimate from list prices, not your invoice; check the Anthropic console for that.

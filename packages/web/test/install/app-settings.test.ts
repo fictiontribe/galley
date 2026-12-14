@@ -44,6 +44,32 @@ async function openSettings(options: Parameters<typeof startServer>[0] = { mode:
 }
 
 describe("App settings", () => {
+  it("offers no choice of service for the assistant until another service's key is there", async () => {
+    await openSettings();
+    const assistant = document.querySelector("#assistant")!;
+    expect(byText(assistant, '[role="radio"]', "Anthropic")).toBeNull();
+    expect(assistant.querySelectorAll('[role="radiogroup"]').length).toBe(1);
+    expect(document.querySelectorAll('input[name="model"]').length).toBeGreaterThan(0);
+  });
+
+  it("with a Google key, lets the assistant be moved to Gemini, and shows Gemini's models", async () => {
+    const server = await startServer({ mode: "local" });
+    const answer = await server.handle({ method: "PUT", url: "/api/secrets/google", headers: { "content-type": "application/json" }, body: Buffer.from(JSON.stringify({ value: "a-google-key-of-some-length" })) });
+    expect(answer.status).toBe(200);
+    page = await renderApp(server, "/settings");
+    await until(() => expect(document.querySelector("#assistant")).not.toBeNull());
+    await settle();
+
+    const assistant = document.querySelector("#assistant")!;
+    expect(byText(assistant, '[role="radio"]', "Anthropic")?.getAttribute("aria-checked")).toBe("true");
+    await click(byText(assistant, '[role="radio"]', "Gemini"));
+    await until(() => expect(patches(server)).toContainEqual({ ai: { provider: "gemini" } }));
+    await until(() => expect(savedBeside("Service").textContent).toBe("Saved"));
+    await until(() => expect(byText(assistant, ".app-model__name", "Gemini 4 Hydrogen")).not.toBeNull());
+    expect(byText(assistant, ".app-model__name", /Claude/)).toBeNull();
+    expect(document.querySelector<HTMLInputElement>('input[name="model"]:checked')?.closest("label")?.textContent).toContain("Gemini 4 Hydrogen");
+  });
+
   it("says Saved beside the effort for a moment once it has saved, and nothing at rest", async () => {
     const server = await openSettings();
     expect(savedBeside("Effort").textContent).toBe("");
