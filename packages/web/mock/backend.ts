@@ -146,15 +146,19 @@ export class MockBackend {
       this.threads.set(site.id, site.seed.missing ? [] : [seedThread(site)]);
     }
     const author = [...this.sites.values()][0]?.history[0];
+    const models = [
+      { id: "claude-opus-5-5", label: "Claude Opus 5.5", blurb: "Most careful. Best for big or tricky changes and new sites.", inputPrice: 5, outputPrice: 25 },
+      { id: "claude-sonnet-5", label: "Claude Sonnet 5", blurb: "Fast and capable. A good everyday choice.", inputPrice: 3, outputPrice: 15 },
+      { id: "claude-haiku-4-5", label: "Claude Haiku 4.5", blurb: "Quickest and cheapest. Fine for small text edits.", inputPrice: 1, outputPrice: 5 },
+    ];
+
     this.settings = {
       ai: {
+        provider: "anthropic",
         model: "claude-opus-5-5",
         effort: "medium",
-        models: [
-          { id: "claude-opus-5-5", label: "Claude Opus 5.5", blurb: "Most careful. Best for big or tricky changes and new sites.", inputPrice: 5, outputPrice: 25 },
-          { id: "claude-sonnet-5", label: "Claude Sonnet 5", blurb: "Fast and capable. A good everyday choice.", inputPrice: 3, outputPrice: 15 },
-          { id: "claude-haiku-4-5", label: "Claude Haiku 4.5", blurb: "Quickest and cheapest. Fine for small text edits.", inputPrice: 1, outputPrice: 5 },
-        ],
+        models,
+        providers: [{ id: "anthropic", label: "Anthropic", configured: true, models, defaultModel: "claude-opus-5-5" }],
       },
       // No provider chosen: the built-in placeholder generator is used.
       images: { provider: null, model: null, providers: PROVIDERS },

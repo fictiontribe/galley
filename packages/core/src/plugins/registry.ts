@@ -28,7 +28,8 @@ import type { AssistantTool } from "../ai/tools/types";
 import { safeDetail } from "../ai/errors";
 import type { FormProviderInfo, ScriptIntegrationInfo } from "../kit";
 import type { ChangeSet, PluginConflict, PluginContributions, PluginInfo, PluginSource, PublishCheck, PublishResult, SiteService } from "../types";
-import { imageHandle, videoHandle, type ContributionOwner, type VideoProviderHandle } from "./adapt";
+import type { AssistantProviderHandle } from "../ai/providers";
+import { assistantHandle, imageHandle, videoHandle, type ContributionOwner, type VideoProviderHandle } from "./adapt";
 import { createPluginLogger, type PluginSettingsStore, type SettingsOwner } from "./settings";
 import { adaptTool, scopedSite } from "./tools";
 import type {
@@ -111,6 +112,7 @@ interface Entry {
   tools: AssistantTool[] | null;
   images: ImageProviderHandle[] | null;
   videos: VideoProviderHandle[] | null;
+  assistants: AssistantProviderHandle[] | null;
 }
 
 export interface ResolvedScriptIntegration extends ScriptIntegrationInfo {
@@ -173,6 +175,8 @@ export interface PluginRegistry {
 
   adapters(siteRoot?: string | null): GalleyAdapter[];
   imageProviders(): ImageProviderHandle[];
+  /** The services the assistant can run on besides the built-in one. The app's, never a site's. */
+  assistantProviders(): AssistantProviderHandle[];
   /** Themes the enabled plugins add to the editing app, checked (docs/themes.md). */
   themes(): PluginTheme[];
   videoProviders(): VideoProviderHandle[];
@@ -386,6 +390,14 @@ export function createPluginRegistry(options: PluginRegistryOptions = {}): Plugi
         (entry) => (entry.videos ??= (entry.plugin?.videoProviders ?? []).map((provider) => videoHandle(provider, contributionOwner(entry)))),
         (handle) => handle.id
       ),
+    // The app's, never a site's: a site's own plugin can't choose where the whole app's conversations are sent.
+    assistants: (list: Entry[]) =>
+      resolve(
+        list.filter((entry) => entry.source !== "site"),
+        "assistantProvider",
+        (entry) => (entry.assistants ??= (entry.plugin?.assistantProviders ?? []).map((provider) => assistantHandle(provider, contributionOwner(entry)))),
+        (handle) => handle.id
+      ),
     forms: (list: Entry[]) => resolve(list, "formProvider", (entry) => entry.plugin?.formProviders, (provider: FormProviderContribution) => provider.id),
     scripts: (list: Entry[]) => resolve(list, "scriptIntegration", (entry) => entry.plugin?.scriptIntegrations, (integration: ScriptIntegrationContribution) => integration.kind),
     importers: (list: Entry[]) => resolve(list, "importer", (entry) => entry.plugin?.importers, (importer: ImporterContribution) => importer.id),
@@ -427,6 +439,7 @@ export function createPluginRegistry(options: PluginRegistryOptions = {}): Plugi
       adapters: (plugin?.adapters ?? []).map((adapter) => adapter.name),
       imageProviders: (plugin?.imageProviders ?? []).map((provider) => provider.label),
       videoProviders: (plugin?.videoProviders ?? []).map((provider) => provider.label),
+      ...(plugin?.assistantProviders?.length ? { assistantProviders: plugin.assistantProviders.map((provider) => provider.label) } : {}),
       formProviders: (plugin?.formProviders ?? []).map((provider) => provider.name),
       scriptIntegrations: (plugin?.scriptIntegrations ?? []).map((integration) => integration.name),
       importers: (plugin?.importers ?? []).map((importer) => importer.name),
@@ -605,6 +618,7 @@ export function createPluginRegistry(options: PluginRegistryOptions = {}): Plugi
         tools: null,
         images: null,
         videos: null,
+        assistants: null,
       };
       const twin = entries.find((other) => other.name === name && other.source === entry.source && other.siteRoot === entry.siteRoot);
 
@@ -640,6 +654,7 @@ export function createPluginRegistry(options: PluginRegistryOptions = {}): Plugi
         tools: null,
         images: null,
         videos: null,
+        assistants: null,
       });
       options.log?.(problem);
       emit();
@@ -719,6 +734,7 @@ export function createPluginRegistry(options: PluginRegistryOptions = {}): Plugi
         ...kinds.adapters(list).conflicts,
         ...kinds.images(list).conflicts,
         ...kinds.videos(list).conflicts,
+        ...kinds.assistants(list).conflicts,
         ...kinds.forms(list).conflicts,
         ...kinds.scripts(list).conflicts,
         ...kinds.importers(list).conflicts,
@@ -741,6 +757,9 @@ export function createPluginRegistry(options: PluginRegistryOptions = {}): Plugi
     },
     videoProviders() {
       return kinds.videos(inUse(null)).items.map(({ item }) => item);
+    },
+    assistantProviders() {
+      return kinds.assistants(inUse(null)).items.map(({ item }) => item);
     },
     formProviders(siteRoot) {
       return kinds.forms(inUse(siteRoot)).items.map(({ item, entry }) => {

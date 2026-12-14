@@ -5,9 +5,10 @@
  * ImageProviderHandle that ImageService and Settings pick from.
  */
 import type { ImageProviderHandle, ProviderKey } from "../ai/images/providers";
+import type { AssistantProviderHandle } from "../ai/providers";
 import { SECRET_ENV } from "../ai/secrets";
 import type { SecretName } from "../types";
-import type { ImageModelInfo, ImageProviderPlugin, PluginContext, PluginSettingField, ProviderCallContext, VideoModelInfo, VideoProviderPlugin } from "./types";
+import type { AssistantModelInfo, AssistantProviderPlugin, ImageModelInfo, ImageProviderPlugin, PluginContext, PluginSettingField, ProviderCallContext, VideoModelInfo, VideoProviderPlugin } from "./types";
 
 /** Which plugin a contribution belongs to, and how to build its context for one call. */
 export interface ContributionOwner {
@@ -111,6 +112,24 @@ export function videoHandle(provider: VideoProviderPlugin, owner: ContributionOw
     },
     async call(key, fetchImpl, signal, run) {
       return run(provider, await callContext(owner, key, fetchImpl, signal));
+    },
+  };
+}
+
+export function assistantHandle(provider: AssistantProviderPlugin, owner: ContributionOwner): AssistantProviderHandle {
+  return {
+    id: provider.id,
+    label: provider.label,
+    plugin: owner.name,
+    key: keyFor(owner, provider.keySetting),
+    defaultModel: provider.defaultModel,
+    async models() {
+      const ctx = await callContext(owner, await listingKey(owner, provider.keySetting), undefined, undefined);
+
+      return safeModels<AssistantModelInfo>(() => provider.models(ctx));
+    },
+    async reply(request, key, signal) {
+      return provider.reply(request, await callContext(owner, key, undefined, signal));
     },
   };
 }

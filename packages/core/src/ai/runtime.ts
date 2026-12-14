@@ -25,9 +25,12 @@ import { safeAiUrl } from "./credits";
 import { describeChangeSet } from "./describe";
 import { DEFAULT_API_BASE_URL, noKeyError, safeDetail, scrubSecrets } from "./errors";
 import { PLACEHOLDER_PROVIDER } from "./images/catalog";
+import { readKey } from "./images/providers";
 import type { GalleyImageService } from "./images/service";
 import { AGENT_MAX_TOKENS, MAX_STEPS, emptyUsage, runLoop, type LoopResult } from "./loop";
 import { pinnedProfile, type RequestProfile } from "./profiles";
+import { runProviderLoop } from "./provider-loop";
+import { BUILTIN_ASSISTANT_PROVIDER, type AssistantProviderSource } from "./providers";
 import { currentLanguage } from "../messages/language";
 import { contextText, modeChangeNote, siteChangedNote, SYSTEM_PROMPT, undoNote } from "./prompt";
 import { buildSiteCard, loadInstructionFiles } from "./site-card";
@@ -70,6 +73,8 @@ export interface AgentRuntimeOptions {
   settings: SettingsService;
   images: GalleyImageService;
   events: EventBus;
+  /** The services the assistant can run on besides the built-in one — the plugin registry's. Default: none. */
+  assistantProviders?: AssistantProviderSource;
   /** Test seam: a pre-built Anthropic client (e.g. one constructed with a scripted `fetch`). */
   client?: Anthropic;
   /** Per-response output cap. Default 64,000. */
@@ -385,7 +390,20 @@ export function createAgentRuntime(options: AgentRuntimeOptions): GalleyAgentRun
 
       active.set(threadKey, { turnId, controller, done });
       try {
-        const client = await clientFor();
+        const settings = await options.settings.get();
+        // The service this turn runs on: a plugin's when Settings says so, else the built-in one, exactly as before.
+        const assistant = settings.ai.provider === BUILTIN_ASSISTANT_PROVIDER ? null : (options.assistantProviders?.().find((handle) => handle.id === settings.ai.provider) ?? null);
+
+        if (settings.ai.provider !== BUILTIN_ASSISTANT_PROVIDER && !assistant) {
+          throw new GalleyError("unconfigured", say({ id: "x0ujkb0k", defaultMessage: "The service chosen for the assistant isn't available any more. Choose one in Settings." }), settings.ai.provider);
+        }
+        const client = assistant ? null : await clientFor();
+        const assistantKey = assistant ? await readKey(assistant, (secret) => options.settings.readSecret(secret)) : null;
+
+        if (assistant?.key && !assistantKey) {
+          // i18n: {service} is the name of the service the assistant runs on, such as Gemini; its key was removed after it was chosen.
+          throw new GalleyError("unconfigured", say({ id: "usyiffaw", defaultMessage: "The assistant is set to use {service}, but its API key isn't there any more. Add the key in Settings, or choose another service." }, { service: assistant.label }));
+        }
         const site = await siteFor(siteId);
         const record = await store.load(siteId, threadId);
 
@@ -403,7 +421,6 @@ export function createAgentRuntime(options: AgentRuntimeOptions): GalleyAgentRun
         if (mode === "build" && !model.ai.allowBuild) {
           throw new GalleyError("invalid", say({ id: "fmhc68x2", defaultMessage: "Build mode is turned off for this site, so the assistant can change content only." }));
         }
-        const settings = await options.settings.get();
         // Placeholder artwork is always there, but only a real image service is worth rebuilding a site's pictures with.
         const imagesAvailable = settings.images.provider !== null && settings.images.provider !== PLACEHOLDER_PROVIDER;
         // Built (and so validated) before anything is written for this turn.
@@ -518,52 +535,22 @@ export function createAgentRuntime(options: AgentRuntimeOptions): GalleyAgentRun
           }
         };
 
+        // The model as its service lists it (its window, its prices); a list that can't be read costs the estimate, never the turn.
+        const assistantModel = assistant ? (await assistant.models()).find((item) => item.id === settings.ai.model) : undefined;
+
         notifyTurn("start");
         void checkpoint.run(async () => {
           let outcome: LoopResult;
 
           try {
-            outcome = await runLoop({
-              client,
-              shape: {
-                model: settings.ai.model,
-                effort: settings.ai.effort,
-                maxTokens: options.maxTokens ?? AGENT_MAX_TOKENS,
-                siteRoot: site.root,
-                system: [
-                  { type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } },
-                  { type: "text", text: `<site_card>\n${systemCard}\n</site_card>`, cache_control: { type: "ephemeral" } },
-                ],
-              },
-              mode,
-              history,
-              opening,
-              profile: {
-                initial: pinned ?? (plainModels.has(modelId) ? "plain" : "full"),
-                ladder: pinned === null,
-                onLadder: (detail) => {
-                  plainModels.add(modelId);
-                  log(`using the plain request profile for ${modelId} from now on: the API refused the full profile (${detail})`);
-                },
-                thinkingFloor: record.api.plainThinkingFloor ?? 0,
-                onFloor: (floor) =>
-                  void store
-                    .update(siteId, threadId, (stored) => {
-                      stored.api.plainThinkingFloor = Math.max(stored.api.plainThinkingFloor ?? 0, floor);
-                    })
-                    .catch((error) => log(`couldn't save the thinking floor: ${safeDetail(error)}`)),
-                ...(options.contextWindow ? { contextWindow: options.contextWindow } : {}),
-              },
-              ctx,
-              signal: controller.signal,
-              maxSteps: options.maxSteps ?? MAX_STEPS,
-              onText: (delta) => options.events.emit({ type: "chat.delta", siteId, threadId, messageId: assistantId, text: delta }),
-              onTool: (activity) => {
+            const shared = {
+              onText: (delta: string) => options.events.emit({ type: "chat.delta", siteId, threadId, messageId: assistantId, text: delta }),
+              onTool: (activity: ToolActivity) => {
                 tools.set(activity.id, activity);
                 options.events.emit({ type: "chat.tool", siteId, threadId, messageId: assistantId, tool: activity });
                 if (checkpoint.paths().length > 0) notifyTurn("write", [...checkpoint.paths()]);
               },
-              commit: (messages) =>
+              commit: (messages: StoredMessage[]) =>
                 store.update(siteId, threadId, (stored) => {
                   // The opening is in the first commit: only now does the
                   // model know about the notes, the mode and the tool changes.
@@ -578,10 +565,65 @@ export function createAgentRuntime(options: AgentRuntimeOptions): GalleyAgentRun
                   stored.api.messages.push(...messages);
                 }),
               log,
-            });
+            };
+
+            outcome = assistant
+              ? await runProviderLoop({
+                  provider: assistant,
+                  apiKey: assistantKey,
+                  model: settings.ai.model,
+                  ...(assistantModel ? { modelInfo: assistantModel } : {}),
+                  effort: settings.ai.effort,
+                  maxTokens: options.maxTokens ?? AGENT_MAX_TOKENS,
+                  system: `${SYSTEM_PROMPT}\n\n<site_card>\n${systemCard}\n</site_card>`,
+                  siteRoot: site.root,
+                  mode,
+                  history,
+                  opening,
+                  ctx,
+                  signal: controller.signal,
+                  maxSteps: options.maxSteps ?? MAX_STEPS,
+                  ...shared,
+                })
+              : await runLoop({
+                  client: client as Anthropic,
+                  shape: {
+                    model: settings.ai.model,
+                    effort: settings.ai.effort,
+                    maxTokens: options.maxTokens ?? AGENT_MAX_TOKENS,
+                    siteRoot: site.root,
+                    system: [
+                      { type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } },
+                      { type: "text", text: `<site_card>\n${systemCard}\n</site_card>`, cache_control: { type: "ephemeral" } },
+                    ],
+                  },
+                  mode,
+                  history,
+                  opening,
+                  profile: {
+                    initial: pinned ?? (plainModels.has(modelId) ? "plain" : "full"),
+                    ladder: pinned === null,
+                    onLadder: (detail) => {
+                      plainModels.add(modelId);
+                      log(`using the plain request profile for ${modelId} from now on: the API refused the full profile (${detail})`);
+                    },
+                    thinkingFloor: record.api.plainThinkingFloor ?? 0,
+                    onFloor: (floor) =>
+                      void store
+                        .update(siteId, threadId, (stored) => {
+                          stored.api.plainThinkingFloor = Math.max(stored.api.plainThinkingFloor ?? 0, floor);
+                        })
+                        .catch((error) => log(`couldn't save the thinking floor: ${safeDetail(error)}`)),
+                    ...(options.contextWindow ? { contextWindow: options.contextWindow } : {}),
+                  },
+                  ctx,
+                  signal: controller.signal,
+                  maxSteps: options.maxSteps ?? MAX_STEPS,
+                  ...shared,
+                });
           } catch (error) {
             log(`turn failed: ${safeDetail(error)}`);
-            outcome = { end: "error", text: "", question: null, error: "The assistant stopped unexpectedly. Anything it changed is in Proof.", tools: [...tools.values()], usage: emptyUsage(settings.ai.model), profile: pinned ?? "full" };
+            outcome = { end: "error", text: "", question: null, error: "The assistant stopped unexpectedly. Anything it changed is in Proof.", tools: [...tools.values()], usage: emptyUsage(settings.ai.model), profile: assistant ? "plain" : (pinned ?? "full") };
           }
           turnProfiles.set(turnId, outcome.profile);
           if (turnProfiles.size > 500) turnProfiles.delete(turnProfiles.keys().next().value as string);

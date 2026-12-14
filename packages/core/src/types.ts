@@ -1787,8 +1787,23 @@ export interface SecretStatus {
   hint?: string;
 }
 
+/** A service the assistant can run on, as Settings lists it. */
+export interface AssistantProviderInfo {
+  /** "anthropic" is the built-in one; the rest are plugins'. */
+  id: string;
+  label: string;
+  /** Whether its key is there. One that isn't can't be chosen. */
+  configured: boolean;
+  models: ModelInfo[];
+  defaultModel: string;
+}
+
 export interface Settings {
-  ai: { model: string; effort: Effort; models: ModelInfo[] };
+  /**
+   * `provider` is the service in use: the one chosen while its key is there,
+   * else the built-in one. `models` are that service's.
+   */
+  ai: { provider: string; model: string; effort: Effort; models: ModelInfo[]; providers: AssistantProviderInfo[] };
   /**
    * `provider: null` means none has been chosen: the built-in placeholder
    * generator ("mock") is used, and the UI says so rather than showing an
@@ -1823,7 +1838,8 @@ export interface Settings {
 }
 
 export interface SettingsPatch {
-  ai?: { model?: string; effort?: Effort };
+  /** Choosing another `provider` forgets the model chosen for the one before, unless a `model` comes with it. */
+  ai?: { provider?: string; model?: string; effort?: Effort };
   images?: { provider?: string | null; model?: string | null };
   videos?: { provider?: string | null; model?: string | null };
   author?: { name?: string; email?: string };
@@ -2545,6 +2561,8 @@ export interface PluginContributions {
   adapters: string[];
   imageProviders: string[];
   videoProviders: string[];
+  /** Labels of the services it lets the assistant run on (left out when none). */
+  assistantProviders?: string[];
   formProviders: string[];
   scriptIntegrations: string[];
   importers: string[];
@@ -2586,7 +2604,7 @@ export interface PluginInfo {
 
 /** Two plugins offered the same thing; one was used. */
 export interface PluginConflict {
-  kind: "adapter" | "imageProvider" | "videoProvider" | "formProvider" | "scriptIntegration" | "importer" | "deployTarget" | "editorHost" | "tool" | "dataSource" | "theme";
+  kind: "adapter" | "imageProvider" | "videoProvider" | "assistantProvider" | "formProvider" | "scriptIntegration" | "importer" | "deployTarget" | "editorHost" | "tool" | "dataSource" | "theme";
   id: string;
   /** The plugin whose contribution is used. */
   used: string;

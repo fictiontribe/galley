@@ -7,6 +7,7 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { ASTRO_CONFIG_FILES } from "../adapters/astro/site-config";
 import { scrubSecrets } from "../ai/errors";
+import { builtinModel } from "../ai/models";
 import { createApiClient } from "../ai/runtime";
 import type { UsageLine } from "../ai/usage";
 import { GalleyError } from "../errors";
@@ -143,7 +144,7 @@ export function createI18nService(options: I18nServiceOptions): I18nService {
       return options.client ?? createApiClient(key, env, 2);
     },
     async model() {
-      return (await options.settings.get()).ai.model;
+      return builtinModel((await options.settings.get()).ai);
     },
     async record(usage) {
       const line: UsageLine = { ...usage, requests: 1, at: Date.now(), kind: "summary" };

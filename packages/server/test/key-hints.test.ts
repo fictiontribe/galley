@@ -35,7 +35,7 @@ let key: Uint8Array;
 const people: Record<AccountRole, Account> = {} as Record<AccountRole, Account>;
 
 const settings = {
-  ai: { model: "m", effort: "medium", models: [] },
+  ai: { provider: "anthropic", model: "m", effort: "medium", models: [], providers: [] },
   appearance: { theme: "system" },
   secrets: [
     { name: "anthropic", configured: true, source: "stored", hint: TAIL },

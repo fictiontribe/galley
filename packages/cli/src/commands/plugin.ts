@@ -36,6 +36,7 @@ function summary(info: PluginInfo): string {
     c.adapters.length && plural(c.adapters.length, "adapter"),
     c.imageProviders.length && `images: ${c.imageProviders.join(", ")}`,
     c.videoProviders.length && `video: ${c.videoProviders.join(", ")}`,
+    c.assistantProviders?.length && `assistant: ${c.assistantProviders.join(", ")}`,
     c.formProviders.length && plural(c.formProviders.length, "form destination"),
     c.scriptIntegrations.length && plural(c.scriptIntegrations.length, "script integration"),
     c.importers.length && `import: ${c.importers.join(", ")}`,

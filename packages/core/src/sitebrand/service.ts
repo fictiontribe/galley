@@ -14,6 +14,7 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join, sep } from "node:path";
 import { GalleyError, saidOf } from "../errors";
 import { createApiClient } from "../ai/runtime";
+import { builtinModel } from "../ai/models";
 import { createGuardedFetch, type GuardedFetch } from "../forms/net";
 import { createJobTracker } from "../site/jobs";
 import type { EventBus, Job, SettingsService, SiteRegistry, SiteService, TurnUsage } from "../types";
@@ -500,8 +501,8 @@ export function createSiteBrandService(options: SiteBrandServiceOptions) {
     const model = await site.model();
     const settings = await options.settings.get({ siteId });
     const anthropic = await client(siteId);
-    const call: CallOptions = { client: anthropic as Anthropic, model: settings.ai.model, effort: settings.ai.effort, signal: analysis.controller.signal, log };
-    const usage: TurnUsage = { model: settings.ai.model, requests: 0, inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0, cost: 0 };
+    const call: CallOptions = { client: anthropic as Anthropic, model: builtinModel(settings.ai), effort: settings.ai.effort, signal: analysis.controller.signal, log };
+    const usage: TurnUsage = { model: builtinModel(settings.ai), requests: 0, inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0, cost: 0 };
     const abort = () => {
       if (analysis.controller.signal.aborted) throw new GalleyError("busy", say({ id: "brup0a9v", defaultMessage: "Stopped." }));
     };
@@ -711,7 +712,7 @@ export function createSiteBrandService(options: SiteBrandServiceOptions) {
           previous,
           now,
           cost: anthropic ? usage.cost : null,
-          model: anthropic ? settings.ai.model : null,
+          model: anthropic ? builtinModel(settings.ai) : null,
         });
 
         if (!anthropic) proposal.findings.unshift({ id: "no-assistant", kind: "note", text: /* i18n: Brand, a note in the proposal when no AI key is set. Settings is App settings (a screen, product term). */ speak(say({ id: "eu9f87r7", defaultMessage: "No assistant key is set, so the voice and guide weren't written. Add a key in Settings and read it again." })) });
@@ -858,10 +859,10 @@ export function createSiteBrandService(options: SiteBrandServiceOptions) {
     const proposal = await editable(siteId);
     const settings = await options.settings.get({ siteId });
     const compact = { colors: proposal.brand.colors.map(({ id, role, name, value }) => ({ id, role, name, value })), fonts: proposal.brand.typography.fonts.map(({ id, role, family }) => ({ id, role, family })), voice: proposal.brand.voice ? { summary: proposal.brand.voice.summary, tone: proposal.brand.voice.tone } : null, imagery: proposal.brand.imagery?.direction ?? null, layout: proposal.brand.layout };
-    const usage: TurnUsage = { model: settings.ai.model, requests: 0, inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0, cost: 0 };
+    const usage: TurnUsage = { model: builtinModel(settings.ai), requests: 0, inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0, cost: 0 };
 
     try {
-      const result = await revise({ client: anthropic, model: settings.ai.model, effort: settings.ai.effort, log }, compact, request);
+      const result = await revise({ client: anthropic, model: builtinModel(settings.ai), effort: settings.ai.effort, log }, compact, request);
 
       sumUsage(usage, result.usage);
       const brand = proposal.brand;

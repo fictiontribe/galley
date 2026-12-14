@@ -105,6 +105,16 @@ export function isKnownModel(id: string): boolean {
 }
 
 /**
+ * The model for the work that always runs on the built-in service
+ * (translation, search descriptions, the brand, an import's rewriting),
+ * whatever service the assistant's conversations run on: the model chosen in
+ * Settings while that is one of the built-in service's, else the default.
+ */
+export function builtinModel(ai: { model: string }): string {
+  return isKnownModel(ai.model) ? ai.model : DEFAULT_MODEL;
+}
+
+/**
  * Server-side refusal fallback (`fallbacks: "default"`, beta
  * server-side-fallback-2026-07-01). Haiku 5.5 has none — a fallbacks list is a
  * 400 there and "default" does nothing — so it is left off.

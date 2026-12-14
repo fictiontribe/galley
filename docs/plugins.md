@@ -98,6 +98,8 @@ export interface GalleyPlugin {
   adapters?: GalleyAdapter[];
   imageProviders?: ImageProviderPlugin[];
   videoProviders?: VideoProviderPlugin[];
+  /** Services the assistant itself can run on (docs/plugins.md, "Assistant providers"). */
+  assistantProviders?: AssistantProviderPlugin[];
   formProviders?: FormProviderContribution[];
   scriptIntegrations?: ScriptIntegrationContribution[];
   importers?: ImporterContribution[];
@@ -275,6 +277,141 @@ backoff (5 s, growing to 30 s, giving up after 20 minutes), downloads each
 output, keeps it as a candidate for two hours and saves the one the person
 picks into the site's media. The media library takes MP4 files up to 25 MB.
 `packages/plugins/openrouter/src/videos.ts` is the worked example.
+
+### Assistant providers
+
+The assistant runs on Anthropic's models unless a plugin adds another service
+and the person chooses it in Settings. It is one choice for the whole app:
+every conversation runs on the service chosen, with the model chosen for it.
+
+<!-- include: packages/core/src/plugins/types.ts#assistant-provider-interface -->
+```ts
+/** A service the assistant can run on instead of the built-in one. Selectable in Settings. */
+export interface AssistantProviderPlugin {
+  /** Lowercase letters, digits and dashes: "gemini". Unique across providers; "anthropic" is the built-in one's. */
+  id: string;
+  label: string;
+  /** The key of the secret setting (in the plugin's `settings`) that holds the API key. Leave out when none is needed. */
+  keySetting?: string;
+  /** The models to offer. May fetch (cache it): called whenever the app lists providers. */
+  models(ctx: ProviderCallContext): MaybePromise<AssistantModelInfo[]>;
+  defaultModel: string;
+  /** One request to the model: stream its text through `request.onText`, return the whole reply. Throw `ProviderError` for anything the person should read. */
+  reply(request: AssistantRequest, ctx: ProviderCallContext): Promise<AssistantReply>;
+}
+```
+
+The engine keeps the conversation, runs the tools, and owns Undo and Proof; a
+provider only answers one request at a time. `reply` is given the system
+prompt, the whole conversation so far, the tools the model may call and the
+effort from Settings, and returns what the model wrote: text and tool calls in
+order, why it stopped, and what it used.
+
+A provider for a made-up service:
+
+<!-- include: packages/plugin-kit/test/samples/assistant-provider.mjs#assistant-provider -->
+```js
+import { ProviderError } from "@galleycms/plugin-kit";
+
+// An assistant provider for a made-up service, "Quill". Selectable in Settings beside the built-in one.
+export default {
+  name: "galley-plugin-quill",
+  apiVersion: 1,
+  settings: [{ key: "apiKey", label: "Quill API key", secret: true, required: true, env: ["QUILL_API_KEY"] }],
+  assistantProviders: [
+    {
+      id: "quill",
+      label: "Quill",
+      keySetting: "apiKey",
+      defaultModel: "quill-large",
+      models: () => [{ id: "quill-large", label: "Quill Large", blurb: "The careful one, for whole pages.", inputPrice: 2, outputPrice: 8, contextWindow: 400_000 }],
+      async reply(request, ctx) {
+        let response;
+
+        try {
+          response = await ctx.fetch("https://api.quill.example/v1/chat", {
+            method: "POST",
+            headers: { authorization: `Bearer ${ctx.key}`, "content-type": "application/json" },
+            body: JSON.stringify({
+              model: request.model,
+              instructions: request.system,
+              effort: request.effort,
+              max_output: request.maxOutputTokens,
+              tools: request.tools.map((tool) => ({ name: tool.name, description: tool.description, schema: tool.inputSchema })),
+              // `state` is what this provider returned with an earlier reply: the service wants it back as it was.
+              turns: request.messages.map((message) => ({ from: message.role, parts: message.parts, memo: message.state ?? null })),
+            }),
+            signal: ctx.signal,
+          });
+        } catch {
+          throw new ProviderError("unavailable", "Couldn't reach Quill. Check the internet connection, then try again.");
+        }
+        // Classify by status (and the service's error codes), never by the wording of its message.
+        if (response.status === 401) throw new ProviderError("auth", "Quill didn't accept the API key in Settings.", "status=401");
+        if (response.status === 402) throw new ProviderError("quota", "The Quill account is out of credit.", "status=402");
+        if (response.status === 429) throw new ProviderError("rate", "Quill is limiting requests. Wait a minute, then try again.", "status=429");
+        if (!response.ok) throw new ProviderError("unavailable", "Quill had a problem. Try again in a minute.", `status=${response.status}`);
+        const body = await response.json();
+        const parts = [];
+
+        for (const item of body.output) {
+          if (item.kind === "text") {
+            // A real service streams: call onText with each piece as it arrives, so the person watches the reply being written.
+            request.onText(item.text);
+            parts.push({ type: "text", text: item.text });
+          } else if (item.kind === "call") {
+            parts.push({ type: "tool_call", id: item.id, name: item.tool, input: item.arguments });
+          }
+        }
+        return {
+          parts,
+          stop: body.finish === "length" ? "max_tokens" : body.finish === "declined" ? "refused" : "end",
+          usage: { inputTokens: body.usage.input, outputTokens: body.usage.output, cachedInputTokens: body.usage.cached },
+          ...(body.memo ? { state: body.memo } : {}),
+        };
+      },
+    },
+  ],
+};
+```
+
+What the engine holds a provider to:
+
+- **Messages.** A message is `{ role, parts }`. A person's message has `text`
+  and `image` parts and, after a step with tools, `tool_result` parts that
+  each name the call they answer. The assistant's has `text` and `tool_call`
+  parts. Two messages from the same side never follow each other.
+- **Tool calls.** Give each call an `id` of letters, digits, dashes and
+  underscores (64 at most), unique in the conversation, and its `input` as an
+  object. The engine checks every input against the tool's schema before it
+  runs anything, and sends each result back in the next request.
+- **Stopping.** `stop: "end"` when the model finished or is waiting for its
+  tool calls; `"max_tokens"` when it was cut off (its tool calls are then
+  never run); `"refused"` when the service declined (nothing of the reply is
+  kept).
+- **State.** If the service needs something back with a later request (a
+  thinking signature, a response id), return it as `state`: plain JSON, kept
+  small. It is stored with the conversation and handed back on that message,
+  to this provider only. A message another service wrote has no `state`, so
+  build the request from its parts alone. That happens when the person
+  changes service in Settings and carries on an earlier conversation.
+- **Usage.** Report `inputTokens` and `outputTokens`, and `cachedInputTokens`
+  when the service bills those apart. Report `cost` when the service says what
+  the request cost; otherwise the engine estimates it from the model's list
+  prices. A model's `contextWindow` is where the engine stops a conversation
+  that has grown too long (at four fifths of it; 200,000 tokens when left
+  out).
+- **Errors.** Throw `ProviderError(kind, plain, detail)` as an image provider
+  does. The person reads `plain` in the chat. A request that fails as
+  `unavailable` before any text arrived is sent again, twice at most.
+
+A provider can't be chosen in Settings before its key is there, and if the
+key is taken away the assistant goes back to the built-in service. Only a
+plugin installed for the app can add one; a site's own plugin can't. On an
+install whose AI is paid for in credits (`GALLEY_AI_MANAGED`), no other
+service is offered. Translation, search descriptions, publish summaries and
+reading a site's brand run on the built-in service whichever one is chosen
+for the assistant.
 
 ### Script integrations
 

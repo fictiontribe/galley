@@ -900,6 +900,13 @@
       "src/hosting/gcp-api.ts"
     ]
   },
+  "b1tl13v5": {
+    "message": "{key, select, openai {Add an OpenAI API key first, then choose {label}.} google {Add a Google AI API key first, then choose {label}.} unnamed {Add an API key first, then choose {label}.} other {Add the key “{field}” first, then choose {label}.}}",
+    "description": "Said when a service for the assistant is chosen in Settings before its key is added. {key} picks the key: openai and google are the app's own; unnamed is a plugin's key without a name; other is a plugin's, and {field} is then the key's name as the plugin's settings write it, quoted. {label} is the service's name, such as Gemini.",
+    "files": [
+      "src/ai/settings.ts"
+    ]
+  },
   "b1um5kn0": {
     "message": "Item",
     "description": "The label of one item in a data file's list, in the form and in change summaries (“Added an item.”).",
@@ -9655,6 +9662,13 @@
       "src/redirects/review.ts"
     ]
   },
+  "llh5lbxe": {
+    "message": "{service} sent back something the assistant couldn't use, so nothing was changed for that. Try again; if it keeps happening, choose another service in Settings.",
+    "description": "The assistant runs on a service a plugin added, and that service failed in a way it didn't explain. {service} is its name, such as Gemini.",
+    "files": [
+      "src/ai/provider-loop.ts"
+    ]
+  },
   "llz9ag9a": {
     "message": "Choose a new password",
     "description": "The link in a new-password e-mail.",
@@ -15815,6 +15829,13 @@
       "src/seo/sources.ts"
     ]
   },
+  "t27l8ush": {
+    "message": "{service} had a problem, so the assistant stopped. Try again in a minute.",
+    "description": "The assistant runs on a service a plugin added, and a request to it failed for a reason the plugin didn't put into words. {service} is its name, such as Gemini.",
+    "files": [
+      "src/ai/provider-loop.ts"
+    ]
+  },
   "t2b1jswc": {
     "message": "None of those files have changes to publish.",
     "files": [
@@ -16993,6 +17014,12 @@
       "src/sitebrand/service.ts"
     ]
   },
+  "uoydtcnw": {
+    "message": "That assistant service isn't available.",
+    "files": [
+      "src/ai/settings.ts"
+    ]
+  },
   "up08462n": {
     "message": "Dependency install failed because the lockfile is out of date with package.json. Run your package manager's install locally and commit the updated lockfile.",
     "files": [
@@ -17089,6 +17116,13 @@
     "description": "The WordPress import's list of what isn't brought over: why the theme, menus and widgets aren't.",
     "files": [
       "../import-wordpress/src/plan.ts"
+    ]
+  },
+  "usyiffaw": {
+    "message": "The assistant is set to use {service}, but its API key isn't there any more. Add the key in Settings, or choose another service.",
+    "description": "{service} is the name of the service the assistant runs on, such as Gemini; its key was removed after it was chosen.",
+    "files": [
+      "src/ai/runtime.ts"
     ]
   },
   "ut8g9bmw": {
@@ -18647,6 +18681,12 @@
     "description": "A job's progress line while the hosted editor is put online on Google Cloud: the firewall rule is made.",
     "files": [
       "src/hosting/gcp.ts"
+    ]
+  },
+  "x0ujkb0k": {
+    "message": "The service chosen for the assistant isn't available any more. Choose one in Settings.",
+    "files": [
+      "src/ai/runtime.ts"
     ]
   },
   "x15hitth": {

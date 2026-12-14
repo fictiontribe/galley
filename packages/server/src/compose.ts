@@ -79,7 +79,7 @@ export async function createServices(options: ServicesOptions): Promise<Services
   const secrets = createFileSecretStore(options.home);
   // Image providers come from the plugin registry, which is assembled just below (it needs Settings to save the app's own keys).
   let plugins: PluginRegistry | null = null;
-  const settings = createSettingsService({ home: options.home, env, secretStore: secrets, imageProviders: () => plugins?.imageProviders() ?? [], videoProviders: () => plugins?.videoProviders() ?? [] });
+  const settings = createSettingsService({ home: options.home, env, secretStore: secrets, imageProviders: () => plugins?.imageProviders() ?? [], assistantProviders: () => plugins?.assistantProviders() ?? [], videoProviders: () => plugins?.videoProviders() ?? [] });
 
   plugins = await createPluginSystem({ home: options.home, env, settings, secrets, ...(options.onPluginSecretEnv ? { onSecretEnv: options.onPluginSecretEnv } : {}) });
   const pluginRegistry = plugins;
@@ -141,7 +141,7 @@ export async function createServices(options: ServicesOptions): Promise<Services
     },
   });
   const registry = options.wrapRegistry ? options.wrapRegistry(hooked) : hooked;
-  const agent = createAgentRuntime({ home: options.home, registry, settings, images, events, env, ...(options.onAssistantTurn ? { onTurn: options.onAssistantTurn } : {}) });
+  const agent = createAgentRuntime({ home: options.home, registry, settings, images, events, env, assistantProviders: () => pluginRegistry.assistantProviders(), ...(options.onAssistantTurn ? { onTurn: options.onAssistantTurn } : {}) });
 
   // afterDeploy and onSubmission hooks follow what the deploy and form modules already announce.
   events.subscribe((event) => {
@@ -260,7 +260,7 @@ export async function openSingleSite(options: SingleSiteOptions): Promise<Single
   const env = options.env ?? process.env;
   const secrets = createFileSecretStore(options.home);
   let plugins: PluginRegistry | null = null;
-  const settings = createSettingsService({ home: options.home, env, secretStore: secrets, imageProviders: () => plugins?.imageProviders() ?? [], videoProviders: () => plugins?.videoProviders() ?? [] });
+  const settings = createSettingsService({ home: options.home, env, secretStore: secrets, imageProviders: () => plugins?.imageProviders() ?? [], assistantProviders: () => plugins?.assistantProviders() ?? [], videoProviders: () => plugins?.videoProviders() ?? [] });
 
   plugins = await createPluginSystem({ home: options.home, env, settings, secrets });
   const pluginRegistry = plugins;

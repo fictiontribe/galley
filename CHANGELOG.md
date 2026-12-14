@@ -17,6 +17,17 @@ entry says how.
   Chinese.** The editor's own screens come in these too, made and reviewed the
   same way as Spanish. Each stays in beta for now.
 
+- **A plugin can add a service for the assistant to run on.** A new plugin
+  contribution, `assistantProviders`: a service with its models, its key and
+  one `reply` function. The engine keeps the conversation, the tools, Undo
+  and Proof. Settings has a new value, `ai.provider`, and lists the services
+  as `ai.providers`; `anthropic`, the built-in one, stays the default, and
+  nothing changes for an install that adds no such plugin. A service can't
+  be chosen before its key is there, and none is offered on an install whose
+  AI is paid for in credits. `@galleycms/plugin-kit` checks a provider with
+  a scripted reply. [Plugins](docs/plugins.md#assistant-providers) has the
+  contract and a worked example.
+
 ### Changed
 
 - The Language setting marks a language that isn't fully translated yet

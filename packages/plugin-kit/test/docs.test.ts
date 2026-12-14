@@ -93,7 +93,7 @@ async function sample(name: string): Promise<GalleyPlugin> {
 }
 
 describe("the samples it quotes", () => {
-  it.each(["minimal-plugin", "image-provider", "form-provider", "importer", "before-publish", "theme-plugin"])("%s passes the kit's checks", async (name) => {
+  it.each(["minimal-plugin", "image-provider", "assistant-provider", "form-provider", "importer", "before-publish", "theme-plugin"])("%s passes the kit's checks", async (name) => {
     const report = await checkPlugin(await sample(name));
 
     expect(report.ok, formatPluginReport(report)).toBe(true);
@@ -120,6 +120,56 @@ describe("the samples it quotes", () => {
 
     expect(images).toEqual([{ data: new Uint8Array(Buffer.from("PNG")), mime: "image/png", cost: 0.02 }]);
     expect(api.requests[0]!.body).toEqual({ model: "pictures-1", prompt: "A boat", aspect: "1:1", n: 1 });
+  });
+
+  it("the assistant provider turns a reply into text, a tool call and the state to send back", async () => {
+    const plugin = await sample("assistant-provider");
+    const provider = plugin.assistantProviders![0]!;
+    const route = () =>
+      json(200, {
+        output: [
+          { kind: "text", text: "Let me look." },
+          { kind: "call", id: "call_1", tool: "read_entry", arguments: { path: "src/content/pages/index.md" } },
+        ],
+        finish: "calls",
+        usage: { input: 120, output: 14, cached: 0 },
+        memo: "m-1",
+      });
+    const api = fakeFetch(route);
+    let streamed = "";
+    const reply = await provider.reply(
+      {
+        model: "quill-large",
+        system: "You help a person edit their website.",
+        messages: [
+          { role: "user", parts: [{ type: "text", text: "What does the home page say?" }] },
+          { role: "assistant", parts: [{ type: "text", text: "One moment." }], state: "m-0" },
+          { role: "user", parts: [{ type: "text", text: "Thanks." }] },
+        ],
+        tools: [{ name: "read_entry", description: "Read one page.", inputSchema: { type: "object" } }],
+        effort: "high",
+        maxOutputTokens: 2000,
+        onText: (delta) => void (streamed += delta),
+      },
+      { ...testContext({ fetch: api.fetch }), key: "k" }
+    );
+
+    expect(reply).toEqual({
+      parts: [
+        { type: "text", text: "Let me look." },
+        { type: "tool_call", id: "call_1", name: "read_entry", input: { path: "src/content/pages/index.md" } },
+      ],
+      stop: "end",
+      usage: { inputTokens: 120, outputTokens: 14, cachedInputTokens: 0 },
+      state: "m-1",
+    });
+    expect(streamed).toBe("Let me look.");
+    expect(api.requests[0]!.body).toMatchObject({ model: "quill-large", effort: "high", max_output: 2000, turns: [{ from: "user", memo: null }, { from: "assistant", memo: "m-0" }, { from: "user", memo: null }] });
+
+    const report = await checkPlugin(plugin, { assistantProviders: { quill: { route } } });
+
+    expect(report.checks.find((check) => check.id === "assistant:quill:reply")).toMatchObject({ status: "pass" });
+    expect(report.ok, formatPluginReport(report)).toBe(true);
   });
 
   it("the form destination forwards a submission and reads a form's fields", async () => {

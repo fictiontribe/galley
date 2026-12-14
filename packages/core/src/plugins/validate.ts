@@ -6,6 +6,7 @@
  */
 import { checkTheme } from "../themes/check";
 import { ADAPTER_ID, validateAdapter } from "../adapter/load";
+import { BUILTIN_ASSISTANT_PROVIDER } from "../ai/providers";
 import { englishOf } from "../messages/said";
 import { PLUGIN_API_VERSION } from "./define";
 import type { GalleyPlugin, ToolInputProperty } from "./types";
@@ -17,7 +18,7 @@ export const SETTING_KEY = /^[A-Za-z][A-Za-z0-9_-]{0,63}$/;
 export const TOOL_NAME = /^[a-z][a-z0-9_]{1,63}$/;
 export const SECRET_NAME = /^[a-z][a-z0-9_.-]{1,63}$/;
 const ENV_NAME = /^[A-Z_][A-Z0-9_]*$/;
-const CONTRIBUTIONS = ["adapters", "imageProviders", "videoProviders", "formProviders", "scriptIntegrations", "importers", "deployTargets", "editorHosts", "tools", "dataSources", "themes", "hooks", "settings", "setup"] as const;
+const CONTRIBUTIONS = ["adapters", "imageProviders", "videoProviders", "assistantProviders", "formProviders", "scriptIntegrations", "importers", "deployTargets", "editorHosts", "tools", "dataSources", "themes", "hooks", "settings", "setup"] as const;
 const KNOWN_KEYS = new Set<string>(["name", "displayName", "description", "version", "apiVersion", ...CONTRIBUTIONS]);
 const HOOKS = ["beforePublish", "afterPublish", "afterDeploy", "onSubmission"] as const;
 const SCRIPT_CATEGORIES = ["tag-manager", "analytics", "advertising", "marketing", "support", "other"];
@@ -258,6 +259,11 @@ function checkPluginValue(value: unknown, label: string, options: ValidateOption
     providerId(provider, at);
     for (const hook of ["start", "poll", "download"]) if (typeof provider[hook] !== "function") problems.push(`${at}.${hook} should be a function.`);
   });
+  checkList(plugin, "assistantProviders", problems, (provider, at) => {
+    providerId(provider, at);
+    if (provider.id === BUILTIN_ASSISTANT_PROVIDER) problems.push(`${at}.id can't be "${BUILTIN_ASSISTANT_PROVIDER}": that is the built-in provider's.`);
+    if (typeof provider.reply !== "function") problems.push(`${at}.reply should be a function.`);
+  });
   checkList(plugin, "formProviders", problems, (provider, at) => {
     if (typeof provider.id !== "string" || !ADAPTER_ID.test(provider.id)) problems.push(`${at}.id should be lowercase letters, digits and dashes, not ${quote(provider.id)}.`);
     if (!nonEmpty(provider.name) || !nonEmpty(provider.description)) problems.push(`${at} needs a name and a description.`);
@@ -363,6 +369,7 @@ function checkPluginValue(value: unknown, label: string, options: ValidateOption
   uniqueIds(plugin, "dataSources", "id", problems);
   uniqueIds(plugin, "imageProviders", "id", problems);
   uniqueIds(plugin, "videoProviders", "id", problems);
+  uniqueIds(plugin, "assistantProviders", "id", problems);
   uniqueIds(plugin, "formProviders", "id", problems);
   uniqueIds(plugin, "scriptIntegrations", "kind", problems);
   uniqueIds(plugin, "importers", "id", problems);
