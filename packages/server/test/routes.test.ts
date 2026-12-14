@@ -138,7 +138,7 @@ interface Row {
 const happy: Row[] = [
   { key: "GET /api/meta", url: "/api/meta" },
   { key: "GET /api/settings", url: "/api/settings", call: ["settings.get", []] },
-  { key: "PATCH /api/settings", url: "/api/settings", body: { ai: { effort: "high" } }, call: ["settings.update", [{ ai: { effort: "high" } }]] },
+  { key: "PATCH /api/settings", url: "/api/settings", body: { ai: { provider: "quill", effort: "high" } }, call: ["settings.update", [{ ai: { provider: "quill", effort: "high" } }]] },
   { key: "PUT /api/secrets/:name", url: "/api/secrets/anthropic", body: { value: "sk-test-value" }, call: ["settings.setSecret", ["anthropic", "sk-test-value"]] },
   { key: "GET /api/usage", url: "/api/usage", call: ["settings.usage", []] },
   { key: "GET /api/sites", url: "/api/sites", call: ["registry.list", []] },

@@ -181,7 +181,7 @@ export const secretName: z.ZodType<SecretName> = z.enum(SECRET_NAMES as [SecretN
 export const appLanguage = z.enum([...APP_LANGUAGES, PSEUDO_LANGUAGE]);
 
 export const settingsPatchBody: z.ZodType<SettingsPatch> = z.object({
-  ai: z.object({ model: nonEmpty.optional(), effort: z.enum(["low", "medium", "high", "xhigh"]).optional() }).optional(),
+  ai: z.object({ provider: z.string().min(1).max(100).optional(), model: nonEmpty.optional(), effort: z.enum(["low", "medium", "high", "xhigh"]).optional() }).optional(),
   images: z.object({ provider: z.string().nullable().optional(), model: z.string().nullable().optional() }).optional(),
   videos: z.object({ provider: z.string().max(100).nullable().optional(), model: z.string().max(200).nullable().optional() }).optional(),
   author: z.object({ name: z.string().max(200).optional(), email: z.string().max(320).optional() }).optional(),
