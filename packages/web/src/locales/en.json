@@ -20307,6 +20307,13 @@
       "src/features/forms/editor/FormBuilder.tsx"
     ]
   },
+  "mchshjtv": {
+    "message": "App settings › Assistant",
+    "description": "A screen and its section, in \"Shows up in …\" on a plugin's details. Glossary: App settings.",
+    "files": [
+      "src/features/plugins/words.ts"
+    ]
+  },
   "mczy5imz": {
     "message": "Version history",
     "description": "Site home: link to Version history, the list of published versions. Version history is a glossary term.",
@@ -27200,6 +27207,13 @@
     "description": "Error in the dialog “Host the editor online” when checking whether the hosted editor answers failed; the reason follows. The editor is the app.",
     "files": [
       "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
+  "qi66eifj": {
+    "message": "{count, plural, one {# service the assistant can run on} other {# services the assistant can run on}}",
+    "description": "What a plugin adds, counted: on its card and in its details (then followed by their names). A service is an AI company's models the assistant can use for its answers, like Gemini; it is chosen in App settings › Assistant.",
+    "files": [
+      "src/features/plugins/words.ts"
     ]
   },
   "qicgrjqf": {

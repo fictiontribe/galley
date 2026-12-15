@@ -2905,6 +2905,7 @@ declare global {
       "mc36frpm": { label: MessageValue };
       "mc76j619": {};
       "mcdgk3a7": {};
+      "mchshjtv": {};
       "mczy5imz": {};
       "md48l5vn": {};
       "mde0wgr8": {};
@@ -3890,6 +3891,7 @@ declare global {
       "qi2bp52u": {};
       "qi2tklwg": {};
       "qi2to8os": {};
+      "qi66eifj": { count: number };
       "qicgrjqf": { when: MessageValue };
       "qick2mcx": { size: MessageValue; percent: MessageValue };
       "qiodoqa0": {};

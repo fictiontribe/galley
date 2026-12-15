@@ -104,6 +104,8 @@ const COUNTED = {
   imageProviders: message({ id: "nz5hamaa", defaultMessage: "{count, plural, one {# image generator} other {# image generators}}" }),
   // i18n: What a plugin adds, counted: on its card and in its details (then followed by their names). A video generator makes video clips from a description.
   videoProviders: message({ id: "r3koajdj", defaultMessage: "{count, plural, one {# video generator} other {# video generators}}" }),
+  // i18n: What a plugin adds, counted: on its card and in its details (then followed by their names). A service is an AI company's models the assistant can use for its answers, like Gemini; it is chosen in App settings › Assistant.
+  assistantProviders: message({ id: "qi66eifj", defaultMessage: "{count, plural, one {# service the assistant can run on} other {# services the assistant can run on}}" }),
   // i18n: What a plugin adds, counted: on its card and in its details (then followed by their names). A form destination is where a form's submissions go (Glossary: Destination).
   formProviders: message({ id: "otqabhhf", defaultMessage: "{count, plural, one {# form destination} other {# form destinations}}" }),
   // i18n: What a plugin adds, counted: on its card and in its details (then followed by their names). A script is third-party code added to the site's pages (Glossary: Scripts).
@@ -126,6 +128,8 @@ const PLACES = {
   images: message({ id: "fd0xdu1a", defaultMessage: "App settings › Images" }),
   // i18n: A screen and its section, in "Shows up in …" on a plugin's details. Glossary: App settings.
   videos: message({ id: "ykset62k", defaultMessage: "App settings › Videos" }),
+  // i18n: A screen and its section, in "Shows up in …" on a plugin's details. Glossary: App settings.
+  assistantSettings: message({ id: "mchshjtv", defaultMessage: "App settings › Assistant" }),
   // i18n: The Forms screen, in "Shows up in …" on a plugin's details. Glossary term.
   forms: message({ id: "t9tirqso", defaultMessage: "Forms" }),
   // i18n: The Scripts screen and its Add a script dialog, in "Shows up in …" on a plugin's details. Glossary: Scripts.
@@ -200,6 +204,7 @@ export function contributionLines(contributes: PluginContributions, siteId: stri
 
   add("imageProviders", contributes.imageProviders, at("/settings#images", PLACES.images));
   add("videoProviders", contributes.videoProviders, at("/settings#videos", PLACES.videos));
+  add("assistantProviders", contributes.assistantProviders ?? [], at("/settings#assistant", PLACES.assistantSettings));
   add("formProviders", contributes.formProviders, site ? at(`${site}/forms`, PLACES.forms) : null);
   add("scriptIntegrations", contributes.scriptIntegrations, site ? at(`${site}/scripts`, PLACES.scripts) : null);
   add("importers", contributes.importers);
