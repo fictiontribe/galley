@@ -30,7 +30,7 @@ import type { FormProviderInfo, ScriptIntegrationInfo } from "../kit";
 import type { ChangeSet, PluginConflict, PluginContributions, PluginInfo, PluginSource, PublishCheck, PublishResult, SiteService } from "../types";
 import type { AssistantProviderHandle } from "../ai/providers";
 import { assistantHandle, imageHandle, videoHandle, type ContributionOwner, type VideoProviderHandle } from "./adapt";
-import { createPluginLogger, type PluginSettingsStore, type SettingsOwner } from "./settings";
+import { createPluginLogger, secretEnvNamesOf, type PluginSettingsStore, type SettingsOwner } from "./settings";
 import { adaptTool, scopedSite } from "./tools";
 import type {
   DataSourceContribution,
@@ -590,6 +590,9 @@ export function createPluginRegistry(options: PluginRegistryOptions = {}): Plugi
 
   const registry: PluginRegistry = {
     register(value, registerOptions) {
+      // What a built-in plugin reads its secrets from is off limits to the plugins that aren't built
+      // in, even when the built-in one turns out not to be valid.
+      if (registerOptions.source === "builtin") options.settings?.reserveEnv(secretEnvNamesOf(value));
       const check = validatePlugin(value, registerOptions.location ?? (value as { name?: unknown } | null)?.name?.toString() ?? "The plugin", {
         reservedTools: RESERVED_TOOLS,
         builtin: registerOptions.source === "builtin",
@@ -626,8 +629,6 @@ export function createPluginRegistry(options: PluginRegistryOptions = {}): Plugi
         entry.plugin = null;
         entry.problems.push(`Another plugin called “${name}” is already loaded from the same place, so this copy was skipped.`);
       }
-      // What a built-in plugin reads its settings from is off limits to the plugins that aren't built in.
-      if (entry.source === "builtin" && entry.plugin) options.settings?.reserveEnv?.((entry.plugin.settings ?? []).flatMap((field) => field.env ?? []));
       entries.push(entry);
       if (starting) void starting.then(() => startEntry(entry));
       emit();

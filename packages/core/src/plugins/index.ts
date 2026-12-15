@@ -75,7 +75,7 @@ export {
   type ResolvedFormProvider,
   type ResolvedScriptIntegration,
 } from "./registry";
-export { createPluginLogger, createPluginSettingsStore, envNamesFor, secretNameFor, type PluginSettingsOptions, type PluginSettingsStore, type PluginSettingStatus, type SettingsOwner } from "./settings";
+export { createPluginLogger, createPluginSettingsStore, envNamesFor, secretEnvNamesOf, secretNameFor, type PluginSettingsOptions, type PluginSettingsStore, type PluginSettingStatus, type SettingsOwner } from "./settings";
 export { builtinPlugin, createBuiltinPlugin, BUILTIN_PLUGIN_NAME, wordpressImporterPlugin } from "./builtin";
 export { activePlugins, hostedMode, setActivePlugins, setHostedMode, type ActivePlugins } from "./active";
 export { ensureSitePlugins, importSitePlugin, siteExtensions, sitePluginPolicy, type SitePluginPolicy } from "./site";

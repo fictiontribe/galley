@@ -9,10 +9,11 @@ entry says how.
 
 ### Security
 
-- A plugin that isn't built in no longer reads a key from an environment
-  variable a built-in plugin reads its own from, such as
-  `OPENROUTER_API_KEY`. Its `env` list skips those names, as it already
-  skipped the app's own keys and anything starting with `GALLEY_`.
+- A plugin that isn't built in no longer gets, through its settings' `env`
+  list, a variable a built-in plugin reads a secret from, such as
+  `OPENROUTER_API_KEY`. The list skips those names, as it already skipped the
+  app's own keys and anything starting with `GALLEY_`. A plugin that needs
+  such a key asks for it in its own settings.
 
 ## 0.5.2 — 2026-12-15
 

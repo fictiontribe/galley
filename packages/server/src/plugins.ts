@@ -11,6 +11,7 @@ import {
   createPluginRegistry,
   createPluginSettingsStore,
   loadInstalledPlugins,
+  secretEnvNamesOf,
   wordpressImporterPlugin,
   type GalleyPlugin,
   type PluginRegistry,
@@ -51,16 +52,9 @@ export interface PluginSystemOptions {
   onSecretEnv?: (names: string[]) => void;
 }
 
-/** The environment variables a plugin's secret settings are read from. Read defensively: the plugin hasn't been checked yet. */
+/** The environment variables a plugin's secret settings are read from, when they are usable names. Read defensively: the plugin hasn't been checked yet. */
 export function secretEnvNames(plugin: unknown): string[] {
-  const settings = (plugin as { settings?: unknown } | null)?.settings;
-
-  if (!Array.isArray(settings)) return [];
-  return settings.flatMap((field: unknown) => {
-    const { secret, env } = (field ?? {}) as { secret?: unknown; env?: unknown };
-
-    return secret === true && Array.isArray(env) ? env.filter((name): name is string => typeof name === "string" && /^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) : [];
-  });
+  return secretEnvNamesOf(plugin).filter((name) => /^[A-Za-z_][A-Za-z0-9_]*$/.test(name));
 }
 
 export async function createPluginSystem(options: PluginSystemOptions): Promise<PluginRegistry> {
