@@ -1,0 +1,1 @@
+function e(e){return e.secrets.some(e=>e.name===`anthropic`&&e.configured)?!0:e.ai.providers.some(t=>t.id===e.ai.provider&&t.configured)}export{e as t};
