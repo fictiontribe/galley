@@ -152,15 +152,20 @@ const sourceText = [
 function schemaPaths(schema) {
   const defs = schema.$defs ?? {};
   const seen = new Set();
+  const seenShapes = new Set();
   const out = new Set();
 
   function visit(node, path) {
     if (!node || typeof node !== "object") return;
     if (node.$ref) {
       const name = node.$ref.replace("#/$defs/", "");
+      // A list's item is a field with the same settings under a definition of its own (only its key may be left
+      // out), so the reference documents those settings once, as it does a field inside a field.
+      const shape = Object.keys(defs[name]?.properties ?? {}).join(" ");
 
-      if (seen.has(name)) return;
+      if (seen.has(name) || (shape && seenShapes.has(shape))) return;
       seen.add(name);
+      seenShapes.add(shape);
       visit(defs[name], path);
       return;
     }

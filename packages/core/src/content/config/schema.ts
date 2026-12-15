@@ -75,49 +75,54 @@ const ADAPTERS_DESCRIPTION =
 
 const jsonValue: z.ZodType<unknown> = z.lazy(() => z.union([z.string(), z.number(), z.boolean(), z.null(), z.array(jsonValue), z.record(z.string(), jsonValue)]));
 
-const fieldConfig: z.ZodType<unknown> = z
-  .object({
-    key: z.string().min(1).describe("The field's key in the file."),
-    label: z.string().optional(),
-    type: z.enum(FIELD_TYPES).optional(),
-    required: z.boolean().optional(),
-    description: z.string().optional().describe("Help text shown under the field and given to the assistant."),
-    options: z.array(z.string()).optional(),
-    discriminator: z.string().optional(),
-    collection: z.string().optional(),
-    default: jsonValue.optional(),
-    examples: z.array(jsonValue).optional(),
-    hidden: z.boolean().optional(),
-    dataSource: z
-      .string()
-      .regex(/^[a-z][a-z0-9-]*$/, problem(DATA_SOURCE_ID))
-      .optional()
-      .describe("Pick the value from a plugin's data source (a product, a collection). The file keeps a plain string."),
-    get of() {
-      return fieldConfig.optional();
-    },
-    get fields() {
-      return z.array(fieldConfig).optional();
-    },
-    get blocks() {
-      return z
-        .array(
-          z
-            .object({
-              type: z.string().min(1),
-              label: z.string().optional(),
-              description: z.string().optional(),
-              count: z.number().optional(),
-              example: z.record(z.string(), jsonValue).optional(),
-              thumbnail: z.string().min(1).optional().describe("A picture of this section, repo-relative, shown in the section palette."),
-              fields: z.array(fieldConfig).optional(),
-            })
-            .strict()
-        )
-        .optional();
-    },
-  })
-  .strict();
+/** One field's settings. A list's item (`of`) is a field too, but has no key of its own in the file, so there it may be left out. */
+const fieldSettings = (key: z.ZodType<unknown>): z.ZodType<unknown> =>
+  z
+    .object({
+      key,
+      label: z.string().optional(),
+      type: z.enum(FIELD_TYPES).optional(),
+      required: z.boolean().optional(),
+      description: z.string().optional().describe("Help text shown under the field and given to the assistant."),
+      options: z.array(z.string()).optional(),
+      discriminator: z.string().optional(),
+      collection: z.string().optional(),
+      default: jsonValue.optional(),
+      examples: z.array(jsonValue).optional(),
+      hidden: z.boolean().optional(),
+      dataSource: z
+        .string()
+        .regex(/^[a-z][a-z0-9-]*$/, problem(DATA_SOURCE_ID))
+        .optional()
+        .describe("Pick the value from a plugin's data source (a product, a collection). The file keeps a plain string."),
+      get of() {
+        return listItemConfig.optional();
+      },
+      get fields() {
+        return z.array(fieldConfig).optional();
+      },
+      get blocks() {
+        return z
+          .array(
+            z
+              .object({
+                type: z.string().min(1),
+                label: z.string().optional(),
+                description: z.string().optional(),
+                count: z.number().optional(),
+                example: z.record(z.string(), jsonValue).optional(),
+                thumbnail: z.string().min(1).optional().describe("A picture of this section, repo-relative, shown in the section palette."),
+                fields: z.array(fieldConfig).optional(),
+              })
+              .strict()
+          )
+          .optional();
+      },
+    })
+    .strict();
+
+const fieldConfig = fieldSettings(z.string().min(1).describe("The field's key in the file."));
+const listItemConfig = fieldSettings(z.string().min(1).optional().describe('A name for one item. Left out, it is "item".'));
 
 const collectionConfig = z
   .object({

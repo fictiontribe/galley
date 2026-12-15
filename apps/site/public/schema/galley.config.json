@@ -721,7 +721,7 @@
           "pattern": "^[a-z][a-z0-9-]*$"
         },
         "of": {
-          "$ref": "#/$defs/__schema0"
+          "$ref": "#/$defs/__schema2"
         },
         "fields": {
           "type": "array",
@@ -810,6 +810,132 @@
           }
         }
       ]
+    },
+    "__schema2": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "description": "A name for one item. Left out, it is \"item\".",
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "string",
+            "text",
+            "markdown",
+            "number",
+            "boolean",
+            "date",
+            "datetime",
+            "image",
+            "url",
+            "color",
+            "select",
+            "tags",
+            "list",
+            "object",
+            "blocks",
+            "reference",
+            "json"
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "description": {
+          "description": "Help text shown under the field and given to the assistant.",
+          "type": "string"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "discriminator": {
+          "type": "string"
+        },
+        "collection": {
+          "type": "string"
+        },
+        "default": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "examples": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema1"
+          }
+        },
+        "hidden": {
+          "type": "boolean"
+        },
+        "dataSource": {
+          "description": "Pick the value from a plugin's data source (a product, a collection). The file keeps a plain string.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "of": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema0"
+          }
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "count": {
+                "type": "number"
+              },
+              "example": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/__schema1"
+                }
+              },
+              "thumbnail": {
+                "description": "A picture of this section, repo-relative, shown in the section palette.",
+                "type": "string",
+                "minLength": 1
+              },
+              "fields": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
     }
   },
   "$id": "https://galley.fictiontribe.com/schema/galley.config.json",
