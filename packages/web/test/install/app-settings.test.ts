@@ -68,6 +68,17 @@ describe("App settings", () => {
     await until(() => expect(byText(assistant, ".app-model__name", "Gemini 4 Hydrogen")).not.toBeNull());
     expect(byText(assistant, ".app-model__name", /Claude/)).toBeNull();
     expect(document.querySelector<HTMLInputElement>('input[name="model"]:checked')?.closest("label")?.textContent).toContain("Gemini 4 Hydrogen");
+
+    // With no Anthropic key, the assistant counts as connected once the service in use has its key.
+    const { assistantConnected } = await import("../../src/lib/assistant-connected");
+    const settings = JSON.parse(String((await server.handle({ method: "GET", url: "/api/settings", headers: {} })).body));
+    const noAnthropic = {
+      ...settings,
+      secrets: settings.secrets.filter((secret: { name: string }) => secret.name !== "anthropic"),
+      ai: { ...settings.ai, providers: settings.ai.providers.map((provider: { id: string }) => (provider.id === "anthropic" ? { ...provider, configured: false } : provider)) },
+    };
+    expect(assistantConnected(noAnthropic)).toBe(true);
+    expect(assistantConnected({ ...noAnthropic, ai: { ...noAnthropic.ai, provider: "anthropic" } })).toBe(false);
   });
 
   it("says Saved beside the effort for a moment once it has saved, and nothing at rest", async () => {

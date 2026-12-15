@@ -1,3 +1,4 @@
+import { assistantConnected } from "@/lib/assistant-connected";
 import { api } from "@/lib/api";
 import { useManagedAi } from "@/lib/credits";
 import { useQuery } from "@/lib/query";
@@ -8,5 +9,5 @@ export function useAssistantReady(): boolean | null {
   const settings = useQuery(keys.settings(), () => api("GET /api/settings"));
   const { disabled } = useManagedAi();
   if (disabled) return false;
-  return settings.data ? settings.data.secrets.some((secret) => secret.name === "anthropic" && secret.configured) : null;
+  return settings.data ? assistantConnected(settings.data) : null;
 }

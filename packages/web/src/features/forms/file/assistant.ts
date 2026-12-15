@@ -2,6 +2,7 @@
  * The assistant beside a builder screen: whether it is connected, and the
  * open/close state of its panel, with the request to send when it opens.
  */
+import { assistantConnected } from "@/lib/assistant-connected";
 import { create } from "zustand";
 import { api } from "@/lib/api";
 import { useQuery } from "@/lib/query";
@@ -39,7 +40,7 @@ export const useAssistantPanel = create<AssistantPanelStore>((set) => ({
 export function useAssistantReady(): boolean | null {
   const settings = useQuery(keys.settings(), () => api("GET /api/settings"));
   if (!settings.data) return null;
-  return settings.data.secrets.some((secret) => secret.name === "anthropic" && secret.configured);
+  return assistantConnected(settings.data);
 }
 
 /** Whether build-mode work (the site's code) is offered here: the site allows it and the signed-in person's role includes it. */
