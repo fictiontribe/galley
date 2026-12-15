@@ -232,6 +232,108 @@ export interface VideoProviderPlugin {
 }
 // #endregion video-provider-interface
 
+/** How hard the model should think, as the person set it in Settings. A provider maps it to whatever its service calls this. */
+export type AssistantEffort = "low" | "medium" | "high" | "xhigh";
+
+/** A model the assistant can run on, as Settings lists it. */
+export interface AssistantModelInfo {
+  id: string;
+  label: string;
+  /** One or two plain sentences on when to choose it. */
+  blurb: string;
+  /** US dollars per million tokens, at list price. */
+  inputPrice: number;
+  outputPrice: number;
+  /** What a cached input token costs, per million, when the service bills those apart. Default: `inputPrice`. */
+  cachedInputPrice?: number;
+  /** Input tokens the model accepts. The engine stops a conversation before it is full. Default: 200,000. */
+  contextWindow?: number;
+}
+
+/**
+ * One piece of a message. Images are only ever in a person's message; a tool
+ * call only in the assistant's; a tool result only in the message after it.
+ */
+export type AssistantPart =
+  | { type: "text"; text: string }
+  /** A picture the person attached: PNG, JPEG, WebP or GIF, as base64. */
+  | { type: "image"; mime: string; data: string }
+  | { type: "tool_call"; id: string; name: string; input: Record<string, unknown> }
+  /** `id` and `name` are those of the call it answers. */
+  | { type: "tool_result"; id: string; name: string; content: string; isError?: boolean };
+
+export interface AssistantMessage {
+  role: "user" | "assistant";
+  parts: AssistantPart[];
+  /**
+   * Assistant messages this provider wrote: the `state` it returned with that
+   * reply, handed back unchanged. Absent on a message another provider wrote —
+   * replay such a message from its parts alone.
+   */
+  state?: JsonValue;
+}
+
+export interface AssistantToolDefinition {
+  name: string;
+  description: string;
+  /** JSON Schema (draft 7) of the input object. */
+  inputSchema: Record<string, unknown>;
+}
+
+export interface AssistantRequest {
+  model: string;
+  /** The instructions for the whole conversation. The same text on every request of a conversation. */
+  system: string;
+  /** The whole conversation so far, oldest first. The last message is the person's, or the results of the tools just run. */
+  messages: AssistantMessage[];
+  /** The tools the model may call in this request. */
+  tools: AssistantToolDefinition[];
+  effort: AssistantEffort;
+  maxOutputTokens: number;
+  /** Call with each piece of the reply's text as it arrives; the person watches it being written. */
+  onText(delta: string): void;
+}
+
+export interface AssistantUsage {
+  /** Input tokens billed at the full price — cached ones are counted in `cachedInputTokens`, not here. */
+  inputTokens: number;
+  /** Output tokens, thinking included when the service bills it. */
+  outputTokens: number;
+  cachedInputTokens?: number;
+  /** What the service said this request cost, in US dollars. Leave out to have it estimated from the model's list prices. */
+  cost?: number;
+}
+
+export interface AssistantReply {
+  /** Text and tool calls, in the order the model wrote them. Every tool call id: letters, digits, dashes and underscores, at most 64, unique in the conversation. */
+  parts: Array<Extract<AssistantPart, { type: "text" | "tool_call" }>>;
+  /**
+   * Why the model stopped: "end" (it finished, or it is waiting for its tool
+   * calls to be run), "max_tokens" (cut off — its tool calls are never run)
+   * or "refused" (the service declined; nothing of the reply is kept).
+   */
+  stop: "end" | "max_tokens" | "refused";
+  usage: AssistantUsage;
+  /** Anything the service needs to see again to continue from this reply (a thinking signature, say). Stored with the conversation; plain JSON, kept small. */
+  state?: JsonValue;
+}
+
+// #region assistant-provider-interface
+/** A service the assistant can run on instead of the built-in one. Selectable in Settings. */
+export interface AssistantProviderPlugin {
+  /** Lowercase letters, digits and dashes: "gemini". Unique across providers; "anthropic" is the built-in one's. */
+  id: string;
+  label: string;
+  /** The key of the secret setting (in the plugin's `settings`) that holds the API key. Leave out when none is needed. */
+  keySetting?: string;
+  /** The models to offer. May fetch (cache it): called whenever the app lists providers. */
+  models(ctx: ProviderCallContext): MaybePromise<AssistantModelInfo[]>;
+  defaultModel: string;
+  /** One request to the model: stream its text through `request.onText`, return the whole reply. Throw `ProviderError` for anything the person should read. */
+  reply(request: AssistantRequest, ctx: ProviderCallContext): Promise<AssistantReply>;
+}
+// #endregion assistant-provider-interface
+
 // ─────────────────────────────────────────────────────────────── site kit
 
 /** A field the provider's own form has, as the provider names it. */
@@ -471,6 +573,8 @@ export interface GalleyPlugin {
   adapters?: GalleyAdapter[];
   imageProviders?: ImageProviderPlugin[];
   videoProviders?: VideoProviderPlugin[];
+  /** Services the assistant itself can run on (docs/plugins.md, "Assistant providers"). */
+  assistantProviders?: AssistantProviderPlugin[];
   formProviders?: FormProviderContribution[];
   scriptIntegrations?: ScriptIntegrationContribution[];
   importers?: ImporterContribution[];

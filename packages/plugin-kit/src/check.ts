@@ -36,6 +36,8 @@ export interface PluginCheckOptions {
   imageProviders?: Record<string, { route: FakeRoute }>;
   /** Per video provider id: scripted replies for submit, poll and download. */
   videoProviders?: Record<string, { route: FakeRoute; maxPolls?: number }>;
+  /** A scripted reply per assistant provider id: `reply` must turn it into text and tool calls. */
+  assistantProviders?: Record<string, { route: FakeRoute }>;
 }
 
 /** The key the checks hand providers. If it shows up in a message, the provider leaked it. */
@@ -162,6 +164,61 @@ export async function checkPlugin(value: unknown, options: PluginCheckOptions = 
     }
   }
 
+  for (const provider of plugin.assistantProviders ?? []) {
+    const request = {
+      model: provider.defaultModel,
+      system: "You help a person edit their website.",
+      messages: [{ role: "user" as const, parts: [{ type: "text" as const, text: "What is the home page's heading?" }] }],
+      tools: [{ name: "read_entry", description: "Read one page.", inputSchema: { type: "object", properties: { path: { type: "string" } }, required: ["path"] } }],
+      effort: "medium" as const,
+      maxOutputTokens: 1024,
+      onText: () => undefined,
+    };
+
+    add(
+      `assistant:${provider.id}:auth`,
+      `${provider.label}: a refused key becomes a plain message without the key in it`,
+      judge(await attempt(() => provider.reply(request, providerContext({ settings, key: TEST_KEY, fetch: fakeFetch(refusedKey).fetch }))), "auth", "reply")
+    );
+    add(
+      `assistant:${provider.id}:offline`,
+      `${provider.label}: no network becomes a plain message`,
+      judge(await attempt(() => provider.reply(request, providerContext({ settings, key: TEST_KEY, fetch: fakeFetch(noNetwork).fetch }))), "unavailable", "reply")
+    );
+    let models: unknown;
+    const modelsError = await attempt(async () => {
+      models = await provider.models(providerContext({ settings, key: TEST_KEY, fetch: fakeFetch(noNetwork).fetch }));
+    });
+
+    add(
+      `assistant:${provider.id}:models`,
+      `${provider.label}: lists its models even offline`,
+      modelsError !== undefined
+        ? { status: "warn", detail: `models() threw without a network (${message(modelsError)}). Keep a small fallback list so Settings can still show something.` }
+        : !Array.isArray(models) || models.length === 0
+          ? { status: "warn", detail: "models() listed nothing without a network. Keep a small fallback list." }
+          : !(models as Array<{ id: string }>).some((model) => model.id === provider.defaultModel)
+            ? { status: "warn", detail: `The default model “${provider.defaultModel}” isn't in the list models() returns.` }
+            : { status: "pass" }
+    );
+    const scripted = options.assistantProviders?.[provider.id];
+
+    if (scripted) {
+      let reply: unknown;
+      let streamed = "";
+      const failure = await attempt(async () => {
+        reply = await provider.reply({ ...request, onText: (delta) => void (streamed += delta) }, providerContext({ settings, key: TEST_KEY, fetch: fakeFetch(scripted.route).fetch }));
+      });
+      const shape = failure === undefined ? assistantReplyProblem(reply, streamed) : null;
+
+      add(
+        `assistant:${provider.id}:reply`,
+        `${provider.label}: turns a scripted reply into text and tool calls`,
+        failure !== undefined ? { status: "fail", detail: `reply failed on the scripted reply: ${message(failure)}` } : shape ? { status: "fail", detail: shape } : { status: "pass" }
+      );
+    }
+  }
+
   for (const provider of plugin.videoProviders ?? []) {
     const request = { prompt: "Waves on a pebble beach", model: provider.defaultModel };
 
@@ -234,4 +291,31 @@ export function formatPluginReport(report: PluginReport): string {
   const mark = { pass: "✓", warn: "!", fail: "✗" } as const;
 
   return report.checks.map((check) => `${mark[check.status]} ${check.title}${check.detail ? `\n    ${check.detail}` : ""}`).join("\n");
+}
+
+/** What is wrong with an assistant provider's reply, in a sentence for its author; null when it is as the engine needs it. */
+function assistantReplyProblem(value: unknown, streamed: string): string | null {
+  const reply = value as { parts?: unknown; stop?: unknown; usage?: { inputTokens?: unknown; outputTokens?: unknown } } | null;
+
+  if (!reply || typeof reply !== "object" || !Array.isArray(reply.parts) || reply.parts.length === 0) return "reply should return { parts: [...] } with at least one text or tool_call part.";
+  if (reply.stop !== "end" && reply.stop !== "max_tokens" && reply.stop !== "refused") return 'reply\'s stop should be "end", "max_tokens" or "refused".';
+  if (typeof reply.usage?.inputTokens !== "number" || typeof reply.usage.outputTokens !== "number") return "reply should report usage: { inputTokens, outputTokens } as numbers.";
+  const ids = new Set<string>();
+  let text = "";
+
+  for (const part of reply.parts as Array<{ type?: unknown; text?: unknown; id?: unknown; name?: unknown; input?: unknown }>) {
+    if (part?.type === "text") {
+      if (typeof part.text !== "string") return "a text part's text should be a string.";
+      text += part.text;
+      continue;
+    }
+    if (part?.type !== "tool_call") return 'every part should be { type: "text" } or { type: "tool_call" }.';
+    if (typeof part.id !== "string" || !/^[A-Za-z0-9_-]{1,64}$/.test(part.id)) return "a tool call's id should be letters, digits, dashes and underscores, 64 at most.";
+    if (ids.has(part.id)) return `two tool calls share the id ${part.id}.`;
+    ids.add(part.id);
+    if (typeof part.name !== "string" || !part.name) return "a tool call needs the tool's name.";
+    if (!part.input || typeof part.input !== "object" || Array.isArray(part.input)) return "a tool call's input should be an object.";
+  }
+  if (text && !streamed) return "reply wrote text but never called request.onText: the person would watch nothing until the end.";
+  return null;
 }

@@ -43,7 +43,7 @@
  */
 import type Anthropic from "@anthropic-ai/sdk";
 import type { BetaMessageStreamParams } from "@anthropic-ai/sdk/resources/beta/messages/index";
-import type { AgentMode, Effort } from "../types";
+import type { AgentMode, Effort, JsonValue } from "../types";
 import { supportsServerFallback } from "./models";
 import { toolDefinitions, toolsForMode } from "./tools/index";
 
@@ -77,6 +77,10 @@ export interface RequestShape {
 export interface MessageMeta {
   profile: RequestProfile;
   mode: AgentMode;
+  /** A plugin's assistant provider wrote this message (provider-loop.ts): its id. Absent for the built-in service. */
+  provider?: string;
+  /** What that provider asked to see again with this message (a thinking signature, say). Only ever handed back to the same provider. */
+  state?: JsonValue;
 }
 
 export interface HistoryEntry {

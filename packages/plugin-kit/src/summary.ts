@@ -14,6 +14,7 @@ export function summarizePlugin(plugin: GalleyPlugin): string {
   list(plugin.adapters, "framework adapter", undefined, (item) => item.name);
   list(plugin.imageProviders, "image provider", undefined, (item) => item.label);
   list(plugin.videoProviders, "video provider", undefined, (item) => item.label);
+  list(plugin.assistantProviders, "assistant provider", undefined, (item) => item.label);
   list(plugin.formProviders, "form destination", undefined, (item) => item.name);
   list(plugin.scriptIntegrations, "script integration", undefined, (item) => item.name);
   list(plugin.importers, "importer", undefined, (item) => item.name);

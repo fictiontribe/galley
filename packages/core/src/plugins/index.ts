@@ -6,6 +6,15 @@
  * which re-exports the public part of this.
  */
 export type {
+  AssistantEffort,
+  AssistantMessage,
+  AssistantModelInfo,
+  AssistantPart,
+  AssistantProviderPlugin,
+  AssistantReply,
+  AssistantRequest,
+  AssistantToolDefinition,
+  AssistantUsage,
   BeforePublishResult,
   DataSourceContext,
   DataSourceContribution,
@@ -73,5 +82,5 @@ export { ensureSitePlugins, importSitePlugin, siteExtensions, sitePluginPolicy, 
 export { checkPublish, withPluginHooks, withSiteHooks } from "./hooks";
 export { installPlugin, loadInstalledPlugins, pluginsDir, PLUGIN_KEYWORD, readInstalled, removePlugin, setPluginEnabled, type InstalledPlugin, type InstallOptions, type InstallResult } from "./install";
 export { adaptTool, objectSchema, scopedSite } from "./tools";
-export { imageHandle, videoHandle, type ContributionOwner, type VideoProviderHandle } from "./adapt";
+export { assistantHandle, imageHandle, videoHandle, type ContributionOwner, type VideoProviderHandle } from "./adapt";
 export { builtinImageHandles } from "./defaults";

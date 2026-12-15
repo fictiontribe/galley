@@ -11,11 +11,13 @@ import { join } from "node:path";
 import { z } from "zod";
 import { GalleyError } from "../errors";
 import { tidyName } from "../install/names";
-import type { Effort, SecretName, SecretStatus, Settings, SettingsPatch, SettingsService, UsageSummary } from "../types";
+import type { AssistantProviderInfo, Effort, SecretName, SecretStatus, Settings, SettingsPatch, SettingsService, UsageSummary } from "../types";
 import { rememberSecret } from "./errors";
 import { builtinImageHandles } from "../plugins/defaults";
 import { keyCode, keyConfigured, providerInfo, type ImageProviderSource } from "./images/providers";
+import { readManagedAiConfig } from "./credits";
 import { DEFAULT_MODEL, MODELS, isKnownModel } from "./models";
+import { BUILTIN_ASSISTANT_LABEL, BUILTIN_ASSISTANT_PROVIDER, type AssistantProviderHandle, type AssistantProviderSource } from "./providers";
 import { createFileSecretStore, envSecret, normalizeSecret, SECRET_ENV, statusFor, type SecretStore } from "./secrets";
 import { appendUsage, readUsage, summarizeUsage, type UsageLine } from "./usage";
 import type { PreviewPolicySettings, SiteUsageTotals } from "../types";
@@ -31,7 +33,7 @@ const SECRET_NAMES: SecretName[] = ["anthropic", "openai", "google", "cloudflare
 const EFFORTS: Effort[] = ["low", "medium", "high", "xhigh"];
 
 const StoredSettings = z.object({
-  ai: z.object({ model: z.string().optional(), effort: z.enum(EFFORTS).optional() }).optional(),
+  ai: z.object({ provider: z.string().optional(), model: z.string().optional(), effort: z.enum(EFFORTS).optional() }).optional(),
   images: z.object({ provider: z.string().nullable().optional(), model: z.string().nullable().optional() }).optional(),
   videos: z.object({ provider: z.string().nullable().optional(), model: z.string().nullable().optional() }).optional(),
   author: z.object({ name: z.string().optional(), email: z.string().optional() }).optional(),
@@ -49,6 +51,8 @@ export interface SettingsServiceOptions {
   secretStore?: SecretStore;
   /** The image providers Settings may choose from — the plugin registry's. Default: the built-in ones. */
   imageProviders?: ImageProviderSource;
+  /** The services the assistant can run on besides the built-in one — the plugin registry's. Default: none. */
+  assistantProviders?: AssistantProviderSource;
   /** The video services Settings may choose from — the plugin registry's. Without it, any well-formed id is kept. */
   videoProviders?: () => ReadonlyArray<{ id: string; label: string }>;
   /** Test seam: the clock used to bucket usage. */
@@ -103,6 +107,7 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
   const store = options.secretStore ?? createFileSecretStore(home);
   const now = options.now ?? Date.now;
   const imageProviders = options.imageProviders ?? builtinImageHandles;
+  const assistantProviders: AssistantProviderSource = options.assistantProviders ?? (() => []);
   const file = join(home, "settings.json");
   const gitIdentity = gitIdentityReader(home, env);
   let writes: Promise<unknown> = Promise.resolve();
@@ -172,7 +177,11 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
     const ownAuthor = siteId ? await siteSettings.readAuthor(siteId) : null;
     const configured = new Set(secrets.filter((status) => status.configured).map((status) => status.name));
     const identity = await gitIdentity();
-    const model = data.ai?.model && isKnownModel(data.ai.model) ? data.ai.model : DEFAULT_MODEL;
+    const assistants = await assistantInfos((secret) => configured.has(secret));
+    // The service actually in use: the chosen one while its key is there, else the built-in one — so a key that
+    // is taken away never leaves the assistant pointed at a service that would refuse it.
+    const assistant = assistants.find((info) => info.id === data.ai?.provider && info.configured) ?? assistants[0]!;
+    const model = modelFor(assistant, data.ai?.model);
     const handles = imageProviders();
     const infos = await Promise.all(handles.map(async (handle) => providerInfo(handle, await keyConfigured(handle, (secret) => configured.has(secret)))));
     // The service actually in use: the chosen one while its key is there, else none (the placeholder generator) —
@@ -181,7 +190,7 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
     const provider = chosen?.configured ? chosen.id : null;
 
     return {
-      ai: { model, effort: data.ai?.effort ?? "medium", models: MODELS },
+      ai: { provider: assistant.id, model, effort: data.ai?.effort ?? "medium", models: assistant.models, providers: assistants },
       images: {
         provider,
         model: provider ? (data.images?.model ?? null) : null,
@@ -197,6 +206,51 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
     };
   }
 
+  /** The built-in service first, then every plugin's, each with its models and whether its key is there. */
+  async function assistantInfos(builtin: (secret: SecretName) => boolean | Promise<boolean>): Promise<AssistantProviderInfo[]> {
+    const own: AssistantProviderInfo = {
+      id: BUILTIN_ASSISTANT_PROVIDER,
+      label: BUILTIN_ASSISTANT_LABEL,
+      configured: await builtin("anthropic"),
+      models: MODELS,
+      defaultModel: DEFAULT_MODEL,
+    };
+    // On a plan whose AI is paid for in credits, every request goes through the plan's gateway to the built-in
+    // service, which is what it meters: no other service is offered there.
+    const offered = readManagedAiConfig(env).managed ? [] : assistantProviders();
+    const others = await Promise.all(
+      offered.map(async (handle): Promise<AssistantProviderInfo> => {
+        const models = await handle.models();
+
+        return {
+          id: handle.id,
+          label: handle.label,
+          configured: await keyConfigured(handle, builtin),
+          models: models.map((model) => ({ id: model.id, label: model.label, blurb: model.blurb, inputPrice: model.inputPrice, outputPrice: model.outputPrice })),
+          defaultModel: handle.defaultModel,
+        };
+      })
+    );
+
+    return [own, ...others];
+  }
+
+  /** The model in use on a service: the saved one while that service offers it, else its default. */
+  function modelFor(provider: AssistantProviderInfo, saved: string | undefined): string {
+    if (provider.id === BUILTIN_ASSISTANT_PROVIDER) return saved && isKnownModel(saved) ? saved : DEFAULT_MODEL;
+    return saved && modelAllowed(provider, saved) ? saved : provider.defaultModel;
+  }
+
+  /** A plugin's model list may come from its service: when it couldn't be read, a well-formed name is kept rather than lost. */
+  function modelAllowed(provider: AssistantProviderInfo, model: string): boolean {
+    if (provider.id === BUILTIN_ASSISTANT_PROVIDER) return isKnownModel(model);
+    return provider.models.length ? provider.models.some((item) => item.id === model) : /^[\w./:-]{2,120}$/.test(model);
+  }
+
+  function assistantKeyHandle(id: string): AssistantProviderHandle | undefined {
+    return assistantProviders().find((candidate) => candidate.id === id);
+  }
+
   function previewsFrom(data: Stored): PreviewPolicySettings {
     const clamp = (value: number | undefined, [min, max]: readonly [number, number], fallback: number) =>
       typeof value === "number" && Number.isFinite(value) ? Math.min(max, Math.max(min, Math.round(value))) : fallback;
@@ -208,8 +262,29 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
   }
 
   async function validatePatch(patch: SettingsPatch): Promise<void> {
-    if (patch.ai?.model !== undefined && !isKnownModel(patch.ai.model)) {
-      throw new GalleyError("invalid", say({ id: "r5mhfdpu", defaultMessage: "That model isn't one of the choices in Settings." }), patch.ai.model);
+    if (patch.ai?.provider !== undefined || patch.ai?.model !== undefined) {
+      const builtin = async (secret: SecretName) => (await secretStatus(secret)).configured;
+      const assistants = await assistantInfos(builtin);
+      const saved = (await load()).ai;
+      const wanted = patch.ai.provider ?? assistants.find((info) => info.id === saved?.provider && info.configured)?.id ?? BUILTIN_ASSISTANT_PROVIDER;
+      const assistant = assistants.find((info) => info.id === wanted);
+
+      if (!assistant) {
+        throw new GalleyError("invalid", say({ id: "uoydtcnw", defaultMessage: "That assistant service isn't available." }), wanted);
+      }
+      // Choosing a service before its key is there would show it as selected while every message is refused.
+      // The built-in one is never refused here: it is what the assistant falls back to, and its own message says how to add the key.
+      if (patch.ai.provider !== undefined && assistant.id !== BUILTIN_ASSISTANT_PROVIDER && !assistant.configured) {
+        const key = assistantKeyHandle(assistant.id)?.key ?? null;
+
+        /* i18n: Said when a service for the assistant is chosen in Settings before its key is added. {key} picks the key: openai and
+           google are the app's own; unnamed is a plugin's key without a name; other is a plugin's, and {field} is then the key's name as the plugin's settings
+           write it, quoted. {label} is the service's name, such as Gemini. */
+        throw new GalleyError("invalid", say({ id: "b1tl13v5", defaultMessage: "{key, select, openai {Add an OpenAI API key first, then choose {label}.} google {Add a Google AI API key first, then choose {label}.} unnamed {Add an API key first, then choose {label}.} other {Add the key “{field}” first, then choose {label}.}}" }, { key: key ? keyCode(key) : "unnamed", field: key?.label ?? "", label: assistant.label }), assistant.id);
+      }
+      if (patch.ai.model !== undefined && !modelAllowed(assistant, patch.ai.model)) {
+        throw new GalleyError("invalid", say({ id: "r5mhfdpu", defaultMessage: "That model isn't one of the choices in Settings." }), patch.ai.model);
+      }
     }
     if (patch.ai?.effort !== undefined && !EFFORTS.includes(patch.ai.effort)) {
       throw new GalleyError("invalid", say({ id: "t0pcpwls", defaultMessage: "Choose low, medium, high or extra high effort." }), String(patch.ai.effort));
@@ -315,6 +390,11 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
         };
 
         // Switching provider forgets a model chosen for the previous one.
+        if (patch.ai?.provider !== undefined && patch.ai.model === undefined && patch.ai.provider !== (data.ai?.provider ?? BUILTIN_ASSISTANT_PROVIDER)) {
+          const { model: _model, ...rest } = next.ai ?? {};
+
+          next.ai = rest;
+        }
         if (patch.images?.provider !== undefined && patch.images.model === undefined && patch.images.provider !== data.images?.provider) {
           next.images = { ...next.images, model: null };
         }

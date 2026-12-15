@@ -364,6 +364,16 @@ from. Contract: `hosting/types.ts`. Local mode only.
   results of one step go back in a single user message; tool inputs are
   validated with zod before running; the stop reason is checked before tools
   run. Default model `claude-opus-5-5`; the model and effort are settings.
+- **Other services** — a plugin can add a service for the assistant to run
+  on (`assistantProviders`, docs/plugins.md), chosen in Settings as
+  `ai.provider`; Anthropic is the built-in one and the default. A turn on a
+  plugin's service runs through `ai/provider-loop.ts`: the same tools,
+  checkpoint and stop rules, the request and reply in a provider-neutral
+  shape, the history still stored in the Messages API's shape (so a
+  conversation carries on if the service is changed), rendered by the plain
+  profile's rules. The Anthropic path in `loop.ts` is untouched by it. On a
+  managed-credits install no other service is offered. Translation, search
+  descriptions, publish summaries and the brand always run on Anthropic.
 - **Tools** (all through `SiteService`): `list_collections`, `list_entries`,
   `read_entry`, `search_content`, `update_entry`, `create_entry`,
   `delete_entry`, `list_media`, `generate_image`, `ask_user`, `validate`.

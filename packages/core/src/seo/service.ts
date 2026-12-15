@@ -7,6 +7,7 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { createApiClient } from "../ai/runtime";
 import { scrubSecrets } from "../ai/errors";
+import { builtinModel } from "../ai/models";
 import type { UsageLine } from "../ai/usage";
 import type { EventBus, SettingsService, SiteService, UndoResult } from "../types";
 import { auditEntry, auditSite } from "./audit";
@@ -79,7 +80,7 @@ export function createVisibilityService(options: VisibilityServiceOptions): Visi
       return options.client ?? createApiClient(key, env, 2);
     },
     async model() {
-      return (await options.settings.get()).ai.model;
+      return builtinModel((await options.settings.get()).ai);
     },
     async record(usage) {
       // A batch request is a request, not a conversation turn.

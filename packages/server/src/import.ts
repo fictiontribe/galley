@@ -24,7 +24,7 @@ import { join } from "node:path";
 import { z } from "zod";
 import { GalleyError, isSaid, mapStrings, sameMessage, say, type Said } from "@galley/core";
 import { speak } from "@galley/core/messages";
-import { costFor, DEFAULT_MODEL } from "@galley/core/ai";
+import { builtinModel, costFor } from "@galley/core/ai";
 import { isPublicAddress, systemResolver } from "@galley/core/forms";
 import { isSiteId } from "@galley/core/site";
 import type {
@@ -823,7 +823,7 @@ function estimateFor(model: string, briefs: Array<{ chars: number }>): { low: nu
 async function rebuildPlan(ctx: RouteContext, site: SiteService): Promise<ImportRebuildPlan> {
   const stored = await loadReport(importsOf(ctx.services), site.id);
   const settings = await ctx.services.settings.get();
-  const model = settings.ai.model || DEFAULT_MODEL;
+  const model = builtinModel(settings.ai);
   const pages = (stored?.view.rebuilds ?? []).map((entry) => ({ path: entry.path, title: entry.title, rebuilt: Boolean(entry.threadId) }));
   const siteModel = await site.model();
   const chars = (stored?.briefs ?? []).filter((brief) => pages.some((page) => page.path === brief.path)).map((brief) => ({ chars: rebuildRequest(brief, sectionTypesOf(siteModel, brief.path)).length }));

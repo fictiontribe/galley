@@ -6,6 +6,15 @@
  * `@galleycms/plugin-kit/vitest`. Guide: docs/plugins.md.
  */
 export type {
+  AssistantEffort,
+  AssistantMessage,
+  AssistantModelInfo,
+  AssistantPart,
+  AssistantProviderPlugin,
+  AssistantReply,
+  AssistantRequest,
+  AssistantToolDefinition,
+  AssistantUsage,
   BeforePublishResult,
   DataSourceContext,
   DataSourceContribution,
