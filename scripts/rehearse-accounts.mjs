@@ -32,8 +32,14 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { hashPassword } from "../packages/core/src/install/password.ts";
-import { ROLE_REFUSAL } from "../packages/core/src/install/route-access.ts";
-import { BUILD_MODE_REFUSAL, SITE_SETTINGS_REFUSAL } from "../packages/core/src/install/caller.ts";
+import { ROLE_REFUSAL as roleRefusal } from "../packages/core/src/install/route-access.ts";
+import { BUILD_MODE_REFUSAL as buildModeRefusal, SITE_SETTINGS_REFUSAL as siteSettingsRefusal } from "../packages/core/src/install/caller.ts";
+import { englishOf } from "../packages/core/src/messages/said.ts";
+
+// The server answers in English here: no request below says another language.
+const ROLE_REFUSAL = englishOf(roleRefusal);
+const BUILD_MODE_REFUSAL = englishOf(buildModeRefusal);
+const SITE_SETTINGS_REFUSAL = englishOf(siteSettingsRefusal);
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const CLI = join(ROOT, "packages/cli/bin/galley.js");
@@ -358,7 +364,8 @@ function siteRepository() {
   const bare = join(scratch, "remote", "site.git");
   const seed = join(scratch, "seed");
   const files = {
-    "galley.config.json": `${JSON.stringify({ name: "Rehearsal site", dev: { command: "node server.mjs" } }, null, 2)}\n`,
+    // Plain: this site runs its own commands, so without it a contributor couldn't change its Markdown at all.
+    "galley.config.json": `${JSON.stringify({ name: "Rehearsal site", dev: { command: "node server.mjs" }, collections: [{ id: "pages", plain: true }] }, null, 2)}\n`,
     "server.mjs": 'import http from "node:http";\nhttp.createServer((_q, s) => s.end("the site")).listen(0, "127.0.0.1", function () { console.log("Local http://localhost:" + this.address().port + "/"); });\n',
     "src/content/pages/index.md": "---\ntitle: Home\n---\nWelcome.\n",
     "src/content/pages/about.md": "---\ntitle: About\n---\nAbout the site.\n",
@@ -465,7 +472,7 @@ async function main() {
     const hosts = expectStatus(await owner.call("GET", "/api/deploy/targets"), 200, "the hosts, for the owner");
     check(hosts.text.includes(KEY_TAIL), "the owner's list of hosts doesn't show the host key's hint (so the contributor's check below would prove nothing)");
     const edited = expectStatus(await jo.call("PATCH", `/api/sites/${siteId}/entry?path=${encodeURIComponent("src/content/pages/index.md")}`, { ops: [{ op: "set", path: ["title"], value: "Home, as Jo left it" }] }), 200, "the contributor editing an entry");
-    check(edited.body.ok !== false, `the edit: ${edited.text.slice(0, 300)}`);
+    check(edited.body.applied === 1, `the edit: ${edited.text.slice(0, 300)}`);
     refusedForRole(await jo.call("POST", `/api/sites/${siteId}/publish`, { message: "Jo publishing" }), "the contributor's Publish");
     refusedForRole(await jo.call("GET", `/api/sites/${siteId}/inbox`), "the contributor reading the inbox");
     refusedForRole(await jo.call("GET", "/api/people"), "the contributor reading People");
