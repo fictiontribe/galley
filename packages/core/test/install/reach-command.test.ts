@@ -378,8 +378,10 @@ describe.runIf(POSIX)("running it (10 to 18)", () => {
 
   it("14: a grandchild that left the group and holds the output can't hold the run; the log says once that it was left", async () => {
     const pids = join(safeDir("cmd-pid-"), "pid");
-    // setsid starts it in a session of its own, outside the group the editor stops; it keeps standard output open.
-    const path = program(`setsid sh -c 'echo $$ > "${pids}"; sleep 30' &\nsleep 30`);
+    // Node's detached option starts it in a session of its own (setsid), outside the group the editor stops; it
+    // keeps standard output open. Not the setsid program, which macOS doesn't have.
+    const leave = `require("child_process").spawn("/bin/sh", ["-c", "echo $$ > \\"$1\\"; sleep 30", "sh", process.argv[1]], { detached: true, stdio: "inherit" }).unref()`;
+    const path = program(`'${process.execPath}' -e '${leave}' '${pids}' &\nsleep 30`);
     const log: string[] = [];
     const source = createTokenSource({ settings: settingsFor([path]), handedEnv: { PATH: "/usr/bin:/bin" }, dataDir: tempDir("cmd-data-"), log: (line) => log.push(line), limits: { timeoutMs: 800, failureMemoryMs: 0 } });
     const started = Date.now();
