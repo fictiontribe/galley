@@ -5,18 +5,64 @@ All notable changes to Galley, newest first. Versions follow
 may change the configuration file, the HTTP API or the adapter API, and the
 entry says how.
 
-## Unreleased
+## 0.5.2 — 2026-12-15
+
+**The seven beta languages now cover nearly all of the editor and what its
+server says, and the assistant can run on Google's Gemini models.** Spanish,
+French, Brazilian Portuguese, Russian, Ukrainian, Japanese and Simplified
+Chinese came with 0.5.1 as previews, with only a few parts translated, as
+drafts. This release brings reviewed translations of nearly everything else.
+They stay in beta. The assistant can now run on another service through a
+plugin, and Gemini is the first, as a plugin that comes with Galley. An
+install that keeps English and Anthropic works as before, apart from the
+changes and fixes below.
 
 ### Added
 
-- **Spanish.** The editor's own screens are in Spanish: choose **Español** in
-  the Language setting. The translation was made with AI and reviewed against
-  the English, and corrections from Spanish speakers are welcome. It stays in
-  beta for now, so the editor doesn't pick it from the browser yet.
-- **French, Brazilian Portuguese, Russian, Ukrainian, Japanese and Simplified
-  Chinese.** The editor's own screens come in these too, made and reviewed the
-  same way as Spanish. Each stays in beta for now.
-
+- **The editor in Spanish, French, Brazilian Portuguese, Russian, Ukrainian,
+  Japanese and Simplified Chinese, nearly throughout.** Each language now has
+  a reviewed translation of the editor's screens, the accounts, install and
+  hosting screens included, and of the server's messages. The translations
+  were made with AI and reviewed against the English, and corrections from
+  people who speak these languages are welcome. A few things are still in
+  English: the newest lines, about choosing the assistant's service; the
+  assistant's step lines in the chat; conversation titles; form notification
+  e-mails; and some names and notes the server writes. Longer labels wrap,
+  so the translations fit. Every language but English stays in beta. The
+  Language setting marks it **(beta)**, and the editor uses it only when it
+  is chosen, by the person or by an owner as a hosted install's default,
+  never because of the browser.
+- **The server answers in the person's language.** Errors and refusals, job
+  progress, the e-mails it sends (invitations, new-password links, the
+  notices to an account's address), change summaries, Search & AI's
+  findings, redirect checks, the WordPress import's notes, and hosting and
+  set-up are said in the language each person chose, else the install's
+  default, else English. A browser's language never picks a beta language.
+  An e-mail goes in its recipient's language; an invitation in the install's
+  default, else the inviting person's. The assistant answers in the
+  person's language unless they write in another. Error codes, logs, the
+  command line and MCP stay English. The HTTP API: an error's `message`
+  follows the request's language; `code` and `detail` don't change, and a
+  new `reason` says why it failed, in English, for code to act on. Several
+  answers carry codes beside their text, so the app no longer reads the
+  English: `reasonCode` when resolving a click to edit; `place` on a field's
+  location and change; `summaryInline` on a file's change; `target` on a
+  validation issue; `code` on an import report's items; `reason`, `intent`,
+  `automatic` and `editorHost` on a job, with `install-failed` as a reason;
+  `reason: "nothing"` on a publish that had nothing to publish;
+  `namedInDetail`, `organization` and `detailAsWritten` on a hosted editor's
+  resources; `listPrice` on an image or video model; `evidence.image` on an
+  alt-text finding; and `SourceRef.owner`, `AgentReadableReport.served`,
+  `ForwardResult.said` and `ParsedRedirect.adjusted`. `galley import
+  wordpress --json` prints each note's `code`, and its `heading` where it
+  has one, beside its `note`.
+- **Text everyone reads is written in the install's shared language.** The
+  suggested publish note, the message written when someone publishes
+  without one, and a scheduled release's message are in the install's
+  default language, whoever publishes, since everyone reads the site's
+  history. Without a default they are English. On a local app the default
+  is the app's own language, which work shared across requests (the
+  preview, a media move, a deployment's note) now speaks too.
 - **A plugin can add a service for the assistant to run on.** A new plugin
   contribution, `assistantProviders`: a service with its models, its key and
   one `reply` function. The engine keeps the conversation, the tools, Undo
@@ -24,34 +70,98 @@ entry says how.
   as `ai.providers`; `anthropic`, the built-in one, stays the default, and
   nothing changes for an install that adds no such plugin. A service can't
   be chosen before its key is there, and none is offered on an install whose
-  AI is paid for in credits. `@galleycms/plugin-kit` checks a provider with
-  a scripted reply. [Plugins](docs/plugins.md#assistant-providers) has the
+  AI is paid for in credits. A plugin's card under Plugins counts the
+  services it adds. `@galleycms/plugin-kit` checks a provider with a
+  scripted reply. [Plugins](docs/plugins.md#assistant-providers) has the
   contract and a worked example.
-
 - **The assistant can run on Google's Gemini models**, with your own Google
   AI API key: the same key Galley already uses for making images, so there
-  is one key to add. A new first-party plugin, `@galley/plugin-gemini`, adds
-  Gemini as an assistant provider with five models (Gemini 4 Hydrogen, the
-  default, Neon and Carbon, Gemini 3.8 Flash and Gemini 3.5 Flash Lite).
-  Nothing changes until Gemini is chosen: Anthropic stays the default.
-  Requests go straight to Google and are billed to that Google account, and
-  each asks Google not to store it. Translation, search descriptions,
-  publish summaries and reading a site's brand still need an Anthropic key.
-  `GALLEY_GOOGLE_BASE_URL` now covers these requests too. To switch, add
-  the Google key and choose **Gemini** under App settings › Assistant ›
-  Service; the choice only appears once that key is there.
+  is one key to add. A new first-party plugin that comes with Galley,
+  `@galley/plugin-gemini`, adds Gemini as an assistant provider with five
+  models (Gemini 4 Hydrogen, the default, Gemini 4 Neon and Carbon, Gemini
+  3.8 Flash and Gemini 3.5 Flash Lite). Nothing changes until Gemini is
+  chosen: Anthropic stays the default. Requests go straight from the Galley
+  server to Google and are billed to that Google account, and each asks
+  Google not to store it. With Gemini chosen, the assistant works without
+  an Anthropic key. Translation, Search & AI's written fixes and the Brand
+  screen's voice guide still need one. Without it, the suggested publish
+  note is a plain list of what changed, and the **Rebuild all** dialog
+  still asks for an Anthropic key. `GALLEY_GOOGLE_BASE_URL` now covers the
+  assistant's requests too. To switch, add the Google key (or start the app
+  with `GEMINI_API_KEY` or `GOOGLE_API_KEY`) and choose **Gemini** under App
+  settings › Assistant › Service; the choice only appears once that key is
+  there.
 
 ### Changed
 
 - The Language setting marks a language that isn't fully translated yet
   **(beta)**, not **(preview)**, which read like the site's Preview.
-- **The kits and the `galleycms` alias aren't on npm yet.** They didn't
-  reach npm with 0.5.1. npm refused the name `galleycms` as too similar to
-  `galley-cms`, and the release stopped before `@galleycms/astro`,
-  `@galleycms/adapter-kit` and `@galleycms/plugin-kit`. Galley itself is
-  installed as before, with `npx galley-cms` or `npm create galley@latest`.
-  Sites keep the site kit vendored, and adapters and plugins use the kits
-  from a clone of the repository. The docs now say so.
+- **Prices and numbers follow the reader's language, English included.**
+  Model prices, video costs, hosting prices, contrast ratios and a PDF's
+  size are formatted for the language. English keeps the "$" sign under
+  every regional setting, and the number follows the region, as percents
+  do, so English (Germany) shows "42 %". Amounts round as the browser's number
+  formatting does, so 1.005 dollars shows as "$1.01", not "$1.00", and large
+  amounts are grouped ("$1,234.50"). Prices show their cents ("$0.10 to read
+  · $0.50 to write", where it said "$0.1 to read"), OpenRouter's included,
+  and a video cost under a cent reads "Under $0.01". Lists, quotation marks
+  and sentences built around a value read right in each language.
+- **Uploaded and generated media keep the letters of every script in their
+  names** (`привет-мир.png`, `春の庭.jpg`) instead of falling back to
+  `image.png`. Latin accents are still dropped (`cafe-creme`).
+- A hosted editor's resources name their place in the HTTP API's answer
+  ("3 GB in London (UK)", where it said "3 GB in lhr"). The screens read as
+  before, except a Google Cloud zone, which now reads "Iowa (us-central1-a)"
+  instead of "Iowa (us-central1)-a".
+- Some English reads differently. A custom role's list of screens has no
+  "and" ("Shows Media, Forms, Search & AI"). Brand says "accent, pressed",
+  not "accent hover", and the site's ready-made entries are "templates", not
+  "page templates".
+- The plugin kit and the adapter kit leave the server's translations out
+  and say everything in English.
+- The WordPress import report no longer repeats a note under every item when
+  the group's heading already says it.
+- **The kits reach npm with this release; the `galleycms` alias doesn't
+  yet.** 0.5.1 didn't put `@galleycms/astro`, `@galleycms/adapter-kit` and
+  `@galleycms/plugin-kit` on npm: npm refused `galleycms` as too similar to
+  `galley-cms`, and the release stopped before the kits. The release now
+  publishes the kits first, and `galleycms` waits for npm to approve the
+  name. Galley itself is installed as before, with `npx galley-cms` or
+  `npm create galley@latest`.
+
+### Fixed
+
+- **Publishing a Next.js site built with Turbopack works.** It failed with
+  "Could not find the Next.js package" even though the preview worked,
+  because the build's temporary copy of the site linked to packages outside
+  it. A Next.js build now gets its own copy of the installed packages, which
+  takes more temporary disk space and time. Other frameworks build as
+  before.
+- A `list` field in `galley.config.json` can leave out its item's `key`, as
+  the docs say (it defaults to `item`). The check refused it, so the file
+  was ignored. The JSON Schema matches.
+- When the assistant sends a step that a tool can't read, the step says in
+  words that nothing changed, instead of showing the JSON.
+- Broken English is mended, among it "the colour colour", "brand guide"
+  where the voice guide was meant, "your the service account" on the video
+  cost line, "about under $0.01" in the import's estimate, and a count of
+  one in the server's messages ("1 item", not "1 items"). A rejected push
+  says it didn't reach the code host, not "the site's host". App settings ›
+  You says so when the git settings lack a name or an e-mail address, where
+  it showed an empty "()".
+- Search & AI counts the words of a page in Japanese, Chinese or Thai, so a
+  long page no longer reads as thin, and looks for a Japanese or Chinese
+  site name whole on the home page.
+- The FAQ no longer lists scheduled publishing as a reason Galley isn't the
+  right fit, and says a hosted install signs people in through OpenID
+  Connect instead of saying it has no single sign-on.
+
+### Security
+
+- The repository's lockfile takes `cross-spawn` 7.1.2, which clears the
+  critical and high advisories `pnpm audit` reported against 7.0.6. Galley's
+  own code never calls it. It comes in through the MCP SDK's client, which
+  Galley doesn't use.
 
 ## 0.5.1 — 2026-12-09
 
@@ -279,17 +389,6 @@ desktop app runs a site's own plugins and adapters only when allowed.
   `GET`/`PATCH /api/settings` and `GET`/`PATCH /api/account` carry `language`
   (one of `en`, `es`, `fr`, `pt-BR`, `ru`, `uk`, `ja`, `zh-Hans`, the testing
   pseudo-locale `en-XA`, or null for none chosen).
-- **The server answers in the person's language.** Errors and refusals, and
-  the e-mails it sends (invitations, new-password links, the notices to an
-  account's address), are said in the language each person chose, else the
-  install's default, else their browser's, else English. An e-mail goes in its
-  recipient's language; an invitation in the install's default, else the
-  inviting person's. The assistant answers in the person's language unless
-  they write in another. There are no translations of these yet: they arrive
-  with the rest. Error codes, logs, the command line and MCP stay English. The
-  HTTP API: an error's `message` follows the request's language
-  (`Accept-Language` when the person hasn't chosen one); `code` and `detail`
-  don't change.
 - **Russian and Ukrainian are set in type made to sit beside the brand's, and
   Japanese and Chinese in the computer's own.** Cyrillic letters use Golos
   Text next to Figtree and Source Serif 4 next to Newsreader, sized to match,

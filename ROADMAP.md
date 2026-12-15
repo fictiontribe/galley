@@ -104,6 +104,11 @@ what is built; when something here ships, it moves to the
   was tagged but never reached npm; custom roles and sidebar views; access
   tokens that expire and the editor's own copy of the repository on a hosted
   editor; the storefront starter downloaded when a site is made from it.
+- **0.5.2**: the editor and its server's messages in the seven languages,
+  translated nearly throughout, still in beta; the assistant on Google's
+  Gemini models through a first-party plugin, and a plugin contribution for
+  other services; the site kit, adapter kit and plugin kit on npm as
+  `@galleycms/*`; publishing a Next.js site built with Turbopack fixed.
 - **On the website**: [a tour of the app](https://galley.fictiontribe.com/tour/)
   and [fourteen how-to guides](https://galley.fictiontribe.com/how-to/), with
   pictures.
@@ -143,10 +148,9 @@ Built and waiting to be proven, or being built.
   installed app is opened in the build; they are unsigned, and no person has
   used the app there yet.
 - **The starters listed in Astro's catalogue** of themes.
-- **The kits on npm.** `@galleycms/astro`, `@galleycms/adapter-kit` and
-  `@galleycms/plugin-kit` are packed and checked on every release but didn't
-  reach npm with 0.5.1. The `galleycms` alias waits for npm to approve the
-  name.
+- **The `galleycms` alias on npm.** The kits reach npm with 0.5.2; the
+  alias waits for npm to approve the name, which it refused with 0.5.1 as
+  too similar to `galley-cms`.
 
 ## Later
 
