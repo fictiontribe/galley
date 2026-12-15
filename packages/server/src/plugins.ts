@@ -1,7 +1,7 @@
 /**
  * The plugin system as a server (or `galley mcp`, or `galley plugin list`)
  * assembles it: the engine's built-ins, the first-party plugins that ship
- * with the app (OpenRouter, the WordPress importer), then everything installed in `<home>/plugins`. A site's own
+ * with the app (OpenRouter, Gemini, the WordPress importer), then everything installed in `<home>/plugins`. A site's own
  * plugins join per site, when it is opened (see @galley/core/plugins site.ts).
  */
 import { PRODUCT, SITE_URL, VERSION } from "@galley/core/brand";
@@ -15,6 +15,7 @@ import {
   type GalleyPlugin,
   type PluginRegistry,
 } from "@galley/core/plugins";
+import { createGeminiPlugin, GEMINI_API } from "@galley/plugin-gemini";
 import { createOpenRouterPlugin, OPENROUTER_API } from "@galley/plugin-openrouter";
 import { shopifyPlugin } from "@galley/plugin-shopify";
 
@@ -24,7 +25,12 @@ export function firstPartyPlugins(env?: NodeJS.ProcessEnv): GalleyPlugin[] {
     baseUrl: () => env?.GALLEY_OPENROUTER_BASE_URL?.trim() || process.env.GALLEY_OPENROUTER_BASE_URL?.trim() || OPENROUTER_API,
   });
 
-  return [openrouter, shopifyPlugin];
+  // The same override the built-in Google image provider reads, so one gateway setting covers both.
+  const gemini = createGeminiPlugin({
+    baseUrl: () => env?.GALLEY_GOOGLE_BASE_URL?.trim() || process.env.GALLEY_GOOGLE_BASE_URL?.trim() || GEMINI_API,
+  });
+
+  return [openrouter, gemini, shopifyPlugin];
 }
 
 export interface PluginSystemOptions {

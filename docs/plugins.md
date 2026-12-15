@@ -988,4 +988,9 @@ and video through OpenRouter on one key, with the model lists and prices read
 from OpenRouter's catalogue at run time. `@galley/plugin-shopify` is the second: a
 store's products for a site — data sources for product and collection
 fields, read-only store tools, a publish check, and a product-copy tool
-behind a switch ([docs/shopify.md](shopify.md)).
+behind a switch ([docs/shopify.md](shopify.md)). `@galley/plugin-gemini` is the
+third: the assistant on Google's Gemini models, with the Google AI API key the
+app already keeps for images. It is the worked example of an
+[assistant provider](#assistant-providers): one streamed request to Google's
+Interactions API in `packages/plugins/gemini/src/interactions.ts`, the model
+list with its prices and limits in `models.ts`.
