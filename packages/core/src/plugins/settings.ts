@@ -34,6 +34,12 @@ export interface PluginSettingsStore {
   status(owner: SettingsOwner): Promise<PluginSettingStatus[]>;
   /** `null` removes a value. Refuses unknown keys, values that don't match `pattern`, and anything the environment sets. */
   save(owner: SettingsOwner, patch: Record<string, string | null>): Promise<PluginSettingStatus[]>;
+  /**
+   * Environment variables a built-in plugin reads its secret settings from (the registry tells it
+   * as each one registers). A plugin that isn't built in never reads them, so a key the app keeps
+   * for OpenRouter isn't handed to another plugin that names the same variable.
+   */
+  reserveEnv(names: readonly string[]): void;
 }
 
 export interface PluginSettingsOptions {
@@ -64,17 +70,33 @@ export function secretNameFor(owner: Pick<SettingsOwner, "name" | "trusted">, fi
   return owner.trusted && field.secretName ? field.secretName : `plugin:${owner.name}:${field.key}`;
 }
 
-/** The environment variables a field may be read from: plugins that aren't built in never get the engine's own. */
-export function envNamesFor(owner: Pick<SettingsOwner, "trusted">, field: PluginSettingField): string[] {
+/**
+ * The environment variables a field may be read from: plugins that aren't built in never get the
+ * engine's own, nor those a built-in plugin reads a secret from (`reserved`).
+ */
+export function envNamesFor(owner: Pick<SettingsOwner, "trusted">, field: PluginSettingField, reserved: ReadonlySet<string> = new Set()): string[] {
   const names = field.env ?? [];
 
-  return owner.trusted ? names : names.filter((name) => !ENGINE_ENV.has(name) && !name.startsWith("GALLEY_"));
+  return owner.trusted ? names : names.filter((name) => !ENGINE_ENV.has(name) && !reserved.has(name) && !name.startsWith("GALLEY_"));
+}
+
+/** The environment variables a plugin's secret settings are read from. Read defensively: the plugin may not be valid. */
+export function secretEnvNamesOf(plugin: unknown): string[] {
+  const settings = (plugin as { settings?: unknown } | null)?.settings;
+
+  if (!Array.isArray(settings)) return [];
+  return settings.flatMap((field: unknown) => {
+    const { secret, env } = (field ?? {}) as { secret?: unknown; env?: unknown };
+
+    return secret === true && Array.isArray(env) ? env.filter((name): name is string => typeof name === "string") : [];
+  });
 }
 
 type Stored = Record<string, Record<string, string>>;
 
 export function createPluginSettingsStore(options: PluginSettingsOptions): PluginSettingsStore {
   const file = join(options.home, "plugin-settings.json");
+  const reserved = new Set<string>();
   let writes: Promise<unknown> = Promise.resolve();
 
   async function load(): Promise<Stored> {
@@ -96,7 +118,7 @@ export function createPluginSettingsStore(options: PluginSettingsOptions): Plugi
   }
 
   function fromEnv(owner: SettingsOwner, field: PluginSettingField): string | null {
-    for (const name of envNamesFor(owner, field)) {
+    for (const name of envNamesFor(owner, field, reserved)) {
       const value = options.env[name]?.trim();
 
       if (value) return value;
@@ -150,6 +172,10 @@ export function createPluginSettingsStore(options: PluginSettingsOptions): Plugi
   }
 
   return {
+    reserveEnv(names) {
+      for (const name of names) reserved.add(name);
+    },
+
     async values(owner) {
       const data = await load();
       const out: Record<string, string | undefined> = {};

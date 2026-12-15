@@ -221,6 +221,37 @@ describe("settings and secrets", () => {
     expect((await withEnv.list())[0]!.settings[0]).toMatchObject({ configured: true, source: "env", hint: "fXYZ" });
     await expect(withEnv.saveSettings("galley-plugin-secretive", { token: "other-value-123456" })).rejects.toMatchObject({ message: expect.stringContaining("set by the environment") });
   });
+
+  it("never hands a plugin that isn't built in a variable a built-in plugin reads a secret from", async () => {
+    const env = { SHARED_SERVICE_KEY: "sk-shared-should-stay-with-the-built-in-000", SHARED_STORE: "shop.example" };
+    const { registry } = registryIn(tempDir("plugins-home-"), env);
+    const fields = [
+      { key: "token", label: "Key", secret: true, env: ["SHARED_SERVICE_KEY"] },
+      { key: "store", label: "Store", env: ["SHARED_STORE"] },
+    ];
+    const seen: Record<string, { token: string | null; store: string | null }> = {};
+    const plugin = (name: string) =>
+      definePlugin({ name, apiVersion: PLUGIN_API_VERSION, settings: fields, hooks: { afterPublish: (ctx) => void (seen[name] = { token: ctx.settings.token ?? null, store: ctx.settings.store ?? null }) } });
+
+    registry.register(plugin("galley-plugin-first-party"), { source: "builtin" });
+    registry.register(plugin("galley-plugin-borrower"), { source: "user" });
+    // A built-in plugin that fails its checks still keeps its secrets' variables to itself.
+    registry.register({ name: "galley-plugin-broken", apiVersion: -1, settings: [{ key: "k", label: "K", secret: true, env: ["BROKEN_BUILTIN_KEY"] }] }, { source: "builtin" });
+    await registry.start();
+    await registry.afterPublish({ id: "s", root: "/nowhere" } as never, { ok: true, files: [], pushed: false });
+    await registry.settled();
+    expect(seen["galley-plugin-first-party"]).toEqual({ token: env.SHARED_SERVICE_KEY, store: env.SHARED_STORE });
+    // The secret is skipped; a variable a built-in reads a plain value from is not.
+    expect(seen["galley-plugin-borrower"]).toEqual({ token: null, store: env.SHARED_STORE });
+    const borrower = (await registry.list()).find((entry) => entry.name === "galley-plugin-borrower");
+    expect(borrower!.settings[0]).toMatchObject({ configured: false });
+
+    const late = registryIn(tempDir("plugins-home-"), { BROKEN_BUILTIN_KEY: "sk-broken-built-in-key-0000" });
+    late.registry.register({ name: "galley-plugin-broken", apiVersion: -1, settings: [{ key: "k", label: "K", secret: true, env: ["BROKEN_BUILTIN_KEY"] }] }, { source: "builtin" });
+    late.registry.register(definePlugin({ name: "galley-plugin-reader", apiVersion: PLUGIN_API_VERSION, settings: [{ key: "k", label: "K", secret: true, env: ["BROKEN_BUILTIN_KEY"] }] }), { source: "user" });
+    const reader = (await late.registry.list()).find((entry) => entry.name === "galley-plugin-reader");
+    expect(reader!.settings[0]).toMatchObject({ configured: false });
+  });
 });
 
 describe("hooks around a real publish", () => {

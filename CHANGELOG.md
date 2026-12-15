@@ -5,6 +5,16 @@ All notable changes to Galley, newest first. Versions follow
 may change the configuration file, the HTTP API or the adapter API, and the
 entry says how.
 
+## Unreleased
+
+### Security
+
+- A plugin that isn't built in no longer gets, through its settings' `env`
+  list, a variable a built-in plugin reads a secret from, such as
+  `OPENROUTER_API_KEY`. The list skips those names, as it already skipped the
+  app's own keys and anything starting with `GALLEY_`. A plugin that needs
+  such a key asks for it in its own settings.
+
 ## 0.5.2 — 2026-12-15
 
 **The seven beta languages now cover nearly all of the editor and what its
