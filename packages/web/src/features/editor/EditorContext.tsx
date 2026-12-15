@@ -8,6 +8,7 @@ import { useQuery, type QueryStatus } from "@/lib/query";
 import { useSite } from "@/lib/stores/site";
 import { useUi, type PreviewMode } from "@/lib/stores/ui";
 import { keys } from "@/lib/sync";
+import { addressOnSite, normalizeUrl } from "./address";
 
 /** Text picked on the page (or in the form) that the assistant should know about. */
 export interface EditorSelection {
@@ -57,21 +58,6 @@ export interface EditorContextValue {
   registerFormStore: (path: string, store: FormStore | null) => void;
 }
 
-/** "/about" or "about/" → "/about"; absent or unsafe → "/". Only paths on the site itself. */
-export function normalizeUrl(value: string | null): string {
-  if (!value) return "/";
-  const trimmed = value.trim();
-  if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed) || trimmed.startsWith("//")) {
-    try {
-      const url = new URL(trimmed);
-      return url.pathname + url.search;
-    } catch {
-      return "/";
-    }
-  }
-  return trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
-}
-
 const EditorCtx = createContext<EditorContextValue | null>(null);
 
 export function useEditor(): EditorContextValue {
@@ -83,11 +69,12 @@ export function useEditor(): EditorContextValue {
 export function EditorProvider({ siteId, children }: { siteId: string; children: ReactNode }) {
   const [params, setParams] = useSearchParams();
   const path = params.get("path");
-  const model = useSite((s) => s.detail?.model);
+  const model = useSite((s) => (s.siteId === siteId ? s.detail?.model : undefined));
   const previewMode = useUi((s) => s.previewMode);
   const setPreviewMode = useUi((s) => s.setPreviewMode);
   // ?url=/some/page/ opens the editor by address (the dev-toolbar link and /open use it).
-  const [urlPath, setUrlPath] = useState<string>(() => normalizeUrl(params.get("url")));
+  const [asked, setUrlPath] = useState<string>(() => normalizeUrl(params.get("url")));
+  const urlPath = addressOnSite(asked, model?.homeUrl);
   const [unmatchedUrl, setUnmatchedUrl] = useState<string | null>(null);
   const [selection, setSelection] = useState<EditorSelection | null>(null);
   const [registered, setRegistered] = useState<{ path: string; store: FormStore } | null>(null);
@@ -121,7 +108,8 @@ export function EditorProvider({ siteId, children }: { siteId: string; children:
   // With neither an entry nor a page in the URL, open the home page's entry.
   const resolvedStart = useRef(false);
   useEffect(() => {
-    if (resolvedStart.current || path) return;
+    // The site says where its home page is, so its model comes first.
+    if (resolvedStart.current || path || !model) return;
     resolvedStart.current = true;
     api("GET /api/sites/:siteId/route", { params: { siteId }, query: { url: urlPath } })
       .then(({ entry: found }) => {
@@ -129,7 +117,7 @@ export function EditorProvider({ siteId, children }: { siteId: string; children:
         else setUnmatchedUrl(urlPath);
       })
       .catch(() => undefined);
-  }, [path, siteId, urlPath, setPath]);
+  }, [path, siteId, urlPath, setPath, model]);
   useEffect(() => {
     if (path) setUnmatchedUrl(null);
   }, [path]);

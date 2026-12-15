@@ -306,6 +306,7 @@ export const jekyllAdapter = defineAdapter({
       dev: { command: "bundle exec jekyll serve", port: 4000 },
       build: { command: "bundle exec jekyll build", outDir: state.destination },
       publicDir: state.source,
+      homeUrl: withBaseurl(state.baseurl, "/"),
       contentDirs,
       pageDirs: [state.source],
       dataDirs: [state.dataDir],

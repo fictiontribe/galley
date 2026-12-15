@@ -357,6 +357,8 @@ export interface SiteModel {
    * code, Astro's `src/pages`), when its adapter reports one.
    */
   routesDir?: string;
+  /** The address of the site's first page ("/docs/"), when its framework serves the site under a path. Absent: "/". */
+  homeUrl?: string;
   urls: { production?: string; staging?: string };
   publish: PublishConfig;
   ai: AiConfig;

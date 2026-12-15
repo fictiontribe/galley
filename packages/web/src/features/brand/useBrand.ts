@@ -99,7 +99,7 @@ export function useMeasure(siteId: string) {
       const target = await measuredFrom(siteId, origin, abort.signal);
       if (!target) return { pages: [], problem: /* i18n: Toast body on the Brand screen when reading the site: this browser couldn't open the preview (the site running with its changes). */ currentIntl().formatMessage({ id: "a4ptldr9", defaultMessage: "The preview couldn't be opened from here, so only the site's code was read." }) };
       setStarting(false);
-      const pages = await measureSite(target.origin, await representativePages(siteId), setProgress, abort.signal);
+      const pages = await measureSite(target.origin, useSite.getState().detail?.model?.homeUrl ?? "/", await representativePages(siteId), setProgress, abort.signal);
       return { pages, problem: pages.length ? null : /* i18n: Toast body on the Brand screen when reading the site: none of the preview's pages could be measured. */ currentIntl().formatMessage({ id: "pxkjyaez", defaultMessage: "The preview's pages didn't answer, so only the site's code was read." }) };
     } finally {
       setStarting(false);

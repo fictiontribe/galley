@@ -75,6 +75,7 @@ describe("jekyllAdapter config reading", () => {
     const model = await detectSite(root);
 
     expect(model.framework.id).toBe("jekyll");
+    expect(model.homeUrl).toBe("/handbook/");
     expect(model.urls.production).toBe("https://kitchen-notes.org/handbook");
     expect(model.dev).toEqual({ command: "bundle exec jekyll serve", port: 4000 });
     expect(model.build).toEqual({ command: "bundle exec jekyll build", outDir: "build-site" });

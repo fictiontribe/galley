@@ -54,8 +54,8 @@ function measureOne(frame: HTMLIFrameElement, origin: string, path: string, sign
   });
 }
 
-/** Measures `paths` (plus the most-linked pages, up to MAX_PAGES) on the preview at `origin`. */
-export async function measureSite(origin: string, paths: string[], onProgress: (progress: MeasureProgress) => void, signal: AbortSignal): Promise<MeasureSummary[]> {
+/** Measures the first page at `home` and `paths` (plus the most-linked pages, up to MAX_PAGES) on the preview at `origin`. */
+export async function measureSite(origin: string, home: string, paths: string[], onProgress: (progress: MeasureProgress) => void, signal: AbortSignal): Promise<MeasureSummary[]> {
   const frame = document.createElement("iframe");
 
   frame.setAttribute("aria-hidden", "true");
@@ -67,7 +67,7 @@ export async function measureSite(origin: string, paths: string[], onProgress: (
   // Off screen but laid out at a desktop width, so the page measures as a visitor sees it.
   Object.assign(frame.style, { position: "fixed", left: "-10000px", top: "0", width: "1280px", height: "800px", border: "0", visibility: "hidden" });
   document.body.appendChild(frame);
-  const queue = [...new Set(["/", ...paths])].slice(0, MAX_PAGES);
+  const queue = [...new Set([home, ...paths])].slice(0, MAX_PAGES);
   const results: MeasureSummary[] = [];
 
   try {

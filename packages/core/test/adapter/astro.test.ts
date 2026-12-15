@@ -45,6 +45,7 @@ describe("astro.config.*", () => {
     // The pages live under the configured srcDir, and Astro is told its port with --port.
     expect(model.dev).toEqual({ command: "npm run dev", port: 4500, portArgs: ["--port", "{port}"] });
     expect(model.routesDir).toBe("app/pages");
+    expect(model.homeUrl).toBe("/docs");
     expect(model.build).toEqual({ command: "npm run build", outDir: "build/site" });
     expect(model.media).toEqual({ dir: "static/images", publicPath: "/images", roots: [{ dir: "static/images", publicPath: "/images" }, { dir: "static", publicPath: "/" }] });
     expect(model.urls).toEqual({ production: "https://docs.lighthouse-keepers.org" });
@@ -59,6 +60,8 @@ describe("astro.config.*", () => {
     const plainRoot = site({ "package.json": pkg("astro dev --host"), "astro.config.mjs": "export default {};" });
     const plain = await detectSite(plainRoot);
 
+    // A site served from its root has no first page of its own to name.
+    expect(plain).not.toHaveProperty("homeUrl");
     expect(wrapped.dev).toEqual({ command: "npm run dev", port: 4321 });
     expect(named.dev).toEqual({ command: "npm run dev", port: 4400 });
     expect(plain.dev).toEqual({ command: "npm run dev", port: 4321, portArgs: ["--port", "{port}"] });
