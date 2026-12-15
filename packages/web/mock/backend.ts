@@ -193,7 +193,7 @@ export class MockBackend {
 
   fullSettings(): Settings {
     // As the engine does: Gemini (its first-party plugin) is offered beside the built-in service, and can be the one in use once the Google key is there.
-    const anthropic = this.settings.ai.providers[0]!;
+    const anthropic = { ...this.settings.ai.providers[0]!, configured: this.secrets.anthropic.configured };
     const gemini = { id: "gemini", label: "Gemini", configured: this.secrets.google.configured, models: GEMINI_MODELS, defaultModel: GEMINI_MODELS[0]!.id };
     const assistant = this.settings.ai.provider === gemini.id && gemini.configured ? gemini : anthropic;
     const ai = {
