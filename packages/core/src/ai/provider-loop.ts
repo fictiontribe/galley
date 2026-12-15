@@ -186,8 +186,26 @@ function costOf(reply: AssistantReply, info: AssistantModelInfo | undefined): nu
 
 const count = (value: unknown): number => (typeof value === "number" && Number.isFinite(value) && value > 0 ? Math.round(value) : 0);
 
-/** What a reply must be before any of it is kept or run; the message is for the plugin's author, in the log. */
-function replyProblem(reply: AssistantReply | undefined): string | null {
+/**
+ * A tool call's name as it is stored. A model can make one up that no service would take back ("default_api.read_entry"),
+ * and the conversation may go on with another service, so what isn't a letter, digit, dash or underscore is replaced.
+ * Only the stored copy: the call is looked up by the name the model wrote, so a made-up one never runs a real tool.
+ */
+const storedToolName = (name: string): string => name.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 64);
+
+/** The ids of every tool call already in the conversation. */
+function toolCallIds(entries: readonly HistoryEntry[]): Set<string> {
+  const ids = new Set<string>();
+
+  for (const { param } of entries) {
+    if (!Array.isArray(param.content)) continue;
+    for (const block of param.content) if (block.type === "tool_use") ids.add(block.id);
+  }
+  return ids;
+}
+
+/** What a reply must be before any of it is kept or run (`used`: the tool call ids the conversation has already); the message is for the plugin's author, in the log. */
+function replyProblem(reply: AssistantReply | undefined, used: ReadonlySet<string>): string | null {
   if (!reply || typeof reply !== "object" || !Array.isArray(reply.parts)) return "it returned no reply object with a parts list";
   if (reply.stop !== "end" && reply.stop !== "max_tokens" && reply.stop !== "refused") return `its reply's stop was ${JSON.stringify(reply.stop)}, not "end", "max_tokens" or "refused"`;
   if (!reply.usage || typeof reply.usage !== "object") return "its reply had no usage";
@@ -201,6 +219,7 @@ function replyProblem(reply: AssistantReply | undefined): string | null {
     if (part?.type !== "tool_call") return `a part's type was ${JSON.stringify((part as { type?: unknown } | undefined)?.type)}, not "text" or "tool_call"`;
     if (typeof part.id !== "string" || !TOOL_CALL_ID.test(part.id)) return "a tool call's id wasn't letters, digits, dashes and underscores (64 at most)";
     if (seen.has(part.id)) return `two tool calls share the id ${part.id}`;
+    if (used.has(part.id)) return `the tool call id ${part.id} is already in the conversation`;
     seen.add(part.id);
     if (typeof part.name !== "string" || !part.name) return "a tool call had no name";
     if (!part.input || typeof part.input !== "object" || Array.isArray(part.input)) return `the input of a call to ${part.name} wasn't an object`;
@@ -291,7 +310,7 @@ export async function runProviderLoop(input: ProviderLoopInput): Promise<LoopRes
       }
     }
     if (signal.aborted) return result("cancelled");
-    const problem = replyProblem(reply);
+    const problem = replyProblem(reply, toolCallIds(entries));
 
     if (problem || !reply) {
       input.log(`${provider.plugin}'s provider ${provider.id} broke the contract: ${problem}`);
@@ -324,7 +343,7 @@ export async function runProviderLoop(input: ProviderLoopInput): Promise<LoopRes
       input.log(`${provider.id} returned an empty reply`);
       return result("error", { error: brokenReply() });
     }
-    const content: BlockParam[] = parts.map((part) => (part.type === "text" ? { type: "text", text: part.text } : { type: "tool_use", id: part.id, name: part.name, input: part.input }));
+    const content: BlockParam[] = parts.map((part) => (part.type === "text" ? { type: "text", text: part.text } : { type: "tool_use", id: part.id, name: storedToolName(part.name), input: part.input }));
 
     await commit({
       param: { role: "assistant", content },
