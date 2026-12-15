@@ -221,6 +221,39 @@ describe("a turn on a plugin's assistant provider", () => {
     expect(h.provider.requests).toHaveLength(3);
   });
 
+  it("stores a made-up tool name in a form any service takes back, and runs nothing for it", async () => {
+    const h = setup([calls([{ id: "call_a", name: "read.entry", input: { path: INDEX } }, { id: "call_b", name: `default_api:${"x".repeat(80)}`, input: {} }]), says("There is no such tool.")]);
+    const thread = await h.runtime.createThread(h.site.id);
+
+    await h.settings.update({ ai: { provider: "quill" } });
+    await h.turn(thread.id, "Read the home page");
+    const blocks = h.stored(thread.id).flatMap((entry) => (Array.isArray(entry.message.content) ? entry.message.content : []));
+    const names = blocks.filter((block) => block.type === "tool_use").map((block) => block.name);
+
+    expect(names).toEqual(["read_entry", `default_api_${"x".repeat(52)}`]);
+    // Looked up by the name the model wrote: the stored "read_entry" was never run as that tool.
+    expect(blocks.filter((block) => block.type === "tool_result")).toEqual([
+      expect.objectContaining({ tool_use_id: "call_a", is_error: true, content: "There is no tool called read.entry." }),
+      expect.objectContaining({ tool_use_id: "call_b", is_error: true }),
+    ]);
+  });
+
+  it("refuses a tool call id the conversation already has, in the same turn or a later one", async () => {
+    const read = (id: string) => calls([{ id, name: "read_entry", input: { path: INDEX } }]);
+    const h = setup([read("call_1"), read("call_1"), read("call_1"), read("call_2"), says("Read.")]);
+    const thread = await h.runtime.createThread(h.site.id);
+    const ids = () => h.stored(thread.id).flatMap((entry) => (Array.isArray(entry.message.content) ? entry.message.content : [])).filter((block) => block.type === "tool_use").map((block) => block.id);
+
+    await h.settings.update({ ai: { provider: "quill" } });
+    await h.turn(thread.id, "Read the home page");
+    await h.turn(thread.id, "Read it again");
+    expect(ids()).toEqual(["call_1"]);
+    expect(h.logs.filter((line) => line.includes("the tool call id call_1 is already in the conversation"))).toHaveLength(2);
+    // The conversation isn't spoiled by it: the next turn, with an id of its own, works.
+    await h.turn(thread.id, "Once more");
+    expect(ids()).toEqual(["call_1", "call_2"]);
+  });
+
   it("refuses a reply that breaks the contract before any of it is stored or run", async () => {
     const h = setup([
       calls([{ id: "not a valid id!", name: "read_entry", input: { path: INDEX } }]),
