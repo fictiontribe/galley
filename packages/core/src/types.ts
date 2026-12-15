@@ -534,7 +534,8 @@ export interface CollectionConfig {
 
 export type FieldConfig = Partial<Omit<Field, "source" | "of" | "fields" | "blocks">> & {
   key: string;
-  of?: FieldConfig;
+  /** A list's item. It has no key of its own in the file, so its `key` may be left out ("item"). */
+  of?: Omit<FieldConfig, "key"> & { key?: string };
   fields?: FieldConfig[];
   blocks?: Array<Partial<Omit<BlockType, "fields">> & { type: string; fields?: FieldConfig[] }>;
 };

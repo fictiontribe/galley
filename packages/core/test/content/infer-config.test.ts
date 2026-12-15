@@ -123,6 +123,19 @@ describe("galley.config.json", () => {
     expect(validateConfig({ collections: [{ id: "pages", fields: [{ key: "hero", fields: [{ key: "title", type: "string" }] }] }] }).ok).toBe(true);
   });
 
+  it("takes a list's item without a key, and names it item", async () => {
+    const collections = [{ id: "notes", fields: [{ key: "links", type: "list" as const, of: { type: "object" as const, fields: [{ key: "href", type: "url" as const }] } }] }];
+
+    expect(validateConfig({ collections })).toEqual({ ok: true, config: { collections } });
+    // A field anywhere else still needs its key, a list item's own fields included.
+    expect(validateConfig({ collections: [{ id: "notes", fields: [{ type: "list" }] }] })).toEqual({ ok: false, errors: ["collections[0].fields[0].key: is required."] });
+    expect(validateConfig({ collections: [{ id: "notes", fields: [{ key: "links", type: "list", of: { fields: [{ type: "url" }] } }] }] })).toEqual({ ok: false, errors: ["collections[0].fields[0].of.fields[0].key: is required."] });
+    expect(validateConfig({ collections: [{ id: "notes", fields: [{ key: "links", type: "list", of: { key: "" } }] }] })).toEqual({ ok: false, errors: ["collections[0].fields[0].of.key: must not be empty."] });
+    const links = mergeConfig(await detectSite(PLAIN), { collections }).collections.find((collection) => collection.id === "notes")!.fields.find((field) => field.key === "links")!;
+
+    expect(links.of).toMatchObject({ key: "item", type: "object", fields: [{ key: "href", type: "url" }] });
+  });
+
   it("names unknown settings in the language's quotation marks, as the language lists them", () => {
     expect(validateConfig({ colections: [], tempaltes: [], urlz: {} })).toEqual({ ok: false, errors: ["The config: “colections”, “tempaltes”, “urlz” are not settings Galley knows."] });
     setCatalogForTests("es", {
