@@ -36,6 +36,10 @@ npx galleycms new my-site --starter caddow
 npx galleycms --help
 ```
 
+If `npx galleycms` can't find the package, npm hasn't approved the name
+yet. npm refused it as too similar to `galley-cms`. `npx galley-cms` does
+the same job.
+
 To create a new site in one step, you can also run:
 
 ```sh

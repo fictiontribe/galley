@@ -1,4 +1,4 @@
-// Vendored from @galleycms/astro 0.5.2 by scripts/vendor.mjs. Don't edit: run the script again to update.
+// Vendored from @galleycms/astro 0.5.3 by scripts/vendor.mjs. Don't edit: run the script again to update.
 // @ts-check
 // A real form post — the way Web-to-Lead and Account Engagement form
 // handlers expect browsers to send — either into a hidden frame (the visitor

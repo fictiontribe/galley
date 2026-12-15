@@ -32,7 +32,7 @@ Packaging rules (`package.json`):
 - Name: `galley-plugin-<name>` or `@scope/galley-plugin-<name>`.
 - Include `"keywords": ["galley-plugin"]` (required by `galley plugin add`).
 - Ship prebuilt JavaScript (`dist/`); `galley plugin add` runs `npm` with `--ignore-scripts`, so build steps cannot run on install.
-- Use `@galleycms/plugin-kit` as a `devDependency` if you only import types, or as a `dependency` if you use runtime helpers (`ProviderError`, `resolveScriptSnippet`).
+- Use `@galleycms/plugin-kit` as a `devDependency` if you only import types, or as a `dependency` if you use runtime helpers (`ProviderError`, `resolveScriptSnippet`). It is not on npm yet. Work from a clone of Galley, where `examples/plugin-example` uses it as `workspace:*`.
 - Reference the product via `ctx.brand.productName` — never hard-code `"Galley"`.
 
 Where plugins load from:
