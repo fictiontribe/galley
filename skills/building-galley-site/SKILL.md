@@ -96,7 +96,7 @@ On pages with a `blocks` field (e.g. `sections`), mark each section's **outermos
 
 ## 4. Forms, Scripts & AI-First Visibility (`@galleycms/astro`)
 
-Forms are plain JSON files in `src/content/forms/<id>.json` rendered with `<Form id="contact" />` from `@galleycms/astro/components`.
+Forms are plain JSON files in `src/content/forms/<id>.json` rendered with `<Form id="contact" />` from the vendored kit's `src/galley/components/index.js` (`@galleycms/astro/components` is not on npm yet).
 - Built-in destinations: `galley` (Galley inbox capture), `hubspot`, `marketo`, `salesforce`, `pardot`, `webhook`, `mailto`.
 - Third-party scripts and consent banner live in `src/data/scripts.json` rendered with `<Scripts placement="head|body-start|body-end" />`.
 - Galley's Astro integration (`galley()` in `astro.config.*`) also publishes `llms.txt` and Markdown page copies configured via `src/data/visibility.json`.

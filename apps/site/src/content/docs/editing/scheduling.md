@@ -45,7 +45,7 @@ If your site uses date fields in front matter (`publishAt` or `scheduledAt`), `@
 
 ```ts
 import { getCollection } from "astro:content";
-import { filterPublished } from "@galleycms/astro/schedules";
+import { filterPublished } from "../galley/schedules/index.js"; // vendored ("@galleycms/astro/schedules" is not on npm yet)
 
 const posts = filterPublished(await getCollection("blog"));
 ```

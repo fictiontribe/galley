@@ -61,4 +61,4 @@ Both live as plain JSON files inside the repository so they travel with Git hist
 
 ## Language selector and hreflang tags
 
-On Astro sites using `@galleycms/astro`, import `<LocaleHead />` and `<LanguageSelector />` from `@galleycms/astro/components`. Both read `galley.config.json` and `galley/i18n/manifest.json` to link each page to its exact translated counterpart, including localized slugs, and emit `hreflang` and `x-default` links in `<head>`. See [The site kit](/docs/astro/site-kit/#languages-and-hreflang).
+On Astro sites with the site kit, import `<LocaleHead />` and `<LanguageSelector />` from the vendored kit's `src/galley/components/index.js` (`@galleycms/astro/components` is not on npm yet). Both read `galley.config.json` and `galley/i18n/manifest.json` to link each page to its exact translated counterpart, including localized slugs, and emit `hreflang` and `x-default` links in `<head>`. See [The site kit](/docs/astro/site-kit/#languages-and-hreflang).

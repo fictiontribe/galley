@@ -5,14 +5,18 @@ All notable changes to Galley, newest first. Versions follow
 may change the configuration file, the HTTP API or the adapter API, and the
 entry says how.
 
-## Unreleased
+## 0.5.3 — 2026-12-16
+
+**A security fix for installs that run plugins other than the built-in
+ones.** `galley-cms` and `create-galley` are on npm as before. The kits
+(`@galleycms/astro`, `@galleycms/adapter-kit` and `@galleycms/plugin-kit`)
+and the `galleycms` alias aren't on npm yet. Sites use the site kit
+vendored, as the starters do.
 
 ### Security
 
-- A plugin that isn't built in no longer gets, through its settings' `env`
-  list, a variable a built-in plugin reads a secret from, such as
-  `OPENROUTER_API_KEY`. The list skips those names, as it already skipped the
-  app's own keys and anything starting with `GALLEY_`. A plugin that needs
+- Galley no longer gives a key meant for one of its built-in plugins, such
+  as the OpenRouter key, to a plugin that isn't built in. A plugin that needs
   such a key asks for it in its own settings.
 
 ## 0.5.2 — 2026-12-15
@@ -131,13 +135,13 @@ changes and fixes below.
   and say everything in English.
 - The WordPress import report no longer repeats a note under every item when
   the group's heading already says it.
-- **The kits reach npm with this release; the `galleycms` alias doesn't
-  yet.** 0.5.1 didn't put `@galleycms/astro`, `@galleycms/adapter-kit` and
-  `@galleycms/plugin-kit` on npm: npm refused `galleycms` as too similar to
-  `galley-cms`, and the release stopped before the kits. The release now
-  publishes the kits first, and `galleycms` waits for npm to approve the
-  name. Galley itself is installed as before, with `npx galley-cms` or
-  `npm create galley@latest`.
+- **The kits and the `galleycms` alias didn't reach npm with this
+  release.** 0.5.1 stopped before the kits when npm refused `galleycms` as
+  too similar to `galley-cms`. The release workflow now publishes the kits
+  before the alias. This time npm refused the first kit, `@galleycms/astro`,
+  because the `@galleycms` scope didn't exist on npm, and the release stopped
+  there. `galley-cms` and `create-galley` 0.5.2 are on npm, so Galley is
+  installed as before, with `npx galley-cms` or `npm create galley@latest`.
 
 ### Fixed
 
@@ -339,9 +343,9 @@ things on it, a quieter editor, and settings that fold away what is set once.
 Also new: scheduled publishing, search data in Search & AI, translating a
 site's content into other languages, the editor's own screens in other
 languages (as previews for now) with type that suits Cyrillic, Japanese
-and Chinese, and the site kit, adapter kit and plugin kit on npm.** This release
-also fixes security problems in the hosted editor, the desktop app, the
-preview and the site kit: everyone should update. Two things work
+and Chinese, and the site kit, adapter kit and plugin kit packaged for npm.**
+This release also fixes security problems in the hosted editor, the desktop
+app, the preview and the site kit: everyone should update. Two things work
 differently: changing a site's Brand needs an editor or an owner, and the
 desktop app runs a site's own plugins and adapters only when allowed.
 
@@ -369,11 +373,13 @@ desktop app runs a site's own plugins and adapters only when allowed.
   that are missing, and AI answers that cite the site. On a server the key is
   `GALLEY_SEARCH_DATA_KEY`. A finding becomes a change in Proof with **Tune
   in Proof**, **Draft page → Proof** or **Add 301 → Proof**.
-- **The kits are on npm**: the site kit as `@galleycms/astro`, the adapter kit
-  as `@galleycms/adapter-kit` and the plugin kit as `@galleycms/plugin-kit`,
-  so a site, an adapter or a plugin can depend on a version. Sites can still
-  carry the site kit vendored. **`npx galleycms`** runs the same `galley`
-  command as `npx galley-cms`.
+- **The kits are packaged for npm**: the site kit as `@galleycms/astro`, the
+  adapter kit as `@galleycms/adapter-kit` and the plugin kit as
+  `@galleycms/plugin-kit`, so a site, an adapter or a plugin can depend on a
+  version once they are published. Sites can still carry the site kit
+  vendored. **`galleycms`** is an alias that runs the same `galley` command
+  as `galley-cms`. Neither the kits nor the alias reached npm with this
+  release.
 - **An assistant connected over MCP can do more**: find a page by its
   address, duplicate an entry, see where a file is used and delete it, list
   and change redirects, read the site's languages, glossary and forms, and

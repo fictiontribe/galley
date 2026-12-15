@@ -30,6 +30,9 @@ Because forms and the scripts setup are plain files in the repository,
 they are edited by Galley's form builder and scripts screen, by its
 assistant, over MCP or by hand, show up in Proof, and publish like any change.
 
+> **Not published yet.** `@galleycms/astro` is not on npm yet. Sites use it
+> [vendored](#vendoring-without-the-package).
+
 Guides: [`docs/forms.md`](../../docs/forms.md) · [`docs/scripts.md`](../../docs/scripts.md) · [`docs/mailto.md`](../../docs/mailto.md) · [`docs/ai-first-output.md`](../../docs/ai-first-output.md)
 
 ## Install

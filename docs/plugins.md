@@ -908,6 +908,9 @@ deploy hosts) the app chooses from.
 
 ## Testing with the kit
 
+`@galleycms/plugin-kit` is not on npm yet. It is `packages/plugin-kit` in
+the repository, and `examples/plugin-example` uses it from there.
+
 `@galleycms/plugin-kit` has the types, `definePlugin`, `ProviderError`,
 `resolveScriptSnippet`, test doubles (`fakeFetch`, `testContext`,
 `providerContext`) and `checkPlugin` — the checks that say whether a plugin
