@@ -434,6 +434,8 @@ function sanitizeConventions(value: unknown, report: (what: Said) => void): Adap
     if (httpUrl(urls.staging)) out.urls.staging = httpUrl(urls.staging)!;
   }
   if (typeof input.trailingSlash === "boolean") out.trailingSlash = input.trailingSlash;
+  // A path on the site itself, never another host's address; "/" is what it is without one.
+  if (typeof input.homeUrl === "string" && /^\/[^/\\\s?#][^\\\s?#]*$/.test(input.homeUrl)) out.homeUrl = input.homeUrl;
   if (typeof input.routesDir === "string" && input.routesDir.trim() !== "") out.routesDir = normalizePath(input.routesDir) || ".";
   for (const key of ["contentDirs", "pageDirs", "dataDirs"] as const) {
     if (input[key] === undefined) continue;
@@ -800,6 +802,7 @@ export async function runDetection(root: string, options: DetectOptions = {}): P
   if (previewSaves) result.previewSaves = previewSaves;
   if (conventions.builtFrom) result.builtFrom = conventions.builtFrom;
   if (conventions.i18n) result.i18n = conventions.i18n;
+  if (conventions.homeUrl) result.homeUrl = conventions.homeUrl;
   if (siteKit.kit) result.kit = siteKit.kit;
   if (conventions.routesDir && isDir(root, conventions.routesDir)) result.routesDir = conventions.routesDir;
   return { model: result, adapter, match, drafts: declared, candidates, problems };

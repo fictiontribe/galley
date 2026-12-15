@@ -56,6 +56,12 @@ export interface AdapterConventions {
   /** Whether page URLs end in "/". [true] */
   trailingSlash?: boolean;
   /**
+   * The address of the site's first page, when its configuration puts the
+   * whole site under a path (Next.js's `basePath`, Astro's `base`): "/docs/".
+   * The preview opens there. ["/"]
+   */
+  homeUrl?: string;
+  /**
    * The folder of file-based routes — pages written as code, which the
    * content index reads to know which URLs the site serves (Astro's
    * `<srcDir>/pages`). [none]

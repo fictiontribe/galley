@@ -178,6 +178,7 @@ export const sveltekitAdapter = defineAdapter({
       build: { outDir: state.outDir },
       publicDir: state.assetsDir,
       routesDir: state.routesDir,
+      homeUrl: formatRoute("/", { base: state.basePath, trailingSlash: true }),
       contentDirs: [...CONTENT_DIRS],
       dataDirs: [...DATA_DIRS],
     };

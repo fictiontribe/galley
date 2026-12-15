@@ -68,6 +68,7 @@ describe("docusaurusAdapter", () => {
     expect(model.dev).toEqual({ command: "npm start", port: 3000 });
     expect(model.build).toEqual({ command: "npm run build", outDir: "build" });
     expect(model.urls).toEqual({ production: "https://docs.harbour-lantern.org/handbook" });
+    expect(model.homeUrl).toMatch(/^\/handbook\/?$/);
     expect(model.media.dir).toBe("assets-static/img");
     expect(model.media.roots).toEqual([
       { dir: "assets-static/img", publicPath: "/img" },

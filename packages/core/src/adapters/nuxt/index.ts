@@ -367,6 +367,7 @@ export const nuxtAdapter = defineAdapter({
       dev: { port: state.port },
       build: { outDir: state.outDir },
       publicDir: state.publicDir,
+      homeUrl: formatRoute("/", { base: state.basePath, trailingSlash: state.trailingSlash ?? true }),
       contentDirs,
       pageDirs: ["content"],
       dataDirs,

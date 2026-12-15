@@ -311,6 +311,7 @@ export const astroAdapter = defineAdapter({
       contentDirs: [join(state.srcDir, "content")],
       dataDirs: [join(state.srcDir, "data")],
       trailingSlash: state.trailingSlash,
+      homeUrl: state.trailingSlash ? `${state.base}/` : state.base || "/",
       contentUrls: "none",
       // Astro builds from its source folder, serves its public folder as it is, and reads the configuration at the
       // root (its own, the package's, TypeScript's, and the tools' that sit beside them).

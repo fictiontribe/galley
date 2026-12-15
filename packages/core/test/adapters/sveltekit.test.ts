@@ -69,6 +69,7 @@ describe("sveltekitAdapter", () => {
     expect(model.dev).toEqual({ command: "npm run dev", port: 5180 });
     expect(model.build).toEqual({ command: "npm run build", outDir: "public-out" });
     expect(model.media.dir).toBe("public-assets/images");
+    expect(model.homeUrl).toBe("/portal/");
     expect(model.routesDir).toBe("src/pages");
     expect(urls(model)).toEqual({
       posts: "/portal/posts/{slug}/",

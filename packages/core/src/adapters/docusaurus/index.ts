@@ -287,6 +287,7 @@ export const docusaurusAdapter = defineAdapter({
       build: { outDir: "build" },
       publicDir,
       trailingSlash: state.trailingSlash,
+      homeUrl: formatRoute("/", { base: state.basePath, trailingSlash: state.trailingSlash }),
       contentDirs,
       dataDirs: ["data"],
     };

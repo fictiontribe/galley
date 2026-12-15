@@ -59,6 +59,7 @@ describe("nextAdapter", () => {
 
     expect(model.build).toEqual({ command: "npm run build", outDir: "out" });
     expect(model.routesDir).toBe("pages");
+    expect(model.homeUrl).toBe("/docs/");
     expect(urls(model)).toEqual({
       pages: "/docs/{slug}/",
       blog: "/docs/blog/{slug}/",

@@ -441,6 +441,7 @@ export const nextAdapter = defineAdapter({
       build: { outDir: state.outDir },
       publicDir: "public",
       trailingSlash: state.trailingSlash,
+      homeUrl: formatRoute("/", { base: state.basePath, trailingSlash: state.trailingSlash }),
       ...(routesDir ? { routesDir } : {}),
       contentDirs: [...CONTENT_DIRS],
       dataDirs: [...DATA_DIRS],

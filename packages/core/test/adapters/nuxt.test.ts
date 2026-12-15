@@ -85,6 +85,7 @@ describe("nuxtAdapter", () => {
     });
     const model = await detectSite(root);
 
+    expect(model.homeUrl).toBe("/portal");
     expect(model.framework).toEqual({ id: "nuxt", name: "Nuxt", version: "3.16.0" });
     expect(model.dev).toEqual({ command: "npm run dev", port: 3100 });
     expect(model.build).toEqual({ command: "npm run build", outDir: "dist/static" });

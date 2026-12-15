@@ -174,6 +174,7 @@ Everything is optional; leave out what the engine's defaults already get right.
 | `media` | `{ dir, publicPath, roots }`: where images go and the URL each folder is served at | an images folder in `publicDir` |
 | `urls` | `{ production, staging }` addresses of the deployed site | a `CNAME` file, else package.json `homepage` |
 | `trailingSlash` | whether page URLs end in `/` | `true` |
+| `homeUrl` | the address of the first page, when the framework serves the whole site under a path (`/docs/`); the preview opens there | `/` |
 | `contentDirs` | folders scanned for markdown collections | the whole site |
 | `pageDirs` | content folders whose own files are the top-level pages | none |
 | `dataDirs` | folders whose JSON/YAML/TOML files are data collections | none |
