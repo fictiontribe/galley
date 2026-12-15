@@ -32,6 +32,8 @@ export interface ToolOutcome {
   isError?: boolean;
   /** Past-tense label for the activity line once it finished. */
   doneLabel?: string;
+  /** What the person reads after the label when it failed, where `content` is written for the model alone. Left out, they read `content`. */
+  detail?: string;
 }
 
 /**

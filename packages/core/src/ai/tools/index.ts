@@ -203,6 +203,8 @@ export async function executeTool(tool: AssistantTool | undefined, name: string,
       content: JSON.stringify({ INVALID_JSON: JSON.stringify(input).slice(0, 2000), problems: issueText(parsed.error) }),
       isError: true,
       doneLabel: "Couldn't do that",
+      // The content above is the model's to read and correct; the person is told what it means for them.
+      detail: "the assistant's request for this step couldn't be read, so it changed nothing",
     };
   }
   try {
@@ -232,7 +234,7 @@ export async function runTool(block: Anthropic.Beta.BetaToolUseBlock, ctx: ToolC
       ...running,
       label: outcome.doneLabel ?? running.label,
       status: outcome.isError ? "error" : "done",
-      ...(outcome.isError ? { detail: outcome.content.slice(0, 300) } : {}),
+      ...(outcome.isError ? { detail: outcome.detail ?? outcome.content.slice(0, 300) } : {}),
     },
   };
 }
