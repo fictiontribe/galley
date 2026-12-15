@@ -215,6 +215,10 @@ describe("a turn", () => {
     expect(result.is_error).toBe(true);
     expect(result.content).toContain("INVALID_JSON");
     expect(site.files.get("src/content/pages/about.md")).toBe(before);
+    // The model reads what was wrong with its input; the person reads a sentence, never that JSON.
+    const failed = h.bus.events.filter((e): e is Extract<ServerEvent, { type: "chat.tool" }> => e.type === "chat.tool").map((e) => e.tool).find((tool) => tool.status === "error");
+
+    expect(failed).toMatchObject({ label: "Couldn't do that", detail: "the assistant's request for this step couldn't be read, so it changed nothing" });
   });
 
   it("re-issues the request when a streamed tool input can't be parsed at all", async () => {
