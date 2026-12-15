@@ -35,6 +35,14 @@ describe("what a plugin adds", () => {
     expect(lines.find((line) => line.kind === "importers")?.to).toBeUndefined();
   });
 
+  it("counts a service the assistant can run on, on the card and in the details", () => {
+    const contributes = { ...none(), assistantProviders: ["Gemini"] };
+
+    expect(contributionLines(contributes, null, { listNames: false })).toEqual([{ kind: "assistantProviders", text: "1 service the assistant can run on", to: "/settings#assistant", where: "App settings › Assistant" }]);
+    expect(contributionLines(contributes, null)[0]?.text).toBe("1 service the assistant can run on: Gemini");
+    expect(contributionLines({ ...none(), assistantProviders: ["Gemini", "Quill"] }, null, { listNames: false })[0]?.text).toBe("2 services the assistant can run on");
+  });
+
   it("leaves site screens unlinked when no site is at hand, and shortens long lists", () => {
     const lines = contributionLines({ ...none(), scriptIntegrations: ["GTM", "GA4", "Meta Pixel", "Hotjar", "Clarity"], hooks: ["afterPublish"] }, null);
     expect(lines[0]).toEqual({ kind: "scriptIntegrations", text: "5 scripts: GTM, GA4, Meta Pixel and 2 more" });
