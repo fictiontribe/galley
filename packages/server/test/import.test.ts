@@ -324,8 +324,10 @@ describe("steps 2–4: plan, bring it over, report", () => {
     expect(plan.estimate!.high).toBeGreaterThan(plan.estimate!.low);
     const started = (await api<ImportRebuildStatus>("POST", `/api/sites/${site.id}/import/rebuild-all`, {})).body;
     let status = started;
+    // Each page is a whole assistant turn, and a busy CI runner has taken more than ten seconds over the two.
+    const giveUpAt = Date.now() + 50_000;
 
-    for (let i = 0; i < 200 && status.job.state === "running"; i += 1) {
+    while (status.job.state === "running" && Date.now() < giveUpAt) {
       await new Promise((resolve) => setTimeout(resolve, 50));
       status = (await api<ImportRebuildStatus>("GET", `/api/sites/${site.id}/import/rebuild-all/${started.job.id}`)).body;
     }
