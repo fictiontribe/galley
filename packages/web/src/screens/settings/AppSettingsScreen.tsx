@@ -499,6 +499,12 @@ function AssistantSection({ settings }: { settings: Settings }) {
   const [modelMark, modelSaved] = useSavedMark();
   const [effortMark, effortSaved] = useSavedMark();
   const anthropic = settings.secrets.find((secret) => secret.name === "anthropic");
+  const [serviceMark, serviceSaved] = useSavedMark();
+  // The built-in service, and each other one whose key is there. Without one of those there is no choice to show.
+  const services = managed ? [] : settings.ai.providers.filter((provider, index) => index === 0 || provider.configured).map((provider) => ({ value: provider.id, label: provider.label }));
+  /* i18n: App settings › Assistant: name of the setting for which AI company's models the assistant runs on, over a row of
+     choices such as Anthropic and Gemini (and their name for screen readers). Keep it short. */
+  const serviceLabel = intl.formatMessage({ id: "ft7y5hxr", defaultMessage: "Service" });
   /* i18n: App settings › Assistant: name of the setting for how much the assistant reads and thinks before it edits, over
      a row of four choices (and their name for screen readers). Keep it short. */
   const effortLabel = intl.formatMessage({ id: "qioniwr2", defaultMessage: "Effort" });
@@ -565,6 +571,17 @@ function AssistantSection({ settings }: { settings: Settings }) {
           // i18n: App settings › Assistant: hint under the field for the assistant's key. Anthropic is a company name; “API keys” is the name of a page in its console.
           hint={intl.formatMessage({ id: "r90qj082", defaultMessage: "Find it in your Anthropic console under API keys" })}
         />
+      ) : null}
+      {services.length > 1 ? (
+        <Field
+          label={serviceLabel}
+          group
+          aside={serviceMark}
+          // i18n: App settings › Assistant: hint under the choice of service the assistant runs on. Anthropic is a company name.
+          hint={intl.formatMessage({ id: "l1cuscxf", defaultMessage: "The assistant runs on one service at a time, billed to that service’s key. Translation and search descriptions always use Anthropic." })}
+        >
+          <SegmentedControl label={serviceLabel} options={services} value={settings.ai.provider} onChange={(provider) => void set({ ai: { provider } }, "service", serviceSaved)} />
+        </Field>
       ) : null}
       <fieldset className="app-fieldset app-models" aria-busy={saving === "model"} aria-describedby="model-prices">
         <legend className="g-label">

@@ -1,3 +1,4 @@
+import { assistantConnected } from "@/lib/assistant-connected";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useIntl } from "react-intl";
 import { Link, useNavigate } from "react-router-dom";
@@ -227,7 +228,7 @@ export function NewSiteScreen() {
   });
   const starters = useQuery(keys.starters(), () => api("GET /api/starters"));
   const settings = useQuery(keys.settings(), () => api("GET /api/settings"));
-  const keyReady = settings.data ? settings.data.secrets.some((secret) => secret.name === "anthropic" && secret.configured) : null;
+  const keyReady = settings.data ? assistantConnected(settings.data) : null;
   const [draft, setDraft] = useState<BriefDraft>(loadDraft);
   const [step, setStep] = useState<WizardStep>("name");
   const [problem, setProblem] = useState<string | null>(null);

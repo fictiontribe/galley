@@ -118,6 +118,8 @@ const CAPABILITY = {
   scriptIntegration: message({ id: "tkp901jw", defaultMessage: "Script integration" }),
   // i18n: Chip on a plugin's card in the Plugins screen's Directory: what it adds (a step that runs when the site is published). Keep it short.
   publishHook: message({ id: "ah93eqd7", defaultMessage: "Publish hook" }),
+  // i18n: Chip on a plugin's card in the Plugins screen's Directory: what it adds (an AI service the assistant can run on). Keep it short.
+  assistantService: message({ id: "e9y05ns0", defaultMessage: "Assistant service" }),
   // i18n: Chip on a plugin's card in the Plugins screen's Directory: what it adds (a setting for a key or token, kept secret). Keep it short.
   secretSetting: message({ id: "r8tzalcx", defaultMessage: "Secret setting" }),
   // i18n: Chip on a plugin's card in the Plugins screen's Directory: what it adds: where a form's submissions go (Glossary: Destination). Keep it short.
@@ -145,6 +147,22 @@ export const DIRECTORY_PLUGINS: readonly DirectoryPlugin[] = [
     packageName: "@galley/plugin-openrouter",
     origin: "built-in",
     sourceUrl: "https://github.com/fictiontribe/galley/tree/main/packages/plugins/openrouter",
+  },
+  {
+    id: "gemini",
+    name: "Gemini",
+    // i18n: One-line summary of the Gemini plugin, on its card in the Plugins screen's Directory. Gemini is the name of Google's AI models.
+    tagline: message({ id: "tso8wshr", defaultMessage: "Run the assistant on Google’s Gemini models." }),
+    // i18n: What the Gemini plugin does, on its card in the Plugins screen's Directory. Gemini and Google AI are product names; Settings is the app's settings screen.
+    description: message({ id: "iukyf7r0", defaultMessage: "Use your Google AI API key to run the assistant on Gemini instead of Anthropic. It is the same key that makes images, and you choose the service in Settings." }),
+    category: "ai-media",
+    kind: "official",
+    author: GALLEY,
+    icon: "image",
+    capabilities: [CAPABILITY.assistantService, CAPABILITY.secretSetting],
+    packageName: "@galley/plugin-gemini",
+    origin: "built-in",
+    sourceUrl: "https://github.com/fictiontribe/galley/tree/main/packages/plugins/gemini",
   },
   {
     id: "shopify",
