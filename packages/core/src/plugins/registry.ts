@@ -626,6 +626,8 @@ export function createPluginRegistry(options: PluginRegistryOptions = {}): Plugi
         entry.plugin = null;
         entry.problems.push(`Another plugin called “${name}” is already loaded from the same place, so this copy was skipped.`);
       }
+      // What a built-in plugin reads its settings from is off limits to the plugins that aren't built in.
+      if (entry.source === "builtin" && entry.plugin) options.settings?.reserveEnv?.((entry.plugin.settings ?? []).flatMap((field) => field.env ?? []));
       entries.push(entry);
       if (starting) void starting.then(() => startEntry(entry));
       emit();

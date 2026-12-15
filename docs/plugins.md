@@ -726,9 +726,13 @@ always wins and the app can't change it. Values are checked against
 `pattern` when saved.
 
 A plugin's secrets are stored under its own name, so no plugin reads
-another's. Built-in plugins alone may give a secret a shared name; the
-OpenRouter plugin keeps its key as `openrouter`, with `OPENROUTER_API_KEY`
-taking precedence:
+another's. A plugin that isn't built in doesn't read the app's own variables
+either (`ANTHROPIC_API_KEY` and the other keys Settings keeps, or anything
+that starts with `GALLEY_`), nor a variable a built-in plugin reads its
+settings from, such as `OPENROUTER_API_KEY`: its `env` list skips them.
+Built-in plugins alone may give a secret a shared name; the OpenRouter
+plugin keeps its key as `openrouter`, with `OPENROUTER_API_KEY` taking
+precedence:
 
 <!-- include: packages/plugins/openrouter/src/index.ts#settings -->
 ```ts

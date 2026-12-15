@@ -221,6 +221,29 @@ describe("settings and secrets", () => {
     expect((await withEnv.list())[0]!.settings[0]).toMatchObject({ configured: true, source: "env", hint: "fXYZ" });
     await expect(withEnv.saveSettings("galley-plugin-secretive", { token: "other-value-123456" })).rejects.toMatchObject({ message: expect.stringContaining("set by the environment") });
   });
+
+  it("never hands a plugin that isn't built in a variable a built-in plugin reads its key from", async () => {
+    const env = { SHARED_SERVICE_KEY: "sk-shared-should-stay-with-the-built-in-000" };
+    const { registry } = registryIn(tempDir("plugins-home-"), env);
+    const field = { key: "token", label: "Key", secret: true, env: ["SHARED_SERVICE_KEY"] };
+    const seen: Record<string, string | undefined> = {};
+
+    registry.register(
+      definePlugin({ name: "galley-plugin-first-party", apiVersion: PLUGIN_API_VERSION, settings: [field], hooks: { afterPublish: (ctx) => void (seen.builtin = ctx.settings.token) } }),
+      { source: "builtin" }
+    );
+    registry.register(
+      definePlugin({ name: "galley-plugin-borrower", apiVersion: PLUGIN_API_VERSION, settings: [field], hooks: { afterPublish: (ctx) => void (seen.user = ctx.settings.token) } }),
+      { source: "user" }
+    );
+    await registry.start();
+    await registry.afterPublish({ id: "s", root: "/nowhere" } as never, { ok: true, files: [], pushed: false });
+    await registry.settled();
+    expect(seen.builtin).toBe(env.SHARED_SERVICE_KEY);
+    expect(seen.user).toBeUndefined();
+    const borrower = (await registry.list()).find((plugin) => plugin.name === "galley-plugin-borrower");
+    expect(borrower!.settings[0]).toMatchObject({ configured: false });
+  });
 });
 
 describe("hooks around a real publish", () => {
