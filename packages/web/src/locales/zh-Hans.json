@@ -3915,6 +3915,10 @@
     "message": "此站点已关闭 AI。",
     "source": "33042c1f"
   },
+  "e9krrlur": {
+    "message": "首页置顶",
+    "source": "805740cd"
+  },
   "ea1085z9": {
     "message": "要连接 {provider} 吗？",
     "source": "dae85de7"

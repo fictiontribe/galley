@@ -7,7 +7,7 @@ import { afterAll, describe, expect, it } from "vitest";
 
 import { buildEntry, collectionForPath, detectSite, entryUrl, hashContent, listEntries, normalizeSlug, pathForSlug, readEntry, slugForPath } from "../../src/content/index";
 import { GalleyError } from "../../src/errors";
-import type { ChangeStatus } from "../../src/types";
+import type { ChangeStatus, EntryQuery } from "../../src/types";
 import { ASTRO } from "./helpers";
 
 // Speed limits are for a quiet laptop; a shared CI runner or a busy machine gets room, and the test still fails if the work stops scaling.
@@ -106,7 +106,17 @@ describe("listEntries", () => {
   });
 
   it("excludes files a more specific collection owns", async () => {
-    expect((await listEntries(ASTRO, model, "pages")).items.map((item) => item.slug).sort()).toEqual(["about", "index", "pricing"]);
+    expect((await listEntries(ASTRO, model, "pages")).items.map((item) => item.slug)).toEqual(["index", "about", "pricing"]);
+  });
+
+  it("puts the homepage first before pagination and respects explicit sorting and filters", async () => {
+    const slugs = async (query: EntryQuery) =>
+      (await listEntries(ASTRO, model, "pages", query)).items.map((item) => item.slug);
+
+    expect(await slugs({ limit: 1 })).toEqual(["index"]);
+    expect(await slugs({ offset: 1 })).toEqual(["about", "pricing"]);
+    expect(await slugs({ sort: "title" })).toEqual(["about", "index", "pricing"]);
+    expect(await slugs({ search: "pricing" })).toEqual(["pricing"]);
   });
 
   it("throws not-found for an unknown collection", async () => {
