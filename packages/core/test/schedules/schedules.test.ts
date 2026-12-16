@@ -332,6 +332,96 @@ describe("ScheduleService", () => {
     }
   });
 
+  it("finds a release whose changes were published just before a stop already published on Try again, and only deploys it", async () => {
+    const { root, home, site, events, git } = await makeSite();
+
+    try {
+      const target = "src/content/pages/about.md";
+      const released = `${readFileSync(join(root, target), "utf8")}\nRelease copy.\n`;
+
+      writeFileSync(join(root, target), released, "utf8");
+      const clock = new Date("2026-12-01T12:00:00.000Z");
+      let deploys = 0;
+      const deploySite = async () => {
+        deploys += 1;
+        return { url: "https://example.pages.dev" };
+      };
+      const created = await createScheduleService({ home, events, now: () => clock }).create(site, { message: "Launch", paths: [target], scheduledAt: "2026-12-01T13:00:00.000Z", deployAfterPublish: true });
+
+      writeFileSync(join(root, target), released, "utf8");
+      git("commit", "-qam", "Launch");
+      const head = git("rev-parse", "HEAD").trim();
+      const file = join(home, "schedules", `${site.id}.json`);
+      const stored = JSON.parse(readFileSync(file, "utf8")) as { schedules: Array<{ state: string }> };
+
+      stored.schedules[0]!.state = "publishing";
+      writeFileSync(file, JSON.stringify(stored), "utf8");
+      const restarted = createScheduleService({ home, events, now: () => clock, deploySite });
+
+      await restarted.reconcile();
+      expect(await restarted.list(site)).toMatchObject([{ id: created.id, state: "failed", failedStep: "publish" }]);
+      const again = await restarted.runNow(site, created.id);
+
+      expect(again).toMatchObject({ state: "published", commit: head, deployUrl: "https://example.pages.dev" });
+      expect(again.error).toBeUndefined();
+      expect(deploys).toBe(1);
+      expect(git("rev-list", "--count", "HEAD").trim()).toBe("2");
+    } finally {
+      await site.dispose();
+    }
+  });
+
+  it("at a server's start, records a release whose changes were published just before a stop as published, or failed at its deploy when it was to deploy", async () => {
+    const { root, home, site, events, git } = await makeSite();
+
+    try {
+      const quiet = "src/content/pages/about.md";
+      const deployed = "src/content/pages/contact.md";
+      const cut = "src/content/pages/index.md";
+      const contents = new Map<string, string>();
+
+      for (const path of [quiet, deployed, cut]) {
+        contents.set(path, `${readFileSync(join(root, path), "utf8")}\nRelease copy.\n`);
+        writeFileSync(join(root, path), contents.get(path)!, "utf8");
+      }
+      const clock = new Date("2026-12-01T12:00:00.000Z");
+      let deploys = 0;
+      const deploySite = async () => {
+        deploys += 1;
+        return { url: "https://example.pages.dev" };
+      };
+      const first = createScheduleService({ home, events, now: () => clock });
+      const a = await first.create(site, { paths: [quiet], scheduledAt: "2026-12-01T13:00:00.000Z", deployAfterPublish: false });
+      const b = await first.create(site, { paths: [deployed], scheduledAt: "2026-12-01T13:00:00.000Z", deployAfterPublish: true });
+      const c = await first.create(site, { paths: [cut], scheduledAt: "2026-12-01T13:00:00.000Z", deployAfterPublish: false });
+
+      for (const path of [quiet, deployed]) writeFileSync(join(root, path), contents.get(path)!, "utf8");
+      git("add", quiet, deployed);
+      git("commit", "-qm", "Launch");
+      const head = git("rev-parse", "HEAD").trim();
+      const file = join(home, "schedules", `${site.id}.json`);
+      const stored = JSON.parse(readFileSync(file, "utf8")) as { schedules: Array<{ state: string }> };
+
+      for (const item of stored.schedules) item.state = "publishing";
+      writeFileSync(file, JSON.stringify(stored), "utf8");
+      const restarted = createScheduleService({ home, events, now: () => clock, deploySite, registry: { get: async (id) => (id === site.id ? site : null) } });
+      const stopped = `${PRODUCT.name} stopped while this was going live. Try again.`;
+
+      await restarted.reconcile();
+      const byId = new Map((await restarted.list(site)).map((item) => [item.id, item]));
+
+      expect(byId.get(a.id)).toMatchObject({ state: "published", commit: head, publishedAt: clock.toISOString() });
+      expect(byId.get(a.id)!.failedStep).toBeUndefined();
+      expect(byId.get(b.id)).toMatchObject({ state: "failed", failedStep: "deploy", commit: head, error: stopped });
+      expect(byId.get(c.id)).toMatchObject({ state: "failed", failedStep: "publish", error: stopped });
+      expect(deploys).toBe(0);
+      expect(await restarted.runNow(site, b.id)).toMatchObject({ state: "published", commit: head, deployUrl: "https://example.pages.dev" });
+      expect(deploys).toBe(1);
+    } finally {
+      await site.dispose();
+    }
+  });
+
   it("keeps both of two releases created at the same moment by two processes", async () => {
     const { root, home, site } = await makeSite();
 

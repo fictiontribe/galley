@@ -48,9 +48,11 @@ export interface ScheduleService {
   runDueForSite(site: SiteService, now?: Date, options?: ScheduleRunOptions): Promise<ScheduledRelease[]>;
   runDueAll(now?: Date, options?: ScheduleRunOptions): Promise<ScheduledRelease[]>;
   /**
-   * Fails every release a stopped process left publishing, so it can be tried
-   * again. For a server's start, before any release runs; a second run
-   * changes nothing. Returns the releases it failed.
+   * Settles every release a stopped process left publishing: published when
+   * its changes went out and it wasn't to be deployed (known only with a
+   * registry to look at the site), failed otherwise, so it can be tried
+   * again. For a server's start; a second run changes nothing. Returns the
+   * releases it failed.
    */
   reconcile(): Promise<ScheduledRelease[]>;
   setupWorkflow(site: SiteService, cron?: string): Promise<ScheduleWorkflowResult>;
@@ -58,7 +60,7 @@ export interface ScheduleService {
 
 export interface ScheduleServiceOptions {
   home?: string;
-  registry?: SiteRegistry;
+  registry?: Pick<SiteRegistry, "get">;
   settings?: Pick<SettingsService, "get">;
   events?: EventBus;
   /** Optional hook invoked after a scheduled publish succeeds when `deployAfterPublish` is true. Resolves when the deploy is done; throws when it failed. */
@@ -208,6 +210,21 @@ function alreadyLive(): GalleyError {
   return new GalleyError("invalid", say({ id: "p0cixqe0", defaultMessage: "This release is already live. Only its deploy failed, so it can't be rescheduled or put back in Proof." }));
 }
 
+/**
+ * The published version, when every file of the release already is in it as
+ * the release has it (a publish that went through just before a stop). Null
+ * otherwise.
+ */
+async function publishedAlready(site: SiteService, files: ScheduledFileSnapshot[]): Promise<string | null> {
+  for (const file of files) {
+    const base = await site.readBase(file.path);
+    const same = file.status === "deleted" ? base === null : base !== null && Buffer.from(file.contentBase64 ?? "", "base64").equals(base);
+
+    if (!same) return null;
+  }
+  return (await site.gitStatus()).lastCommit?.commit ?? null;
+}
+
 /** A failure in words for the release's reason: the error's own sentence when it has one. */
 function sentenceOf(error: unknown): string {
   return speak(saidOf(error, english(error instanceof Error ? error.message : String(error))));
@@ -256,6 +273,9 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
 
     if (!schedule) return null;
     if (schedule.failedStep === "deploy") return deploy(site, schedule.id);
+    const live = await publishedAlready(site, schedule.files).catch(() => null);
+
+    if (live) return wentLive(site, schedule, live);
     const guard = runOptions?.canPublish ?? options.canPublishSchedule;
     // The working tree's own copies of the release's files, put back should the publish fail, so no edit is lost.
     const backup = new Map<string, Buffer | null>();
@@ -312,7 +332,12 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       return settle(site.id, schedule.id, { state: "failed", failedStep: "publish", error: sentenceOf(error) });
     }
     options.events?.emit({ type: "changes.updated", siteId: site.id, paths, origin: "publish" });
-    const published = { publishedAt: now().toISOString(), ...(result.commit ? { commit: result.commit } : {}) };
+    return wentLive(site, schedule, result.commit);
+  }
+
+  /** Records the release published at `commit`, then deploys it when it is to be deployed. */
+  async function wentLive(site: SiteService, schedule: ScheduledRelease, commit: string | undefined): Promise<ScheduledRelease> {
+    const published = { publishedAt: now().toISOString(), ...(commit ? { commit } : {}) };
 
     if (!schedule.deployAfterPublish || !options.deploySite) return settle(site.id, schedule.id, { ...published, state: "published", error: undefined, failedStep: undefined });
     // Kept before the deploy: should this process stop during it, the release is known to be live.
@@ -537,22 +562,29 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
 
       for (const siteId of await store.listAllSiteIds()) {
         try {
+          const site = (await options.registry?.get(siteId).catch(() => null)) ?? null;
+
           for (const item of await store.list(siteId)) {
             if (item.state !== "publishing") continue;
-            const settled = await change(siteId, item.id, (current) =>
-              current?.state === "publishing"
-                ? {
-                    ...current,
-                    state: "failed" as const,
-                    // A release with a commit is live: only its deploy was cut short.
-                    failedStep: current.commit ? ("deploy" as const) : ("publish" as const),
-                    // i18n: Why a scheduled release failed: it was going live when the editor's server stopped or restarted. {product} is the app's name. Try again is the button beside it.
-                    error: speak(say({ id: "ntzvrgy9", defaultMessage: "{product} stopped while this was going live. Try again." }, { product: PRODUCT.name })),
-                  }
-                : null
-            );
+            // A publish that went through just before the stop, its commit not noted yet.
+            const live = !item.commit && site ? await publishedAlready(site, item.files).catch(() => null) : null;
+            const settled = await change(siteId, item.id, (current) => {
+              if (current?.state !== "publishing") return null;
+              const found = !current.commit && live ? { commit: live, publishedAt: now().toISOString() } : {};
 
-            if (settled) failed.push(settled);
+              if (live && !(current.deployAfterPublish && options.deploySite)) return { ...current, ...found, state: "published" as const, error: undefined, failedStep: undefined };
+              return {
+                ...current,
+                ...found,
+                state: "failed" as const,
+                // A release with a commit is live: only its deploy was cut short.
+                failedStep: current.commit || live ? ("deploy" as const) : ("publish" as const),
+                // i18n: Why a scheduled release failed: it was going live when the editor's server stopped or restarted. {product} is the app's name. Try again is the button beside it.
+                error: speak(say({ id: "ntzvrgy9", defaultMessage: "{product} stopped while this was going live. Try again." }, { product: PRODUCT.name })),
+              };
+            });
+
+            if (settled?.state === "failed") failed.push(settled);
           }
         } catch (error) {
           log(`scheduled releases of ${siteId} couldn't be checked: ${error instanceof Error ? error.message : String(error)}`);
