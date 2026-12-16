@@ -7,7 +7,8 @@
 // scripts/rehearse/embedded.mjs), so a step can pass it ServerOptions the
 // command line can't. Cleo Martin (owner) signs in and runs first run over
 // raw HTTP. The starter's installed packages are linked into the site, so the
-// preview starts without installing.
+// preview starts without installing. The page's hero is seeded with a `_key`
+// and one other version of the section (`_variants`), written by hand.
 //
 //   GALLEY_PLAYWRIGHT_CORE=<a playwright-core package folder> npx tsx scripts/rehearse-personalization.mjs [--step <name>] [--keep]
 //
@@ -33,7 +34,8 @@ import { Failed, ROOT, check, createHarness, expectStatus, freePort, waitFor } f
  * @typedef {{ name: string; email: string; role: "owner" | "editor" }} Person
  * @typedef {{ type: string; [key: string]: unknown }} Section
  * @typedef {{ who: Who; kind: "console error" | "page error" | "failed request" | "answer"; text: string }} Problem
- * @typedef {{ origin: string; siteId: string; page(who: Who): import("playwright-core").Page; sections(): Promise<Section[]>; previewReady(): Promise<number> }} Ctx
+ * @typedef {import("./rehearse/hosted.mjs").Browser} Browser
+ * @typedef {{ origin: string; siteId: string; owner: Browser; page(who: Who): import("playwright-core").Page; sections(): Promise<Section[]>; previewReady(): Promise<number> }} Ctx  `owner` is Cleo, over raw HTTP.
  * @typedef {{ name: string; run(ctx: Ctx): Promise<string | void> }} Step  What `run` returns is said after the step's name.
  */
 
@@ -48,6 +50,24 @@ const STARTER = "starters/astro-starter";
 const PAGE = { file: "src/content/pages/about.md", url: "/about/" };
 /** A cold Vite start, with nothing cached yet. */
 const PREVIEW_MS = 180_000;
+/** The page's hero, written by hand with a `_key` and one other version of the section. */
+const HERO_KEY = "about-hero";
+const VERSION_HEADING = "Welcome back to the studio.";
+const KEYED_HERO = [
+  "  - type: hero",
+  `    _key: ${HERO_KEY}`,
+  "    _variants:",
+  "      - audience: returning",
+  "        fields:",
+  `          heading: ${VERSION_HEADING}`,
+  '        writtenAgainst: "0000000000000000"',
+].join("\n");
+
+/** The seeded page with KEYED_HERO in place of its hero's first line. */
+function withKeyedHero(text) {
+  check(text.includes("\n  - type: hero\n"), `${PAGE.file} in ${STARTER} has no hero section to give a _key`);
+  return text.replace("\n  - type: hero\n", `\n${KEYED_HERO}\n`);
+}
 
 /** The proposed frame's sections, as the page marks them: each one's type, in order. */
 function frameTypes(page) {
@@ -87,6 +107,43 @@ const STEPS = [
 
       check(new URL(frame?.url() ?? "about:blank").pathname === PAGE.url, `the preview shows ${frame?.url()}, expected ${PAGE.url}`);
       return `${types.length} sections: ${types.join(", ")}`;
+    },
+  },
+  {
+    name: "section-keys-stay-out",
+    async run({ siteId, owner, page, sections }) {
+      const entry = `/api/sites/${siteId}/entry?path=${encodeURIComponent(PAGE.file)}`;
+      // What Proof lists.
+      const pending = async () => expectStatus(await owner.call("GET", `/api/sites/${siteId}/changes`), 200, "the pending changes").body.files;
+      const before = await sections();
+      const types = before.map((section) => section.type);
+      const [hero] = before;
+
+      check(hero._key === HERO_KEY && Array.isArray(hero._variants) && hero._variants.length === 1, `the hero reads back as ${JSON.stringify(hero)}`);
+      const shown = await page("ben").frameLocator('iframe[name="galley-preview"]').locator("body").innerText();
+
+      check(!shown.includes(VERSION_HEADING), "the preview shows the other version's heading");
+      const opened = await pending();
+
+      check(opened.length === 0, `opening a page with a keyed section left changes in ${opened.map((file) => file.path).join(", ")}`);
+      // A whole copy of the hero, as anything that sends a section's every key might write it.
+      expectStatus(await owner.call("PATCH", entry, { ops: [{ op: "insert", path: ["sections"], index: 1, value: hero }] }), 200, "inserting a copy of the hero");
+      const copy = (await sections())[1];
+
+      check(typeof copy._key === "string" && copy._key !== HERO_KEY, `the copy's _key is ${JSON.stringify(copy._key)}, and the hero's is ${HERO_KEY}`);
+      check(JSON.stringify(copy._variants) === JSON.stringify(hero._variants), `the copy has _variants ${JSON.stringify(copy._variants)}`);
+      await frameShows(page("ben"), [types[0], ...types], "the preview with the copy");
+      const rows = (await pending()).flatMap((file) => file.fieldChanges ?? []);
+      const said = rows.map((row) => `${row.kind} ${row.label}`).join("; ");
+
+      check(rows.length === 1 && rows[0].kind === "added", `Proof reads the copy as: ${said}`);
+      expectStatus(await owner.call("PATCH", entry, { ops: [{ op: "remove", path: ["sections"], index: 1 }] }), 200, "removing the copy");
+      const left = await pending();
+
+      check(left.length === 0, `removing the copy left changes in ${left.map((file) => file.path).join(", ")}`);
+      // The next step starts from a settled preview.
+      await frameShows(page("ben"), types, "the preview without the copy");
+      return `the copy got _key ${copy._key}, and Proof read it as "${said}"`;
     },
   },
   {
@@ -184,7 +241,10 @@ function loadPlaywright() {
 /** The server, the site with the starter's packages, Ben, and his signed-in page. */
 async function setup() {
   const tracked = harness.git(["ls-files", "-z", STARTER], ROOT).split("\0").filter(Boolean);
-  const bare = harness.siteRepository(Object.fromEntries(tracked.map((path) => [path.slice(STARTER.length + 1), readFileSync(join(ROOT, path))])));
+  const files = Object.fromEntries(tracked.map((path) => [path.slice(STARTER.length + 1), readFileSync(join(ROOT, path))]));
+
+  files[PAGE.file] = withKeyedHero(String(files[PAGE.file]));
+  const bare = harness.siteRepository(files);
   const home = join(harness.scratch, "install");
   const port = await freePort();
   const origin = `http://cms.localhost:${port}`;
@@ -227,6 +287,7 @@ async function setup() {
   return {
     origin,
     siteId,
+    owner: cleo,
     page: (who) => pages[who],
     async sections() {
       const entry = expectStatus(await cleo.call("GET", `/api/sites/${siteId}/entry?path=${encodeURIComponent(PAGE.file)}`), 200, `reading ${PAGE.file}`);
