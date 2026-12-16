@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PassThrough } from "node:stream";
 import { fileURLToPath } from "node:url";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { MCP_CLIENTS } from "@galley/mcp";
 import { openSingleSite } from "@galley/server";
 import type { Io } from "../src/io";
@@ -221,5 +221,49 @@ describe("galley mcp (serving)", () => {
     expect(await running).toBe(0);
     expect(disposed).toBe(true);
     expect(stderr.join("\n")).toContain("read-only");
+  });
+
+  it("keeps scheduled releases in the site's own store, so one process has one", async () => {
+    const root = site("store-site");
+    const stdin = new PassThrough();
+    const stdout = new PassThrough();
+    const frames: string[] = [];
+    let listed = 0;
+
+    stdout.on("data", (chunk: Buffer) => frames.push(...chunk.toString("utf8").split("\n").filter(Boolean)));
+    const { io } = testIo({
+      stdio: { stdin, stdout },
+      openSite: async (options) => {
+        const engine = await openSingleSite({ ...options, watch: false });
+
+        return {
+          ...engine,
+          scheduleStore: {
+            ...engine.scheduleStore,
+            list: (siteId) => {
+              listed += 1;
+              return engine.scheduleStore.list(siteId);
+            },
+          },
+        };
+      },
+    });
+    const running = main(["mcp", root, "--read-only"], io);
+    const reply = (id: number) =>
+      vi.waitFor(() => {
+        const frame = frames.map((line) => JSON.parse(line) as Record<string, any>).find((message) => message.id === id);
+
+        if (!frame) throw new Error(`no reply ${id} yet`);
+        return frame;
+      });
+
+    stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "t", version: "1" } } })}\n`);
+    await reply(1);
+    stdin.write(`${JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" })}\n`);
+    stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "list_schedules", arguments: {} } })}\n`);
+    expect((await reply(2)).result.isError).toBeFalsy();
+    expect(listed).toBe(1);
+    stdin.end();
+    expect(await running).toBe(0);
   });
 });

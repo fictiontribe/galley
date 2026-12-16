@@ -14,6 +14,7 @@ import { realpathSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve, sep } from "node:path";
 import { PRODUCT, VERSION } from "@galley/core/brand";
+import { createScheduleService } from "@galley/core/schedules";
 import type { AgentMode } from "@galley/core/types";
 import { clientConfig, CLIENT_TITLES, createMcpServer, ensureMcpToken, MCP_CLIENTS, serveStdio, singleSite, type ConfigRequest, type McpClient } from "@galley/mcp";
 import { defaultHome, loadBrand, looksLikeSite, openSingleSite } from "@galley/server";
@@ -227,7 +228,8 @@ async function serveCommand(argv: string[], io: Io): Promise<number> {
       allowPublish,
       readOnly,
       ...(settings?.images.provider ? { images: engine.images } : {}),
-      home: homeOf(io),
+      // One store in this process: the one the site reads its holds from.
+      schedules: createScheduleService({ home: homeOf(io), store: engine.scheduleStore, settings: engine.settings, events: engine.events }),
       transport: "stdio",
       brand: { name: brand.productName, version: VERSION },
       siteRoot: engine.site.root,

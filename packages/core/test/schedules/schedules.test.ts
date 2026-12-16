@@ -6,8 +6,9 @@ import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PRODUCT } from "../../src/brand";
 import { GalleyError } from "../../src/errors";
-import { asEngine, BUILD_MODE_REFUSAL, SITE_SETTINGS_REFUSAL, withCaller } from "../../src/install/caller";
+import { asEngine, SITE_SETTINGS_REFUSAL, withCaller } from "../../src/install/caller";
 import { pidSpace } from "../../src/install/lock";
+import { ROLE_REFUSAL } from "../../src/install/route-access";
 import { createEventBus, createSiteService } from "../../src/site";
 import { createScheduleService, createScheduleStore, heldIn, isEntryLiveAt, normalizeFutureSchedule, parsePublishAt, releaseTime, renderScheduleWorkflow, type ScheduledRelease, type ScheduleStore } from "../../src/schedules";
 import { releasesOf, RELEASES } from "../../src/site/releases";
@@ -558,6 +559,28 @@ describe("ScheduleService", () => {
     }
   });
 
+  it("names a release by the files it keeps when one was published meanwhile", async () => {
+    const { root, home, site } = await makeSite();
+
+    try {
+      const kept = "src/content/pages/about.md";
+      const published = "src/content/pages/contact.md";
+
+      for (const path of [kept, published]) writeFileSync(join(root, path), `${readFileSync(join(root, path), "utf8")}\nScheduled copy.\n`, "utf8");
+      // Read before the other file was published, as a second person's screen might have.
+      const stale = await site.changes();
+
+      expect(await site.publish({ message: "Contact", paths: [published] })).toMatchObject({ ok: true });
+      const behind = { ...site, [RELEASES]: releasesOf(site), changes: async () => stale };
+      const created = await createScheduleService({ home, now: () => new Date("2026-12-01T12:00:00.000Z") }).create(behind, { paths: [kept, published], scheduledAt: "2026-12-02T12:00:00.000Z" });
+
+      expect(created.files.map((file) => file.path)).toEqual([kept]);
+      expect(created.message).toBe(stale.files.find((file) => file.path === kept)?.summary || `Update ${kept}`);
+    } finally {
+      await site.dispose();
+    }
+  });
+
   it("a second release on a held path is refused with the first one's time", async () => {
     const { root, home, site } = await makeSite();
 
@@ -731,7 +754,7 @@ describe("ScheduleService", () => {
       expect(await schedules.list(site)).toHaveLength(0);
       writeFileSync(cfgPath, origCfg, "utf8");
 
-      // 3. Contributor cannot schedule build-mode files (e.g. src/components/*).
+      // 3. Contributor cannot schedule, build-mode files (e.g. src/components/*) included: scheduling needs publish.
       const buildFile = "src/components/ScheduleTest.astro";
 
       writeFileSync(join(root, buildFile), "<p>hi</p>\n", "utf8");
@@ -743,7 +766,7 @@ describe("ScheduleService", () => {
             holdOutOfWorkingTree: false,
           })
         )
-      ).rejects.toMatchObject({ code: "forbidden", message: englishOf(BUILD_MODE_REFUSAL) });
+      ).rejects.toMatchObject({ code: "forbidden", message: englishOf(ROLE_REFUSAL) });
       rmSync(join(root, buildFile), { force: true });
 
       // 4. Symlinks are refused during create and execution.
@@ -1410,6 +1433,26 @@ describe("releases an earlier version saved", () => {
 
       expect(changes.held?.map((held) => [held.path, held.releaseId])).toEqual([[about, "sched-a"]]);
       expect(changes.files.map((change) => change.path)).toEqual([contact]);
+    } finally {
+      await open.dispose();
+    }
+  });
+
+  it("refuses someone who can't publish before upgrading or reading anything", async () => {
+    const { root, home, site: open, events, original } = await site();
+
+    try {
+      const file = saveEarlier(home, [earlier("sched-a", "2026-12-01T13:00:00.000Z", [[about, `${original(about)}\nScheduled copy.\n`]])]);
+      const saved = readFileSync(file, "utf8");
+      const schedules = createScheduleService({ home, events, now: () => new Date("2026-12-01T12:00:00.000Z") });
+
+      writeFileSync(join(root, contact), `${original(contact)}\nPending.\n`, "utf8");
+      await expect(withCaller({ accountId: "contrib-1", role: "contributor" }, () => schedules.create(open, { paths: [contact], scheduledAt: "2026-12-02T12:00:00.000Z" }))).rejects.toMatchObject({
+        code: "forbidden",
+        message: englishOf(ROLE_REFUSAL),
+      });
+      expect(readFileSync(file, "utf8")).toBe(saved);
+      expect(readFileSync(join(root, about), "utf8")).toBe(original(about));
     } finally {
       await open.dispose();
     }

@@ -11,7 +11,10 @@ export interface ScheduledFileSnapshot {
   summary?: string;
   /** Base64 file bytes the release puts live (omitted when status === "deleted"). */
   contentBase64?: string;
-  /** The published version's file id at the path when it was scheduled; null when the path wasn't there. */
+  /**
+   * The published version's file id at the path when it was scheduled; null when the path wasn't there.
+   * With `sealed`, absent only from a release an earlier version saved: such a release can't run.
+   */
   base?: string | null;
   /** The id of the file as scheduled (as git would store it, so the site's line-ending rules apply); null for a deletion. */
   sealed?: string | null;

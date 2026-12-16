@@ -332,6 +332,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
     list: (site) => store.list(site.id),
 
     async create(site, input) {
+      requireLevel("publish");
       const checkedTime = normalizeFutureSchedule(input.scheduledAt, now());
 
       if (!checkedTime.ok) throw new GalleyError("invalid", checkedTime.message);
@@ -351,10 +352,8 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
 
       // Who may change these files is asked before anything is sealed or saved.
       guardVersionPaths(paths, model.writable);
-      requireLevel("publish");
       const author = await resolveAuthor(site, options.settings);
       const caller = currentCaller();
-      const defaultMessage = inSharedLanguage(() => (selected.length === 1 ? selected[0]!.summary || speak(updateOne(selected[0]!.path)) : speak(scheduledUpdate(selected.length))));
       const id = `sched-${randomUUID().slice(0, 8)}`;
       const summaries = new Map(selected.map((file) => [file.path, file.summary]));
 
@@ -365,13 +364,14 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
           const files = sealed.filter((file) => file.sealed !== file.base);
 
           if (files.length === 0) throw nothingSelected();
+          const only = files.length === 1 ? files[0]! : null;
           const release: ScheduledRelease = {
             id,
             siteId: site.id,
             createdAt: now().toISOString(),
             scheduledAt: checkedTime.iso,
             ...(input.timezone?.trim() ? { timezone: input.timezone.trim() } : {}),
-            message: input.message?.trim() || defaultMessage,
+            message: input.message?.trim() || inSharedLanguage(() => (only ? summaries.get(only.path) || speak(updateOne(only.path)) : speak(scheduledUpdate(files.length)))),
             author,
             ...(caller?.accountId ? { createdByAccountId: caller.accountId } : {}),
             ...(files.some((file) => isSiteSettingsPath(file.path)) ? { touchesSiteSettings: true } : {}),
