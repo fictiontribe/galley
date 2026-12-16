@@ -376,21 +376,24 @@ describe("ScheduleService", () => {
   });
 
   it("lists every held path under held with changed by file id", async () => {
-    const { root, home, site } = await makeSite();
+    const { root, home, site, git } = await makeSite();
 
     try {
       const kept = "src/content/pages/about.md";
       const edited = "src/content/pages/contact.md";
       const removed = "src/content/pages/index.md";
+      const lineEndings = "src/content/pages/pricing.md";
       const unrelated = "src/content/pages/elsewhere.md";
       const sealed = new Map<string, string>();
 
-      for (const path of [kept, edited, removed]) {
+      // Line endings become LF in a file's id: the same file with CRLF has other bytes, but the same id.
+      git("config", "core.autocrlf", "true");
+      for (const path of [kept, edited, removed, lineEndings]) {
         sealed.set(path, `${readFileSync(join(root, path), "utf8")}\nScheduled copy.\n`);
         writeFileSync(join(root, path), sealed.get(path)!, "utf8");
       }
       const created = await createScheduleService({ home, now: () => new Date("2026-12-01T12:00:00.000Z") }).create(site, {
-        paths: [kept, edited, removed],
+        paths: [kept, edited, removed, lineEndings],
         scheduledAt: "2026-12-02T12:00:00.000Z",
         timezone: "Europe/Lisbon",
       });
@@ -398,14 +401,17 @@ describe("ScheduleService", () => {
       writeFileSync(join(root, kept), sealed.get(kept)!, "utf8");
       writeFileSync(join(root, edited), `${sealed.get(edited)!}A later edit.\n`, "utf8");
       rmSync(join(root, removed), { force: true });
+      writeFileSync(join(root, lineEndings), sealed.get(lineEndings)!.replace(/\n/g, "\r\n"), "utf8");
       writeFileSync(join(root, unrelated), "---\ntitle: Elsewhere\n---\nNot scheduled.\n", "utf8");
       const changes = await site.changes();
       const holder = { releaseId: created.id, scheduledAt: "2026-12-02T12:00:00.000Z", timezone: "Europe/Lisbon" };
 
+      expect(readFileSync(join(root, lineEndings))).not.toEqual(Buffer.from(sealed.get(lineEndings)!));
       expect(changes.held).toEqual([
         { path: kept, ...holder, changed: false },
         { path: edited, ...holder, changed: true },
         { path: removed, ...holder, changed: true },
+        { path: lineEndings, ...holder, changed: false },
       ]);
       expect(changes.files.map((file) => file.path)).toEqual([unrelated]);
       expect(changes.totals.files).toBe(1);
@@ -631,25 +637,37 @@ describe("ScheduleService", () => {
     }
   });
 
-  it("scheduling and publishing all at once never publish a held path", async () => {
+  it("a publish that starts while a release is being sealed leaves its path out", async () => {
     const { root, home, site, git } = await makeSite();
 
     try {
       const held = "src/content/pages/about.md";
       const other = "src/content/pages/contact.md";
-      const schedules = createScheduleService({ home, now: () => new Date("2026-12-01T12:00:00.000Z") });
+      const store = createScheduleStore(home);
+      let sealing = () => {};
+      // Called inside the seal's hold of the save lock, before the release is saved.
+      const recording: ScheduleStore = {
+        ...store,
+        update(siteId, scheduleId, change) {
+          sealing();
+          return store.update(siteId, scheduleId, change);
+        },
+      };
+      const schedules = createScheduleService({ home, store: recording, now: () => new Date("2026-12-01T12:00:00.000Z") });
 
       for (const round of [1, 2, 3]) {
         writeFileSync(join(root, held), `${readFileSync(join(root, held), "utf8")}\nRound ${round}.\n`, "utf8");
         writeFileSync(join(root, other), `${readFileSync(join(root, other), "utf8")}\nRound ${round}.\n`, "utf8");
         const before = git("rev-parse", "HEAD").trim();
-        const [created, published] = await Promise.allSettled([schedules.create(site, { paths: [held], scheduledAt: "2026-12-02T12:00:00.000Z" }), site.publish({ message: `Round ${round}` })]);
-        const sent = published.status === "fulfilled" && published.value.ok ? published.value.files : [];
-        const kept = created.status === "fulfilled" ? created.value.files.map((file) => file.path) : [];
+        const sealed = new Promise<void>((resolve) => {
+          sealing = resolve;
+        });
+        const [created, published] = await Promise.all([schedules.create(site, { paths: [held], scheduledAt: "2026-12-02T12:00:00.000Z" }), sealed.then(() => site.publish({ message: `Round ${round}` }))]);
 
-        expect(kept.filter((path) => sent.includes(path)), `round ${round}`).toEqual([]);
-        if (kept.includes(held)) expect(git("diff", "--name-only", before, "HEAD", "--", held).trim(), `round ${round}`).toBe("");
-        if (created.status === "fulfilled") await schedules.cancel(site, created.value.id);
+        expect(created.files.map((file) => file.path), `round ${round}`).toEqual([held]);
+        expect(published, `round ${round}`).toMatchObject({ ok: true, files: [other] });
+        expect(git("diff", "--name-only", before, "HEAD", "--", held).trim(), `round ${round}`).toBe("");
+        await schedules.cancel(site, created.id);
       }
     } finally {
       await site.dispose();
@@ -1574,7 +1592,8 @@ describe("releases an earlier version saved", () => {
 
     try {
       const texts = new Map([about, contact].map((path) => [path, `${original(path)}\nScheduled copy.\n`]));
-      const file = saveEarlier(home, [earlier("sched-a", "2026-12-01T13:00:00.000Z", [[about, texts.get(about)!]]), earlier("sched-c", "2026-12-01T13:00:00.000Z", [[contact, texts.get(contact)!]])]);
+      const releases = [earlier("sched-a", "2026-12-01T13:00:00.000Z", [[about, texts.get(about)!]]), earlier("sched-c", "2026-12-01T13:00:00.000Z", [[contact, texts.get(contact)!]])];
+      const file = saveEarlier(home, releases);
 
       // As a stop part way through an upgrade leaves it: one file written back, the list not saved yet.
       writeFileSync(join(root, contact), texts.get(contact)!, "utf8");
@@ -1585,6 +1604,8 @@ describe("releases an earlier version saved", () => {
 
       expect(storedIn(file).schedules.map((release) => release.state)).toEqual(["scheduled", "scheduled"]);
       for (const path of [about, contact]) expect(readFileSync(join(root, path), "utf8")).toBe(texts.get(path));
+      // As a stop after every file was written back leaves it: the list still the earlier version's, so it is decided again.
+      saveEarlier(home, releases);
       await createScheduleService({ home, events, now: clock }).runDueForSite(open);
       expect(readFileSync(file, "utf8")).toBe(upgraded);
       for (const path of [about, contact]) expect(readFileSync(join(root, path), "utf8")).toBe(texts.get(path));
@@ -1593,7 +1614,7 @@ describe("releases an earlier version saved", () => {
     }
   });
 
-  it("a version-1 release can't run before it is upgraded", async () => {
+  it("a release left without file ids can't run, and Unschedule still works", async () => {
     const { home, site: open, events, original } = await site();
 
     try {
