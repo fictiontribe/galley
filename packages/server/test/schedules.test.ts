@@ -10,6 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ROUTE_ACCESS, roleMayCall } from "@galley/core/install/route-access";
 import type { ScheduledRelease, ScheduleWorkflowResult } from "@galley/core/schedules/types";
 import type { SiteDetail } from "@galley/core/types";
+import { createServices } from "../src/compose";
 import { startServer } from "../src/server";
 import type { RunningServer } from "../src/types";
 
@@ -158,4 +159,41 @@ describe("scheduled publishing HTTP routes", () => {
     expect(workflow.body.path).toBe(".github/workflows/galley-schedule.yml");
     expect(workflow.body.created).toBe(true);
   });
+
+  it("says why Try again can't deploy a release whose deploy failed, instead of calling it published", async () => {
+    const target = "src/content/pages/contact.md";
+
+    writeFileSync(join(siteRoot, target), `${readFileSync(join(siteRoot, target), "utf8")}\nDeployed later.\n`, "utf8");
+    const created = await api<ScheduledRelease>("POST", `/api/sites/${siteId}/schedules`, { paths: [target], scheduledAt: new Date(Date.now() + 86_400_000).toISOString() });
+    const file = join(tmp, "home", "schedules", `${siteId}.json`);
+    const stored = JSON.parse(readFileSync(file, "utf8")) as { schedules: Array<Record<string, unknown>> };
+
+    Object.assign(stored.schedules.find((item) => item.id === created.body.id)!, { state: "failed", failedStep: "deploy", commit: "0123456789abcdef0123456789abcdef01234567", deployAfterPublish: true, error: "The site's build failed." });
+    writeFileSync(file, JSON.stringify(stored), "utf8");
+    const again = await api<ScheduledRelease>("POST", `/api/sites/${siteId}/schedules/${created.body.id}/run`);
+
+    expect(again.body).toMatchObject({ state: "failed", failedStep: "deploy", error: "This site isn't set up to go online yet. Choose a host first." });
+  });
+});
+
+describe("a server's start", () => {
+  it("doesn't wait for the look at releases a stop left publishing before it serves", async () => {
+    const tmp = realpathSync(mkdtempSync(join(tmpdir(), "galley-srv-sched-start-")));
+    const home = join(tmp, "home");
+    const env = { PATH: process.env.PATH, HOME: tmp, GALLEY_DISABLE_USER_PLUGINS: "1" };
+    const services = await createServices({ home, sitesDir: join(tmp, "sites"), startersDir: join(tmp, "starters"), env });
+    let server: RunningServer | undefined;
+
+    services.schedules = { ...services.schedules!, reconcile: () => new Promise(() => undefined) };
+    try {
+      server = await Promise.race([
+        startServer({ port: 0, home, webDir: join(tmp, "no-ui"), env, services, notice: () => {} }),
+        new Promise<never>((_resolve, reject) => setTimeout(() => reject(new Error("The server waited for the look at stopped releases.")), 10_000)),
+      ]);
+      expect((await fetch(`${server.url}/api/meta`)).ok).toBe(true);
+    } finally {
+      await server?.close();
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  }, 30_000);
 });

@@ -643,6 +643,13 @@
       "src/features/content/CollectionScreen.tsx"
     ]
   },
+  "agbo6uuf": {
+    "message": "Not live yet",
+    "description": "Chip on a scheduled release whose changes were published (they are in Version history) but the live site wasn't updated with them. Short.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
+    ]
+  },
   "agcz8rd1": {
     "message": "Add language",
     "description": "Button on the Languages screen that opens the Add a language dialog (a content language of the site).",
@@ -2834,6 +2841,13 @@
       "src/features/content/CollectionScreen.tsx"
     ]
   },
+  "bqamvqrg": {
+    "message": "Try again",
+    "description": "Button on a scheduled release that failed: runs it again (only the deploy, when its changes were published and only the deploy failed). Short.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
+    ]
+  },
   "bqehg97q": {
     "message": "Move site",
     "description": "Button in the Move dialog: puts the site in the chosen group. Keep it short.",
@@ -3042,6 +3056,13 @@
     "description": "Button under an error in the step “Check the plan”: tries to make the plan (what will be created, and its cost) again. Keep it short.",
     "files": [
       "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
+  "buewa1ys": {
+    "message": "Couldn’t deploy",
+    "description": "Toast title on Proof when Try again on a scheduled release deployed it again and the deploy failed. Its changes are live already. Short.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
     ]
   },
   "buggnq9t": {
@@ -27823,6 +27844,13 @@
     "description": "Scripts, Consent: the line under “Ask visitors first” when it is Another consent tool.",
     "files": [
       "src/features/scripts/ConsentCard.tsx"
+    ]
+  },
+  "qu4nwfgo": {
+    "message": "These changes are published in Version history, but the live site wasn’t updated.",
+    "description": "Above the reason on a scheduled release whose changes were published but the live site wasn't updated with them. Version history is the list of published versions.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
     ]
   },
   "qu58t9c1": {

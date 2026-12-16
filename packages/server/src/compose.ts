@@ -136,7 +136,6 @@ export async function createServices(options: ServicesOptions): Promise<Services
       await videos.dispose();
       await pluginRegistry.dispose();
       redirects.dispose();
-      schedules.dispose();
       releaseActive();
     },
   });
@@ -184,14 +183,18 @@ export async function createServices(options: ServicesOptions): Promise<Services
     registry,
     settings,
     events,
-    deploySite: async (site) => {
-      const model = await site.model().catch(() => null);
+    deploySite: async (site, { retry }) => {
+      // After this run's own publish, a site with autoDeploy on is already deploying (deploy.afterPublish), and one without a host isn't deployed.
+      // A retry published nothing: it deploys, or fails with why it can't.
+      if (!retry) {
+        const model = await site.model().catch(() => null);
 
-      // When autoDeploy is on, onPublished already triggers deploy.afterPublish.
-      if (!model?.deploy || model.deploy.autoDeploy) return;
-      const job = await deploy.start(site, { kind: "production" });
+        if (!model?.deploy || model.deploy.autoDeploy) return;
+      }
+      // Waits for the deploy, so a failed build or upload fails the release instead of only reaching the log.
+      const deployment = await deploy.run(site, { kind: "production" });
 
-      return job.url ? { url: job.url } : undefined;
+      return { url: deployment.url };
     },
   });
   // After the registry: it follows list edits made through any part of the app (the assistant's entry tools, Undo).

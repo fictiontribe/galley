@@ -1,12 +1,15 @@
 /**
  * `galley schedule` — list scheduled releases or publish any that are due.
  */
-import { resolve } from "node:path";
+import { existsSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { PRODUCT } from "@galley/core/brand";
-import { createScheduleService } from "@galley/core/schedules";
+import { STATE_FILE } from "@galley/core/install";
+import { createScheduleService, creatorMayPublish } from "@galley/core/schedules";
 import { defaultHome, openSingleSite } from "@galley/server";
 import { parse, plural } from "../args";
 import type { Io } from "../io";
+import { openPeople } from "./accounts";
 
 export const SCHEDULE_HELP = `Usage: ${PRODUCT.slug} schedule [path] [options]
 
@@ -42,10 +45,13 @@ export async function scheduleCommand(argv: string[], io: Io): Promise<number> {
   const engine = await openSingleSite({ root, home, env: io.env, watch: false });
 
   try {
+    // A hosted install's data folder: a release whose account may no longer publish is refused, as the server's scheduler does.
+    const canPublishSchedule = runDue && existsSync(join(home, STATE_FILE)) ? creatorMayPublish((await openPeople(home)).people) : undefined;
     const schedules = createScheduleService({
       home,
       settings: engine.settings,
       events: engine.events,
+      ...(canPublishSchedule ? { canPublishSchedule } : {}),
     });
 
     if (runDue) {

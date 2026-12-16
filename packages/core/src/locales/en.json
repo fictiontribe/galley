@@ -1144,6 +1144,13 @@
       "src/hosting/cloudflare.ts"
     ]
   },
+  "b9gc0xmg": {
+    "message": "This site's list of scheduled releases couldn't be opened, so nothing in it was published or changed.",
+    "description": "When the saved list of a site's scheduled releases couldn't be opened (a permission or disk problem). It is left as it is.",
+    "files": [
+      "src/schedules/store.ts"
+    ]
+  },
   "b9x8rnpf": {
     "message": "The config",
     "description": "Stands for the whole site settings file where a setting's name would go, as in “The config: should be an object.”.",
@@ -2710,6 +2717,13 @@
       "src/site-kit/setup.ts"
     ]
   },
+  "d3artfbe": {
+    "message": "This site's list of scheduled releases couldn't be read, so it was set aside as {file}. Nothing in it was published.",
+    "description": "When the saved list of a site's scheduled releases is damaged. {file} is the name it was moved to in the editor's data folder.",
+    "files": [
+      "src/schedules/store.ts"
+    ]
+  },
   "d3nczxjr": {
     "message": "ChatGPT's search crawler",
     "description": "Search & AI, the name of an AI crawler or control, as the AI crawler list and its sentences show it (OpenAI's robots.txt token OAI-SearchBot). A noun phrase: it is the subject of “… is allowed” and “… is blocked”. Product names (ChatGPT, Claude, Gemini…) stay as they are.",
@@ -2741,6 +2755,13 @@
     "description": "{status} is Google Cloud's own word for the machine's state, as it gives it: \"terminated\" or \"suspended\".",
     "files": [
       "src/hosting/gcp.ts"
+    ]
+  },
+  "d5xy2fkp": {
+    "message": "This site's scheduled releases were saved by a newer version of {product}. Update {product} to use them. Nothing was published or changed.",
+    "description": "When a site's scheduled releases were saved by a newer version of the app than the one running. {product} is the app's name.",
+    "files": [
+      "src/schedules/store.ts"
     ]
   },
   "d67kuz6q": {
@@ -6430,6 +6451,13 @@
       "src/themes/store.ts"
     ]
   },
+  "hkkdzj9y": {
+    "message": "This site's scheduled releases are busy right now. Nothing was changed. Try again in a moment.",
+    "description": "When a site's scheduled releases are being read or changed by another part of the app for too long.",
+    "files": [
+      "src/schedules/store.ts"
+    ]
+  },
   "hkxq3mf6": {
     "message": "{path} is too large to edit as a form, so it was left out.",
     "description": "A note in Site settings, under how the site was read. {path} is a data file's path in the site.",
@@ -9594,6 +9622,13 @@
       "src/hosting/service.ts"
     ]
   },
+  "liugw8hv": {
+    "message": "The account that scheduled this release no longer has permission to publish site settings.",
+    "description": "Why a scheduled release failed: it changes the site's settings, which the role of the account that scheduled it no longer allows.",
+    "files": [
+      "src/schedules/guard.ts"
+    ]
+  },
   "liwzvopu": {
     "message": "Structured data is missing required details",
     "description": "Search & AI, Site checks: the title of a finding in the group about structured data (schema.org details in a page) (check jsonld-required-missing). What is wrong, in a few words.",
@@ -11671,6 +11706,13 @@
       "src/deploy/service.ts"
     ]
   },
+  "ntzvrgy9": {
+    "message": "{product} stopped while this was going live. Try again.",
+    "description": "Why a scheduled release failed: it was going live when the editor's server stopped or restarted. {product} is the app's name. Try again is the button beside it.",
+    "files": [
+      "src/schedules/runner.ts"
+    ]
+  },
   "nu36fdna": {
     "message": "{href}, from {source}",
     "description": "Search & AI, where what an AI agent reads came from, inside “The page’s own markdown version: {from}.” {href} is the markdown copy's address; {source} names what was read, such as “the running preview (your unpublished changes included)”.",
@@ -12627,6 +12669,13 @@
       "src/install/account-mail.ts"
     ]
   },
+  "p0cixqe0": {
+    "message": "This release's changes are already published, in Version history. Only the live site wasn't updated, so it can't be rescheduled or put back in Proof.",
+    "description": "Refusal to reschedule a scheduled release, or put it back in Proof, when its changes were published and only the deploy after failed. Version history is the list of published versions.",
+    "files": [
+      "src/schedules/runner.ts"
+    ]
+  },
   "p0m3ke6e": {
     "message": "Enter your site's live domain (for example, example.com) to fetch search intelligence.",
     "files": [
@@ -13413,6 +13462,13 @@
     "description": "Step 6 of making Cloudflare's access key by hand. “Account Resources” and Include are Cloudflare's own names: keep them as Cloudflare shows them.",
     "files": [
       "src/deploy/info.ts"
+    ]
+  },
+  "pwtsoicf": {
+    "message": "The account that scheduled this release no longer has permission to publish.",
+    "description": "Why a scheduled release failed: the role of the account that scheduled it no longer allows publishing.",
+    "files": [
+      "src/schedules/guard.ts"
     ]
   },
   "pwyxtn4l": {
@@ -17033,6 +17089,13 @@
     "files": [
       "src/hosting/gcp-api.ts",
       "src/hosting/http.ts"
+    ]
+  },
+  "um2uxr7d": {
+    "message": "The account that scheduled this release is no longer active.",
+    "description": "Why a scheduled release failed: the account that scheduled it was switched off or removed since.",
+    "files": [
+      "src/schedules/guard.ts"
     ]
   },
   "umdwtamf": {
