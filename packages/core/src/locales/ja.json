@@ -3368,6 +3368,11 @@
     "message": "そのバックアップは、新しいバージョンの {product} で作成されています（データバージョン {schema}。このエディターが読めるのは {installSchemaVersion} までです）。このエディターを更新してから、復元してください。{nothingChanged}",
     "source": "410b2fb2"
   },
+  "gkmvkevk": {
+    "message": "ひと続きの文字列で、通常は「AIza」または「AQ.」で始まります。",
+    "source": "3511d3a8",
+    "draft": true
+  },
   "gl4h6y6t": {
     "message": "サービスのリージョン名を入力してください（指定がない場合は「us-east-1」）。",
     "source": "8f1bc8e6"
@@ -3784,10 +3789,6 @@
   "hipuzbcj": {
     "message": "サイトの色のファイル（{file}）を読み取れません。",
     "source": "a1b83dbb"
-  },
-  "hj3fexcn": {
-    "message": "Google AI の API キーは、スペースを含まない英数字の文字列で、通常は「AIza」で始まります。",
-    "source": "1bada1a1"
   },
   "hjbshwcm": {
     "message": "動画モデルの名前が正しくないようです。",

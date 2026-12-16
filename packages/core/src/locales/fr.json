@@ -3368,6 +3368,11 @@
     "message": "Cette sauvegarde a été créée par {product} dans une version plus récente (version des données {schema} ; cet éditeur lit jusqu’à la version {installSchemaVersion}). Mettez à niveau cet éditeur, puis restaurez-la. {nothingChanged}",
     "source": "410b2fb2"
   },
+  "gkmvkevk": {
+    "message": "Elles tiennent en un seul mot, qui commence en général par « AIza » ou « AQ. ».",
+    "source": "3511d3a8",
+    "draft": true
+  },
   "gl4h6y6t": {
     "message": "Indiquez le nom de la région de l’espace de stockage (« us-east-1 » s’il n’en indique aucune).",
     "source": "8f1bc8e6"
@@ -3784,10 +3789,6 @@
   "hipuzbcj": {
     "message": "Impossible de lire le fichier des couleurs du site ({file}).",
     "source": "a1b83dbb"
-  },
-  "hj3fexcn": {
-    "message": "Elles se composent d’un seul mot fait de lettres et de chiffres, qui commence généralement par « AIza ».",
-    "source": "1bada1a1"
   },
   "hjbshwcm": {
     "message": "Ce nom de modèle vidéo semble incorrect.",

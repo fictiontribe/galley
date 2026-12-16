@@ -272,6 +272,11 @@
     "message": "États-Unis",
     "source": "49dca65f"
   },
+  "abxkbqtz": {
+    "message": "L’assistant modifie les pages quand vous le lui demandez dans le chat. Il fonctionne avec votre propre clé API, d’Anthropic ou pour Gemini de Google, conservée sur le serveur et jamais réaffichée.",
+    "source": "e04ba188",
+    "draft": true
+  },
   "ac3g4uqc": {
     "message": "Il n’est pas enregistré avec le contenu de la page : il fait partie du design du site, ou il est calculé à partir d’autres informations, donc il ne peut pas être modifié ici.",
     "source": "a9542b3f"
@@ -1043,6 +1048,11 @@
   "b3wuagbf": {
     "message": "Cette vidéo est introuvable : l’application a redémarré ou la vidéo a expiré. Elle ne consommera plus aucun crédit.",
     "source": "98237906"
+  },
+  "b423l5bm": {
+    "message": "Service",
+    "source": "d677190e",
+    "draft": true
   },
   "b47jyo2t": {
     "message": "La génération de vidéos n’est pas disponible pour le moment.",
@@ -5461,6 +5471,11 @@
   "ft0s9mqn": {
     "message": "{builder} · {sections, plural, one {# section} other {# sections}}, dont {matched, plural, one {# avec un type de section correspondant} other {# avec un type de section correspondant}}{started, select, yes { · reconstruction lancée} other {}}",
     "source": "4daf4088"
+  },
+  "ft7y5hxr": {
+    "message": "Service",
+    "source": "d677190e",
+    "draft": true
   },
   "ft8pjwqg": {
     "message": "Défini",
@@ -13086,6 +13101,11 @@
     "message": "Tous les navigateurs connectés à son compte ont été déconnectés. Cette personne peut se reconnecter.",
     "source": "52e31428"
   },
+  "nxuhbekr": {
+    "message": "La traduction et les descriptions pour la recherche utilisent toujours Anthropic.",
+    "source": "42045912",
+    "draft": true
+  },
   "nxvaspje": {
     "message": "Mettre en ligne à chaque publication",
     "source": "8e03271c"
@@ -19409,6 +19429,11 @@
   "ufai0wh6": {
     "message": "Dans une sauvegarde",
     "source": "69c173bd"
+  },
+  "uffdlf12": {
+    "message": "Clé API Google AI",
+    "source": "23b9f1c0",
+    "draft": true
   },
   "ufkdz4wo": {
     "message": "Les navigateurs indiquent toujours sur quel site ils se trouvent, et seules les adresses de ce site sont acceptées. Un programme sur un serveur n’indique rien : il lui faut donc une clé, envoyée dans l’en-tête <code>X-Capture-Key</code>.",

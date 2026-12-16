@@ -3368,6 +3368,11 @@
     "message": "Esa copia de seguridad se hizo con una versión más reciente de {product} (versión de datos {schema}; este editor lee hasta la {installSchemaVersion}). Actualiza este editor y luego restáurala. {nothingChanged}",
     "source": "410b2fb2"
   },
+  "gkmvkevk": {
+    "message": "Son una sola palabra, que suele empezar por “AIza” o “AQ.”.",
+    "source": "3511d3a8",
+    "draft": true
+  },
   "gl4h6y6t": {
     "message": "Indica la región del servicio de almacenamiento (“us-east-1” si no tiene ninguna).",
     "source": "8f1bc8e6"
@@ -3784,10 +3789,6 @@
   "hipuzbcj": {
     "message": "No se puede leer el archivo de colores del sitio ({file}).",
     "source": "a1b83dbb"
-  },
-  "hj3fexcn": {
-    "message": "Son una sola palabra de letras y números, que suele empezar por “AIza”.",
-    "source": "1bada1a1"
   },
   "hjbshwcm": {
     "message": "Ese nombre de modelo de video no parece correcto.",

@@ -272,6 +272,11 @@
     "message": "美国",
     "source": "49dca65f"
   },
+  "abxkbqtz": {
+    "message": "在聊天中提出要求，助手就会修改页面。它使用你自己的 API 密钥（Anthropic 的，或用于 Google Gemini 的），密钥保存在服务器上，不会再次显示。",
+    "source": "e04ba188",
+    "draft": true
+  },
   "ac3g4uqc": {
     "message": "它没有和页面内容存储在一起：它属于站点设计的一部分，或由其他信息推算得出，因此无法在此编辑。",
     "source": "a9542b3f"
@@ -1043,6 +1048,11 @@
   "b3wuagbf": {
     "message": "已找不到此视频：应用已重启，或它已过期。不会再为它消耗积分。",
     "source": "98237906"
+  },
+  "b423l5bm": {
+    "message": "服务",
+    "source": "d677190e",
+    "draft": true
   },
   "b47jyo2t": {
     "message": "视频生成暂不可用。",
@@ -5461,6 +5471,11 @@
   "ft0s9mqn": {
     "message": "{builder} · {sections, plural, other {# 个版块}}，{matched, plural, other {# 个有匹配的版块类型}}{started, select, yes { · 已开始} other {}}",
     "source": "4daf4088"
+  },
+  "ft7y5hxr": {
+    "message": "服务",
+    "source": "d677190e",
+    "draft": true
   },
   "ft8pjwqg": {
     "message": "已设置",
@@ -13086,6 +13101,11 @@
     "message": "所有以其身份登录的浏览器都已退出登录。对方可以重新登录。",
     "source": "52e31428"
   },
+  "nxuhbekr": {
+    "message": "翻译和搜索描述始终使用 Anthropic。",
+    "source": "42045912",
+    "draft": true
+  },
   "nxvaspje": {
     "message": "每次发布时都让更改上线",
     "source": "8e03271c"
@@ -19409,6 +19429,11 @@
   "ufai0wh6": {
     "message": "在备份中",
     "source": "69c173bd"
+  },
+  "uffdlf12": {
+    "message": "Google AI API 密钥",
+    "source": "23b9f1c0",
+    "draft": true
   },
   "ufkdz4wo": {
     "message": "浏览器总会说明自己所在的站点，只有此站点的地址才能通过。服务器上的程序不会说明，因此需要一个密钥，以 <code>X-Capture-Key</code> 请求头发送。",

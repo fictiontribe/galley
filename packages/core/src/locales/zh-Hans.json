@@ -3368,6 +3368,11 @@
     "message": "该备份由更新版本的 {product} 生成（数据版本 {schema}；此编辑器最高只能读取 {installSchemaVersion}）。请先更新此编辑器，再恢复该备份。{nothingChanged}",
     "source": "410b2fb2"
   },
+  "gkmvkevk": {
+    "message": "它是一个连续的字符串，通常以“AIza”或“AQ.”开头。",
+    "source": "3511d3a8",
+    "draft": true
+  },
   "gl4h6y6t": {
     "message": "请填写存储服务的区域名称（如果服务没有提供，填“us-east-1”）。",
     "source": "8f1bc8e6"
@@ -3784,10 +3789,6 @@
   "hipuzbcj": {
     "message": "无法读取站点的颜色文件（{file}）。",
     "source": "a1b83dbb"
-  },
-  "hj3fexcn": {
-    "message": "这类密钥是一串字母和数字，通常以“AIza”开头。",
-    "source": "1bada1a1"
   },
   "hjbshwcm": {
     "message": "该视频模型名称格式不对。",

@@ -72,6 +72,7 @@ declare global {
       "abm7f0kl": {};
       "abna611q": {};
       "abs9ukql": {};
+      "abxkbqtz": {};
       "ac3g4uqc": {};
       "ac5mnljc": { bucket: MessageValue; url: MessageValue };
       "acbn3hx3": {};
@@ -265,6 +266,7 @@ declare global {
       "b3v22e0x": {};
       "b3vs4kbz": {};
       "b3wuagbf": {};
+      "b423l5bm": {};
       "b47jyo2t": {};
       "b48vg0yj": {};
       "b493328y": {};
@@ -3279,6 +3281,7 @@ declare global {
       "nxow7gpu": {};
       "nxqbv7r1": { reason: MessageValue };
       "nxsf4mcs": {};
+      "nxuhbekr": {};
       "nxvaspje": {};
       "nxwsc0f9": {};
       "nygucera": {};
@@ -4861,6 +4864,7 @@ declare global {
       "uf29y1ba": {};
       "uf2cqcvd": {};
       "ufai0wh6": {};
+      "uffdlf12": {};
       "ufkdz4wo": { code: MessageTag };
       "ufx8gyrk": {};
       "ufxlu3f4": {};
