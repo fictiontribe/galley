@@ -802,7 +802,7 @@ Schedule pending changes (or specific pending files) to publish automatically at
 
 *destructive, idempotent* · not listed with publishing turned off
 
-Cancel a pending scheduled publish by its id (from list_schedules). No file is written: its changes stay pending in Proof as they are now.
+Cancel a pending scheduled publish by its id (from list_schedules). No file is written: Proof keeps its files as they are now.
 
 | Argument | Type | Required | Meaning |
 | --- | --- | --- | --- |

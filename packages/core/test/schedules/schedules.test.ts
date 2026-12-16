@@ -1364,22 +1364,52 @@ describe("releases an earlier version saved", () => {
     }
   });
 
-  it("fails a version-1 release with one changed file and puts back none of it", async () => {
+  it("fails a version-1 release with one changed file, and puts the rest back in Proof", async () => {
     const { root, home, site: open, events, id, original, head } = await site();
 
     try {
       const later = `${original(about)}\nA later edit.\n`;
       const scheduled = `${original(about)}\nScheduled copy.\n`;
-      const file = saveEarlier(home, [earlier("sched-a", "2026-12-01T13:00:00.000Z", [[about, scheduled], [contact, `${original(contact)}\nScheduled copy.\n`]])]);
+      const scheduledContact = `${original(contact)}\nScheduled copy.\n`;
+      const file = saveEarlier(home, [earlier("sched-a", "2026-12-01T13:00:00.000Z", [[about, scheduled], [contact, scheduledContact]])]);
 
       writeFileSync(join(root, about), later, "utf8");
       const schedules = createScheduleService({ home, events, now: () => new Date("2026-12-01T12:00:00.000Z") });
 
       await schedules.runDueForSite(open);
       expect(readFileSync(join(root, about), "utf8")).toBe(later);
-      expect(readFileSync(join(root, contact), "utf8")).toBe(original(contact));
-      expect(storedIn(file)).toMatchObject({ version: 2, schedules: [{ id: "sched-a", state: "failed", failedStep: "publish", error: changedSince, files: [{ path: about, base: head(about), sealed: id(about, scheduled) }, { path: contact, base: head(contact) }] }] });
-      expect((await open.changes()).files.map((change) => change.path)).toEqual([about]);
+      expect(readFileSync(join(root, contact), "utf8")).toBe(scheduledContact);
+      expect(storedIn(file)).toMatchObject({ version: 2, schedules: [{ id: "sched-a", state: "failed", failedStep: "publish", error: changedSince, files: [{ path: about, base: head(about), sealed: id(about, scheduled) }, { path: contact, base: head(contact), sealed: id(contact, scheduledContact) }] }] });
+      const changes = await open.changes();
+
+      expect(changes.files.map((change) => change.path)).toEqual([about, contact]);
+      expect(changes.held).toBeUndefined();
+    } finally {
+      await open.dispose();
+    }
+  });
+
+  it("puts a failed release's other files back, never over a file a release kept before it has", async () => {
+    const { root, home, site: open, events, id, original } = await site();
+
+    try {
+      const first = `${original(about)}\nFirst copy.\n`;
+      const second = `${original(about)}\nSecond copy.\n`;
+      const secondContact = `${original(contact)}\nSecond copy.\n`;
+      const file = saveEarlier(home, [earlier("sched-a", "2026-12-01T13:00:00.000Z", [[about, first]]), earlier("sched-b", "2026-12-01T14:00:00.000Z", [[about, second], [contact, secondContact]])]);
+      const schedules = createScheduleService({ home, events, now: () => new Date("2026-12-01T12:00:00.000Z") });
+
+      await schedules.runDueForSite(open);
+      expect(readFileSync(join(root, about), "utf8")).toBe(first);
+      expect(readFileSync(join(root, contact), "utf8")).toBe(secondContact);
+      expect(storedIn(file).schedules).toMatchObject([
+        { id: "sched-a", state: "scheduled" },
+        { id: "sched-b", state: "failed", files: [{ path: about, base: id(about, first), sealed: id(about, second) }, { path: contact, sealed: id(contact, secondContact) }] },
+      ]);
+      const changes = await open.changes();
+
+      expect(changes.held?.map((held) => [held.path, held.releaseId])).toEqual([[about, "sched-a"]]);
+      expect(changes.files.map((change) => change.path)).toEqual([contact]);
     } finally {
       await open.dispose();
     }
@@ -1410,19 +1440,25 @@ describe("releases an earlier version saved", () => {
     }
   });
 
-  it("never puts back a failed version-1 release", async () => {
+  it("puts a failed version-1 release's files back in Proof, and Unschedule leaves them there", async () => {
     const { root, home, site: open, events, git, id, original, head } = await site();
 
     try {
       const scheduled = `${original(about)}\nScheduled copy.\n`;
-      const file = saveEarlier(home, [earlier("sched-f", "2026-12-01T13:00:00.000Z", [[about, scheduled]], { state: "failed", failedStep: "publish", error: "The code host refused it." })]);
+      // Published, only its deploy failed: what it had is out of date, and isn't put back.
+      const deployFailed = earlier("sched-d", "2026-12-01T12:30:00.000Z", [[contact, `${original(contact)}\nPublished before.\n`]], { state: "failed", failedStep: "deploy", commit: git("rev-parse", "HEAD").trim(), error: "The deploy failed." });
+      const file = saveEarlier(home, [deployFailed, earlier("sched-f", "2026-12-01T13:00:00.000Z", [[about, scheduled]], { state: "failed", failedStep: "publish", error: "The code host refused it." })]);
       const schedules = createScheduleService({ home, events, now: () => new Date("2026-12-01T12:00:00.000Z") });
 
       await schedules.runDueForSite(open);
-      expect(readFileSync(join(root, about), "utf8")).toBe(original(about));
-      expect(storedIn(file).schedules).toMatchObject([{ id: "sched-f", state: "failed", error: "The code host refused it.", files: [{ path: about, base: head(about), sealed: id(about, scheduled) }] }]);
-      expect(await schedules.runNow(open, "sched-f")).toMatchObject({ state: "published" });
-      expect(git("show", `HEAD:${about}`)).toBe(scheduled);
+      expect(readFileSync(join(root, about), "utf8")).toBe(scheduled);
+      expect(readFileSync(join(root, contact), "utf8")).toBe(original(contact));
+      expect(storedIn(file).schedules).toMatchObject([{ id: "sched-d" }, { id: "sched-f", state: "failed", error: "The code host refused it.", files: [{ path: about, base: head(about), sealed: id(about, scheduled) }] }]);
+      expect((await open.changes()).files.map((change) => change.path)).toEqual([about]);
+      expect(await schedules.cancel(open, "sched-f")).toMatchObject({ state: "cancelled" });
+      expect(readFileSync(join(root, about), "utf8")).toBe(scheduled);
+      expect((await open.changes()).files.map((change) => change.path)).toEqual([about]);
+      expect(git("show", `HEAD:${about}`)).toBe(original(about));
     } finally {
       await open.dispose();
     }

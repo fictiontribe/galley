@@ -96,8 +96,8 @@ function ScheduleRow({
         tone: "success",
         // i18n: Toast title after a scheduled release was unscheduled: it won't go live at its time, and its files are left as they are.
         title: intl.formatMessage({ id: "dxah1lys", defaultMessage: "Unscheduled" }),
-        // i18n: Toast body under “Unscheduled”. {note} is the release's note, as written. Proof is the screen of changes waiting to be published.
-        body: intl.formatMessage({ id: "p8derre8", defaultMessage: "“{note}” won’t go live at its time. Its changes are waiting in Proof." }, { note: item.message }),
+        // i18n: Toast body under “Unscheduled”. {note} is the release's note, as written. Unscheduling changes no file. Proof is the screen of changes waiting to be published.
+        body: intl.formatMessage({ id: "pp7m8186", defaultMessage: "“{note}” won’t go live at its time. Its files stay in Proof as they are now." }, { note: item.message }),
       });
     } catch (error) {
       const shape = errorShape(error);

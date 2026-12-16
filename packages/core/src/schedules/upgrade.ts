@@ -9,9 +9,13 @@
  *   earlier one fails the later release, its base that release's sealed id,
  *   so Try again applies it on top once the earlier one is live.
  * - Otherwise each working file is the sealed one (there), the published one
- *   (put back), or neither (changed: the whole release fails, and none of it
- *   is put back). A release kept holds its paths, its base the published id.
- * - A failed release is never put back. It gets its ids, for Try again.
+ *   (put back), or neither (changed: the whole release fails). A release
+ *   kept holds its paths, its base the published id.
+ * - A failed release, failed already or here, holds nothing and gets its
+ *   ids, for Try again. Its files still at the published one are put back,
+ *   earliest release first, where no kept release has the path: they wait
+ *   in Proof as pending changes, so Unschedule, which writes nothing, loses
+ *   none of them. One failed at its deploy is published, so it has none.
  * - Published and cancelled releases stay as they are.
  *
  * Decided again after a stop part way, a file already put back is there, so
@@ -33,7 +37,7 @@ export interface UpgradeIds {
 export interface Upgrade {
   /** Every release, as this version keeps it. */
   releases: ScheduledRelease[];
-  /** The files kept releases had taken out of the working copy, to be written back (null: deleted). */
+  /** The files the earlier version had taken out of the working copy, to be written back (null: deleted). */
   putBack: Array<{ path: string; bytes: Uint8Array | null }>;
 }
 
@@ -58,7 +62,9 @@ export function planUpgrade(releases: readonly ScheduledRelease[], ids: UpgradeI
     detail: undefined,
     claimedBy: undefined,
   });
-  const active = releases.filter((release) => release.state === "scheduled" || release.state === "publishing").sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt));
+  const bytesOf = (file: ScheduledFileSnapshot) => (file.status === "deleted" ? null : Buffer.from(file.contentBase64 ?? "", "base64"));
+  const earliestFirst = (a: ScheduledRelease, b: ScheduledRelease) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt);
+  const active = releases.filter((release) => release.state === "scheduled" || release.state === "publishing").sort(earliestFirst);
 
   for (const release of active) {
     const files = withIds(release);
@@ -75,8 +81,19 @@ export function planUpgrade(releases: readonly ScheduledRelease[], ids: UpgradeI
     }
     decided.set(release.id, { ...release, files });
     for (const file of files) claimed.set(file.path, file.sealed ?? null);
-    for (const file of put) putBack.push({ path: file.path, bytes: file.status === "deleted" ? null : Buffer.from(file.contentBase64 ?? "", "base64") });
+    for (const file of put) putBack.push({ path: file.path, bytes: bytesOf(file) });
   }
   for (const release of releases) if (release.state === "failed") decided.set(release.id, { ...release, files: withIds(release) });
+  const putting = new Set(putBack.map((file) => file.path));
+
+  for (const release of [...decided.values()].filter((release) => release.state === "failed" && release.failedStep !== "deploy").sort(earliestFirst)) {
+    for (const file of release.files) {
+      const working = ids.working.get(file.path);
+
+      if (working !== (ids.head.get(file.path) ?? null) || working === file.sealed || claimed.has(file.path) || putting.has(file.path)) continue;
+      putting.add(file.path);
+      putBack.push({ path: file.path, bytes: bytesOf(file) });
+    }
+  }
   return { releases: releases.map((release) => decided.get(release.id) ?? release), putBack };
 }

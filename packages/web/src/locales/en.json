@@ -25151,13 +25151,6 @@
       "src/features/brand/Specimen.tsx"
     ]
   },
-  "p8derre8": {
-    "message": "“{note}” won’t go live at its time. Its changes are waiting in Proof.",
-    "description": "Toast body under “Unscheduled”. {note} is the release's note, as written. Proof is the screen of changes waiting to be published.",
-    "files": [
-      "src/features/proof/ScheduledList.tsx"
-    ]
-  },
   "p8qyxjb7": {
     "message": "Site",
     "description": "Screen reader name of the sidebar inside a site.",
@@ -26010,6 +26003,13 @@
     "description": "Screen reader text of the spinner on an image field while a dropped file uploads.",
     "files": [
       "src/features/content/fields/ImageField.tsx"
+    ]
+  },
+  "pp7m8186": {
+    "message": "“{note}” won’t go live at its time. Its files stay in Proof as they are now.",
+    "description": "Toast body under “Unscheduled”. {note} is the release's note, as written. Unscheduling changes no file. Proof is the screen of changes waiting to be published.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
     ]
   },
   "ppln0dur": {
