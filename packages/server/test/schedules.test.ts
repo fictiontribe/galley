@@ -173,6 +173,24 @@ describe("scheduled publishing HTTP routes", () => {
     expect(again.body).toMatchObject({ state: "failed", failedStep: "deploy", error: "This site isn't set up to go online yet. Choose a host first." });
   });
 
+  it("never shows which process is taking a release live", async () => {
+    const target = "src/content/pages/services.md";
+
+    writeFileSync(join(siteRoot, target), `${readFileSync(join(siteRoot, target), "utf8")}\nGoing live elsewhere.\n`, "utf8");
+    const created = await api<ScheduledRelease>("POST", `/api/sites/${siteId}/schedules`, { paths: [target], scheduledAt: new Date(Date.now() + 86_400_000).toISOString() });
+    const file = join(tmp, "home", "schedules", `${siteId}.json`);
+    const stored = JSON.parse(readFileSync(file, "utf8")) as { schedules: Array<Record<string, unknown>> };
+
+    // On another machine, so this server takes it for running and leaves it publishing.
+    Object.assign(stored.schedules.find((item) => item.id === created.body.id)!, { state: "publishing", claimedBy: { pid: 4242, hostname: "another-machine.invalid", instance: "its start" } });
+    writeFileSync(file, JSON.stringify(stored), "utf8");
+    const listed = await api<{ items: ScheduledRelease[] }>("GET", `/api/sites/${siteId}/schedules`);
+    const going = listed.body.items.find((item) => item.id === created.body.id);
+
+    expect(going?.state).toBe("publishing");
+    expect(going).not.toHaveProperty("claimedBy");
+  });
+
   it("accepts the old fields as no-ops", async () => {
     const target = "src/content/pages/pricing.md";
     const edited = `${readFileSync(join(siteRoot, target), "utf8")}\nOld client copy.\n`;

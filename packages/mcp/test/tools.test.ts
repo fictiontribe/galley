@@ -767,6 +767,29 @@ describe("scheduled publishing over MCP", () => {
     await close();
     await engine.site.dispose();
   });
+
+  it("list_schedules never shows which process is taking a release live", async () => {
+    const root = makeSite();
+    const engine = await openEngine(root);
+    const { client, close } = await connect(engine);
+    const about = (await callTool(client, "read_entry", { path: "src/content/pages/about.md" })).json();
+
+    await callTool(client, "update_entry", { path: about.path, baseHash: about.hash, ops: [{ op: "set", path: "title", value: "Going live elsewhere" }] });
+    const sched = (await callTool(client, "schedule_publish", { scheduledAt: new Date(Date.now() + 86_400_000).toISOString(), message: "Going live elsewhere" })).json().schedule;
+    const file = join(engine.home, "schedules", "test-site.json");
+    const stored = JSON.parse(readFileSync(file, "utf8")) as { schedules: Array<Record<string, unknown>> };
+
+    // On another machine, so it counts as running and stays publishing.
+    Object.assign(stored.schedules.find((item) => item.id === sched.id)!, { state: "publishing", claimedBy: { pid: 4242, hostname: "another-machine.invalid", instance: "its start" } });
+    writeFileSync(file, JSON.stringify(stored), "utf8");
+    const listed = (await callTool(client, "list_schedules")).json();
+
+    expect(listed.schedules[0]).toMatchObject({ id: sched.id, state: "publishing" });
+    expect(listed.schedules[0]).not.toHaveProperty("claimedBy");
+
+    await close();
+    await engine.site.dispose();
+  });
 });
 
 describe("multilingual / i18n tools", () => {

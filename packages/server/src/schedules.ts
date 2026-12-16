@@ -66,8 +66,8 @@ async function siteOf(c: Parameters<RouteTable["GET /api/sites/:siteId"]>[0], ct
   return site;
 }
 
-/** Never expose raw file snapshot bytes (`contentBase64`) over HTTP responses. */
-function redactSchedule(release: ScheduledRelease): ScheduledRelease {
+/** Never expose raw file snapshot bytes (`contentBase64`), or the process taking a release live (`claimedBy`), over HTTP responses. */
+function redactSchedule({ claimedBy: _claimedBy, ...release }: ScheduledRelease): Omit<ScheduledRelease, "claimedBy"> {
   return {
     ...release,
     files: release.files.map(({ contentBase64: _contentBase64, ...meta }) => meta),
