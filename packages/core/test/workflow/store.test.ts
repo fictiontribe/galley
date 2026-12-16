@@ -139,6 +139,19 @@ describe("a workflow file the store can't use", () => {
     expect(existsSync(versionFile(paths, version))).toBe(true);
   });
 
+  it("keeps the versions a set-aside file points at after a fresh file is written", async () => {
+    const { paths, store } = setup();
+    const version = await store.putVersion(SITE, files(["a.md", "draft"]));
+
+    await store.update(SITE, entry("a.md"), () => record("a.md", { review: { kind: "in_review", by: MAYA, to: { kind: "editors" }, at: AT, version } }));
+    age(versionFile(paths, version), 2);
+    writeFileSync(paths.entries, `{${readFileSync(paths.entries, "utf8")}`);
+    await expect(store.list(SITE)).rejects.toMatchObject({ code: "internal" });
+    await store.update(SITE, entry("b.md"), () => record("b.md", { pendingAuthors: [MAYA] }));
+    expect(await store.reconcile(SITE)).toEqual({ dropped: [], deleted: [] });
+    expect(existsSync(versionFile(paths, version))).toBe(true);
+  });
+
   it("is refused and left as it is when a newer version saved it", async () => {
     const { home, paths } = setup();
     const text = JSON.stringify({ version: 2, records: [], more: "from the future" });

@@ -17,8 +17,8 @@
  *
  * Reconcile runs once a site, the first time a store is asked about it, and
  * whenever it is called. It drops the record of an entry whose file is gone
- * when nothing on it is open, and deletes the version files no record points
- * at. Running it again changes nothing.
+ * when nothing on it is open, and deletes the version files that no record
+ * and no set-aside records file points at. Running it again changes nothing.
  */
 import { createHash, randomUUID } from "node:crypto";
 import { chmod, mkdir, readdir, readFile, rename, rm, stat, utimes, writeFile } from "node:fs/promises";
@@ -142,6 +142,21 @@ function jsonOf(text: string): unknown {
   }
 }
 
+/** The names in `dir`, or none when there is no such folder. */
+async function namesIn(dir: string): Promise<string[]> {
+  return readdir(dir).catch((error: unknown) => {
+    if (hasCode(error, "ENOENT")) return [];
+    throw error;
+  });
+}
+
+/** The names of the records files that were set aside, oldest first: each name ends in the time it was set aside. */
+async function recordsSetAside(paths: WorkflowPaths): Promise<string[]> {
+  const prefix = `${basename(paths.entries)}.unreadable-`;
+
+  return (await namesIn(paths.dir)).filter((name) => name.startsWith(prefix)).sort();
+}
+
 async function folder(dir: string): Promise<void> {
   await mkdir(dir, { recursive: true, mode: 0o700 });
   await chmod(dir, 0o700);
@@ -220,14 +235,18 @@ export function createWorkflowStore({ home, entryExists }: WorkflowStoreOptions)
   const versionFile = (paths: WorkflowPaths, id: VersionId) => join(paths.versions, `${id}.json`);
 
   async function deleteUnused(paths: WorkflowPaths, records: readonly WorkflowRecord[]): Promise<VersionId[]> {
-    const used = new Set(records.flatMap(pointsAt));
-    const names = await readdir(paths.versions).catch((error: unknown) => {
-      if (hasCode(error, "ENOENT")) return [];
-      throw error;
-    });
+    const used = new Set<string>(records.flatMap(pointsAt));
+
+    // A set-aside file may be repaired and moved back, so every id in it stays in use. One that can't be read keeps every version.
+    for (const name of await recordsSetAside(paths)) {
+      const text = await readFile(join(paths.dir, name), "utf8").catch(() => null);
+
+      if (text === null) return [];
+      for (const id of text.match(/[0-9a-f]{64}/g) ?? []) used.add(id);
+    }
     const deleted: VersionId[] = [];
 
-    for (const name of names) {
+    for (const name of await namesIn(paths.versions)) {
       const id = name.endsWith(".json") ? parseVersionId(name.slice(0, -".json".length)) : null;
 
       if (id === null || used.has(id)) continue;
