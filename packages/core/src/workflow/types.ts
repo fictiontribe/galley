@@ -72,14 +72,22 @@ export function parseIsoDate(value: unknown): IsoDate | null {
   return !Number.isNaN(day.getTime()) && day.toISOString().slice(0, 10) === value ? (value as IsoDate) : null;
 }
 
-/** Who sends a post back or approves it: a team member, or a client through a review link. */
-export type Actor = { kind: "person"; person: PersonId } | { kind: "client"; link: ReviewLinkId; name: string };
+/** A client, through the review link they were sent. */
+export interface ClientRef {
+  kind: "client";
+  link: ReviewLinkId;
+  name: string;
+}
+/** Who sends a post back: a team member, or a client through a review link. */
+export type Actor = { kind: "person"; person: PersonId } | ClientRef;
 /** Who caused an event: also the timer that publishes scheduled releases. */
 export type EventActor = Actor | { kind: "schedule" };
 
 export type ReviewTarget = { kind: "editors" } | { kind: "people"; people: readonly [PersonId, ...PersonId[]] };
 
+/** Sent to the team for review, and waiting on them. */
 export interface ReviewRequest {
+  kind: "in_review";
   by: PersonId;
   to: ReviewTarget;
   note?: string;
@@ -89,16 +97,32 @@ export interface ReviewRequest {
   version: VersionId;
 }
 
+/** Sent back with a note, by a team member or a client. It stands until the post is sent again or published. */
 export interface SendBack {
+  kind: "sent_back";
   by: Actor;
   /** What to change. Never empty. */
   note: string;
+  /** The day the review it ended was needed by, kept for sending it again. */
+  neededBy?: IsoDate;
   at: IsoTime;
   version: VersionId;
 }
 
+/** Approved by a team member. A client's approval never stands for the team's. */
 export interface Approval {
-  by: Actor;
+  kind: "approved";
+  by: PersonId;
+  at: IsoTime;
+  version: VersionId;
+}
+
+/** Where the team's review of a post stands: one step at a time, so a post is never in review and approved at once. */
+export type TeamReview = ReviewRequest | SendBack | Approval;
+
+/** A client's approval through a review link. It leaves the team's review where it was. */
+export interface ClientApproval {
+  by: ClientRef;
   at: IsoTime;
   version: VersionId;
 }
@@ -114,12 +138,14 @@ export interface WorkflowEvent {
 
 export interface WorkflowRecord {
   entry: EntryKey;
-  review?: ReviewRequest;
-  sentBack?: SendBack;
-  approval?: Approval;
-  /** Approvals given through review links. */
-  clientApprovals: readonly Approval[];
-  /** People who changed the post while it waited for review. */
+  /** None when nothing is open with the team. */
+  review?: TeamReview;
+  clientApprovals: readonly ClientApproval[];
+  /**
+   * Everyone who changed the post since it last went live. Kept beside the
+   * review, not in one of its steps: the owner's approval rule reads it at
+   * every step and with no review at all, and only publishing clears it.
+   */
   pendingAuthors: readonly PersonId[];
   /** Oldest first. Keeps no version alive. */
   history: readonly WorkflowEvent[];

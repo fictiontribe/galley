@@ -161,7 +161,7 @@ describe("a backup, restored", () => {
     const workflow = createWorkflowStore({ home });
     const version = await workflow.putVersion("s1", new Map([[post, sent]]));
 
-    await workflow.update("s1", post, () => ({ entry: post, review: { by: owner, to: { kind: "editors" }, at, version }, clientApprovals: [], pendingAuthors: [], history: [] }));
+    await workflow.update("s1", post, () => ({ entry: post, review: { kind: "in_review", by: owner, to: { kind: "editors" }, at, version }, clientApprovals: [], pendingAuthors: [], history: [] }));
     const file = await backupOf(home);
     const bytes = readFileSync(file);
 

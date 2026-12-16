@@ -5,7 +5,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { PRODUCT } from "../../src/brand";
 import { workflowPaths } from "../../src/workflow/paths";
 import { createWorkflowStore } from "../../src/workflow/store";
-import { parseEntryKey, parseIsoTime, parsePersonId, parseReviewLinkId, parseVersionId, type EntryKey, type VersionId, type WorkflowRecord } from "../../src/workflow/types";
+import { parseEntryKey, parseIsoDate, parseIsoTime, parsePersonId, parseReviewLinkId, parseVersionId, type ClientApproval, type EntryKey, type TeamReview, type VersionId, type WorkflowRecord } from "../../src/workflow/types";
 import { cleanupAll, tempDir } from "../workspace/helpers";
 
 afterAll(() => cleanupAll());
@@ -21,6 +21,7 @@ const entry = (path: string): EntryKey => must(parseEntryKey(path));
 const MAYA = must(parsePersonId("mayaEditor01"));
 const AT = must(parseIsoTime("2026-12-17T09:30:00.000Z"));
 const CLIENT = { kind: "client", link: must(parseReviewLinkId("linkFromMail")), name: "Sam Client" } as const;
+const HEX = "0123456789abcdef".repeat(4);
 
 function record(path: string, more: Partial<WorkflowRecord> = {}): WorkflowRecord {
   return { entry: entry(path), clientApprovals: [], pendingAuthors: [], history: [], ...more };
@@ -56,6 +57,31 @@ describe("the workflow store's records", () => {
     expect(await createWorkflowStore({ home }).list(SITE)).toEqual([]);
   });
 
+  it("keeps each step of the team's review with what that step needs", async () => {
+    const { home, store } = setup();
+    const version = await store.putVersion(SITE, files(["a.md", "draft"]));
+    const steps: TeamReview[] = [
+      { kind: "in_review", by: MAYA, to: { kind: "people", people: [MAYA] }, note: "The intro is new.", neededBy: must(parseIsoDate("2026-12-21")), at: AT, version },
+      { kind: "sent_back", by: CLIENT, note: "Shorter, please.", neededBy: must(parseIsoDate("2026-12-21")), at: AT, version },
+      { kind: "approved", by: MAYA, at: AT, version },
+    ];
+
+    for (const review of steps) {
+      await store.update(SITE, entry("a.md"), () => record("a.md", { review, clientApprovals: [{ by: CLIENT, at: AT, version }] }));
+      expect(await createWorkflowStore({ home }).get(SITE, entry("a.md"))).toEqual(record("a.md", { review, clientApprovals: [{ by: CLIENT, at: AT, version }] }));
+    }
+  });
+
+  it("lets only a client approve through a review link, and only the team approve for the team", () => {
+    const version = must(parseVersionId(HEX));
+    // @ts-expect-error A team member's approval is never a client's.
+    const team: ClientApproval = { by: { kind: "person", person: MAYA }, at: AT, version };
+    // @ts-expect-error A client never approves for the team.
+    const client: TeamReview = { kind: "approved", by: CLIENT, at: AT, version };
+
+    expect([team, client]).toHaveLength(2);
+  });
+
   it("lands concurrent updates to two entries", async () => {
     const { home, store } = setup();
 
@@ -70,7 +96,9 @@ describe("the workflow store's records", () => {
     const before = readFileSync(paths.entries, "utf8");
     const version = await store.putVersion(SITE, files(["a.md", "draft"]));
 
-    await expect(store.update(SITE, entry("a.md"), () => record("a.md", { sentBack: { by: CLIENT, note: " ", at: AT, version } }))).rejects.toThrow();
+    for (const more of [{ review: { kind: "sent_back", by: CLIENT, note: " ", at: AT, version } }, { clientApprovals: [{ by: { kind: "person", person: MAYA }, at: AT, version }] }]) {
+      await expect(store.update(SITE, entry("a.md"), () => record("a.md", more as Partial<WorkflowRecord>))).rejects.toThrow();
+    }
     expect(readFileSync(paths.entries, "utf8")).toBe(before);
   });
 
@@ -89,6 +117,9 @@ describe("a workflow file the store can't use", () => {
   it.each([
     ["isn't JSON", "{"],
     ["names an entry outside the site", JSON.stringify({ version: 1, records: [{ ...record("a.md"), entry: "/etc/passwd" }] })],
+    ["holds a client approval by a team member", JSON.stringify({ version: 1, records: [{ ...record("a.md"), clientApprovals: [{ by: { kind: "person", person: MAYA }, at: AT, version: HEX }] }] })],
+    ["holds a team approval by a client", JSON.stringify({ version: 1, records: [{ ...record("a.md"), review: { kind: "approved", by: CLIENT, at: AT, version: HEX } }] })],
+    ["holds a review in no step it knows", JSON.stringify({ version: 1, records: [{ ...record("a.md"), review: { by: MAYA, to: { kind: "editors" }, at: AT, version: HEX } }] })],
   ])("is set aside when it %s, the call fails in a sentence, and no version is deleted", async (_what, text) => {
     const { home, paths, store } = setup();
     const version = await store.putVersion(SITE, files(["a.md", "draft"]));
@@ -134,14 +165,15 @@ describe("reconciling a site's workflow", () => {
     const history = [{ kind: "submitted", by: { kind: "person", person: MAYA }, at: AT, version } as const];
 
     await store.update(SITE, entry("orphan.md"), () => record("orphan.md", { history }));
-    await store.update(SITE, entry("open.md"), () => record("open.md", { review: { by: MAYA, to: { kind: "editors" }, at: AT, version } }));
+    await store.update(SITE, entry("open.md"), () => record("open.md", { review: { kind: "in_review", by: MAYA, to: { kind: "editors" }, at: AT, version } }));
+    await store.update(SITE, entry("sent-back.md"), () => record("sent-back.md", { review: { kind: "sent_back", by: { kind: "person", person: MAYA }, note: "Add a date.", at: AT, version } }));
     await store.update(SITE, entry("waiting.md"), () => record("waiting.md", { pendingAuthors: [MAYA] }));
     await store.update(SITE, entry("here.md"), () => record("here.md", { history }));
     const present = new Set(["here.md"]);
     const reconciling = createWorkflowStore({ home, entryExists: async (_site, key) => present.has(key) });
 
     expect(await reconciling.reconcile(SITE)).toEqual({ dropped: ["orphan.md"], deleted: [] });
-    expect((await reconciling.list(SITE)).map((item) => item.entry).sort()).toEqual(["here.md", "open.md", "waiting.md"]);
+    expect((await reconciling.list(SITE)).map((item) => item.entry).sort()).toEqual(["here.md", "open.md", "sent-back.md", "waiting.md"]);
     const after = readFileSync(paths.entries, "utf8");
 
     expect(await reconciling.reconcile(SITE)).toEqual({ dropped: [], deleted: [] });
@@ -181,6 +213,8 @@ describe("reconciling a site's workflow", () => {
     const { paths, store } = setup();
     const put = (text: string) => store.putVersion(SITE, files(["a.md", text]));
     const review = await put("review");
+    const sentBack = await put("sent back");
+    const approved = await put("approved");
     const client = await put("client");
     const historyOnly = await put("history");
     const unused = await put("unused");
@@ -188,17 +222,19 @@ describe("reconciling a site's workflow", () => {
 
     await store.update(SITE, entry("a.md"), () =>
       record("a.md", {
-        review: { by: MAYA, to: { kind: "people", people: [MAYA] }, at: AT, version: review },
+        review: { kind: "in_review", by: MAYA, to: { kind: "people", people: [MAYA] }, at: AT, version: review },
         clientApprovals: [{ by: CLIENT, at: AT, version: client }],
         history: [{ kind: "submitted", by: { kind: "person", person: MAYA }, at: AT, version: historyOnly }],
       })
     );
-    for (const id of [review, client, historyOnly, unused]) age(versionFile(paths, id), 2);
+    await store.update(SITE, entry("b.md"), () => record("b.md", { review: { kind: "sent_back", by: CLIENT, note: "Add a date.", at: AT, version: sentBack } }));
+    await store.update(SITE, entry("c.md"), () => record("c.md", { review: { kind: "approved", by: MAYA, at: AT, version: approved } }));
+    for (const id of [review, sentBack, approved, client, historyOnly, unused]) age(versionFile(paths, id), 2);
     const first = await store.reconcile(SITE);
 
     expect(first.dropped).toEqual([]);
     expect([...first.deleted].sort()).toEqual([historyOnly, unused].sort());
-    expect(readdirSync(paths.versions).sort()).toEqual([review, client, fresh].map((id) => `${id}.json`).sort());
+    expect(readdirSync(paths.versions).sort()).toEqual([review, sentBack, approved, client, fresh].map((id) => `${id}.json`).sort());
     expect(await store.reconcile(SITE)).toEqual({ dropped: [], deleted: [] });
 
     age(versionFile(paths, fresh), 2);

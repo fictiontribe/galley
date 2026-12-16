@@ -52,23 +52,26 @@ const Person = branded(parsePersonId);
 const Time = branded(parseIsoTime);
 const Version = branded(parseVersionId);
 const Text = z.string().regex(/\S/);
-const Actor = z.discriminatedUnion("kind", [z.object({ kind: z.literal("person"), person: Person }), z.object({ kind: z.literal("client"), link: branded(parseReviewLinkId), name: Text })]);
-const Approval = z.object({ by: Actor, at: Time, version: Version });
+const Day = branded(parseIsoDate);
+const Client = z.object({ kind: z.literal("client"), link: branded(parseReviewLinkId), name: Text });
+const Actor = z.discriminatedUnion("kind", [z.object({ kind: z.literal("person"), person: Person }), Client]);
+const Review = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("in_review"),
+    by: Person,
+    to: z.discriminatedUnion("kind", [z.object({ kind: z.literal("editors") }), z.object({ kind: z.literal("people"), people: z.tuple([Person], Person) })]),
+    note: z.string().optional(),
+    neededBy: Day.optional(),
+    at: Time,
+    version: Version,
+  }),
+  z.object({ kind: z.literal("sent_back"), by: Actor, note: Text, neededBy: Day.optional(), at: Time, version: Version }),
+  z.object({ kind: z.literal("approved"), by: Person, at: Time, version: Version }),
+]);
 const RecordSchema = z.object({
   entry: Entry,
-  review: z
-    .object({
-      by: Person,
-      to: z.discriminatedUnion("kind", [z.object({ kind: z.literal("editors") }), z.object({ kind: z.literal("people"), people: z.tuple([Person], Person) })]),
-      note: z.string().optional(),
-      neededBy: branded(parseIsoDate).optional(),
-      at: Time,
-      version: Version,
-    })
-    .optional(),
-  sentBack: z.object({ by: Actor, note: Text, at: Time, version: Version }).optional(),
-  approval: Approval.optional(),
-  clientApprovals: z.array(Approval),
+  review: Review.optional(),
+  clientApprovals: z.array(z.object({ by: Client, at: Time, version: Version })),
   pendingAuthors: z.array(Person),
   history: z.array(
     z.object({
@@ -120,11 +123,11 @@ export function versionIdOf(files: ReadonlyMap<EntryKey, Uint8Array>): VersionId
 }
 
 function isOpen(record: WorkflowRecord): boolean {
-  return record.review !== undefined || record.sentBack !== undefined || record.approval !== undefined || record.clientApprovals.length > 0 || record.pendingAuthors.length > 0;
+  return record.review !== undefined || record.clientApprovals.length > 0 || record.pendingAuthors.length > 0;
 }
 
 function pointsAt(record: WorkflowRecord): VersionId[] {
-  return [record.review, record.sentBack, record.approval, ...record.clientApprovals].flatMap((item) => (item ? [item.version] : []));
+  return [record.review, ...record.clientApprovals].flatMap((item) => (item ? [item.version] : []));
 }
 
 function hasCode(error: unknown, code: string): boolean {
