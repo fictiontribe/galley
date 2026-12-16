@@ -4,8 +4,9 @@
  * so edits made after the approval stay pending.
  *
  * `prepareVersion` builds the version and moves no ref. `landVersion` moves
- * the branch only if it is still where the version was built, points the
- * real index at the version for those paths alone, and pushes. Running the
+ * the branch only if it is still where the version was built (or finds it
+ * already moved there by a run that stopped), points the real index at the
+ * version for those paths alone, and pushes. Running the
  * same version again converges: once its bytes are live the build changes
  * nothing, and landing finishes whatever a failed or interrupted run left
  * (the index, the push).
@@ -56,8 +57,9 @@ export interface CommitVersionInput {
   entry?: string;
 }
 
+/** `index` is "stale" when the real index couldn't take the version's paths: running the same version again sets it. */
 export type CommitVersionResult =
-  | { ok: true; commit: string; branch: string; files: string[]; unchanged: boolean; pushed: boolean; pushError?: string; detail?: string }
+  | { ok: true; commit: string; branch: string; files: string[]; unchanged: boolean; index: "set" | "stale"; pushed: boolean; pushError?: string; detail?: string }
   | { ok: false; reason: "behind" | "moved" | "refused"; sentence: string; detail?: string; inTheWay?: string[] };
 
 type Refusal = Extract<CommitVersionResult, { ok: false }>;
@@ -161,7 +163,7 @@ async function stageBytes(info: RepoInfo, files: Placed[], headModes: Map<string
       await writeFile(at, file.bytes);
       if (headModes.get(file.top) === "100755") await chmod(at, 0o755);
     }
-    await runChunked(git(scratch), ["--git-dir", info.gitDir, "--work-tree", scratch, "add", "-A", "-f"], files.map((file) => file.top), { env });
+    await runChunked(git(scratch), ["--git-dir", info.gitDir, "--work-tree", scratch, "add", "-A", "-f"], files.map((file) => file.top), { env, config: NO_HOOKS });
   } finally {
     await rm(scratch, { recursive: true, force: true });
   }
@@ -255,8 +257,9 @@ async function tipOf(repo: Git, ref: string): Promise<string | null> {
 /**
  * Makes a prepared version live: the branch moves only from the tip it was
  * built on, the real index takes the version for its paths alone, and the
- * version is pushed. Also finishes a version that is already live (`commit`
- * is `parent`): the index is set and a push the remote lacks is sent.
+ * version is pushed. Also finishes a version that is already live, because
+ * it changed nothing (`commit` is `parent`) or because a run moved the branch
+ * to it and stopped: the index is set and a push the remote lacks is sent.
  */
 export async function landVersion(host: RepoHost, config: PublishConfig, version: PreparedVersion): Promise<CommitVersionResult> {
   const { repo } = host;
@@ -276,19 +279,21 @@ export async function landVersion(host: RepoHost, config: PublishConfig, version
     if (updated.code !== 0) {
       const tip = await tipOf(repo, ref);
 
-      if (tip !== parent) return refusal("moved", MOVED, `${branch} moved from ${parent} to ${tip ?? "nothing"}`);
-      return refusal("refused", CANT_PUBLISH, updated.stderr.trim());
+      if (tip === parent) return refusal("refused", CANT_PUBLISH, updated.stderr.trim());
+      if (tip !== commit) return refusal("moved", MOVED, `${branch} moved from ${parent} to ${tip ?? "nothing"}`);
     }
   }
   // The version is live from here on: a problem with the index is reported, never thrown.
-  const reset = await runChunked(repo, ["reset", "-q", commit], files, { allowFailure: true });
+  const reset = await runChunked(repo, ["reset", "-q", commit], files, { config: NO_HOOKS, allowFailure: true });
   const resetProblem = reset
     .filter((result) => result.code !== 0)
     .map((result) => result.stderr.trim())
     .join("\n");
 
+  const index: "set" | "stale" = resetProblem ? "stale" : "set";
+
   await host.changed(files, "publish");
-  const landed = { ok: true as const, commit, branch, files, unchanged, ...(resetProblem ? { detail: resetProblem } : {}) };
+  const landed = { ok: true as const, commit, branch, files, unchanged, index, ...(resetProblem ? { detail: resetProblem } : {}) };
   const sendTo = config.push ? await remoteFor(repo, config) : null;
 
   if (!sendTo) return { ...landed, pushed: false };

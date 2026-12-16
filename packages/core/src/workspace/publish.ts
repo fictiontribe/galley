@@ -10,10 +10,15 @@
  * - Publishing directly from Proof uses `git commit --only`: its input really
  *   is the working copy, and it runs the site's own git hooks.
  * - Pull-request mode stages the working copy into a temporary index
- *   (`treeFrom`) and commits with `commitTree`. No hooks run.
+ *   (`treeFrom`) and commits with `commitTree`.
  * - An approved version (commit-version.ts) is built from given bytes in a
- *   temporary index the same way, and the branch is moved to it. No hooks
- *   run and the working copy is never written, so later edits stay pending.
+ *   temporary index the same way, and the branch is moved to it. The working
+ *   copy is never written, so later edits stay pending.
+ *
+ * The last two run none of the site's commit hooks. Pushing either still runs
+ * the site's pre-push hook: `git push` runs it on a local install, and on a
+ * hosted install the editor runs it before sending the version from its own
+ * copy of the repository, and sends nothing if it fails (install/copy.ts).
  */
 import { randomBytes } from "node:crypto";
 import { existsSync, lstatSync } from "node:fs";
@@ -212,7 +217,7 @@ export async function runChunked(
   repo: Git,
   args: string[],
   paths: string[],
-  options: { env?: Record<string, string>; allowFailure?: boolean } = {}
+  options: { env?: Record<string, string>; allowFailure?: boolean; config?: string[] } = {}
 ): Promise<GitResult[]> {
   const results: GitResult[] = [];
 
@@ -255,9 +260,9 @@ export async function treeFrom(repo: Git, parent: string, stage: (env: Record<st
   const env = { GIT_INDEX_FILE: indexFile };
 
   try {
-    await repo.run(["read-tree", parent], { env });
+    await repo.run(["read-tree", parent], { env, config: NO_HOOKS });
     await stage(env);
-    return (await repo.run(["write-tree"], { env })).text.trim();
+    return (await repo.run(["write-tree"], { env, config: NO_HOOKS })).text.trim();
   } finally {
     await rm(indexFile, { force: true });
     await rm(`${indexFile}.lock`, { force: true });
