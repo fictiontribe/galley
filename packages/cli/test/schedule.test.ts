@@ -109,7 +109,8 @@ describe("galley schedule", () => {
     git("config", "user.name", "CLI Schedule Test");
     git("config", "user.email", "cli-sched@example.invalid");
     git("add", "-A");
-    git("commit", "-q", "-m", "Initial");
+    // Published before the release below was made, as an earlier version's release always was.
+    execFileSync("git", ["commit", "-q", "-m", "Initial"], { cwd: root, env: { ...process.env, GIT_AUTHOR_DATE: "2019-12-31T00:00:00Z", GIT_COMMITTER_DATE: "2019-12-31T00:00:00Z" } });
     const target = "src/content/pages/about.md";
     const scheduled = `${readFileSync(join(root, target), "utf8")}\nScheduled by an earlier version.\n`;
     const engine = await openSingleSite({ root, home, watch: false });
