@@ -257,13 +257,32 @@ async function caseVariant(repo: Git, info: RepoInfo, parent: string, deletions:
   return null;
 }
 
-/** A version path the real index holds as a folder, said for "Technical details": setting the version's entry would drop what is staged under it. */
-async function stagedFolder(repo: Git, files: Placed[]): Promise<string | null> {
-  for (const listed of await runChunked(repo, ["ls-files", "-z"], files.map((file) => file.path))) {
+/**
+ * Changes staged by hand that setting the version's index entries would drop,
+ * said for "Technical details": a version path the real index holds as a
+ * folder, or a folder of a version file that it holds as a file. A file the
+ * published version has there too isn't staged by hand: building refuses
+ * that version itself.
+ */
+async function stagedInTheWay(repo: Git, info: RepoInfo, parent: string, files: Placed[]): Promise<string | null> {
+  const folders = new Map<string, string>();
+
+  for (const file of files) {
+    if (file.bytes === null) continue;
+    const parts = file.path.split("/");
+
+    for (let end = 1; end < parts.length; end += 1) folders.set(parts.slice(0, end).join("/"), file.path);
+  }
+  const published = await entriesAt(repo, parent, [...folders.keys()].map((folder) => `${info.prefix}${folder}`));
+
+  for (const listed of await runChunked(repo, ["ls-files", "-z"], [...files.map((file) => file.path), ...folders.keys()])) {
     for (const name of splitNul(listed.text)) {
       const file = files.find((candidate) => name.startsWith(`${candidate.path}/`));
 
       if (file) return `${file.path} is a folder in the index, with ${name} staged in it`;
+      const under = folders.get(name);
+
+      if (under !== undefined && !FILE_MODES.has(published.get(`${info.prefix}${name}`)?.mode ?? "")) return `${name} is a file in the index, where the version has ${under}`;
     }
   }
   return null;
@@ -315,7 +334,7 @@ export async function prepareVersion(host: RepoHost, config: PublishConfig, inpu
   const variant = await caseVariant(repo, info, parent, files.filter((file) => file.bytes === null && !head.has(file.top)));
 
   if (variant) return refusal("refused", CANT_PUBLISH, variant);
-  const stagedUnder = await stagedFolder(repo, files);
+  const stagedUnder = await stagedInTheWay(repo, info, parent, files);
 
   if (stagedUnder) return refusal("refused", PREPARED_OUTSIDE, stagedUnder);
   // A deletion of a path the published version doesn't have is already true.

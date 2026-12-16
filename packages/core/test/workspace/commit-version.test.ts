@@ -352,6 +352,27 @@ describe("commitVersion", GIT_HEAVY, () => {
     expect(status(root)).toEqual(before);
   });
 
+  it("refuses a version path under a folder the index holds as a file prepared outside the app, and keeps it", async () => {
+    const root = makeRepo({ "src/content/post.md": "p\n" });
+    const head = sh(root, "rev-parse", "HEAD");
+
+    writeTree(root, { "src/content/notes": "staged by hand\n" });
+    sh(root, "add", "src/content/notes");
+    const before = status(root);
+    const entry = sh(root, "ls-files", "-s", "src/content/notes");
+    const result = await commitVersion(hostFor(root), { ...PUBLISH, push: false }, version([put(root, "src/content/notes/draft.md", "approved\n")]));
+
+    expect(result).toMatchObject({
+      ok: false,
+      reason: "refused",
+      sentence: expect.stringContaining("prepared for publishing outside the app"),
+      detail: expect.stringContaining("src/content/notes"),
+    });
+    expect(sh(root, "rev-parse", "HEAD")).toBe(head);
+    expect(sh(root, "ls-files", "-s", "src/content/notes")).toBe(entry);
+    expect(status(root)).toEqual(before);
+  });
+
   it("sets only the version's own entries in the index, never what is staged under a folder of the same name", async () => {
     const root = makeRepo({ "src/content/notes": "a file\n", "src/content/post.md": "p\n" });
     const host = hostFor(root);
