@@ -5,6 +5,15 @@
  * the commit and says why in plain words. Pull-request mode builds its commit
  * in a temporary index and never checks anything out, so the user's other
  * pending changes are never touched, stashed or put at risk.
+ *
+ * Versions are committed three ways:
+ * - Publishing directly from Proof uses `git commit --only`: its input really
+ *   is the working copy, and it runs the site's own git hooks.
+ * - Pull-request mode stages the working copy into a temporary index
+ *   (`treeFrom`) and commits with `commitTree`. No hooks run.
+ * - An approved version (commit-version.ts) is built from given bytes in a
+ *   temporary index the same way, and the branch is moved to it. No hooks
+ *   run and the working copy is never written, so later edits stay pending.
  */
 import { randomBytes } from "node:crypto";
 import { existsSync, lstatSync } from "node:fs";
@@ -16,7 +25,7 @@ import { GalleyError } from "../errors";
 import { isSiteSettingsPath, requireSiteSettings } from "../install/caller";
 import type { ChangeOrigin, GitStatus, HistoryEntry, PublishConfig, PublishRequest, PublishResult } from "../types";
 import type { PendingStatus } from "./changes";
-import { GIT_NETWORK_TIMEOUT_MS, siteRemoteFor, splitNul, type Git, type RepoInfo } from "./git";
+import { GIT_NETWORK_TIMEOUT_MS, siteRemoteFor, splitNul, type Git, type GitResult, type RepoInfo } from "./git";
 import { normalizeRepoPath } from "./paths";
 import { deniedReason, isSecretsFile } from "./policy";
 import { cutKeptKeys, cutKeyShapes } from "./key-shapes";
@@ -76,7 +85,7 @@ const NO_BACKGROUND_WORK = ["maintenance.auto=false", "gc.auto=0"];
  * of those is a moment for the site's own programs. Publishing itself still
  * runs the site's checks.
  */
-const NO_HOOKS = [...NO_BACKGROUND_WORK, "core.hooksPath=/dev/null"];
+export const NO_HOOKS = [...NO_BACKGROUND_WORK, "core.hooksPath=/dev/null"];
 const CHUNK = 200;
 
 export const NOT_A_REPO = say({
@@ -84,7 +93,7 @@ export const NOT_A_REPO = say({
   defaultMessage:
     "This folder isn't set up for publishing yet, so there's nowhere to publish to. Nothing was changed, and you can still edit and preview. A developer can connect it to a code host.",
 });
-const DETACHED = say({
+export const DETACHED = say({
   id: "n0ah974z",
   defaultMessage:
     "The site is showing an older version right now, so there's nowhere to publish. Your edits are safe. Ask a developer to switch it back to the latest version, then try again.",
@@ -94,7 +103,7 @@ const DETACHED_BRING_IN = say({
   defaultMessage:
     "The site is showing an older version right now, so newer versions have nowhere to go. Your edits are safe. Ask a developer to switch it back to the latest version, then try again.",
 });
-const BEHIND = say({
+export const BEHIND = say({
   id: "qfx68fyd",
   defaultMessage:
     "The repository has newer versions than this copy, so nothing was published and nothing was overwritten. Your edits are safe. Get the latest versions, then publish again.",
@@ -107,7 +116,7 @@ const UNDO_BEHIND = say({ id: "xv2nlpz8", defaultMessage: "The repository has ne
  * "get the latest", it is to discard those changes first. Each message that
  * has discarding as the way on says how Proof helps first, in the same words.
  */
-function behindWithChangesInTheWay(paths: string[]): Said {
+export function behindWithChangesInTheWay(paths: string[]): Said {
   // i18n: {files} is up to three file names, comma-separated; {product} is the editor's name. Proof is the screen of changes waiting to be published (glossary).
   return say(
     {
@@ -119,17 +128,19 @@ function behindWithChangesInTheWay(paths: string[]): Said {
   );
 }
 
-/** "Publishing goes to one line of work, the site is on another" — the names are for whoever fixes it. */
+export const WRONG_LINE = say({
+  id: "fdnb1rqf",
+  defaultMessage:
+    "The site is set to publish from a different copy of its history than the one open now, so nothing was published. Your edits are safe. Ask a developer to switch it back, or change where publishing goes in the site settings.",
+});
+
+/** "Publishing goes to one line of work, the site is on another": the names are for whoever fixes it. */
+export function wrongLineDetail(configured: string, current: string): string {
+  return `publish.branch is “${configured}”; the checkout is on “${current}”.`;
+}
+
 function wrongLine(configured: string, current: string): PublishResult {
-  return failure(
-    [],
-    say({
-      id: "fdnb1rqf",
-      defaultMessage:
-        "The site is set to publish from a different copy of its history than the one open now, so nothing was published. Your edits are safe. Ask a developer to switch it back, or change where publishing goes in the site settings.",
-    }),
-    `publish.branch is “${configured}”; the checkout is on “${current}”.`
-  );
+  return failure([], WRONG_LINE, wrongLineDetail(configured, current));
 }
 
 /** A publish that didn't happen, its sentence said in the language of whoever asked. */
@@ -143,7 +154,7 @@ function nothingToPublish(files: string[], error: Said): PublishResult {
 }
 
 /** Paths never committed by the app, whatever the user selects: secrets and installed packages. */
-function neverPublish(path: string): boolean {
+export function neverPublish(path: string): boolean {
   const lower = path.toLowerCase().split("/");
 
   return lower.includes(".git") || lower.includes("node_modules") || isSecretsFile(path);
@@ -161,7 +172,7 @@ function authorArg(identity: Identity): string {
   return `--author=${cleanIdentityPart(identity.name)} <${cleanIdentityPart(identity.email)}>`;
 }
 
-function withTrailer(message: string): string {
+export function withTrailer(message: string): string {
   const body = message.trim();
 
   return TRAILER_LINE.test(body) ? body : `${body}\n\n${TRAILER}`;
@@ -197,15 +208,18 @@ async function composeMessage(
 }
 
 /** Run a path-taking git command in chunks so a big selection cannot exceed the argument limit. */
-async function runChunked(
+export async function runChunked(
   repo: Git,
   args: string[],
   paths: string[],
   options: { env?: Record<string, string>; allowFailure?: boolean } = {}
-): Promise<void> {
+): Promise<GitResult[]> {
+  const results: GitResult[] = [];
+
   for (let i = 0; i < paths.length; i += CHUNK) {
-    await repo.run([...args, "--", ...paths.slice(i, i + CHUNK)], options);
+    results.push(await repo.run([...args, "--", ...paths.slice(i, i + CHUNK)], options));
   }
+  return results;
 }
 
 /**
@@ -261,13 +275,13 @@ export async function commitTree(repo: Git, tree: string, parent: string, author
   return made.text.trim();
 }
 
-function operationInProgress(info: RepoInfo): boolean {
+export function operationInProgress(info: RepoInfo): boolean {
   return ["MERGE_HEAD", "REVERT_HEAD", "CHERRY_PICK_HEAD", "rebase-merge", "rebase-apply"].some((name) =>
     existsSync(join(info.gitDir, name))
   );
 }
 
-const IN_PROGRESS =
+export const IN_PROGRESS =
   say({ id: "fsfiiqsd", defaultMessage: "The site's version history is in the middle of another operation that was started outside the app. Finish or cancel it there, then try again." });
 
 function sitePath(info: RepoInfo, repoPath: string): string | null {
@@ -299,7 +313,7 @@ function assertSafeGitRef(kind: "remote" | "branch", value: string): void {
   }
 }
 
-async function remoteFor(repo: Git, config: PublishConfig): Promise<string | null> {
+export async function remoteFor(repo: Git, config: PublishConfig): Promise<string | null> {
   if (!config.remote || !isSafeGitRef(config.remote)) return null;
   const remotes = await repo.remotes();
 
@@ -312,7 +326,7 @@ interface PushOutcome {
   detail?: string;
 }
 
-async function push(repo: Git, remote: string, source: string, target: string, options: { newBranch?: boolean } = {}): Promise<PushOutcome> {
+export async function push(repo: Git, remote: string, source: string, target: string, options: { newBranch?: boolean; localRef?: string } = {}): Promise<PushOutcome> {
   assertSafeGitRef("remote", remote);
   assertSafeGitRef("branch", target);
   const via = siteRemoteFor(repo.root);
@@ -325,7 +339,7 @@ async function push(repo: Git, remote: string, source: string, target: string, o
 
     if (resolved.code !== 0 || !commit) return { pushed: false, pushError: speak(classifyPushError("", false)), detail: `${source} isn't a version` };
     const info = await repo.info();
-    const localRef = source === "HEAD" ? `refs/heads/${(await repo.currentBranch()) ?? target}` : source;
+    const localRef = options.localRef ?? (source === "HEAD" ? `refs/heads/${(await repo.currentBranch()) ?? target}` : source);
 
     return via.push({ top: info?.topLevel ?? repo.root, remote, branch: target, commit, localRef, newBranch: options.newBranch === true });
   }
@@ -365,7 +379,7 @@ async function fetchInto(repo: Git, remote: string, branch: string, ref: string)
  * 0 when it can't tell (offline, the branch isn't there yet): the push then
  * reports whatever is wrong.
  */
-async function behindRemote(repo: Git, remote: string, branch: string): Promise<number> {
+export async function behindRemote(repo: Git, remote: string, branch: string): Promise<number> {
   if (!isSafeGitRef(remote) || !isSafeGitRef(branch)) return 0;
   const fetched = await fetchInto(repo, remote, branch, `refs/remotes/${remote}/${branch}`);
 
@@ -797,8 +811,8 @@ function changesInTheWay(paths: string[]): Said {
   );
 }
 
-/** Of the files with unpublished changes here, the ones the versions at `compare` change too (site-relative, sorted). */
-async function changedThereToo(repo: Git, info: RepoInfo, compare: string, pending: Map<string, PendingStatus>): Promise<string[]> {
+/** Of the `pending` files (unpublished changes here, or a version's own), the ones the versions at `compare` change too (site-relative, sorted). */
+export async function changedThereToo(repo: Git, info: RepoInfo, compare: string, pending: { has(path: string): boolean }): Promise<string[]> {
   const changed = await repo.run(["diff", "--name-only", "-z", "--no-renames", "HEAD", compare], { allowFailure: true, readOnly: true });
 
   return splitNul(changed.text)

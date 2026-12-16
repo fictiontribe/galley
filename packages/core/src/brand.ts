@@ -15,6 +15,8 @@ export const PRODUCT = {
   configFile: "galley.config.json",
   /** Trailer added to every commit the product makes. */
   commitTrailer: "Galley-Publish",
+  /** Trailer naming the entry an approved version is of. */
+  entryTrailer: "Galley-Entry",
   /** Per-user state directory name (inside the OS home), overridable with GALLEY_HOME. */
   homeDir: ".galley",
 } as const;

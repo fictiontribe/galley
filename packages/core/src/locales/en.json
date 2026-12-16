@@ -3197,6 +3197,12 @@
       "../server/src/app.ts"
     ]
   },
+  "dnxysh4u": {
+    "message": "This site has never been published, so this version can't go live on its own yet. Publish the site once, then try again.",
+    "files": [
+      "src/workspace/commit-version.ts"
+    ]
+  },
   "do2p9tui": {
     "message": "OpenAI says the site isn't shown in ChatGPT search answers (it may still appear as a plain link).",
     "description": "Search & AI, beside an AI crawler (OAI-SearchBot): what blocking it does, as OpenAI documents it.",
@@ -14097,6 +14103,13 @@
       "src/install/install.ts"
     ]
   },
+  "qv3vfgwh": {
+    "message": "This site sends its changes for review, so this version can't be published directly. Nothing was changed.",
+    "description": "\"Send for review\" and \"publish directly\" are the two publishing choices (glossary: Send for review, Publish directly).",
+    "files": [
+      "src/workspace/commit-version.ts"
+    ]
+  },
   "qvbdbaum": {
     "message": "list the project's firewall rules",
     "description": "A step, after “Google Cloud couldn't”: lower case, in the infinitive.",
@@ -14438,6 +14451,13 @@
     "description": "Search & AI, under the finding that a page has no main heading.",
     "files": [
       "src/seo/rendered-checks.ts"
+    ]
+  },
+  "rbwmfc41": {
+    "message": "The site's version history changed while this version was being published, so nothing was published. Try again.",
+    "description": "Version history is the app's name for the site's saved versions (glossary).",
+    "files": [
+      "src/workspace/commit-version.ts"
     ]
   },
   "rbwr4wpw": {
@@ -16487,6 +16507,12 @@
     "description": "After Back up, for a hosted editor whose host can't copy its disk. “Install” is the name of a page in that editor.",
     "files": [
       "src/hosting/service.ts"
+    ]
+  },
+  "twxrg55k": {
+    "message": "This version couldn't be published, so nothing was changed. The technical details say why.",
+    "files": [
+      "src/workspace/commit-version.ts"
     ]
   },
   "tx68g9sh": {
