@@ -363,7 +363,7 @@ export async function createHarness({ scratch, keep }) {
     stepCount += 1;
     const started = Date.now();
     const said = await run();
-    process.stdout.write(`ok   ${String(stepCount).padStart(2)}. ${title}${said ? ` — ${said}` : ""} (${((Date.now() - started) / 1000).toFixed(1)} s)\n`);
+    process.stdout.write(`ok   ${String(stepCount).padStart(2)}. ${title}${said ? `: ${said}` : ""} (${((Date.now() - started) / 1000).toFixed(1)} s)\n`);
   }
 
   /** Runs `main`, says how it ended, stops everything it started and exits: 1 when a step failed. */
