@@ -11,6 +11,7 @@
  * Every id is a branded string made only by its parse function, which
  * returns null for anything it refuses.
  */
+import { ACCOUNT_ID } from "../install/accounts";
 
 type Brand<T, Name extends string> = T & { readonly __brand: Name };
 
@@ -43,15 +44,13 @@ export function parseEntryKey(value: unknown): EntryKey | null {
   return segments.join("/") as EntryKey;
 }
 
-/** What install/state.ts accepts as an account id. Review link ids take the same shape, safe in an address and a file name. */
-const ID = /^[A-Za-z0-9_-]{1,64}$/;
-
 export function parsePersonId(value: unknown): PersonId | null {
-  return typeof value === "string" && ID.test(value) ? (value as PersonId) : null;
+  return typeof value === "string" && ACCOUNT_ID.test(value) ? (value as PersonId) : null;
 }
 
+/** A review link's id takes an account id's shape. */
 export function parseReviewLinkId(value: unknown): ReviewLinkId | null {
-  return typeof value === "string" && ID.test(value) ? (value as ReviewLinkId) : null;
+  return typeof value === "string" && ACCOUNT_ID.test(value) ? (value as ReviewLinkId) : null;
 }
 
 export function parseVersionId(value: unknown): VersionId | null {
