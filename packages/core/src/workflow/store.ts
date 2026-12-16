@@ -111,6 +111,15 @@ export interface WorkflowStore {
   /** Null when there is no such version. */
   readVersion(siteId: string, id: VersionId): Promise<ReadonlyMap<EntryKey, Uint8Array> | null>;
   reconcile(siteId: string): Promise<Reconciled>;
+  /**
+   * The names of the site's records files that couldn't be read and were set
+   * aside, oldest first. While there are any, `list` and `update` don't know
+   * what those files held, such as who changed a post. Show the owner a note,
+   * and refuse anything that depends on who changed a post until this is
+   * empty. It only lists the folder, so it needs no lock and still answers
+   * when the records can't be read.
+   */
+  setAside(siteId: string): Promise<string[]>;
 }
 
 /** The SHA-256 of one line per file, `<path>:<SHA-256 of its bytes>\n`, with the lines sorted as JavaScript sorts strings. Stored ids depend on this never changing. */
@@ -360,5 +369,6 @@ export function createWorkflowStore({ home, entryExists }: WorkflowStoreOptions)
       });
     },
     reconcile,
+    setAside: (siteId) => recordsSetAside(workflowPaths(home, siteId)),
   };
 }

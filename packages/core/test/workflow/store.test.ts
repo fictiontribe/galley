@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, utimesSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { PRODUCT } from "../../src/brand";
@@ -168,6 +168,36 @@ describe("a workflow file the store can't use", () => {
     }
     expect(readFileSync(paths.entries, "utf8")).toBe(text);
     expect(asides(paths.dir)).toEqual([]);
+  });
+});
+
+describe("the records files that were set aside", () => {
+  it("are none for a fresh site and for one with a good file", async () => {
+    const { store } = setup();
+
+    expect(await store.setAside(SITE)).toEqual([]);
+    await store.update(SITE, entry("a.md"), () => record("a.md"));
+    expect(await store.setAside(SITE)).toEqual([]);
+  });
+
+  it.each([
+    ["moved back", (aside: string, entries: string) => renameSync(aside, entries)],
+    ["deleted", (aside: string) => rmSync(aside)],
+  ])("are named while the list is empty, and none again once the file is %s by hand", async (_how, tidy) => {
+    const { home, paths, store } = setup();
+
+    await store.update(SITE, entry("a.md"), () => record("a.md"));
+    writeFileSync(paths.entries, "{");
+    const fresh = createWorkflowStore({ home });
+
+    await expect(fresh.list(SITE)).rejects.toMatchObject({ code: "internal" });
+    const names = await fresh.setAside(SITE);
+
+    expect(names).toHaveLength(1);
+    expect(names).toEqual(asides(paths.dir));
+    expect(await fresh.list(SITE)).toEqual([]);
+    tidy(join(paths.dir, must(names[0] ?? null)), paths.entries);
+    expect(await fresh.setAside(SITE)).toEqual([]);
   });
 });
 
