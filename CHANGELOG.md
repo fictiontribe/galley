@@ -5,6 +5,28 @@ All notable changes to Galley, newest first. Versions follow
 may change the configuration file, the HTTP API or the adapter API, and the
 entry says how.
 
+## Unreleased
+
+### Fixed
+
+- **A scheduled release whose deploy failed no longer shows as published.**
+  It shows as failed, with the deploy's own reason under it, where before the
+  reason only went to the server's log. Its changes are live already, so Try
+  again runs only the deploy, and it can't be rescheduled or put back in
+  Proof.
+- **A scheduled release cut short by a crash or a restart no longer stays
+  "publishing" for ever with every action hidden.** When the server starts
+  again it shows as failed, with Try again.
+- **Two scheduled releases saved at the same moment are both kept.** One of
+  them could vanish when `galley schedule --run-due` and the server, or two
+  people, changed a site's releases together.
+- **A damaged list of scheduled releases is set aside, not emptied.** It was
+  read as an empty list and written over at the next change. Now it is kept
+  beside the list as `<site>.json.unreadable-<time>` and nothing in it is
+  published. A list saved by a newer version is left alone.
+- **`galley schedule --run-due` refuses a release whose account may no longer
+  publish, as the server already did.**
+
 ## 0.5.3 — 2026-12-16
 
 **A security fix for installs that run plugins other than the built-in
