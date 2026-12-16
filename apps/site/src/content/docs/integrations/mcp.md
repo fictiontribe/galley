@@ -714,7 +714,7 @@ Read one form's full definition: its fields, types, options, validation rules, c
 
 *read-only*
 
-Show everything that has changed since the last publish — the proof. For each file: its title, whether it is new, changed or removed, a one-line summary, and for pages and posts every field that changed with its value before → after. This is what the person would review before publishing: use it to tell them, in plain words, what is about to go live. Results are paged: pass offset for more. get_diff shows one file's exact lines.
+Show everything that has changed since the last publish — the proof. For each file: its title, whether it is new, changed or removed, a one-line summary, and for pages and posts every field that changed with its value before → after. This is what the person would review before publishing: use it to tell them, in plain words, what is about to go live. Results are paged: pass offset for more. get_diff shows one file's exact lines. Files in a scheduled release are listed apart under held, with when the release goes live and whether the file changed since it was scheduled. Publish and discard leave them alone, and a later edit to one waits for the next publish after the release.
 
 | Argument | Type | Required | Meaning |
 | --- | --- | --- | --- |
@@ -786,7 +786,7 @@ Undo one published version by publishing a new version that reverses it (history
 
 *read-only*
 
-List scheduled publishes for the site — upcoming, publishing, published, failed or cancelled — with each release's id, scheduled timestamp, message, state and file list.
+List scheduled publishes for the site — upcoming, publishing, published, failed or cancelled — with each release's id, scheduled timestamp, message, state and file list. Once a release has run, it also has its version, pull request address, error and details when there are any.
 
 | Argument | Type | Required | Meaning |
 | --- | --- | --- | --- |
@@ -811,7 +811,7 @@ Schedule pending changes (or specific pending files) to publish automatically at
 
 *destructive, idempotent* · not listed with publishing turned off
 
-Cancel a pending scheduled publish by its id (from list_schedules). No file is written: its changes stay pending in Proof as they are now.
+Cancel a pending scheduled publish by its id (from list_schedules). No file is written: Proof keeps its files as they are now.
 
 | Argument | Type | Required | Meaning |
 | --- | --- | --- | --- |

@@ -768,6 +768,63 @@ describe("scheduled publishing over MCP", () => {
     await engine.site.dispose();
   });
 
+  it("get_changes names the files a release has, and whether each changed since it was scheduled", async () => {
+    const root = makeSite();
+    const engine = await openEngine(root);
+    const { client, close } = await connect(engine);
+    const path = "src/content/pages/about.md";
+    const about = (await callTool(client, "read_entry", { path })).json();
+
+    await callTool(client, "update_entry", { path, baseHash: about.hash, ops: [{ op: "set", path: "title", value: "Scheduled About Title" }] });
+    const scheduledAt = new Date(Date.now() + 86_400_000).toISOString();
+    const sched = (await callTool(client, "schedule_publish", { scheduledAt, message: "Launch updated About page", timezone: "UTC" })).json().schedule;
+    const waiting = await callTool(client, "get_changes");
+
+    expect(waiting.result.structuredContent).toMatchObject({ files: [], held: [{ path, releaseId: sched.id, scheduledAt, timezone: "UTC", changed: false }] });
+    expect(waiting.text).not.toContain("Nothing has changed");
+    expect(waiting.text).toContain(`${path}: goes live`);
+    expect(waiting.text).toContain("as it is now");
+    const edited = (await callTool(client, "read_entry", { path })).json();
+
+    await callTool(client, "update_entry", { path, baseHash: edited.hash, ops: [{ op: "set", path: "title", value: "Edited after scheduling" }] });
+    const changed = await callTool(client, "get_changes");
+
+    expect(changed.result.structuredContent).toMatchObject({ files: [], held: [{ path, releaseId: sched.id, changed: true }] });
+    expect(changed.text).toContain("changed since it was scheduled");
+    writeFileSync(join(engine.home, "schedules", "test-site.json"), "{ not json", "utf8");
+    const unreadable = await callTool(client, "get_changes");
+    const problem = (unreadable.result.structuredContent as Record<string, any>).heldProblem;
+
+    expect(problem).toEqual(expect.any(String));
+    expect(unreadable.text).toContain(problem);
+
+    await close();
+    await engine.site.dispose();
+  });
+
+  it("list_schedules shows a release's pull request and details", async () => {
+    const root = makeSite();
+    const engine = await openEngine(root);
+    const { client, close } = await connect(engine);
+    const about = (await callTool(client, "read_entry", { path: "src/content/pages/about.md" })).json();
+
+    await callTool(client, "update_entry", { path: about.path, baseHash: about.hash, ops: [{ op: "set", path: "title", value: "Sent for review" }] });
+    const sched = (await callTool(client, "schedule_publish", { scheduledAt: new Date(Date.now() + 86_400_000).toISOString(), message: "Sent for review" })).json().schedule;
+    const file = join(engine.home, "schedules", "test-site.json");
+    const stored = JSON.parse(readFileSync(file, "utf8")) as { schedules: Array<Record<string, unknown>> };
+    const sent = { pullRequestUrl: "https://code.example.com/site/pull/7", detail: "The code host answered slowly." };
+
+    Object.assign(stored.schedules.find((item) => item.id === sched.id)!, { state: "published", publishedAt: new Date().toISOString(), ...sent });
+    writeFileSync(file, JSON.stringify(stored), "utf8");
+    const listed = await callTool(client, "list_schedules");
+
+    expect(listed.json().schedules[0]).toMatchObject({ id: sched.id, ...sent });
+    expect((listed.result.structuredContent as Record<string, any>).schedules[0]).toMatchObject({ id: sched.id, ...sent });
+
+    await close();
+    await engine.site.dispose();
+  });
+
   it("list_schedules never shows which process is taking a release live", async () => {
     const root = makeSite();
     const engine = await openEngine(root);

@@ -14,8 +14,8 @@ import { english, GalleyError } from "@galley/core";
 import { OFFICE_TYPES } from "@galley/core/office-files";
 import { notReadReason } from "@galley/core/workspace";
 import { buildSiteCard, loadInstructionFiles, READ_ONLY, type ToolEffect } from "@galley/core/ai";
-import { alreadyScheduled, type ScheduledRelease, type ScheduleService } from "@galley/core/schedules";
-import type { AgentMode, ChangeSet, Field, FileChange, JsonValue, PublishResult, SiteModel, SiteService, SourceLocation } from "@galley/core/types";
+import { alreadyScheduled, releaseTime, type ScheduledRelease, type ScheduleService } from "@galley/core/schedules";
+import type { AgentMode, ChangeSet, Field, FileChange, HeldChange, JsonValue, PublishResult, SiteModel, SiteService, SourceLocation } from "@galley/core/types";
 
 export interface HarnessContext {
   site: SiteService;
@@ -424,12 +424,18 @@ function describeFile(file: FileChange): string[] {
   return lines;
 }
 
+function describeHeld(file: HeldChange): string {
+  const when = `  ${file.path}: goes live ${releaseTime(file)} (release ${file.releaseId})`;
+
+  return file.changed ? `${when}, changed since it was scheduled. The release puts the scheduled version live, and the later edit waits for the next publish.` : `${when}, as it is now.`;
+}
+
 const getChanges: HarnessTool = {
   name: "get_changes",
   title: "Show the pending changes",
   group: "proof",
   description:
-    "Show everything that has changed since the last publish — the proof. For each file: its title, whether it is new, changed or removed, a one-line summary, and for pages and posts every field that changed with its value before → after. This is what the person would review before publishing: use it to tell them, in plain words, what is about to go live. Results are paged: pass offset for more. get_diff shows one file's exact lines.",
+    "Show everything that has changed since the last publish — the proof. For each file: its title, whether it is new, changed or removed, a one-line summary, and for pages and posts every field that changed with its value before → after. This is what the person would review before publishing: use it to tell them, in plain words, what is about to go live. Results are paged: pass offset for more. get_diff shows one file's exact lines. Files in a scheduled release are listed apart under held, with when the release goes live and whether the file changed since it was scheduled. Publish and discard leave them alone, and a later edit to one waits for the next publish after the release.",
   input: z.object({
     limit: z.number().int().min(1).max(100).optional().describe("How many files (default 30)."),
     offset: z.number().int().min(0).optional(),
@@ -440,25 +446,39 @@ const getChanges: HarnessTool = {
     totals: z.object({ files: z.number(), additions: z.number(), deletions: z.number() }),
     offset: z.number(),
     files: z.array(z.looseObject({ path: z.string(), status: z.string(), summary: z.string() })),
+    held: z.array(z.looseObject({ path: z.string(), releaseId: z.string(), scheduledAt: z.string(), changed: z.boolean() })).optional(),
+    heldProblem: z.string().optional(),
   }),
   effect: READ_ONLY,
   async run(input, ctx) {
     const changes = await ctx.site.changes();
+    const held = changes.held ?? [];
     const offset = (input.offset as number | undefined) ?? 0;
     const page = changes.files.slice(offset, offset + ((input.limit as number | undefined) ?? 30));
     const more = changes.files.length > offset + page.length ? `pass offset ${offset + page.length} for the next files` : undefined;
-    const text =
+    const lines =
       changes.files.length === 0
-        ? "Nothing has changed since the last publish."
+        ? [held.length ? "Nothing outside scheduled releases is waiting to be published." : "Nothing has changed since the last publish."]
         : [
             `${plural(changes.files.length, "file")} changed on ${changes.branch}, not published yet:`,
             ...page.flatMap(describeFile),
             ...(more ? [`(${changes.files.length - offset - page.length} more — ${more})`] : []),
-          ].join("\n");
+          ];
 
+    if (held.length) lines.push(`${plural(held.length, "file")} in scheduled releases, which publish and discard leave alone:`, ...held.map(describeHeld));
+    if (changes.heldProblem) lines.push(changes.heldProblem);
     return {
-      text,
-      structured: { branch: changes.branch, baseCommit: changes.baseCommit, totals: changes.totals, offset, files: page.map(fileOutput), ...(more ? { more } : {}) },
+      text: lines.join("\n"),
+      structured: {
+        branch: changes.branch,
+        baseCommit: changes.baseCommit,
+        totals: changes.totals,
+        offset,
+        files: page.map(fileOutput),
+        ...(more ? { more } : {}),
+        ...(held.length ? { held } : {}),
+        ...(changes.heldProblem ? { heldProblem: changes.heldProblem } : {}),
+      },
     };
   },
 };
@@ -685,7 +705,9 @@ function redactSchedule(release: ScheduledRelease) {
     ...(release.publishedAt ? { publishedAt: release.publishedAt } : {}),
     ...(release.commit ? { commit: release.commit } : {}),
     ...(release.deployUrl ? { deployUrl: release.deployUrl } : {}),
+    ...(release.pullRequestUrl ? { pullRequestUrl: release.pullRequestUrl } : {}),
     ...(release.error ? { error: release.error } : {}),
+    ...(release.detail ? { detail: release.detail } : {}),
   };
 }
 
@@ -694,7 +716,7 @@ const listSchedules: HarnessTool = {
   title: "List scheduled publishes",
   group: "publish",
   description:
-    "List scheduled publishes for the site — upcoming, publishing, published, failed or cancelled — with each release's id, scheduled timestamp, message, state and file list.",
+    "List scheduled publishes for the site — upcoming, publishing, published, failed or cancelled — with each release's id, scheduled timestamp, message, state and file list. Once a release has run, it also has its version, pull request address, error and details when there are any.",
   input: z.object({
     state: z
       .enum(["all", "scheduled", "publishing", "published", "failed", "cancelled"])
@@ -706,8 +728,9 @@ const listSchedules: HarnessTool = {
     const all = await ctx.schedules.list(ctx.site);
     const filter = (input.state as string | undefined) ?? "all";
     const items = (filter === "all" ? all : all.filter((item) => item.state === filter)).map(redactSchedule);
+    const out = { count: items.length, total: all.length, schedules: items };
 
-    return { text: JSON.stringify({ count: items.length, total: all.length, schedules: items }) };
+    return { text: JSON.stringify(out), structured: out };
   },
 };
 
