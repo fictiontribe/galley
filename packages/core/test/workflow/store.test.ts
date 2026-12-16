@@ -89,6 +89,14 @@ describe("the workflow store's records", () => {
     expect((await createWorkflowStore({ home }).list(SITE)).map((item) => item.entry).sort()).toEqual(["a.md", "b.md"]);
   });
 
+  it("lands the updates 8 stores on one folder make at once", async () => {
+    const { home } = setup();
+    const keys = Array.from({ length: 8 }, (_, index) => `post-${index}.md`);
+
+    await Promise.all(keys.map((key) => createWorkflowStore({ home }).update(SITE, entry(key), () => record(key))));
+    expect((await createWorkflowStore({ home }).list(SITE)).map((item) => item.entry).sort()).toEqual(keys);
+  });
+
   it("refuses to write a record it couldn't read back, and keeps the file as it was", async () => {
     const { paths, store } = setup();
 

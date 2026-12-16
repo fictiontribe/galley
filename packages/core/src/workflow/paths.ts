@@ -11,6 +11,8 @@ export function workflowPaths(home: string, siteId: string) {
   return {
     dir,
     entries: join(dir, "entries.json"),
+    /** Held across processes while a call reads or writes (site/file-hold.ts). */
+    lock: join(dir, "store.lock"),
     /** One file per version, named by its id. */
     versions: join(dir, "versions"),
     // Kept for what the store doesn't hold yet.

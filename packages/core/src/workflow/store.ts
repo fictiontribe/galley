@@ -4,10 +4,10 @@
  * state (workflow/paths.ts) and never in its repository.
  *
  * `entries.json` holds every record and is written whole (temp file and
- * rename, 0600 in 0700 folders), so a reader never sees half of it. Calls for
- * a site run one at a time under a lock in this process. There is no lock
- * across processes, as the schedule store has, because only the server
- * writes here. A file that isn't valid is set aside as
+ * rename, 0600 in 0700 folders), so a reader never sees half of it. The
+ * server and the command line both write here, so calls for a site run one at
+ * a time: under a lock in this process, and under `store.lock` across
+ * processes (site/file-hold.ts). A file that isn't valid is set aside as
  * `entries.json.unreadable-<time>` and the call fails in a sentence; one a
  * newer version saved is refused and left as it is. One an earlier version
  * saved is read in today's shape (workflow/layout.ts).
@@ -28,6 +28,7 @@ import { z } from "zod";
 import { PRODUCT } from "../brand";
 import { GalleyError } from "../errors";
 import { say, type Said } from "../messages/said";
+import { hold, HOLD_WAIT_MS } from "../site/file-hold";
 import { createKeyedLock } from "../site/util";
 import { readLayout, type Layouts } from "./layout";
 import { workflowPaths, type WorkflowPaths } from "./paths";
@@ -195,6 +196,11 @@ function versionUnreadable(name: string): Said {
   return say({ id: "qusqymkf", defaultMessage: "A version saved for review couldn't be read, so it was set aside as {file}." }, { file: name });
 }
 
+function workflowBusy(): Said {
+  // i18n: When a site's review requests and approvals are being read or changed by another part of the app for too long.
+  return say({ id: "iwr5wnab", defaultMessage: "This site's review requests and approvals are busy right now. Nothing was changed. Try again in a moment." });
+}
+
 /** The file's contents as its layout reads them, or null when there is no file. */
 async function readStored<T>(file: string, layouts: Layouts<T>, unreadable: (name: string) => Said): Promise<T | null> {
   let text: string;
@@ -228,8 +234,23 @@ async function readStored<T>(file: string, layouts: Layouts<T>, unreadable: (nam
 }
 
 export function createWorkflowStore({ home, entryExists }: WorkflowStoreOptions): WorkflowStore {
-  const locked = createKeyedLock();
+  const inProcess = createKeyedLock();
   const loaded = new Map<string, Promise<Reconciled>>();
+
+  function locked<T>(siteId: string, work: () => Promise<T>): Promise<T> {
+    return inProcess(siteId, async () => {
+      const paths = workflowPaths(home, siteId);
+
+      await folder(paths.dir);
+      const release = await hold(paths.lock, HOLD_WAIT_MS, workflowBusy);
+
+      try {
+        return await work();
+      } finally {
+        await release();
+      }
+    });
+  }
 
   /** Null when there is no `entries.json`. */
   async function readRecords(paths: WorkflowPaths): Promise<WorkflowRecord[] | null> {
