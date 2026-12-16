@@ -696,6 +696,24 @@ describe("Workspace.commitVersion", GIT_HEAVY, () => {
     }
   });
 
+  it("records a version through the workspace under the site's own author for everyone, as Publish does", async () => {
+    const root = makeRepo({ "src/content/post.md": "old\n" });
+    const site = { name: "Site Author", email: "site@example.com", forAccounts: true };
+    const ws = await createWorkspace(root, { writable: () => WRITABLE, authorLayers: () => ({ site }), watch: false });
+    const ed = { name: "Ed Editor", email: "ed@example.com" };
+
+    try {
+      const result = await ws.commitVersion(version([put(root, "src/content/post.md", "approved\n")], { author: ed }), { ...PUBLISH, push: false });
+
+      expect(result).toMatchObject({ ok: true });
+      expect(sh(root, "log", "-1", "--format=%an <%ae>|%cn <%ce>")).toBe("Site Author <site@example.com>|Site Author <site@example.com>");
+      expect(sh(root, "log", "-1", "--format=%(trailers:key=Galley-Published-By,valueonly)")).toBe("Ed Editor");
+      expect((await ws.history())[0]).toMatchObject({ author: "Ed Editor" });
+    } finally {
+      await ws.dispose();
+    }
+  });
+
   it("refuses, as a write would, a file the caller may not change, and moves nothing", async () => {
     const root = makeRepo({ "src/content/post.md": "old\n", ".github/workflows/deploy.yml": "on: push\n", "galley.config.json": "{}\n" });
     const ws = await createWorkspace(root, { writable: () => WRITABLE, author: () => AUTHOR, watch: false });

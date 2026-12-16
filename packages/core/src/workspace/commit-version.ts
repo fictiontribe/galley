@@ -48,6 +48,7 @@ import {
   WRONG_LINE,
   wrongLineDetail,
   plainNote,
+  type Identity,
   type Recorded,
   type RepoHost,
   type TemporaryIndex,
@@ -70,6 +71,13 @@ export interface CommitVersionInput {
   /** The entry the version is of (site-relative), recorded in a trailer. */
   entry?: string;
 }
+
+/**
+ * A version as the workspace takes it: `author` is the person putting it
+ * live, recorded as Publish records them (under the site's own author for
+ * everyone when one is set, workspace/author.ts).
+ */
+export type VersionRequest = Omit<CommitVersionInput, "author"> & { author: Identity };
 
 /**
  * Put live: `unchanged` when every path already had the version's bytes;

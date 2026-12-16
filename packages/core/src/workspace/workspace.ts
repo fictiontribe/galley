@@ -116,12 +116,13 @@ export interface Workspace {
   ): Promise<PublishResult>;
   /**
    * Put an approved version's bytes live, leaving the working copy as it is
-   * (workspace/commit-version.ts). Throws "forbidden", as a write does, for a
-   * file the caller may not change: the deny-list, the settings file below
-   * the settings level, and below build level a path outside the
+   * (workspace/commit-version.ts), recorded as Publish records the person
+   * putting it live. Throws "forbidden", as a write does, for a file the
+   * caller may not change: the deny-list, the settings file below the
+   * settings level, and below build level a path outside the
    * content-writable ones.
    */
-  commitVersion(input: versions.CommitVersionInput, config: PublishConfig): Promise<versions.CommitVersionResult>;
+  commitVersion(input: versions.VersionRequest, config: PublishConfig): Promise<versions.CommitVersionResult>;
   history(limit?: number): Promise<HistoryEntry[]>;
   revert(commit: string, config: PublishConfig): Promise<PublishResult>;
   /** Push versions published here that the remote doesn't have yet. */
@@ -887,7 +888,9 @@ export async function createWorkspace(rootInput: string, options: WorkspaceOptio
 
     async commitVersion(input, config) {
       guardVersion(input.files);
-      return gitAction(() => lock(() => quietGit(() => versions.commitVersion(host, config, input))));
+      const author = authorForPerson({ name: input.author.name, email: input.author.email }, options.authorLayers?.()?.site);
+
+      return gitAction(() => lock(() => quietGit(() => versions.commitVersion(host, config, { ...input, author }))));
     },
 
     history(limit) {
