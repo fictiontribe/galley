@@ -12643,8 +12643,8 @@
     ]
   },
   "p0cixqe0": {
-    "message": "This release is already live. Only its deploy failed, so it can't be rescheduled or put back in Proof.",
-    "description": "Refusal to reschedule a scheduled release, or put it back in Proof, when its changes were published and only the deploy after failed.",
+    "message": "This release's changes are already published, in Version history. Only the live site wasn't updated, so it can't be rescheduled or put back in Proof.",
+    "description": "Refusal to reschedule a scheduled release, or put it back in Proof, when its changes were published and only the deploy after failed. Version history is the list of published versions.",
     "files": [
       "src/schedules/runner.ts"
     ]

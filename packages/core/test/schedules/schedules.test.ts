@@ -569,8 +569,10 @@ describe("ScheduleService", () => {
       expect(git("log", "-1", "--format=%s").trim()).toBe("Launch");
       expect(readFileSync(join(root, target), "utf8")).toBe(released);
       expect((await site.changes()).files).toHaveLength(0);
-      await expect(schedules.cancel(site, created.id)).rejects.toMatchObject({ code: "invalid" });
-      await expect(schedules.update(site, created.id, { scheduledAt: "2026-12-02T12:00:00.000Z" })).rejects.toMatchObject({ code: "invalid" });
+      const refusal = { code: "invalid", message: "This release's changes are already published, in Version history. Only the live site wasn't updated, so it can't be rescheduled or put back in Proof." };
+
+      await expect(schedules.cancel(site, created.id)).rejects.toMatchObject(refusal);
+      await expect(schedules.update(site, created.id, { scheduledAt: "2026-12-02T12:00:00.000Z" })).rejects.toMatchObject(refusal);
 
       deployFails = false;
       const again = await schedules.runNow(site, created.id);

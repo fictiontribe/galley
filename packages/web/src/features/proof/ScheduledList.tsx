@@ -103,10 +103,11 @@ function ScheduleRow({
   };
 
   // Published already, only its deploy failed: there is nothing left to reschedule or put back.
-  const live = item.failedStep === "deploy";
+  const deployFailed = item.state === "failed" && item.failedStep === "deploy";
   const badgeTone = item.state === "failed" ? "danger" : item.state === "publishing" ? "warning" : "accent";
-  const badgeLabel =
-    item.state === "failed"
+  const badgeLabel = deployFailed
+    ? /* i18n: Chip on a scheduled release whose changes were published (they are in Version history) but the live site wasn't updated with them. Short. */ intl.formatMessage({ id: "agbo6uuf", defaultMessage: "Not live yet" })
+    : item.state === "failed"
       ? /* i18n: Chip on a scheduled release whose publish failed. Short. */ intl.formatMessage({ id: "lfnlfqa8", defaultMessage: "Failed" })
       : item.state === "publishing"
         ? /* i18n: Chip on a scheduled release while it publishes. Short. */ intl.formatMessage({ id: "k89ustbm", defaultMessage: "Publishing…" })
@@ -131,10 +132,15 @@ function ScheduleRow({
             {/* i18n: Button on a scheduled release that shows or hides its files: how many it holds. */ intl.formatMessage({ id: "dyhdohoi", defaultMessage: "{count, plural, one {# file} other {# files}}" }, { count: item.files.length })}
           </button>
         </p>
-        {item.error ? (
-          <p className="scheduled-item__error" role="alert">
-            {item.error}
-          </p>
+        {item.error || deployFailed ? (
+          <div className="scheduled-item__error" role="alert">
+            {deployFailed ? (
+              <p>
+                {/* i18n: Above the reason on a scheduled release whose changes were published but the live site wasn't updated with them. Version history is the list of published versions. */ intl.formatMessage({ id: "qu4nwfgo", defaultMessage: "These changes are published in Version history, but the live site wasn’t updated." })}
+              </p>
+            ) : null}
+            {item.error ? <p>{item.error}</p> : null}
+          </div>
         ) : null}
         {expanded ? (
           <ul className="scheduled-item__files">
@@ -169,7 +175,7 @@ function ScheduleRow({
               ? /* i18n: Button on a scheduled release that failed: runs it again (only the deploy, when its changes were published and only the deploy failed). Short. */ intl.formatMessage({ id: "bqamvqrg", defaultMessage: "Try again" })
               : /* i18n: Button on a scheduled release that publishes it now instead of at its time. Short. */ intl.formatMessage({ id: "jpel37sd", defaultMessage: "Publish now" })}
           </Button>
-          {live ? null : (
+          {deployFailed ? null : (
             <>
               <Button size="sm" variant="secondary" disabled={busyAction !== null} onClick={() => onReschedule(item)}>
                 {/* i18n: Button on a scheduled release that opens a dialog to choose a new time. Short. */ intl.formatMessage({ id: "wji68q1t", defaultMessage: "Reschedule" })}

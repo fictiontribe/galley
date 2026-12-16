@@ -82,7 +82,7 @@ async function scheduledRow(page, message) {
 
   return {
     badge: (await row.locator(".g-badge").textContent()) ?? "",
-    alert: (await alert.count()) ? ((await alert.textContent()) ?? "") : null,
+    alert: (await alert.count()) ? await alert.locator("p").allTextContents() : null,
     buttons: await row.locator(".scheduled-item__actions").getByRole("button").allTextContents(),
     busy: (await row.locator("[aria-busy=true]").count()) > 0,
   };
@@ -90,7 +90,7 @@ async function scheduledRow(page, message) {
 
 /** A row from scheduledRow in words, for a failure. */
 function shown(row) {
-  return row ? `shown as ${row.badge}${row.alert ? `, saying "${row.alert}"` : ""}, with ${row.buttons.join(", ") || "no buttons"}` : "missing from the Scheduled list";
+  return row ? `shown as ${row.badge}${row.alert ? `, saying "${row.alert.join(" ")}"` : ""}, with ${row.buttons.join(", ") || "no buttons"}` : "missing from the Scheduled list";
 }
 
 /** @type {Step[]} */
@@ -174,15 +174,16 @@ const STEPS = [
       let first;
       // The server looks for due releases every 15 s.
       await waitFor(async () => !["scheduled", "publishing"].includes((first = await release()).state), 45_000, "the release going out at its time");
-      const failed = (row) => row?.badge === "Failed" && row.buttons.includes("Try again") && !row.busy;
+      const notLive = "These changes are published in Version history, but the live site wasn’t updated.";
+      const failed = (row) => row?.badge === "Not live yet" && row.alert?.[0] === notLive && row.buttons.includes("Try again") && !row.busy;
 
       await waitFor(async () => failed((seen = await scheduledRow(ben, message))), 10_000, "Ben's list following the release").catch(() => undefined);
-      check(failed(seen), `on Ben's Proof page the release is ${shown(seen)}, and it is ${first.state}${first.failedStep ? ` at the ${first.failedStep}` : ""}: expected Failed at the deploy`);
-      check(seen.alert?.startsWith("Add a Cloudflare access key first.") && seen.alert === first.error, `the release's alert says "${seen.alert}", and its reason is "${first.error}"`);
+      check(failed(seen), `on Ben's Proof page the release is ${shown(seen)}, and it is ${first.state}${first.failedStep ? ` at the ${first.failedStep}` : ""}: expected Not live yet, failed at the deploy`);
+      check(seen.alert[1]?.startsWith("Add a Cloudflare access key first.") && seen.alert[1] === first.error, `the release's alert says "${seen.alert.join(" ")}", and its reason is "${first.error}"`);
       check(seen.buttons.length === 1, `the failed release offers ${seen.buttons.join(", ")}, expected only Try again: its changes are live`);
       const firstJob = await deployJob();
 
-      check(firstJob?.state === "error" && firstJob.detail === seen.alert, `the site's last deploy: ${JSON.stringify(firstJob)}`);
+      check(firstJob?.state === "error" && firstJob.detail === seen.alert[1], `the site's last deploy: ${JSON.stringify(firstJob)}`);
       const published = await repo.log();
       const newOnes = published.slice(0, published.length - before.length);
 
@@ -196,7 +197,7 @@ const STEPS = [
       const second = await release();
 
       check(failed(seen) && seen.buttons.length === 1, `after Try again, on Ben's Proof page the release is ${shown(seen)}`);
-      check(second.state === "failed" && second.failedStep === "deploy" && second.error === first.error && seen.alert === first.error, `after Try again the release is ${second.state} at the ${second.failedStep}, saying "${second.error}"`);
+      check(second.state === "failed" && second.failedStep === "deploy" && second.error === first.error && seen.alert[1] === first.error, `after Try again the release is ${second.state} at the ${second.failedStep}, saying "${second.error}"`);
       check(secondJob.state === "error" && secondJob.detail === first.error, `the second deploy: ${JSON.stringify(secondJob)}`);
       const after = await repo.log();
 

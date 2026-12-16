@@ -94,6 +94,7 @@ declare global {
       "afl42ma3": {};
       "afx7s2af": {};
       "agbd37bu": { count: number; one: MessageValue; many: MessageValue };
+      "agbo6uuf": {};
       "agcz8rd1": {};
       "aghthgjc": { provider: MessageValue };
       "agm49zl6": {};
@@ -3962,6 +3963,7 @@ declare global {
       "qttntfgz": {};
       "qu2rjfqr": {};
       "qu4cskou": {};
+      "qu4nwfgo": {};
       "qu58t9c1": {};
       "qu6z9ucd": {};
       "quhqo3r7": { label: MessageValue; hint: MessageValue };

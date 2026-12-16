@@ -209,9 +209,9 @@ function runRefusal(state: ScheduledReleaseState): GalleyError | null {
   }
 }
 
-function alreadyLive(): GalleyError {
-  // i18n: Refusal to reschedule a scheduled release, or put it back in Proof, when its changes were published and only the deploy after failed.
-  return new GalleyError("invalid", say({ id: "p0cixqe0", defaultMessage: "This release is already live. Only its deploy failed, so it can't be rescheduled or put back in Proof." }));
+function onlyDeployFailed(): GalleyError {
+  // i18n: Refusal to reschedule a scheduled release, or put it back in Proof, when its changes were published and only the deploy after failed. Version history is the list of published versions.
+  return new GalleyError("invalid", say({ id: "p0cixqe0", defaultMessage: "This release's changes are already published, in Version history. Only the live site wasn't updated, so it can't be rescheduled or put back in Proof." }));
 }
 
 /**
@@ -460,7 +460,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
         if (current.state !== "scheduled" && current.state !== "failed") {
           throw new GalleyError("invalid", say({ id: "dfnr1lqn", defaultMessage: "Only upcoming or failed scheduled releases can be rescheduled." }));
         }
-        if (current.failedStep === "deploy") throw alreadyLive();
+        if (current.failedStep === "deploy") throw onlyDeployFailed();
         return {
           ...current,
           ...(scheduledAt ? { scheduledAt } : {}),
@@ -499,7 +499,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
         if (current.state === "publishing") {
           throw new GalleyError("busy", say({ id: "s747ntu6", defaultMessage: "That scheduled release is currently publishing." }));
         }
-        if (current.failedStep === "deploy") throw alreadyLive();
+        if (current.failedStep === "deploy") throw onlyDeployFailed();
         return { ...current, state: "cancelled" as const };
       });
 
