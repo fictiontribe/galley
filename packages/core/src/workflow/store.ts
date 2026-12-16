@@ -110,7 +110,7 @@ export interface WorkflowStore {
   reconcile(siteId: string): Promise<Reconciled>;
 }
 
-/** The SHA-256 of one line `<path>:<the file's SHA-256>\n` a file, the lines sorted as JavaScript sorts strings. Stored ids depend on it never changing. */
+/** The SHA-256 of one line per file, `<path>:<SHA-256 of its bytes>\n`, with the lines sorted as JavaScript sorts strings. Stored ids depend on this never changing. */
 export function versionIdOf(files: ReadonlyMap<EntryKey, Uint8Array>): VersionId {
   const lines = [...files].map(([path, bytes]) => `${path}:${createHash("sha256").update(bytes).digest("hex")}\n`).sort();
   const id = parseVersionId(createHash("sha256").update(lines.join("")).digest("hex"));

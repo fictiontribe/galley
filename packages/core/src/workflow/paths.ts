@@ -11,7 +11,7 @@ export function workflowPaths(home: string, siteId: string) {
   return {
     dir,
     entries: join(dir, "entries.json"),
-    /** One file a version, named by its id. */
+    /** One file per version, named by its id. */
     versions: join(dir, "versions"),
     // Kept for what the store doesn't hold yet.
     comments: join(dir, "comments"),
