@@ -300,6 +300,13 @@
       "src/features/install/InstallScreen.tsx"
     ]
   },
+  "a786xfr9": {
+    "message": "Download",
+    "description": "Link in the media details of a Word, Excel or PowerPoint file, which the browser saves rather than shows. Short.",
+    "files": [
+      "src/features/media/MediaDetails.tsx"
+    ]
+  },
   "a7da4y4r": {
     "message": "{count, plural, one {# file is waiting in Proof. Publish to keep it.} other {# files are waiting in Proof. Publish to keep them.}}",
     "description": "Toast after the brand was saved. {count} is how many of the site's files it wrote. Proof is the screen of changes waiting to be published; Publish puts them live. Glossary terms.",
@@ -466,6 +473,13 @@
     "description": "A country in the menu of regions to fetch search data for (Search & AI).",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "abxkbqtz": {
+    "message": "The assistant changes pages when you ask in chat. It works with your own API key, from Anthropic or for Google’s Gemini, stored on the server and never shown again.",
+    "description": "Under Assistant in first run. Anthropic and Gemini are names of AI services: keep them as they are.",
+    "files": [
+      "src/features/install/setup/DetailsStep.tsx"
     ]
   },
   "ac3g4uqc": {
@@ -1117,6 +1131,13 @@
     "description": "Title of the dialog that turns a description into a plugin, written by AI.",
     "files": [
       "src/features/plugins/CreatePluginDialog.tsx"
+    ]
+  },
+  "aq17hbpg": {
+    "message": "Each version is recorded with the name and email of the person who published it. Some hosts only put a version online when its author has an account with them. For those, record every version under one author they know. Version history still shows who published.",
+    "description": "Under the Publishing author heading in Site settings, on a server install where people sign in. The host is the service that puts the site online. Version history is a screen name; version is a glossary term.",
+    "files": [
+      "src/screens/site-settings/ConnectionsSection.tsx"
     ]
   },
   "aq71jf0u": {
@@ -1826,6 +1847,13 @@
       "src/features/media/video/VideoJobs.tsx"
     ]
   },
+  "b423l5bm": {
+    "message": "Service",
+    "description": "First run's A few details: name of the choice of which AI company's models the assistant runs on, over a row of choices such as Anthropic and Gemini (and their name for screen readers). Keep it short.",
+    "files": [
+      "src/features/install/setup/DetailsStep.tsx"
+    ]
+  },
   "b47jyo2t": {
     "message": "Video generation isn’t available right now.",
     "description": "Heading in the video generator on a Galley Cloud site with no video plugin on.",
@@ -2279,6 +2307,13 @@
     "description": "Button on the WordPress import's report: back to the first step to import again.",
     "files": [
       "src/features/import/ImportScreen.tsx"
+    ]
+  },
+  "bey0w85j": {
+    "message": "Version history shows who published each version. Their name and email are recorded with it, unless Site settings has one publishing author for everyone.",
+    "description": "Under the You heading in App settings, on an editor where each person signs in. Version history and Site settings are screen names (glossary terms). The publishing author is one name and e-mail an owner can set for everyone's versions.",
+    "files": [
+      "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
   "bfktc4hf": {
@@ -3868,6 +3903,13 @@
     "description": "Preview tool: move, add and remove the page's sections on the page. A feature name. Short.",
     "files": [
       "src/features/preview/PreviewToolbar.tsx"
+    ]
+  },
+  "cd4i2zb7": {
+    "message": "Use file",
+    "description": "Button of the file picker that puts the chosen file's address in the link field. Short.",
+    "files": [
+      "src/features/media/MediaPicker.tsx"
     ]
   },
   "cd5mvec9": {
@@ -5494,6 +5536,13 @@
       "src/features/forms/file/AskBox.tsx"
     ]
   },
+  "deyit7jc": {
+    "message": "Couldn’t load the publishing author",
+    "description": "Error title in Site settings › Publishing author, on a server install, when the setting can't be loaded.",
+    "files": [
+      "src/screens/site-settings/ConnectionsSection.tsx"
+    ]
+  },
   "df2429ey": {
     "message": "Each version published from this site is recorded as <strong>{name}</strong>.",
     "description": "Site settings › Connections: who this site's versions are published as. {name} is a person's name, in bold. Version is a glossary term.",
@@ -5893,6 +5942,13 @@
       "src/screens/sites/SiteViews.tsx"
     ]
   },
+  "dpuf4ivn": {
+    "message": "Choose a file…",
+    "description": "Button beside a link field in the New entry dialog: pick a file from Media, or upload one, and link to it. Short.",
+    "files": [
+      "src/features/content/collection/NewEntryDialog.tsx"
+    ]
+  },
   "dpvsu3o5": {
     "message": "Sign in with {provider}",
     "description": "Heading of the Your account section that connects your account to the identity provider. {provider} is its name (“Acme ID”).",
@@ -6014,7 +6070,7 @@
   },
   "drqbzfu7": {
     "message": "Optional. You can add it later in App settings",
-    "description": "Hint under the Anthropic API key field in first run. App settings is a screen.",
+    "description": "Hint under the assistant's API key field in first run. App settings is a screen.",
     "files": [
       "src/features/install/setup/DetailsStep.tsx"
     ]
@@ -8840,6 +8896,13 @@
       "src/features/seo/logic.ts"
     ]
   },
+  "femb6226": {
+    "message": "Publishing author",
+    "description": "Site settings section heading on a server install: the name and e-mail this site's versions are recorded under.",
+    "files": [
+      "src/screens/site-settings/ConnectionsSection.tsx"
+    ]
+  },
   "fend4vx7": {
     "message": "Translated",
     "description": "Badge on a page in the translate dialog's progress list: AI translated it. Keep it short.",
@@ -8887,13 +8950,6 @@
     "description": "Title of the dialog shown the first time someone switches chat to Build mode.",
     "files": [
       "src/features/chat/ChatPanel.tsx"
-    ]
-  },
-  "ffuae975": {
-    "message": "Each version is recorded with the name and email of the person who published it, shown in Version history.",
-    "description": "Under the You heading in App settings, on an editor where each person signs in. Version history is a screen name (glossary term).",
-    "files": [
-      "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
   "ffxvxs47": {
@@ -9321,6 +9377,13 @@
     "description": "In the dialog “Host the editor online”, under the editor's address. The editor is the app; the names are web addresses.",
     "files": [
       "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
+  "fnynkgza": {
+    "message": "Recorded as {name} ({email}), this site’s own author. Version history shows your name, {person}.",
+    "description": "Publish dialog small print on a server install whose owner chose one author for every version. {name} and {email} are that author's; {person} is the name of the signed-in person who is publishing. Version history is a screen name (glossary).",
+    "files": [
+      "src/features/proof/authorLine.ts"
     ]
   },
   "fohr7c9c": {
@@ -12817,6 +12880,13 @@
       "src/features/plugins/PluginsScreen.tsx"
     ]
   },
+  "hszn8v2n": {
+    "message": "No files yet.",
+    "description": "Heading of the file picker of a link field when the site's media has no files yet.",
+    "files": [
+      "src/features/media/MediaLibraryPane.tsx"
+    ]
+  },
   "ht2lvz8t": {
     "message": "Stop the preview",
     "description": "Item in a site's menu on the Sites screen: stops the site's preview (glossary term) on this computer.",
@@ -14238,6 +14308,13 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
+  "ilb5clf4": {
+    "message": "Versions are recorded under each person’s own name again",
+    "description": "Site settings › Publishing author: toast title after the one author for every version is removed.",
+    "files": [
+      "src/screens/site-settings/ConnectionsSection.tsx"
+    ]
+  },
   "ilbvrzje": {
     "message": "{reason} They are still waiting in Proof.",
     "description": "Shown when publishing the online settings failed. {reason} is the server's sentence on what went wrong. Proof is the screen of changes waiting to be published.",
@@ -14768,6 +14845,13 @@
     "description": "Form settings, Appearance, Layout: the fields and button side by side. Short (a segmented control).",
     "files": [
       "src/features/forms/inspector/FormSettings.tsx"
+    ]
+  },
+  "j02y3q6f": {
+    "message": "Every version is recorded as <strong>{name}</strong><mono> '<'{email}></mono>.",
+    "description": "Site settings › Publishing author, on a server install: one author is used for everyone's versions. {name} is that author's name, in bold; {email} their e-mail address, in code type between angle brackets.",
+    "files": [
+      "src/screens/site-settings/ConnectionsSection.tsx"
     ]
   },
   "j058ai70": {
@@ -15568,6 +15652,13 @@
       "src/features/themes/ThemesScreen.tsx"
     ]
   },
+  "ji61ovf9": {
+    "message": "That file isn’t an image",
+    "description": "Toast title when a Word, Excel or PowerPoint file is dropped on an image field.",
+    "files": [
+      "src/features/content/fields/ImageField.tsx"
+    ]
+  },
   "jicedii0": {
     "message": "Flat editorial illustration",
     "description": "Placeholder of the image generator's Style box: an example style.",
@@ -15601,6 +15692,13 @@
     "description": "After a backup file has been uploaded for restoring. {name} is the file's name; {size} its size (“2.4 MB”).",
     "files": [
       "src/features/install/parts.tsx"
+    ]
+  },
+  "jjb10x5m": {
+    "message": "Change the author…",
+    "description": "Site settings › Publishing author: button that opens fields to change the one author used for every version.",
+    "files": [
+      "src/screens/site-settings/ConnectionsSection.tsx"
     ]
   },
   "jjr0d59y": {
@@ -17731,6 +17829,13 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
+  "ksbu7qpk": {
+    "message": "Nothing was changed. Use a picture here, or add the file in Media and link to it.",
+    "description": "Toast body under “That file isn’t an image”. Media is the screen of the site's images and files.",
+    "files": [
+      "src/features/content/fields/ImageField.tsx"
+    ]
+  },
   "ksd3cwuk": {
     "message": "“{title}” · {when}",
     "description": "Under “Continue your last conversation”: {title} is the conversation's title, {when} how long ago it was active (“5 min ago”, “yesterday”, or a date).",
@@ -18905,6 +19010,13 @@
     "description": "Result of “Try an address”: the script loads on the address typed. {pattern} is the page address pattern that matched, such as /pricing/*.",
     "files": [
       "src/features/scripts/PagesEditor.tsx"
+    ]
+  },
+  "lg92apwj": {
+    "message": "Open the file",
+    "description": "Button beside a link to a document in the site's media (tooltip and screen reader name): open the file, or save it.",
+    "files": [
+      "src/features/content/fields/UrlField.tsx"
     ]
   },
   "lgv729z9": {
@@ -20214,6 +20326,13 @@
     "description": "Error in Bring your WordPress site when the dropped export file is empty.",
     "files": [
       "src/features/import/logic.ts"
+    ]
+  },
+  "m9nz6ai0": {
+    "message": "Use each person’s own name",
+    "description": "Site settings › Publishing author: button that removes the one author, so each person's versions carry their own name again.",
+    "files": [
+      "src/screens/site-settings/ConnectionsSection.tsx"
     ]
   },
   "m9xccyey": {
@@ -22897,6 +23016,13 @@
       "src/features/accounts/People.tsx"
     ]
   },
+  "nxuhbekr": {
+    "message": "Translation and search descriptions always use Anthropic.",
+    "description": "First run's A few details: hint under the choice of service the assistant runs on. Anthropic is a company name.",
+    "files": [
+      "src/features/install/setup/DetailsStep.tsx"
+    ]
+  },
   "nxvaspje": {
     "message": "Put changes live every time I publish",
     "description": "Switch once the site is online: each publish also puts the new version on the live site.",
@@ -25072,6 +25198,13 @@
     "description": "The idea Generate with AI puts in the Create a plugin with AI box, for the Slack / Discord Publish Notifier blueprint. The person reads and edits it, then AI writes the plugin from it. Keep afterPublish as written: code names.",
     "files": [
       "src/features/plugins/directory.ts"
+    ]
+  },
+  "p9rem1n5": {
+    "message": "Now: each person’s own name and email",
+    "description": "Site settings › Publishing author, on a server install: the usual setting, where each person's versions carry their own name.",
+    "files": [
+      "src/screens/site-settings/ConnectionsSection.tsx"
     ]
   },
   "p9rrauti": {
@@ -30178,6 +30311,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "scmkqffr": {
+    "message": "Choose or upload a file",
+    "description": "Button beside a link field (tooltip and screen reader name): pick a file from the site's media, or upload one, and link to it.",
+    "files": [
+      "src/features/content/fields/UrlField.tsx"
+    ]
+  },
   "scrfnlqd": {
     "message": "{provider} didn’t ask you to sign in again, so nothing was connected. Try again.",
     "description": "In Your account when connecting the account to the identity provider failed because the provider didn't ask the person to sign in again. {provider} is its name (“Acme ID”).",
@@ -30988,6 +31128,13 @@
     "description": "Form settings, Appearance: label of the choice of where field labels show.",
     "files": [
       "src/features/forms/inspector/FormSettings.tsx"
+    ]
+  },
+  "stlkxast": {
+    "message": "Drop a file here, or upload one, and it goes in media.",
+    "description": "Under “No files yet.” in the file picker of a link field.",
+    "files": [
+      "src/features/media/MediaLibraryPane.tsx"
     ]
   },
   "stnxejpq": {
@@ -32985,6 +33132,13 @@
       "src/screens/site-settings/ConnectionsSection.tsx"
     ]
   },
+  "twy6pppr": {
+    "message": "Choose a file",
+    "description": "Title of the file picker, opened from a link field: any file in media.",
+    "files": [
+      "src/features/media/MediaPicker.tsx"
+    ]
+  },
   "twyr00x3": {
     "message": "The site’s look and voice. The assistant works inside it.",
     "description": "Under the Brand screen's heading once the site has a saved brand.",
@@ -33939,7 +34093,7 @@
     ]
   },
   "uf29y1ba": {
-    "message": "Pictures, PDFs and videos uploaded from now on go to the bucket instead of the site’s repository, and pages use their full public address. Files already in the repository stay there.",
+    "message": "Pictures, documents and videos uploaded from now on go to the bucket instead of the site’s repository, and pages use their full public address. Files already in the repository stay there.",
     "description": "At the top of the form to connect a storage bucket.",
     "files": [
       "src/features/media/storage/ConnectBucketDialog.tsx"
@@ -33957,6 +34111,13 @@
     "description": "Column heading in What is stored where: whether a downloaded backup carries it. Short.",
     "files": [
       "src/features/install/InstallScreen.tsx"
+    ]
+  },
+  "uffdlf12": {
+    "message": "Google AI API key",
+    "description": "First run's A few details: label of the field for the assistant's key when it runs on Gemini. Google AI is a service's name: keep it as it is.",
+    "files": [
+      "src/features/install/setup/DetailsStep.tsx"
     ]
   },
   "ufkdz4wo": {
@@ -34862,6 +35023,13 @@
       "src/features/scripts/ConsentCard.tsx"
     ]
   },
+  "v0rvqucx": {
+    "message": "Use one author for every version…",
+    "description": "Site settings › Publishing author: button that opens fields for one name and e-mail to record every version under.",
+    "files": [
+      "src/screens/site-settings/ConnectionsSection.tsx"
+    ]
+  },
   "v0rwlhg4": {
     "message": "Upload",
     "description": "Button at the top of the Media screen that opens the file chooser. Short.",
@@ -35483,6 +35651,13 @@
     "description": "Themes screen heading of a choice: how raised panels and edges look. Short.",
     "files": [
       "src/features/themes/model.ts"
+    ]
+  },
+  "ve1nxv5l": {
+    "message": "Clearing",
+    "description": "Site settings › Publishing author: the Use each person’s own name button while the one author is being removed.",
+    "files": [
+      "src/screens/site-settings/ConnectionsSection.tsx"
     ]
   },
   "vek07xct": {

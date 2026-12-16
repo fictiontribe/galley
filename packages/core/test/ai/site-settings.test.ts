@@ -119,6 +119,13 @@ describe("a site's own keys", () => {
     await expect(settings.setSiteAuthor!(SITE, { name: "\u200b\u202e", email: "writer@client.example" })).rejects.toThrow(/Give the author a name/);
     await settings.update({ author: { name: "Agency\u2066 Editor\u200f", email: "editor@agency.example" } });
     expect((await settings.get({ siteId: OTHER })).author.name).toBe("Agency Editor");
+    // The author that stands for everyone who signs in is kept as such, and only while it is asked for.
+    await settings.setSiteAuthor!(SITE, { name: "Team", email: "team@client.example", forAccounts: true });
+    expect((await settings.authorLayers!({ siteId: SITE })).site).toEqual({ name: "Team", email: "team@client.example", forAccounts: true });
+    expect((await settings.siteConnections!(SITE)).author.site).toEqual({ name: "Team", email: "team@client.example", forAccounts: true });
+    expect((await settings.get({ siteId: SITE })).author).toEqual({ name: "Team", email: "team@client.example" });
+    await settings.setSiteAuthor!(SITE, { name: "Team", email: "team@client.example" });
+    expect((await settings.authorLayers!({ siteId: SITE })).site).toEqual({ name: "Team", email: "team@client.example" });
     await settings.setSiteAuthor!(SITE, null);
     expect((await settings.siteConnections!(SITE)).author.inUse).toBe("shared");
 

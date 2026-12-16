@@ -40,7 +40,7 @@ The globs each mode may write, relative to the site root, matched with [picomatc
 
 | Key | Default | Mode |
 | --- | --- | --- |
-| `writable.content` | each collection's folder (`src/content/blog/**`) or data file, `<media.dir>/**`, and the image, video and PDF files in the other detected media roots | content mode — and build mode |
+| `writable.content` | each collection's folder (`src/content/blog/**`) or data file, `<media.dir>/**`, and the image, video, PDF and Office files in the other detected media roots | content mode — and build mode |
 | `writable.build` | `["**/*"]` | added in build mode |
 
 For the starter the content list is:
@@ -53,7 +53,7 @@ For the starter the content list is:
   "src/data/navigation.json",
   "src/data/site.json",
   "public/images/**",
-  "public/**/*.{png,jpg,jpeg,gif,webp,avif,svg,ico,mp4,webm,pdf}"
+  "public/**/*.{png,jpg,jpeg,gif,webp,avif,svg,ico,mp4,webm,pdf,docx,xlsx,pptx}"
 ]
 ```
 

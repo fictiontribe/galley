@@ -207,8 +207,9 @@ export async function startFakeFly(options: FakeFlyOptions = {}): Promise<FakeFl
             return json(200, { total_apps: list.length, apps: list.map((app) => ({ id: app.id, name: app.name, machine_count: app.machines.size, network: "default" })) });
           }
           if (method === "POST") {
-            const name = body?.app_name ?? body?.name;
+            const name = body?.name;
 
+            if (body?.app_name && body?.name) return error(400, "name and app_name params conflict, please use only name");
             if (!body?.org_slug) return error(400, "org_slug is required");
             if (typeof name !== "string" || !/^[a-z0-9-]{2,63}$/.test(name)) return error(422, "app name is required: lowercase letters, numbers and dashes");
             if (!orgs.some((org) => org.slug === body.org_slug)) return error(403, "you don't have access to that organization");

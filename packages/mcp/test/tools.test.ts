@@ -8,6 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { toolByName, type ToolContext } from "@galley/core/ai";
 import { PRODUCT } from "@galley/core/brand";
 import { createMcpServer, singleSite, toolCatalog } from "../src/index";
+import { officeFile } from "../../core/test/workspace/office-files";
 import { callTool, connect, git, makeSite, openEngine, tempDir, type Engine } from "./helpers";
 
 const HOME_PAGE = "src/content/pages/index.md";
@@ -396,6 +397,20 @@ describe("add_media", () => {
     const again = await callTool(client, "add_media", { file, filename: "team-photo" });
 
     expect(again.json().path).toBe("public/images/team-photo-2.png");
+    await close();
+  });
+
+  it("takes an Office file, and reads what it holds", async () => {
+    const dir = tempDir("documents-");
+
+    writeFileSync(join(dir, "Prices.xlsx"), officeFile("xlsx"));
+    writeFileSync(join(dir, "fake.docx"), "not a document");
+    writeFileSync(join(dir, "macros.xlsm"), officeFile("xlsx"));
+    const { client, close } = await connect(engine);
+
+    expect((await callTool(client, "add_media", { file: join(dir, "Prices.xlsx") })).json()).toMatchObject({ url: "/images/prices.xlsx", path: "public/images/prices.xlsx" });
+    expect((await callTool(client, "add_media", { file: join(dir, "fake.docx") })).text).toContain("doesn't look like a valid Word document");
+    expect((await callTool(client, "add_media", { file: join(dir, "macros.xlsm") })).text).toContain("Only images");
     await close();
   });
 

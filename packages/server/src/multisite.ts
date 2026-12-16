@@ -57,7 +57,7 @@ const listingBody = z.object({ group: z.string().max(64).nullable().optional(), 
 const scanBody = z.object({ path: z.string().trim().min(1, "it can't be empty").max(4096), depth: z.number().int().min(1).max(2).optional(), id: z.string().min(8).max(64).optional() });
 const cancelBody = z.object({ id: z.string().min(1).max(64) });
 const addBody = z.object({ paths: z.array(z.string().min(1).max(4096)).min(1, "choose at least one site").max(500), group: z.string().max(64).optional() });
-const authorBody = z.object({ author: z.object({ name: z.string().max(200), email: z.string().max(320) }).nullable() });
+const authorBody = z.object({ author: z.object({ name: z.string().max(200), email: z.string().max(320), forAccounts: z.boolean().optional() }).nullable() });
 
 function unsupported(): never {
   throw notFound(say({ id: "qmeek0o5", defaultMessage: "This server doesn't keep groups or per-site settings." }));
@@ -88,7 +88,7 @@ export function publicConnections(value: SiteConnections): SiteConnections {
       name: value.author.name,
       email: value.author.email,
       inUse: value.author.inUse === "site" ? "site" : "shared",
-      site: value.author.site ? { name: value.author.site.name, email: value.author.site.email } : null,
+      site: value.author.site ? { name: value.author.site.name, email: value.author.site.email, ...(value.author.site.forAccounts ? { forAccounts: true } : {}) } : null,
     },
   };
 }

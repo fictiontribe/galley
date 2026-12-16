@@ -1,22 +1,29 @@
 import { invalid } from "./errors";
 import { UPLOAD_TYPES } from "./mime";
 import { say } from "@galley/core";
+import { isOfficeFile } from "@galley/core/office-files";
 
 export const MAX_MEDIA_BYTES = 25 * 1024 * 1024;
 
+/** What browsers send for a file whose type the computer doesn't know. */
+const UNNAMED_TYPES = new Set(["application/octet-stream", "application/zip", "application/x-zip-compressed"]);
+
 /**
  * Decodes a `data:` URL carrying an upload. Refuses anything that isn't an
- * image, an MP4 video or a PDF, and anything over the size limit — checked
+ * image, an MP4 video, a PDF or an Office file, and anything over the size limit — checked
  * on the encoded length first so an oversized upload is never decoded.
+ * A computer without Office names no type for its files, or only a ZIP's: for
+ * one whose name (`filename`) is an Office file's, that passes, and the media
+ * library checks what it holds.
  */
-export function decodeMediaDataUrl(value: string, limit = MAX_MEDIA_BYTES): { mime: string; data: Uint8Array } {
+export function decodeMediaDataUrl(value: string, filename = "", limit = MAX_MEDIA_BYTES): { mime: string; data: Uint8Array } {
   const match = /^data:([^;,]*)((?:;[^;,=]+=[^;,]*)*)(;base64)?,/i.exec(value);
 
   if (!match) throw invalid(say({ id: "n8gt0zmm", defaultMessage: "That upload couldn't be read. Choose the file again." }));
   const mime = (match[1] || "text/plain").trim().toLowerCase();
 
-  if (!Object.hasOwn(UPLOAD_TYPES, mime)) {
-    throw invalid(say({ id: "mp9egh9w", defaultMessage: "Only images, MP4 videos, and PDFs can be added to media." }), `Received ${mime}.`);
+  if (!Object.hasOwn(UPLOAD_TYPES, mime) && !(isOfficeFile(filename) && UNNAMED_TYPES.has(mime))) {
+    throw invalid(say({ id: "mp9egh9w", defaultMessage: "Only images, MP4 videos, PDFs, and Word, Excel, or PowerPoint files (.docx, .xlsx, .pptx) can be added to media." }), `Received ${mime}.`);
   }
   const payload = value.slice(match[0].length);
   const base64 = Boolean(match[3]);

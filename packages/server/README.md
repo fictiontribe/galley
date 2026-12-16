@@ -167,7 +167,7 @@ the proof); unauthenticated, meta reveals the brand, the mode and
 `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox`,
 so an uploaded SVG cannot run script with the app's cookies; HTML, JavaScript
 and XML from a site are served as `text/plain`. `.git/` and `.env*` are never
-served. Uploads are `data:` URLs limited to 25 MB of images, MP4 or PDF; JSON
+served. Uploads are `data:` URLs limited to 25 MB of images, MP4, PDF or Office files (.docx, .xlsx, .pptx); JSON
 bodies are limited to 40 MB.
 
 **The UI** is served with

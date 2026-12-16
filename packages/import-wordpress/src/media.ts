@@ -8,10 +8,11 @@
  * tried with the size suffix removed first and as written second, because a
  * file can genuinely be called "banner-1200x600.jpg".
  */
+import { OFFICE_TYPES } from "@galley/core/office-files";
 import type { WordPressMedia } from "./types";
 
 /** Extensions the site's media library accepts (see saveMedia in the engine). */
-export const SAVABLE = new Set(["png", "jpg", "jpeg", "webp", "avif", "gif", "svg", "pdf", "mp4"]);
+export const SAVABLE = new Set(["png", "jpg", "jpeg", "webp", "avif", "gif", "svg", "pdf", "mp4", ...Object.keys(OFFICE_TYPES)]);
 
 const EXT_BY_TYPE: Record<string, string> = {
   "image/jpeg": "jpg",
@@ -22,6 +23,7 @@ const EXT_BY_TYPE: Record<string, string> = {
   "image/svg+xml": "svg",
   "application/pdf": "pdf",
   "video/mp4": "mp4",
+  ...Object.fromEntries(Object.entries(OFFICE_TYPES).map(([extension, type]) => [type, extension])),
 };
 
 export function sizeIndex(media: WordPressMedia[]): Map<string, WordPressMedia> {

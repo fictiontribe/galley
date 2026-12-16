@@ -7,8 +7,22 @@ entry says how.
 
 ## Unreleased
 
+### Added
+
+- Word, Excel and PowerPoint files (`.docx`, `.xlsx`, `.pptx`) can go in media,
+  as downloads, and a link field can pick or upload a file. Files with macros
+  or a password, and the older formats, are refused.
+- The last step of setting up a hosted editor can connect the assistant to
+  Gemini with a Google AI API key, not only to Anthropic.
+
 ### Fixed
 
+- Google's newer API keys, which start with “AQ.”, can be saved. Galley took
+  the dot for a mistake and refused them. They are also cut from error details,
+  like the older ones.
+- Putting an editor online on Fly.io no longer stops at the first step. Galley
+  sent the app's name twice, and Fly.io refuses that (“name and app_name params
+  conflict”), so nothing was created.
 - **A scheduled release whose deploy failed no longer shows as published.**
   It shows as not live yet, with the deploy's own reason under it, where
   before the reason only went to the server's log. Its changes are published

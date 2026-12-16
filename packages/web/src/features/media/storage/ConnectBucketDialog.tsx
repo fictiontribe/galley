@@ -548,7 +548,7 @@ export function ConnectBucketDialog({ siteId, open, onClose }: { siteId: string;
             <p className="deploy-setup__lede">
               {connector === IMAGES
                 ? /* i18n: At the top of the form to connect Cloudflare Images (a product name). WebP and AVIF are picture formats. */ intl.formatMessage({ id: "sdd524hm", defaultMessage: "Pictures uploaded from now on go to Cloudflare Images, which sends each visitor a resized WebP or AVIF; PDFs, videos and anything over its limits go to the bucket, or the repository. Pages use each picture’s full address. Pictures already in the repository stay there." })
-                : /* i18n: At the top of the form to connect a storage bucket. */ intl.formatMessage({ id: "uf29y1ba", defaultMessage: "Pictures, PDFs and videos uploaded from now on go to the bucket instead of the site’s repository, and pages use their full public address. Files already in the repository stay there." })}
+                : /* i18n: At the top of the form to connect a storage bucket. */ intl.formatMessage({ id: "uf29y1ba", defaultMessage: "Pictures, documents and videos uploaded from now on go to the bucket instead of the site’s repository, and pages use their full public address. Files already in the repository stay there." })}
             </p>
             <fieldset className="deploy-choices">
               <legend className="g-sr">{/* i18n: Screen reader name of the choice of storage service (Cloudflare R2, Amazon S3, Cloudflare Images). */ intl.formatMessage({ id: "eg6v4m8l", defaultMessage: "Which kind of bucket" })}</legend>

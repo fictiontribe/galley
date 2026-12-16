@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import type { MediaConfig } from "../../src/types";
 import { createWorkspace, listMedia, sanitizeMediaName, saveMedia, type Workspace } from "../../src/workspace/index";
+import { officeFile, zipOf } from "./office-files";
 import { cleanupAll, makeRepo, pngHeader, tempDir, WRITABLE, writeTree } from "./helpers";
 
 const open: Workspace[] = [];
@@ -135,6 +136,57 @@ describe("media library", () => {
     await expect(saveMedia(ws, MEDIA, { filename: "a.png", directory: "../outside", data: pngHeader(1, 1) })).rejects.toMatchObject({ code: "forbidden" });
     await expect(saveMedia(ws, MEDIA, { filename: "a.png", directory: "public/imagesX", data: pngHeader(1, 1) })).rejects.toMatchObject({ code: "forbidden" });
     expect(existsSync(join(root, "src/components"))).toBe(false);
+  });
+
+  it("takes Word, Excel and PowerPoint files, and lists them", async () => {
+    const ws = await workspaceFor(makeRepo({ "public/images/.keep": "" }));
+
+    for (const [kind, type] of [["docx", "wordprocessingml.document"], ["xlsx", "spreadsheetml.sheet"], ["pptx", "presentationml.presentation"]] as const) {
+      const saved = await saveMedia(ws, MEDIA, { filename: `Price List.${kind.toUpperCase()}`, data: officeFile(kind) });
+
+      expect(saved).toMatchObject({ path: `public/images/price-list.${kind}`, url: `/images/price-list.${kind}`, type: `application/vnd.openxmlformats-officedocument.${type}` });
+      expect(saved.width).toBeUndefined();
+    }
+    expect((await listMedia(ws, MEDIA)).map((item) => item.name)).toEqual(["price-list.docx", "price-list.pptx", "price-list.xlsx"]);
+    // Some writers name the main part's type for every .xml part, rather than for the part itself.
+    const byExtension = officeFile("docx", { type: "application/xml", types: '<Default Extension="xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' });
+
+    await expect(saveMedia(ws, MEDIA, { filename: "sdk.docx", data: byExtension })).resolves.toMatchObject({ name: "sdk.docx" });
+  });
+
+  it("reads what an Office file holds, whatever its name says", async () => {
+    const ws = await workspaceFor(makeRepo({ "public/images/.keep": "" }));
+    const refused = (filename: string, data: Uint8Array) => expect(saveMedia(ws, MEDIA, { filename, data }), filename).rejects;
+    const sheet = officeFile("xlsx");
+    const invalid = { code: "invalid", message: expect.stringContaining("doesn't look like a valid") };
+
+    await refused("a.docx", sheet).toMatchObject({ ...invalid, message: expect.stringContaining("valid Word document") });
+    await refused("a.xlsx", officeFile("docx")).toMatchObject({ ...invalid, message: expect.stringContaining("valid Excel workbook") });
+    await refused("a.pptx", sheet).toMatchObject({ ...invalid, message: expect.stringContaining("valid PowerPoint presentation") });
+    await refused("page.docx", Buffer.from("<html><script>alert(1)</script></html>")).toMatchObject(invalid);
+    await refused("plain.docx", zipOf({ "word/document.xml": "<main/>" })).toMatchObject(invalid);
+    await refused("half.xlsx", sheet.subarray(0, sheet.length - 30)).toMatchObject(invalid);
+    await refused("behind.xlsx", Buffer.concat([Buffer.from("alert(1)//"), sheet])).toMatchObject(invalid);
+    // An older file, or one with a password, is this container rather than a ZIP.
+    await refused("old.docx", Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1, ...new Array<number>(600).fill(0)])).toMatchObject(invalid);
+    await refused("template.docx", officeFile("docx", { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.template.main+xml" })).toMatchObject(invalid);
+    await refused("no-part.docx", officeFile("docx", { files: { "[Content_Types].xml": '<Types><Override PartName="/word/other.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>' } })).toMatchObject(invalid);
+    // A small file that unpacks to a huge one is not unpacked.
+    await refused("bomb.docx", officeFile("docx", { types: " ".repeat(8 * 1024 * 1024) })).toMatchObject(invalid);
+  });
+
+  it("refuses macros and the older formats", async () => {
+    const ws = await workspaceFor(makeRepo({ "public/images/.keep": "" }));
+    const macros = { code: "invalid", message: expect.stringContaining("holds macros") };
+
+    for (const extension of ["docm", "xlsm", "pptm", "doc", "xls", "ppt", "dotx", "xlsb", "zip"]) {
+      await expect(saveMedia(ws, MEDIA, { filename: `a.${extension}`, data: officeFile("docx") }), extension).rejects.toMatchObject({ code: "invalid", message: expect.stringContaining(".docx, .xlsx or .pptx") });
+    }
+    await expect(saveMedia(ws, MEDIA, { filename: "renamed.docx", data: officeFile("docx", { type: "application/vnd.ms-word.document.macroEnabled.main+xml" }) })).rejects.toMatchObject(macros);
+    await expect(saveMedia(ws, MEDIA, { filename: "project.xlsx", data: officeFile("xlsx", { files: { "xl/vbaProject.bin": "x" } }) })).rejects.toMatchObject(macros);
+    await expect(saveMedia(ws, MEDIA, { filename: "named.pptx", data: officeFile("pptx", { types: '<Override PartName="/ppt/a.bin" ContentType="application/vnd.ms-office.vbaProject"/>' }) })).rejects.toMatchObject(macros);
+    await expect(saveMedia(ws, MEDIA, { filename: "sheet.xlsx", data: officeFile("xlsx", { files: { "xl/macrosheets/sheet1.xml": "x" } }) })).rejects.toMatchObject(macros);
+    await expect(saveMedia(ws, MEDIA, { filename: "hidden.docx", data: officeFile("docx", { types: '<Override PartName="/word/a.bin" ContentType="application/vnd.ms-office.&#118;baProject"/>' }) })).rejects.toMatchObject({ code: "invalid" });
   });
 
   it("sanitises names to lowercase kebab with the original extension", () => {

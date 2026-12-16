@@ -23,7 +23,7 @@ src/content/team/**
 src/data/navigation.json
 src/data/site.json
 public/images/**
-public/**/*.{png,jpg,jpeg,gif,webp,avif,svg,ico,mp4,webm,pdf}
+public/**/*.{png,jpg,jpeg,gif,webp,avif,svg,ico,mp4,webm,pdf,docx,xlsx,pptx}
 ```
 
 A collection added in `galley.config.json` adds its folder; `writable.content` in the config replaces the list outright. See [Assistant instructions and build mode](/docs/configuration/assistant/).

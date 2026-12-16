@@ -30,7 +30,7 @@ import { git as createGit, siteRemoteFor, splitNul, type Git, type RepoInfo } fr
 import { resolveContained, type ResolvedPath, normalizeRepoPath } from "./paths";
 import { deniedReason, mayBeShown, writeRefusal } from "./policy";
 import * as publishing from "./publish";
-import { chooseAuthor, currentAccountAuthor, type AuthorLayers, type ChosenAuthor } from "./author";
+import { authorForPerson, chooseAuthor, currentAccountAuthor, type AuthorLayers, type ChosenAuthor } from "./author";
 import { callerMay, isSiteSettingsPath, requireBuildMode, requireSiteSettings } from "../install/caller";
 import { BUILD_MODE_LEVEL } from "../install/route-access";
 import { watchTree, type TreeWatcher, type WatchBatch } from "./watch";
@@ -526,8 +526,9 @@ export async function createWorkspace(rootInput: string, options: WorkspaceOptio
   async function identity(): Promise<ChosenAuthor> {
     const person = currentAccountAuthor();
 
-    if (person) return { ...person, from: "account" };
     const layers = options.authorLayers?.();
+
+    if (person) return authorForPerson(person, layers?.site);
 
     if (layers) {
       const [repository, machine] = await Promise.all([gitIdentity("--local"), gitIdentity("--global")]);

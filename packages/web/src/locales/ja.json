@@ -171,6 +171,11 @@
     "message": "サイズ",
     "source": "1af85190"
   },
+  "a786xfr9": {
+    "message": "ダウンロード",
+    "source": "d6eafe82",
+    "draft": true
+  },
   "a7da4y4r": {
     "message": "{count, plural, other {# 件のファイルが「校正」で公開待ちです。残すには公開してください。}}",
     "source": "7ca6c11a"
@@ -266,6 +271,11 @@
   "abs9ukql": {
     "message": "アメリカ合衆国",
     "source": "49dca65f"
+  },
+  "abxkbqtz": {
+    "message": "チャットで頼むと、アシスタントがページを変更します。AnthropicまたはGoogleのGemini用の、ご自身のAPIキーで動作します。キーはサーバーに保存され、再び表示されることはありません。",
+    "source": "e04ba188",
+    "draft": true
   },
   "ac3g4uqc": {
     "message": "ページのコンテンツとして保存されているものではありません。サイトのデザインの一部か、ほかの情報から算出されたものなので、ここでは編集できません。",
@@ -634,6 +644,11 @@
   "apz9dohu": {
     "message": "AI でプラグインを作成",
     "source": "4f0e60f6"
+  },
+  "aq17hbpg": {
+    "message": "各バージョンには、公開した人の名前とメールアドレスが記録されます。ホスティングサービスによっては、公開者がそのサービスのアカウントを持っている場合にだけ、バージョンをオンラインにします。その場合は、サービスが認識できる1人の公開者としてすべてのバージョンを記録してください。「バージョン履歴」には、引き続き実際に公開した人が表示されます。",
+    "source": "6039f6c7",
+    "draft": true
   },
   "aq71jf0u": {
     "message": "Webhook",
@@ -1039,6 +1054,11 @@
     "message": "この動画の情報はもうありません。アプリが再起動されたか、期限が切れました。この動画でこれ以上クレジットが使われることはありません。",
     "source": "98237906"
   },
+  "b423l5bm": {
+    "message": "サービス",
+    "source": "d677190e",
+    "draft": true
+  },
   "b47jyo2t": {
     "message": "現在、動画は生成できません。",
     "source": "99adb220"
@@ -1298,6 +1318,11 @@
   "beqjtvsu": {
     "message": "もう一度引っ越す",
     "source": "9875eab2"
+  },
+  "bey0w85j": {
+    "message": "「バージョン履歴」には、各バージョンを公開した人が表示されます。「サイト設定」で全員共通の公開者を設定していない限り、その人の名前とメールアドレスも記録されます。",
+    "source": "85340a88",
+    "draft": true
   },
   "bfktc4hf": {
     "message": "{position} 番目に追加",
@@ -2198,6 +2223,11 @@
   "cck3q68y": {
     "message": "配置",
     "source": "d557a972"
+  },
+  "cd4i2zb7": {
+    "message": "ファイルを使用",
+    "source": "68955704",
+    "draft": true
   },
   "cd5mvec9": {
     "message": "{amount} 未満",
@@ -3127,6 +3157,11 @@
     "message": "オーナーに接続を依頼してください。",
     "source": "3229a495"
   },
+  "deyit7jc": {
+    "message": "公開者を読み込めませんでした",
+    "source": "f2070929",
+    "draft": true
+  },
   "df2429ey": {
     "message": "このサイトから公開したバージョンは、<strong>{name}</strong>として記録されます。",
     "source": "bb86441c"
@@ -3354,6 +3389,11 @@
   "dpt5xag9": {
     "message": "ここにはまだサイトがありません。サイトをドラッグするか、「サイトのメニュー › グループに移動」を使ってください。",
     "source": "fca1634b"
+  },
+  "dpuf4ivn": {
+    "message": "ファイルを選択…",
+    "source": "e56832c9",
+    "draft": true
   },
   "dpvsu3o5": {
     "message": "{provider} でログイン",
@@ -5035,6 +5075,11 @@
     "message": "ページ自身の Markdown 版：{from}。",
     "source": "ac800c64"
   },
+  "femb6226": {
+    "message": "公開者",
+    "source": "37e1c7c8",
+    "draft": true
+  },
   "fend4vx7": {
     "message": "翻訳済み",
     "source": "abbc13c1"
@@ -5062,10 +5107,6 @@
   "ffnlhnnn": {
     "message": "アシスタントにサイトのコードの変更を許可しますか？",
     "source": "b688b94a"
-  },
-  "ffuae975": {
-    "message": "各バージョンには公開した人の名前とメールアドレスが記録され、「バージョン履歴」に表示されます。",
-    "source": "c6eeede7"
   },
   "ffxvxs47": {
     "message": "{count, plural, =1 {読み取る} other {読み取る}}",
@@ -5311,6 +5352,11 @@
     "message": "エディターは 3 つの名前（アドレス）を使います。エディター自体の名前、変更のプレビュー用、本番比較用です。3 つとも、自分のドメイン上の名前である必要があります。",
     "source": "bfe30545"
   },
+  "fnynkgza": {
+    "message": "このサイト専用の公開者である{name}（{email}）として記録されます。「バージョン履歴」にはあなたの名前（{person}）が表示されます。",
+    "source": "3084eb19",
+    "draft": true
+  },
   "fohr7c9c": {
     "message": "キーを保存",
     "source": "b6e0aef2"
@@ -5446,6 +5492,11 @@
   "ft0s9mqn": {
     "message": "{builder} · セクション {sections, plural, other {# 件}}、うち {matched, plural, other {# 件}}はセクションの種類が一致{started, select, yes { · 開始済み} other {}}",
     "source": "4daf4088"
+  },
+  "ft7y5hxr": {
+    "message": "サービス",
+    "source": "d677190e",
+    "draft": true
   },
   "ft8pjwqg": {
     "message": "設定済み",
@@ -7303,6 +7354,11 @@
     "message": "そのフィルターに一致するプラグインはありません。",
     "source": "3e6584a1"
   },
+  "hszn8v2n": {
+    "message": "ファイルはまだありません。",
+    "source": "390ddbd1",
+    "draft": true
+  },
   "ht2lvz8t": {
     "message": "プレビューを停止",
     "source": "abea4ad0"
@@ -8115,6 +8171,11 @@
     "message": "出力",
     "source": "4c6031d1"
   },
+  "ilb5clf4": {
+    "message": "バージョンは再び各自の名前で記録されます",
+    "source": "133c6ea1",
+    "draft": true
+  },
   "ilbvrzje": {
     "message": "{reason}変更は引き続き「校正」で公開待ちです。",
     "source": "e15060a2"
@@ -8414,6 +8475,11 @@
   "izw276e6": {
     "message": "横並び",
     "source": "b67e5d56"
+  },
+  "j02y3q6f": {
+    "message": "すべてのバージョンは、<strong>{name}</strong><mono> '<'{email}></mono> として記録されます。",
+    "source": "258202a8",
+    "draft": true
   },
   "j058ai70": {
     "message": "選択中 · {number}/{total}",
@@ -8871,6 +8937,11 @@
     "message": "テーマを保存せずに終了しますか？",
     "source": "76655a83"
   },
+  "ji61ovf9": {
+    "message": "このファイルは画像ではありません",
+    "source": "b8589f13",
+    "draft": true
+  },
   "jicedii0": {
     "message": "フラットな雑誌風イラスト",
     "source": "b5ae1caa"
@@ -8890,6 +8961,11 @@
   "jj58ic52": {
     "message": "{name} · {size}（アップロード済み）",
     "source": "9d37d2f9"
+  },
+  "jjb10x5m": {
+    "message": "公開者を変更…",
+    "source": "70fd592a",
+    "draft": true
   },
   "jjr0d59y": {
     "message": "読みやすさ",
@@ -10107,6 +10183,11 @@
     "message": "このエディターに適用されます。",
     "source": "6ff9d599"
   },
+  "ksbu7qpk": {
+    "message": "何も変更されていません。ここでは画像を使うか、ファイルを「メディア」に追加してリンクしてください。",
+    "source": "14d2836b",
+    "draft": true
+  },
   "ksd3cwuk": {
     "message": "「{title}」 · {when}",
     "source": "c0239ed0"
@@ -10774,6 +10855,11 @@
   "lg29vfk8": {
     "message": "ここで読み込まれます（{pattern} に一致）",
     "source": "7bde55a6"
+  },
+  "lg92apwj": {
+    "message": "ファイルを開く",
+    "source": "bd5f6b1d",
+    "draft": true
   },
   "lgv729z9": {
     "message": "モデル",
@@ -11522,6 +11608,11 @@
   "m9nwebsm": {
     "message": "このファイルは空です。WordPress からもう一度エクスポートしてください。",
     "source": "b59e1d58"
+  },
+  "m9nz6ai0": {
+    "message": "各自の名前を使う",
+    "source": "e1f3fb1f",
+    "draft": true
   },
   "m9xccyey": {
     "message": "「{name}」をメディアに追加しました。すぐに使えます。",
@@ -13051,6 +13142,11 @@
     "message": "その人としてログインしているすべてのブラウザーからログアウトしました。その人はもう一度ログインできます。",
     "source": "52e31428"
   },
+  "nxuhbekr": {
+    "message": "翻訳と検索用の説明には、常にAnthropicを使います。",
+    "source": "42045912",
+    "draft": true
+  },
   "nxvaspje": {
     "message": "公開するたびにサイトに反映する",
     "source": "8e03271c"
@@ -14294,6 +14390,11 @@
   "p9jmad91": {
     "message": "afterPublish で、整形した要約（サイト名、公開者、コミットメッセージ、変更されたファイル数）を Slack または Discord の Incoming Webhook URL に投稿して。Webhook URL は必須のシークレット設定として宣言して。",
     "source": "2436dabb"
+  },
+  "p9rem1n5": {
+    "message": "現在：各自の名前とメールアドレス",
+    "source": "a96bc8d8",
+    "draft": true
   },
   "p9rrauti": {
     "message": "エディター",
@@ -17203,6 +17304,11 @@
     "message": "メモ",
     "source": "d8da2c49"
   },
+  "scmkqffr": {
+    "message": "ファイルを選択またはアップロード",
+    "source": "0eaacf76",
+    "draft": true
+  },
   "scrfnlqd": {
     "message": "{provider} で再ログインが求められなかったため、何も接続されませんでした。もう一度お試しください。",
     "source": "7be95763"
@@ -17666,6 +17772,11 @@
   "stipdwbl": {
     "message": "ラベル",
     "source": "934b8899"
+  },
+  "stlkxast": {
+    "message": "ここにファイルをドロップするか、アップロードすると、メディアに追加されます。",
+    "source": "c0ef8fc3",
+    "draft": true
   },
   "stnxejpq": {
     "message": "すぐに公開され、変更がサイトに反映されます。「バージョン履歴」から取り消せます。",
@@ -18803,6 +18914,11 @@
     "message": "メールアドレス",
     "source": "969ccbd3"
   },
+  "twy6pppr": {
+    "message": "ファイルを選択",
+    "source": "3e10c3cd",
+    "draft": true
+  },
   "twyr00x3": {
     "message": "サイトの見た目と文体です。アシスタントはこの範囲内で作業します。",
     "source": "dd9d18fa"
@@ -19348,8 +19464,9 @@
     "source": "1f568bb4"
   },
   "uf29y1ba": {
-    "message": "今後アップロードする画像、PDF、動画は、サイトのリポジトリではなくバケットに保存され、ページでは完全な公開アドレスを使います。リポジトリにある既存のファイルはそのまま残ります。",
-    "source": "f4700b6a"
+    "message": "今後アップロードする画像、ドキュメント、動画は、サイトのリポジトリではなくバケットに保存され、ページでは完全な公開アドレスを使います。リポジトリにある既存のファイルはそのまま残ります。",
+    "source": "8c86afa9",
+    "draft": true
   },
   "uf2cqcvd": {
     "message": "何も送信されません",
@@ -19358,6 +19475,11 @@
   "ufai0wh6": {
     "message": "バックアップに含む",
     "source": "69c173bd"
+  },
+  "uffdlf12": {
+    "message": "Google AIのAPIキー",
+    "source": "23b9f1c0",
+    "draft": true
   },
   "ufkdz4wo": {
     "message": "ブラウザーは常にどのサイトにいるかを伝えるため、このサイトのアドレスだけを受け付けます。サーバー上のプログラムはそれを伝えないため、<code>X-Capture-Key</code> ヘッダーで送るキーが必要です。",
@@ -19875,6 +19997,11 @@
     "message": "「必須」のスクリプトは常に読み込まれます。先に同意が必要と法律で定められている場合は、これらをオフのままにしてください。",
     "source": "77aad69a"
   },
+  "v0rvqucx": {
+    "message": "すべてのバージョンで1人の公開者を使う…",
+    "source": "3734f6f1",
+    "draft": true
+  },
   "v0rwlhg4": {
     "message": "アップロード",
     "source": "865e89de"
@@ -20230,6 +20357,11 @@
   "vdswywk5": {
     "message": "奥行き",
     "source": "f1dbc339"
+  },
+  "ve1nxv5l": {
+    "message": "解除中",
+    "source": "06648760",
+    "draft": true
   },
   "vek07xct": {
     "message": "実際に使われているのを確認した値です。サイトのページ上、または追加したファイルのピクセルから測定しました。",

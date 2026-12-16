@@ -77,7 +77,7 @@ The assistant has no **Build** switch for you: it works in Content mode. Where t
 
 **Everyone shares one draft.** Changes anyone makes wait in the same Proof, and **Discard** throws away the pending changes there — everyone's, not only yours (a change to the site's settings only an owner discards). Say before you discard, and publish often.
 
-**Who published.** When you publish, the version is recorded with your name and e-mail, and the Publish dialog says so ("Recorded as Robin Park (robin@example.com), from your account."). Version history shows it.
+**Who published.** When you publish, the version is recorded with your name and e-mail, and the Publish dialog says so ("Recorded as Robin Park (robin@example.com), from your account."). Version history shows it. An owner can have every version recorded under one author instead, for a host that asks for it: the dialog then names that author, and Version history still shows you.
 
 ## For owners
 

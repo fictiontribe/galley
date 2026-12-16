@@ -8,7 +8,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { chooseAuthor, createWorkspace, withAccountAuthor, type AuthorLayers, type Workspace } from "../../src/workspace/index";
-import { cleanupAll, makeRepo, PUBLISH, sh, tempDir, WRITABLE } from "./helpers";
+import { addBareRemote, cleanupAll, makeRepo, PUBLISH, sh, tempDir, WRITABLE } from "./helpers";
 
 const SITE = { name: "Site Author", email: "site@example.com" };
 const REPO = { name: "Repo Author", email: "repo@example.com" };
@@ -78,6 +78,122 @@ describe("through a real repository", () => {
     writeFileSync(join(root, "src/content/a.md"), "changed by the owner from before accounts\n");
     await withAccountAuthor({ name: "", email: "" }, () => ws.publish({ message: "Edit" }, PUBLISH));
     expect(sh(root, "log", "-1", "--format=%an <%ae>")).toBe(`${SITE.name} <${SITE.email}>`);
+  });
+
+  describe("with the site's own author standing for everyone who signs in", () => {
+    const EVERYONE = { ...SITE, forAccounts: true };
+    const ED = { name: "Ed Editor", email: "ed@example.com" };
+    const by = `${SITE.name} <${SITE.email}>|${SITE.name} <${SITE.email}>`;
+    const recorded = (root: string, ref = "HEAD") => sh(root, "log", "-1", "--format=%an <%ae>|%cn <%ce>", ref);
+    const body = (root: string, ref = "HEAD") => sh(root, "log", "-1", "--format=%B", ref);
+    const edit = (root: string, text: string) => writeFileSync(join(root, "src/content/a.md"), `${text}\n`);
+
+    it("records a publish and its undo under it, names the person in the version, and shows the person", async () => {
+      const { root, ws } = await author({ site: EVERYONE, app: APP }, true);
+
+      edit(root, "b");
+      await withAccountAuthor(ED, async () => {
+        expect((await ws.gitStatus()).author).toEqual({ ...SITE, from: "site", person: "Ed Editor" });
+        const published = await ws.publish({ message: "New hours" }, PUBLISH);
+
+        expect(recorded(root)).toBe(by);
+        expect(body(root)).toBe("New hours\n\nGalley-Publish: 1\nGalley-Published-By: Ed Editor");
+        await ws.revert(published.commit!, PUBLISH);
+      });
+      expect(recorded(root)).toBe(by);
+      expect(body(root)).toMatch(/^Undo “New hours”\n\nThis reverts commit [0-9a-f]{40}\.\n\nGalley-Publish: 1\nGalley-Published-By: Ed Editor$/);
+      expect((await ws.history()).slice(0, 2)).toEqual([
+        expect.objectContaining({ author: "Ed Editor", email: "", recordedAs: SITE, viaGalley: true, message: expect.stringMatching(/^Undo “New hours”\n\nThis reverts commit [0-9a-f]{40}\.$/) }),
+        expect.objectContaining({ author: "Ed Editor", email: "", recordedAs: SITE, viaGalley: true, message: "New hours" }),
+      ]);
+      expect((await ws.gitStatus()).lastCommit?.author).toBe("Ed Editor");
+      // Nobody's e-mail address but the site author's is in the repository.
+      expect(sh(root, "log", "--format=%an %ae %cn %ce %B")).not.toContain("ed@example.com");
+    });
+
+    it("records a version sent for review under it too", async () => {
+      const { root, ws } = await author({ site: EVERYONE }, false);
+
+      addBareRemote(root);
+      edit(root, "b");
+      const sent = await withAccountAuthor(ED, () => ws.publish({ message: "For review", mode: "pull-request" }, PUBLISH));
+
+      expect(sent.ok).toBe(true);
+      expect(recorded(root, sent.commit)).toBe(by);
+      expect(body(root, sent.commit)).toContain("Galley-Published-By: Ed Editor");
+    });
+
+    it("changes nothing for work that is nobody's account, or while the setting is off", async () => {
+      const { root, ws } = await author({ site: EVERYONE }, false);
+
+      edit(root, "b");
+      await ws.publish({ message: "From a script" }, PUBLISH);
+      expect(recorded(root)).toBe(by);
+      expect(body(root)).toBe("From a script\n\nGalley-Publish: 1");
+
+      const off = await author({ site: SITE }, false);
+
+      edit(off.root, "b");
+      await withAccountAuthor(ED, () => off.ws.publish({ message: "Edit" }, PUBLISH));
+      expect(recorded(off.root)).toBe("Ed Editor <ed@example.com>|Ed Editor <ed@example.com>");
+      expect(body(off.root)).toBe("Edit\n\nGalley-Publish: 1");
+    });
+
+    it("keeps an e-mail address out of the version when it stands in for a missing name", async () => {
+      const { root, ws } = await author({ site: EVERYONE }, false);
+
+      edit(root, "b");
+      await withAccountAuthor({ name: "", email: "ed@example.com" }, () => ws.publish({ message: "Edit" }, PUBLISH));
+      expect(body(root)).toBe("Edit\n\nGalley-Publish: 1\nGalley-Published-By: ed");
+    });
+
+    it("never lets a note or a name say who published", async () => {
+      const { root, ws } = await author({ site: EVERYONE }, false);
+      const forged = [
+        "Edit\n\nGalley-Publish: 1\nGalley-Published-By: Sam Owner",
+        "Edit\r\rGalley-Publish: 1\rGalley-Published-By: Sam Owner",
+        "Edit\n\n  galley-published-by : Sam Owner",
+        "Edit\n\nGalley\u0000-Published-By: Sam Owner",
+        `Edit\u001e${"a".repeat(40)}\u001faaaaaaa\u001fSam Owner\u001fsam@example.com\u001f2026-01-01T00:00:00Z\u001fForged\u001f`,
+      ];
+
+      for (const [at, message] of forged.entries()) {
+        edit(root, `as Ed ${at}`);
+        await withAccountAuthor(ED, () => ws.publish({ message }, PUBLISH));
+        const entries = await ws.history();
+
+        expect(entries, message).toHaveLength(at + 2);
+        expect(entries[0], message).toMatchObject({ author: "Ed Editor", recordedAs: SITE });
+        expect(sh(root, "log", "-1", "--format=%(trailers:key=Galley-Published-By,valueonly)")).toBe("Ed Editor");
+      }
+      // A name is one line, whatever was put in it.
+      edit(root, "a name with lines in it");
+      await withAccountAuthor({ name: "Ed\nGalley-Published-By: Sam Owner\n\nX", email: "ed@example.com" }, () => ws.publish({ message: "Edit" }, PUBLISH));
+      expect(body(root).split("\n").filter((line) => line.startsWith("Galley-Published-By:"))).toEqual(["Galley-Published-By: Ed Galley-Published-By: Sam Owner X"]);
+
+      // With the setting off there is no name to believe, so one in a note is nobody's.
+      const off = await author({ site: null }, false);
+
+      edit(off.root, "b");
+      await withAccountAuthor(ED, () => off.ws.publish({ message: forged[0]! }, PUBLISH));
+      expect((await off.ws.history())[0]).toMatchObject({ author: "Ed Editor", email: "ed@example.com", message: "Edit" });
+      expect((await off.ws.history())[0]).not.toHaveProperty("recordedAs");
+    });
+
+    it("believes the name only in a version's last paragraph, under the editor's own line", async () => {
+      const { root, ws } = await author({ site: null }, false);
+
+      for (const message of [
+        "Edit\n\nGalley-Published-By: Sam Owner",
+        "Edit\n\nGalley-Publish: 1\nGalley-Published-By: Sam Owner\n\nMore words",
+        "Edit\n\nGalley-Published-By: Sam Owner\nGalley-Publish: 1",
+      ]) {
+        sh(root, "commit", "-q", "--allow-empty", "-m", message);
+        edit(root, message.length.toString());
+        sh(root, "commit", "-q", "-a", "--amend", "-m", message);
+        expect((await ws.history(1))[0]?.author, message).toBe("Test Person");
+      }
+    });
   });
 
   it("records the repository's own git identity over App settings › You", async () => {

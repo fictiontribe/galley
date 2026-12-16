@@ -70,7 +70,7 @@ Rebuild them page-by-page using Galley's **Rebuild this page** flow or over MCP 
 
 ## 5. Media, Shortcodes & Out-of-Scope Items
 
-- **Downloaded automatically:** Featured images (originals, not thumbnails) and inline images, PDFs, and MP4 videos are deduplicated into `media.dir` with all URLs rewritten.
+- **Downloaded automatically:** Featured images (originals, not thumbnails) and inline images, PDFs, MP4 videos, and Office files (`.docx`, `.xlsx`, `.pptx`) are deduplicated into `media.dir` with all URLs rewritten.
 - **Flagged in report ("What needs a person"):**
   - Unconverted plugin shortcodes (e.g. `[contact-form-7 ...]`) → replace with Galley `<Form id="..." />` sections.
   - Unsupported file types (`.docx`, `.zip`, `.mp3`) → host permanently before retiring WordPress.

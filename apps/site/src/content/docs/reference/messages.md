@@ -121,7 +121,9 @@ The app's wording is being polished before the first release, so a message may r
 
 | Message | What it means | What to do |
 | --- | --- | --- |
-| *Only images, MP4 videos, and PDFs can be added to media.* · *“notes.docx” isn't an image, MP4 video, or PDF, so it can't be added to media.* | That kind of file can't go in media. | Add images (PNG, JPG, WebP, AVIF, GIF, SVG), PDFs or MP4 videos. |
+| *Only images, MP4 videos, PDFs, and Word, Excel, or PowerPoint files (.docx, .xlsx, .pptx) can be added to media.* · *“notes.txt” can't be added to media. Use an image, an MP4 video, a PDF, or a Word, Excel, or PowerPoint file (.docx, .xlsx, .pptx).* | That kind of file can't go in media. | Add images (PNG, JPG, WebP, AVIF, GIF, SVG), PDFs, MP4 videos, or Office files. Save an older `.doc`, `.xls` or `.ppt` in its current format first. |
+| *That file holds macros, so it can't be added to the media library. Save a copy without macros and add that one.* | An Office file with macros would run them on a visitor's computer. | In Word, Excel or PowerPoint, save it as `.docx`, `.xlsx` or `.pptx`. |
+| *That file doesn't look like a valid Word document. If it has a password or is in an older format, save it again as .docx without a password.* (or Excel workbook, or PowerPoint presentation) | What the file holds isn't what its name says. | Open it, and save it again in the current format without a password. |
 | *That file is too large. Media files can be up to 25 MB.* | The file is over the limit. | Make a smaller copy — it'll load faster for visitors too. |
 | *That file doesn't look like a valid image.* | The file is named like an image but isn't one inside, or is damaged. | Open it on your computer and save or export it again. |
 | *That file is empty.* · *That upload couldn't be read. Choose the file again.* | The file arrived empty or garbled. | Add it again. |

@@ -851,7 +851,7 @@ const deleteMedia = defineTool({
       return refuse("Only files inside the site's media folders can be deleted with delete_media.", "Couldn't delete that file");
     }
     if (!isMediaFile(normalized)) {
-      return refuse("Only images (PNG, JPG, WebP, AVIF, GIF, SVG), PDFs and MP4 videos can be deleted from the media library.", "Couldn't delete that file");
+      return refuse("Only images (PNG, JPG, WebP, AVIF, GIF, SVG), PDFs, MP4 videos and Office files (DOCX, XLSX, PPTX) can be deleted from the media library.", "Couldn't delete that file");
     }
     const all = await ctx.site.listMedia();
     const item = all.find((candidate) => candidate.path === normalized);

@@ -50,9 +50,10 @@ const SHAPES: Record<SecretName, { test: RegExp; hint: Said }> = {
     hint: say({ id: "kw9khv40", defaultMessage: "They start with “sk-”." }),
   },
   google: {
-    test: /^[A-Za-z0-9_-]{20,}$/,
+    // The older keys start "AIza"; the newer ones start "AQ." and have a dot in them.
+    test: /^(?:AQ\.[A-Za-z0-9._-]{20,}|[A-Za-z0-9_-]{20,})$/,
     // i18n: “They” are Google AI's API keys.
-    hint: say({ id: "hj3fexcn", defaultMessage: "They are a single word of letters and numbers, usually starting with “AIza”." }),
+    hint: say({ id: "gkmvkevk", defaultMessage: "They are a single word, usually starting with “AIza” or “AQ.”." }),
   },
   cloudflare: {
     test: /^[A-Za-z0-9_-]{30,}$/,

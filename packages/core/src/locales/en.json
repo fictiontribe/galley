@@ -3576,7 +3576,7 @@
     ]
   },
   "e1uh2d9p": {
-    "message": ".{extension} files can't be added to this site's media library (it takes images, PDFs and MP4 video), so the link still points at the old site. Move the file somewhere permanent before the old site goes away.",
+    "message": ".{extension} files can't be added to this site's media library (it takes images, PDFs, MP4 video and Word, Excel and PowerPoint files), so the link still points at the old site. Move the file somewhere permanent before the old site goes away.",
     "description": "In the WordPress import's report, beside the address of a file left on the old site. {extension} is a file extension such as pdf or zip; keep the dot before it.",
     "files": [
       "../import-wordpress/src/run.ts"
@@ -5716,6 +5716,13 @@
       "src/install/backup.ts"
     ]
   },
+  "gkmvkevk": {
+    "message": "They are a single word, usually starting with “AIza” or “AQ.”.",
+    "description": "“They” are Google AI's API keys.",
+    "files": [
+      "src/ai/secrets.ts"
+    ]
+  },
   "gl4h6y6t": {
     "message": "Give the store's region name (“us-east-1” if it gives none).",
     "files": [
@@ -5954,6 +5961,13 @@
     "message": "What the preview measured couldn't be read, so it wasn't used. Try again.",
     "files": [
       "src/sitebrand/service.ts"
+    ]
+  },
+  "gulx1nw6": {
+    "message": "That file doesn't look like a valid {kind, select, docx {Word document} xlsx {Excel workbook} other {PowerPoint presentation}}. If it has a password or is in an older format, save it again as .{kind} without a password.",
+    "description": "Refusing an upload named .docx, .xlsx or .pptx that isn't one. {kind} is that ending, without its dot: keep it as written. A file with a password, or an older file with a new name, is refused this way too.",
+    "files": [
+      "src/workspace/media.ts"
     ]
   },
   "gv562m4b": {
@@ -6404,13 +6418,6 @@
     "message": "The site's colours file ({file}) can't be read.",
     "files": [
       "src/sitebrand/service.ts"
-    ]
-  },
-  "hj3fexcn": {
-    "message": "They are a single word of letters and numbers, usually starting with “AIza”.",
-    "description": "“They” are Google AI's API keys.",
-    "files": [
-      "src/ai/secrets.ts"
     ]
   },
   "hjbshwcm": {
@@ -7021,6 +7028,13 @@
     "description": "A note in Bring your WordPress site, when the WordPress address is on this computer or the local network. A hosted app is one running on a server on the internet.",
     "files": [
       "../server/src/import.ts"
+    ]
+  },
+  "iecthfgd": {
+    "message": "That file holds macros, so it can't be added to the media library. Save a copy without macros and add that one.",
+    "description": "Refusing an upload. Macros are the small programs an Office file can hold.",
+    "files": [
+      "src/workspace/media.ts"
     ]
   },
   "iejxr6vo": {
@@ -10715,7 +10729,7 @@
     ]
   },
   "mp9egh9w": {
-    "message": "Only images, MP4 videos, and PDFs can be added to media.",
+    "message": "Only images, MP4 videos, PDFs, and Word, Excel, or PowerPoint files (.docx, .xlsx, .pptx) can be added to media.",
     "files": [
       "../server/src/data-url.ts"
     ]
@@ -14079,7 +14093,7 @@
     ]
   },
   "qq8r8hne": {
-    "message": "That kind of file can't be added to the media library. Use an image (PNG, JPG, WebP, AVIF, GIF or SVG), a PDF or an MP4 video.",
+    "message": "That kind of file can't be added to the media library. Use an image (PNG, JPG, WebP, AVIF, GIF or SVG), a PDF, an MP4 video, or a Word, Excel or PowerPoint file (.docx, .xlsx or .pptx).",
     "files": [
       "src/workspace/media.ts"
     ]
@@ -16526,7 +16540,7 @@
     ]
   },
   "twa8lnq5": {
-    "message": "Only images, videos, and PDFs can be removed from media.",
+    "message": "Only images, videos, PDFs, and Word, Excel, or PowerPoint files can be removed from media.",
     "files": [
       "../server/src/routes.ts"
     ]
@@ -16553,7 +16567,7 @@
     ]
   },
   "tx91zvy6": {
-    "message": "“{filename}” isn't an image, MP4 video, or PDF, so it can't be added to media.",
+    "message": "“{filename}” can't be added to media. Use an image, an MP4 video, a PDF, or a Word, Excel, or PowerPoint file (.docx, .xlsx, .pptx).",
     "files": [
       "../server/src/routes.ts"
     ]

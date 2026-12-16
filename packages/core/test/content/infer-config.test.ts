@@ -35,6 +35,12 @@ describe("inference", () => {
     expect(inferFields([{ pic: "/media/abc123" }], { mediaPublicPaths: ["/media"] })[0]?.type).toBe("image");
   });
 
+  it("takes a document in a media folder for a link, not an image", () => {
+    const type = (value: string) => inferFields([{ file: value }], { mediaPublicPaths: ["/media"] })[0]?.type;
+
+    for (const name of ["plan.pdf", "letter.docx", "Prices.XLSX", "deck.pptx"]) expect(type(`/media/${name}`), name).toBe("url");
+  });
+
   it("makes an image field of a key that names one before any file fills it", () => {
     const declared: Field[] = [
       { key: "image", label: "Image", type: "string", required: false, source: "schema" },

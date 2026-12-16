@@ -171,6 +171,11 @@
     "message": "大小",
     "source": "1af85190"
   },
+  "a786xfr9": {
+    "message": "下载",
+    "source": "d6eafe82",
+    "draft": true
+  },
   "a7da4y4r": {
     "message": "{count, plural, other {# 个文件在“校对”中等待。发布即可保留。}}",
     "source": "7ca6c11a"
@@ -266,6 +271,11 @@
   "abs9ukql": {
     "message": "美国",
     "source": "49dca65f"
+  },
+  "abxkbqtz": {
+    "message": "在聊天中提出要求，助手就会修改页面。它使用你自己的 API 密钥（Anthropic 的，或用于 Google Gemini 的），密钥保存在服务器上，不会再次显示。",
+    "source": "e04ba188",
+    "draft": true
   },
   "ac3g4uqc": {
     "message": "它没有和页面内容存储在一起：它属于站点设计的一部分，或由其他信息推算得出，因此无法在此编辑。",
@@ -634,6 +644,11 @@
   "apz9dohu": {
     "message": "用 AI 创建插件",
     "source": "4f0e60f6"
+  },
+  "aq17hbpg": {
+    "message": "每个版本都会记录发布者的姓名和邮箱。有些托管服务只有在版本作者拥有其账号时，才会将该版本上线。对于这类服务，请将所有版本都记录在它认识的同一位作者名下。“版本历史”仍会显示实际发布者。",
+    "source": "6039f6c7",
+    "draft": true
   },
   "aq71jf0u": {
     "message": "Webhook",
@@ -1039,6 +1054,11 @@
     "message": "已找不到此视频：应用已重启，或它已过期。不会再为它消耗积分。",
     "source": "98237906"
   },
+  "b423l5bm": {
+    "message": "服务",
+    "source": "d677190e",
+    "draft": true
+  },
   "b47jyo2t": {
     "message": "视频生成暂不可用。",
     "source": "99adb220"
@@ -1298,6 +1318,11 @@
   "beqjtvsu": {
     "message": "重新搬入",
     "source": "9875eab2"
+  },
+  "bey0w85j": {
+    "message": "“版本历史”会显示每个版本的发布者。除非“站点设置”中为所有人设置了同一位发布作者，否则发布者的姓名和邮箱会随版本一起记录。",
+    "source": "85340a88",
+    "draft": true
   },
   "bfktc4hf": {
     "message": "新增于第 {position} 位",
@@ -2198,6 +2223,11 @@
   "cck3q68y": {
     "message": "编排",
     "source": "d557a972"
+  },
+  "cd4i2zb7": {
+    "message": "使用文件",
+    "source": "68955704",
+    "draft": true
   },
   "cd5mvec9": {
     "message": "不到 {amount}",
@@ -3127,6 +3157,11 @@
     "message": "请让所有者连接助手。",
     "source": "3229a495"
   },
+  "deyit7jc": {
+    "message": "无法加载发布作者",
+    "source": "f2070929",
+    "draft": true
+  },
   "df2429ey": {
     "message": "从此站点发布的每个版本都会记录为 <strong>{name}</strong>。",
     "source": "bb86441c"
@@ -3354,6 +3389,11 @@
   "dpt5xag9": {
     "message": "这里还没有站点。拖一个进来，或在站点菜单中选择“移至分组”。",
     "source": "fca1634b"
+  },
+  "dpuf4ivn": {
+    "message": "选择文件…",
+    "source": "e56832c9",
+    "draft": true
   },
   "dpvsu3o5": {
     "message": "使用 {provider} 登录",
@@ -5035,6 +5075,11 @@
     "message": "页面自带的 Markdown 文本：{from}。",
     "source": "ac800c64"
   },
+  "femb6226": {
+    "message": "发布作者",
+    "source": "37e1c7c8",
+    "draft": true
+  },
   "fend4vx7": {
     "message": "已翻译",
     "source": "abbc13c1"
@@ -5062,10 +5107,6 @@
   "ffnlhnnn": {
     "message": "要让助手修改站点的代码吗？",
     "source": "b688b94a"
-  },
-  "ffuae975": {
-    "message": "每个版本都会记录发布者的姓名和邮箱，并显示在“版本历史”中。",
-    "source": "c6eeede7"
   },
   "ffxvxs47": {
     "message": "{count, plural, =1 {读取} other {全部读取}}",
@@ -5311,6 +5352,11 @@
     "message": "编辑器使用三个地址：它自己的地址、用于预览你的更改的地址，以及用于与正式站点对比的地址。这三个地址都必须位于你自己的域名下。",
     "source": "bfe30545"
   },
+  "fnynkgza": {
+    "message": "将记录为 {name}（{email}），即此站点自己的作者。“版本历史”会显示你的姓名：{person}。",
+    "source": "3084eb19",
+    "draft": true
+  },
   "fohr7c9c": {
     "message": "保存密钥",
     "source": "b6e0aef2"
@@ -5446,6 +5492,11 @@
   "ft0s9mqn": {
     "message": "{builder} · {sections, plural, other {# 个版块}}，{matched, plural, other {# 个有匹配的版块类型}}{started, select, yes { · 已开始} other {}}",
     "source": "4daf4088"
+  },
+  "ft7y5hxr": {
+    "message": "服务",
+    "source": "d677190e",
+    "draft": true
   },
   "ft8pjwqg": {
     "message": "已设置",
@@ -7303,6 +7354,11 @@
     "message": "没有符合筛选条件的插件。",
     "source": "3e6584a1"
   },
+  "hszn8v2n": {
+    "message": "还没有文件。",
+    "source": "390ddbd1",
+    "draft": true
+  },
   "ht2lvz8t": {
     "message": "停止预览",
     "source": "abea4ad0"
@@ -8115,6 +8171,11 @@
     "message": "输出",
     "source": "4c6031d1"
   },
+  "ilb5clf4": {
+    "message": "版本已改回记录在每个人自己的名下",
+    "source": "133c6ea1",
+    "draft": true
+  },
   "ilbvrzje": {
     "message": "{reason}它们仍在“校对”中等待。",
     "source": "e15060a2"
@@ -8414,6 +8475,11 @@
   "izw276e6": {
     "message": "横排",
     "source": "b67e5d56"
+  },
+  "j02y3q6f": {
+    "message": "每个版本都会记录为 <strong>{name}</strong><mono> '<'{email}></mono>。",
+    "source": "258202a8",
+    "draft": true
   },
   "j058ai70": {
     "message": "已选中 · 第 {number} 个，共 {total} 个",
@@ -8871,6 +8937,11 @@
     "message": "不保存主题就离开？",
     "source": "76655a83"
   },
+  "ji61ovf9": {
+    "message": "该文件不是图片",
+    "source": "b8589f13",
+    "draft": true
+  },
   "jicedii0": {
     "message": "扁平风格的编辑插画",
     "source": "b5ae1caa"
@@ -8890,6 +8961,11 @@
   "jj58ic52": {
     "message": "{name} · 已上传 {size}",
     "source": "9d37d2f9"
+  },
+  "jjb10x5m": {
+    "message": "更改作者…",
+    "source": "70fd592a",
+    "draft": true
   },
   "jjr0d59y": {
     "message": "可读性",
@@ -10107,6 +10183,11 @@
     "message": "这些设置仅作用于此编辑器。",
     "source": "6ff9d599"
   },
+  "ksbu7qpk": {
+    "message": "未做任何更改。请在此处使用图片，或将文件添加到“媒体”并链接到它。",
+    "source": "14d2836b",
+    "draft": true
+  },
   "ksd3cwuk": {
     "message": "“{title}” · {when}",
     "source": "c0239ed0"
@@ -10774,6 +10855,11 @@
   "lg29vfk8": {
     "message": "会在此加载：匹配 {pattern}",
     "source": "7bde55a6"
+  },
+  "lg92apwj": {
+    "message": "打开文件",
+    "source": "bd5f6b1d",
+    "draft": true
   },
   "lgv729z9": {
     "message": "模型",
@@ -11522,6 +11608,11 @@
   "m9nwebsm": {
     "message": "该文件是空的。请从 WordPress 重新导出。",
     "source": "b59e1d58"
+  },
+  "m9nz6ai0": {
+    "message": "使用每个人自己的姓名",
+    "source": "e1f3fb1f",
+    "draft": true
   },
   "m9xccyey": {
     "message": "“{name}”已存入媒体库，可以使用了。",
@@ -13051,6 +13142,11 @@
     "message": "所有以其身份登录的浏览器都已退出登录。对方可以重新登录。",
     "source": "52e31428"
   },
+  "nxuhbekr": {
+    "message": "翻译和搜索描述始终使用 Anthropic。",
+    "source": "42045912",
+    "draft": true
+  },
   "nxvaspje": {
     "message": "每次发布时都让更改上线",
     "source": "8e03271c"
@@ -14294,6 +14390,11 @@
   "p9jmad91": {
     "message": "在 afterPublish 时，向 Slack 或 Discord 传入 Webhook 地址发送一份格式化摘要（站点名称、作者、提交信息和更改的文件数）。将 Webhook 地址声明为必填的机密设置。",
     "source": "2436dabb"
+  },
+  "p9rem1n5": {
+    "message": "当前：每个人自己的姓名和邮箱",
+    "source": "a96bc8d8",
+    "draft": true
   },
   "p9rrauti": {
     "message": "编辑器",
@@ -17203,6 +17304,11 @@
     "message": "备注",
     "source": "d8da2c49"
   },
+  "scmkqffr": {
+    "message": "选择或上传文件",
+    "source": "0eaacf76",
+    "draft": true
+  },
   "scrfnlqd": {
     "message": "{provider} 没有要求你重新登录，因此未完成连接。请重试。",
     "source": "7be95763"
@@ -17666,6 +17772,11 @@
   "stipdwbl": {
     "message": "标签",
     "source": "934b8899"
+  },
+  "stlkxast": {
+    "message": "将文件拖放到此处，或上传文件，它就会保存到媒体库。",
+    "source": "c0ef8fc3",
+    "draft": true
   },
   "stnxejpq": {
     "message": "直接发布：更改会立即上线。你可以在“版本历史”中撤销此次发布。",
@@ -18803,6 +18914,11 @@
     "message": "邮箱",
     "source": "969ccbd3"
   },
+  "twy6pppr": {
+    "message": "选择文件",
+    "source": "3e10c3cd",
+    "draft": true
+  },
   "twyr00x3": {
     "message": "站点的视觉形象与语调。助手会在此范围内工作。",
     "source": "dd9d18fa"
@@ -19348,8 +19464,9 @@
     "source": "1f568bb4"
   },
   "uf29y1ba": {
-    "message": "从现在起上传的图片、PDF 和视频会存入存储桶，而不是站点的仓库，页面会使用它们的完整公开地址。仓库中已有的文件会保留在那里。",
-    "source": "f4700b6a"
+    "message": "从现在起上传的图片、文档和视频会存入存储桶，而不是站点的仓库，页面会使用它们的完整公开地址。仓库中已有的文件会保留在那里。",
+    "source": "8c86afa9",
+    "draft": true
   },
   "uf2cqcvd": {
     "message": "不会发送任何内容",
@@ -19358,6 +19475,11 @@
   "ufai0wh6": {
     "message": "在备份中",
     "source": "69c173bd"
+  },
+  "uffdlf12": {
+    "message": "Google AI API 密钥",
+    "source": "23b9f1c0",
+    "draft": true
   },
   "ufkdz4wo": {
     "message": "浏览器总会说明自己所在的站点，只有此站点的地址才能通过。服务器上的程序不会说明，因此需要一个密钥，以 <code>X-Capture-Key</code> 请求头发送。",
@@ -19875,6 +19997,11 @@
     "message": "必要脚本始终会加载。在法律要求先征得同意的地区，请保持这些关闭。",
     "source": "77aad69a"
   },
+  "v0rvqucx": {
+    "message": "所有版本使用同一位作者…",
+    "source": "3734f6f1",
+    "draft": true
+  },
   "v0rwlhg4": {
     "message": "上传",
     "source": "865e89de"
@@ -20230,6 +20357,11 @@
   "vdswywk5": {
     "message": "层次",
     "source": "f1dbc339"
+  },
+  "ve1nxv5l": {
+    "message": "正在清除…",
+    "source": "06648760",
+    "draft": true
   },
   "vek07xct": {
     "message": "实测：见于站点的页面，或你添加的文件的像素中。",

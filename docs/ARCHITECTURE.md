@@ -242,7 +242,9 @@ Everything with side effects on the machine.
   through the request in an async scope like the site's → this site's own
   author → the repository's own `git config --local` → App settings › You
   (a hosted install's publishing name) → the computer's global git identity;
-  `workspace/author.ts`, shown in the Publish dialog with where to change it)
+  `workspace/author.ts`, shown in the Publish dialog with where to change it;
+  a site's own author saved with `forAccounts` goes ahead of the person, who
+  is then named in a `Galley-Published-By` trailer)
   with a
   `Galley-Publish: 1` trailer, push when a remote exists. A failed push leaves
   the commit in place and reports `pushError` in plain words. Pull-request

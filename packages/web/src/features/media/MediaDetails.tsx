@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { useIntl } from "react-intl";
+import { isOfficeFile } from "@galley/core/office-files";
 import type { MediaItem } from "@galley/core/types";
 import { rawFileUrl } from "@/lib/api";
 import { bytes, relativeTime } from "@/lib/format";
 import { message, type Descriptor } from "@/lib/intl";
 import { Badge, Button, Icon, IconButton, Input } from "@/ui";
-import { folderOf, kindOf } from "./mediaPaths";
+import { documentType, folderOf, kindOf } from "./mediaPaths";
 import { isStored, useMediaStorage, useUsage } from "./storage/useMediaStorage";
 
 export interface MediaDetailsProps {
@@ -96,7 +97,7 @@ export function MediaDetails({ siteId, item, onDelete }: MediaDetailsProps) {
         ) : null}
         <dt>{/* i18n: Label in the media details: a file's size and type. Short. */ intl.formatMessage({ id: "bcbpw1en", defaultMessage: "File" })}</dt>
         <dd>
-          {bytes(item.size)} · {item.type.replace(/^image\//, "").replace("+xml", "").toUpperCase()}
+          {bytes(item.size)} · {kindOf(item) === "document" ? documentType(item) : item.type.replace(/^image\//, "").replace("+xml", "").toUpperCase()}
         </dd>
         {stored ? (
           <>
@@ -131,7 +132,9 @@ export function MediaDetails({ siteId, item, onDelete }: MediaDetailsProps) {
       <div className="app-media-details__actions">
         <a className="g-btn g-btn--secondary g-btn--sm" href={stored ? item.url : rawFileUrl(siteId, item.path)} target="_blank" rel="noreferrer noopener">
           <Icon name="external" />
-          {/* i18n: Link in the media details that opens the file in a new tab. */ intl.formatMessage({ id: "dj9mflab", defaultMessage: "Open full size" })}
+          {isOfficeFile(item.name)
+            ? /* i18n: Link in the media details of a Word, Excel or PowerPoint file, which the browser saves rather than shows. Short. */ intl.formatMessage({ id: "a786xfr9", defaultMessage: "Download" })
+            : /* i18n: Link in the media details that opens the file in a new tab. */ intl.formatMessage({ id: "dj9mflab", defaultMessage: "Open full size" })}
         </a>
         <Button size="sm" variant="danger-quiet" icon="trash" onClick={() => onDelete(item)}>
           {stored

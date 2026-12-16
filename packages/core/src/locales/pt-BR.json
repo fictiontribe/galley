@@ -2096,8 +2096,9 @@
     "source": "9f02df32"
   },
   "e1uh2d9p": {
-    "message": "Arquivos .{extension} não podem ser adicionados à mídia deste site (ela aceita imagens, PDFs e vídeos MP4), então o link ainda aponta para o site antigo. Mova o arquivo para um lugar permanente antes de o site antigo deixar de existir.",
-    "source": "352d5af3"
+    "message": "Arquivos .{extension} não podem ser adicionados à mídia deste site (ela aceita imagens, PDFs, vídeos MP4 e arquivos do Word, Excel e PowerPoint), então o link ainda aponta para o site antigo. Mova o arquivo para um lugar permanente antes de o site antigo deixar de existir.",
+    "source": "41954fc5",
+    "draft": true
   },
   "e25to9sw": {
     "message": "Este texto aparece em {count, plural, one {# lugar} other {# lugares}}, o que torna impossível saber qual deles é este.",
@@ -3367,6 +3368,11 @@
     "message": "Esse backup foi feito por uma versão mais nova do {product} (versão de dados {schema}; este editor lê até a {installSchemaVersion}). Atualize este editor e depois restaure o backup. {nothingChanged}",
     "source": "410b2fb2"
   },
+  "gkmvkevk": {
+    "message": "São uma única palavra, que geralmente começa com “AIza” ou “AQ.”.",
+    "source": "3511d3a8",
+    "draft": true
+  },
   "gl4h6y6t": {
     "message": "Informe o nome da região do serviço de armazenamento (“us-east-1” se ele não indicar nenhuma).",
     "source": "8f1bc8e6"
@@ -3510,6 +3516,11 @@
   "guh90w8o": {
     "message": "O que a prévia mediu não pôde ser lido, então não foi usado. Tente novamente.",
     "source": "ab069def"
+  },
+  "gulx1nw6": {
+    "message": "Esse arquivo não parece ser {kind, select, docx {um documento do Word válido} xlsx {uma pasta de trabalho do Excel válida} other {uma apresentação do PowerPoint válida}}. Se ele tem senha ou está em um formato antigo, salve-o de novo como .{kind}, sem senha.",
+    "source": "dce08e4b",
+    "draft": true
   },
   "gv562m4b": {
     "message": "Nenhuma página do site renderizado e nenhum arquivo de conteúdo aponta para cá.",
@@ -3778,10 +3789,6 @@
   "hipuzbcj": {
     "message": "O arquivo de cores do site ({file}) não pode ser lido.",
     "source": "a1b83dbb"
-  },
-  "hj3fexcn": {
-    "message": "Elas são uma única palavra de letras e números, geralmente começando com “AIza”.",
-    "source": "1bada1a1"
   },
   "hjbshwcm": {
     "message": "Esse nome de modelo de vídeo não parece correto.",
@@ -4138,6 +4145,11 @@
   "ie1li84d": {
     "message": "Este endereço está neste computador ou na sua rede local. Aqui não tem problema, porque o app funciona neste computador; um app hospedado recusaria o endereço.",
     "source": "e41939a5"
+  },
+  "iecthfgd": {
+    "message": "Esse arquivo contém macros, então não pode ser adicionado à biblioteca de mídia. Salve uma cópia sem macros e adicione essa cópia.",
+    "source": "372abc86",
+    "draft": true
   },
   "iejxr6vo": {
     "message": "Esse arquivo não existe, então não há nada para comparar.",
@@ -6324,8 +6336,9 @@
     "source": "779d00c0"
   },
   "mp9egh9w": {
-    "message": "Só imagens, vídeos MP4 e PDFs podem ser adicionados à mídia.",
-    "source": "bf5da12c"
+    "message": "Só imagens, vídeos MP4, PDFs e arquivos do Word, Excel ou PowerPoint (.docx, .xlsx, .pptx) podem ser adicionados à mídia.",
+    "source": "44c7f09a",
+    "draft": true
   },
   "mpaimbqy": {
     "message": "Esse backup contém algo que seria gravado fora da pasta de dados, então foi recusado. {nothingChanged}",
@@ -8312,8 +8325,9 @@
     "source": "8a64f8ff"
   },
   "qq8r8hne": {
-    "message": "Esse tipo de arquivo não pode ser adicionado à biblioteca de mídia. Use uma imagem (PNG, JPG, WebP, AVIF, GIF ou SVG), um PDF ou um vídeo MP4.",
-    "source": "2460a2c0"
+    "message": "Esse tipo de arquivo não pode ser adicionado à biblioteca de mídia. Use uma imagem (PNG, JPG, WebP, AVIF, GIF ou SVG), um PDF, um vídeo MP4 ou um arquivo do Word, Excel ou PowerPoint (.docx, .xlsx ou .pptx).",
+    "source": "bd6f6391",
+    "draft": true
   },
   "qqrks3ct": {
     "message": "De onde os visitantes carregam os arquivos: seu endereço do CloudFront ou personalizado, ou o do próprio bucket (https://'<'bucket>.s3.'<'region>.amazonaws.com).",
@@ -9764,8 +9778,9 @@
     "source": "41b64f7e"
   },
   "twa8lnq5": {
-    "message": "Só imagens, vídeos e PDFs podem ser excluídos da mídia.",
-    "source": "9cf3c279"
+    "message": "Só imagens, vídeos, PDFs e arquivos do Word, Excel ou PowerPoint podem ser excluídos da mídia.",
+    "source": "88ff5a94",
+    "draft": true
   },
   "twep53se": {
     "message": "Um site estático não tem sistema de comentários; os comentários ficam no WordPress e na exportação.",
@@ -9780,8 +9795,9 @@
     "source": "6659c2a3"
   },
   "tx91zvy6": {
-    "message": "O arquivo “{filename}” não é uma imagem, um vídeo MP4 nem um PDF, então não pode ser adicionado à mídia.",
-    "source": "f957ddd8"
+    "message": "O arquivo “{filename}” não pode ser adicionado à mídia. Use uma imagem, um vídeo MP4, um PDF ou um arquivo do Word, Excel ou PowerPoint (.docx, .xlsx, .pptx).",
+    "source": "786f65c6",
+    "draft": true
   },
   "txdw7jhg": {
     "message": "{service, select, compatible {O armazenamento compatível com S3 não reconhece esse ID da chave de acesso. Copie-o de novo de onde a chave foi criada ou crie uma nova chave.} unknown {O serviço de armazenamento não reconhece esse ID da chave de acesso. Copie-o de novo de onde a chave foi criada ou crie uma nova chave.} other {O {name} não reconhece esse ID da chave de acesso. Copie-o de novo de onde a chave foi criada ou crie uma nova chave.}}",

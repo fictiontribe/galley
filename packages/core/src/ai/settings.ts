@@ -197,7 +197,7 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
         providers: infos,
       },
       videos: { provider: data.videos?.provider ?? null, model: data.videos?.provider ? (data.videos.model ?? null) : null },
-      author: ownAuthor ?? { name: data.author?.name || identity.name, email: data.author?.email || identity.email },
+      author: ownAuthor ? { name: ownAuthor.name, email: ownAuthor.email } : { name: data.author?.name || identity.name, email: data.author?.email || identity.email },
       authorSaved: Boolean(data.author?.name?.trim() && data.author.email?.trim()),
       appearance: { theme: data.appearance?.theme ?? "system", ...(data.appearance?.look ? { look: data.appearance.look } : {}) },
       language: data.language ?? null,
@@ -496,7 +496,7 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
         if (!/^[^\s@]+@[^\s@]+$/.test(email) || email.length > 320) {
           throw new GalleyError("invalid", say({ id: "f9g7hb6x", defaultMessage: "That email address doesn't look right. It should look like name@example.com." }));
         }
-        await siteSettings.writeAuthor(siteId, { name, email });
+        await siteSettings.writeAuthor(siteId, { name, email, ...(author.forAccounts ? { forAccounts: true } : {}) });
       } else {
         await siteSettings.writeAuthor(siteId, null);
       }
