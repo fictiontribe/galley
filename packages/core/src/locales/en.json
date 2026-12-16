@@ -6431,6 +6431,13 @@
       "src/themes/store.ts"
     ]
   },
+  "hkkdzj9y": {
+    "message": "This site's scheduled releases are busy right now. Nothing was changed. Try again in a moment.",
+    "description": "When a site's scheduled releases are being read or changed by another part of the app for too long.",
+    "files": [
+      "src/schedules/store.ts"
+    ]
+  },
   "hkxq3mf6": {
     "message": "{path} is too large to edit as a form, so it was left out.",
     "description": "A note in Site settings, under how the site was read. {path} is a data file's path in the site.",

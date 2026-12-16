@@ -51,8 +51,8 @@ export interface ScheduleService {
    * Settles every release a stopped process left publishing: published when
    * its changes went out and it wasn't to be deployed (known only with a
    * registry to look at the site), failed otherwise, so it can be tried
-   * again. For a server's start; a second run changes nothing. Returns the
-   * releases it failed.
+   * again. Never one this process is taking live. For a server's start; a
+   * second run changes nothing. Returns the releases it failed.
    */
   reconcile(): Promise<ScheduledRelease[]>;
   setupWorkflow(site: SiteService, cron?: string): Promise<ScheduleWorkflowResult>;
@@ -234,6 +234,9 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
   const store: ScheduleStore = createScheduleStore(options.home);
   const now = options.now ?? (() => new Date());
   const log = options.logger ?? ((line: string) => process.stderr.write(`[schedules] ${line}\n`));
+  /** The releases this process has claimed and is taking live: publishing, but not left so by a stop. */
+  const claimed = new Set<string>();
+  const claimKey = (siteId: string, scheduleId: string) => `${siteId}/${scheduleId}`;
 
   /** Writes a release's change under the store's lock and announces its state. Every change of state goes through here. */
   async function change<T extends ScheduledRelease | null>(siteId: string, scheduleId: string, next: (current: ScheduledRelease | null) => T): Promise<T> {
@@ -265,13 +268,29 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
 
   /**
    * Claims the release (to publishing, only when `mayRun` still says so of
-   * it as it is now; null otherwise) and takes it live. One whose deploy
-   * failed after its publish is only deployed again.
+   * it as it is now; null otherwise) and takes it live. Until that settles
+   * the claim is this process's own, and `reconcile` leaves it alone.
    */
   async function execute(site: SiteService, scheduleId: string, mayRun: (current: ScheduledRelease) => boolean, runOptions?: ScheduleRunOptions): Promise<ScheduledRelease | null> {
-    const schedule = await change(site.id, scheduleId, (current) => (current && mayRun(current) ? { ...current, state: "publishing" as const } : null));
+    const key = claimKey(site.id, scheduleId);
+    let mine = false;
 
-    if (!schedule) return null;
+    try {
+      const schedule = await change(site.id, scheduleId, (current) => {
+        if (!current || !mayRun(current)) return null;
+        claimed.add(key);
+        mine = true;
+        return { ...current, state: "publishing" as const };
+      });
+
+      return schedule ? await takeLive(site, schedule, runOptions) : null;
+    } finally {
+      if (mine) claimed.delete(key);
+    }
+  }
+
+  /** Takes a claimed release live. One whose deploy failed after its publish is only deployed again. */
+  async function takeLive(site: SiteService, schedule: ScheduledRelease, runOptions?: ScheduleRunOptions): Promise<ScheduledRelease> {
     if (schedule.failedStep === "deploy") return deploy(site, schedule.id);
     const live = await publishedAlready(site, schedule.files).catch(() => null);
 
@@ -565,11 +584,12 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
           const site = (await options.registry?.get(siteId).catch(() => null)) ?? null;
 
           for (const item of await store.list(siteId)) {
-            if (item.state !== "publishing") continue;
+            if (item.state !== "publishing" || claimed.has(claimKey(siteId, item.id))) continue;
             // A publish that went through just before the stop, its commit not noted yet.
             const live = !item.commit && site ? await publishedAlready(site, item.files).catch(() => null) : null;
             const settled = await change(siteId, item.id, (current) => {
-              if (current?.state !== "publishing") return null;
+              // Checked again under the store's lock, where a claim is made.
+              if (current?.state !== "publishing" || claimed.has(claimKey(siteId, current.id))) return null;
               const found = !current.commit && live ? { commit: live, publishedAt: now().toISOString() } : {};
 
               if (live && !(current.deployAfterPublish && options.deploySite)) return { ...current, ...found, state: "published" as const, error: undefined, failedStep: undefined };

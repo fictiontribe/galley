@@ -1,0 +1,67 @@
+import { chmodSync, mkdirSync, mkdtempSync, realpathSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { hostname, tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { createScheduleStore } from "../../src/schedules";
+import type { ScheduledRelease } from "../../src/schedules";
+
+const dirs: string[] = [];
+
+afterEach(() => {
+  for (const dir of dirs.splice(0)) {
+    chmodSync(dir, 0o700);
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+function home(): { home: string; dir: string } {
+  const root = realpathSync(mkdtempSync(join(tmpdir(), "galley-sched-store-")));
+
+  dirs.push(root);
+  mkdirSync(join(root, "schedules"), { recursive: true });
+  return { home: root, dir: join(root, "schedules") };
+}
+
+function release(id: string): ScheduledRelease {
+  return {
+    id,
+    siteId: "site-a",
+    createdAt: "2026-12-01T12:00:00.000Z",
+    scheduledAt: "2026-12-02T12:00:00.000Z",
+    message: "Launch",
+    author: { name: "Maya Editor", email: "maya@example.org" },
+    deployAfterPublish: false,
+    state: "scheduled",
+    files: [{ path: "src/content/pages/about.md", status: "modified", contentBase64: "" }],
+  };
+}
+
+describe("the schedule store's lock", () => {
+  it.skipIf(process.getuid?.() === 0)("takes over an old lock it can't read", { timeout: 10_000 }, async () => {
+    const { home: root, dir } = home();
+    const lock = join(dir, "site-a.lock");
+    const old = new Date(Date.now() - 60_000);
+
+    writeFileSync(lock, `${JSON.stringify({ pid: process.pid, hostname: hostname(), id: "left-behind" })}\n`);
+    chmodSync(lock, 0o000);
+    utimesSync(lock, old, old);
+    const store = createScheduleStore(root);
+
+    expect(await store.update("site-a", "sched-1", () => release("sched-1"))).toMatchObject({ id: "sched-1" });
+    expect(await store.list("site-a")).toMatchObject([{ id: "sched-1" }]);
+  });
+
+  it("gives up on a lock someone holds after its wait, and says the releases are busy", { timeout: 5_000 }, async () => {
+    const { home: root, dir } = home();
+
+    writeFileSync(join(dir, "site-a.lock"), `${JSON.stringify({ pid: process.pid, hostname: hostname(), id: "held" })}\n`);
+    const store = createScheduleStore(root, { waitMs: 200 });
+    const started = Date.now();
+
+    await expect(store.update("site-a", "sched-1", () => release("sched-1"))).rejects.toMatchObject({
+      code: "busy",
+      message: "This site's scheduled releases are busy right now. Nothing was changed. Try again in a moment.",
+    });
+    expect(Date.now() - started).toBeLessThan(2_000);
+  });
+});

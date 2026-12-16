@@ -10,6 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ROUTE_ACCESS, roleMayCall } from "@galley/core/install/route-access";
 import type { ScheduledRelease, ScheduleWorkflowResult } from "@galley/core/schedules/types";
 import type { SiteDetail } from "@galley/core/types";
+import { createServices } from "../src/compose";
 import { startServer } from "../src/server";
 import type { RunningServer } from "../src/types";
 
@@ -158,4 +159,26 @@ describe("scheduled publishing HTTP routes", () => {
     expect(workflow.body.path).toBe(".github/workflows/galley-schedule.yml");
     expect(workflow.body.created).toBe(true);
   });
+});
+
+describe("a server's start", () => {
+  it("doesn't wait for the look at releases a stop left publishing before it serves", async () => {
+    const tmp = realpathSync(mkdtempSync(join(tmpdir(), "galley-srv-sched-start-")));
+    const home = join(tmp, "home");
+    const env = { PATH: process.env.PATH, HOME: tmp, GALLEY_DISABLE_USER_PLUGINS: "1" };
+    const services = await createServices({ home, sitesDir: join(tmp, "sites"), startersDir: join(tmp, "starters"), env });
+    let server: RunningServer | undefined;
+
+    services.schedules = { ...services.schedules!, reconcile: () => new Promise(() => undefined) };
+    try {
+      server = await Promise.race([
+        startServer({ port: 0, home, webDir: join(tmp, "no-ui"), env, services, notice: () => {} }),
+        new Promise<never>((_resolve, reject) => setTimeout(() => reject(new Error("The server waited for the look at stopped releases.")), 10_000)),
+      ]);
+      expect((await fetch(`${server.url}/api/meta`)).ok).toBe(true);
+    } finally {
+      await server?.close();
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  }, 30_000);
 });

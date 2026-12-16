@@ -955,6 +955,7 @@ export interface MessageValues {
   "hjhi3w6q": {};
   "hjwvtgt7": {};
   "hk42o4te": {};
+  "hkkdzj9y": {};
   "hkxq3mf6": { path: MessageValue };
   "hlb6ee8l": {};
   "hlqagmqj": {};

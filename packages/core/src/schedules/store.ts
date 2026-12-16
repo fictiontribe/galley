@@ -7,7 +7,8 @@
  * `galley schedule --run-due`). The lock file is made with `wx` and held only
  * while the file is read and written. One whose process is gone from this
  * machine, or that is older than a read and a write could take, was left by a
- * process that stopped half-way, and is taken over.
+ * process that stopped half-way, and is taken over (one that can't be read, by
+ * its age alone). A change that can't take the lock in time is refused.
  *
  * A file that can't be read, or isn't a list of releases, is set aside as
  * `<siteId>.json.unreadable-<time>` and never written over. A file from a newer
@@ -29,6 +30,7 @@ import type { ScheduledRelease } from "./types";
 const SAFE_SITE_ID = /^[A-Za-z0-9._-]{1,128}$/;
 const VERSION = 1;
 const HOLD_STALE_MS = 10_000;
+const HOLD_WAIT_MS = 30_000;
 
 const releaseFields = {
   id: z.string(),
@@ -60,6 +62,11 @@ const StoredFile = z.object({ version: z.literal(VERSION), schedules: z.array(z.
 const Versioned = z.object({ version: z.number() });
 const Holder = z.object({ pid: z.number(), hostname: z.string() });
 
+export interface ScheduleStoreOptions {
+  /** How long a read or change waits for another's hold on a site's releases before it is refused. Default 30 s. */
+  waitMs?: number;
+}
+
 export interface ScheduleStore {
   list(siteId: string): Promise<ScheduledRelease[]>;
   listAllSiteIds(): Promise<string[]>;
@@ -85,10 +92,11 @@ function hasCode(error: unknown, code: string): boolean {
   return error instanceof Error && "code" in error && error.code === code;
 }
 
-/** Takes the lock file, waiting while someone else holds it. Resolves to its release. */
-async function hold(file: string): Promise<() => Promise<void>> {
+/** Takes the lock file, waiting while someone else holds it, for at most `waitMs`. Resolves to its release. */
+async function hold(file: string, waitMs: number): Promise<() => Promise<void>> {
   const mine = `${JSON.stringify({ pid: process.pid, hostname: hostname(), id: randomUUID() })}\n`;
   const ours = async () => (await readFile(file, "utf8").catch(() => null)) === mine;
+  const deadline = Date.now() + waitMs;
 
   for (;;) {
     try {
@@ -100,6 +108,10 @@ async function hold(file: string): Promise<() => Promise<void>> {
       if (!hasCode(error, "EEXIST")) throw error;
     }
     await dropIfStale(file);
+    if (Date.now() >= deadline) {
+      // i18n: When a site's scheduled releases are being read or changed by another part of the app for too long.
+      throw new GalleyError("busy", say({ id: "hkkdzj9y", defaultMessage: "This site's scheduled releases are busy right now. Nothing was changed. Try again in a moment." }));
+    }
     await pause(5 + Math.random() * 20);
   }
 }
@@ -107,8 +119,8 @@ async function hold(file: string): Promise<() => Promise<void>> {
 async function dropIfStale(file: string): Promise<void> {
   const [text, info] = await Promise.all([readFile(file, "utf8").catch(() => null), stat(file).catch(() => null)]);
 
-  if (text === null || info === null) return;
-  const holder = Holder.safeParse(jsonOf(text)).data;
+  if (info === null) return;
+  const holder = text === null ? undefined : Holder.safeParse(jsonOf(text)).data;
   const gone = holder !== undefined && holder.hostname === hostname() && !alive(holder.pid);
 
   if (!gone && Date.now() - info.mtimeMs < HOLD_STALE_MS) return;
@@ -116,7 +128,7 @@ async function dropIfStale(file: string): Promise<void> {
   if ((await readFile(file, "utf8").catch(() => null)) === text) await rm(file, { force: true });
 }
 
-export function createScheduleStore(home?: string): ScheduleStore {
+export function createScheduleStore(home?: string, options: ScheduleStoreOptions = {}): ScheduleStore {
   const memory = new Map<string, ScheduledRelease[]>();
   const dir = home ? join(home, "schedules") : null;
   const inProcess = createKeyedLock();
@@ -129,7 +141,7 @@ export function createScheduleStore(home?: string): ScheduleStore {
 
       if (!dir || !file) return work(null);
       await mkdir(dir, { recursive: true, mode: 0o700 });
-      const release = await hold(join(dir, `${siteId}.lock`));
+      const release = await hold(join(dir, `${siteId}.lock`), options.waitMs ?? HOLD_WAIT_MS);
 
       try {
         return await work(file);

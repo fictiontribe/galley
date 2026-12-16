@@ -3,7 +3,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { PRODUCT } from "../../src/brand";
 import { GalleyError } from "../../src/errors";
 import { asEngine, BUILD_MODE_REFUSAL, SITE_SETTINGS_REFUSAL, withCaller } from "../../src/install/caller";
@@ -417,6 +417,34 @@ describe("ScheduleService", () => {
       expect(deploys).toBe(0);
       expect(await restarted.runNow(site, b.id)).toMatchObject({ state: "published", commit: head, deployUrl: "https://example.pages.dev" });
       expect(deploys).toBe(1);
+    } finally {
+      await site.dispose();
+    }
+  });
+
+  it("leaves a release this process is publishing alone when it settles releases a stop left publishing", async () => {
+    const { root, home, site, events } = await makeSite();
+
+    try {
+      const target = "src/content/pages/about.md";
+
+      writeFileSync(join(root, target), `${readFileSync(join(root, target), "utf8")}\nRelease copy.\n`, "utf8");
+      let clock = new Date("2026-12-01T12:00:00.000Z");
+      let allow!: (verdict: boolean) => void;
+      const verdict = new Promise<boolean>((resolve) => {
+        allow = resolve;
+      });
+      const schedules = createScheduleService({ home, events, now: () => clock, canPublishSchedule: () => verdict });
+      const created = await schedules.create(site, { paths: [target], scheduledAt: "2026-12-01T13:00:00.000Z" });
+
+      clock = new Date("2026-12-01T13:05:00.000Z");
+      const running = schedules.runDueForSite(site);
+
+      await vi.waitFor(async () => expect(await schedules.list(site)).toMatchObject([{ state: "publishing" }]));
+      expect(await schedules.reconcile()).toEqual([]);
+      expect(await schedules.list(site)).toMatchObject([{ state: "publishing" }]);
+      allow(true);
+      expect(await running).toMatchObject([{ id: created.id, state: "published" }]);
     } finally {
       await site.dispose();
     }
