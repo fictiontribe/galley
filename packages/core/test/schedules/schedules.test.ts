@@ -2276,8 +2276,8 @@ describe("releases an earlier version saved", () => {
     const readme = (home: string) => readFileSync(join(oldIn(home), "README.txt"), "utf8");
     const moving = (home: string) => readdirSync(join(home, "schedules")).filter((name) => name.startsWith("site-sched.json.moving-"));
 
-    /** `open`, with each file put back in the working copy recorded, and what was in the old place of the list as it was put back. */
-    function watched(open: SiteService, home: string) {
+    /** `open`, with each file put back in the working copy recorded, and what was in the old place of the list as it was put back. `during` runs as the first is put back. */
+    function watched(open: SiteService, home: string, during?: () => void) {
       const putBacks: Array<{ path: string; old: "folder" | "file" | "nothing" }> = [];
       const releases = releasesOf(open);
       const old = () => {
@@ -2294,6 +2294,7 @@ describe("releases an earlier version saved", () => {
               work({
                 ...files,
                 putBack: (path, bytes) => {
+                  if (putBacks.length === 0) during?.();
                   putBacks.push({ path, old: old() });
                   return files.putBack(path, bytes);
                 },
@@ -2338,6 +2339,35 @@ describe("releases an earlier version saved", () => {
         expect((await open.changes()).held).toMatchObject([{ path: about, releaseId: "sched-a", changed: false }]);
         expect(moving(home)).toEqual([]);
         expect(readdirSync(oldIn(home))).toEqual(["README.txt"]);
+      } finally {
+        await open.dispose();
+      }
+    });
+
+    it("holds a file it puts back before a publish asked for meanwhile can take it", async () => {
+      const { root, home, site: open, events, original, git } = await site();
+
+      try {
+        const scheduled = `${original(about)}\nScheduled copy.\n`;
+        let publishing: ReturnType<SiteService["publish"]> | undefined;
+
+        saveEarlier(home, [earlier("sched-a", "2026-12-01T13:00:00.000Z", [[about, scheduled]])]);
+        writeFileSync(join(root, contact), `${original(contact)}\nPublished now.\n`, "utf8");
+        const lock = join(dirname(listIn(home)), "releases.lock");
+        // Another process holds the list while the file is put back, so writing the release waits: as long as the publish takes, or 2 s.
+        const { site: watching } = watched(open, home, () => {
+          writeFileSync(lock, `${JSON.stringify({ pid: process.pid, hostname: hostname(), id: "another process" })}\n`);
+          publishing = open.publish({ message: "Everything else" });
+          const free = () => rmSync(lock, { force: true });
+
+          void publishing.finally(free);
+          setTimeout(free, 2_000);
+        });
+
+        await createScheduleService({ home, events, now: clock }).runDueForSite(watching);
+        expect(await publishing).toMatchObject({ ok: true, files: [contact] });
+        expect(git("show", `HEAD:${about}`)).toBe(original(about));
+        expect(readFileSync(join(root, about), "utf8")).toBe(scheduled);
       } finally {
         await open.dispose();
       }
@@ -2399,7 +2429,7 @@ describe("releases an earlier version saved", () => {
         expect(await schedules.update(open, kept.id, { message: "Kept, renamed" })).toMatchObject({ message: "Kept, renamed" });
         expect(storedIn(listIn(home)).schedules).toMatchObject([
           { id: "sched-old", state: "scheduled" },
-          { id: kept.id, state: "scheduled", message: "Kept, renamed" },
+          { id: kept.id, state: "scheduled", message: "Kept, renamed", files: [{ path: about, sealed: kept.files[0]!.sealed }] },
         ]);
         expect(readFileSync(join(root, contact), "utf8")).toBe(again);
         expect(readFileSync(join(root, about), "utf8")).toBe(scheduled);
