@@ -30,6 +30,7 @@ import { git as createGit, siteRemoteFor, splitNul, type Git, type RepoInfo } fr
 import { resolveContained, type ResolvedPath, normalizeRepoPath } from "./paths";
 import { deniedReason, mayBeShown, writeRefusal } from "./policy";
 import * as publishing from "./publish";
+import * as versions from "./commit-version";
 import { chooseAuthor, currentAccountAuthor, type AuthorLayers, type ChosenAuthor } from "./author";
 import { callerMay, isSiteSettingsPath, requireBuildMode, requireSiteSettings } from "../install/caller";
 import { BUILD_MODE_LEVEL } from "../install/route-access";
@@ -113,6 +114,8 @@ export interface Workspace {
     config: PublishConfig,
     describe?: (files: string[]) => Promise<string> | string
   ): Promise<PublishResult>;
+  /** Put an approved version's bytes live, leaving the working copy as it is (workspace/commit-version.ts). */
+  commitVersion(input: versions.CommitVersionInput, config: PublishConfig): Promise<versions.CommitVersionResult>;
   history(limit?: number): Promise<HistoryEntry[]>;
   revert(commit: string, config: PublishConfig): Promise<PublishResult>;
   /** Push versions published here that the remote doesn't have yet. */
@@ -851,6 +854,10 @@ export async function createWorkspace(rootInput: string, options: WorkspaceOptio
 
     publish(request, config, describe) {
       return gitAction(() => lock(() => quietGit(() => publishing.publish(host, request, config, describe))));
+    },
+
+    commitVersion(input, config) {
+      return gitAction(() => lock(() => quietGit(() => versions.commitVersion(host, config, input))));
     },
 
     history(limit) {

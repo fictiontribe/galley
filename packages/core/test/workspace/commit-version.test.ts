@@ -3,8 +3,9 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { commitVersion, landVersion, prepareVersion, type CommitVersionInput, type PreparedVersion } from "../../src/workspace/commit-version";
 import { git } from "../../src/workspace/git";
+import { createWorkspace } from "../../src/workspace/index";
 import type { RepoHost } from "../../src/workspace/publish";
-import { addBareRemote, cleanupAll, makeRepo, PUBLISH, sh, tempDir, writeTree } from "./helpers";
+import { addBareRemote, cleanupAll, makeRepo, PUBLISH, sh, tempDir, WRITABLE, writeTree } from "./helpers";
 
 /** Real git processes one after another; see publish.test.ts. */
 const GIT_HEAVY = { timeout: 120_000 };
@@ -262,5 +263,26 @@ describe("commitVersion", GIT_HEAVY, () => {
     expect(await commitVersion(host, noPush, version([approved]))).toMatchObject({ ok: false, reason: "refused", sentence: expect.stringContaining("Another program") });
     expect(existsSync(join(root, ".git/index.lock"))).toBe(true);
     expect(sh(root, "rev-parse", "HEAD")).toBe(head);
+  });
+});
+
+describe("Workspace.commitVersion", GIT_HEAVY, () => {
+  it("refreshes what is pending and tells listeners it was a publish", async () => {
+    const root = makeRepo({ "src/content/post.md": "old\n" });
+
+    addBareRemote(root);
+    writeFileSync(join(root, "src/content/post.md"), "approved\n");
+    const ws = await createWorkspace(root, { writable: () => WRITABLE, author: () => AUTHOR, watch: false });
+    const events: Array<[string[], string]> = [];
+
+    try {
+      ws.onChange((paths, origin) => events.push([paths, origin]));
+      expect(ws.statusOf("src/content/post.md")).toBe("modified");
+      expect(await ws.commitVersion(version([{ path: "src/content/post.md", bytes: bytes("approved\n") }]), PUBLISH)).toMatchObject({ ok: true, pushed: true });
+      expect(ws.statusOf("src/content/post.md")).toBe("clean");
+      expect(events).toEqual([[["src/content/post.md"], "publish"]]);
+    } finally {
+      await ws.dispose();
+    }
   });
 });
