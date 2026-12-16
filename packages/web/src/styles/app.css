@@ -16,6 +16,8 @@ html, body { overflow: hidden; }
 .app-frame { overflow: clip; }
 .app-resizing, .app-resizing * { cursor: col-resize !important; user-select: none !important; }
 .app-resizing iframe { pointer-events: none; }
+.app-dragging, .app-dragging * { cursor: grabbing !important; user-select: none !important; }
+.app-dragging iframe { pointer-events: none; }
 .app-rotate-90 { rotate: 90deg; }
 .app-disabled { color: var(--ink-tertiary); cursor: not-allowed; }
 .app-hint, .g-field > .g-error-text, .g-field > .g-hint { margin: 0; }
@@ -45,7 +47,7 @@ html, body { overflow: hidden; }
 .app-content > * { flex: 1; min-block-size: 0; }
 
 .app-sidebar { overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; }
-.app-sidebar .g-nav { gap: 1px; }
+.app-sidebar .g-nav { gap: 1px; flex: 1 0 auto; align-content: start; }
 .app-brand { inline-size: 100%; border: 0; background: none; font: inherit; text-align: start; border-radius: var(--radius-sm); cursor: pointer; min-inline-size: 0; }
 .app-brand--switcher:hover { background: color-mix(in srgb, var(--ink-primary) 6%, transparent); }
 .app-brand .g-brand__name { flex: 1; min-inline-size: 0; }
@@ -54,7 +56,7 @@ html, body { overflow: hidden; }
 .app-logo__bars { fill: var(--ink-primary); }
 .app-logo__caret { fill: var(--accent-text); }
 
-.app-nav__item { min-inline-size: 0; border: 0; background: none; font: inherit; font-weight: var(--weight-medium); inline-size: 100%; cursor: pointer; text-align: start; }
+.app-nav__item { min-inline-size: 0; border: 0; background: none; font: inherit; font-weight: var(--weight-medium); inline-size: 100%; cursor: pointer; text-align: start; user-select: none; }
 .app-nav__text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .app-nav__item > .app-nav__text:first-of-type { flex: 1; min-inline-size: 0; }
 .app-nav__item > .g-nav__meta { flex: none; }
@@ -80,9 +82,9 @@ html, body { overflow: hidden; }
 .app-nav__row-tools { display: inline-flex; flex: none; gap: 1px; }
 .app-nav__row .app-nav__tool { --_h: 22px; }
 .app-nav__row .app-nav__tool[aria-disabled="true"] { opacity: 0.35; cursor: default; }
-.app-nav__row--dragging { opacity: 0.5; }
-.app-nav__row[data-drop="before"] { box-shadow: inset 0 2px 0 var(--accent); }
-.app-nav__row[data-drop="after"] { box-shadow: inset 0 -2px 0 var(--accent); }
+.app-nav__row--dragging { opacity: 0.45; }
+.g-nav .app-nav__item[data-drop="before"] { box-shadow: inset 0 2px 0 var(--accent); }
+.g-nav .app-nav__item[data-drop="after"] { box-shadow: inset 0 -2px 0 var(--accent); }
 .app-nav__hidden { display: grid; gap: 1px; }
 .app-nav__note { margin: 0 0 var(--space-1); padding-inline: var(--space-2); font-size: var(--text-xs); color: var(--ink-tertiary); }
 .app-sidebar__done { flex: none; }
@@ -90,11 +92,37 @@ html, body { overflow: hidden; }
 .app-sidebar__foot { position: sticky; inset-block-end: 0; margin-block: auto calc(-1 * var(--space-3)); display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-2) var(--space-3); background: inherit; }
 .app-sidebar__byline { flex: 1; font-size: var(--text-xs); color: var(--ink-tertiary); }
 .app-sidebar__collapse { margin-inline-start: auto; }
-/* The theme switch and the collapse control, kept together at the foot's end; stacked when the sidebar is narrow. */
-.app-sidebar__tools { margin-inline-start: auto; display: flex; align-items: center; gap: 2px; }
+/* The workspace view switcher, theme switch, and collapse control in the foot; stacked when the sidebar is narrow. */
+.app-sidebar__tools { margin-inline-start: auto; display: flex; align-items: center; gap: 2px; min-inline-size: 0; }
+.app-sidebar__tools:has(.app-views__trigger) { flex: 1; margin-inline-start: 0; }
+.app-sidebar__tools > .app-tooltip-anchor:has(.app-views__trigger) { flex: 1 1 auto; min-inline-size: 0; margin-inline-end: auto; max-inline-size: 100%; }
+.app-views__trigger {
+  inline-size: auto; max-inline-size: 100%; min-inline-size: 0;
+  padding-inline: var(--space-2); gap: var(--space-1-5);
+  border: var(--border-hair) solid var(--border-default);
+  background: var(--surface-raised); color: var(--ink-primary);
+  justify-content: flex-start;
+}
+.app-views__trigger:hover { border-color: var(--border-strong); background: var(--surface-overlay); color: var(--ink-primary); }
+.app-views__name { flex: 0 1 auto; min-inline-size: 0; font-weight: var(--weight-medium); }
+.app-views__caret { inline-size: 12px; block-size: 12px; color: var(--ink-tertiary); flex: none; }
 .app-sidebar__tools .app-sidebar__collapse { margin-inline-start: 0; }
-.app-frame--collapsed .app-sidebar__tools { flex-direction: column; margin-inline: auto; }
-@media (max-width: 1023px) { .app-frame .app-sidebar__tools { flex-direction: column; margin-inline: auto; } }
+.app-frame--collapsed .app-sidebar__tools { flex-direction: column; margin-inline: auto; flex: none; }
+.app-frame--collapsed .app-sidebar__tools > .app-tooltip-anchor:has(.app-views__trigger) { flex: none; margin-inline: 0; }
+.app-frame--collapsed .app-views__trigger {
+  inline-size: var(--_h); padding-inline: 0; gap: 0; justify-content: center;
+  border-color: transparent; background: transparent; color: var(--ink-secondary);
+}
+.app-frame--collapsed .app-views__trigger:hover { border-color: transparent; background: color-mix(in srgb, var(--ink-primary) 7%, transparent); color: var(--ink-primary); }
+@media (max-width: 1023px) {
+  .app-frame .app-sidebar__tools { flex-direction: column; margin-inline: auto; flex: none; }
+  .app-frame .app-sidebar__tools > .app-tooltip-anchor:has(.app-views__trigger) { flex: none; margin-inline: 0; }
+  .app-frame .app-views__trigger {
+    inline-size: var(--_h); padding-inline: 0; gap: 0; justify-content: center;
+    border-color: transparent; background: transparent; color: var(--ink-secondary);
+  }
+  .app-frame .app-views__trigger:hover { border-color: transparent; background: color-mix(in srgb, var(--ink-primary) 7%, transparent); color: var(--ink-primary); }
+}
 /* The small screens outside the shell (sign-in, first run, a one-time link): the switch in the top corner. */
 .app-theme-corner { position: fixed; inset-block-start: var(--space-3); inset-inline-end: var(--space-3); z-index: var(--z-sticky); }
 .app-theme-switch__tip { display: grid; gap: 1px; }

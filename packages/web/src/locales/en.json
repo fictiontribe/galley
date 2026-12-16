@@ -3296,6 +3296,13 @@
       "src/features/accounts/CompleteAccount.tsx"
     ]
   },
+  "c1ipk8nm": {
+    "message": "Move up",
+    "description": "Sidebar row context menu: moves the right-clicked row up one place in its group.",
+    "files": [
+      "src/app/SidebarViews.tsx"
+    ]
+  },
   "c1nmftzb": {
     "message": "Click to edit: click text or an image on the page to change it. On a link, Enter edits it and {follow} follows it.",
     "description": "Tooltip of the Click to edit tool. Starts with the tool's name and a colon. Enter is the key; {follow} is the shortcut that follows a link, ⌘Enter on a Mac or Ctrl+Enter elsewhere.",
@@ -21224,6 +21231,13 @@
       "src/features/forms/file/Bound.tsx"
     ]
   },
+  "mvj1pt34": {
+    "message": "Move down",
+    "description": "Sidebar row context menu: moves the right-clicked row down one place in its group.",
+    "files": [
+      "src/app/SidebarViews.tsx"
+    ]
+  },
   "mvpthln0": {
     "message": "Couldn’t check the site",
     "description": "Error on Search & AI when the site's checks couldn't run.",
@@ -28250,6 +28264,13 @@
     "description": "Heading when Put live finds no published version to put on the live site. Above the explanation.",
     "files": [
       "src/features/deploy/logic.ts"
+    ]
+  },
+  "r4dx0irh": {
+    "message": "Done customizing",
+    "description": "Sidebar context menu: exits sidebar customization mode.",
+    "files": [
+      "src/app/SidebarViews.tsx"
     ]
   },
   "r4x51ffe": {
