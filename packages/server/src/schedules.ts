@@ -3,7 +3,7 @@
  * publish now, and generate the static GitHub rebuild workflow.
  */
 import { z } from "zod";
-import type { ScheduledRelease, ScheduleService } from "@galley/core/schedules";
+import type { ScheduledRelease, ScheduledReleaseResponse, ScheduleService } from "@galley/core/schedules";
 import type { SiteService } from "@galley/core/types";
 import { notFound } from "./errors";
 import type { RouteContext, RouteTable } from "./routes";
@@ -67,7 +67,7 @@ async function siteOf(c: Parameters<RouteTable["GET /api/sites/:siteId"]>[0], ct
 }
 
 /** Never expose raw file snapshot bytes (`contentBase64`), or the process taking a release live (`claimedBy`), over HTTP responses. */
-function redactSchedule({ claimedBy: _claimedBy, ...release }: ScheduledRelease): Omit<ScheduledRelease, "claimedBy"> {
+function redactSchedule({ claimedBy: _claimedBy, ...release }: ScheduledRelease): ScheduledReleaseResponse {
   return {
     ...release,
     files: release.files.map(({ contentBase64: _contentBase64, ...meta }) => meta),

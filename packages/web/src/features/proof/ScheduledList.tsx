@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useIntl } from "react-intl";
-import type { ScheduledRelease } from "@galley/core/schedules/types";
+import type { ScheduledReleaseResponse } from "@galley/core/schedules/types";
 import { api, errorShape } from "@/lib/api";
 import { fileName } from "@/lib/format";
 import { invalidate } from "@/lib/query";
@@ -28,11 +28,11 @@ function ScheduleRow({
   onReschedule,
 }: {
   siteId: string;
-  item: ScheduledRelease;
+  item: ScheduledReleaseResponse;
   /** Its paths whose working file is no longer the one it will put live. */
   changed: ReadonlySet<string>;
   mayPublish: boolean;
-  onReschedule: (item: ScheduledRelease) => void;
+  onReschedule: (item: ScheduledReleaseResponse) => void;
 }) {
   const intl = useIntl();
   // i18n: Beside a scheduled release, and beside one of its files: the file was edited after the release was scheduled. The release still goes live as it was; the edit waits in Proof. Short.
@@ -217,14 +217,14 @@ export function ScheduledList({ siteId, compact = false }: { siteId: string; com
   const mayPublish = useMay()("POST /api/sites/:siteId/schedules");
   const upcoming = activeSchedules(schedules.data?.items);
   const held = useChanges((state) => state.changes?.held);
-  const [editing, setEditing] = useState<ScheduledRelease | null>(null);
+  const [editing, setEditing] = useState<ScheduledReleaseResponse | null>(null);
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [saving, setSaving] = useState(false);
 
   if (upcoming.length === 0) return null;
 
-  const openReschedule = (item: ScheduledRelease) => {
+  const openReschedule = (item: ScheduledReleaseResponse) => {
     const parts = toLocalDateTimeInputs(item.scheduledAt);
     setDate(parts.date);
     setTime(parts.time);

@@ -1,4 +1,4 @@
-import type { ScheduledRelease } from "@galley/core/schedules/types";
+import type { ScheduledReleaseResponse } from "@galley/core/schedules/types";
 import { api } from "@/lib/api";
 import { dateText } from "@/lib/format";
 import { invalidate, useQuery } from "@/lib/query";
@@ -70,6 +70,6 @@ export function formatScheduledTime(iso: string, timeZone?: string): string {
   return dateText(parsed, knownTimeZone(timeZone) ? { ...options, timeZone } : options);
 }
 
-export function activeSchedules(items: ScheduledRelease[] | undefined): ScheduledRelease[] {
+export function activeSchedules(items: ScheduledReleaseResponse[] | undefined): ScheduledReleaseResponse[] {
   return (items ?? []).filter((item) => item.state === "scheduled" || item.state === "publishing" || item.state === "failed");
 }

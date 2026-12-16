@@ -56,6 +56,9 @@ export interface ScheduledRelease {
   claimedBy?: { pid: number; hostname: string; space: string | null; instance: string; claimedAt: string };
 }
 
+/** A release as the API sends it: never a file's bytes, nor which process is taking it live. */
+export type ScheduledReleaseResponse = Omit<ScheduledRelease, "claimedBy" | "files"> & { files: Omit<ScheduledFileSnapshot, "contentBase64">[] };
+
 export interface CreateScheduleInput {
   message?: string;
   /** Paths from Proof to include. Omit to schedule every pending file. */
