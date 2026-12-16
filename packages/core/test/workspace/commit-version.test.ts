@@ -460,6 +460,21 @@ describe("commitVersion", GIT_HEAVY, () => {
     expect(readFileSync(log, "utf8").trim().split("\n")).toEqual([head, `${result.commit} ${result.commit} refs/heads/main ${head}`]);
   });
 
+  it("leaves the index alone when the checkout switched branches while the version was landing", async () => {
+    const root = makeRepo({ "src/content/post.md": "old\n" });
+
+    addBareRemote(root);
+    mkdirSync(join(root, ".git/hooks"), { recursive: true });
+    writeFileSync(join(root, ".git/hooks/pre-push"), "#!/bin/sh\ncat > /dev/null\ngit switch -q -c elsewhere\n", { mode: 0o755 });
+    const result = await commitVersion(hostFor(root), PUBLISH, version([put(root, "src/content/post.md", "approved\n")]));
+
+    expect(result).toMatchObject({ ok: true, pushed: true, index: "stale", detail: expect.stringContaining("main") });
+    if (!result.ok) return;
+    expect(sh(root, "symbolic-ref", "--short", "HEAD")).toBe("elsewhere");
+    expect(sh(root, "rev-parse", "main")).toBe(result.commit);
+    expect(status(root)).toEqual([]);
+  });
+
   it("tells a hosted install's push the version itself, before the branch moves", async () => {
     const root = makeRepo({ "src/content/post.md": "old\n" });
     const head = sh(root, "rev-parse", "HEAD");

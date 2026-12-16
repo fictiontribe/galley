@@ -386,6 +386,34 @@ async function sentAlready(repo: Git, newer: string, parent: string, tree: strin
   return its.code === 0 && its.text.trim() === tree ? tip : null;
 }
 
+async function checkedOut(repo: Git, ref: string): Promise<boolean> {
+  const on = await repo.run(["symbolic-ref", "-q", "HEAD"], { allowFailure: true, readOnly: true });
+
+  return on.code === 0 && on.text.trim() === ref;
+}
+
+/**
+ * Points the real index at the landed version, for its paths alone, while
+ * the checkout is still on its branch at it: a switch or a move meanwhile
+ * would put the version into another branch's index, so it is left alone.
+ */
+async function pointIndex(repo: Git, info: RepoInfo, branch: string, commit: string, files: string[]): Promise<{ index: "set" | "stale"; problem?: string }> {
+  const ref = `refs/heads/${branch}`;
+
+  if (!(await checkedOut(repo, ref)) || (await tipOf(repo, ref)) !== commit) return { index: "stale", problem: `the checkout is no longer on ${branch} at ${commit}, so the index was left alone` };
+  // Exactly the version's entries, from the commit itself (the zero id with mode 0 takes one out): a pathspec would reach under a folder of the same name.
+  const tops = files.map((file) => `${info.prefix}${file}`);
+  const inCommit = await entriesAt(repo, commit, tops);
+  const entries = tops.map((top) => {
+    const entry = inCommit.get(top);
+
+    return entry ? `${entry.mode} ${entry.id}\t${top}` : `0 ${"0".repeat(commit.length)}\t${top}`;
+  });
+  const set = await repo.run(["update-index", "-z", "--index-info"], { input: `${entries.join("\0")}\0`, config: NO_HOOKS, allowFailure: true });
+
+  return set.code === 0 ? { index: "set" } : { index: "stale", problem: set.stderr.trim() };
+}
+
 async function tipOf(repo: Git, ref: string): Promise<string | null> {
   const resolved = await repo.run(["rev-parse", "-q", "--verify", `${ref}^{commit}`], { allowFailure: true, readOnly: true });
 
@@ -409,9 +437,8 @@ export async function landVersion(host: RepoHost, config: PublishConfig, version
   if (!info) return refusal("refused", NOT_A_REPO);
   const ref = `refs/heads/${branch}`;
   const unchanged = commit === parent;
-  const on = await repo.run(["symbolic-ref", "-q", "HEAD"], { allowFailure: true, readOnly: true });
 
-  if (on.code !== 0 || on.text.trim() !== ref) return refusal("moved", MOVED, `the checkout is no longer on ${branch}`);
+  if (!(await checkedOut(repo, ref))) return refusal("moved", MOVED, `the checkout is no longer on ${branch}`);
   const tip = await tipOf(repo, ref);
 
   if (tip !== parent && tip !== commit) return refusal("moved", MOVED, `${branch} moved from ${parent} to ${tip ?? "nothing"}`);
@@ -427,7 +454,6 @@ export async function landVersion(host: RepoHost, config: PublishConfig, version
       if (!sent.pushed) return { ok: false, reason: "unsent", sentence: sent.pushError ?? speak(classifyPushError("", false)), ...(sent.detail ? { detail: sent.detail } : {}) };
     }
   }
-  // The version is live from here on: a problem in this copy is reported, never thrown.
   if (tip !== commit) {
     const updated = await repo.run(["update-ref", "-m", `${PRODUCT.slug}: publish a version`, ref, commit, parent], { config: NO_HOOKS, allowFailure: true });
     const now = updated.code === 0 ? commit : await tipOf(repo, ref);
@@ -440,17 +466,8 @@ export async function landVersion(host: RepoHost, config: PublishConfig, version
       return { ok: true, commit, branch, files, unchanged, index: "stale", pushed: true, detail: why };
     }
   }
-  // Exactly the version's entries, from the commit itself (the zero id with mode 0 takes one out): a pathspec would reach under a folder of the same name.
-  const tops = files.map((file) => `${info.prefix}${file}`);
-  const inCommit = await entriesAt(repo, commit, tops);
-  const entries = tops.map((top) => {
-    const entry = inCommit.get(top);
-
-    return entry ? `${entry.mode} ${entry.id}\t${top}` : `0 ${"0".repeat(commit.length)}\t${top}`;
-  });
-  const set = await repo.run(["update-index", "-z", "--index-info"], { input: `${entries.join("\0")}\0`, config: NO_HOOKS, allowFailure: true });
-  const index: "set" | "stale" = set.code === 0 ? "set" : "stale";
-  const problem = set.code === 0 ? "" : set.stderr.trim();
+  // The version is live from here on: a problem with the index is reported, never thrown.
+  const { index, problem } = await pointIndex(repo, info, branch, commit, files);
 
   await host.changed(files, "publish");
   return { ok: true, commit, branch, files, unchanged, index, pushed: sendTo !== null, ...(problem ? { detail: problem } : {}) };
