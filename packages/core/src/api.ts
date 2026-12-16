@@ -654,7 +654,10 @@ export interface ApiRoutes {
   "GET /api/sites/:siteId/schedules": {
     response: { items: import("./schedules/types").ScheduledReleaseResponse[] };
   };
-  /** Seal selected pending changes from Proof into a scheduled release and hold them until `scheduledAt`. */
+  /**
+   * Seal selected pending changes into a release that goes live at `scheduledAt`, as they are now. The files stay
+   * where they are, listed under Scheduled in Proof, and nothing else publishes or discards them until it goes live.
+   */
   "POST /api/sites/:siteId/schedules": {
     body: import("./schedules/types").CreateScheduleInput;
     response: import("./schedules/types").ScheduledReleaseResponse;
