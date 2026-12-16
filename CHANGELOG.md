@@ -15,6 +15,38 @@ entry says how.
 - The last step of setting up a hosted editor can connect the assistant to
   Gemini with a Google AI API key, not only to Anthropic.
 
+### Changed
+
+- **Scheduled changes stay in Proof, under Scheduled.** Scheduling no longer
+  takes a release's files out of the site's copy. They leave the list of
+  changes and show under their release, and Publish and Discard leave them
+  alone until it goes live. A file edited since is marked “Changed since it
+  was scheduled”. The release goes live as it was when it was scheduled, and
+  the later edit waits for the next publish.
+- **Put back in Proof is now Unschedule, and it writes no file.** The
+  release's changes, with any edits made since, stay waiting in Proof as
+  they are.
+- **Plugins judge a scheduled release as it was scheduled.** `beforePublish`
+  gets the release's own files, and `ctx.site` reads them as the release has
+  them, not as they are now. A refusal fails the release with the plugin's
+  sentence.
+- **On a site that sends changes for review, a scheduled release's pull
+  request is made from its files as they were scheduled.** An edit made
+  since stays waiting in Proof.
+- **A scheduled release is recorded without the site's own commit hooks or
+  commit signing**, since it no longer goes through the site's copy. Pushing
+  it still runs the pre-push hook.
+- **Scheduled releases are saved in a new format.** This version upgrades a
+  site's releases the first time it starts, runs `galley schedule --run-due`,
+  or changes one of them. Their files come back to Proof, under Scheduled. A
+  release whose files were edited after it was scheduled fails, with the
+  reason, so the edit isn't written over. `galley schedule --list` reads
+  releases as they are and changes nothing. Once upgraded, an earlier version
+  of Galley can't read them.
+- **Older editors and assistants can still schedule and unschedule.** The
+  server and the MCP tools accept `holdOutOfWorkingTree` and `restoreToProof`
+  and ignore them.
+
 ### Fixed
 
 - Google's newer API keys, which start with “AQ.”, can be saved. Galley took
@@ -23,14 +55,19 @@ entry says how.
 - Putting an editor online on Fly.io no longer stops at the first step. Galley
   sent the app's name twice, and Fly.io refuses that (“name and app_name params
   conflict”), so nothing was created.
+- **An edit made to a scheduled post after it was scheduled was overwritten
+  when the release went live or was put back in Proof.** Edits made after
+  scheduling now stay pending.
 - **A scheduled release whose deploy failed no longer shows as published.**
   It shows as not live yet, with the deploy's own reason under it, where
   before the reason only went to the server's log. Its changes are published
   already, in Version history, so Try again runs only the deploy, and it
-  can't be rescheduled or put back in Proof.
+  can't be rescheduled or unscheduled.
 - **A scheduled release cut short by a crash or a restart no longer stays
   "publishing" for ever with every action hidden.** When the server starts
-  again it shows as failed, with Try again.
+  again it shows as failed, with Try again. One that
+  `galley schedule --run-due` was taking live when it stopped is settled at
+  the running server's next check.
 - **Two scheduled releases saved at the same moment are both kept.** One of
   them could vanish when `galley schedule --run-due` and the server, or two
   people, changed a site's releases together.
