@@ -3,13 +3,12 @@
  * publish now, and generate the static GitHub rebuild workflow.
  */
 import { z } from "zod";
-import { createScheduleService, type ScheduledRelease, type ScheduleService } from "@galley/core/schedules";
+import type { ScheduledRelease, ScheduleService } from "@galley/core/schedules";
 import type { SiteService } from "@galley/core/types";
 import { notFound } from "./errors";
 import type { RouteContext, RouteTable } from "./routes";
-import type { Services } from "./types";
 import * as v from "./validate";
-import { say } from "@galley/core";
+import { GalleyError, say } from "@galley/core";
 
 type ScheduleRouteKey =
   | "GET /api/sites/:siteId/schedules"
@@ -53,23 +52,11 @@ export const scheduleWorkflowBody = z
   })
   .strict();
 
-const fallback = new WeakMap<Services, ScheduleService>();
-
+/** The server's scheduler. Never one of the routes' own: its releases would be kept apart from the ones the sites hold. */
 function schedulesOf(ctx: RouteContext): ScheduleService {
-  const own = ctx.services.schedules;
-
-  if (own) return own;
-  let made = fallback.get(ctx.services);
-
-  if (!made) {
-    made = createScheduleService({
-      registry: ctx.services.registry,
-      settings: ctx.services.settings,
-      events: ctx.services.events,
-    });
-    fallback.set(ctx.services, made);
-  }
-  return made;
+  // i18n: When this server was started without scheduled publishing.
+  if (!ctx.services.schedules) throw new GalleyError("unconfigured", say({ id: "wma3c3m5", defaultMessage: "Scheduled publishing isn't available on this server." }));
+  return ctx.services.schedules;
 }
 
 async function siteOf(c: Parameters<RouteTable["GET /api/sites/:siteId"]>[0], ctx: RouteContext): Promise<SiteService> {

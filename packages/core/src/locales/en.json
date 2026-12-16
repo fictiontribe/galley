@@ -18501,6 +18501,13 @@
       "src/workspace/preview/diagnose.ts"
     ]
   },
+  "wma3c3m5": {
+    "message": "Scheduled publishing isn't available on this server.",
+    "description": "When this server was started without scheduled publishing.",
+    "files": [
+      "../server/src/schedules.ts"
+    ]
+  },
   "wmg9itpj": {
     "message": "{form, select, start {{status, select, added {Added a new {singular}.} other {Deleted a {singular}.}}} other {{status, select, added {added a new {singular}.} other {deleted a {singular}.}}}}",
     "description": "A change summary on Proof: an entry with no title added or deleted. {singular} is what the site calls one of its kind (“blog post”). {status} is a code. {form} is a code: start, a sentence of its own; other, after a name and a colon in the Publish dialog, lower case in English.",
