@@ -15,7 +15,7 @@ import { english, say } from "../messages/said";
 import type { HoldingRelease } from "../schedules/held";
 import type { ChangeSet, Entry, HeldChange, SiteService, SiteVersionResult, VersionCheck } from "../types";
 import { diffOf, readBaseBlobs, versionChanges, type ChangeEnricher, type VersionChange } from "../workspace/changes";
-import { bytesId, headIds, idsAt, workingIds, type VersionFile } from "../workspace/commit-version";
+import { bytesId, headIds, idsAt, pointIndex, workingIds, type VersionFile } from "../workspace/commit-version";
 import { isBinary } from "../workspace/files";
 import type { Git } from "../workspace/git";
 import { normalizeRepoPath } from "../workspace/paths";
@@ -40,6 +40,13 @@ export interface Releases {
   seal<T>(paths: string[], record: (files: SealedFile[]) => Promise<T>): Promise<T>;
   /** The published version, when it has each of `files` as sealed (a deletion, absent); null otherwise, and for a file sealed with no id. Reads only. */
   live(files: ReadonlyArray<{ path: string; sealed?: string | null }>): Promise<string | null>;
+  /**
+   * Points the index at the published version for `paths` alone, inside one
+   * hold of the save lock, as putting a version live does: a run that
+   * stopped after moving the branch left the index behind. Writes no working
+   * file and sends nothing. Says why it couldn't; null when it could.
+   */
+  indexAtHead(paths: string[]): Promise<string | null>;
   /** Runs `work` inside one hold of the save lock, with what putting a release's files back in the working copy reads and writes: upgrading an earlier version's releases, and Unschedule. */
   files<T>(work: (files: ReleaseFiles) => Promise<T>): Promise<T>;
 }
@@ -102,6 +109,15 @@ export function createReleases(workspace: Workspace, repo: Git): Releases {
       const heads = await headIds(repo, files.map((file) => file.path));
 
       return files.every((file) => (heads.get(file.path) ?? null) === file.sealed) ? repo.head() : null;
+    },
+
+    indexAtHead(paths) {
+      return workspace.exclusive(async () => {
+        const [info, branch, head] = await Promise.all([repo.info(), repo.currentBranch(), repo.head()]);
+
+        if (!info || !branch || !head) return "the checkout isn't on a branch with a version, so the index was left alone";
+        return (await pointIndex(repo, info, branch, head, paths.map((path) => normalizeRepoPath(path)))).problem ?? null;
+      });
     },
 
     files(work) {

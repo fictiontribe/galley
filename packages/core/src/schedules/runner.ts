@@ -323,6 +323,15 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
     for (const item of (await store.list(siteId)).filter(orphaned)) {
       // A publish that went through just before the stop, its version not noted yet.
       const live = !item.commit && site ? await releasesOf(site).live(item.files).catch(() => null) : null;
+
+      // A stop after the branch moved may have left the index behind. Set before it is recorded, so a stop here leaves it to the next tick.
+      if (live && site) {
+        const problem = await releasesOf(site)
+          .indexAtHead(item.files.map((file) => file.path))
+          .catch((error: unknown) => (error instanceof Error ? error.message : String(error)));
+
+        if (problem) log(`${item.id}'s files in the index couldn't be set to the published version: ${problem}`);
+      }
       const done = await change(siteId, item.id, (current) => {
         // Checked again under the store's lock, where a claim is made.
         if (!current || !orphaned(current)) return null;

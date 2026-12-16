@@ -477,7 +477,7 @@ async function checkedOut(repo: Git, ref: string): Promise<boolean> {
  * the checkout is still on its branch at it: a switch or a move meanwhile
  * would put the version into another branch's index, so it is left alone.
  */
-async function pointIndex(repo: Git, info: RepoInfo, branch: string, commit: string, files: string[]): Promise<{ index: "set" | "stale"; problem?: string }> {
+export async function pointIndex(repo: Git, info: RepoInfo, branch: string, commit: string, files: string[]): Promise<{ index: "set" | "stale"; problem?: string }> {
   const ref = `refs/heads/${branch}`;
 
   if (!(await checkedOut(repo, ref)) || (await tipOf(repo, ref)) !== commit) return { index: "stale", problem: `the checkout is no longer on ${branch} at ${commit}, so the index was left alone` };

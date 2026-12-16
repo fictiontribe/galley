@@ -1242,6 +1242,43 @@ describe("ScheduleService", () => {
     }
   });
 
+  it("sets the index for a release whose branch moved just before a stop, and writes no working file", async () => {
+    const { root, home, site, events, git } = await makeSite();
+
+    try {
+      const target = "src/content/pages/about.md";
+      const scheduled = `${readFileSync(join(root, target), "utf8")}\nRelease copy.\n`;
+      const later = `${scheduled}A later edit.\n`;
+      const clock = new Date("2026-12-01T12:00:00.000Z");
+      const schedules = createScheduleService({ home, events, now: () => clock });
+
+      writeFileSync(join(root, target), scheduled, "utf8");
+      const { id } = await schedules.create(site, { paths: [target], scheduledAt: "2026-12-01T13:00:00.000Z", deployAfterPublish: false });
+      const indexed = git("rev-parse", `:${target}`).trim();
+      const index = join(home, "version.index");
+      const asVersion = { cwd: root, encoding: "utf8" as const, env: { ...process.env, GIT_INDEX_FILE: index } };
+      const sealed = git("hash-object", "-w", target).trim();
+
+      execFileSync("git", ["read-tree", "HEAD"], asVersion);
+      execFileSync("git", ["update-index", "--cacheinfo", `100644,${sealed},${target}`], asVersion);
+      const tree = execFileSync("git", ["write-tree"], asVersion).trim();
+      const version = git("commit-tree", tree, "-p", "HEAD", "-m", "Release").trim();
+
+      git("update-ref", "refs/heads/main", version);
+      writeFileSync(join(root, target), later, "utf8");
+      markPublishing(home, id, { id: "a claim of an earlier start", pid: process.pid, hostname: hostname(), space: pidSpace(), claimedAt: new Date().toISOString() });
+      expect(git("rev-parse", `:${target}`).trim()).toBe(indexed);
+
+      await schedules.runDueForSite(site);
+      expect((await schedules.list(site)).find((release) => release.id === id)).toMatchObject({ state: "published", commit: version });
+      expect(git("rev-parse", `:${target}`).trim()).toBe(git("rev-parse", `HEAD:${target}`).trim());
+      expect(git("diff", "--cached", "--name-only").trim()).toBe("");
+      expect(readFileSync(join(root, target), "utf8")).toBe(later);
+    } finally {
+      await site.dispose();
+    }
+  });
+
   it("at a server's start, records a release whose changes were published just before a stop as published, or failed at its deploy when it was to deploy", async () => {
     const { root, home, site, events, git } = await makeSite();
 
