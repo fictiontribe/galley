@@ -25,9 +25,10 @@ entry says how.
   the later edit waits for the next publish. An assistant's `get_changes`
   lists these files apart, each with its release's time and whether it
   changed since.
-- **Put back in Proof is now Unschedule, and it writes no file.** The
-  release's changes, with any edits made since, stay waiting in Proof as
-  they are.
+- **Put back in Proof is now Unschedule.** For a release still waiting it
+  writes no file: its changes, with any edits made since, stay waiting in
+  Proof as they are. A failed release's files that nothing changed since are
+  put back in Proof.
 - **Plugins judge a scheduled release as it was scheduled.** `beforePublish`
   gets the release's own files. There, and in `afterPublish` once the
   release is live, `ctx.site`'s `readFile`, `readEntry`, `diff`, `changes`

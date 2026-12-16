@@ -794,10 +794,10 @@ const cancelSchedule: HarnessTool = {
   title: "Cancel a scheduled publish",
   group: "publish",
   description:
-    "Cancel a pending scheduled publish by its id (from list_schedules). No file is written: Proof keeps its files as they are now.",
+    "Cancel a pending scheduled publish by its id (from list_schedules). For a waiting release no file is written: Proof keeps its files as they are now. A failed release's files that nothing changed since are put back in Proof.",
   input: z.object({
     id: z.string().trim().min(1).max(100).describe("The scheduled release id from list_schedules."),
-    restoreToProof: z.boolean().optional().describe("Ignored. Kept so older clients still work: cancelling never writes a file."),
+    restoreToProof: z.boolean().optional().describe("Ignored. Kept so older clients still work."),
   }),
   effect: { readOnly: false, destructive: true, idempotent: true, openWorld: false },
   async run(input, ctx) {

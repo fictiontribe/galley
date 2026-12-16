@@ -2484,6 +2484,7 @@ export interface MessageValues {
   "u1j2ytb6": { host: MessageValue };
   "u1seoui6": {};
   "u2ae9ba1": {};
+  "u2hga4ht": { count: number; files: MessageValue };
   "u2mt6kfd": {};
   "u2s02e7y": {};
   "u36hzrhe": {};

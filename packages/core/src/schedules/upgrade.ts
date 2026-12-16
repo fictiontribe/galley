@@ -17,9 +17,8 @@
  * - A failed release, failed already or here, holds nothing and gets its
  *   ids, for Try again. Its files still at the published one, where that is
  *   its base, are put back, earliest release first, where no kept release
- *   has the path: they wait in Proof as pending changes, so Unschedule, which
- *   writes nothing, loses none of them. One failed at its deploy is
- *   published, so it has none.
+ *   has the path: they wait in Proof as pending changes. One failed at its
+ *   deploy is published, so it has none.
  * - A release whose ids can't be read gets none, so it can't run, and
  *   Unschedule still works. One waiting or going live fails, saying why.
  * - One going live that was published already was cut short at its deploy:
@@ -32,7 +31,7 @@
 import { GalleyError, saidOf } from "../errors";
 import { speak } from "../messages/language";
 import { english, say, type Said } from "../messages/said";
-import { releasesOf, type UpgradeFiles } from "../site/releases";
+import { releasesOf, type ReleaseFiles } from "../site/releases";
 import type { SiteService } from "../types";
 import { stoppedGoingLive } from "./claims";
 import type { ScheduleStore } from "./store";
@@ -65,7 +64,8 @@ const PUBLISHED_SINCE = say({ id: "wni2ef9e", defaultMessage: "This file was pub
 // i18n: Why a scheduled release saved by an earlier version of the app failed when the app was updated: a release due before it changes the same file. Try again is the button beside it.
 const ANOTHER_FIRST = say({ id: "uvn0lkw0", defaultMessage: "Another scheduled release changes this file first. Try again after it goes live." });
 
-function bytesOf(file: ScheduledFileSnapshot): Uint8Array | null {
+/** The file as the release has it; null for a deletion. */
+export function bytesOf(file: ScheduledFileSnapshot): Uint8Array | null {
   return file.status === "deleted" ? null : Buffer.from(file.contentBase64 ?? "", "base64");
 }
 
@@ -80,7 +80,7 @@ function bytesOf(file: ScheduledFileSnapshot): Uint8Array | null {
  */
 export async function upgradeReleases(site: SiteService, store: Pick<ScheduleStore, "stored" | "upgrade">, log: (line: string) => void): Promise<ScheduledRelease[]> {
   if ((await store.stored(site.id)).upgraded) return [];
-  return releasesOf(site).upgrade(async (files) => {
+  return releasesOf(site).files(async (files) => {
     // Read again in the hold: another process may have upgraded them meanwhile.
     const { upgraded, releases } = await store.stored(site.id);
 
@@ -101,7 +101,7 @@ export async function upgradeReleases(site: SiteService, store: Pick<ScheduleSto
 }
 
 /** The ids of every release still to be decided, each read on its own, so one that can't be read is only that one. */
-async function readIds(releases: readonly ScheduledRelease[], files: UpgradeFiles): Promise<UpgradeIds> {
+async function readIds(releases: readonly ScheduledRelease[], files: ReleaseFiles): Promise<UpgradeIds> {
   const head = new Map<string, string | null>();
   const working = new Map<string, string | null>();
   const sealed = new Map<string, Map<string, string | null>>();

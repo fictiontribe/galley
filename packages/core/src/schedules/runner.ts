@@ -7,13 +7,14 @@
 import { randomUUID } from "node:crypto";
 import { GalleyError, saidOf } from "../errors";
 import { currentCaller, isSiteSettingsPath, requireLevel, requireSiteSettings } from "../install/caller";
-import { releasesOf, type SealedFile } from "../site/releases";
+import { releasesOf, type ReleaseFiles, type SealedFile } from "../site/releases";
 import type { EventBus, SettingsService, SiteRegistry, SiteService, SiteVersionResult } from "../types";
 import { currentAccountAuthor } from "../workspace/author";
 import type { VersionFile } from "../workspace/commit-version";
 import { guardVersionPaths } from "../workspace/policy";
+import { fileList } from "../workspace/publish";
 import { normalizeFutureSchedule } from "./dates";
-import { alreadyScheduled, holdRefusal } from "./held";
+import { alreadyScheduled, heldPaths, holdRefusal } from "./held";
 import { claimNow, claimStands, stoppedGoingLive, takingLive } from "./claims";
 import { createScheduleStore, type ScheduleStore } from "./store";
 import type {
@@ -24,7 +25,7 @@ import type {
   ScheduleWorkflowResult,
   UpdateScheduleInput,
 } from "./types";
-import { upgradeReleases } from "./upgrade";
+import { bytesOf, upgradeReleases } from "./upgrade";
 import { setupScheduleWorkflow } from "./workflow";
 import { english, say, type Said } from "../messages/said";
 import { inSharedLanguage, speak } from "../messages/language";
@@ -43,7 +44,11 @@ export interface ScheduleService {
   list(site: SiteService): Promise<ScheduledRelease[]>;
   create(site: SiteService, input: CreateScheduleInput): Promise<ScheduledRelease>;
   update(site: SiteService, scheduleId: string, input: UpdateScheduleInput): Promise<ScheduledRelease>;
-  /** Unschedule: lets the release's paths go and writes no file. */
+  /**
+   * Unschedule: lets the release's paths go. A waiting release writes no
+   * file. A failed one puts back each of its files nothing has changed
+   * since, so they wait in Proof (putBackFailed).
+   */
   cancel(site: SiteService, scheduleId: string): Promise<ScheduledRelease>;
   /** Publish now, and Try again: a release whose deploy failed after it was published is only deployed again. */
   runNow(site: SiteService, scheduleId: string, options?: ScheduleRunOptions): Promise<ScheduledRelease>;
@@ -135,6 +140,23 @@ function onlyDeployFailed(): GalleyError {
 // i18n: Why a scheduled release can't go live: it was saved before the app recorded which version of each file it changes. Unschedule is the button beside it.
 const CANT_RUN = say({ id: "frjto05p", defaultMessage: "This release was saved by an earlier version and couldn't be checked, so it can't go live. Unschedule it, then schedule the change again." });
 
+/**
+ * Why a release's version wasn't put live: the published files at `paths`
+ * aren't the ones it was scheduled on. Said without "published again", as
+ * the release before it may have been unscheduled instead.
+ */
+function notScheduledOn(paths: string[]): Said {
+  // i18n: Why a scheduled release wasn't published: the live version of some of its files isn't the one the release was made from (they were published again, or a release it was scheduled after was unscheduled). {files} is up to three file names, comma-separated.
+  return say(
+    {
+      id: "u2hga4ht",
+      defaultMessage:
+        "{count, plural, =1 {The published {files} isn't the one this release was scheduled on, so publishing it would write over what's live now. Nothing was published.} other {The published files aren't the ones this release was scheduled on ({files}), so publishing it would write over what's live now. Nothing was published.}}",
+    },
+    { count: paths.length, files: fileList(paths) }
+  );
+}
+
 /** The release's files as a version to put live, or null for one saved without the file ids that check it. */
 function versionOf(release: ScheduledRelease): VersionFile[] | null {
   const files: VersionFile[] = [];
@@ -205,6 +227,29 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
 
       return next.state === "publishing" ? next : { ...next, claimedBy: undefined };
     });
+  }
+
+  /**
+   * Puts back in the working copy each file of failed `release` that nothing
+   * has changed since, so unscheduling it loses none: no other change waits
+   * at the path, the published file is still the one the release was made
+   * on (its base, or the one published when it was made, for a release
+   * chained on one that never went live), and no other release holds it.
+   */
+  async function putBackFailed(siteId: string, release: ScheduledRelease, files: ReleaseFiles): Promise<void> {
+    const others = heldPaths((await store.list(siteId)).filter((other) => other.id !== release.id), (other) => claimStands(siteId, other));
+    const candidates = release.files.filter((file) => file.sealed !== undefined && !others.has(file.path));
+    const paths = candidates.map((file) => file.path);
+
+    if (paths.length === 0) return;
+    const [{ head, working }, then] = await Promise.all([files.ids(paths), files.idsWhen(paths, release.createdAt)]);
+
+    for (const file of candidates) {
+      const published = head.get(file.path) ?? null;
+
+      if (working.get(file.path) !== published || published === file.sealed || (published !== file.base && published !== (then.get(file.path) ?? null))) continue;
+      await files.putBack(file.path, bytesOf(file));
+    }
   }
 
   /** Deploys a release whose changes are published. They stay published whatever the deploy does. */
@@ -309,7 +354,11 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
     } catch (error) {
       return settle(site.id, schedule.id, { state: "failed", failedStep: "publish", error: sentenceOf(error), ...(error instanceof GalleyError && error.detail ? { detail: error.detail } : {}) });
     }
-    if (!result.ok) return settle(site.id, schedule.id, { state: "failed", failedStep: "publish", error: result.sentence, ...(result.detail ? { detail: result.detail } : {}) });
+    if (!result.ok) {
+      const error = result.reason === "moved" && result.inTheWay?.length ? speak(notScheduledOn(result.inTheWay)) : result.sentence;
+
+      return settle(site.id, schedule.id, { state: "failed", failedStep: "publish", error, ...(result.detail ? { detail: result.detail } : {}) });
+    }
     if (result.detail) log(`${schedule.id} went live as ${result.commit}: ${result.detail}`);
     return wentLive(site, schedule, result);
   }
@@ -435,16 +484,28 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       if (existing.touchesSiteSettings || existing.files.some((file) => isSiteSettingsPath(file.path))) {
         requireSiteSettings();
       }
-      return change(site.id, scheduleId, (current) => {
-        if (!current) throw missing();
-        if (current.state === "published") {
-          throw new GalleyError("invalid", say({ id: "rjqfzbru", defaultMessage: "That scheduled release has already been published." }));
+      const unschedule = () =>
+        change(site.id, scheduleId, (current) => {
+          if (!current) throw missing();
+          if (current.state === "published") {
+            throw new GalleyError("invalid", say({ id: "rjqfzbru", defaultMessage: "That scheduled release has already been published." }));
+          }
+          if (current.state === "publishing") {
+            throw new GalleyError("busy", say({ id: "s747ntu6", defaultMessage: "That scheduled release is currently publishing." }));
+          }
+          if (current.failedStep === "deploy") throw onlyDeployFailed();
+          return { ...current, state: "cancelled" as const };
+        });
+
+      if (existing.state !== "failed" || existing.failedStep === "deploy") return unschedule();
+      // Put back first, then unscheduled: a stop between the two leaves a release that, unscheduled again, finds its files there.
+      return releasesOf(site).files(async (files) => {
+        const current = await store.get(site.id, scheduleId);
+
+        if (current?.state === "failed" && current.failedStep !== "deploy") {
+          await putBackFailed(site.id, current, files).catch((error: unknown) => log(`${scheduleId}'s files couldn't be put back in the working copy: ${error instanceof Error ? error.message : String(error)}`));
         }
-        if (current.state === "publishing") {
-          throw new GalleyError("busy", say({ id: "s747ntu6", defaultMessage: "That scheduled release is currently publishing." }));
-        }
-        if (current.failedStep === "deploy") throw onlyDeployFailed();
-        return { ...current, state: "cancelled" as const };
+        return unschedule();
       });
     },
 

@@ -291,7 +291,7 @@ describe("ScheduleService", () => {
       clock = new Date("2026-12-01T13:05:00.000Z");
       const [ran] = await schedules.runDueForSite(site);
 
-      expect(ran).toMatchObject({ state: "failed", failedStep: "publish", error: expect.stringContaining("was published again after this version was made") });
+      expect(ran).toMatchObject({ state: "failed", failedStep: "publish", error: expect.stringContaining("about.md isn't the one this release was scheduled on") });
       expect(ran!.commit).toBeUndefined();
       expect(git("rev-parse", "HEAD").trim()).toBe(head);
       expect(readFileSync(join(root, target), "utf8")).toBe(again);
@@ -1410,6 +1410,7 @@ describe("releases an earlier version saved", () => {
   const contact = "src/content/pages/contact.md";
   const changedSince = "This file changed after it was scheduled. Check it, then schedule it again.";
   const publishedSince = "This file was published again after it was scheduled, and this release would undo that. Unschedule it, then make the change again.";
+  const notScheduledOn = (files: string) => `The published ${files} isn't the one this release was scheduled on, so publishing it would write over what's live now. Nothing was published.`;
 
   /** A site first published before the releases below were made (11:00 on 1 December). */
   async function site() {
@@ -1595,6 +1596,38 @@ describe("releases an earlier version saved", () => {
       expect(deploys).toEqual([true]);
       expect(git("rev-parse", "HEAD").trim()).toBe(commit);
       expect(readFileSync(join(root, about), "utf8")).toBe(later);
+    } finally {
+      await open.dispose();
+    }
+  });
+
+  it("Unschedule puts a failed release's files back in Proof, never over a later publish", async () => {
+    const { root, home, site: open, events, git, original, publishAt } = await site();
+
+    try {
+      const first = `${original(about)}\nFirst copy.\n`;
+      const second = `${original(about)}\nSecond copy.\n`;
+      const fix = `${original(contact)}\nA fix published after it was scheduled.\n`;
+
+      publishAt(contact, fix, "2026-12-01T11:30:00Z");
+      saveEarlier(home, [
+        earlier("sched-a", "2026-12-01T13:00:00.000Z", [[about, first]]),
+        earlier("sched-b", "2026-12-01T14:00:00.000Z", [[about, second]]),
+        earlier("sched-c", "2026-12-01T15:00:00.000Z", [[contact, `${original(contact)}\nScheduled copy.\n`]], { state: "failed", failedStep: "publish", error: "The code host refused it." }),
+      ]);
+      const schedules = createScheduleService({ home, events, now: () => new Date("2026-12-01T12:00:00.000Z") });
+      const head = git("rev-parse", "HEAD").trim();
+
+      expect(await schedules.cancel(open, "sched-a")).toMatchObject({ state: "cancelled" });
+      expect(readFileSync(join(root, about), "utf8")).toBe(first);
+      expect(await schedules.runNow(open, "sched-b")).toMatchObject({ state: "failed", failedStep: "publish", error: notScheduledOn("about.md") });
+      expect(git("rev-parse", "HEAD").trim()).toBe(head);
+      await open.discard([about]);
+      expect(await schedules.cancel(open, "sched-b")).toMatchObject({ state: "cancelled" });
+      expect(readFileSync(join(root, about), "utf8")).toBe(second);
+      expect(await schedules.cancel(open, "sched-c")).toMatchObject({ state: "cancelled" });
+      expect(readFileSync(join(root, contact), "utf8")).toBe(fix);
+      expect((await open.changes()).files.map((change) => change.path)).toEqual([about]);
     } finally {
       await open.dispose();
     }

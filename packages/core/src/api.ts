@@ -671,7 +671,7 @@ export interface ApiRoutes {
   "POST /api/sites/:siteId/schedules/:scheduleId/run": {
     response: import("./schedules/types").ScheduledReleaseResponse;
   };
-  /** Unschedule a release. No file is written: its changes wait in Proof as they are now. */
+  /** Unschedule a release. A waiting one writes no file: its changes wait in Proof as they are now. A failed one's files that nothing changed since are put back in Proof. */
   "POST /api/sites/:siteId/schedules/:scheduleId/cancel": {
     body: import("./schedules/types").CancelScheduleInput;
     response: import("./schedules/types").ScheduledReleaseResponse;

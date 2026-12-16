@@ -5254,6 +5254,7 @@ declare global {
       "w314eagt": {};
       "w38ps62s": {};
       "w39ssgse": {};
+      "w39zitba": { note: MessageValue };
       "w3d5y2wa": {};
       "w3m75l9i": {};
       "w3qleezw": {};

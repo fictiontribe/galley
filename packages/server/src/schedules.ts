@@ -41,7 +41,7 @@ export const updateScheduleBody = z
 
 export const cancelScheduleBody = z
   .object({
-    // Sent by older clients; unscheduling never writes a file.
+    // Sent by older clients, and ignored.
     restoreToProof: z.boolean().optional(),
   })
   .strict();

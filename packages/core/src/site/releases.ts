@@ -40,12 +40,12 @@ export interface Releases {
   seal<T>(paths: string[], record: (files: SealedFile[]) => Promise<T>): Promise<T>;
   /** The published version, when it has each of `files` as sealed (a deletion, absent); null otherwise, and for a file sealed with no id. Reads only. */
   live(files: ReadonlyArray<{ path: string; sealed?: string | null }>): Promise<string | null>;
-  /** Runs `work` inside one hold of the save lock, with what upgrading an earlier version's releases reads and writes. */
-  upgrade<T>(work: (files: UpgradeFiles) => Promise<T>): Promise<T>;
+  /** Runs `work` inside one hold of the save lock, with what putting a release's files back in the working copy reads and writes: upgrading an earlier version's releases, and Unschedule. */
+  files<T>(work: (files: ReleaseFiles) => Promise<T>): Promise<T>;
 }
 
-/** What upgrading an earlier version's releases reads and writes. Each works only inside the hold it was handed in. */
-export interface UpgradeFiles {
+/** What putting a release's files back in the working copy reads and writes. Each works only inside the hold it was handed in. */
+export interface ReleaseFiles {
   /** HEAD's file id at each path, and the working file's, through the site's clean filters: null where there is no file. A working path that is a folder or a link has none. */
   ids(paths: string[]): Promise<{ head: Map<string, string | null>; working: Map<string, string | null> }>;
   /**
@@ -104,7 +104,7 @@ export function createReleases(workspace: Workspace, repo: Git): Releases {
       return files.every((file) => (heads.get(file.path) ?? null) === file.sealed) ? repo.head() : null;
     },
 
-    upgrade(work) {
+    files(work) {
       return workspace.exclusive((write) =>
         work({
           async ids(paths) {

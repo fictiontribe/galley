@@ -79,7 +79,7 @@ export interface UpdateScheduleInput {
 }
 
 export interface CancelScheduleInput {
-  /** Accepted from older clients and ignored: unscheduling never writes a file. */
+  /** Accepted from older clients and ignored. */
   restoreToProof?: boolean;
 }
 
