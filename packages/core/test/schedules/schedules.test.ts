@@ -631,6 +631,36 @@ describe("ScheduleService", () => {
     }
   });
 
+  it("discard naming a held path is refused before a discard guard or an observer is told of it", async () => {
+    const held = "src/content/pages/about.md";
+    const other = "src/content/pages/contact.md";
+    const guarded: string[][] = [];
+    const noticed: string[][] = [];
+    const { root, home, site } = await makeSite({
+      hooks: {
+        beforeDiscard: ({ paths }) => {
+          guarded.push(paths);
+          return null;
+        },
+        onActivity: (notice) => {
+          if (notice.kind === "discard") noticed.push(notice.paths ?? []);
+        },
+      },
+    });
+
+    try {
+      writeFileSync(join(root, held), `${readFileSync(join(root, held), "utf8")}\nScheduled copy.\n`, "utf8");
+      await createScheduleService({ home, now: () => new Date("2026-12-01T12:00:00.000Z") }).create(site, { paths: [held], scheduledAt: "2026-12-02T12:00:00.000Z" });
+      writeFileSync(join(root, other), `${readFileSync(join(root, other), "utf8")}\nPending.\n`, "utf8");
+      await expect(site.discard([held, other])).rejects.toMatchObject({ code: "conflict", message: expect.stringContaining("about.md is scheduled to go live") });
+      expect(guarded).toEqual([]);
+      expect(noticed).toEqual([]);
+      expect((await site.changes()).files.map((file) => file.path)).toEqual([other]);
+    } finally {
+      await site.dispose();
+    }
+  });
+
   it("names a release by the files it keeps when one was published meanwhile", async () => {
     const { root, home, site } = await makeSite();
 

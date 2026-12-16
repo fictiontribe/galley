@@ -93,7 +93,7 @@ import type { AccountRole } from "../install/accounts";
 import { levelFor, SITE_METHOD_ACCESS, SITE_SETTINGS_RECORDS, siteMethodLevel, type GuardedSiteMethod } from "../install/route-access";
 import { applyRecord, RECORD_SETTINGS, type SettingsRecord } from "./settings-records";
 import { createReleases, judgeVersion, RELEASES, withHeld } from "./releases";
-import type { HoldingRelease } from "../schedules/held";
+import { heldInTheWay, type HoldingRelease } from "../schedules/held";
 import { asPublishResult } from "../workspace/commit-version";
 import { readOnly } from "./read-only";
 import { createEnricher, describeChanges, sortChanges } from "./enrich";
@@ -1444,9 +1444,13 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
 
     async discard(paths) {
       const actor = actorNow();
-      // Discarding everything leaves held paths alone, so neither a guard nor an observer is told of them.
-      const held = paths || !releaseHolds ? null : await releaseHolds();
-      const targets = paths ? [...new Set(paths.map((p) => normalizeRepoPath(p)))] : workspace.pendingPaths().filter((path) => !held?.has(path));
+      // Read before the guards, so neither a guard nor an observer is told of a held path: naming one is refused, and discarding everything leaves them alone.
+      const held = releaseHolds ? await releaseHolds() : null;
+      const named = paths ? [...new Set(paths.map((p) => normalizeRepoPath(p)))] : null;
+      const holding = named?.filter((path) => held?.has(path)).sort() ?? [];
+
+      if (held && holding.length > 0) throw new GalleyError("conflict", heldInTheWay("discard", holding, held));
+      const targets = named ?? workspace.pendingPaths().filter((path) => !held?.has(path));
 
       if (deps.hooks?.beforeDiscard && targets.length > 0) {
         const refusal = await deps.hooks.beforeDiscard({ siteId: deps.id, paths: targets, actor });
