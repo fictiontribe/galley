@@ -40,7 +40,26 @@ export function itemSummary(item: JsonValue | undefined, fields: readonly Field[
     if (loose) return plainLine(textOf(item[loose]));
   }
   const firstText = known.find((field) => field.type === "string" && textOf(item[field.key]).trim()) ?? known.find((field) => TEXT_TYPES.has(field.type) && textOf(item[field.key]).trim());
-  return firstText ? plainLine(textOf(item[firstText.key])) : "";
+  if (firstText) return plainLine(textOf(item[firstText.key]));
+  // No text of its own: the first there is inside it, such as a row of buttons' first label.
+  for (const field of known) {
+    const value = item[field.key];
+    const inside = field.type === "object" ? itemSummary(value, field.fields) : Array.isArray(value) ? firstOf(value, field) : "";
+    if (inside) return inside;
+  }
+  return "";
+}
+
+/** The summary of the first item in a list or blocks field that has one. */
+function firstOf(items: readonly JsonValue[], field: Field): string {
+  for (const item of items) {
+    const summary =
+      field.type === "blocks" ? itemSummary(item, blockTypeOf(item, field)?.fields)
+      : field.type === "list" && field.of && (field.of.type === "object" || TEXT_TYPES.has(field.of.type)) ? itemSummary(item, field.of.fields)
+      : "";
+    if (summary) return summary;
+  }
+  return "";
 }
 
 /** The block type of one section, by its discriminator value. */

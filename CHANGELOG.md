@@ -23,6 +23,11 @@ entry says how.
 - Putting an editor online on Fly.io no longer stops at the first step. Galley
   sent the app's name twice, and Fly.io refuses that (“name and app_name params
   conflict”), so nothing was created.
+- Site home no longer offers to put a site online that already is: one that
+  publishes to a code host and whose address is known. The Online screen still
+  has it.
+- A folded section with no text of its own, such as a row of buttons, shows the
+  first text inside it instead of “Empty”.
 - **A scheduled release whose deploy failed no longer shows as published.**
   It shows as not live yet, with the deploy's own reason under it, where
   before the reason only went to the server's log. Its changes are published
