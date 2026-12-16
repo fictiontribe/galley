@@ -42,6 +42,7 @@ import {
   wrongLineDetail,
   type Identity,
   type RepoHost,
+  type TemporaryIndex,
 } from "./publish";
 
 /** One file of a version. `path` is site-relative; `bytes` are the file as it would be on disk. */
@@ -160,7 +161,7 @@ async function modesAt(repo: Git, treeish: string, tops: string[]): Promise<Map<
  * the scratch folder has only the version's own files). Ignore rules don't:
  * every path is named, and `neverPublish` says what is never committed.
  */
-async function stageBytes(info: RepoInfo, files: Placed[], headModes: Map<string, string>, env: Record<string, string>): Promise<void> {
+async function stageBytes(info: RepoInfo, files: Placed[], headModes: Map<string, string>, index: TemporaryIndex): Promise<void> {
   const scratch = await mkdtemp(join(tmpdir(), `${PRODUCT.slug}-version-`));
 
   try {
@@ -172,7 +173,7 @@ async function stageBytes(info: RepoInfo, files: Placed[], headModes: Map<string
       await writeFile(at, file.bytes);
       if (headModes.get(file.top) === "100755") await chmod(at, 0o755);
     }
-    await runChunked(git(scratch), ["--git-dir", info.gitDir, "--work-tree", scratch, "add", "-A", "-f"], files.map((file) => file.top), { env, config: NO_HOOKS });
+    await runChunked(git(scratch), ["--git-dir", info.gitDir, "--work-tree", scratch, "add", "-A", "-f"], files.map((file) => file.top), index);
   } finally {
     await rm(scratch, { recursive: true, force: true });
   }
@@ -230,7 +231,7 @@ export async function prepareVersion(host: RepoHost, config: PublishConfig, inpu
   const parentTree = (await repo.run(["rev-parse", "--verify", `${parent}^{tree}`], { readOnly: true })).text.trim();
 
   try {
-    const tree = staged.length === 0 ? parentTree : await treeFrom(repo, parent, (env) => stageBytes(info, staged, headModes, env));
+    const tree = staged.length === 0 ? parentTree : await treeFrom(repo, parent, (index) => stageBytes(info, staged, headModes, index));
     const asked = new Set(files.map((file) => file.top));
     const changed = splitNul((await repo.run(["diff-tree", "-r", "-z", "--name-only", "--no-renames", parent, tree], { readOnly: true })).text);
     const stray = changed.filter((top) => !asked.has(top));

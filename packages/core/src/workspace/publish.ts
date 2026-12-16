@@ -233,7 +233,7 @@ export async function runChunked(
  * `rm --cached --ignore-unmatch`, which also copes with a deletion the user
  * already staged (where `add` would fail with "did not match").
  */
-async function stagePaths(repo: Git, root: string, paths: string[], env?: Record<string, string>): Promise<void> {
+async function stagePaths(repo: Git, root: string, paths: string[], index?: TemporaryIndex): Promise<void> {
   // lstat, not exists: a symlink is staged as a link even when its target is missing.
   const onDisk = (p: string) => {
     try {
@@ -246,23 +246,29 @@ async function stagePaths(repo: Git, root: string, paths: string[], env?: Record
   const present = paths.filter(onDisk);
   const gone = paths.filter((p) => !present.includes(p));
 
-  await runChunked(repo, ["add", "-A"], present, { env });
-  await runChunked(repo, ["rm", "--cached", "-r", "-q", "--ignore-unmatch"], gone, { env });
+  await runChunked(repo, ["add", "-A"], present, index);
+  await runChunked(repo, ["rm", "--cached", "-r", "-q", "--ignore-unmatch"], gone, index);
+}
+
+/** How every git step on a temporary index runs: pointed at it, with none of the site's hooks. */
+export interface TemporaryIndex {
+  env: Record<string, string>;
+  config: string[];
 }
 
 /**
  * The tree of `parent` with what `stage` puts in a temporary index on top
- * (its `env` points git at that index), so the real index and the files on
- * disk are never touched.
+ * (`index` is the options for every git step on it), so the real index and
+ * the files on disk are never touched.
  */
-export async function treeFrom(repo: Git, parent: string, stage: (env: Record<string, string>) => Promise<void>): Promise<string> {
+export async function treeFrom(repo: Git, parent: string, stage: (index: TemporaryIndex) => Promise<void>): Promise<string> {
   const indexFile = join(tmpdir(), `${PRODUCT.slug}-index-${randomBytes(6).toString("hex")}`);
-  const env = { GIT_INDEX_FILE: indexFile };
+  const index: TemporaryIndex = { env: { GIT_INDEX_FILE: indexFile }, config: NO_HOOKS };
 
   try {
-    await repo.run(["read-tree", parent], { env, config: NO_HOOKS });
-    await stage(env);
-    return (await repo.run(["write-tree"], { env, config: NO_HOOKS })).text.trim();
+    await repo.run(["read-tree", parent], index);
+    await stage(index);
+    return (await repo.run(["write-tree"], index)).text.trim();
   } finally {
     await rm(indexFile, { force: true });
     await rm(`${indexFile}.lock`, { force: true });
@@ -512,7 +518,7 @@ async function publishPullRequest(
     return failure(files, say({ id: "cuf0ela1", defaultMessage: "Sending for review needs the site to be connected to a code host, and this one isn't. Publish directly instead, or ask a developer to connect it." }));
   }
   const base = config.branch || currentBranch;
-  const tree = await treeFrom(repo, head, (env) => stagePaths(repo, host.root, files, env));
+  const tree = await treeFrom(repo, head, (index) => stagePaths(repo, host.root, files, index));
   const commit = await commitTree(repo, tree, head, identity, message);
   const subject = message.split("\n")[0] ?? "";
   let branchName = `${PRODUCT.slug}/${kebab(subject) || "update"}-${commit.slice(0, 7)}`;
