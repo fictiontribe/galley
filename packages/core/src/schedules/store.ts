@@ -16,7 +16,7 @@
  * refused and left where it is.
  */
 import { randomUUID } from "node:crypto";
-import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { link, mkdir, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { hostname } from "node:os";
 import { basename, join } from "node:path";
 import { setTimeout as pause } from "node:timers/promises";
@@ -126,7 +126,26 @@ async function dropIfStale(file: string): Promise<void> {
 
   if (!gone && Date.now() - info.mtimeMs < HOLD_STALE_MS) return;
   // Only the hold that was judged stale: another process may have taken it over and made its own since.
-  if ((await readFile(file, "utf8").catch(() => null)) === text) await rm(file, { force: true });
+  // Moved to a name of this process's own first, so what is looked at again is what goes.
+  const aside = `${file}.${randomUUID()}.stale`;
+
+  try {
+    await rename(file, aside);
+  } catch (error) {
+    if (hasCode(error, "ENOENT")) return;
+    throw error;
+  }
+  try {
+    const [movedText, moved] = await Promise.all([readFile(aside, "utf8").catch(() => null), stat(aside)]);
+
+    if (movedText === text && moved.ino === info.ino && moved.mtimeMs === info.mtimeMs) return;
+    // Another process's own hold: put back, never over one made meanwhile.
+    await link(aside, file).catch((error: unknown) => {
+      if (!hasCode(error, "EEXIST")) throw error;
+    });
+  } finally {
+    await rm(aside, { force: true });
+  }
 }
 
 export function createScheduleStore(home?: string, options: ScheduleStoreOptions = {}): ScheduleStore {
