@@ -1,6 +1,6 @@
 ---
 title: Media in a bucket
-description: Keep a site's pictures, PDFs and videos in a Cloudflare R2 or Amazon S3 bucket, and pictures in Cloudflare Images, instead of its repository — the steps on each side, what Galley checks, moving files there and back, and what it costs.
+description: Keep a site's pictures, documents and videos in a Cloudflare R2 or Amazon S3 bucket, and pictures in Cloudflare Images, instead of its repository — the steps on each side, what Galley checks, moving files there and back, and what it costs.
 group: configuration
 order: 4.5
 ---
@@ -11,7 +11,7 @@ Cloudflare R2 has been run end to end on the real service by the people who buil
 
 ## What changes
 
-- **New uploads go to the bucket** — pictures, PDFs and videos alike, under names that never replace a file already there. Files already in the repository stay where they are until you move them.
+- **New uploads go to the bucket** — pictures, documents and videos alike, under names that never replace a file already there. Files already in the repository stay where they are until you move them.
 - **They are public at once.** A file in the bucket can be loaded by anyone with its address from the moment it is uploaded, before you publish. Keep private documents out of it.
 - **Proof lists them** under *In the bucket* until a published page uses them. Discarding a page doesn't remove its uploads; Galley offers to remove the ones nothing uses any more.
 - **SVG pictures are stored as downloads.** In a page they show as usual; opened on their own at the bucket's address, the browser saves them instead of showing them. An SVG can carry script, and this keeps it from running on the media address.
@@ -21,7 +21,7 @@ Cloudflare R2 has been run end to end on the real service by the people who buil
 
 | | Cloudflare R2 | Amazon S3 | Cloudflare Images |
 | --- | --- | --- | --- |
-| Takes | Any file: pictures, PDFs, video | Any file | Pictures only (PNG, JPEG, GIF, WebP, SVG), up to 10 MB |
+| Takes | Any file: pictures, documents, video | Any file | Pictures only (PNG, JPEG, GIF, WebP, SVG), up to 10 MB |
 | Best for | Most sites | Sites already on AWS | Sites that want pictures resized and sent as WebP or AVIF for them |
 | Charges | What you store; nothing for visitors loading it; a free monthly allowance | What you store and what visitors download | Per picture stored and per picture delivered; needs the Images Paid plan |
 | Public address | A custom domain on Cloudflare (or r2.dev, for trying out) | The bucket's own address, CloudFront, or your own | imagedelivery.net, or a domain of the same Cloudflare account |

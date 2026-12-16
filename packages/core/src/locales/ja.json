@@ -2096,8 +2096,9 @@
     "source": "9f02df32"
   },
   "e1uh2d9p": {
-    "message": ".{extension} ファイルはこのサイトのメディアに追加できない（追加できるのは画像、PDF、MP4 動画です）ため、リンクは古いサイトを指したままです。古いサイトがなくなる前に、ファイルを恒久的な場所に移してください。",
-    "source": "352d5af3"
+    "message": ".{extension} ファイルはこのサイトのメディアに追加できない（追加できるのは画像、PDF、MP4 動画、Word、Excel、PowerPoint のファイルです）ため、リンクは古いサイトを指したままです。古いサイトがなくなる前に、ファイルを恒久的な場所に移してください。",
+    "source": "41954fc5",
+    "draft": true
   },
   "e25to9sw": {
     "message": "このテキストは {count, plural, other {# か所}}にあり、多すぎてどれなのかを特定できません。",
@@ -3511,6 +3512,11 @@
     "message": "プレビューで測定した内容を読み取れなかったため、使用していません。もう一度お試しください。",
     "source": "ab069def"
   },
+  "gulx1nw6": {
+    "message": "このファイルは正しい {kind, select, docx {Word 文書} xlsx {Excel ブック} other {PowerPoint プレゼンテーション}}ではないようです。パスワード付きの場合や古い形式の場合は、パスワードなしの .{kind} として保存し直してください。",
+    "source": "dce08e4b",
+    "draft": true
+  },
   "gv562m4b": {
     "message": "レンダリングされたサイトのページからも、コンテンツファイルからも、ここへのリンクがありません。",
     "source": "e892c353"
@@ -4138,6 +4144,11 @@
   "ie1li84d": {
     "message": "このアドレスは、このコンピューターかローカルネットワーク上にあります。アプリがこのコンピューターで動いているため、ここでは問題ありません。オンラインエディターでは受け付けられません。",
     "source": "e41939a5"
+  },
+  "iecthfgd": {
+    "message": "このファイルにはマクロが含まれているため、メディアに追加できません。マクロなしのコピーを保存して、それを追加してください。",
+    "source": "372abc86",
+    "draft": true
   },
   "iejxr6vo": {
     "message": "そのファイルは存在しないため、比較するものがありません。",
@@ -6324,8 +6335,9 @@
     "source": "779d00c0"
   },
   "mp9egh9w": {
-    "message": "メディアに追加できるのは、画像、MP4 動画、PDF だけです。",
-    "source": "bf5da12c"
+    "message": "メディアに追加できるのは、画像、MP4 動画、PDF、Word、Excel、PowerPoint のファイル（.docx、.xlsx、.pptx）だけです。",
+    "source": "44c7f09a",
+    "draft": true
   },
   "mpaimbqy": {
     "message": "そのバックアップには、データフォルダーの外に書き込まれるものが含まれているため、受け付けませんでした。{nothingChanged}",
@@ -8312,8 +8324,9 @@
     "source": "8a64f8ff"
   },
   "qq8r8hne": {
-    "message": "この種類のファイルはメディアに追加できません。画像（PNG、JPG、WebP、AVIF、GIF、SVG）、PDF、MP4 の動画を使ってください。",
-    "source": "2460a2c0"
+    "message": "この種類のファイルはメディアに追加できません。画像（PNG、JPG、WebP、AVIF、GIF、SVG）、PDF、MP4 の動画、または Word、Excel、PowerPoint のファイル（.docx、.xlsx、.pptx）を使ってください。",
+    "source": "bd6f6391",
+    "draft": true
   },
   "qqrks3ct": {
     "message": "訪問者がファイルを読み込むアドレス。CloudFront や独自のアドレス、またはバケット自体のアドレス（https://'<'bucket>.s3.'<'region>.amazonaws.com）です。",
@@ -9764,8 +9777,9 @@
     "source": "41b64f7e"
   },
   "twa8lnq5": {
-    "message": "メディアから削除できるのは、画像、動画、PDF だけです。",
-    "source": "9cf3c279"
+    "message": "メディアから削除できるのは、画像、動画、PDF、Word、Excel、PowerPoint のファイルだけです。",
+    "source": "88ff5a94",
+    "draft": true
   },
   "twep53se": {
     "message": "静的サイトにはコメント機能がありません。コメントは WordPress とそのエクスポートファイルに残ります。",
@@ -9780,8 +9794,9 @@
     "source": "6659c2a3"
   },
   "tx91zvy6": {
-    "message": "「{filename}」は画像、MP4 動画、PDF のいずれでもないため、メディアに追加できません。",
-    "source": "f957ddd8"
+    "message": "「{filename}」はメディアに追加できません。画像、MP4 動画、PDF、または Word、Excel、PowerPoint のファイル（.docx、.xlsx、.pptx）を使ってください。",
+    "source": "786f65c6",
+    "draft": true
   },
   "txdw7jhg": {
     "message": "{service, select, compatible {S3 互換ストレージにそのアクセスキー ID が見つかりません。キーを作成した場所からもう一度コピーするか、新しいキーを作成してください。} unknown {ストレージサービスにそのアクセスキー ID が見つかりません。キーを作成した場所からもう一度コピーするか、新しいキーを作成してください。} other {{name} にそのアクセスキー ID が見つかりません。キーを作成した場所からもう一度コピーするか、新しいキーを作成してください。}}",

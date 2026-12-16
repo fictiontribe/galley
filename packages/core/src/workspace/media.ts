@@ -1,5 +1,5 @@
 /**
- * The media library: images (and PDFs/videos) under the site's media roots,
+ * The media library: images (and PDFs, videos and Office files) under the site's media roots,
  * and saving uploads with names that never overwrite anything.
  */
 import { open, readdir } from "node:fs/promises";
@@ -7,6 +7,8 @@ import { imageSize } from "image-size";
 import { GalleyError } from "../errors";
 import { cutMediaName, mediaNameWords } from "../media-name";
 import type { ChangeOrigin, MediaConfig, MediaItem } from "../types";
+import { OFFICE_TYPES } from "../office-files";
+import { officeProblem } from "./office";
 import { normalizeRepoPath } from "./paths";
 import type { Workspace } from "./workspace";
 import { say } from "../messages/said";
@@ -23,6 +25,7 @@ const MIME: Record<string, string> = {
   svg: "image/svg+xml",
   pdf: "application/pdf",
   mp4: "video/mp4",
+  ...OFFICE_TYPES,
 };
 /** Types whose pixel size we read. */
 const MEASURED = new Set(["png", "jpg", "jpeg", "webp", "avif", "gif", "svg"]);
@@ -268,14 +271,14 @@ function isValidMp4(data: Uint8Array): boolean {
   return data.length >= 12 && Buffer.from(data.subarray(4, 8)).toString("latin1") === "ftyp";
 }
 
-/** The library's checks for any upload, wherever it is kept: a known type, at most 25 MB, not empty, a real image, PDF or MP4. */
+/** The library's checks for any upload, wherever it is kept: a known type, at most 25 MB, not empty, a real image, PDF, MP4 or Office file without macros. */
 export function checkUpload(input: { filename: string; data: Uint8Array }): CheckedUpload {
   const { base, ext } = sanitizeMediaName(input.filename);
 
   if (mimeOf(ext) === undefined) {
     throw new GalleyError(
       "invalid",
-      say({ id: "qq8r8hne", defaultMessage: "That kind of file can't be added to the media library. Use an image (PNG, JPG, WebP, AVIF, GIF or SVG), a PDF or an MP4 video." }),
+      say({ id: "qq8r8hne", defaultMessage: "That kind of file can't be added to the media library. Use an image (PNG, JPG, WebP, AVIF, GIF or SVG), a PDF, an MP4 video, or a Word, Excel or PowerPoint file (.docx, .xlsx or .pptx)." }),
       input.filename
     );
   }
@@ -298,6 +301,16 @@ export function checkUpload(input: { filename: string; data: Uint8Array }): Chec
     if (!isValidMp4(input.data)) throw new GalleyError("invalid", say({ id: "ykrdqvic", defaultMessage: "That file doesn't look like a valid MP4 video." }), input.filename);
   } else if (ext === "svg") {
     if (!isValidSvg(input.data)) throw new GalleyError("invalid", say({ id: "o46qz58q", defaultMessage: "That file doesn't look like a valid SVG image." }), input.filename);
+  } else if (Object.hasOwn(OFFICE_TYPES, ext)) {
+    const problem = officeProblem(ext, input.data);
+
+    // i18n: Refusing an upload. Macros are the small programs an Office file can hold.
+    if (problem === "macros") throw new GalleyError("invalid", say({ id: "iecthfgd", defaultMessage: "That file holds macros, so it can't be added to the media library. Save a copy without macros and add that one." }), input.filename);
+    if (problem) {
+      /* i18n: Refusing an upload named .docx, .xlsx or .pptx that isn't one. {kind} is that ending, without its dot: keep it as
+         written. A file with a password, or an older file with a new name, is refused this way too. */
+      throw new GalleyError("invalid", say({ id: "gulx1nw6", defaultMessage: "That file doesn't look like a valid {kind, select, docx {Word document} xlsx {Excel workbook} other {PowerPoint presentation}}. If it has a password or is in an older format, save it again as .{kind} without a password." }, { kind: ext }), input.filename);
+    }
   }
   let dims: { width?: number; height?: number } = {};
 

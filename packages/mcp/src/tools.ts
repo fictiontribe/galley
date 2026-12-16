@@ -11,6 +11,7 @@ import { lstat, readFile, realpath } from "node:fs/promises";
 import { basename, extname, isAbsolute, sep } from "node:path";
 import { z } from "zod";
 import { english, GalleyError } from "@galley/core";
+import { OFFICE_TYPES } from "@galley/core/office-files";
 import { notReadReason } from "@galley/core/workspace";
 import { buildSiteCard, loadInstructionFiles, READ_ONLY, type ToolEffect } from "@galley/core/ai";
 import type { ScheduledRelease, ScheduleService } from "@galley/core/schedules";
@@ -52,7 +53,7 @@ export interface HarnessTool {
 }
 
 const MAX_MEDIA_BYTES = 25 * 1024 * 1024;
-const MEDIA_EXTENSIONS = new Set(["png", "jpg", "jpeg", "webp", "avif", "gif", "svg", "pdf", "mp4"]);
+const MEDIA_EXTENSIONS = new Set(["png", "jpg", "jpeg", "webp", "avif", "gif", "svg", "pdf", "mp4", ...Object.keys(OFFICE_TYPES)]);
 const VALUE_CHARS = 300;
 const DIFF_LINES = 300;
 
@@ -274,7 +275,7 @@ function extensionOf(name: string): string {
   return extname(name).slice(1).toLowerCase();
 }
 
-/** Formats the engine doesn't measure are checked here, so a renamed text file can't pass as one. */
+/** Formats the engine doesn't measure are checked here, so a renamed text file can't pass as one. (It checks an Office file itself, when it saves it.) */
 function looksLike(ext: string, data: Uint8Array): boolean {
   const head = Buffer.from(data.subarray(0, 4096));
 
@@ -314,7 +315,7 @@ async function readLocalMedia(file: string): Promise<{ name: string; data: Uint8
 
   if (!info.isFile()) throw new GalleyError("invalid", english("That's a folder, not a file."), real);
   if (!MEDIA_EXTENSIONS.has(extensionOf(real))) {
-    throw new GalleyError("invalid", english("Only images (PNG, JPG, WebP, AVIF, GIF, SVG), PDFs and MP4 videos can be added to the media library."), real);
+    throw new GalleyError("invalid", english("Only images (PNG, JPG, WebP, AVIF, GIF, SVG), PDFs, MP4 videos and Office files (DOCX, XLSX, PPTX) can be added to the media library."), real);
   }
   if (info.size > MAX_MEDIA_BYTES) throw new GalleyError("invalid", english("That file is larger than 25 MB. Make it smaller and try again."), real);
   return { name: basename(real), data: new Uint8Array(await readFile(real)) };
@@ -337,8 +338,8 @@ function addMedia(transport: "stdio" | "http"): HarnessTool {
     title: "Add a file to the media library",
     group: "content",
     description: local
-      ? "Copy an image (PNG, JPG, WebP, AVIF, GIF, SVG), a PDF or an MP4 video from this computer into the site's media library, so it can be placed on a page. The file name is cleaned up and never overwrites an existing file. Returns the URL to use in an image field (then write alt text that describes the picture)."
-      : "Upload an image (PNG, JPG, WebP, AVIF, GIF, SVG), a PDF or an MP4 video into the site's media library, as base64 data, so it can be placed on a page. The file name is cleaned up and never overwrites an existing file. Returns the URL to use in an image field (then write alt text that describes the picture).",
+      ? "Copy an image (PNG, JPG, WebP, AVIF, GIF, SVG), a PDF, an MP4 video or an Office file (DOCX, XLSX, PPTX) from this computer into the site's media library, so it can be placed on a page. The file name is cleaned up and never overwrites an existing file. Returns the URL to use: a picture's in an image field (then write alt text that describes it), any other file's in a link."
+      : "Upload an image (PNG, JPG, WebP, AVIF, GIF, SVG), a PDF, an MP4 video or an Office file (DOCX, XLSX, PPTX) into the site's media library, as base64 data, so it can be placed on a page. The file name is cleaned up and never overwrites an existing file. Returns the URL to use: a picture's in an image field (then write alt text that describes it), any other file's in a link.",
     input: local
       ? z.object({
           file: z.string().min(1).max(4000).describe("The file's full location on this computer, e.g. /Users/ana/Pictures/team.jpg."),

@@ -10,12 +10,14 @@ For people who edit a site. **Media** holds every picture, video and document th
 ## Upload
 
 1. Open **Media** in the sidebar.
-2. Press **Upload**, drop files anywhere on the screen, or paste a picture. Each file can be up to 25 MB.
+2. Press **Upload**, drop files anywhere on the screen, or paste a picture. Each file can be up to 25 MB. Pictures, MP4 videos, PDFs, and Word, Excel and PowerPoint files (`.docx`, `.xlsx`, `.pptx`) can go in; an Office file with macros can't.
 3. Choose a file to see its details: its address on the site, size, folder, and whether it is new or changed.
 
 If the site keeps its media in a bucket (or its pictures in Cloudflare Images), the line under the title says so, uploads go there, and a file's details say which pages use it. A file in the bucket is public at its address as soon as it is uploaded, and deleting it is for good, so Galley only deletes one no page uses. A file over 25 MB in the bucket isn't shown in the app: its details say so, and **Open full size** opens it at its own address. [Media in a bucket](/docs/configuration/media-storage/) explains it.
 
 To use a picture on a page, choose it from the picture field in the [form](/docs/editing/form/), or click the picture on the page with [Click to edit](/docs/editing/on-the-page/).
+
+To link to a document, press **Choose or upload a file** beside a link field in the form, choose the file or upload it, then **Use file**. The button beside it opens the file, to check it is the right one.
 
 ## Make an image from a description
 
@@ -34,5 +36,6 @@ Without an image service, the **Provider** is **Built-in placeholders**: plain a
 ## If something's different
 
 - **"That file is larger than 25 MB."** Make it smaller and upload again.
+- **"That file holds macros" or "doesn't look like a valid Word document".** Save a copy in the current format, without macros or a password, and upload that.
 - **The window says the images will be placeholders.** No image service is chosen; ask whoever looks after the app to choose one in **App settings › Images**.
 - **A picture shows on the page but not in Media.** It may come from the site's design rather than its media folder; change it in the form, or ask the site's developer.

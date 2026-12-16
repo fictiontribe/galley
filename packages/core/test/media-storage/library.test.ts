@@ -5,6 +5,7 @@
  * there since the last publish, "used on" reads the working copy and the
  * published version, and deletes refuse anything a page uses.
  */
+import { officeFile } from "../workspace/office-files";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
@@ -63,6 +64,11 @@ describe("a site that keeps its media in a bucket", { timeout: 240_000 }, () => 
     expect(served.headers.get("content-disposition")).toBe("attachment");
     expect(served.headers.get("content-type")).toBe("image/svg+xml");
     expect(bucket.objects.get("lowfield/menus/menu.pdf")!.contentDisposition ?? null).toBeNull();
+    // So is an Office file: it is a download wherever it is kept, and the library lists it.
+    const prices = await site.saveMedia({ filename: "Prices.xlsx", data: officeFile("xlsx") });
+
+    expect((await fetch(prices.url)).headers.get("content-disposition")).toBe("attachment");
+    expect((await site.listMedia()).find((item) => item.path === "bucket:lowfield/prices.xlsx")).toMatchObject({ type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
     // Nothing was written to the repository.
     expect((await site.changes()).files.filter((file) => /my-coat|menu/.test(file.path))).toEqual([]);
     await done();

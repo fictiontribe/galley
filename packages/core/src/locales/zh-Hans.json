@@ -2096,8 +2096,9 @@
     "source": "9f02df32"
   },
   "e1uh2d9p": {
-    "message": ".{extension} 文件无法添加到此站点的媒体库（媒体库只接受图片、PDF 和 MP4 视频），因此链接仍指向旧站点。请在旧站点下线之前，把该文件移到一个长期可用的位置。",
-    "source": "352d5af3"
+    "message": ".{extension} 文件无法添加到此站点的媒体库（媒体库只接受图片、PDF、MP4 视频以及 Word、Excel、PowerPoint 文件），因此链接仍指向旧站点。请在旧站点下线之前，把该文件移到一个长期可用的位置。",
+    "source": "41954fc5",
+    "draft": true
   },
   "e25to9sw": {
     "message": "这段文字出现在 {count, plural, other {# 处}}，太多了，无法判断是哪一处。",
@@ -3511,6 +3512,11 @@
     "message": "无法读取预览中测量的结果，因此没有使用。请重试。",
     "source": "ab069def"
   },
+  "gulx1nw6": {
+    "message": "该文件看起来不是有效的 {kind, select, docx {Word 文档} xlsx {Excel 工作簿} other {PowerPoint 演示文稿}}。如果它设有密码或使用旧格式，请将其重新保存为不带密码的 .{kind} 文件。",
+    "source": "dce08e4b",
+    "draft": true
+  },
   "gv562m4b": {
     "message": "渲染后的站点中没有任何页面链接到这里，内容文件中也没有。",
     "source": "e892c353"
@@ -4138,6 +4144,11 @@
   "ie1li84d": {
     "message": "该地址位于这台电脑或你的局域网中。在这里没有问题，因为此应用运行在这台电脑上；在线托管的应用会拒绝该地址。",
     "source": "e41939a5"
+  },
+  "iecthfgd": {
+    "message": "该文件包含宏，因此无法添加到媒体库。请保存一份不含宏的副本，然后添加该副本。",
+    "source": "372abc86",
+    "draft": true
   },
   "iejxr6vo": {
     "message": "该文件不存在，因此没有可比较的内容。",
@@ -6324,8 +6335,9 @@
     "source": "779d00c0"
   },
   "mp9egh9w": {
-    "message": "只能向媒体库添加图片、MP4 视频和 PDF。",
-    "source": "bf5da12c"
+    "message": "只能向媒体库添加图片、MP4 视频、PDF，以及 Word、Excel、PowerPoint 文件（.docx、.xlsx、.pptx）。",
+    "source": "44c7f09a",
+    "draft": true
   },
   "mpaimbqy": {
     "message": "该备份中有内容会被写入数据文件夹之外，因此已被拒绝。{nothingChanged}",
@@ -8312,8 +8324,9 @@
     "source": "8a64f8ff"
   },
   "qq8r8hne": {
-    "message": "这类文件无法添加到媒体库。请使用图片（PNG、JPG、WebP、AVIF、GIF 或 SVG）、PDF 或 MP4 视频。",
-    "source": "2460a2c0"
+    "message": "这类文件无法添加到媒体库。请使用图片（PNG、JPG、WebP、AVIF、GIF 或 SVG）、PDF、MP4 视频，或 Word、Excel、PowerPoint 文件（.docx、.xlsx 或 .pptx）。",
+    "source": "bd6f6391",
+    "draft": true
   },
   "qqrks3ct": {
     "message": "访客加载文件的地址：你的 CloudFront 地址或自定义地址，或存储桶自己的地址（https://'<'bucket>.s3.'<'region>.amazonaws.com）。",
@@ -9764,8 +9777,9 @@
     "source": "41b64f7e"
   },
   "twa8lnq5": {
-    "message": "只能从媒体库中删除图片、视频和 PDF。",
-    "source": "9cf3c279"
+    "message": "只能从媒体库中删除图片、视频、PDF，以及 Word、Excel、PowerPoint 文件。",
+    "source": "88ff5a94",
+    "draft": true
   },
   "twep53se": {
     "message": "静态站点没有评论系统；评论会保留在 WordPress 及其导出文件中。",
@@ -9780,8 +9794,9 @@
     "source": "6659c2a3"
   },
   "tx91zvy6": {
-    "message": "“{filename}”不是图片、MP4 视频或 PDF，因此无法添加到媒体库。",
-    "source": "f957ddd8"
+    "message": "“{filename}”无法添加到媒体库。请使用图片、MP4 视频、PDF，或 Word、Excel、PowerPoint 文件（.docx、.xlsx、.pptx）。",
+    "source": "786f65c6",
+    "draft": true
   },
   "txdw7jhg": {
     "message": "{service, select, compatible {S3 兼容存储无法识别此 Access Key ID。请从创建密钥的地方重新复制，或创建新的密钥。} unknown {该存储服务无法识别此 Access Key ID。请从创建密钥的地方重新复制，或创建新的密钥。} other {{name} 无法识别此 Access Key ID。请从创建密钥的地方重新复制，或创建新的密钥。}}",

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { MediaConfig, MediaItem } from "@galley/core/types";
-import { filterMedia, folderOf, itemForValue, kindOf, mediaPathForUrl, sortMedia, thumbnailSource, valueNames } from "@/features/media/mediaPaths";
+import { choosable, documentSource, documentType, filterMedia, folderOf, itemForValue, kindOf, mediaPathForUrl, sortMedia, thumbnailSource, valueNames } from "@/features/media/mediaPaths";
 import { fileNameFromPrompt, NAME_LENGTH } from "@/features/media/fileName";
 
 const media: MediaConfig = {
@@ -29,6 +29,14 @@ describe("media paths", () => {
     expect(mediaPathForUrl("", media)).toBeNull();
     expect(mediaPathForUrl("/images/", media)).toBeNull();
     expect(mediaPathForUrl("/x.png", null)).toBeNull();
+  });
+
+  it("knows a link to a document in media from a page, a picture and another site", () => {
+    const source = (url: string) => documentSource(url, media, (path) => `raw:${path}`);
+
+    expect(source("/resources/x/prices.xlsx")).toBe("raw:public/resources/x/prices.xlsx");
+    expect(source("/images/Plan.PDF#page=2")).toBe("raw:public/images/Plan.PDF");
+    for (const other of ["/about/", "/images/a.png", "https://example.com/prices.xlsx", "/50%", "mailto:a@example.com", ""]) expect(source(other), other).toBeNull();
   });
 
   it("chooses where a thumbnail comes from", () => {
@@ -69,6 +77,11 @@ describe("library", () => {
     expect(filterMedia(items, "", "image").map((i) => i.name)).toEqual(["hero.svg", "new-photo.png"]);
     expect(filterMedia(items, "images tour", "all").map((i) => i.name)).toEqual(["tour.mp4"]);
     expect(kindOf({ type: "application/pdf" })).toBe("document");
+    expect(documentType({ name: "price-list.xlsx" })).toBe("XLSX");
+    // An image picker never chooses an Office file just uploaded through it.
+    expect(choosable({ name: "price-list.xlsx" }, "image")).toBe(false);
+    expect(choosable({ name: "price-list.xlsx" }, "all")).toBe(true);
+    expect(choosable({ name: "hero.png" }, "image")).toBe(true);
   });
 
   it("puts new and changed files first, then the newest", () => {

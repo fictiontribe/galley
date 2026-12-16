@@ -43,7 +43,7 @@ import { previewEntry } from "./preview-entry";
 import { hostingRoutes } from "./hosting-routes";
 import { checkLookPatch, defaultLook, publicLook, themeRoutes } from "./themes-routes";
 import { assertInside, listFolders, looksLikeSite, OUTSIDE_SITES_FOLDER, realDirectory } from "./fs-list";
-import { extensionOf, isImagePath, rawContentTypeFor, UPLOAD_TYPES } from "./mime";
+import { extensionOf, isImagePath, rawContentTypeFor, rawDispositionFor, UPLOAD_TYPES } from "./mime";
 import type { AppOptions, Services, StreamRegistry } from "./types";
 import * as v from "./validate";
 
@@ -129,7 +129,7 @@ function assertReadable(path: string): void {
   if (!mayBeShown(path)) throw forbidden(say({ id: "oeet7drc", defaultMessage: "That file can't be shown here." }));
 }
 
-function bytesResponse(data: Uint8Array | ReadableStream<Uint8Array>, type: string, length: number | null, cache: string): Response {
+function bytesResponse(data: Uint8Array | ReadableStream<Uint8Array>, type: string, length: number | null, cache: string, disposition: string | null = null): Response {
   const headers: Record<string, string> = {
     "content-type": type,
     "x-content-type-options": "nosniff",
@@ -139,6 +139,7 @@ function bytesResponse(data: Uint8Array | ReadableStream<Uint8Array>, type: stri
   };
 
   if (length !== null) headers["content-length"] = String(length);
+  if (disposition) headers["content-disposition"] = disposition;
   return new Response(data as ConstructorParameters<typeof Response>[0], { status: 200, headers });
 }
 
@@ -516,11 +517,11 @@ export const routes: RouteTable = {
   "POST /api/sites/:siteId/media": async (c, ctx) => {
     const site = await siteOf(c, ctx);
     const { filename, directory, data } = await v.body(c, v.uploadBody);
-    const decoded = decodeMediaDataUrl(data);
+    const decoded = decodeMediaDataUrl(data, filename);
     const extension = extensionOf(filename);
     const known = new Set([...Object.values(UPLOAD_TYPES), "jpeg"]);
 
-    if (extension && !known.has(extension)) throw invalid(say({ id: "tx91zvy6", defaultMessage: "“{filename}” isn't an image, MP4 video, or PDF, so it can't be added to media." }, { filename }));
+    if (extension && !known.has(extension)) throw invalid(say({ id: "tx91zvy6", defaultMessage: "“{filename}” can't be added to media. Use an image, an MP4 video, a PDF, or a Word, Excel, or PowerPoint file (.docx, .xlsx, .pptx)." }, { filename }));
     const name = extension ? filename : `${filename}.${UPLOAD_TYPES[decoded.mime]}`;
 
     return site.saveMedia({ filename: name, directory, data: decoded.data }, { origin: "user" });
@@ -532,7 +533,7 @@ export const routes: RouteTable = {
 
     // A file in the bucket or Cloudflare Images is gone for good once deleted: that has its own route and level.
     if (/^(bucket|images):/.test(path)) throw invalid(say({ id: "mgk48f5r", defaultMessage: "That file is kept outside the repository. Delete it from the library's details, which checks no page uses it first." }));
-    if (!Object.values(UPLOAD_TYPES).includes(extension) && extension !== "jpeg") throw invalid(say({ id: "twa8lnq5", defaultMessage: "Only images, videos, and PDFs can be removed from media." }));
+    if (!Object.values(UPLOAD_TYPES).includes(extension) && extension !== "jpeg") throw invalid(say({ id: "twa8lnq5", defaultMessage: "Only images, videos, PDFs, and Word, Excel, or PowerPoint files can be removed from media." }));
     await site.deleteFile(path, { origin: "user", mode: "content" });
     return ok;
   },
@@ -540,6 +541,7 @@ export const routes: RouteTable = {
     const site = await siteOf(c, ctx);
     const { path, rev } = v.query(c, v.rawQuery);
     const type = rawContentTypeFor(path);
+    const disposition = rawDispositionFor(path);
 
     // A file kept in the bucket or Cloudflare Images: read from there, so the app's own pages never load other origins.
     if (/^(bucket|images):/.test(path)) {
@@ -548,20 +550,20 @@ export const routes: RouteTable = {
 
       if (!bytes) throw notFound(say({ id: "u8qfrr62", defaultMessage: "That file isn't in the site's media storage any more." }));
       // A stored name never changes what it holds.
-      return bytesResponse(bytes, type, bytes.byteLength, "private, max-age=86400");
+      return bytesResponse(bytes, type, bytes.byteLength, "private, max-age=86400", disposition);
     }
     assertReadable(path);
     if (rev === "base") {
       const bytes = await site.readBase(path);
 
       if (!bytes) throw notFound(say({ id: "teikjktf", defaultMessage: "That file has no published version yet." }));
-      return bytesResponse(bytes, type, bytes.byteLength, "no-cache");
+      return bytesResponse(bytes, type, bytes.byteLength, "no-cache", disposition);
     }
     const absolute = site.resolvePath(path);
     const info = await stat(absolute).catch(() => null);
 
     if (!info?.isFile()) throw notFound(say({ id: "ah1a8dzm", defaultMessage: "That file doesn't exist." }));
-    return bytesResponse(Readable.toWeb(createReadStream(absolute)) as ReadableStream<Uint8Array>, type, info.size, "no-cache");
+    return bytesResponse(Readable.toWeb(createReadStream(absolute)) as ReadableStream<Uint8Array>, type, info.size, "no-cache", disposition);
   },
 
   // ── image generation ───────────────────────────────────────────────────
