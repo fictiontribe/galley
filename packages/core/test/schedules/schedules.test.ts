@@ -378,6 +378,46 @@ describe("ScheduleService", () => {
     }
   });
 
+  it("Try again after a stop that followed sending for review reuses the branch sent, with no second pull request", async () => {
+    const { root, home, bare, site, events } = await makeSite({ sendsForReview: true });
+
+    try {
+      const target = "src/content/pages/about.md";
+      const reviewBranches = () => execFileSync("git", ["--git-dir", bare, "for-each-ref", "--format=%(refname:short)", "refs/heads/galley/"], { encoding: "utf8" }).trim().split("\n").filter(Boolean);
+
+      writeFileSync(join(root, target), `${readFileSync(join(root, target), "utf8")}\nSpring copy.\n`, "utf8");
+      const schedules = createScheduleService({ home, events, now: () => new Date("2026-12-01T12:00:00.000Z") });
+      const { id } = await schedules.create(site, { message: "Spring copy", paths: [target], scheduledAt: "2026-12-01T13:00:00.000Z", deployAfterPublish: false });
+      const stopping = {
+        ...site,
+        [RELEASES]: releasesOf(site),
+        publishVersion: async (...args: Parameters<typeof site.publishVersion>) => {
+          await site.publishVersion(...args);
+          throw new Error("The server stopped.");
+        },
+      };
+
+      expect(await schedules.runNow(stopping, id)).toMatchObject({ state: "failed" });
+      const sent = reviewBranches();
+
+      expect(sent).toHaveLength(1);
+      // Made again a minute later, the version has another id.
+      vi.stubEnv("GIT_AUTHOR_DATE", "2026-12-01T13:01:00Z");
+      vi.stubEnv("GIT_COMMITTER_DATE", "2026-12-01T13:01:00Z");
+      const again = await schedules.runNow(site, id);
+
+      expect(reviewBranches()).toEqual(sent);
+      expect(again).toMatchObject({
+        state: "published",
+        commit: execFileSync("git", ["--git-dir", bare, "rev-parse", sent[0]!], { encoding: "utf8" }).trim(),
+        pullRequestUrl: `https://gitlab.com/lowfield/site/-/merge_requests/new?merge_request%5Bsource_branch%5D=${encodeURIComponent(sent[0]!)}&merge_request%5Btarget_branch%5D=main`,
+      });
+    } finally {
+      vi.unstubAllEnvs();
+      await site.dispose();
+    }
+  });
+
   it("lists every held path under held with changed by file id", async () => {
     const { root, home, site, git } = await makeSite();
 

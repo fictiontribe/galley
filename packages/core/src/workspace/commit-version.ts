@@ -43,6 +43,7 @@ import {
   NOT_A_REPO,
   openPullRequest,
   operationInProgress,
+  pullRequestPage,
   PREPARED_OUTSIDE,
   push,
   remoteFor,
@@ -557,11 +558,13 @@ export async function landVersion(host: RepoHost, config: PublishConfig, version
 /**
  * Sends a prepared version for review: a branch of its own, made with none
  * of the site's hooks, pushed to the code host, and a pull request for it.
- * The site's own branch and the index stay as they are. Each working file
- * still exactly as sent goes back to the published one, with no hooks, as
- * Send for review takes a sent change out of this copy: its bytes are in the
- * pull request, and left here they would be sent again. A file changed since
- * stays. Says why it couldn't; never throws once sent.
+ * A version a run that stopped sent already goes on its branch as it is,
+ * with nothing sent or opened again. The site's own branch and the index
+ * stay as they are. Each working file still exactly as sent goes back to
+ * the published one, with no hooks, as Send for review takes a sent change
+ * out of this copy: its bytes are in the pull request, and left here they
+ * would be sent again. A file changed since stays. Says why it couldn't;
+ * never throws once sent.
  */
 export async function proposeVersion(host: RepoHost, config: PublishConfig, version: PreparedVersion): Promise<CommitVersionResult> {
   const { repo } = host;
@@ -573,6 +576,21 @@ export async function proposeVersion(host: RepoHost, config: PublishConfig, vers
 
   if (!info) return refusal("refused", NOT_A_REPO);
   if (!remote) return refusal("refused", NO_CODE_HOST);
+  const base = config.branch || branch;
+  const sent = (await sentForReviewAlready(repo, remote, base, version)) ?? (await sendForReview(repo, remote, base, commit));
+
+  if (!sent.ok) return sent;
+  const unsent = await sentBack(host, info, sent.commit, files);
+
+  await host.changed(files, "publish");
+  return { ok: true, commit: sent.commit, branch: sent.branch, files, unchanged: false, index: "set", pushed: true, sentForReview: true, ...(sent.pullRequestUrl ? { pullRequestUrl: sent.pullRequestUrl } : {}), ...(unsent ? { detail: unsent } : {}) };
+}
+
+/** A version on a review branch on the code host: `pullRequestUrl` when there is an address for its pull request. */
+type SentForReview = { ok: true; branch: string; commit: string; pullRequestUrl?: string };
+
+/** Makes the review branch, with no hooks, pushes it, and opens the pull request. */
+async function sendForReview(repo: Git, remote: string, base: string, commit: string): Promise<SentForReview | Refusal> {
   const message = (await repo.run(["show", "-s", "--format=%B", commit], { readOnly: true })).text;
   const review = await reviewBranch(repo, message, commit);
   const made = await repo.run(["branch", "-f", review, commit], { config: NO_HOOKS, allowFailure: true });
@@ -581,11 +599,35 @@ export async function proposeVersion(host: RepoHost, config: PublishConfig, vers
   const sent = await push(repo, remote, `refs/heads/${review}`, review, { newBranch: true });
 
   if (!sent.pushed) return refusal("unsent", NOT_SENT, sent.detail);
-  const pullRequestUrl = await openPullRequest(repo, remote, config.branch || branch, review, message);
-  const unsent = await sentBack(host, info, commit, files);
+  const pullRequestUrl = await openPullRequest(repo, remote, base, review, message);
 
-  await host.changed(files, "publish");
-  return { ok: true, commit, branch: review, files, unchanged: false, index: "set", pushed: true, sentForReview: true, ...(pullRequestUrl ? { pullRequestUrl } : {}), ...(unsent ? { detail: unsent } : {}) };
+  return { ok: true, branch: review, commit, ...(pullRequestUrl ? { pullRequestUrl } : {}) };
+}
+
+/**
+ * The app's own review branch the code host has with this version already,
+ * sent by a run that stopped before it was recorded: its tip has the
+ * version's tree on the version's parent. Read from this copy's
+ * remote-tracking refs, which every push brings up (a hosted install's too,
+ * whose repository never talks to the code host itself). Null when there is
+ * none.
+ */
+async function sentForReviewAlready(repo: Git, remote: string, base: string, version: PreparedVersion): Promise<SentForReview | null> {
+  const tracking = `refs/remotes/${remote}/`;
+  const [tree, listed] = await Promise.all([
+    repo.run(["rev-parse", "--verify", `${version.commit}^{tree}`], { readOnly: true }),
+    repo.run(["for-each-ref", "--sort=-committerdate", "--format=%(refname)%00%(objectname)%00%(tree)%00%(parent)", `${tracking}${PRODUCT.slug}/`], { readOnly: true }),
+  ]);
+  const found = listed.text
+    .split("\n")
+    .map((line) => line.split("\0"))
+    .find(([, , its, parents]) => its === tree.text.trim() && parents === version.parent);
+
+  if (!found?.[0] || !found[1]) return null;
+  const branch = found[0].slice(tracking.length);
+  const pullRequestUrl = await pullRequestPage(repo, remote, base, branch);
+
+  return { ok: true, branch, commit: found[1], ...(pullRequestUrl ? { pullRequestUrl } : {}) };
 }
 
 /** Puts the working files still at the version sent for review back to the published version, with none of the site's hooks. Says why it couldn't; never throws. */

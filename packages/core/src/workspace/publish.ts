@@ -637,11 +637,20 @@ export async function reviewBranch(repo: Git, message: string, commit: string): 
  * address that starts one. Undefined when there is neither.
  */
 export async function openPullRequest(repo: Git, remote: string, base: string, head: string, message: string): Promise<string | undefined> {
-  // The pinned address on a hosted install, whatever the site wrote into its own remote.
-  const remoteUrl = siteRemoteFor(repo.root)?.address() ?? (await repo.remoteUrl(remote)) ?? "";
+  const remoteUrl = await remoteAddress(repo, remote);
   const lines = message.split("\n");
 
   return (await createPullRequestWithGh({ remoteUrl, base, head, title: lines[0] ?? "", body: lines.slice(1).join("\n").trim() })) ?? compareUrl(remoteUrl, base, head);
+}
+
+/** The code host's page for a pull request from `head` into `base`, opening none. Undefined when the host isn't recognised. */
+export async function pullRequestPage(repo: Git, remote: string, base: string, head: string): Promise<string | undefined> {
+  return compareUrl(await remoteAddress(repo, remote), base, head);
+}
+
+/** The pinned address on a hosted install, whatever the site wrote into its own remote. */
+async function remoteAddress(repo: Git, remote: string): Promise<string> {
+  return siteRemoteFor(repo.root)?.address() ?? (await repo.remoteUrl(remote)) ?? "";
 }
 
 // ─────────────────────────────────────────────────────────────── send
