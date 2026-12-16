@@ -9,7 +9,7 @@ import { labelForFieldPath } from "../content/diff/fields";
 import { getIn, isObject } from "../content/util/json";
 import { speak } from "../messages/language";
 import { message, say, type Said } from "../messages/said";
-import { isReservedSectionKey } from "../sections";
+import { isReservedSectionKey, SECTION_VARIANTS } from "../sections";
 import type { Collection, Entry, Field, FieldPath, JsonValue, ValidationIssue } from "../types";
 import { collapse, plainText, wordCount } from "./text";
 
@@ -247,7 +247,21 @@ function walkValue(walk: Walk, value: JsonValue | undefined, field: Field | unde
     const self = { fields, value, path };
 
     for (const [key, child] of Object.entries(value)) {
-      // A section's id, and its other versions: not what the page shows.
+      if (key === SECTION_VARIANTS && Array.isArray(child)) {
+        // A visitor may see a version's images and links, but its words aren't the page's own.
+        const quiet: Walk = { images: walk.images, links: walk.links, headings: [], text: [], strings: [] };
+
+        child.forEach((version, index) => {
+          const own = isObject(version) ? version.fields : undefined;
+
+          if (!isObject(own)) return;
+          const at = [...path, key, index, "fields"];
+          const seen = { fields, value: { ...value, ...own }, path: at };
+
+          for (const [name, item] of Object.entries(own)) walkValue(quiet, item, fields.find((f) => f.key === name), [...at, name], seen);
+        });
+        continue;
+      }
       if (isReservedSectionKey(key)) continue;
       walkValue(walk, child, fields.find((f) => f.key === key), [...path, key], self);
     }
