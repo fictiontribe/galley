@@ -9,7 +9,8 @@
  * across processes, as the schedule store has, because only the server
  * writes here. A file that isn't valid is set aside as
  * `entries.json.unreadable-<time>` and the call fails in a sentence; one a
- * newer version saved is refused and left as it is.
+ * newer version saved is refused and left as it is. One an earlier version
+ * saved is read in today's shape (workflow/layout.ts).
  *
  * `versions/<id>.json` holds the files a request, send-back or approval was
  * made on, stored once under their own id (`versionIdOf`). One whose bytes
@@ -28,10 +29,10 @@ import { PRODUCT } from "../brand";
 import { GalleyError } from "../errors";
 import { say, type Said } from "../messages/said";
 import { createKeyedLock } from "../site/util";
+import { readLayout, type Layouts } from "./layout";
 import { workflowPaths, type WorkflowPaths } from "./paths";
 import { parseEntryKey, parseIsoDate, parseIsoTime, parsePersonId, parseReviewLinkId, parseVersionId, type EntryKey, type VersionId, type WorkflowRecord } from "./types";
 
-const VERSION = 1;
 /** A version this new is kept even with no record pointing at it: putVersion runs before the update that points at it. */
 const FRESH_MS = 60 * 60 * 1000;
 
@@ -82,9 +83,8 @@ const RecordSchema = z.object({
     })
   ),
 }) satisfies z.ZodType<WorkflowRecord>;
-const EntriesFile = z.object({ version: z.literal(VERSION), records: z.array(RecordSchema) });
-const VersionFile = z.object({ version: z.literal(VERSION), files: z.array(z.object({ path: Entry, base64: z.string() })) });
-const Versioned = z.object({ version: z.number() });
+const ENTRIES: Layouts<{ records: WorkflowRecord[] }> = [z.object({ version: z.literal(1), records: z.array(RecordSchema) })];
+const VERSION_FILES: Layouts<{ files: Array<{ path: EntryKey; base64: string }> }> = [z.object({ version: z.literal(1), files: z.array(z.object({ path: Entry, base64: z.string() })) })];
 
 export interface WorkflowStoreOptions {
   home: string;
@@ -186,8 +186,8 @@ function versionUnreadable(name: string): Said {
   return say({ id: "qusqymkf", defaultMessage: "A version saved for review couldn't be read, so it was set aside as {file}." }, { file: name });
 }
 
-/** The file's contents as `schema` reads them, or null when there is no file. */
-async function readStored<T>(file: string, schema: z.ZodType<T>, unreadable: (name: string) => Said): Promise<T | null> {
+/** The file's contents as its layout reads them, or null when there is no file. */
+async function readStored<T>(file: string, layouts: Layouts<T>, unreadable: (name: string) => Said): Promise<T | null> {
   let text: string;
 
   try {
@@ -201,21 +201,21 @@ async function readStored<T>(file: string, schema: z.ZodType<T>, unreadable: (na
       error instanceof Error ? error.message : String(error)
     );
   }
-  const raw = jsonOf(text);
-  const version = Versioned.safeParse(raw).data?.version;
+  const read = readLayout(jsonOf(text), layouts);
 
-  if (version !== undefined && version > VERSION) {
-    throw new GalleyError(
-      "conflict",
-      // i18n: When a site's review requests and approvals were saved by a newer version of the app than the one running. {product} is the app's name.
-      say({ id: "g1kcrpc1", defaultMessage: "This site's review requests and approvals were saved by a newer version of {product}. Update {product} to use them. Nothing was changed." }, { product: PRODUCT.name }),
-      file
-    );
+  switch (read.kind) {
+    case "read":
+      return read.value;
+    case "newer":
+      throw new GalleyError(
+        "conflict",
+        // i18n: When a site's review requests and approvals were saved by a newer version of the app than the one running. {product} is the app's name.
+        say({ id: "g1kcrpc1", defaultMessage: "This site's review requests and approvals were saved by a newer version of {product}. Update {product} to use them. Nothing was changed." }, { product: PRODUCT.name }),
+        file
+      );
+    case "unreadable":
+      throw await setAside(file, unreadable);
   }
-  const parsed = schema.safeParse(raw);
-
-  if (!parsed.success) throw await setAside(file, unreadable);
-  return parsed.data;
 }
 
 export function createWorkflowStore({ home, entryExists }: WorkflowStoreOptions): WorkflowStore {
@@ -224,12 +224,12 @@ export function createWorkflowStore({ home, entryExists }: WorkflowStoreOptions)
 
   /** Null when there is no `entries.json`. */
   async function readRecords(paths: WorkflowPaths): Promise<WorkflowRecord[] | null> {
-    return (await readStored(paths.entries, EntriesFile, recordsUnreadable))?.records ?? null;
+    return (await readStored(paths.entries, ENTRIES, recordsUnreadable))?.records ?? null;
   }
 
   async function writeRecords(paths: WorkflowPaths, records: readonly WorkflowRecord[]): Promise<void> {
     await folder(paths.dir);
-    await writeWhole(paths.entries, { version: VERSION, records: [...records].sort((a, b) => (a.entry < b.entry ? -1 : a.entry > b.entry ? 1 : 0)) });
+    await writeWhole(paths.entries, { version: ENTRIES.length, records: [...records].sort((a, b) => (a.entry < b.entry ? -1 : a.entry > b.entry ? 1 : 0)) });
   }
 
   const versionFile = (paths: WorkflowPaths, id: VersionId) => join(paths.versions, `${id}.json`);
@@ -341,7 +341,7 @@ export function createWorkflowStore({ home, entryExists }: WorkflowStoreOptions)
         }
         await folder(paths.dir);
         await folder(paths.versions);
-        await writeWhole(file, { version: VERSION, files: [...files].map(([path, bytes]) => ({ path, base64: Buffer.from(bytes).toString("base64") })) });
+        await writeWhole(file, { version: VERSION_FILES.length, files: [...files].map(([path, bytes]) => ({ path, base64: Buffer.from(bytes).toString("base64") })) });
         return id;
       });
     },
@@ -350,7 +350,7 @@ export function createWorkflowStore({ home, entryExists }: WorkflowStoreOptions)
 
       return locked(siteId, async () => {
         const file = versionFile(paths, id);
-        const stored = await readStored(file, VersionFile, versionUnreadable);
+        const stored = await readStored(file, VERSION_FILES, versionUnreadable);
 
         if (stored === null) return null;
         const files = new Map(stored.files.map((item) => [item.path, Buffer.from(item.base64, "base64")]));
