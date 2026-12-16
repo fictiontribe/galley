@@ -105,7 +105,9 @@ describe("a hosted install's shell", () => {
     const text = page.text();
     expect(text).not.toContain("shared key");
     expect(text).not.toContain("this site’s own");
-    expect(server.log.some((entry) => entry.path.endsWith("/connections"))).toBe(false);
+    // Its own keys are the editor's: none to give this site here, only who its versions are recorded as.
+    expect(text).not.toContain("Use a different key for this site");
+    expect(text).toContain("Publishing author");
     expect(multiSiteCalls(server)).toEqual([]);
   });
 

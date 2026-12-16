@@ -1419,6 +1419,16 @@ is the one first run asks for (or `GALLEY_AUTHOR_NAME` and
 settings › You show each person their own name instead, so the app no longer
 offers a way to change the install's.
 
+An owner can turn that around with a site author saved with `forAccounts`
+(Site settings › Advanced › Publishing author, or `PUT
+/api/sites/:siteId/author`), for a host that only deploys commits by an
+author it knows. What signed-in people publish, schedule and undo then has
+that author and committer, and a `Galley-Published-By: <name>` trailer under
+`Galley-Publish: 1` keeps the person, by name and without their e-mail.
+Version history reads the trailer back, only from where the editor writes
+it, and a note can't contain one. It is off by default and is kept with the
+site's own keys in the data folder, not in the repository.
+
 ### Not there yet
 
 - **More of single sign-on.** One OpenID Connect provider to an install:

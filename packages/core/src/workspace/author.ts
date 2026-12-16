@@ -10,6 +10,12 @@
  *   4. this computer's global git identity,
  *   5. a neutral "Site editor".
  *
+ * One setting turns 0 and 1 around: a site's own author saved with
+ * `forAccounts` is also the author of what signed-in people publish. Some
+ * hosts put a version online only when its author is an account they know,
+ * which a person who edits the site may not have. The person isn't lost:
+ * they are kept as `person`, and publish.ts names them in the version.
+ *
  * A repository that names its author on purpose (a team's shared identity,
  * a client's bot account) is honoured over the app-wide setting; the app's
  * setting still beats whatever the computer happens to be configured with.
@@ -26,11 +32,19 @@ export interface Identity {
 
 export interface ChosenAuthor extends Identity {
   from: AuthorSource;
+  /** The signed-in person whose work it is, when it is recorded under the site's own author instead of theirs. */
+  person?: Identity;
+}
+
+/** A site's own author, as saved. */
+export interface SiteOwnAuthor extends Identity {
+  /** Also the author of what signed-in people publish (hosted installs). Absent: they publish under their own names. */
+  forAccounts?: boolean;
 }
 
 /** The layers that live outside the repository: the site's own author and the app's, as saved (never filled in). */
 export interface AuthorLayers {
-  site?: Identity | null;
+  site?: SiteOwnAuthor | null;
   app?: Identity | null;
 }
 
@@ -47,6 +61,11 @@ export function chooseAuthor(layers: { site?: Partial<Identity> | null; reposito
     if (complete(identity)) return { ...clean(identity), from };
   }
   return { ...DEFAULT_AUTHOR, from: "default" };
+}
+
+/** Who a signed-in person's work is recorded as: themselves, unless the site's own author is set to stand for everyone. */
+export function authorForPerson(person: Identity, site: SiteOwnAuthor | null | undefined): ChosenAuthor {
+  return site?.forAccounts === true && complete(site) ? { ...clean(site), from: "site", person } : { ...person, from: "account" };
 }
 
 const accountAuthor = new AsyncLocalStorage<Identity>();

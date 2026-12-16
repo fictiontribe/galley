@@ -890,8 +890,9 @@ function AccountAuthor() {
       id="you"
       // i18n: App settings section heading: the name and e-mail versions are published under. Keep it short.
       title={intl.formatMessage({ id: "iglkvv80", defaultMessage: "You" })}
-      // i18n: Under the You heading in App settings, on an editor where each person signs in. Version history is a screen name (glossary term).
-      description={intl.formatMessage({ id: "ffuae975", defaultMessage: "Each version is recorded with the name and email of the person who published it, shown in Version history." })}
+      /* i18n: Under the You heading in App settings, on an editor where each person signs in. Version history and Site settings are screen
+         names (glossary terms). The publishing author is one name and e-mail an owner can set for everyone's versions. */
+      description={intl.formatMessage({ id: "bey0w85j", defaultMessage: "Version history shows who published each version. Their name and email are recorded with it, unless Site settings has one publishing author for everyone." })}
     >
       <p>
         {account.name

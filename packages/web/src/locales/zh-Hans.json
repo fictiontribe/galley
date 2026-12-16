@@ -645,6 +645,11 @@
     "message": "用 AI 创建插件",
     "source": "4f0e60f6"
   },
+  "aq17hbpg": {
+    "message": "每个版本都会记录发布者的姓名和邮箱。有些托管服务只有在版本作者拥有其账号时，才会将该版本上线。对于这类服务，请将所有版本都记录在它认识的同一位作者名下。“版本历史”仍会显示实际发布者。",
+    "source": "6039f6c7",
+    "draft": true
+  },
   "aq71jf0u": {
     "message": "Webhook",
     "source": "4814f62c"
@@ -1313,6 +1318,11 @@
   "beqjtvsu": {
     "message": "重新搬入",
     "source": "9875eab2"
+  },
+  "bey0w85j": {
+    "message": "“版本历史”会显示每个版本的发布者。除非“站点设置”中为所有人设置了同一位发布作者，否则发布者的姓名和邮箱会随版本一起记录。",
+    "source": "85340a88",
+    "draft": true
   },
   "bfktc4hf": {
     "message": "新增于第 {position} 位",
@@ -3146,6 +3156,11 @@
   "devav8gm": {
     "message": "请让所有者连接助手。",
     "source": "3229a495"
+  },
+  "deyit7jc": {
+    "message": "无法加载发布作者",
+    "source": "f2070929",
+    "draft": true
   },
   "df2429ey": {
     "message": "从此站点发布的每个版本都会记录为 <strong>{name}</strong>。",
@@ -5060,6 +5075,11 @@
     "message": "页面自带的 Markdown 文本：{from}。",
     "source": "ac800c64"
   },
+  "femb6226": {
+    "message": "发布作者",
+    "source": "37e1c7c8",
+    "draft": true
+  },
   "fend4vx7": {
     "message": "已翻译",
     "source": "abbc13c1"
@@ -5087,10 +5107,6 @@
   "ffnlhnnn": {
     "message": "要让助手修改站点的代码吗？",
     "source": "b688b94a"
-  },
-  "ffuae975": {
-    "message": "每个版本都会记录发布者的姓名和邮箱，并显示在“版本历史”中。",
-    "source": "c6eeede7"
   },
   "ffxvxs47": {
     "message": "{count, plural, =1 {读取} other {全部读取}}",
@@ -5335,6 +5351,11 @@
   "fntlnhbw": {
     "message": "编辑器使用三个地址：它自己的地址、用于预览你的更改的地址，以及用于与正式站点对比的地址。这三个地址都必须位于你自己的域名下。",
     "source": "bfe30545"
+  },
+  "fnynkgza": {
+    "message": "将记录为 {name}（{email}），即此站点自己的作者。“版本历史”会显示你的姓名：{person}。",
+    "source": "3084eb19",
+    "draft": true
   },
   "fohr7c9c": {
     "message": "保存密钥",
@@ -8150,6 +8171,11 @@
     "message": "输出",
     "source": "4c6031d1"
   },
+  "ilb5clf4": {
+    "message": "版本已改回记录在每个人自己的名下",
+    "source": "133c6ea1",
+    "draft": true
+  },
   "ilbvrzje": {
     "message": "{reason}它们仍在“校对”中等待。",
     "source": "e15060a2"
@@ -8449,6 +8475,11 @@
   "izw276e6": {
     "message": "横排",
     "source": "b67e5d56"
+  },
+  "j02y3q6f": {
+    "message": "每个版本都会记录为 <strong>{name}</strong><mono> '<'{email}></mono>。",
+    "source": "258202a8",
+    "draft": true
   },
   "j058ai70": {
     "message": "已选中 · 第 {number} 个，共 {total} 个",
@@ -8930,6 +8961,11 @@
   "jj58ic52": {
     "message": "{name} · 已上传 {size}",
     "source": "9d37d2f9"
+  },
+  "jjb10x5m": {
+    "message": "更改作者…",
+    "source": "70fd592a",
+    "draft": true
   },
   "jjr0d59y": {
     "message": "可读性",
@@ -11572,6 +11608,11 @@
   "m9nwebsm": {
     "message": "该文件是空的。请从 WordPress 重新导出。",
     "source": "b59e1d58"
+  },
+  "m9nz6ai0": {
+    "message": "使用每个人自己的姓名",
+    "source": "e1f3fb1f",
+    "draft": true
   },
   "m9xccyey": {
     "message": "“{name}”已存入媒体库，可以使用了。",
@@ -14349,6 +14390,11 @@
   "p9jmad91": {
     "message": "在 afterPublish 时，向 Slack 或 Discord 传入 Webhook 地址发送一份格式化摘要（站点名称、作者、提交信息和更改的文件数）。将 Webhook 地址声明为必填的机密设置。",
     "source": "2436dabb"
+  },
+  "p9rem1n5": {
+    "message": "当前：每个人自己的姓名和邮箱",
+    "source": "a96bc8d8",
+    "draft": true
   },
   "p9rrauti": {
     "message": "编辑器",
@@ -19951,6 +19997,11 @@
     "message": "必要脚本始终会加载。在法律要求先征得同意的地区，请保持这些关闭。",
     "source": "77aad69a"
   },
+  "v0rvqucx": {
+    "message": "所有版本使用同一位作者…",
+    "source": "3734f6f1",
+    "draft": true
+  },
   "v0rwlhg4": {
     "message": "上传",
     "source": "865e89de"
@@ -20306,6 +20357,11 @@
   "vdswywk5": {
     "message": "层次",
     "source": "f1dbc339"
+  },
+  "ve1nxv5l": {
+    "message": "正在清除…",
+    "source": "06648760",
+    "draft": true
   },
   "vek07xct": {
     "message": "实测：见于站点的页面，或你添加的文件的像素中。",

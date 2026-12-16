@@ -5,8 +5,10 @@ import { api, errorShape } from "@/lib/api";
 import { formatUsdAsCredits, useManagedAi } from "@/lib/credits";
 import { money } from "@/lib/format";
 import { message, type Descriptor } from "@/lib/intl";
+import { useAccount } from "@/lib/may";
 import { setQueryData, useQuery } from "@/lib/query";
 import { useHostedInstall, useMeta } from "@/lib/stores/meta";
+import { useSite } from "@/lib/stores/site";
 import { notify } from "@/lib/stores/toasts";
 import { Button, ErrorState, Field, Input, Select, Skeleton } from "@/ui";
 
@@ -189,8 +191,8 @@ function KeyForm({ siteId, name, onChange, onDone }: { siteId: string; name: Sec
   );
 }
 
-/** This site's own publishing author. */
-function AuthorForm({ siteId, initial, onChange, onDone }: { siteId: string; initial: { name: string; email: string } | null; onChange: (next: SiteConnections) => void; onDone: () => void }) {
+/** This site's own publishing author. `forAccounts`: also the author of what signed-in people publish. */
+function AuthorForm({ siteId, initial, forAccounts, onChange, onDone }: { siteId: string; initial: { name: string; email: string } | null; forAccounts?: boolean; onChange: (next: SiteConnections) => void; onDone: () => void }) {
   const intl = useIntl();
   const [name, setName] = useState(initial?.name ?? "");
   const [email, setEmail] = useState(initial?.email ?? "");
@@ -202,7 +204,7 @@ function AuthorForm({ siteId, initial, onChange, onDone }: { siteId: string; ini
     setBusy(true);
     setError(null);
     try {
-      onChange(await api("PUT /api/sites/:siteId/author", { params: { siteId }, body: { author: { name: name.trim(), email: email.trim() } } }));
+      onChange(await api("PUT /api/sites/:siteId/author", { params: { siteId }, body: { author: { name: name.trim(), email: email.trim(), ...(forAccounts ? { forAccounts } : {}) } } }));
       notify({
         tone: "success",
         // i18n: Site settings › Connections: toast title after this site's own publishing author is saved. Version is a glossary term.
@@ -298,6 +300,100 @@ function SecretRow({ siteId, secret, onChange }: { siteId: string; secret: SiteS
         </div>
       )}
     </li>
+  );
+}
+
+/**
+ * On a hosted install with accounts: one author for every version, instead of
+ * each person's own name and e-mail. Saving an author turns it on.
+ */
+function EveryoneAuthor({ siteId }: { siteId: string }) {
+  const intl = useIntl();
+  const connections = useQuery(connectionsKey(siteId), () => api("GET /api/sites/:siteId/connections", { params: { siteId } }));
+  const update = (next: SiteConnections) => {
+    setQueryData(connectionsKey(siteId), next);
+    // The Publish dialog says who the next version is recorded as.
+    void useSite.getState().refresh();
+  };
+  const [editing, setEditing] = useState(false);
+  const { busy, error, clear } = useClear(update);
+  const author = connections.data?.author;
+  const everyone = author?.site?.forAccounts ? author.site : null;
+
+  return (
+    <section className="app-settings__section" id="connections">
+      <header className="app-settings__section-head">
+        <h2 className="app-section__title">
+          {/* i18n: Site settings section heading on a server install: the name and e-mail this site's versions are recorded under. */ intl.formatMessage({ id: "femb6226", defaultMessage: "Publishing author" })}
+        </h2>
+        <p className="app-settings__section-text">
+          {/* i18n: Under the Publishing author heading in Site settings, on a server install where people sign in. The host is the service that puts the site online. Version history is a screen name; version is a glossary term. */ intl.formatMessage({
+            id: "aq17hbpg",
+            defaultMessage:
+              "Each version is recorded with the name and email of the person who published it. Some hosts only put a version online when its author has an account with them. For those, record every version under one author they know. Version history still shows who published.",
+          })}
+        </p>
+      </header>
+      <div className="app-settings__section-body">
+        {connections.loading ? (
+          <Skeleton height={80} />
+        ) : connections.status === "error" && !connections.data ? (
+          <ErrorState
+            compact
+            // i18n: Error title in Site settings › Publishing author, on a server install, when the setting can't be loaded.
+            title={intl.formatMessage({ id: "deyit7jc", defaultMessage: "Couldn’t load the publishing author" })}
+            error={connections.error}
+            onRetry={() => void connections.refetch()}
+          />
+        ) : author ? (
+          <div className="sites-conn">
+            <p className="sites-conn__text">
+              {everyone
+                ? intl.formatMessage(
+                    /* i18n: Site settings › Publishing author, on a server install: one author is used for everyone's versions. {name} is
+                       that author's name, in bold; {email} their e-mail address, in code type between angle brackets. */
+                    { id: "j02y3q6f", defaultMessage: "Every version is recorded as <strong>{name}</strong><mono> '<'{email}></mono>." },
+                    { name: everyone.name, email: everyone.email, strong: (chunks: ReactNode[]) => <strong>{chunks}</strong>, mono: (chunks: ReactNode[]) => <span className="g-mono">{chunks}</span> },
+                  )
+                : /* i18n: Site settings › Publishing author, on a server install: the usual setting, where each person's versions carry their own name. */ intl.formatMessage({
+                    id: "p9rem1n5",
+                    defaultMessage: "Now: each person’s own name and email",
+                  })}
+            </p>
+            {editing ? (
+              <AuthorForm siteId={siteId} initial={{ name: author.name, email: author.email }} forAccounts onChange={update} onDone={() => setEditing(false)} />
+            ) : (
+              <div className="sites-conn__actions">
+                <Button size="sm" variant="secondary" onClick={() => setEditing(true)}>
+                  {everyone
+                    ? /* i18n: Site settings › Publishing author: button that opens fields to change the one author used for every version. */ intl.formatMessage({ id: "jjb10x5m", defaultMessage: "Change the author…" })
+                    : /* i18n: Site settings › Publishing author: button that opens fields for one name and e-mail to record every version under. */ intl.formatMessage({ id: "v0rvqucx", defaultMessage: "Use one author for every version…" })}
+                </Button>
+                {everyone ? (
+                  <Button
+                    size="sm"
+                    variant="quiet"
+                    busy={busy}
+                    // i18n: Site settings › Publishing author: the Use each person’s own name button while the one author is being removed.
+                    busyLabel={intl.formatMessage({ id: "ve1nxv5l", defaultMessage: "Clearing" })}
+                    onClick={() =>
+                      void clear(
+                        () => api("PUT /api/sites/:siteId/author", { params: { siteId }, body: { author: null } }),
+                        // i18n: Site settings › Publishing author: toast title after the one author for every version is removed.
+                        intl.formatMessage({ id: "ilb5clf4", defaultMessage: "Versions are recorded under each person’s own name again" }),
+                      )
+                    }
+                  >
+                    {/* i18n: Site settings › Publishing author: button that removes the one author, so each person's versions carry their own name again. */ intl.formatMessage({ id: "m9nz6ai0", defaultMessage: "Use each person’s own name" })}
+                  </Button>
+                ) : null}
+                {error ? <span className="g-error-text">{error}</span> : null}
+              </div>
+            )}
+          </div>
+        ) : null}
+      </div>
+    </section>
   );
 }
 
@@ -461,7 +557,9 @@ export function ConnectionsSection({ siteId }: { siteId: string }) {
   const intl = useIntl();
   // A hosted install has one site: its keys and author are the editor's own
   // (App settings, the Install page), so there is no shared one to override.
+  // Except that people who sign in publish under their own names, which an owner may turn into one author for everyone.
   const hosted = useHostedInstall();
+  const account = useAccount();
   const { managed, creditMillicents } = useManagedAi();
   const searchDataManaged = useMeta((s) => Boolean(s.meta?.searchData?.managed));
   const connections = useQuery(connectionsKey(siteId), () => api("GET /api/sites/:siteId/connections", { params: { siteId } }), { enabled: !hosted });
@@ -475,7 +573,7 @@ export function ConnectionsSection({ siteId }: { siteId: string }) {
 
   return (
     <div className="app-settings__sections">
-      {hosted ? null : (
+      {hosted ? (account ? <EveryoneAuthor siteId={siteId} /> : null) : (
       <section className="app-settings__section" id="connections">
         <header className="app-settings__section-head">
           <h2 className="app-section__title">
