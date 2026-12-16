@@ -408,6 +408,63 @@ describe("hooks around a scheduled release", () => {
     expect(read[0]).not.toContain("Later edit.");
   });
 
+  it("beforePublish reads the release however it looks up the site's members", async () => {
+    const { registry } = registryIn();
+    const read: string[] = [];
+
+    registry.register(
+      definePlugin({
+        name: "galley-plugin-reader",
+        apiVersion: PLUGIN_API_VERSION,
+        hooks: {
+          async beforePublish(ctx) {
+            const described = Object.getOwnPropertyDescriptor(ctx.site, "readFile")!.value as typeof ctx.site.readFile;
+            const spread = { ...ctx.site };
+
+            read.push((await described(HOME)).content, (await spread.readFile(HOME)).content, (await Object.getOwnPropertyDescriptors(ctx.site).readEntry.value!(HOME)).body ?? "");
+          },
+        },
+      }),
+      { source: "user" }
+    );
+    await registry.start();
+    const { site, schedules, release } = await scheduling(registry);
+
+    expect(await schedules.runNow(site, release.id)).toMatchObject({ state: "published" });
+    expect(read).toHaveLength(3);
+    for (const text of read) {
+      expect(text).toContain("Scheduled line.");
+      expect(text).not.toContain("Later edit.");
+    }
+  });
+
+  it("afterPublish reads the release's entry, not the later edit waiting in the working copy", async () => {
+    const { registry } = registryIn();
+    const read: string[] = [];
+
+    registry.register(
+      definePlugin({
+        name: "galley-plugin-after-reader",
+        apiVersion: PLUGIN_API_VERSION,
+        hooks: {
+          async afterPublish(ctx, result) {
+            for (const path of result.files) read.push((await ctx.site.readEntry(path)).body ?? "");
+          },
+        },
+      }),
+      { source: "user" }
+    );
+    await registry.start();
+    const { site, schedules, release } = await scheduling(registry);
+
+    expect(await schedules.runNow(site, release.id)).toMatchObject({ state: "published" });
+    await registry.settled();
+    expect((await site.readEntry(HOME)).body).toContain("Later edit.");
+    expect(read).toHaveLength(1);
+    expect(read[0]).toContain("Scheduled line.");
+    expect(read[0]).not.toContain("Later edit.");
+  });
+
   it("a refusal fails the release with the plugin's sentence", async () => {
     const { registry } = registryIn();
 

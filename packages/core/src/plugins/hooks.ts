@@ -77,14 +77,17 @@ export function withSiteHooks(site: SiteService, plugins: PluginRegistry, option
         // A scheduled release: judged as the version it puts live, never the working files. Its warnings have no one to read them.
         return async (request: VersionRequest): Promise<SiteVersionResult> => {
           await load();
+          const judged: { view?: SiteService } = {};
           const result = await target.publishVersion(request, async (view, changes) => {
             const { refusal } = await plugins.checkPublish(view, changes, { stopAtRefusal: true });
 
+            judged.view = view;
             return refusal ? stoppedBy(refusal) : null;
           });
 
-          // An unchanged version published nothing, so nothing runs after it.
-          if (result.ok && !result.unchanged) void plugins.afterPublish(target, asPublishResult(result));
+          // After hooks read the release as it went live, never a later edit waiting in the working copy. A version
+          // that changed nothing when it was judged has no view, and publishes nothing, so nothing runs after it.
+          if (result.ok && !result.unchanged && judged.view) void plugins.afterPublish(judged.view, asPublishResult(result));
           return result;
         };
       }

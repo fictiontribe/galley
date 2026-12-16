@@ -223,12 +223,18 @@ function versionView(site: SiteService, version: ReadonlyMap<string, VersionChan
     pendingPaths: () => changes.files.map((file) => file.path),
   };
 
-  return new Proxy(site, {
-    get(target, property, receiver) {
-      if (typeof property === "string" && Object.hasOwn(own, property)) return own[property as keyof SiteService];
-      const value = Reflect.get(target, property, receiver) as unknown;
+  const member = (target: SiteService, property: PropertyKey, value: unknown): unknown => {
+    if (typeof property === "string" && Object.hasOwn(own, property)) return own[property as keyof SiteService];
+    return typeof value === "function" ? (value as (...args: unknown[]) => unknown).bind(target) : value;
+  };
 
-      return typeof value === "function" ? (value as (...args: unknown[]) => unknown).bind(target) : value;
+  return new Proxy(site, {
+    get: (target, property, receiver) => member(target, property, Reflect.get(target, property, receiver)),
+    // A plugin reading a member through its descriptor gets the same member as one reading it directly.
+    getOwnPropertyDescriptor(target, property) {
+      const described = Reflect.getOwnPropertyDescriptor(target, property);
+
+      return described && "value" in described ? { ...described, value: member(target, property, described.value) } : described;
     },
   });
 }
