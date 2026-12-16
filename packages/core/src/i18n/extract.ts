@@ -7,6 +7,7 @@
  * raw URLs, dates, numbers, booleans, enums, fenced code blocks) strictly
  * intact so Astro Zod schemas always validate.
  */
+import { isReservedSectionKey } from "../sections";
 import type { Entry, Field, FieldPath, JsonValue } from "../types";
 import { rewriteMarkdownLinks, rewriteUrlValue } from "./slugs";
 
@@ -146,7 +147,7 @@ function walkData(
           const blockDef = field.blocks?.find((b) => b.type === blockType);
 
           for (const [k, v] of Object.entries(item)) {
-            if (k === disc) continue;
+            if (k === disc || isReservedSectionKey(k)) continue;
             walkData(v, [...path, index, k], findFieldDef(blockDef?.fields, k), out, disc);
           }
         }

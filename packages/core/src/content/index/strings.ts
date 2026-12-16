@@ -3,6 +3,7 @@
  * strings with their field path, markdown body blocks with their range, and
  * visible text in source templates with its line and column.
  */
+import { SECTION_KEY, SECTION_VARIANTS } from "../../sections";
 import type { Collection, FieldPath, JsonValue, SourceLocation } from "../../types";
 import { enumerateBodyBlocks } from "../document/body-blocks";
 import { labelOfPlace, placeForFieldPath } from "../diff/fields";
@@ -26,10 +27,12 @@ export interface IndexedString {
   locked?: boolean;
   /** Identity of the location, so a value and its fragments count as one place. */
   place: string;
+  /** Text in another version of a section (`_variants`): search finds it, click to edit never counts it, since the page shows the section's own. */
+  variant?: boolean;
 }
 
 /** Keys whose values are identifiers or wiring, never text a visitor reads. */
-const NON_TEXT_KEYS = new Set([...DISCRIMINATORS, "id", "slug", "permalink", "layout", "uuid", "key", "ref", "anchor", "variant", "theme", "icon", "iconName", "class", "className", "style", "target", "rel", "lang", "locale", "_schema"]);
+const NON_TEXT_KEYS = new Set([...DISCRIMINATORS, SECTION_KEY, "id", "slug", "permalink", "layout", "uuid", "key", "ref", "anchor", "variant", "theme", "icon", "iconName", "class", "className", "style", "target", "rel", "lang", "locale", "_schema"]);
 const NON_TEXT_KINDS = new Set(["image", "url", "color", "date", "datetime"]);
 
 function hasWords(value: string): boolean {
@@ -40,7 +43,7 @@ export function fieldStrings(path: string, collection: Collection | null, data: 
   const out: IndexedString[] = [];
   let order = 0;
 
-  const visit = (value: JsonValue, at: FieldPath): void => {
+  const visit = (value: JsonValue, at: FieldPath, variant: boolean): void => {
     if (typeof value === "string") {
       const key = at[at.length - 1];
 
@@ -49,22 +52,32 @@ export function fieldStrings(path: string, collection: Collection | null, data: 
       const steps = placeForFieldPath(collection, data, at);
       const location: SourceLocation = { kind: "field", field: at, label: labelOfPlace(steps), place: steps };
       const place = `${path}#${JSON.stringify(at)}`;
+      const flag = variant ? { variant: true } : {};
 
-      out.push({ path, location, value, key: matchKey(value), order: order++, kind: "field", place });
+      out.push({ path, location, value, key: matchKey(value), order: order++, kind: "field", place, ...flag });
       const paragraphs = value.split(/\n\s*\n/).map((part) => part.trim()).filter((part) => part !== "" && hasWords(part));
 
       if (paragraphs.length > 1) {
         for (const paragraph of paragraphs) {
-          out.push({ path, location, value, key: matchKey(paragraph), order: order++, kind: "field", fragment: true, place });
+          out.push({ path, location, value, key: matchKey(paragraph), order: order++, kind: "field", fragment: true, place, ...flag });
         }
       }
       return;
     }
-    if (Array.isArray(value)) value.forEach((item, index) => visit(item, [...at, index]));
-    else if (isObject(value)) for (const [key, item] of Object.entries(value)) visit(item, [...at, key]);
+    if (Array.isArray(value)) value.forEach((item, index) => visit(item, [...at, index], variant));
+    else if (isObject(value)) {
+      for (const [key, item] of Object.entries(value)) {
+        if (key !== SECTION_VARIANTS) visit(item, [...at, key], variant);
+        else if (Array.isArray(item)) {
+          item.forEach((version, index) => {
+            if (isObject(version) && version.fields !== undefined) visit(version.fields, [...at, key, index, "fields"], true);
+          });
+        }
+      }
+    }
   };
 
-  visit(data, []);
+  visit(data, [], false);
   return out;
 }
 

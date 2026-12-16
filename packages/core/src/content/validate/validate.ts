@@ -10,6 +10,7 @@ import type { ValidationContext } from "../model";
 import { speak } from "../../messages/language";
 import { message, say, type Said } from "../../messages/said";
 import { isRedirectsFile } from "../../redirects/locate";
+import { SECTION_KEY } from "../../sections";
 import { validateKitFile } from "../../site-kit/validate";
 import { isObject } from "../util/json";
 
@@ -39,6 +40,12 @@ const NOT_A_SECTION = message({ id: "xibbljs4", defaultMessage: "{field} should 
 const UNKNOWN_SECTION = message({ id: "rs80v53l", defaultMessage: "{field} is a “{type}” section, which this site doesn't define." });
 // i18n: A problem with an entry, shown in the editor and in Proof. {field} names one item of a list of sections: the list's name, ›, and the item's position, such as “Sections › 2”.
 const UNTYPED_SECTION = message({ id: "io9miph4", defaultMessage: "{field} doesn't say what kind of section it is." });
+/* i18n: A problem with an entry, shown in the editor and in Proof. {field} names one item of a list of sections: the list's name, ›, and the item's
+   position, such as “Sections › 2”. _key is the name of a line in the page's file, kept as written; k7mq2xab is an example value, kept as written. */
+const BAD_SECTION_KEY = message({ id: "nzo83a1l", defaultMessage: "The _key of {field} is empty or isn't text. Write a value such as k7mq2xab in the file, or remove the line." });
+/* i18n: A problem with an entry, shown in the editor and in Proof. {field} and {first} each name one item of the same list of sections: the list's
+   name, ›, and the item's position, such as “Sections › 3” and “Sections › 1”. _key is the name of a line in the page's file, kept as written. */
+const DUPLICATE_SECTION_KEY = message({ id: "hs3asdmh", defaultMessage: "{field} has the same _key as {first}. Change one of them in the file so each section has its own." });
 
 /** The kinds of value a field can be found not to be (WRONG_TYPE). */
 type Expected = "number" | "boolean" | "select" | "image" | "url" | "text" | "tags" | "list" | "object" | "blocks";
@@ -208,6 +215,7 @@ function checkValue(walk: Walk, field: Field, value: JsonValue | undefined, path
         return;
       }
       const key = field.discriminator ?? "type";
+      const firstWithKey = new Map<string, number>();
 
       value.forEach((item, index) => {
         const at = [...path, index];
@@ -215,6 +223,14 @@ function checkValue(walk: Walk, field: Field, value: JsonValue | undefined, path
         if (!isObject(item)) {
           issue(walk, field, "type", say(NOT_A_SECTION, { field: `${label} › ${index + 1}` }), at);
           return;
+        }
+        if (Object.hasOwn(item, SECTION_KEY)) {
+          const own = item[SECTION_KEY];
+          const first = typeof own === "string" ? firstWithKey.get(own) : undefined;
+
+          if (typeof own !== "string" || own === "") issue(walk, field, "type", say(BAD_SECTION_KEY, { field: `${label} › ${index + 1}` }), [...at, SECTION_KEY], "error");
+          else if (first !== undefined) issue(walk, field, "duplicate-key", say(DUPLICATE_SECTION_KEY, { field: `${label} › ${index + 1}`, first: `${label} › ${first + 1}` }), at, "error");
+          else firstWithKey.set(own, index);
         }
         const type = item[key];
         const block = typeof type === "string" ? field.blocks?.find((candidate) => candidate.type === type) : undefined;

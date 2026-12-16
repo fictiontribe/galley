@@ -34,6 +34,7 @@ import {
   updateConfigText,
   validateConfig,
 } from "../content/index";
+import { keepSectionKeys } from "../content/edit/section-keys";
 import { listCollectionFiles } from "../content/entries/files";
 import type { ContentIndex, ValidationContext } from "../content/index";
 import { GalleyError, saidOf } from "../errors";
@@ -1188,7 +1189,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
           if (reason) refused.push({ index, op, reason });
           else kept.push({ index, op });
         });
-        const result = applyEdits(raw, format, kept.map((item) => item.op));
+        const result = applyEdits(raw, format, kept.map((item) => item.op), keepSectionKeys(format));
 
         for (const refusal of result.refused) refused.push({ ...refusal, index: kept[refusal.index]!.index });
         refused.sort((a, b) => a.index - b.index);

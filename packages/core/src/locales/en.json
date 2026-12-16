@@ -6616,6 +6616,13 @@
       "src/redirects/parse.ts"
     ]
   },
+  "hs3asdmh": {
+    "message": "{field} has the same _key as {first}. Change one of them in the file so each section has its own.",
+    "description": "A problem with an entry, shown in the editor and in Proof. {field} and {first} each name one item of the same list of sections: the list's name, ›, and the item's position, such as “Sections › 3” and “Sections › 1”. _key is the name of a line in the page's file, kept as written.",
+    "files": [
+      "src/content/validate/validate.ts"
+    ]
+  },
   "hsgzegww": {
     "message": "{reason} Those stay in the repository.",
     "description": "Why some files stay in the repository when the media moves to a store. {reason} is a whole sentence saying what the store doesn't take.",
@@ -11127,6 +11134,13 @@
       "src/sitebrand/service.ts"
     ]
   },
+  "n2rblefo": {
+    "message": "Another section in this list already has that _key. Give each section its own.",
+    "description": "An edit was refused: it gives a section of a page the same _key (its id, a name in the page's file, kept as written) as another section of the same list.",
+    "files": [
+      "src/content/edit/section-keys.ts"
+    ]
+  },
   "n2zw7e52": {
     "message": "Keys: this editor's own key, the repository's access key and stored service keys",
     "description": "A row of “What is stored where” on the People and server page of a hosted editor. \"This editor\" is the hosted app: its own deploy key, the key it reaches the repository with, and the services' keys an owner saved.",
@@ -11886,6 +11900,13 @@
       "src/install/people.ts"
     ]
   },
+  "nzo83a1l": {
+    "message": "The _key of {field} is empty or isn't text. Write a value such as k7mq2xab in the file, or remove the line.",
+    "description": "A problem with an entry, shown in the editor and in Proof. {field} names one item of a list of sections: the list's name, ›, and the item's position, such as “Sections › 2”. _key is the name of a line in the page's file, kept as written; k7mq2xab is an example value, kept as written.",
+    "files": [
+      "src/content/validate/validate.ts"
+    ]
+  },
   "nzt7vhhi": {
     "message": "Site ID",
     "description": "Scripts › Add a script, the script Hotjar: the label of one of its settings. Short.",
@@ -12033,6 +12054,13 @@
     "description": "Search & AI, Site checks: the title of a finding in the group about structured data (schema.org details in a page) (check jsonld-suggest-breadcrumbs). What is wrong, in a few words.",
     "files": [
       "src/seo/catalog.ts"
+    ]
+  },
+  "o59ghs3b": {
+    "message": "This change would drop the other versions of a section. Keep each section's _key and _variants in the new value, or unset _variants first.",
+    "description": "An edit was refused: it would remove the other versions of a section of a page, which a site can show in its place. _key and _variants are names in the page's file, kept as written. Mostly read by the assistant's tools.",
+    "files": [
+      "src/content/edit/section-keys.ts"
     ]
   },
   "o5d4g8bg": {

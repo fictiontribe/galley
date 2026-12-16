@@ -9,6 +9,7 @@ import { labelForFieldPath } from "../content/diff/fields";
 import { getIn, isObject } from "../content/util/json";
 import { speak } from "../messages/language";
 import { message, say, type Said } from "../messages/said";
+import { isReservedSectionKey } from "../sections";
 import type { Collection, Entry, Field, FieldPath, JsonValue, ValidationIssue } from "../types";
 import { collapse, plainText, wordCount } from "./text";
 
@@ -245,7 +246,11 @@ function walkValue(walk: Walk, value: JsonValue | undefined, field: Field | unde
     const fields = objectFields(field, value);
     const self = { fields, value, path };
 
-    for (const [key, child] of Object.entries(value)) walkValue(walk, child, fields.find((f) => f.key === key), [...path, key], self);
+    for (const [key, child] of Object.entries(value)) {
+      // A section's id, and its other versions: not what the page shows.
+      if (isReservedSectionKey(key)) continue;
+      walkValue(walk, child, fields.find((f) => f.key === key), [...path, key], self);
+    }
   }
 }
 

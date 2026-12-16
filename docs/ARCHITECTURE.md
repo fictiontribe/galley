@@ -188,6 +188,20 @@ text) and return data. Deterministic and unit-testable.
   `component`, `template`) becomes a `blocks` field whose `BlockType`s carry
   per-type fields and the most complete real instance as `example`.
   Precedence: config > schema > inferred.
+- **Section keys.** `_key` and `_variants` are reserved on every section,
+  for any site (`sections.ts`: pure, shared with the web). `_key` is a stable
+  id, unique within its list, written only when a section needs one and
+  never backfilled. `_variants` holds versions of the section a host can
+  choose between; its format is documented in a later change. `applyEdits`
+  takes a per-op rewrite, and `updateEntry` passes `keepSectionKeys`
+  (`content/edit/section-keys.ts`): judged on the file as each op finds it, a
+  copy gets a fresh `_key`, a rewritten section keeps its `_key` and
+  `_variants`, and a rewrite that would drop a section's `_variants` is
+  refused. Inference, samples, the index, SEO and translation leave both keys
+  out of the content (search still finds a version's text; click to edit
+  never counts it). Proof shows no row for an added `_key` and pairs equal
+  `_key`s first. Validation flags a `_key` that is empty, not text, or
+  repeated in its list.
 - **Config** — load, validate (zod) and merge `galley.config.json` over
   detection; produce `SiteModel`. Emit a JSON Schema for the config file.
 - **Documents** — split/join front matter (YAML `---`, TOML `+++`, JSON

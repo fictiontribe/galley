@@ -7,6 +7,7 @@
  * complete), a few entries per type, long strings dropped (they are copy,
  * which a new section never borrows).
  */
+import { withoutSectionKeys } from "../../sections";
 import type { BlockSample, Field, JsonValue } from "../../types";
 import { isObject, type JsonObject } from "../util/json";
 import { leafCount } from "./infer";
@@ -57,7 +58,7 @@ export function withBlockSamples(fields: Field[], entries: SampledEntry[], title
         for (const entry of entries) {
           const list = entry.data[field.key];
           if (!Array.isArray(list)) continue;
-          const mine = list.filter((item): item is JsonObject => isObject(item) && item[discriminator] === block.type);
+          const mine = list.filter((item): item is JsonObject => isObject(item) && item[discriminator] === block.type).map((item) => withoutSectionKeys(item));
           if (mine.length === 0) continue;
           const best = mine.reduce((a, b) => (leafCount(b) > leafCount(a) ? b : a));
           samples.push({ path: entry.path, title: entryTitle(entry.data, entry.path, titleField), value: trimmed(best) as JsonObject });

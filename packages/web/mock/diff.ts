@@ -2,6 +2,7 @@
  * Line diff (LCS) for the mock's FileDiff and change tallies, and lists of
  * sections lined up item by item for its field changes. Files here are small.
  */
+import { SECTION_KEY } from "@galley/core/sections";
 import type { DiffHunk, DiffLine, JsonValue } from "@galley/core/types";
 
 export function diffLines(before: string, after: string): DiffLine[] {
@@ -103,6 +104,11 @@ function canonical(value: JsonValue | undefined): string {
   return JSON.stringify(value ?? null);
 }
 
+function keyOf(item: JsonValue | undefined): string | null {
+  const key = isObject(item) ? item[SECTION_KEY] : undefined;
+  return typeof key === "string" && key !== "" ? key : null;
+}
+
 function typeOf(item: JsonValue | undefined, discriminator: string): string | null {
   return isObject(item) && typeof item[discriminator] === "string" ? (item[discriminator] as string) : null;
 }
@@ -143,10 +149,11 @@ function stableChain(pairs: ListPair[]): Set<number> {
 /**
  * How two versions of a list of objects line up, as the engine reads them
  * in short: identical items are the same item (wherever they went); an
- * edited item pairs with one of the same type that shares a naming value
- * (a heading, a name) or held the same place; the rest were added or
- * removed. So moving one section is one move, not an edit to every field
- * of every section it passed.
+ * edited item pairs with one of the same type that has the same `_key`,
+ * shares a naming value (a heading, a name) or held the same place, and
+ * never with one whose `_key` differs; the rest were added or removed. So
+ * moving one section is one move, not an edit to every field of every
+ * section it passed.
  */
 export function planList(before: JsonValue[], after: JsonValue[], discriminator = "type"): ListPlan {
   const b = before.map(canonical);
@@ -165,17 +172,28 @@ export function planList(before: JsonValue[], after: JsonValue[], discriminator 
     const i = b.findIndex((text, index) => toOf[index] === -1 && text === a[j]);
     if (i >= 0) link(i, j, true);
   }
-  const sameType = (i: number, j: number) => toOf[i] === -1 && fromOf[j] === -1 && typeOf(before[i], discriminator) === typeOf(after[j], discriminator) && isObject(before[i]) && isObject(after[j]);
-  // Edited items: same type and a naming value in common…
+  // Both free, the same type, and not two different `_key`s.
+  const mayPair = (i: number, j: number) => {
+    const was = keyOf(before[i]);
+    const is = keyOf(after[j]);
+    return toOf[i] === -1 && fromOf[j] === -1 && typeOf(before[i], discriminator) === typeOf(after[j], discriminator) && isObject(before[i]) && isObject(after[j]) && (was === null || is === null || was === is);
+  };
+  // Edited items: same type and the same `_key`…
   for (let j = 0; j < a.length; j++) {
-    const i = before.findIndex((item, index) => sameType(index, j) && IDENTITY_KEYS.some((key) => {
+    const key = keyOf(after[j]);
+    const i = key === null ? -1 : before.findIndex((item, index) => mayPair(index, j) && keyOf(item) === key);
+    if (i >= 0) link(i, j, false);
+  }
+  // …or a naming value in common…
+  for (let j = 0; j < a.length; j++) {
+    const i = before.findIndex((item, index) => mayPair(index, j) && IDENTITY_KEYS.some((key) => {
       const value = (item as JsonObject)[key];
       return (typeof value === "string" ? value.trim() !== "" : typeof value === "number") && value === (after[j] as JsonObject)[key];
     }));
     if (i >= 0) link(i, j, false);
   }
   // …or the same type in the same place.
-  for (let j = 0; j < a.length; j++) if (j < before.length && sameType(j, j)) link(j, j, false);
+  for (let j = 0; j < a.length; j++) if (j < before.length && mayPair(j, j)) link(j, j, false);
 
   const pairs: ListPair[] = [];
   for (let i = 0; i < before.length; i++) if (toOf[i]! >= 0) pairs.push({ from: i, to: toOf[i]!, exact: exact[i]!, moved: false });

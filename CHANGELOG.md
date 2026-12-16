@@ -14,6 +14,12 @@ entry says how.
   or a password, and the older formats, are refused.
 - The last step of setting up a hosted editor can connect the assistant to
   Gemini with a Google AI API key, not only to Anthropic.
+- Sections can carry two reserved keys. `_key` is a stable id that Galley
+  keeps when a section is moved or rewritten, and a copy of a section gets its
+  own. `_variants` holds other versions of a section that a host can choose
+  between, and an edit that would drop them is refused. Search, translation,
+  the SEO checks and Proof leave both out of a page's content, and a page where
+  two sections of one list share a `_key` is flagged.
 
 ### Changed
 

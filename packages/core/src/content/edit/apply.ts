@@ -5,7 +5,7 @@
  * be done safely is refused with a reason a person can act on.
  */
 import { speak } from "../../messages/language";
-import { say } from "../../messages/said";
+import { say, type Said } from "../../messages/said";
 import type { EditOp, EditRefusal, EntryFormat } from "../../types";
 import { bomLength, findFrontMatter, lineBreakOf } from "../document/front-matter";
 import { applyJsonOp } from "./json";
@@ -17,6 +17,12 @@ export interface ApplyResult {
   applied: number;
   refused: EditRefusal[];
 }
+
+/**
+ * Looks at each op against the content as it is when that op runs, and
+ * either hands back the op to apply in its place or refuses it.
+ */
+export type EditRewrite = (op: EditOp, content: string) => { op: EditOp } | { refuse: Said };
 
 // i18n: A field edit was refused because the fields are written in TOML, which the form can't change. The source view shows the file's text as written.
 const TOML_REASON = say({
@@ -127,7 +133,8 @@ function applyOne(raw: string, format: EntryFormat, op: EditOp): OpOutcome {
   }
 }
 
-export function applyEdits(raw: string, format: EntryFormat, ops: EditOp[]): ApplyResult {
+/** A refusal always names the op as it was asked for, never as `rewrite` changed it. */
+export function applyEdits(raw: string, format: EntryFormat, ops: EditOp[], rewrite?: EditRewrite): ApplyResult {
   let content = raw;
   let applied = 0;
   const refused: EditRefusal[] = [];
@@ -136,7 +143,9 @@ export function applyEdits(raw: string, format: EntryFormat, ops: EditOp[]): App
     let outcome: OpOutcome;
 
     try {
-      outcome = applyOne(content, format, op);
+      const rewritten = rewrite ? rewrite(op, content) : { op };
+
+      outcome = "refuse" in rewritten ? refuse(rewritten.refuse) : applyOne(content, format, rewritten.op);
     } catch (error) {
       // A bug here must never write a half-made change; report it as a refusal.
       const detail = error instanceof Error ? error.message : String(error);
