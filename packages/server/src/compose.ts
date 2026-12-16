@@ -183,11 +183,14 @@ export async function createServices(options: ServicesOptions): Promise<Services
     registry,
     settings,
     events,
-    deploySite: async (site) => {
-      const model = await site.model().catch(() => null);
+    deploySite: async (site, { retry }) => {
+      // After this run's own publish, a site with autoDeploy on is already deploying (deploy.afterPublish), and one without a host isn't deployed.
+      // A retry published nothing: it deploys, or fails with why it can't.
+      if (!retry) {
+        const model = await site.model().catch(() => null);
 
-      // When autoDeploy is on, onPublished already triggers deploy.afterPublish.
-      if (!model?.deploy || model.deploy.autoDeploy) return;
+        if (!model?.deploy || model.deploy.autoDeploy) return;
+      }
       // Waits for the deploy, so a failed build or upload fails the release instead of only reaching the log.
       const deployment = await deploy.run(site, { kind: "production" });
 

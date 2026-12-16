@@ -159,6 +159,21 @@ describe("scheduled publishing HTTP routes", () => {
     expect(workflow.body.path).toBe(".github/workflows/galley-schedule.yml");
     expect(workflow.body.created).toBe(true);
   });
+
+  it("says why Try again can't deploy a release whose deploy failed, instead of calling it published", async () => {
+    const target = "src/content/pages/contact.md";
+
+    writeFileSync(join(siteRoot, target), `${readFileSync(join(siteRoot, target), "utf8")}\nDeployed later.\n`, "utf8");
+    const created = await api<ScheduledRelease>("POST", `/api/sites/${siteId}/schedules`, { paths: [target], scheduledAt: new Date(Date.now() + 86_400_000).toISOString() });
+    const file = join(tmp, "home", "schedules", `${siteId}.json`);
+    const stored = JSON.parse(readFileSync(file, "utf8")) as { schedules: Array<Record<string, unknown>> };
+
+    Object.assign(stored.schedules.find((item) => item.id === created.body.id)!, { state: "failed", failedStep: "deploy", commit: "0123456789abcdef0123456789abcdef01234567", deployAfterPublish: true, error: "The site's build failed." });
+    writeFileSync(file, JSON.stringify(stored), "utf8");
+    const again = await api<ScheduledRelease>("POST", `/api/sites/${siteId}/schedules/${created.body.id}/run`);
+
+    expect(again.body).toMatchObject({ state: "failed", failedStep: "deploy", error: "This site isn't set up to go online yet. Choose a host first." });
+  });
 });
 
 describe("a server's start", () => {

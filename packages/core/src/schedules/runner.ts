@@ -63,8 +63,12 @@ export interface ScheduleServiceOptions {
   registry?: Pick<SiteRegistry, "get">;
   settings?: Pick<SettingsService, "get">;
   events?: EventBus;
-  /** Optional hook invoked after a scheduled publish succeeds when `deployAfterPublish` is true. Resolves when the deploy is done; throws when it failed. */
-  deploySite?: (site: SiteService) => Promise<{ url?: string } | void>;
+  /**
+   * Optional hook invoked after a scheduled publish succeeds when `deployAfterPublish` is true. Resolves when the deploy is done; throws when it failed.
+   * `retry`: this run published nothing (Try again after a failed deploy, or changes found already published), so nothing deployed by
+   * itself after a publish: deploy, or throw why it can't.
+   */
+  deploySite?: (site: SiteService, run: { retry: boolean }) => Promise<{ url?: string } | void>;
   /** Optional authorization guard run before executing a scheduled release (e.g. verify the creator is still active and permitted). */
   canPublishSchedule?: SchedulePublishGuard;
   now?: () => Date;
@@ -255,11 +259,11 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
   }
 
   /** Deploys a release whose changes are published. They stay published whatever the deploy does. */
-  async function deploy(site: SiteService, scheduleId: string): Promise<ScheduledRelease> {
+  async function deploy(site: SiteService, scheduleId: string, retry: boolean): Promise<ScheduledRelease> {
     let deployed: { url?: string } | void;
 
     try {
-      deployed = await options.deploySite?.(site);
+      deployed = await options.deploySite?.(site, { retry });
     } catch (error) {
       return settle(site.id, scheduleId, { state: "failed", failedStep: "deploy", error: sentenceOf(error) });
     }
@@ -291,10 +295,10 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
 
   /** Takes a claimed release live. One whose deploy failed after its publish is only deployed again. */
   async function takeLive(site: SiteService, schedule: ScheduledRelease, runOptions?: ScheduleRunOptions): Promise<ScheduledRelease> {
-    if (schedule.failedStep === "deploy") return deploy(site, schedule.id);
+    if (schedule.failedStep === "deploy") return deploy(site, schedule.id, true);
     const live = await publishedAlready(site, schedule.files).catch(() => null);
 
-    if (live) return wentLive(site, schedule, live);
+    if (live) return wentLive(site, schedule, live, true);
     const guard = runOptions?.canPublish ?? options.canPublishSchedule;
     // The working tree's own copies of the release's files, put back should the publish fail, so no edit is lost.
     const backup = new Map<string, Buffer | null>();
@@ -351,17 +355,17 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       return settle(site.id, schedule.id, { state: "failed", failedStep: "publish", error: sentenceOf(error) });
     }
     options.events?.emit({ type: "changes.updated", siteId: site.id, paths, origin: "publish" });
-    return wentLive(site, schedule, result.commit);
+    return wentLive(site, schedule, result.commit, false);
   }
 
-  /** Records the release published at `commit`, then deploys it when it is to be deployed. */
-  async function wentLive(site: SiteService, schedule: ScheduledRelease, commit: string | undefined): Promise<ScheduledRelease> {
+  /** Records the release published at `commit`, then deploys it when it is to be deployed (`retry`: not published by this run). */
+  async function wentLive(site: SiteService, schedule: ScheduledRelease, commit: string | undefined, retry: boolean): Promise<ScheduledRelease> {
     const published = { publishedAt: now().toISOString(), ...(commit ? { commit } : {}) };
 
     if (!schedule.deployAfterPublish || !options.deploySite) return settle(site.id, schedule.id, { ...published, state: "published", error: undefined, failedStep: undefined });
     // Kept before the deploy: should this process stop during it, the release is known to be live.
     await settle(site.id, schedule.id, published);
-    return deploy(site, schedule.id);
+    return deploy(site, schedule.id, retry);
   }
 
   return {

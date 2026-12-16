@@ -341,9 +341,9 @@ describe("ScheduleService", () => {
 
       writeFileSync(join(root, target), released, "utf8");
       const clock = new Date("2026-12-01T12:00:00.000Z");
-      let deploys = 0;
-      const deploySite = async () => {
-        deploys += 1;
+      const retries: boolean[] = [];
+      const deploySite = async (_site: unknown, { retry }: { retry: boolean }) => {
+        retries.push(retry);
         return { url: "https://example.pages.dev" };
       };
       const created = await createScheduleService({ home, events, now: () => clock }).create(site, { message: "Launch", paths: [target], scheduledAt: "2026-12-01T13:00:00.000Z", deployAfterPublish: true });
@@ -364,7 +364,8 @@ describe("ScheduleService", () => {
 
       expect(again).toMatchObject({ state: "published", commit: head, deployUrl: "https://example.pages.dev" });
       expect(again.error).toBeUndefined();
-      expect(deploys).toBe(1);
+      // Nothing was published by this run, so the site's own deploy after a publish didn't run for it.
+      expect(retries).toEqual([true]);
       expect(git("rev-list", "--count", "HEAD").trim()).toBe("2");
     } finally {
       await site.dispose();
@@ -517,13 +518,13 @@ describe("ScheduleService", () => {
       writeFileSync(join(root, target), released, "utf8");
       let clock = new Date("2026-12-01T12:00:00.000Z");
       let deployFails = true;
-      let deploys = 0;
+      const retries: boolean[] = [];
       const schedules = createScheduleService({
         home,
         events,
         now: () => clock,
-        deploySite: async () => {
-          deploys += 1;
+        deploySite: async (_site, { retry }) => {
+          retries.push(retry);
           if (deployFails) throw new GalleyError("invalid", english("The site's build failed."));
           return { url: "https://example.pages.dev" };
         },
@@ -547,7 +548,7 @@ describe("ScheduleService", () => {
       expect(again).toMatchObject({ state: "published", commit: ran!.commit, deployUrl: "https://example.pages.dev" });
       expect(again.error).toBeUndefined();
       expect(again.failedStep).toBeUndefined();
-      expect(deploys).toBe(2);
+      expect(retries).toEqual([false, true]);
       expect(git("rev-list", "--count", "HEAD").trim()).toBe("2");
     } finally {
       await site.dispose();
