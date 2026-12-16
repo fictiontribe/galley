@@ -42,6 +42,7 @@ import type { PreviewGateway } from "../workspace/preview/proxy";
 import { createJobTracker } from "./jobs";
 import { checkLook, scaffoldSite } from "./scaffold-site";
 import { openSiteService, type OpenSite, type SiteHooks } from "./service";
+import { heldIn, type ScheduleStore } from "../schedules/store";
 import { outsideAnyPerson } from "../install/caller";
 import { listStarters, starterPreviewFile } from "./starters";
 import { readSiteFacts, THUMBNAIL_MAX_BYTES, THUMBNAIL_TYPES, type FactsResult } from "./facts";
@@ -102,6 +103,8 @@ export interface SiteRegistryOptions {
   installSite?: string | (() => string | null);
   /** Optional lifecycle hooks forwarded to every open site. */
   hooks?: SiteHooks;
+  /** The scheduled releases, whose held paths every open site lists apart and never publishes or discards on its own. */
+  schedules?: Pick<ScheduleStore, "holds">;
 }
 
 /** The registry as the engine composes it: the contract, plus what tests and the server's shutdown use. */
@@ -368,6 +371,7 @@ export async function createSiteRegistry(options: SiteRegistryOptions): Promise<
         ...(options.liveUrl ? { liveUrl: () => options.liveUrl?.(id) ?? null } : {}),
         ...(options.addLockfile === false ? { addLockfile: false } : {}),
         ...(options.hooks ? { hooks: options.hooks } : {}),
+        ...(options.schedules ? { held: heldIn(options.schedules, id) } : {}),
       }));
 
       services.set(id, service);

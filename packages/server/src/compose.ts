@@ -17,7 +17,7 @@ import { createSiteBrandService } from "@galley/core/sitebrand";
 import { createThemeStore } from "@galley/core/themes/store";
 import { createVisibilityService } from "@galley/core/seo";
 import { createI18nService } from "@galley/core/i18n";
-import { createScheduleService } from "@galley/core/schedules";
+import { createScheduleService, createScheduleStore, heldIn, type ScheduleStore } from "@galley/core/schedules";
 import type { EventBus, SettingsService, SiteRegistry, SiteService } from "@galley/core/types";
 import { createPortPool, type PortRange, type PreviewGateway } from "@galley/core/workspace";
 import { overlaySource } from "@galley/overlay";
@@ -97,6 +97,8 @@ export async function createServices(options: ServicesOptions): Promise<Services
     targets: [...builtInTargets(), ...pluginRegistry.deployTargetObjects().filter((target) => !builtInIds.has(target.id))],
   });
   const mediaStorage = createMediaStorageService({ home: options.home, settings, events, env: options.env ?? process.env, hosted: (options.mode ?? "local") === "hosted" });
+  // One store of scheduled releases: the sites read what it holds, and the scheduler keeps releases in it.
+  const scheduleStore = createScheduleStore(options.home);
   const sites = await createSiteRegistry({
     home: options.home,
     sitesDir: options.sitesDir,
@@ -126,6 +128,7 @@ export async function createServices(options: ServicesOptions): Promise<Services
     ...(options.liveUrl ? { liveUrl: () => options.liveUrl?.() ?? null } : {}),
     ...(options.addLockfile === false ? { addLockfile: false } : {}),
     ...(options.siteHooks ? { hooks: options.siteHooks } : {}),
+    schedules: scheduleStore,
   });
   const images = createImageService({ home: options.home, settings, providers: () => pluginRegistry.imageProviders(), env });
   const videos = createVideoService({ home: options.home, settings, events, providers: () => pluginRegistry.videoProviders() });
@@ -180,6 +183,7 @@ export async function createServices(options: ServicesOptions): Promise<Services
   const i18n = createI18nService({ settings, events, env: options.env ?? process.env });
   const schedules = createScheduleService({
     home: options.home,
+    store: scheduleStore,
     registry,
     settings,
     events,
@@ -248,6 +252,8 @@ export interface SingleSiteEngine {
   plugins?: PluginRegistry;
   /** Where the site keeps media outside its repository (`galley media`). Uploads through `site` go there too. */
   mediaStorage?: MediaStorageService;
+  /** The site's scheduled releases, whose held paths `site` lists apart and never publishes or discards on its own. */
+  scheduleStore: ScheduleStore;
   /** Stops the preview it started and the watcher. */
   dispose(): Promise<void>;
 }
@@ -271,6 +277,7 @@ export async function openSingleSite(options: SingleSiteOptions): Promise<Single
   const images = createImageService({ home: options.home, settings, providers: () => pluginRegistry.imageProviders(), env });
   const root = realpathSync(options.root);
   const mediaStorage = createMediaStorageService({ home: options.home, settings, env });
+  const scheduleStore = createScheduleStore(options.home);
   const raw = await createSiteService(root, {
     id: siteIdFor(root),
     events,
@@ -280,6 +287,7 @@ export async function openSingleSite(options: SingleSiteOptions): Promise<Single
     authorLayers: async () => (await settings.authorLayers?.({ siteId: siteIdFor(root) })) ?? { site: null, app: null },
     watch: options.watch ?? true,
     media: mediaStorage,
+    held: heldIn(scheduleStore, siteIdFor(root)),
   });
 
   // The site's own plugins are loaded before the first tool list is built, so their tools are offered from the start.
@@ -293,6 +301,7 @@ export async function openSingleSite(options: SingleSiteOptions): Promise<Single
     images,
     plugins: pluginRegistry,
     mediaStorage,
+    scheduleStore,
     dispose: async () => {
       await raw.dispose();
       await pluginRegistry.dispose();

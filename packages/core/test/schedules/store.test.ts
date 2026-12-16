@@ -81,3 +81,23 @@ describe("the schedule store's file", () => {
     expect(readdirSync(dir).filter((name) => name.includes(".unreadable-"))).toEqual([]);
   });
 });
+
+describe("the schedule store's holds", () => {
+  it("reads holds without the lock and again only after the file changes", { timeout: 10_000 }, async () => {
+    const { home: root, dir } = home();
+    const store = createScheduleStore(root, { waitMs: 200 });
+    const lock = join(dir, "site-a.lock");
+
+    await store.update("site-a", "sched-1", () => ({ ...release("sched-1"), files: [{ path: "src/content/pages/about.md", status: "modified", contentBase64: "c2NoZWR1bGVk", base: null, sealed: "b".repeat(40) }] }));
+    await store.update("site-a", "sched-old", () => ({ ...release("sched-old"), state: "published" }));
+    writeFileSync(lock, `${JSON.stringify({ pid: process.pid, hostname: hostname(), id: "held" })}\n`);
+    const first = await store.holds("site-a");
+
+    expect(first).toEqual([{ id: "sched-1", state: "scheduled", scheduledAt: "2026-12-02T12:00:00.000Z", files: [{ path: "src/content/pages/about.md", sealed: "b".repeat(40) }] }]);
+    expect(await store.holds("site-a")).toBe(first);
+    rmSync(lock);
+    await createScheduleStore(root).update("site-a", "sched-2", () => release("sched-2"));
+    expect((await store.holds("site-a")).map((item) => item.id).sort()).toEqual(["sched-1", "sched-2"]);
+    expect(await store.holds("site-b")).toEqual([]);
+  });
+});

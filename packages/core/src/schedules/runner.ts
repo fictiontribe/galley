@@ -62,6 +62,8 @@ export interface ScheduleService {
 
 export interface ScheduleServiceOptions {
   home?: string;
+  /** The store to keep releases in: the one the sites read their holds from. Default: one in `home`. */
+  store?: ScheduleStore;
   registry?: Pick<SiteRegistry, "get">;
   settings?: Pick<SettingsService, "get">;
   events?: EventBus;
@@ -244,7 +246,7 @@ function sentenceOf(error: unknown): string {
 }
 
 export function createScheduleService(options: ScheduleServiceOptions = {}): ScheduleService {
-  const store: ScheduleStore = createScheduleStore(options.home);
+  const store: ScheduleStore = options.store ?? createScheduleStore(options.home);
   const now = options.now ?? (() => new Date());
   const log = options.logger ?? ((line: string) => process.stderr.write(`[schedules] ${line}\n`));
   /** The releases this process has claimed and is taking live: publishing, but not left so by a stop. */

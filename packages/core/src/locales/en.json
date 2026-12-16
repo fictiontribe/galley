@@ -3922,6 +3922,13 @@
       "src/content/detect/detect.ts"
     ]
   },
+  "ehssgg6e": {
+    "message": "This site's list of scheduled releases couldn't be read, so nothing in it was published or changed.",
+    "description": "When the saved list of a site's scheduled releases is damaged, said where scheduled changes are listed. It is set aside the next time the list is opened.",
+    "files": [
+      "src/schedules/store.ts"
+    ]
+  },
   "ei01hs1v": {
     "message": "{place, select, repository {Kept in the repository: {why}} bucket {Kept in the bucket: {why}} other {Kept in {name}: {why}}}",
     "description": "Shown after an upload, when a file went somewhere other than the first place media goes. {why} says why, in a sentence or two; {name} is a media store's name, such as Cloudflare Images. repository is the site's own files; bucket is the site's storage bucket.",

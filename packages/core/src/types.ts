@@ -789,6 +789,25 @@ export interface ChangeSet {
   storeUploads?: MediaItem[];
   /** Set when the uploads in a media store couldn't be looked up just now: one sentence. */
   storeUploadsProblem?: string;
+  /**
+   * Every path a scheduled release holds, pending or not: it goes live with
+   * its release, and nothing else publishes or discards it. Held paths are
+   * left out of `files` and `totals`. Absent when nothing is held.
+   */
+  held?: HeldChange[];
+  /** Set when the scheduled releases couldn't be read just now, in one sentence; `files` then lists every pending path. */
+  heldProblem?: string;
+}
+
+/** A path a scheduled release holds. `changed`: the working file is no longer the one the release will put live. */
+export interface HeldChange {
+  path: string;
+  releaseId: string;
+  /** ISO-8601 UTC, when the release goes live. */
+  scheduledAt: string;
+  /** The zone the release was scheduled in, for saying its time. */
+  timezone?: string;
+  changed: boolean;
 }
 
 export interface DiffLine {

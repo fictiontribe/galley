@@ -581,6 +581,7 @@ export interface MessageValues {
   "ehfp9gg7": {};
   "ehofqktb": {};
   "ehskgzd8": { adapter: MessageValue };
+  "ehssgg6e": {};
   "ei01hs1v": { place: string; why: MessageValue; name: MessageValue };
   "eiittq90": {};
   "eik0krxe": {};

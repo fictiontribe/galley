@@ -8,7 +8,7 @@ import { PRODUCT } from "../../src/brand";
 import { GalleyError } from "../../src/errors";
 import { asEngine, BUILD_MODE_REFUSAL, SITE_SETTINGS_REFUSAL, withCaller } from "../../src/install/caller";
 import { createEventBus, createSiteService } from "../../src/site";
-import { createScheduleService, isEntryLiveAt, normalizeFutureSchedule, parsePublishAt, renderScheduleWorkflow } from "../../src/schedules";
+import { createScheduleService, createScheduleStore, heldIn, isEntryLiveAt, normalizeFutureSchedule, parsePublishAt, renderScheduleWorkflow } from "../../src/schedules";
 import { releasesOf, RELEASES } from "../../src/site/releases";
 import { withAccountAuthor } from "../../src/workspace/author";
 import { english, englishOf } from "../../src/messages/said";
@@ -37,7 +37,7 @@ async function makeSite() {
   git("commit", "-q", "-m", "Initial");
 
   const events = createEventBus();
-  const site = await createSiteService(root, { id: "site-sched", events, overlayScript: () => "", author: async () => null, watch: false });
+  const site = await createSiteService(root, { id: "site-sched", events, overlayScript: () => "", author: async () => null, watch: false, held: heldIn(createScheduleStore(home), "site-sched") });
 
   return { tmp, root, home, site, events, git };
 }
@@ -308,6 +308,65 @@ describe("ScheduleService", () => {
       expect(again).toMatchObject({ state: "published", commit: git("rev-parse", "HEAD").trim() });
       expect(again.detail).toBeUndefined();
       expect(execFileSync("git", ["rev-parse", "main"], { cwd: bare, encoding: "utf8" }).trim()).toBe(again.commit);
+    } finally {
+      await site.dispose();
+    }
+  });
+
+  it("lists every held path under held with changed by file id", async () => {
+    const { root, home, site } = await makeSite();
+
+    try {
+      const kept = "src/content/pages/about.md";
+      const edited = "src/content/pages/contact.md";
+      const removed = "src/content/pages/index.md";
+      const unrelated = "src/content/pages/elsewhere.md";
+      const sealed = new Map<string, string>();
+
+      for (const path of [kept, edited, removed]) {
+        sealed.set(path, `${readFileSync(join(root, path), "utf8")}\nScheduled copy.\n`);
+        writeFileSync(join(root, path), sealed.get(path)!, "utf8");
+      }
+      const created = await createScheduleService({ home, now: () => new Date("2026-12-01T12:00:00.000Z") }).create(site, {
+        paths: [kept, edited, removed],
+        scheduledAt: "2026-12-02T12:00:00.000Z",
+        timezone: "Europe/Lisbon",
+      });
+
+      writeFileSync(join(root, kept), sealed.get(kept)!, "utf8");
+      writeFileSync(join(root, edited), `${sealed.get(edited)!}A later edit.\n`, "utf8");
+      rmSync(join(root, removed), { force: true });
+      writeFileSync(join(root, unrelated), "---\ntitle: Elsewhere\n---\nNot scheduled.\n", "utf8");
+      const changes = await site.changes();
+      const holder = { releaseId: created.id, scheduledAt: "2026-12-02T12:00:00.000Z", timezone: "Europe/Lisbon" };
+
+      expect(changes.held).toEqual([
+        { path: kept, ...holder, changed: false },
+        { path: edited, ...holder, changed: true },
+        { path: removed, ...holder, changed: true },
+      ]);
+      expect(changes.files.map((file) => file.path)).toEqual([unrelated]);
+      expect(changes.totals.files).toBe(1);
+      expect(changes.heldProblem).toBeUndefined();
+    } finally {
+      await site.dispose();
+    }
+  });
+
+  it("shows a problem instead of failing when the store can't be read", async () => {
+    const { root, home, site } = await makeSite();
+
+    try {
+      const target = "src/content/pages/about.md";
+
+      writeFileSync(join(root, target), `${readFileSync(join(root, target), "utf8")}\nPending copy.\n`, "utf8");
+      mkdirSync(join(home, "schedules"), { recursive: true });
+      writeFileSync(join(home, "schedules", `${site.id}.json`), JSON.stringify({ version: 99, schedules: [] }), "utf8");
+      const changes = await site.changes();
+
+      expect(changes.heldProblem).toBe(`This site's scheduled releases were saved by a newer version of ${PRODUCT.name}. Update ${PRODUCT.name} to use them. Nothing was published or changed.`);
+      expect(changes.held).toBeUndefined();
+      expect(changes.files.map((file) => file.path)).toEqual([target]);
     } finally {
       await site.dispose();
     }

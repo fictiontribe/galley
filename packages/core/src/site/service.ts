@@ -92,7 +92,8 @@ import { currentScope, isSiteSettingsPath, outsideAnyPerson, requireBuildMode, r
 import type { AccountRole } from "../install/accounts";
 import { levelFor, SITE_METHOD_ACCESS, SITE_SETTINGS_RECORDS, siteMethodLevel, type GuardedSiteMethod } from "../install/route-access";
 import { applyRecord, RECORD_SETTINGS, type SettingsRecord } from "./settings-records";
-import { createReleases, RELEASES } from "./releases";
+import { createReleases, RELEASES, withHeld } from "./releases";
+import type { HoldingRelease } from "../schedules/held";
 import { asPublishResult } from "../workspace/commit-version";
 import { readOnly } from "./read-only";
 import { createEnricher, describeChanges, sortChanges } from "./enrich";
@@ -212,6 +213,8 @@ export interface SiteDeps {
   addLockfile?: boolean;
   /** Optional lifecycle hooks for an embedding program. */
   hooks?: SiteHooks;
+  /** The paths scheduled releases hold now (schedules/store.ts heldIn). Absent: nothing is held. */
+  held?: () => Promise<Map<string, HoldingRelease>>;
 }
 
 /** What the registry reads without awaiting anything, so listing sites stays instant. */
@@ -1391,7 +1394,8 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
     // ── proof & publish
 
     async changes(): Promise<ChangeSet> {
-      const changes = sortChanges(await workspace.changes(createEnricher(() => model)));
+      const pending = sortChanges(await workspace.changes(createEnricher(() => model)));
+      const changes = deps.held ? await withHeld(pending, deps.held, git(root), root) : pending;
       // Uploads to a media store since the last publish: never in a commit, but part of what is pending.
       let problem: string | null = null;
       const storeUploads = deps.media
