@@ -25,7 +25,7 @@ import type {
   ScheduleWorkflowResult,
   UpdateScheduleInput,
 } from "./types";
-import { planUpgrade } from "./upgrade";
+import { upgradeReleases } from "./upgrade";
 import { setupScheduleWorkflow } from "./workflow";
 import { english, say, type Said } from "../messages/said";
 import { inSharedLanguage, speak } from "../messages/language";
@@ -176,46 +176,18 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
     let upgrading = upgrades.get(site.id);
 
     if (!upgrading) {
-      upgrading = upgrade(site).catch((error: unknown) => {
-        upgrades.delete(site.id);
-        throw error;
-      });
+      upgrading = upgradeReleases(site, store, log).then(
+        (changed) => {
+          for (const release of changed) options.events?.emit({ type: "schedules.updated", siteId: site.id, releaseId: release.id, state: release.state });
+        },
+        (error: unknown) => {
+          upgrades.delete(site.id);
+          throw error;
+        }
+      );
       upgrades.set(site.id, upgrading);
     }
     return upgrading;
-  }
-
-  /** Decides every release, writes back what is put back, and saves them, all in one hold of the site's save lock. */
-  async function upgrade(site: SiteService): Promise<void> {
-    if ((await store.stored(site.id)).upgraded) return;
-    const changed = await releasesOf(site).upgrade(async (files) => {
-      // Read again in the hold: another process may have upgraded them meanwhile.
-      const { upgraded, releases } = await store.stored(site.id);
-
-      if (upgraded) return [];
-      const deciding = releases.filter((release) => release.state === "scheduled" || release.state === "publishing" || release.state === "failed");
-      const { head, working } = await files.ids([...new Set(deciding.flatMap((release) => release.files.map((file) => file.path)))]);
-      const sealed = new Map<string, Map<string, string | null>>();
-
-      for (const release of deciding) {
-        const own = new Map<string, string | null>();
-
-        for (const file of release.files) own.set(file.path, file.status === "deleted" ? null : await files.idOf(file.path, Buffer.from(file.contentBase64 ?? "", "base64")));
-        sealed.set(release.id, own);
-      }
-      const plan = planUpgrade(releases, { head, working, sealed });
-      const seen = new Map(releases.map((release) => [release.id, release.state]));
-      const decided = new Map(plan.releases.map((release) => [release.id, release]));
-
-      await files.putBack(plan.putBack);
-      let written: ScheduledRelease[] = [];
-
-      // Checked again under the store's lock: a release no longer as it was seen is left as found, without ids, so it can't run.
-      await store.upgrade(site.id, (current) => (written = current.map((release) => (seen.get(release.id) === release.state ? (decided.get(release.id) ?? release) : release))));
-      return written.filter((release) => seen.get(release.id) !== undefined && release.state !== seen.get(release.id));
-    });
-
-    for (const release of changed) options.events?.emit({ type: "schedules.updated", siteId: site.id, releaseId: release.id, state: release.state });
   }
 
   /** Writes a release's change under the store's lock and announces its state. Every change of state goes through here. */

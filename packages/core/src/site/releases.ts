@@ -50,8 +50,8 @@ export interface UpgradeFiles {
   ids(paths: string[]): Promise<{ head: Map<string, string | null>; working: Map<string, string | null> }>;
   /** The file id `bytes` would have at `path`. */
   idOf(path: string, bytes: Uint8Array): Promise<string>;
-  /** Writes each file into the working copy as the app's own (null deletes it): inside the site, never a denied path. */
-  putBack(files: ReadonlyArray<{ path: string; bytes: Uint8Array | null }>): Promise<void>;
+  /** Writes the file into the working copy as the app's own (null deletes it): inside the site, never a denied path. */
+  putBack(path: string, bytes: Uint8Array | null): Promise<void>;
 }
 
 export const RELEASES: unique symbol = Symbol("site releases");
@@ -106,9 +106,7 @@ export function createReleases(workspace: Workspace, repo: Git): Releases {
             return { head, working };
           },
           idOf: (path, bytes) => bytesId(repo, path, bytes),
-          async putBack(files) {
-            for (const file of files) await write(file.path, file.bytes);
-          },
+          putBack: (path, bytes) => write(path, bytes),
         })
       );
     },

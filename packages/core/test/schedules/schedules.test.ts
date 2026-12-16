@@ -1464,6 +1464,46 @@ describe("releases an earlier version saved", () => {
     }
   });
 
+  it("fails only a release whose file ids can't be read, and upgrades the rest", async () => {
+    const { root, home, site: open, events, git, id, original, head } = await site();
+
+    try {
+      const scheduled = `${original(about)}\nScheduled copy.\n`;
+      const added = "src/content/pages/news/launch.md";
+      const file = saveEarlier(home, [
+        earlier("sched-a", "2026-12-01T13:00:00.000Z", [[about, scheduled]]),
+        earlier("sched-b", "2026-12-01T14:00:00.000Z", [[contact, `${original(contact)}\nScheduled copy.\n`]]),
+        earlier("sched-c", "2026-12-01T15:00:00.000Z", [[added, "---\ntitle: Launch\n---\nNews.\n"]]),
+      ]);
+      const logged: string[] = [];
+
+      // The site requires a clean filter that fails for contact.md, so no id can be read for it.
+      mkdirSync(join(root, ".git", "info"), { recursive: true });
+      writeFileSync(join(root, ".git", "info", "attributes"), `${contact} filter=broken\n`);
+      git("config", "filter.broken.clean", "false");
+      git("config", "filter.broken.required", "true");
+      // A file where the added page's folder would be, so it can't be put back.
+      writeFileSync(join(root, "src/content/pages/news"), "Not a folder.\n", "utf8");
+      const schedules = createScheduleService({ home, events, now: () => new Date("2026-12-01T12:00:00.000Z"), logger: (line) => logged.push(line) });
+
+      await schedules.runDueForSite(open);
+      expect(readFileSync(join(root, about), "utf8")).toBe(scheduled);
+      expect(storedIn(file)).toMatchObject({
+        version: 2,
+        schedules: [
+          { id: "sched-a", state: "scheduled", files: [{ path: about, base: head(about), sealed: id(about, scheduled) }] },
+          { id: "sched-b", state: "failed", failedStep: "publish", error: "The site's version history couldn't do that (hash-object). The technical details say why." },
+          { id: "sched-c", state: "scheduled", files: [{ path: added, base: null }] },
+        ],
+      });
+      expect(storedIn(file).schedules[1]!.files[0]).not.toHaveProperty("sealed");
+      expect(logged).toEqual([expect.stringContaining(added)]);
+      expect(await schedules.cancel(open, "sched-b")).toMatchObject({ state: "cancelled" });
+    } finally {
+      await open.dispose();
+    }
+  });
+
   it("compares by file id under autocrlf", async () => {
     const { root, home, site: open, events, git, id, original, head } = await site();
 
