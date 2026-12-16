@@ -141,4 +141,18 @@ describe("the schedule store's holds", () => {
     expect((await store.holds("site-a")).map((item) => item.id).sort()).toEqual(["sched-1", "sched-2"]);
     expect(await store.holds("site-b")).toEqual([]);
   });
+
+  it("reads holds again after a change that keeps the file's size and modified time", async () => {
+    const { home: root, dir } = home();
+    const store = createScheduleStore(root);
+    const file = join(dir, "site-a.json");
+    const when = new Date("2026-12-01T12:00:00.000Z");
+
+    await store.update("site-a", "sched-1", () => release("sched-1"));
+    utimesSync(file, when, when);
+    expect((await store.holds("site-a")).map((item) => item.id)).toEqual(["sched-1"]);
+    writeFileSync(file, readFileSync(file, "utf8").replace('"state": "scheduled"', '"state": "cancelled"'));
+    utimesSync(file, when, when);
+    expect(await store.holds("site-a")).toEqual([]);
+  });
 });

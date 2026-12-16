@@ -295,7 +295,8 @@ export function createScheduleStore(home?: string, options: ScheduleStoreOptions
       const info = await handle.stat().catch((error: unknown) => {
         throw cantOpen(error);
       });
-      const which = `${info.ino}:${info.size}:${info.mtimeMs}`;
+      // The change time too: a write can keep the size and set the modified time back, but every write moves the change time.
+      const which = `${info.ino}:${info.size}:${info.mtimeMs}:${info.ctimeMs}`;
       const known = seen.get(siteId);
 
       if (known?.file === which) return known.holds;
