@@ -1815,6 +1815,52 @@ describe("releases an earlier version saved", () => {
     }
   });
 
+  it("takes a version-1 release's base from where the branch was when it was made, however a version pulled since is dated", async () => {
+    const { root, home, site: open, events, git, id, original, head } = await site();
+
+    try {
+      const scheduled = `${original(about)}\nScheduled copy.\n`;
+      const fix = `${original(about)}\nA fix made elsewhere before it was scheduled.\n`;
+      const base = head(about);
+
+      writeFileSync(join(root, about), fix, "utf8");
+      git("add", about);
+      const pulled = execFileSync("git", ["commit-tree", "-p", "HEAD", "-m", "A fix", git("write-tree").trim()], { cwd: root, encoding: "utf8", env: { ...process.env, GIT_AUTHOR_DATE: "2026-12-01T10:30:00Z", GIT_COMMITTER_DATE: "2026-12-01T10:30:00Z" } }).trim();
+
+      git("reset", "-q", "--hard");
+      execFileSync("git", ["merge", "-q", "--ff-only", pulled], { cwd: root, env: { ...process.env, GIT_COMMITTER_DATE: "2026-12-01T11:30:00Z" } });
+      const file = saveEarlier(home, [earlier("sched-a", "2026-12-01T13:00:00.000Z", [[about, scheduled]])]);
+      const schedules = createScheduleService({ home, events, now: () => new Date("2026-12-01T12:00:00.000Z") });
+
+      await schedules.runDueForSite(open);
+      expect(storedIn(file).schedules).toMatchObject([{ id: "sched-a", state: "failed", error: publishedSince, files: [{ path: about, base, sealed: id(about, scheduled) }] }]);
+      expect(readFileSync(join(root, about), "utf8")).toBe(fix);
+    } finally {
+      await open.dispose();
+    }
+  });
+
+  it("takes a version-1 release's base from version dates when the branch's log doesn't reach back to when it was made", async () => {
+    const { root, home, site: open, events, git, id, original, head, publishAt } = await site();
+
+    try {
+      const scheduled = `${original(about)}\nScheduled copy.\n`;
+      const fix = `${original(about)}\nA fix published after it was scheduled.\n`;
+      const base = head(about);
+
+      git("reflog", "expire", "--expire=all", "--all");
+      publishAt(about, fix, "2026-12-01T11:30:00Z");
+      const file = saveEarlier(home, [earlier("sched-a", "2026-12-01T13:00:00.000Z", [[about, scheduled]])]);
+      const schedules = createScheduleService({ home, events, now: () => new Date("2026-12-01T12:00:00.000Z") });
+
+      await schedules.runDueForSite(open);
+      expect(storedIn(file).schedules).toMatchObject([{ id: "sched-a", state: "failed", error: publishedSince, files: [{ path: about, base, sealed: id(about, scheduled) }] }]);
+      expect(readFileSync(join(root, about), "utf8")).toBe(fix);
+    } finally {
+      await open.dispose();
+    }
+  });
+
   it("upgrades as before when later versions left its files alone", async () => {
     const { root, home, site: open, events, git, id, original, head, publishAt } = await site();
 

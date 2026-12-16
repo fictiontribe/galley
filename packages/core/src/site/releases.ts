@@ -57,9 +57,11 @@ export interface ReleaseFiles {
   ids(paths: string[]): Promise<{ head: Map<string, string | null>; working: Map<string, string | null> }>;
   /**
    * The file id each path had in the published version at `time` (an ISO
-   * date): the last version on the branch's main line made by then. Null
-   * where it had none, or where no version was made by then. Throws when
-   * the site's history may not reach back that far.
+   * date): what the checked-out branch pointed at then, by its reflog, which
+   * records when each version arrived here. Where the reflog doesn't reach
+   * back that far, the last version on the branch's main line dated by then.
+   * Null where it had none, or where no version was made by then. Throws
+   * when the site's history may not reach back that far.
    */
   idsWhen(paths: string[], time: string): Promise<Map<string, string | null>>;
   /** The file id `bytes` would have at `path`. */
@@ -130,8 +132,8 @@ export function createReleases(workspace: Workspace, repo: Git): Releases {
           },
           async idsWhen(paths, time) {
             if (!(await repo.head())) return idsAt(repo, null, paths);
-            const before = new Date(Date.parse(time)).toISOString();
-            const then = (await repo.run(["rev-list", "-1", "--first-parent", `--before=${before}`, "HEAD"], { readOnly: true })).text.trim();
+            const at = Date.parse(time);
+            const then = (await branchAt(repo, at)) ?? (await repo.run(["rev-list", "-1", "--first-parent", `--before=${new Date(at).toISOString()}`, "HEAD"], { readOnly: true })).text.trim();
 
             // With no version that old, a copy holding only recent history can't say what was published then.
             if (!then && (await repo.run(["rev-parse", "--is-shallow-repository"], { readOnly: true })).text.trim() === "true") {
@@ -146,6 +148,28 @@ export function createReleases(workspace: Workspace, repo: Git): Releases {
       );
     },
   };
+}
+
+/**
+ * What the checked-out branch pointed at `at` (ms), by its reflog. A version
+ * pulled in later can be dated earlier, so its date can't say. Null with no
+ * branch, and when the reflog has no entry that old (a copy cloned or
+ * pruned since).
+ */
+async function branchAt(repo: Git, at: number): Promise<string | null> {
+  const branch = await repo.currentBranch();
+
+  if (!branch) return null;
+  const listed = await repo.run(["log", "--walk-reflogs", "--date=unix", "--format=%H %gd", `refs/heads/${branch}`, "--"], { readOnly: true, allowFailure: true });
+
+  if (listed.code !== 0) return null;
+  for (const line of listed.text.split("\n")) {
+    const [commit, entry = ""] = line.split(" ");
+    const when = Number(/@\{(\d+)\}$/.exec(entry)?.[1] ?? Number.NaN) * 1000;
+
+    if (commit && when <= at) return commit;
+  }
+  return null;
 }
 
 /**
