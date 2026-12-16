@@ -260,9 +260,11 @@ function SetUpSection({ siteId }: { siteId: string }) {
   const intl = useIntl();
   const may = useMay();
   const deploy = useDeployStatus(siteId);
+  // Online by other means: it publishes to a code host, and its address is known. The Online screen still offers the rest.
+  const onlineAlready = useSite((s) => Boolean(s.detail?.model.urls.production && s.detail.git.hasRemote));
   const history = useQuery(keys.history(siteId, 2), () => api("GET /api/sites/:siteId/history", { params: { siteId }, query: { limit: 2 } }));
   const steps: Array<{ id: string; title: string; body: string; action: ReactNode }> = [];
-  if (deploy.data && !deploy.data.config && may("PUT /api/sites/:siteId/deploy")) {
+  if (deploy.data && !deploy.data.config && !onlineAlready && may("PUT /api/sites/:siteId/deploy")) {
     steps.push({
       id: "online",
       // i18n: Site home, in Set up: title of the step that gets the site onto a host. Put online is a glossary term.
