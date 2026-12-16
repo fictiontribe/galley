@@ -25,7 +25,6 @@ import { say, type Said } from "../messages/said";
 import type { PublishConfig } from "../types";
 import { git, INDEX_LOCKED, splitNul, type Git, type RepoInfo } from "./git";
 import { normalizeRepoPath } from "./paths";
-import { classifyPushError } from "./remote";
 import {
   BEHIND,
   behindRemote,
@@ -124,6 +123,8 @@ const NEVER_PUBLISHED = say({ id: "dnxysh4u", defaultMessage: "This site has nev
 const CANT_PUBLISH = say({ id: "twxrg55k", defaultMessage: "This version couldn't be published, so nothing was changed. The technical details say why." });
 // i18n: Version history is the app's name for the site's saved versions (glossary).
 const MOVED = say({ id: "rbwmfc41", defaultMessage: "The site's version history changed while this version was being published, so nothing was published. Try again." });
+// i18n: The code host is where the site's published versions are kept, such as GitHub. Said when sending a version there failed before anything changed on this computer.
+const NOT_SENT = say({ id: "w6sqbk0d", defaultMessage: "This version didn't reach the code host, so nothing was published. The technical details say why." });
 
 function publishedAgain(paths: string[]): Said {
   // i18n: {files} is up to three file names, comma-separated.
@@ -451,7 +452,8 @@ export async function landVersion(host: RepoHost, config: PublishConfig, version
       // The version itself, by its id: the branch here hasn't moved, so the site's pre-push hook is told what is sent.
       const sent = await push(repo, sendTo, commit, branch);
 
-      if (!sent.pushed) return { ok: false, reason: "unsent", sentence: sent.pushError ?? speak(classifyPushError("", false)), ...(sent.detail ? { detail: sent.detail } : {}) };
+      // The push's own sentence says the version is saved here, as it is after a publish: here nothing moved.
+      if (!sent.pushed) return refusal("unsent", NOT_SENT, [sent.pushError, sent.detail].filter(Boolean).join("\n"));
     }
   }
   if (tip !== commit) {

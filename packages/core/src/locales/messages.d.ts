@@ -2686,6 +2686,7 @@ export interface MessageValues {
   "w68ojbgq": {};
   "w6phfcnu": {};
   "w6rilfmv": {};
+  "w6sqbk0d": {};
   "w6su7ede": { max: number };
   "w6vftx6r": { event: MessageValue };
   "w72w27lr": {};

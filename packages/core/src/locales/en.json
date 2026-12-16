@@ -18079,6 +18079,13 @@
       "src/deploy/info.ts"
     ]
   },
+  "w6sqbk0d": {
+    "message": "This version didn't reach the code host, so nothing was published. The technical details say why.",
+    "description": "The code host is where the site's published versions are kept, such as GitHub. Said when sending a version there failed before anything changed on this computer.",
+    "files": [
+      "src/workspace/commit-version.ts"
+    ]
+  },
   "w6su7ede": {
     "message": "Keep the password under {max, plural, one {# character} other {# characters}}.",
     "files": [

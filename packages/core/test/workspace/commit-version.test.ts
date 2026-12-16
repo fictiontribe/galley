@@ -253,8 +253,9 @@ describe("commitVersion", GIT_HEAVY, () => {
     const root = join(repo, "apps/site");
     const result = await commitVersion(hostFor(root), { ...PUBLISH, push: false }, version([put(root, "src/content/a.md", "hello\n")]));
 
-    expect(result).toMatchObject({ ok: true, files: ["src/content/a.md"], pushed: false });
+    expect(result).toMatchObject({ ok: true, files: ["src/content/a.md"], pushed: false, index: "set" });
     expect(sh(repo, "show", "--name-only", "--format=", "HEAD")).toBe("apps/site/src/content/a.md");
+    expect(status(repo)).toEqual([" M apps/site/src/content/a.md"]);
     expect(sh(repo, "cat-file", "-p", "HEAD:apps/site/src/content/a.md")).toBe("HELLO");
     expect(readFileSync(join(root, "src/content/a.md"), "utf8")).toBe("a\n");
   });
@@ -430,7 +431,9 @@ describe("commitVersion", GIT_HEAVY, () => {
     const entry = sh(root, "ls-files", "-s", "src/content/post.md");
     const refused = await commitVersion(host, PUBLISH, input);
 
-    expect(refused).toMatchObject({ ok: false, reason: "unsent", sentence: expect.any(String), detail: expect.stringContaining("not today") });
+    expect(refused).toMatchObject({ ok: false, reason: "unsent", sentence: expect.stringContaining("nothing was published"), detail: expect.stringContaining("not today") });
+    // Nothing moved here, so the sentence can't say the version is saved on this computer, as a failed push after a publish does.
+    expect(refused.ok ? "" : refused.sentence).not.toMatch(/saved/i);
     expect(sh(root, "rev-parse", "HEAD")).toBe(head);
     expect(sh(bare, "rev-parse", "main")).toBe(head);
     expect(sh(root, "ls-files", "-s", "src/content/post.md")).toBe(entry);
