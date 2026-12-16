@@ -136,7 +136,6 @@ export async function createServices(options: ServicesOptions): Promise<Services
       await videos.dispose();
       await pluginRegistry.dispose();
       redirects.dispose();
-      schedules.dispose();
       releaseActive();
     },
   });

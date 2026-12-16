@@ -7,9 +7,10 @@
 import { randomUUID } from "node:crypto";
 import { lstat, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, relative, resolve, sep } from "node:path";
+import { PRODUCT } from "../brand";
 import { GalleyError, saidOf } from "../errors";
 import { currentCaller, isSiteSettingsPath, requireBuildMode, requireLevel, requireSiteSettings } from "../install/caller";
-import type { EventBus, SettingsService, SiteModel, SiteRegistry, SiteService } from "../types";
+import type { EventBus, PublishResult, SettingsService, SiteModel, SiteRegistry, SiteService } from "../types";
 import { currentAccountAuthor, withAccountAuthor } from "../workspace/author";
 import { deniedReason, mayBeShown, writeRefusal } from "../workspace/policy";
 import { normalizeFutureSchedule } from "./dates";
@@ -19,6 +20,7 @@ import type {
   CreateScheduleInput,
   ScheduledFileSnapshot,
   ScheduledRelease,
+  ScheduledReleaseState,
   ScheduleWorkflowResult,
   UpdateScheduleInput,
 } from "./types";
@@ -44,8 +46,13 @@ export interface ScheduleService {
   runNow(site: SiteService, scheduleId: string, options?: ScheduleRunOptions): Promise<ScheduledRelease>;
   runDueForSite(site: SiteService, now?: Date, options?: ScheduleRunOptions): Promise<ScheduledRelease[]>;
   runDueAll(now?: Date, options?: ScheduleRunOptions): Promise<ScheduledRelease[]>;
+  /**
+   * Fails every release a stopped process left publishing, so it can be tried
+   * again. For a server's start, before any release runs; a second run
+   * changes nothing. Returns the releases it failed.
+   */
+  reconcile(): Promise<ScheduledRelease[]>;
   setupWorkflow(site: SiteService, cron?: string): Promise<ScheduleWorkflowResult>;
-  dispose(): void;
 }
 
 export interface ScheduleServiceOptions {
@@ -176,44 +183,73 @@ function scheduledUpdate(count: number): Said {
   return say({ id: "m7s2dz2p", defaultMessage: "Scheduled update ({count, plural, one {# file} other {# files}})" }, { count });
 }
 
+function missing(): GalleyError {
+  return new GalleyError("not-found", say({ id: "et51zbi1", defaultMessage: "That scheduled release doesn't exist." }));
+}
+
+/** Why Publish now can't take a release in this state, or null when it can. */
+function runRefusal(state: ScheduledReleaseState): GalleyError | null {
+  switch (state) {
+    case "scheduled":
+    case "failed":
+      return null;
+    case "publishing":
+      return new GalleyError("busy", say({ id: "wgih1w82", defaultMessage: "That scheduled release is already publishing." }));
+    case "published":
+      return new GalleyError("invalid", say({ id: "rjqfzbru", defaultMessage: "That scheduled release has already been published." }));
+    case "cancelled":
+      return new GalleyError("invalid", say({ id: "z0yka83n", defaultMessage: "That scheduled release was cancelled." }));
+  }
+}
+
+/** A failure in words for the release's reason: the error's own sentence when it has one. */
+function sentenceOf(error: unknown): string {
+  return speak(saidOf(error, english(error instanceof Error ? error.message : String(error))));
+}
+
 export function createScheduleService(options: ScheduleServiceOptions = {}): ScheduleService {
   const store: ScheduleStore = createScheduleStore(options.home);
   const now = options.now ?? (() => new Date());
   const log = options.logger ?? ((line: string) => process.stderr.write(`[schedules] ${line}\n`));
-  const inFlight = new Set<string>();
 
-  async function executeRelease(site: SiteService, schedule: ScheduledRelease, runOptions?: ScheduleRunOptions): Promise<ScheduledRelease> {
-    const lockKey = `${site.id}:${schedule.id}`;
+  /** Writes a release's change under the store's lock and announces its state. Every change of state goes through here. */
+  async function change<T extends ScheduledRelease | null>(siteId: string, scheduleId: string, next: (current: ScheduledRelease | null) => T): Promise<T> {
+    const written = await store.update(siteId, scheduleId, next);
 
-    if (inFlight.has(lockKey)) {
-      throw new GalleyError("busy", say({ id: "wgih1w82", defaultMessage: "That scheduled release is already publishing." }));
-    }
+    if (written) options.events?.emit({ type: "schedules.updated", siteId, releaseId: written.id, state: written.state });
+    return written;
+  }
+
+  /** The release as it is now, with `patch` over it. */
+  function settle(siteId: string, scheduleId: string, patch: Partial<ScheduledRelease>): Promise<ScheduledRelease> {
+    return change(siteId, scheduleId, (current) => {
+      if (!current) throw missing();
+      return { ...current, ...patch };
+    });
+  }
+
+  /**
+   * Claims the release (to publishing, only when `mayRun` still says so of
+   * it as it is now; null otherwise) and takes it live.
+   */
+  async function execute(site: SiteService, scheduleId: string, mayRun: (current: ScheduledRelease) => boolean, runOptions?: ScheduleRunOptions): Promise<ScheduledRelease | null> {
+    const schedule = await change(site.id, scheduleId, (current) => (current && mayRun(current) ? { ...current, state: "publishing" as const } : null));
+
+    if (!schedule) return null;
     const guard = runOptions?.canPublish ?? options.canPublishSchedule;
-
-    if (guard) {
-      const verdict = await guard(schedule);
-
-      if (verdict !== true) {
-        const failed: ScheduledRelease = {
-          ...schedule,
-          state: "failed",
-          error: typeof verdict === "string" && verdict.trim() ? verdict.trim() : "The account that scheduled this release no longer has permission to publish it.",
-        };
-
-        await store.update(site.id, failed.id, () => failed);
-        return failed;
-      }
-    }
-
-    inFlight.add(lockKey);
-    const publishing: ScheduledRelease = { ...schedule, state: "publishing", error: undefined };
-
-    await store.update(site.id, publishing.id, () => publishing);
-
-    // Snapshot any overlapping working-tree files so we can restore them on failure without losing edits.
+    // The working tree's own copies of the release's files, put back should the publish fail, so no edit is lost.
     const backup = new Map<string, Buffer | null>();
+    const paths = schedule.files.map((file) => file.path);
+    let result: PublishResult;
 
     try {
+      const verdict = guard ? await guard(schedule) : true;
+
+      if (verdict !== true) {
+        const refusal = typeof verdict === "string" && verdict.trim() ? verdict.trim() : "The account that scheduled this release no longer has permission to publish it.";
+
+        return settle(site.id, schedule.id, { state: "failed", failedStep: "publish", error: refusal });
+      }
       const model = await site.model();
 
       for (const file of schedule.files) {
@@ -229,36 +265,11 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       }
 
       await writeSnapshotsToWorkingTree(site, schedule.files, model);
-      const paths = schedule.files.map((file) => file.path);
-      const result = await withAccountAuthor(schedule.author, () => site.publish({ message: schedule.message, paths }));
+      result = await withAccountAuthor(schedule.author, () => site.publish({ message: schedule.message, paths }));
 
       if (!result.ok) {
         throw new Error(result.error ?? "Publish was refused.");
       }
-
-      let deployUrl: string | undefined;
-
-      if (schedule.deployAfterPublish && options.deploySite) {
-        try {
-          const deployed = await options.deploySite(site);
-
-          if (deployed?.url) deployUrl = deployed.url;
-        } catch (deployError) {
-          log(`scheduled deploy failed for ${site.id}/${schedule.id}: ${deployError instanceof Error ? deployError.message : String(deployError)}`);
-        }
-      }
-
-      const done: ScheduledRelease = {
-        ...publishing,
-        state: "published",
-        publishedAt: now().toISOString(),
-        ...(result.commit ? { commit: result.commit } : {}),
-        ...(deployUrl ? { deployUrl } : {}),
-      };
-
-      await store.update(site.id, done.id, () => done);
-      options.events?.emit({ type: "changes.updated", siteId: site.id, paths, origin: "publish" });
-      return done;
     } catch (error) {
       // Restore overlapping working-tree files on failure so nothing is corrupted (refusing symlinks).
       for (const [relPath, bytes] of backup.entries()) {
@@ -278,17 +289,28 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
           // Best-effort rollback on failure.
         }
       }
-      const failed: ScheduledRelease = {
-        ...publishing,
-        state: "failed",
-        error: speak(saidOf(error, english(error instanceof Error ? error.message : String(error)))),
-      };
-
-      await store.update(site.id, failed.id, () => failed);
-      return failed;
-    } finally {
-      inFlight.delete(lockKey);
+      return settle(site.id, schedule.id, { state: "failed", failedStep: "publish", error: sentenceOf(error) });
     }
+    options.events?.emit({ type: "changes.updated", siteId: site.id, paths, origin: "publish" });
+    let deployUrl: string | undefined;
+
+    if (schedule.deployAfterPublish && options.deploySite) {
+      try {
+        const deployed = await options.deploySite(site);
+
+        if (deployed?.url) deployUrl = deployed.url;
+      } catch (deployError) {
+        log(`scheduled deploy failed for ${site.id}/${schedule.id}: ${deployError instanceof Error ? deployError.message : String(deployError)}`);
+      }
+    }
+    return settle(site.id, schedule.id, {
+      state: "published",
+      publishedAt: now().toISOString(),
+      error: undefined,
+      failedStep: undefined,
+      ...(result.commit ? { commit: result.commit } : {}),
+      ...(deployUrl ? { deployUrl } : {}),
+    });
   }
 
   return {
@@ -352,7 +374,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
         files,
       };
 
-      await store.update(site.id, schedule.id, () => schedule);
+      await change(site.id, schedule.id, () => schedule);
 
       if (input.holdOutOfWorkingTree !== false) {
         await site.discard(files.map((f) => f.path));
@@ -365,45 +387,41 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       requireLevel("publish");
       const existing = await store.get(site.id, scheduleId);
 
-      if (!existing) throw new GalleyError("not-found", say({ id: "et51zbi1", defaultMessage: "That scheduled release doesn't exist." }));
-      if (existing.state !== "scheduled" && existing.state !== "failed") {
-        throw new GalleyError("invalid", say({ id: "dfnr1lqn", defaultMessage: "Only upcoming or failed scheduled releases can be rescheduled." }));
-      }
+      if (!existing) throw missing();
       if (existing.touchesSiteSettings || existing.files.some((file) => isSiteSettingsPath(file.path))) {
         requireSiteSettings();
       }
-      let nextScheduledAt = existing.scheduledAt;
+      let scheduledAt: string | undefined;
 
       if (input.scheduledAt !== undefined) {
         const checked = normalizeFutureSchedule(input.scheduledAt, now());
 
         if (!checked.ok) throw new GalleyError("invalid", checked.message);
-        nextScheduledAt = checked.iso;
+        scheduledAt = checked.iso;
       }
-      const next: ScheduledRelease = {
-        ...existing,
-        scheduledAt: nextScheduledAt,
-        ...(input.timezone !== undefined ? { timezone: input.timezone.trim() || undefined } : {}),
-        ...(input.message !== undefined && input.message.trim() ? { message: input.message.trim() } : {}),
-        ...(input.deployAfterPublish !== undefined ? { deployAfterPublish: input.deployAfterPublish } : {}),
-        state: "scheduled",
-        error: undefined,
-      };
-
-      return store.update(site.id, next.id, () => next);
+      return change(site.id, scheduleId, (current) => {
+        if (!current) throw missing();
+        if (current.state !== "scheduled" && current.state !== "failed") {
+          throw new GalleyError("invalid", say({ id: "dfnr1lqn", defaultMessage: "Only upcoming or failed scheduled releases can be rescheduled." }));
+        }
+        return {
+          ...current,
+          ...(scheduledAt ? { scheduledAt } : {}),
+          ...(input.timezone !== undefined ? { timezone: input.timezone.trim() || undefined } : {}),
+          ...(input.message !== undefined && input.message.trim() ? { message: input.message.trim() } : {}),
+          ...(input.deployAfterPublish !== undefined ? { deployAfterPublish: input.deployAfterPublish } : {}),
+          state: "scheduled",
+          error: undefined,
+          failedStep: undefined,
+        };
+      });
     },
 
     async cancel(site, scheduleId, input = {}) {
       requireLevel("publish");
       const existing = await store.get(site.id, scheduleId);
 
-      if (!existing) throw new GalleyError("not-found", say({ id: "et51zbi1", defaultMessage: "That scheduled release doesn't exist." }));
-      if (existing.state === "published") {
-        throw new GalleyError("invalid", say({ id: "rjqfzbru", defaultMessage: "That scheduled release has already been published." }));
-      }
-      if (existing.state === "publishing") {
-        throw new GalleyError("busy", say({ id: "s747ntu6", defaultMessage: "That scheduled release is currently publishing." }));
-      }
+      if (!existing) throw missing();
       const model = await site.model();
 
       if (existing.touchesSiteSettings || existing.files.some((file) => isSiteSettingsPath(file.path))) {
@@ -416,13 +434,20 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
         );
       }
 
-      const cancelled: ScheduledRelease = { ...existing, state: "cancelled" };
+      const cancelled = await change(site.id, scheduleId, (current) => {
+        if (!current) throw missing();
+        if (current.state === "published") {
+          throw new GalleyError("invalid", say({ id: "rjqfzbru", defaultMessage: "That scheduled release has already been published." }));
+        }
+        if (current.state === "publishing") {
+          throw new GalleyError("busy", say({ id: "s747ntu6", defaultMessage: "That scheduled release is currently publishing." }));
+        }
+        return { ...current, state: "cancelled" as const };
+      });
 
-      await store.update(site.id, cancelled.id, () => cancelled);
-
-      if (input.restoreToProof !== false && existing.files.length > 0) {
-        await writeSnapshotsToWorkingTree(site, existing.files, model);
-        const paths = existing.files.map((f) => f.path);
+      if (input.restoreToProof !== false && cancelled.files.length > 0) {
+        await writeSnapshotsToWorkingTree(site, cancelled.files, model);
+        const paths = cancelled.files.map((f) => f.path);
 
         await site.changes().catch(() => undefined);
         options.events?.emit({ type: "changes.updated", siteId: site.id, paths, origin: "undo" });
@@ -435,11 +460,11 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       requireLevel("publish");
       const existing = await store.get(site.id, scheduleId);
 
-      if (!existing) throw new GalleyError("not-found", say({ id: "et51zbi1", defaultMessage: "That scheduled release doesn't exist." }));
+      if (!existing) throw missing();
       if (existing.state === "published") return existing;
-      if (existing.state === "cancelled") {
-        throw new GalleyError("invalid", say({ id: "z0yka83n", defaultMessage: "That scheduled release was cancelled." }));
-      }
+      const refused = runRefusal(existing.state);
+
+      if (refused) throw refused;
       const model = await site.model();
 
       if (existing.touchesSiteSettings || existing.files.some((file) => isSiteSettingsPath(file.path))) {
@@ -449,17 +474,32 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
         existing.files.map((file) => file.path),
         model
       );
-      return executeRelease(site, existing, runOptions);
+      const ran = await execute(
+        site,
+        scheduleId,
+        (current) => {
+          const refusal = runRefusal(current.state);
+
+          if (refusal) throw refusal;
+          return true;
+        },
+        runOptions
+      );
+
+      if (!ran) throw missing();
+      return ran;
     },
 
     async runDueForSite(site, at = now(), runOptions) {
-      const list = await store.list(site.id);
       const nowMs = at.getTime();
-      const due = list.filter((item) => item.state === "scheduled" && Date.parse(item.scheduledAt) <= nowMs);
+      const isDue = (item: ScheduledRelease) => item.state === "scheduled" && Date.parse(item.scheduledAt) <= nowMs;
       const results: ScheduledRelease[] = [];
 
-      for (const item of due) {
-        results.push(await executeRelease(site, item, runOptions));
+      for (const item of (await store.list(site.id)).filter(isDue)) {
+        // Checked again as it is claimed: cancelled or rescheduled meanwhile, it is left alone.
+        const ran = await execute(site, item.id, isDue, runOptions);
+
+        if (ran) results.push(ran);
       }
       return results;
     },
@@ -473,17 +513,44 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
         const site = await options.registry.get(siteId).catch(() => null);
 
         if (!site) continue;
-        const ran = await this.runDueForSite(site, at, runOptions).catch(() => []);
+        const ran = await this.runDueForSite(site, at, runOptions).catch((error: unknown) => {
+          log(`due releases of ${siteId} couldn't run: ${error instanceof Error ? error.message : String(error)}`);
+          return [];
+        });
 
         results.push(...ran);
       }
       return results;
     },
 
-    setupWorkflow: (site, cron) => setupScheduleWorkflow(site, cron),
+    async reconcile() {
+      const failed: ScheduledRelease[] = [];
 
-    dispose() {
-      inFlight.clear();
+      for (const siteId of await store.listAllSiteIds()) {
+        try {
+          for (const item of await store.list(siteId)) {
+            if (item.state !== "publishing") continue;
+            const settled = await change(siteId, item.id, (current) =>
+              current?.state === "publishing"
+                ? {
+                    ...current,
+                    state: "failed" as const,
+                    failedStep: "publish" as const,
+                    // i18n: Why a scheduled release failed: it was going live when the editor's server stopped or restarted. {product} is the app's name. Try again is the button beside it.
+                    error: speak(say({ id: "ntzvrgy9", defaultMessage: "{product} stopped while this was going live. Try again." }, { product: PRODUCT.name })),
+                  }
+                : null
+            );
+
+            if (settled) failed.push(settled);
+          }
+        } catch (error) {
+          log(`scheduled releases of ${siteId} couldn't be checked: ${error instanceof Error ? error.message : String(error)}`);
+        }
+      }
+      return failed;
     },
+
+    setupWorkflow: (site, cron) => setupScheduleWorkflow(site, cron),
   };
 }

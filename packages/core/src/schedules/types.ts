@@ -29,10 +29,13 @@ export interface ScheduledRelease {
   touchesSiteSettings?: boolean;
   deployAfterPublish: boolean;
   state: ScheduledReleaseState;
+  /** With state "failed": the step that failed. */
+  failedStep?: "publish" | "deploy";
   files: ScheduledFileSnapshot[];
   publishedAt?: string;
   commit?: string;
   deployUrl?: string;
+  /** Why it failed, in words for a person. */
   error?: string;
 }
 

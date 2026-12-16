@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
+import { PRODUCT } from "../../src/brand";
 import { asEngine, BUILD_MODE_REFUSAL, SITE_SETTINGS_REFUSAL, withCaller } from "../../src/install/caller";
 import { createEventBus, createSiteService } from "../../src/site";
 import { createScheduleService, isEntryLiveAt, normalizeFutureSchedule, parsePublishAt, renderScheduleWorkflow } from "../../src/schedules";
@@ -300,6 +301,36 @@ describe("ScheduleService", () => {
     }
   });
 
+  it("turns a release left publishing by a stopped server into a failed one, and a second look changes nothing", async () => {
+    const { root, home, site, events } = await makeSite();
+
+    try {
+      const target = "src/content/pages/about.md";
+
+      writeFileSync(join(root, target), `${readFileSync(join(root, target), "utf8")}\nInterrupted copy.\n`, "utf8");
+      const clock = new Date("2026-12-01T12:00:00.000Z");
+      const created = await createScheduleService({ home, events, now: () => clock }).create(site, { paths: [target], scheduledAt: "2026-12-01T13:00:00.000Z" });
+      const file = join(home, "schedules", `${site.id}.json`);
+      const stored = JSON.parse(readFileSync(file, "utf8")) as { schedules: Array<{ state: string }> };
+
+      stored.schedules[0]!.state = "publishing";
+      writeFileSync(file, JSON.stringify(stored), "utf8");
+
+      const restarted = createScheduleService({ home, events, now: () => clock });
+
+      await restarted.reconcile();
+      expect(await restarted.list(site)).toMatchObject([
+        { id: created.id, state: "failed", failedStep: "publish", error: `${PRODUCT.name} stopped while this was going live. Try again.` },
+      ]);
+      const settled = readFileSync(file, "utf8");
+
+      await restarted.reconcile();
+      expect(readFileSync(file, "utf8")).toBe(settled);
+    } finally {
+      await site.dispose();
+    }
+  });
+
   it("keeps both of two releases created at the same moment by two processes", async () => {
     const { root, home, site } = await makeSite();
 
@@ -353,6 +384,44 @@ describe("ScheduleService", () => {
       await expect(schedules.list(site)).rejects.toMatchObject({ code: "conflict" });
       expect(readFileSync(file, "utf8")).toBe(newer);
     } finally {
+      await site.dispose();
+    }
+  });
+
+  it("announces every state change of a release", async () => {
+    const { root, home, site, events } = await makeSite();
+    const seen: Array<{ siteId: string; releaseId: string; state: string }> = [];
+    const stop = events.subscribe((event) => {
+      if (event.type === "schedules.updated") seen.push({ siteId: event.siteId, releaseId: event.releaseId, state: event.state });
+    });
+
+    try {
+      const first = "src/content/pages/about.md";
+      const second = "src/content/pages/contact.md";
+      let clock = new Date("2026-12-01T12:00:00.000Z");
+      const schedules = createScheduleService({ home, events, now: () => clock });
+
+      writeFileSync(join(root, first), `${readFileSync(join(root, first), "utf8")}\nFirst.\n`, "utf8");
+      const a = await schedules.create(site, { paths: [first], scheduledAt: "2026-12-01T13:00:00.000Z" });
+
+      writeFileSync(join(root, second), `${readFileSync(join(root, second), "utf8")}\nSecond.\n`, "utf8");
+      const b = await schedules.create(site, { paths: [second], scheduledAt: "2026-12-02T13:00:00.000Z" });
+
+      await schedules.update(site, a.id, { scheduledAt: "2026-12-01T13:30:00.000Z" });
+      clock = new Date("2026-12-01T13:35:00.000Z");
+      await schedules.runDueForSite(site);
+      await schedules.cancel(site, b.id);
+
+      expect(seen).toEqual([
+        { siteId: site.id, releaseId: a.id, state: "scheduled" },
+        { siteId: site.id, releaseId: b.id, state: "scheduled" },
+        { siteId: site.id, releaseId: a.id, state: "scheduled" },
+        { siteId: site.id, releaseId: a.id, state: "publishing" },
+        { siteId: site.id, releaseId: a.id, state: "published" },
+        { siteId: site.id, releaseId: b.id, state: "cancelled" },
+      ]);
+    } finally {
+      stop();
       await site.dispose();
     }
   });

@@ -42,6 +42,7 @@ const releaseFields = {
   touchesSiteSettings: z.boolean().optional(),
   deployAfterPublish: z.boolean(),
   state: z.enum(["scheduled", "publishing", "published", "failed", "cancelled"]),
+  failedStep: z.enum(["publish", "deploy"]).optional(),
   files: z.array(
     z.object({
       path: z.string(),

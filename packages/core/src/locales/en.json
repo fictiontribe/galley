@@ -11658,6 +11658,13 @@
       "src/deploy/service.ts"
     ]
   },
+  "ntzvrgy9": {
+    "message": "{product} stopped while this was going live. Try again.",
+    "description": "Why a scheduled release failed: it was going live when the editor's server stopped or restarted. {product} is the app's name. Try again is the button beside it.",
+    "files": [
+      "src/schedules/runner.ts"
+    ]
+  },
   "nu36fdna": {
     "message": "{href}, from {source}",
     "description": "Search & AI, where what an AI agent reads came from, inside “The page’s own markdown version: {from}.” {href} is the markdown copy's address; {source} names what was read, such as “the running preview (your unpublished changes included)”.",

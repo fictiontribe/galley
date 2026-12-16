@@ -1465,6 +1465,8 @@ export type ServerEvent =
   | { type: "chat.done"; siteId: string; threadId: string; turnId: string }
   | { type: "chat.error"; siteId: string; threadId: string; turnId: string; message: string }
   | { type: "changes.updated"; siteId: string; paths: string[]; origin: ChangeOrigin }
+  /** A scheduled release was created or changed state (rescheduled, claimed, published, failed, cancelled): read GET …/schedules again. */
+  | { type: "schedules.updated"; siteId: string; releaseId: string; state: import("./schedules/types").ScheduledReleaseState }
   | { type: "preview.status"; siteId: string; status: PreviewStatus }
   | { type: "site.updated"; siteId: string }
   /**

@@ -1731,6 +1731,7 @@ export interface MessageValues {
   "ns8fv2jd": { source: MessageValue; hex: MessageValue; role: MessageValue };
   "nsljjc7a": { summary: MessageValue };
   "nteybjcs": { problem: MessageValue };
+  "ntzvrgy9": { product: MessageValue };
   "nu36fdna": { href: MessageValue; source: MessageValue };
   "nuduaisz": {};
   "nugv9rvy": {};

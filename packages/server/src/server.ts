@@ -1311,6 +1311,13 @@ export async function startServer(options: ServerOptions = {}): Promise<RunningS
         })
       : null);
 
+  // A release a stopped server left publishing would stay so for ever, every action hidden. It fails first, with Try again, before any release runs.
+  const interrupted = await services.schedules?.reconcile().catch((error: unknown) => {
+    out.log(`Scheduled releases couldn't be checked at start: ${error instanceof Error ? error.message : String(error)}`);
+    return [];
+  });
+
+  if (interrupted?.length) out.event(`${interrupted.length} scheduled release${interrupted.length === 1 ? " was" : "s were"} cut short by the last stop and now show as failed, to be tried again.`);
   // Background scheduled publishing loop: checks due releases every 15 seconds.
   const canPublishSchedule = install
     ? (schedule: import("@galley/core/schedules").ScheduledRelease): boolean | string => {
