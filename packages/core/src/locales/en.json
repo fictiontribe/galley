@@ -3218,6 +3218,12 @@
       "../server/src/app.ts"
     ]
   },
+  "dnxysh4u": {
+    "message": "This site has never been published, so this version can't go live on its own yet. Publish the site once, then try again.",
+    "files": [
+      "src/workspace/commit-version.ts"
+    ]
+  },
   "do2p9tui": {
     "message": "OpenAI says the site isn't shown in ChatGPT search answers (it may still appear as a plain link).",
     "description": "Search & AI, beside an AI crawler (OAI-SearchBot): what blocking it does, as OpenAI documents it.",
@@ -9138,6 +9144,13 @@
       "src/seo/catalog.ts"
     ]
   },
+  "l0dozhhy": {
+    "message": "{count, plural, =1 {{files} was published again after this version was made. Publishing this version would undo that, so nothing was published.} other {# files were published again after this version was made ({files}). Publishing this version would undo that, so nothing was published.}}",
+    "description": "{files} is up to three file names, comma-separated.",
+    "files": [
+      "src/workspace/commit-version.ts"
+    ]
+  },
   "l0qf4pun": {
     "message": "position on item {number}",
     "description": "Search & AI, a required detail missing from a page's breadcrumb data, in a list of property names. position is a schema.org property: keep it as it is. {number} is the item's place in the trail, from 1.",
@@ -14167,6 +14180,13 @@
       "src/install/install.ts"
     ]
   },
+  "qv3vfgwh": {
+    "message": "This site sends its changes for review, so this version can't be published directly. Nothing was changed.",
+    "description": "\"Send for review\" and \"publish directly\" are the two publishing choices (glossary: Send for review, Publish directly).",
+    "files": [
+      "src/workspace/commit-version.ts"
+    ]
+  },
   "qvbdbaum": {
     "message": "list the project's firewall rules",
     "description": "A step, after “Google Cloud couldn't”: lower case, in the infinitive.",
@@ -14508,6 +14528,13 @@
     "description": "Search & AI, under the finding that a page has no main heading.",
     "files": [
       "src/seo/rendered-checks.ts"
+    ]
+  },
+  "rbwmfc41": {
+    "message": "The site's version history changed while this version was being published, so nothing was published. Try again.",
+    "description": "Version history is the app's name for the site's saved versions (glossary).",
+    "files": [
+      "src/workspace/commit-version.ts"
     ]
   },
   "rbwr4wpw": {
@@ -16559,6 +16586,12 @@
       "src/hosting/service.ts"
     ]
   },
+  "twxrg55k": {
+    "message": "This version couldn't be published, so nothing was changed. The technical details say why.",
+    "files": [
+      "src/workspace/commit-version.ts"
+    ]
+  },
   "tx68g9sh": {
     "message": "Return address",
     "description": "Forms › Where it goes, the destination Salesforce: the label of one of its settings. Short.",
@@ -18121,6 +18154,13 @@
     "description": "One line under Vercel's name where a person picks where to put the site online.",
     "files": [
       "src/deploy/info.ts"
+    ]
+  },
+  "w6sqbk0d": {
+    "message": "This version didn't reach the code host, so nothing was published. The technical details say why.",
+    "description": "The code host is where the site's published versions are kept, such as GitHub. Said when sending a version there failed before anything changed on this computer.",
+    "files": [
+      "src/workspace/commit-version.ts"
     ]
   },
   "w6su7ede": {

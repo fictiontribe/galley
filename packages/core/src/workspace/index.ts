@@ -45,3 +45,4 @@ export { normalizeRepoPath } from "./paths";
 export { deniedReason, HISTORY_NOT_READ, isSecretsFile, mayBeShown, notReadReason, SECRETS_NOT_READ, writeRefusal } from "./policy";
 export { compareUrl, parseRemoteUrl, redactRemoteUrl, classifyPushError } from "./remote";
 export type { Identity } from "./publish";
+export type { CommitVersionInput, CommitVersionResult, VersionFile } from "./commit-version";
