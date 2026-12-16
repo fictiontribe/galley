@@ -5,6 +5,20 @@
  * the commit and says why in plain words. Pull-request mode builds its commit
  * in a temporary index and never checks anything out, so the user's other
  * pending changes are never touched, stashed or put at risk.
+ *
+ * Versions are committed three ways:
+ * - Publishing directly from Proof uses `git commit --only`: its input really
+ *   is the working copy, and it runs the site's own git hooks.
+ * - Pull-request mode stages the working copy into a temporary index
+ *   (`treeFrom`) and commits with `commitTree`.
+ * - An approved version (commit-version.ts) is built from given bytes in a
+ *   temporary index the same way, and the branch is moved to it. The working
+ *   copy is never written, so later edits stay pending.
+ *
+ * The last two run none of the site's commit hooks. Pushing either still runs
+ * the site's pre-push hook: `git push` runs it on a local install, and on a
+ * hosted install the editor runs it before sending the version from its own
+ * copy of the repository, and sends nothing if it fails (install/copy.ts).
  */
 import { randomBytes } from "node:crypto";
 import { existsSync, lstatSync } from "node:fs";
@@ -16,7 +30,7 @@ import { GalleyError } from "../errors";
 import { isSiteSettingsPath, requireSiteSettings } from "../install/caller";
 import type { ChangeOrigin, GitStatus, HistoryEntry, PublishConfig, PublishRequest, PublishResult } from "../types";
 import type { PendingStatus } from "./changes";
-import { GIT_NETWORK_TIMEOUT_MS, siteRemoteFor, splitNul, type Git, type RepoInfo } from "./git";
+import { GIT_NETWORK_TIMEOUT_MS, siteRemoteFor, splitNul, type Git, type GitResult, type RepoInfo } from "./git";
 import { normalizeRepoPath } from "./paths";
 import { deniedReason, isSecretsFile } from "./policy";
 import { cutKeptKeys, cutKeyShapes } from "./key-shapes";
@@ -55,8 +69,8 @@ export interface RepoHost {
 const TRAILER = `${PRODUCT.commitTrailer}: 1`;
 const TRAILER_LINE = new RegExp(`^${PRODUCT.commitTrailer}:\\s*\\S+\\s*$`, "m");
 const PUBLISHER_LINE = new RegExp(`^${PRODUCT.publisherTrailer}: (.+)$`);
-/** Either trailer, however it is written: git reads their names in any letter case. */
-const OWN_TRAILERS = new RegExp(`^[^\\S\\r\\n]*(?:${PRODUCT.commitTrailer}|${PRODUCT.publisherTrailer})[^\\S\\r\\n]*:.*$`, "gim");
+/** Any of the editor's trailers, however it is written: git reads their names in any letter case. */
+const OWN_TRAILERS = new RegExp(`^[^\\S\\r\\n]*(?:${PRODUCT.commitTrailer}|${PRODUCT.publisherTrailer}|${PRODUCT.entryTrailer})[^\\S\\r\\n]*:.*$`, "gim");
 const HOOK_TIMEOUT_MS = 5 * 60_000;
 /**
  * Bringing fetched versions into the files is local work with no network in
@@ -86,7 +100,7 @@ const NO_BACKGROUND_WORK = ["maintenance.auto=false", "gc.auto=0"];
  * of those is a moment for the site's own programs. Publishing itself still
  * runs the site's checks.
  */
-const NO_HOOKS = [...NO_BACKGROUND_WORK, "core.hooksPath=/dev/null"];
+export const NO_HOOKS = [...NO_BACKGROUND_WORK, "core.hooksPath=/dev/null"];
 const CHUNK = 200;
 
 export const NOT_A_REPO = say({
@@ -94,7 +108,7 @@ export const NOT_A_REPO = say({
   defaultMessage:
     "This folder isn't set up for publishing yet, so there's nowhere to publish to. Nothing was changed, and you can still edit and preview. A developer can connect it to a code host.",
 });
-const DETACHED = say({
+export const DETACHED = say({
   id: "n0ah974z",
   defaultMessage:
     "The site is showing an older version right now, so there's nowhere to publish. Your edits are safe. Ask a developer to switch it back to the latest version, then try again.",
@@ -104,7 +118,7 @@ const DETACHED_BRING_IN = say({
   defaultMessage:
     "The site is showing an older version right now, so newer versions have nowhere to go. Your edits are safe. Ask a developer to switch it back to the latest version, then try again.",
 });
-const BEHIND = say({
+export const BEHIND = say({
   id: "qfx68fyd",
   defaultMessage:
     "The repository has newer versions than this copy, so nothing was published and nothing was overwritten. Your edits are safe. Get the latest versions, then publish again.",
@@ -117,7 +131,7 @@ const UNDO_BEHIND = say({ id: "xv2nlpz8", defaultMessage: "The repository has ne
  * "get the latest", it is to discard those changes first. Each message that
  * has discarding as the way on says how Proof helps first, in the same words.
  */
-function behindWithChangesInTheWay(paths: string[]): Said {
+export function behindWithChangesInTheWay(paths: string[]): Said {
   // i18n: {files} is up to three file names, comma-separated; {product} is the editor's name. Proof is the screen of changes waiting to be published (glossary).
   return say(
     {
@@ -129,17 +143,19 @@ function behindWithChangesInTheWay(paths: string[]): Said {
   );
 }
 
-/** "Publishing goes to one line of work, the site is on another" — the names are for whoever fixes it. */
+export const WRONG_LINE = say({
+  id: "fdnb1rqf",
+  defaultMessage:
+    "The site is set to publish from a different copy of its history than the one open now, so nothing was published. Your edits are safe. Ask a developer to switch it back, or change where publishing goes in the site settings.",
+});
+
+/** "Publishing goes to one line of work, the site is on another": the names are for whoever fixes it. */
+export function wrongLineDetail(configured: string, current: string): string {
+  return `publish.branch is “${configured}”; the checkout is on “${current}”.`;
+}
+
 function wrongLine(configured: string, current: string): PublishResult {
-  return failure(
-    [],
-    say({
-      id: "fdnb1rqf",
-      defaultMessage:
-        "The site is set to publish from a different copy of its history than the one open now, so nothing was published. Your edits are safe. Ask a developer to switch it back, or change where publishing goes in the site settings.",
-    }),
-    `publish.branch is “${configured}”; the checkout is on “${current}”.`
-  );
+  return failure([], WRONG_LINE, wrongLineDetail(configured, current));
 }
 
 /** A publish that didn't happen, its sentence said in the language of whoever asked. */
@@ -153,7 +169,7 @@ function nothingToPublish(files: string[], error: Said): PublishResult {
 }
 
 /** Paths never committed by the app, whatever the user selects: secrets and installed packages. */
-function neverPublish(path: string): boolean {
+export function neverPublish(path: string): boolean {
   const lower = path.toLowerCase().split("/");
 
   return lower.includes(".git") || lower.includes("node_modules") || isSecretsFile(path);
@@ -176,7 +192,7 @@ function authorArg(identity: Identity): string {
  * editor's own trailers (those say who published, so only the editor writes
  * them), and without control characters, which nobody sees.
  */
-function plainNote(note: string): string {
+export function plainNote(note: string): string {
   return note
     .replace(/\r\n?/g, "\n")
     .replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, "")
@@ -198,15 +214,16 @@ function publisherName(person: Identity): string {
 
 /**
  * The message as it is committed: the note, then a last paragraph of the
- * editor's own. The note can't speak for it: any such line in it is left out,
- * and a name is one line by construction (tidyName).
+ * editor's own, ending with `after` (more of the editor's trailers). The note
+ * can't speak for it: any such line in it is left out, and a name is one line
+ * by construction (tidyName).
  */
-function withTrailer(message: string, identity: Recorded): string {
+export function withTrailer(message: string, identity: Recorded, after: string[] = []): string {
   const { person } = identity;
   const same = person && person.name === identity.name && person.email === identity.email;
   const publisher = person && !same ? publisherName(person) : "";
 
-  return [plainNote(message), "", TRAILER, ...(publisher ? [`${PRODUCT.publisherTrailer}: ${publisher}`] : [])].join("\n");
+  return [plainNote(message), "", TRAILER, ...(publisher ? [`${PRODUCT.publisherTrailer}: ${publisher}`] : []), ...after].join("\n");
 }
 
 /**
@@ -255,15 +272,18 @@ async function composeMessage(
 }
 
 /** Run a path-taking git command in chunks so a big selection cannot exceed the argument limit. */
-async function runChunked(
+export async function runChunked(
   repo: Git,
   args: string[],
   paths: string[],
-  options: { env?: Record<string, string>; allowFailure?: boolean } = {}
-): Promise<void> {
+  options: { env?: Record<string, string>; allowFailure?: boolean; config?: string[] } = {}
+): Promise<GitResult[]> {
+  const results: GitResult[] = [];
+
   for (let i = 0; i < paths.length; i += CHUNK) {
-    await repo.run([...args, "--", ...paths.slice(i, i + CHUNK)], options);
+    results.push(await repo.run([...args, "--", ...paths.slice(i, i + CHUNK)], options));
   }
+  return results;
 }
 
 /**
@@ -272,7 +292,7 @@ async function runChunked(
  * `rm --cached --ignore-unmatch`, which also copes with a deletion the user
  * already staged (where `add` would fail with "did not match").
  */
-async function stagePaths(repo: Git, root: string, paths: string[], env?: Record<string, string>): Promise<void> {
+async function stagePaths(repo: Git, root: string, paths: string[], index?: TemporaryIndex): Promise<void> {
   // lstat, not exists: a symlink is staged as a link even when its target is missing.
   const onDisk = (p: string) => {
     try {
@@ -285,17 +305,56 @@ async function stagePaths(repo: Git, root: string, paths: string[], env?: Record
   const present = paths.filter(onDisk);
   const gone = paths.filter((p) => !present.includes(p));
 
-  await runChunked(repo, ["add", "-A"], present, { env });
-  await runChunked(repo, ["rm", "--cached", "-r", "-q", "--ignore-unmatch"], gone, { env });
+  await runChunked(repo, ["add", "-A"], present, index);
+  await runChunked(repo, ["rm", "--cached", "-r", "-q", "--ignore-unmatch"], gone, index);
 }
 
-function operationInProgress(info: RepoInfo): boolean {
+/** How every git step on a temporary index runs: pointed at it, with none of the site's hooks. */
+export interface TemporaryIndex {
+  env: Record<string, string>;
+  config: string[];
+}
+
+/**
+ * The tree of `parent` with what `stage` puts in a temporary index on top
+ * (`index` is the options for every git step on it), so the real index and
+ * the files on disk are never touched.
+ */
+export async function treeFrom(repo: Git, parent: string, stage: (index: TemporaryIndex) => Promise<void>): Promise<string> {
+  const indexFile = join(tmpdir(), `${PRODUCT.slug}-index-${randomBytes(6).toString("hex")}`);
+  const index: TemporaryIndex = { env: { GIT_INDEX_FILE: indexFile }, config: NO_HOOKS };
+
+  try {
+    await repo.run(["read-tree", parent], index);
+    await stage(index);
+    return (await repo.run(["write-tree"], index)).text.trim();
+  } finally {
+    await rm(indexFile, { force: true });
+    await rm(`${indexFile}.lock`, { force: true });
+  }
+}
+
+/** A version of `tree` on top of `parent`, made by `author` as author and committer. Runs no hooks. */
+export async function commitTree(repo: Git, tree: string, parent: string, author: Identity, message: string): Promise<string> {
+  const name = cleanIdentityPart(author.name);
+  const email = cleanIdentityPart(author.email);
+  const made = await repo.run(["commit-tree", tree, "-p", parent, "-m", message], {
+    env: { GIT_AUTHOR_NAME: name, GIT_AUTHOR_EMAIL: email, GIT_COMMITTER_NAME: name, GIT_COMMITTER_EMAIL: email },
+  });
+
+  return made.text.trim();
+}
+
+export function operationInProgress(info: RepoInfo): boolean {
   return ["MERGE_HEAD", "REVERT_HEAD", "CHERRY_PICK_HEAD", "rebase-merge", "rebase-apply"].some((name) =>
     existsSync(join(info.gitDir, name))
   );
 }
 
-const IN_PROGRESS =
+/** Changes staged by hand are in the way. */
+export const PREPARED_OUTSIDE = say({ id: "dd0zars7", defaultMessage: "Some changes were prepared for publishing outside the app. Publish or discard them first, then try again." });
+
+export const IN_PROGRESS =
   say({ id: "fsfiiqsd", defaultMessage: "The site's version history is in the middle of another operation that was started outside the app. Finish or cancel it there, then try again." });
 
 function sitePath(info: RepoInfo, repoPath: string): string | null {
@@ -327,7 +386,7 @@ function assertSafeGitRef(kind: "remote" | "branch", value: string): void {
   }
 }
 
-async function remoteFor(repo: Git, config: PublishConfig): Promise<string | null> {
+export async function remoteFor(repo: Git, config: PublishConfig): Promise<string | null> {
   if (!config.remote || !isSafeGitRef(config.remote)) return null;
   const remotes = await repo.remotes();
 
@@ -340,7 +399,7 @@ interface PushOutcome {
   detail?: string;
 }
 
-async function push(repo: Git, remote: string, source: string, target: string, options: { newBranch?: boolean } = {}): Promise<PushOutcome> {
+export async function push(repo: Git, remote: string, source: string, target: string, options: { newBranch?: boolean; localRef?: string } = {}): Promise<PushOutcome> {
   assertSafeGitRef("remote", remote);
   assertSafeGitRef("branch", target);
   const via = siteRemoteFor(repo.root);
@@ -353,7 +412,7 @@ async function push(repo: Git, remote: string, source: string, target: string, o
 
     if (resolved.code !== 0 || !commit) return { pushed: false, pushError: speak(classifyPushError("", false)), detail: `${source} isn't a version` };
     const info = await repo.info();
-    const localRef = source === "HEAD" ? `refs/heads/${(await repo.currentBranch()) ?? target}` : source;
+    const localRef = options.localRef ?? (source === "HEAD" ? `refs/heads/${(await repo.currentBranch()) ?? target}` : source);
 
     return via.push({ top: info?.topLevel ?? repo.root, remote, branch: target, commit, localRef, newBranch: options.newBranch === true });
   }
@@ -393,7 +452,7 @@ async function fetchInto(repo: Git, remote: string, branch: string, ref: string)
  * 0 when it can't tell (offline, the branch isn't there yet): the push then
  * reports whatever is wrong.
  */
-async function behindRemote(repo: Git, remote: string, branch: string): Promise<number> {
+export async function behindRemote(repo: Git, remote: string, branch: string): Promise<number> {
   if (!isSafeGitRef(remote) || !isSafeGitRef(branch)) return 0;
   const fetched = await fetchInto(repo, remote, branch, `refs/remotes/${remote}/${branch}`);
 
@@ -521,26 +580,8 @@ async function publishPullRequest(
     return failure(files, say({ id: "cuf0ela1", defaultMessage: "Sending for review needs the site to be connected to a code host, and this one isn't. Publish directly instead, or ask a developer to connect it." }));
   }
   const base = config.branch || currentBranch;
-  const indexFile = join(tmpdir(), `${PRODUCT.slug}-index-${randomBytes(6).toString("hex")}`);
-  const indexEnv = { GIT_INDEX_FILE: indexFile };
-  let commit: string;
-
-  try {
-    await repo.run(["read-tree", "HEAD"], { env: indexEnv });
-    await stagePaths(repo, host.root, files, indexEnv);
-    const tree = (await repo.run(["write-tree"], { env: indexEnv })).text.trim();
-    const name = cleanIdentityPart(identity.name);
-    const email = cleanIdentityPart(identity.email);
-
-    commit = (
-      await repo.run(["commit-tree", tree, "-p", head, "-m", message], {
-        env: { GIT_AUTHOR_NAME: name, GIT_AUTHOR_EMAIL: email, GIT_COMMITTER_NAME: name, GIT_COMMITTER_EMAIL: email },
-      })
-    ).text.trim();
-  } finally {
-    await rm(indexFile, { force: true });
-    await rm(`${indexFile}.lock`, { force: true });
-  }
+  const tree = await treeFrom(repo, head, (index) => stagePaths(repo, host.root, files, index));
+  const commit = await commitTree(repo, tree, head, identity, message);
   const subject = message.split("\n")[0] ?? "";
   let branchName = `${PRODUCT.slug}/${kebab(subject) || "update"}-${commit.slice(0, 7)}`;
   const valid = await repo.run(["check-ref-format", "--branch", branchName], { allowFailure: true, readOnly: true });
@@ -646,7 +687,7 @@ export async function history(host: RepoHost, limit = 50): Promise<HistoryEntry[
     const names = fields.slice(6).join("\x1f");
     const viaGalley = TRAILER_LINE.test(body);
     const { publisher, message: said } = readPublisher(body);
-    const message = said.replace(new RegExp(`^${PRODUCT.commitTrailer}:.*$`, "gm"), "").trim();
+    const message = said.replace(new RegExp(`^(?:${PRODUCT.commitTrailer}|${PRODUCT.entryTrailer}):.*$`, "gm"), "").trim();
 
     entries.push({
       commit,
@@ -719,9 +760,7 @@ export async function revert(host: RepoHost, commit: string, config: PublishConf
   }
   const staged = await repo.run(["diff", "--cached", "--quiet"], { allowFailure: true, readOnly: true });
 
-  if (staged.code !== 0) {
-    return failure([], say({ id: "dd0zars7", defaultMessage: "Some changes were prepared for publishing outside the app. Publish or discard them first, then try again." }));
-  }
+  if (staged.code !== 0) return failure([], PREPARED_OUTSIDE);
   if (waiting) return { ...failure(touched, UNDO_BEHIND), behind: true };
   const subject = (await repo.run(["log", "-1", "--format=%s", full], { readOnly: true })).text.trim();
   const applied = await repo.run(["revert", "--no-commit", full], { allowFailure: true });
@@ -815,13 +854,14 @@ async function compareRef(repo: Git, branch: string | null, upstream: { ref: str
   return known.code === 0 ? source.ref : null;
 }
 
-const SEPARATE_WAYS = say({
+export const SEPARATE_WAYS = say({
   id: "gwuvozb7",
   defaultMessage:
     "This copy and the repository have gone separate ways: each has published versions the other doesn't, so newer versions can't come in by themselves. Your edits are safe. Someone who knows the repository needs to bring the two together.",
 });
 
-function fileList(paths: string[]): string {
+/** Up to three file names, for a sentence. */
+export function fileList(paths: string[]): string {
   const names = paths.slice(0, 3).map((p) => p.slice(p.lastIndexOf("/") + 1));
 
   return `${names.join(", ")}${paths.length > 3 ? ", …" : ""}`;
@@ -843,8 +883,8 @@ function changesInTheWay(paths: string[]): Said {
   );
 }
 
-/** Of the files with unpublished changes here, the ones the versions at `compare` change too (site-relative, sorted). */
-async function changedThereToo(repo: Git, info: RepoInfo, compare: string, pending: Map<string, PendingStatus>): Promise<string[]> {
+/** Of the `pending` files (unpublished changes here, or a version's own), the ones the versions at `compare` change too (site-relative, sorted). */
+export async function changedThereToo(repo: Git, info: RepoInfo, compare: string, pending: { has(path: string): boolean }): Promise<string[]> {
   const changed = await repo.run(["diff", "--name-only", "-z", "--no-renames", "HEAD", compare], { allowFailure: true, readOnly: true });
 
   return splitNul(changed.text)

@@ -84,6 +84,11 @@ export function startSync(): void {
     void settleChanges(event.siteId);
   });
 
+  // A scheduled release was made or changed state, here or by the server's scheduler on its own.
+  subscribe("schedules.updated", (event) => {
+    invalidate(keys.schedules(event.siteId));
+  });
+
   subscribe("site.updated", (event) => {
     if (useSite.getState().siteId === event.siteId) void useSite.getState().refresh();
     invalidate(["site", event.siteId]);

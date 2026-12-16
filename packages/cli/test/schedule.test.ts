@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
+import { createPeople, openInstallState, withCaller } from "@galley/core/install";
 import { createScheduleService } from "@galley/core/schedules";
 import { openSingleSite } from "@galley/server";
 import type { Io } from "../src/io";
@@ -94,5 +95,47 @@ describe("galley schedule", () => {
     expect(ran.ran[0]!.state).toBe("published");
     expect(ran.ran[0]!.commit).toBeTruthy();
     expect(readFileSync(join(root, target), "utf8")).toBe(updatedText);
+  }, 30_000);
+
+  it("refuses with --run-due a release whose account may no longer publish, as the server does", async () => {
+    const root = join(tmp, "site-revoked");
+    const home = join(tmp, "home-revoked");
+
+    cpSync(starter, root, { recursive: true, filter: (src) => !["node_modules", ".astro", "dist"].includes(basename(src)) });
+    const git = (...args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8" });
+
+    git("init", "-q");
+    git("symbolic-ref", "HEAD", "refs/heads/main");
+    git("config", "user.name", "CLI Schedule Test");
+    git("config", "user.email", "cli-sched@example.invalid");
+    git("add", "-A");
+    git("commit", "-q", "-m", "Initial");
+
+    const people = createPeople(await openInstallState(home));
+    const sam = (await people.createOwner({ password: "correct horse battery staple", name: "Sam Owner", email: "sam@example.com" })).id;
+    const ed = (await people.useLink((await people.invite(sam, { email: "ed@example.com", role: "editor" })).link.code, { password: "correct horse battery staple", name: "Ed Editor" })).account.id;
+    const target = "src/content/pages/about.md";
+
+    writeFileSync(join(root, target), `${readFileSync(join(root, target), "utf8")}\nEd's scheduled release.\n`, "utf8");
+    const engine = await openSingleSite({ root, home, watch: false });
+
+    try {
+      const pastClock = new Date("2020-01-01T00:00:00.000Z");
+
+      await withCaller({ accountId: ed, role: "editor" }, () =>
+        createScheduleService({ home, now: () => pastClock }).create(engine.site, { message: "Ed's release", paths: [target], scheduledAt: "2020-01-02T00:00:00.000Z" })
+      );
+    } finally {
+      await engine.dispose();
+    }
+    await people.change(sam, ed, { disabled: true });
+
+    const runIo = testIo(home, tmp);
+
+    expect(await main(["schedule", root, "--run-due", "--json"], runIo)).toBe(1);
+    const ran = JSON.parse(runIo.stdout.join("\n")) as { ran: Array<{ state: string; error?: string }> };
+
+    expect(ran.ran).toMatchObject([{ state: "failed", error: "The account that scheduled this release is no longer active." }]);
+    expect(git("log", "-1", "--format=%s").trim()).toBe("Initial");
   }, 30_000);
 });

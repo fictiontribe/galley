@@ -1,14 +1,16 @@
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { PRODUCT } from "../../src/brand";
+import { GalleyError } from "../../src/errors";
 import { asEngine, BUILD_MODE_REFUSAL, SITE_SETTINGS_REFUSAL, withCaller } from "../../src/install/caller";
 import { createEventBus, createSiteService } from "../../src/site";
 import { createScheduleService, isEntryLiveAt, normalizeFutureSchedule, parsePublishAt, renderScheduleWorkflow } from "../../src/schedules";
 import { withAccountAuthor } from "../../src/workspace/author";
-import { englishOf } from "../../src/messages/said";
+import { english, englishOf } from "../../src/messages/said";
 
 const starter = fileURLToPath(new URL("../../../../starters/astro-starter", import.meta.url));
 const dirs: string[] = [];
@@ -296,6 +298,329 @@ describe("ScheduleService", () => {
       expect(published[0]!.state).toBe("published");
       expect(git("log", "-1", "--format=%an <%ae>").trim()).toBe("Maya Editor <maya@example.org>");
     } finally {
+      await site.dispose();
+    }
+  });
+
+  it("turns a release left publishing by a stopped server into a failed one, and a second look changes nothing", async () => {
+    const { root, home, site, events } = await makeSite();
+
+    try {
+      const target = "src/content/pages/about.md";
+
+      writeFileSync(join(root, target), `${readFileSync(join(root, target), "utf8")}\nInterrupted copy.\n`, "utf8");
+      const clock = new Date("2026-12-01T12:00:00.000Z");
+      const created = await createScheduleService({ home, events, now: () => clock }).create(site, { paths: [target], scheduledAt: "2026-12-01T13:00:00.000Z" });
+      const file = join(home, "schedules", `${site.id}.json`);
+      const stored = JSON.parse(readFileSync(file, "utf8")) as { schedules: Array<{ state: string }> };
+
+      stored.schedules[0]!.state = "publishing";
+      writeFileSync(file, JSON.stringify(stored), "utf8");
+
+      const restarted = createScheduleService({ home, events, now: () => clock });
+
+      await restarted.reconcile();
+      expect(await restarted.list(site)).toMatchObject([
+        { id: created.id, state: "failed", failedStep: "publish", error: `${PRODUCT.name} stopped while this was going live. Try again.` },
+      ]);
+      const settled = readFileSync(file, "utf8");
+
+      await restarted.reconcile();
+      expect(readFileSync(file, "utf8")).toBe(settled);
+    } finally {
+      await site.dispose();
+    }
+  });
+
+  it("finds a release whose changes were published just before a stop already published on Try again, and only deploys it", async () => {
+    const { root, home, site, events, git } = await makeSite();
+
+    try {
+      const target = "src/content/pages/about.md";
+      const released = `${readFileSync(join(root, target), "utf8")}\nRelease copy.\n`;
+
+      writeFileSync(join(root, target), released, "utf8");
+      const clock = new Date("2026-12-01T12:00:00.000Z");
+      const retries: boolean[] = [];
+      const deploySite = async (_site: unknown, { retry }: { retry: boolean }) => {
+        retries.push(retry);
+        return { url: "https://example.pages.dev" };
+      };
+      const created = await createScheduleService({ home, events, now: () => clock }).create(site, { message: "Launch", paths: [target], scheduledAt: "2026-12-01T13:00:00.000Z", deployAfterPublish: true });
+
+      writeFileSync(join(root, target), released, "utf8");
+      git("commit", "-qam", "Launch");
+      const head = git("rev-parse", "HEAD").trim();
+      const file = join(home, "schedules", `${site.id}.json`);
+      const stored = JSON.parse(readFileSync(file, "utf8")) as { schedules: Array<{ state: string }> };
+
+      stored.schedules[0]!.state = "publishing";
+      writeFileSync(file, JSON.stringify(stored), "utf8");
+      const restarted = createScheduleService({ home, events, now: () => clock, deploySite });
+
+      await restarted.reconcile();
+      expect(await restarted.list(site)).toMatchObject([{ id: created.id, state: "failed", failedStep: "publish" }]);
+      const again = await restarted.runNow(site, created.id);
+
+      expect(again).toMatchObject({ state: "published", commit: head, deployUrl: "https://example.pages.dev" });
+      expect(again.error).toBeUndefined();
+      // Nothing was published by this run, so the site's own deploy after a publish didn't run for it.
+      expect(retries).toEqual([true]);
+      expect(git("rev-list", "--count", "HEAD").trim()).toBe("2");
+    } finally {
+      await site.dispose();
+    }
+  });
+
+  it("at a server's start, records a release whose changes were published just before a stop as published, or failed at its deploy when it was to deploy", async () => {
+    const { root, home, site, events, git } = await makeSite();
+
+    try {
+      const quiet = "src/content/pages/about.md";
+      const deployed = "src/content/pages/contact.md";
+      const cut = "src/content/pages/index.md";
+      const contents = new Map<string, string>();
+
+      for (const path of [quiet, deployed, cut]) {
+        contents.set(path, `${readFileSync(join(root, path), "utf8")}\nRelease copy.\n`);
+        writeFileSync(join(root, path), contents.get(path)!, "utf8");
+      }
+      const clock = new Date("2026-12-01T12:00:00.000Z");
+      let deploys = 0;
+      const deploySite = async () => {
+        deploys += 1;
+        return { url: "https://example.pages.dev" };
+      };
+      const first = createScheduleService({ home, events, now: () => clock });
+      const a = await first.create(site, { paths: [quiet], scheduledAt: "2026-12-01T13:00:00.000Z", deployAfterPublish: false });
+      const b = await first.create(site, { paths: [deployed], scheduledAt: "2026-12-01T13:00:00.000Z", deployAfterPublish: true });
+      const c = await first.create(site, { paths: [cut], scheduledAt: "2026-12-01T13:00:00.000Z", deployAfterPublish: false });
+
+      for (const path of [quiet, deployed]) writeFileSync(join(root, path), contents.get(path)!, "utf8");
+      git("add", quiet, deployed);
+      git("commit", "-qm", "Launch");
+      const head = git("rev-parse", "HEAD").trim();
+      const file = join(home, "schedules", `${site.id}.json`);
+      const stored = JSON.parse(readFileSync(file, "utf8")) as { schedules: Array<{ state: string }> };
+
+      for (const item of stored.schedules) item.state = "publishing";
+      writeFileSync(file, JSON.stringify(stored), "utf8");
+      const restarted = createScheduleService({ home, events, now: () => clock, deploySite, registry: { get: async (id) => (id === site.id ? site : null) } });
+      const stopped = `${PRODUCT.name} stopped while this was going live. Try again.`;
+
+      await restarted.reconcile();
+      const byId = new Map((await restarted.list(site)).map((item) => [item.id, item]));
+
+      expect(byId.get(a.id)).toMatchObject({ state: "published", commit: head, publishedAt: clock.toISOString() });
+      expect(byId.get(a.id)!.failedStep).toBeUndefined();
+      expect(byId.get(b.id)).toMatchObject({ state: "failed", failedStep: "deploy", commit: head, error: stopped });
+      expect(byId.get(c.id)).toMatchObject({ state: "failed", failedStep: "publish", error: stopped });
+      expect(deploys).toBe(0);
+      expect(await restarted.runNow(site, b.id)).toMatchObject({ state: "published", commit: head, deployUrl: "https://example.pages.dev" });
+      expect(deploys).toBe(1);
+    } finally {
+      await site.dispose();
+    }
+  });
+
+  it("leaves a release this process is publishing alone when it settles releases a stop left publishing", async () => {
+    const { root, home, site, events } = await makeSite();
+
+    try {
+      const target = "src/content/pages/about.md";
+
+      writeFileSync(join(root, target), `${readFileSync(join(root, target), "utf8")}\nRelease copy.\n`, "utf8");
+      let clock = new Date("2026-12-01T12:00:00.000Z");
+      let allow!: (verdict: boolean) => void;
+      const verdict = new Promise<boolean>((resolve) => {
+        allow = resolve;
+      });
+      const schedules = createScheduleService({ home, events, now: () => clock, canPublishSchedule: () => verdict });
+      const created = await schedules.create(site, { paths: [target], scheduledAt: "2026-12-01T13:00:00.000Z" });
+
+      clock = new Date("2026-12-01T13:05:00.000Z");
+      const running = schedules.runDueForSite(site);
+
+      await vi.waitFor(async () => expect(await schedules.list(site)).toMatchObject([{ state: "publishing" }]));
+      expect(await schedules.reconcile()).toEqual([]);
+      expect(await schedules.list(site)).toMatchObject([{ state: "publishing" }]);
+      allow(true);
+      expect(await running).toMatchObject([{ id: created.id, state: "published" }]);
+    } finally {
+      await site.dispose();
+    }
+  });
+
+  it("shows no earlier failure while a release is publishing again", async () => {
+    const { root, home, site, events } = await makeSite();
+
+    try {
+      const target = "src/content/pages/about.md";
+
+      writeFileSync(join(root, target), `${readFileSync(join(root, target), "utf8")}\nRelease copy.\n`, "utf8");
+      let clock = new Date("2026-12-01T12:00:00.000Z");
+      let verdict: Promise<boolean | string> = Promise.resolve("The account that scheduled this release is no longer active.");
+      const schedules = createScheduleService({ home, events, now: () => clock, canPublishSchedule: () => verdict });
+      const created = await schedules.create(site, { paths: [target], scheduledAt: "2026-12-01T13:00:00.000Z" });
+
+      clock = new Date("2026-12-01T13:05:00.000Z");
+      expect(await schedules.runDueForSite(site)).toMatchObject([{ state: "failed", failedStep: "publish", error: "The account that scheduled this release is no longer active." }]);
+      let allow!: (verdict: boolean) => void;
+
+      verdict = new Promise<boolean>((resolve) => {
+        allow = resolve;
+      });
+      const again = schedules.runNow(site, created.id);
+
+      await vi.waitFor(async () => expect(await schedules.list(site)).toMatchObject([{ state: "publishing" }]));
+      expect((await schedules.list(site))[0]!.error).toBeUndefined();
+      allow(true);
+      expect(await again).toMatchObject({ state: "published" });
+    } finally {
+      await site.dispose();
+    }
+  });
+
+  it("keeps both of two releases created at the same moment by two processes", async () => {
+    const { root, home, site } = await makeSite();
+
+    try {
+      const first = "src/content/pages/about.md";
+      const second = "src/content/pages/contact.md";
+
+      for (const path of [first, second]) writeFileSync(join(root, path), `${readFileSync(join(root, path), "utf8")}\nScheduled copy.\n`, "utf8");
+      const clock = new Date("2026-12-01T12:00:00.000Z");
+      const author = { name: "Maya Editor", email: "maya@example.org" };
+      const pending = await site.changes();
+      // The site answers at once, so both creates reach the store together instead of one git read apart.
+      const quick = { ...site, changes: async () => pending };
+      const [a, b] = await withAccountAuthor(author, () =>
+        Promise.all([
+          createScheduleService({ home, now: () => clock }).create(quick, { paths: [first], scheduledAt: "2026-12-02T12:00:00.000Z", holdOutOfWorkingTree: false }),
+          createScheduleService({ home, now: () => clock }).create(quick, { paths: [second], scheduledAt: "2026-12-02T12:00:00.000Z", holdOutOfWorkingTree: false }),
+        ])
+      );
+      const stored = JSON.parse(readFileSync(join(home, "schedules", `${site.id}.json`), "utf8")) as { schedules: Array<{ id: string }> };
+
+      expect(stored.schedules.map((item) => item.id).sort()).toEqual([a.id, b.id].sort());
+    } finally {
+      await site.dispose();
+    }
+  });
+
+  it("sets an unreadable store file aside and refuses, and leaves a newer version's file where it is", async () => {
+    const { home, site } = await makeSite();
+
+    try {
+      const dir = join(home, "schedules");
+      const file = join(dir, `${site.id}.json`);
+      const schedules = createScheduleService({ home });
+
+      mkdirSync(dir, { recursive: true });
+      for (const damaged of ["{ half a file", JSON.stringify({ version: 1, schedules: "none" })]) {
+        writeFileSync(file, damaged, "utf8");
+        await expect(schedules.list(site)).rejects.toMatchObject({ message: expect.stringMatching(/set aside as .+\. Nothing in it was published\.$/) });
+        expect(existsSync(file)).toBe(false);
+        const aside = readdirSync(dir).filter((name) => name.startsWith(`${site.id}.json.unreadable-`));
+
+        expect(aside.map((name) => readFileSync(join(dir, name), "utf8"))).toContain(damaged);
+        rmSync(join(dir, aside.find((name) => readFileSync(join(dir, name), "utf8") === damaged)!));
+        expect(await schedules.list(site)).toEqual([]);
+      }
+
+      const newer = JSON.stringify({ version: 2, schedules: [] });
+
+      writeFileSync(file, newer, "utf8");
+      await expect(schedules.list(site)).rejects.toMatchObject({ code: "conflict" });
+      expect(readFileSync(file, "utf8")).toBe(newer);
+    } finally {
+      await site.dispose();
+    }
+  });
+
+  it("marks a release whose deploy failed as failed at the deploy and leaves it live, and Try again only deploys", async () => {
+    const { root, home, site, events, git } = await makeSite();
+
+    try {
+      const target = "src/content/pages/about.md";
+      const released = `${readFileSync(join(root, target), "utf8")}\nRelease copy.\n`;
+
+      writeFileSync(join(root, target), released, "utf8");
+      let clock = new Date("2026-12-01T12:00:00.000Z");
+      let deployFails = true;
+      const retries: boolean[] = [];
+      const schedules = createScheduleService({
+        home,
+        events,
+        now: () => clock,
+        deploySite: async (_site, { retry }) => {
+          retries.push(retry);
+          if (deployFails) throw new GalleyError("invalid", english("The site's build failed."));
+          return { url: "https://example.pages.dev" };
+        },
+      });
+      const created = await schedules.create(site, { message: "Launch", paths: [target], scheduledAt: "2026-12-01T13:00:00.000Z", deployAfterPublish: true });
+
+      clock = new Date("2026-12-01T13:05:00.000Z");
+      const [ran] = await schedules.runDueForSite(site);
+
+      expect(ran).toMatchObject({ id: created.id, state: "failed", failedStep: "deploy", error: "The site's build failed." });
+      expect(ran!.commit).toBeTruthy();
+      expect(git("log", "-1", "--format=%s").trim()).toBe("Launch");
+      expect(readFileSync(join(root, target), "utf8")).toBe(released);
+      expect((await site.changes()).files).toHaveLength(0);
+      const refusal = { code: "invalid", message: "This release's changes are already published, in Version history. Only the live site wasn't updated, so it can't be rescheduled or put back in Proof." };
+
+      await expect(schedules.cancel(site, created.id)).rejects.toMatchObject(refusal);
+      await expect(schedules.update(site, created.id, { scheduledAt: "2026-12-02T12:00:00.000Z" })).rejects.toMatchObject(refusal);
+
+      deployFails = false;
+      const again = await schedules.runNow(site, created.id);
+
+      expect(again).toMatchObject({ state: "published", commit: ran!.commit, deployUrl: "https://example.pages.dev" });
+      expect(again.error).toBeUndefined();
+      expect(again.failedStep).toBeUndefined();
+      expect(retries).toEqual([false, true]);
+      expect(git("rev-list", "--count", "HEAD").trim()).toBe("2");
+    } finally {
+      await site.dispose();
+    }
+  });
+
+  it("announces every state change of a release", async () => {
+    const { root, home, site, events } = await makeSite();
+    const seen: Array<{ siteId: string; releaseId: string; state: string }> = [];
+    const stop = events.subscribe((event) => {
+      if (event.type === "schedules.updated") seen.push({ siteId: event.siteId, releaseId: event.releaseId, state: event.state });
+    });
+
+    try {
+      const first = "src/content/pages/about.md";
+      const second = "src/content/pages/contact.md";
+      let clock = new Date("2026-12-01T12:00:00.000Z");
+      const schedules = createScheduleService({ home, events, now: () => clock });
+
+      writeFileSync(join(root, first), `${readFileSync(join(root, first), "utf8")}\nFirst.\n`, "utf8");
+      const a = await schedules.create(site, { paths: [first], scheduledAt: "2026-12-01T13:00:00.000Z" });
+
+      writeFileSync(join(root, second), `${readFileSync(join(root, second), "utf8")}\nSecond.\n`, "utf8");
+      const b = await schedules.create(site, { paths: [second], scheduledAt: "2026-12-02T13:00:00.000Z" });
+
+      await schedules.update(site, a.id, { scheduledAt: "2026-12-01T13:30:00.000Z" });
+      clock = new Date("2026-12-01T13:35:00.000Z");
+      await schedules.runDueForSite(site);
+      await schedules.cancel(site, b.id);
+
+      expect(seen).toEqual([
+        { siteId: site.id, releaseId: a.id, state: "scheduled" },
+        { siteId: site.id, releaseId: b.id, state: "scheduled" },
+        { siteId: site.id, releaseId: a.id, state: "scheduled" },
+        { siteId: site.id, releaseId: a.id, state: "publishing" },
+        { siteId: site.id, releaseId: a.id, state: "published" },
+        { siteId: site.id, releaseId: b.id, state: "cancelled" },
+      ]);
+    } finally {
+      stop();
       await site.dispose();
     }
   });

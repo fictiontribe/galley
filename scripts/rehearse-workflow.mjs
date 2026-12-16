@@ -28,8 +28,8 @@ import { Failed, ROOT, check, createHarness, expectStatus, freePort, waitFor } f
  * @typedef {{ name: string; email: string; role: "owner" | "editor" | "contributor" }} Person
  * @typedef {{ hash: string; author: string; subject: string }} Commit
  * @typedef {{ who: Who; kind: "console error" | "page error" | "failed request" | "answer"; text: string }} Problem
- * @typedef {{ origin: string; siteId: string; people: Record<Who, Person>; page(who: Who): import("playwright-core").Page; repo: { log(): Promise<Commit[]> } }} Ctx
- * @typedef {{ name: string; run(ctx: Ctx): Promise<void> }} Step
+ * @typedef {{ origin: string; siteId: string; people: Record<Who, Person>; page(who: Who): import("playwright-core").Page; repo: { log(): Promise<Commit[]>; file(path: string): string } }} Ctx
+ * @typedef {{ name: string; run(ctx: Ctx): Promise<string | void> }} Step  What `run` returns is said after the step's name.
  */
 
 const OWNER_PASSWORD = "a long password for the owner";
@@ -47,6 +47,50 @@ function proofCounts() {
   const sidebar = document.querySelector('nav[aria-label="Site"] a[href$="/proof"] .g-nav__meta');
   const button = [...document.querySelectorAll(".app-toolbar button")].find((candidate) => candidate.textContent.trim().startsWith("Proof"));
   return { sidebar: sidebar?.textContent ?? "none", topBar: button?.querySelector(".g-count > [aria-hidden]")?.textContent ?? "none" };
+}
+
+/** A request made from a person's page, as the web app makes it: its status, its text, and the JSON (or null). */
+function call(page, method, path, body) {
+  return page.evaluate(
+    async ({ method, path, body }) => {
+      const response = await fetch(path, body === undefined ? { method } : { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      const text = await response.text();
+      let json = null;
+
+      try {
+        json = JSON.parse(text);
+      } catch {
+        json = null;
+      }
+      return { status: response.status, text, body: json };
+    },
+    { method, path, body }
+  );
+}
+
+/** The row of the scheduled release with this note, on Proof. */
+function scheduledItem(page, message) {
+  return page.locator(".scheduled-item").filter({ has: page.locator(".scheduled-item__title", { hasText: message }) });
+}
+
+/** A scheduled release's row on Proof as a person sees it, or null while there is none. */
+async function scheduledRow(page, message) {
+  const row = scheduledItem(page, message);
+
+  if ((await row.count()) === 0) return null;
+  const alert = row.getByRole("alert");
+
+  return {
+    badge: (await row.locator(".g-badge").textContent()) ?? "",
+    alert: (await alert.count()) ? await alert.locator("p").allTextContents() : null,
+    buttons: await row.locator(".scheduled-item__actions").getByRole("button").allTextContents(),
+    busy: (await row.locator("[aria-busy=true]").count()) > 0,
+  };
+}
+
+/** A row from scheduledRow in words, for a failure. */
+function shown(row) {
+  return row ? `shown as ${row.badge}${row.alert ? `, saying "${row.alert.join(" ")}"` : ""}, with ${row.buttons.join(", ") || "no buttons"}` : "missing from the Scheduled list";
 }
 
 /** @type {Step[]} */
@@ -96,6 +140,69 @@ const STEPS = [
       check(seen.sidebar === expected && seen.topBar === expected, `Proof's count is ${seen.sidebar} in the sidebar and ${seen.topBar} in the top bar, expected ${expected} in both`);
       const log = await repo.log();
       check(log.length === 1, `changes waiting in Proof reached the site's repository: ${log.map((commit) => commit.subject).join("; ")}`);
+    },
+  },
+  {
+    name: "ben-schedule-deploy-fails",
+    async run({ page, siteId, people, repo }) {
+      const cleo = page("cleo");
+      const ben = page("ben");
+      const api = `/api/sites/${siteId}`;
+      const data = "src/data/site.json";
+      const tagline = "Notes from a draughty 1930s house, as Ben left them.";
+      const message = "A new tagline from Ben";
+
+      // No access key: the deploy stops at its first step, before anything is installed, built or sent.
+      const configured = await call(cleo, "PUT", `${api}/deploy`, { target: "cloudflare", account: "0123456789abcdef0123456789abcdef", project: "sarking", autoDeploy: false });
+      check(configured.status === 200 && configured.body.config?.target === "cloudflare" && configured.body.config.autoDeploy === false, `Cleo choosing Cloudflare: ${configured.status} ${configured.text.slice(0, 300)}`);
+      const changed = await call(ben, "PATCH", `${api}/entry?path=${encodeURIComponent(data)}`, { ops: [{ op: "set", path: ["tagline"], value: tagline }] });
+      check(changed.status === 200 && changed.body.applied === 1, `Ben changing the site's tagline: ${changed.status} ${changed.text.slice(0, 300)}`);
+      const before = await repo.log();
+      // The product refuses a time less than a minute ahead.
+      const at = Date.now() + 65_000;
+      const scheduled = await call(ben, "POST", `${api}/schedules`, { paths: [data], scheduledAt: new Date(at).toISOString(), deployAfterPublish: true, message });
+      check(scheduled.status === 200 && scheduled.body.state === "scheduled" && scheduled.body.deployAfterPublish === true, `Ben scheduling the tagline: ${scheduled.status} ${scheduled.text.slice(0, 300)}`);
+      const release = async () => (await call(ben, "GET", `${api}/schedules`)).body.items.find((item) => item.id === scheduled.body.id);
+      const deployJob = async () => (await call(ben, "GET", `${api}/deploy`)).body.job;
+      let seen = null;
+
+      await ben.locator('nav[aria-label="Site"] a[href$="/proof"]').click();
+      await waitFor(async () => (seen = await scheduledRow(ben, message))?.badge === "Scheduled", 10_000, "the release in Ben's Scheduled list").catch(() => undefined);
+      check(seen?.badge === "Scheduled", `before its time, on Ben's Proof page the release is ${shown(seen)}`);
+
+      await new Promise((later) => setTimeout(later, Math.max(0, at - Date.now())));
+      let first;
+      // The server looks for due releases every 15 s.
+      await waitFor(async () => !["scheduled", "publishing"].includes((first = await release()).state), 45_000, "the release going out at its time");
+      const notLive = "These changes are published in Version history, but the live site wasn’t updated.";
+      const failed = (row) => row?.badge === "Not live yet" && row.alert?.[0] === notLive && row.buttons.includes("Try again") && !row.busy;
+
+      await waitFor(async () => failed((seen = await scheduledRow(ben, message))), 10_000, "Ben's list following the release").catch(() => undefined);
+      check(failed(seen), `on Ben's Proof page the release is ${shown(seen)}, and it is ${first.state}${first.failedStep ? ` at the ${first.failedStep}` : ""}: expected Not live yet, failed at the deploy`);
+      check(seen.alert[1]?.startsWith("Add a Cloudflare access key first.") && seen.alert[1] === first.error, `the release's alert says "${seen.alert.join(" ")}", and its reason is "${first.error}"`);
+      check(seen.buttons.length === 1, `the failed release offers ${seen.buttons.join(", ")}, expected only Try again: its changes are live`);
+      const firstJob = await deployJob();
+
+      check(firstJob?.state === "error" && firstJob.detail === seen.alert[1], `the site's last deploy: ${JSON.stringify(firstJob)}`);
+      const published = await repo.log();
+      const newOnes = published.slice(0, published.length - before.length);
+
+      check(newOnes.length === 1 && newOnes[0].subject === message && newOnes[0].author.includes(people.ben.email), `the site's repository has ${newOnes.length} new versions: ${newOnes.map((commit) => `${commit.subject} (${commit.author})`).join("; ")}`);
+      check(JSON.parse(repo.file(data)).tagline === tagline, `the published ${data} doesn't have Ben's tagline`);
+
+      await scheduledItem(ben, message).getByRole("button", { name: "Try again", exact: true }).click();
+      let secondJob;
+      await waitFor(async () => Boolean((secondJob = await deployJob()) && secondJob.id !== firstJob.id && secondJob.state !== "running"), 30_000, "a second deploy");
+      await waitFor(async () => failed((seen = await scheduledRow(ben, message))), 10_000, "Ben's list after Try again").catch(() => undefined);
+      const second = await release();
+
+      check(failed(seen) && seen.buttons.length === 1, `after Try again, on Ben's Proof page the release is ${shown(seen)}`);
+      check(second.state === "failed" && second.failedStep === "deploy" && second.error === first.error && seen.alert[1] === first.error, `after Try again the release is ${second.state} at the ${second.failedStep}, saying "${second.error}"`);
+      check(secondJob.state === "error" && secondJob.detail === first.error, `the second deploy: ${JSON.stringify(secondJob)}`);
+      const after = await repo.log();
+
+      check(after.length === published.length && after[0].hash === published[0].hash && second.commit === first.commit, `Try again published again: ${after.length - published.length} more versions`);
+      return `deploy job ${firstJob.id.slice(0, 8)} at its time, then ${secondJob.id.slice(0, 8)} on Try again, both failed`;
     },
   },
 ];
@@ -209,6 +316,9 @@ async function setup() {
             return { hash, author, subject };
           });
       },
+      file(path) {
+        return harness.git(["--git-dir", bare, "show", `main:${path}`], harness.scratch);
+      },
     },
   };
 }
@@ -229,9 +339,10 @@ function watch(page, who) {
 async function guarded(step, ctx) {
   await harness.step(step.name, async () => {
     try {
-      await step.run(ctx);
+      const said = await step.run(ctx);
       const wrong = problems.splice(0);
       check(wrong.length === 0, `in the pages:\n${wrong.map((problem) => `  ${problem.who}, ${problem.kind}: ${problem.text}`).join("\n")}`);
+      return said;
     } catch (error) {
       const shots = join(harness.scratch, "screenshots");
       const open = Object.entries(pages);

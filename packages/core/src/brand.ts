@@ -17,6 +17,8 @@ export const PRODUCT = {
   commitTrailer: "Galley-Publish",
   /** Trailer beside it naming who published, when the version is recorded under the site's own author instead. */
   publisherTrailer: "Galley-Published-By",
+  /** Trailer naming the entry an approved version is of. */
+  entryTrailer: "Galley-Entry",
   /** Per-user state directory name (inside the OS home), overridable with GALLEY_HOME. */
   homeDir: ".galley",
 } as const;

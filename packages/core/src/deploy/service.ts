@@ -243,13 +243,35 @@ function mergeDeployments(local: Deployment[], remote: Deployment[] | null, limi
   return out.slice(0, limit);
 }
 
+/** The production deploy that runs once more after the one running now. */
+interface FollowUp {
+  start: StartOptions;
+  done: Promise<Deployment>;
+  resolve: (deployment: Deployment) => void;
+  reject: (error: unknown) => void;
+  listeners: Set<(job: Job) => void>;
+}
+
+function followUp(start: StartOptions): FollowUp {
+  let resolve!: FollowUp["resolve"];
+  let reject!: FollowUp["reject"];
+  const done = new Promise<Deployment>((ok, fail) => {
+    resolve = ok;
+    reject = fail;
+  });
+
+  // Not everyone who asks for it waits on it (an auto-deploy doesn't): a failure nobody waits for isn't an unhandled one.
+  done.catch(() => undefined);
+  return { start, done, resolve, reject, listeners: new Set() };
+}
+
 export function createDeployService(options: DeployServiceOptions): DeployService {
   const env = options.env ?? process.env;
   const targets = options.targets ?? builtInTargets();
   const jobs = createJobTracker(options.events);
   const doFetch = options.fetch ?? fetch;
-  /** Per site: the deploy running now, and whether a production deploy is waiting behind it. */
-  const running = new Map<string, { kind: DeployKind; job: JobHandle; done: Promise<Deployment>; again: StartOptions | null; listeners: Set<(job: Job) => void> }>();
+  /** Per site: the deploy running now, and the production deploy waiting behind it, which everyone who asked for it waits on. */
+  const running = new Map<string, { kind: DeployKind; job: JobHandle; done: Promise<Deployment>; again: FollowUp | null; listeners: Set<(job: Job) => void> }>();
   const lastJob = new Map<string, string>();
   const lastDomainJob = new Map<string, string>();
   const domainRecords = new Map<string, Map<string, DomainRecord[]>>();
@@ -510,7 +532,7 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
     }
   }
 
-  function launch(site: SiteService, config: DeployConfig, start: StartOptions): { job: JobHandle; done: Promise<Deployment>; listeners: Set<(job: Job) => void> } {
+  function launch(site: SiteService, config: DeployConfig, start: StartOptions, listeners = new Set<(job: Job) => void>()): { job: JobHandle; done: Promise<Deployment>; listeners: Set<(job: Job) => void> } {
     const label =
       start.kind !== "production"
         ? say({ id: "o9p5pa98", defaultMessage: "Making a preview link" })
@@ -520,7 +542,6 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
     // What it is for is known from its first event, so the app never reads a deploy job without it.
     const tracked = jobs.start("deploy", speak(label), { intent: start.kind === "production" ? "production" : "preview", ...(start.auto ? { automatic: true as const } : {}) });
     // Job events are rate-limited for the UI; a waiting caller (the CLI) hears every step.
-    const listeners = new Set<(job: Job) => void>();
     const job: JobHandle = {
       id: tracked.id,
       snapshot: tracked.snapshot,
@@ -555,7 +576,7 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
         throw error;
       }
     );
-    const entry = { kind: start.kind, job, done, again: null as StartOptions | null, listeners };
+    const entry = { kind: start.kind, job, done, again: null as FollowUp | null, listeners };
 
     running.set(site.id, entry);
     void done
@@ -563,10 +584,15 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
       .finally(() => {
         if (running.get(site.id) !== entry) return;
         running.delete(site.id);
-        if (entry.again) {
-          const next = entry.again;
+        const next = entry.again;
 
-          void readDeployConfig(site).then((latest) => (latest ? launch(site, latest, next) : undefined), () => undefined);
+        if (next) {
+          readDeployConfig(site)
+            .then((latest) => {
+              if (!latest) throw new DeployError("not-set-up", say({ id: "ito3rcie", defaultMessage: "This site isn't set up to go online yet. Choose a host first." }));
+              return launch(site, latest, next.start, next.listeners).done;
+            })
+            .then(next.resolve, next.reject);
         }
       });
     return { job, done, listeners };
@@ -582,9 +608,10 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
 
     if (active) {
       if (active.kind === start.kind && start.kind === "production") {
-        // A newer published version may have arrived: run once more after this one.
-        active.again = start;
-        return active;
+        // A newer published version may have arrived: run once more after this one, and wait for that run.
+        if (active.again) active.again.start = start;
+        else active.again = followUp(start);
+        return { job: active.job, done: active.again.done, listeners: active.again.listeners };
       }
       if (active.kind === start.kind) return active;
       if (active.kind === "production") throw new DeployError("busy", BUSY_LIVE);

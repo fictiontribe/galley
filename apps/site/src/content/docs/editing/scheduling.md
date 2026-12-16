@@ -28,6 +28,8 @@ Upcoming scheduled releases appear in a **Scheduled** section on both **Proof** 
 - **Reschedule** — opens a dialog to pick a new future date and time.
 - **Put back in Proof** — cancels the scheduled release and restores its sealed files into Proof as ordinary pending changes so you can keep editing them.
 
+A release that couldn't be published shows **Failed**, with the reason under it, and its first button reads **Try again**. If the changes were published but the deploy after them failed, the release shows **Not live yet**. Its changes are in Version history, but the live site wasn't updated. **Try again** then runs only the deploy, and the release can't be rescheduled or put back in Proof. A release that was publishing when the editor stopped or restarted shows as failed too, ready to try again. If its changes had already been published, it shows as published instead, or as **Not live yet** when it was still to be deployed.
+
 ## How due releases publish
 
 When a Galley server (local or hosted) is running, a background scheduler checks for due releases every 15 seconds. When a release's time arrives, Galley writes only that release's sealed files, commits and pushes them, triggers a production deploy when configured, and leaves any unrelated edits waiting in Proof untouched.

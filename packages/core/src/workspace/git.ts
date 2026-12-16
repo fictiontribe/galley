@@ -191,6 +191,8 @@ export function gitEnv(extra?: Record<string, string>, readOnly = false): NodeJS
   };
 }
 
+export const INDEX_LOCKED = say({ id: "l538ladd", defaultMessage: "Another program is using this site's version history right now. Wait a moment and try again." });
+
 function plainFailure(result: RunResult, args: string[]): Said {
   const stderr = result.stderr;
 
@@ -199,9 +201,7 @@ function plainFailure(result: RunResult, args: string[]): Said {
   if (/dubious ownership/i.test(stderr)) {
     return say({ id: "m4jbteg3", defaultMessage: "This folder belongs to a different user on this computer, so its version history can't be used safely." });
   }
-  if (/index\.lock/.test(stderr)) {
-    return say({ id: "l538ladd", defaultMessage: "Another program is using this site's version history right now. Wait a moment and try again." });
-  }
+  if (/index\.lock/.test(stderr)) return INDEX_LOCKED;
   // i18n: {command} is the git command that failed, such as push or fetch; it stays as written.
   return say({ id: "p2896aem", defaultMessage: "The site's version history couldn't do that ({command}). The technical details say why." }, { command: args[0] ?? "git" });
 }

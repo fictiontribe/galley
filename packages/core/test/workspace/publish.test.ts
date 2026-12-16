@@ -1,4 +1,4 @@
-import { chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { git, type GitCommandError } from "../../src/workspace/git";
@@ -307,6 +307,22 @@ describe("publish", GIT_HEAVY, () => {
     expect(readFileSync(join(root, "src/content/b.md"), "utf8")).toBe("unrelated pending\n");
     expect(ws.statusOf("src/content/a.md")).toBe("clean");
     expect(ws.statusOf("src/content/b.md")).toBe("modified");
+  });
+
+  it("pull-request mode runs none of the site's hooks on its temporary index", async () => {
+    const root = makeRepo({ "src/content/a.md": "a\n" });
+    const log = join(tempDir("ws-hooks-"), "hooks.log");
+
+    addBareRemote(root);
+    mkdirSync(join(root, ".git/hooks"), { recursive: true });
+    writeFileSync(join(root, ".git/hooks/post-index-change"), `#!/bin/sh\necho "\${GIT_INDEX_FILE:-the real index}" >> "${log}"\n`, { mode: 0o755 });
+    writeFileSync(join(root, "src/content/a.md"), "proposed\n");
+    const ws = await workspaceFor(root);
+
+    expect(await ws.publish({ paths: ["src/content/a.md"], mode: "pull-request" }, PUBLISH)).toMatchObject({ ok: true, pushed: true });
+    const indexes = existsSync(log) ? readFileSync(log, "utf8").trim().split("\n") : [];
+
+    expect(indexes.filter((index) => index.includes("galley-index-"))).toEqual([]);
   });
 
   it("pull-request mode refuses without a remote and leaves the changes in place", async () => {
