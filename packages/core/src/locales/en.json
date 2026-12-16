@@ -4593,6 +4593,13 @@
       "src/install/people.ts"
     ]
   },
+  "f8989s4u": {
+    "message": "This site's review requests and approvals couldn't be opened, so nothing was changed.",
+    "description": "When a site's saved review requests and approvals couldn't be opened (a permission or disk problem). They are left as they are.",
+    "files": [
+      "src/workflow/store.ts"
+    ]
+  },
   "f8acc640": {
     "message": "The preview couldn't find the package “{pkg}”. Install it or check package.json and reinstall dependencies, then restart the preview.",
     "description": "{pkg} is an npm package's name.",
@@ -5245,6 +5252,13 @@
     "description": "What was wrong with an adapter's conventions, in brackets inside a note in Site settings. {key} is a setting's name, such as contentDirs, kept as written.",
     "files": [
       "src/content/detect/detect.ts"
+    ]
+  },
+  "g1kcrpc1": {
+    "message": "This site's review requests and approvals were saved by a newer version of {product}. Update {product} to use them. Nothing was changed.",
+    "description": "When a site's review requests and approvals were saved by a newer version of the app than the one running. {product} is the app's name.",
+    "files": [
+      "src/workflow/store.ts"
     ]
   },
   "g1p8hyyj": {
@@ -9295,6 +9309,13 @@
     "description": "A job's progress line: the site's repository, publishing name and keys are being sent to the new hosted editor.",
     "files": [
       "src/hosting/service.ts"
+    ]
+  },
+  "l4gmt6pu": {
+    "message": "This site's review requests and approvals couldn't be read, so they were set aside as {file}.",
+    "description": "When the saved review requests and approvals of a site are damaged. {file} is the name they were moved to in the editor's data folder.",
+    "files": [
+      "src/workflow/store.ts"
     ]
   },
   "l4kk0d4j": {
@@ -14210,6 +14231,13 @@
     "description": "Search & AI, Site checks: the title of the finding that a page's structured data lacks required details. {type} is a schema.org type, such as Event or Product: keep it as it is.",
     "files": [
       "src/seo/rendered-checks.ts"
+    ]
+  },
+  "qusqymkf": {
+    "message": "A version saved for review couldn't be read, so it was set aside as {file}.",
+    "description": "When a saved copy of a post sent for review, sent back or approved is damaged. {file} is the name it was moved to in the editor's data folder.",
+    "files": [
+      "src/workflow/store.ts"
     ]
   },
   "quy05pdm": {

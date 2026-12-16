@@ -1,0 +1,247 @@
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, utimesSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { afterAll, describe, expect, it } from "vitest";
+import { PRODUCT } from "../../src/brand";
+import { workflowPaths } from "../../src/workflow/paths";
+import { createWorkflowStore } from "../../src/workflow/store";
+import { parseEntryKey, parseIsoTime, parsePersonId, parseReviewLinkId, parseVersionId, type EntryKey, type VersionId, type WorkflowRecord } from "../../src/workflow/types";
+import { cleanupAll, tempDir } from "../workspace/helpers";
+
+afterAll(() => cleanupAll());
+
+const SITE = "a1b2c3d4e5f6";
+
+function must<T>(value: T | null): T {
+  if (value === null) throw new Error("a fixture the parse functions refuse");
+  return value;
+}
+
+const entry = (path: string): EntryKey => must(parseEntryKey(path));
+const MAYA = must(parsePersonId("mayaEditor01"));
+const AT = must(parseIsoTime("2026-12-17T09:30:00.000Z"));
+const CLIENT = { kind: "client", link: must(parseReviewLinkId("linkFromMail")), name: "Sam Client" } as const;
+
+function record(path: string, more: Partial<WorkflowRecord> = {}): WorkflowRecord {
+  return { entry: entry(path), clientApprovals: [], pendingAuthors: [], history: [], ...more };
+}
+
+function files(...pairs: Array<[string, string]>): Map<EntryKey, Uint8Array> {
+  return new Map(pairs.map(([path, text]) => [entry(path), Buffer.from(text)]));
+}
+
+function setup() {
+  const home = tempDir("workflow-home-");
+
+  return { home, paths: workflowPaths(home, SITE), store: createWorkflowStore({ home }) };
+}
+
+function age(file: string, hours: number): void {
+  const then = new Date(Date.now() - hours * 3_600_000);
+
+  utimesSync(file, then, then);
+}
+
+const versionFile = (paths: ReturnType<typeof workflowPaths>, id: VersionId) => join(paths.versions, `${id}.json`);
+const asides = (dir: string) => readdirSync(dir).filter((name) => name.includes(".unreadable-"));
+
+describe("the workflow store's records", () => {
+  it("keeps one record an entry, and a change that returns null deletes it", async () => {
+    const { home, store } = setup();
+    const launch = entry("src/content/blog/launch.md");
+
+    expect(await store.update(SITE, launch, () => ({ ...record("elsewhere.md"), pendingAuthors: [MAYA] }))).toEqual({ ...record("src/content/blog/launch.md"), pendingAuthors: [MAYA] });
+    expect(await createWorkflowStore({ home }).get(SITE, launch)).toEqual(record("src/content/blog/launch.md", { pendingAuthors: [MAYA] }));
+    expect(await store.update(SITE, launch, () => null)).toBeNull();
+    expect(await createWorkflowStore({ home }).list(SITE)).toEqual([]);
+  });
+
+  it("lands concurrent updates to two entries", async () => {
+    const { home, store } = setup();
+
+    await Promise.all([store.update(SITE, entry("a.md"), () => record("a.md")), store.update(SITE, entry("b.md"), () => record("b.md"))]);
+    expect((await createWorkflowStore({ home }).list(SITE)).map((item) => item.entry).sort()).toEqual(["a.md", "b.md"]);
+  });
+
+  it("refuses to write a record it couldn't read back, and keeps the file as it was", async () => {
+    const { paths, store } = setup();
+
+    await store.update(SITE, entry("a.md"), () => record("a.md"));
+    const before = readFileSync(paths.entries, "utf8");
+    const version = await store.putVersion(SITE, files(["a.md", "draft"]));
+
+    await expect(store.update(SITE, entry("a.md"), () => record("a.md", { sentBack: { by: CLIENT, note: " ", at: AT, version } }))).rejects.toThrow();
+    expect(readFileSync(paths.entries, "utf8")).toBe(before);
+  });
+
+  it.skipIf(process.platform === "win32")("writes its files 0600 in 0700 folders under the site's state", async () => {
+    const { home, paths, store } = setup();
+    const version = await store.putVersion(SITE, files(["a.md", "draft"]));
+
+    await store.update(SITE, entry("a.md"), () => record("a.md"));
+    expect(paths.dir).toBe(join(home, "state", SITE, "workflow"));
+    for (const folder of [paths.dir, paths.versions]) expect(statSync(folder).mode & 0o777).toBe(0o700);
+    for (const file of [paths.entries, versionFile(paths, version)]) expect(statSync(file).mode & 0o777).toBe(0o600);
+  });
+});
+
+describe("a workflow file the store can't use", () => {
+  it.each([
+    ["isn't JSON", "{"],
+    ["names an entry outside the site", JSON.stringify({ version: 1, records: [{ ...record("a.md"), entry: "/etc/passwd" }] })],
+  ])("is set aside when it %s, the call fails in a sentence, and no version is deleted", async (_what, text) => {
+    const { home, paths, store } = setup();
+    const version = await store.putVersion(SITE, files(["a.md", "draft"]));
+
+    age(versionFile(paths, version), 2);
+    writeFileSync(paths.entries, text);
+    const fresh = createWorkflowStore({ home });
+
+    await expect(fresh.get(SITE, entry("a.md"))).rejects.toMatchObject({
+      code: "internal",
+      message: expect.stringMatching(/^This site's review requests and approvals couldn't be read, so they were set aside as entries\.json\.unreadable-[0-9TZ-]+\.$/),
+    });
+    expect(existsSync(paths.entries)).toBe(false);
+    expect(asides(paths.dir)).toHaveLength(1);
+    expect(await fresh.list(SITE)).toEqual([]);
+    expect(await fresh.reconcile(SITE)).toEqual({ dropped: [], deleted: [] });
+    expect(existsSync(versionFile(paths, version))).toBe(true);
+  });
+
+  it("is refused and left as it is when a newer version saved it", async () => {
+    const { home, paths } = setup();
+    const text = JSON.stringify({ version: 2, records: [], more: "from the future" });
+
+    mkdirSync(paths.dir, { recursive: true });
+    writeFileSync(paths.entries, text);
+    const store = createWorkflowStore({ home });
+
+    for (const call of [() => store.list(SITE), () => store.update(SITE, entry("a.md"), () => record("a.md"))]) {
+      await expect(call()).rejects.toMatchObject({
+        code: "conflict",
+        message: `This site's review requests and approvals were saved by a newer version of ${PRODUCT.name}. Update ${PRODUCT.name} to use them. Nothing was changed.`,
+      });
+    }
+    expect(readFileSync(paths.entries, "utf8")).toBe(text);
+    expect(asides(paths.dir)).toEqual([]);
+  });
+});
+
+describe("reconciling a site's workflow", () => {
+  it("drops the record of a gone entry with nothing open, keeps one with an open request or a file, and a second run changes nothing", async () => {
+    const { home, paths, store } = setup();
+    const version = await store.putVersion(SITE, files(["open.md", "draft"]));
+    const history = [{ kind: "submitted", by: { kind: "person", person: MAYA }, at: AT, version } as const];
+
+    await store.update(SITE, entry("orphan.md"), () => record("orphan.md", { history }));
+    await store.update(SITE, entry("open.md"), () => record("open.md", { review: { by: MAYA, to: { kind: "editors" }, at: AT, version } }));
+    await store.update(SITE, entry("waiting.md"), () => record("waiting.md", { pendingAuthors: [MAYA] }));
+    await store.update(SITE, entry("here.md"), () => record("here.md", { history }));
+    const present = new Set(["here.md"]);
+    const reconciling = createWorkflowStore({ home, entryExists: async (_site, key) => present.has(key) });
+
+    expect(await reconciling.reconcile(SITE)).toEqual({ dropped: ["orphan.md"], deleted: [] });
+    expect((await reconciling.list(SITE)).map((item) => item.entry).sort()).toEqual(["here.md", "open.md", "waiting.md"]);
+    const after = readFileSync(paths.entries, "utf8");
+
+    expect(await reconciling.reconcile(SITE)).toEqual({ dropped: [], deleted: [] });
+    expect(readFileSync(paths.entries, "utf8")).toBe(after);
+  });
+
+  it("drops nothing without a way to ask whether an entry is there", async () => {
+    const { store } = setup();
+
+    await store.update(SITE, entry("orphan.md"), () => record("orphan.md"));
+    expect(await store.reconcile(SITE)).toEqual({ dropped: [], deleted: [] });
+    expect(await store.list(SITE)).toHaveLength(1);
+  });
+
+  it("runs once a site when the store first reads it, and again after it failed", async () => {
+    const { home, store } = setup();
+    let asked = 0;
+
+    await store.update(SITE, entry("orphan.md"), () => record("orphan.md"));
+    await store.update(SITE, entry("here.md"), () => record("here.md"));
+    const reconciling = createWorkflowStore({
+      home,
+      entryExists: async (_site, key) => {
+        asked += 1;
+        if (asked === 1) throw new Error("the site's folder couldn't be read");
+        return key === "here.md";
+      },
+    });
+
+    await expect(reconciling.list(SITE)).rejects.toThrow("the site's folder couldn't be read");
+    expect((await reconciling.list(SITE)).map((item) => item.entry)).toEqual(["here.md"]);
+    await reconciling.get(SITE, entry("here.md"));
+    expect(asked).toBe(3);
+  });
+
+  it("deletes version files no open record points at once they are an hour old, and a second run is a no-op", async () => {
+    const { paths, store } = setup();
+    const put = (text: string) => store.putVersion(SITE, files(["a.md", text]));
+    const review = await put("review");
+    const client = await put("client");
+    const historyOnly = await put("history");
+    const unused = await put("unused");
+    const fresh = await put("fresh");
+
+    await store.update(SITE, entry("a.md"), () =>
+      record("a.md", {
+        review: { by: MAYA, to: { kind: "people", people: [MAYA] }, at: AT, version: review },
+        clientApprovals: [{ by: CLIENT, at: AT, version: client }],
+        history: [{ kind: "submitted", by: { kind: "person", person: MAYA }, at: AT, version: historyOnly }],
+      })
+    );
+    for (const id of [review, client, historyOnly, unused]) age(versionFile(paths, id), 2);
+    const first = await store.reconcile(SITE);
+
+    expect(first.dropped).toEqual([]);
+    expect([...first.deleted].sort()).toEqual([historyOnly, unused].sort());
+    expect(readdirSync(paths.versions).sort()).toEqual([review, client, fresh].map((id) => `${id}.json`).sort());
+    expect(await store.reconcile(SITE)).toEqual({ dropped: [], deleted: [] });
+
+    age(versionFile(paths, fresh), 2);
+    expect(await put("fresh")).toBe(fresh);
+    expect(await store.reconcile(SITE)).toEqual({ dropped: [], deleted: [] });
+  });
+});
+
+describe("a site's saved versions", () => {
+  it("are stored once under their content's id, whatever order the files came in, and read back", async () => {
+    const { paths, store } = setup();
+    const image = Buffer.from([0, 255, 10, 13]);
+    const one = new Map<EntryKey, Uint8Array>([
+      [entry("src/content/blog/launch.md"), Buffer.from("# Launch\n")],
+      [entry("public/launch.png"), image],
+    ]);
+    const other = new Map([...one].reverse());
+    const lines = [...one].map(([path, bytes]) => `${path}:${createHash("sha256").update(bytes).digest("hex")}\n`).sort();
+    const id = await store.putVersion(SITE, one);
+
+    expect(id).toBe(createHash("sha256").update(lines.join("")).digest("hex"));
+    expect(await store.putVersion(SITE, other)).toBe(id);
+    expect(readdirSync(paths.versions)).toEqual([`${id}.json`]);
+    const back = must(await store.readVersion(SITE, id));
+
+    expect([...back.keys()].sort()).toEqual(["public/launch.png", "src/content/blog/launch.md"]);
+    expect(back.get(entry("public/launch.png"))).toEqual(image);
+    expect(back.get(entry("src/content/blog/launch.md"))).toEqual(Buffer.from("# Launch\n"));
+    expect(await store.readVersion(SITE, must(parseVersionId(createHash("sha256").update("none").digest("hex"))))).toBeNull();
+  });
+
+  it("sets aside a version whose bytes don't match its id and refuses it", async () => {
+    const { paths, store } = setup();
+    const id = await store.putVersion(SITE, files(["a.md", "approved words"]));
+    const file = versionFile(paths, id);
+
+    writeFileSync(file, readFileSync(file, "utf8").replace(Buffer.from("approved words").toString("base64"), Buffer.from("changed words!").toString("base64")));
+    await expect(store.readVersion(SITE, id)).rejects.toMatchObject({
+      code: "internal",
+      message: expect.stringMatching(new RegExp(`^A version saved for review couldn't be read, so it was set aside as ${id}\\.json\\.unreadable-[0-9TZ-]+\\.$`)),
+    });
+    expect(existsSync(file)).toBe(false);
+    expect(asides(paths.versions)).toHaveLength(1);
+    expect(await store.readVersion(SITE, id)).toBeNull();
+  });
+});

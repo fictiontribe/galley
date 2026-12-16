@@ -1,0 +1,342 @@
+/**
+ * The workflow store: a site's review requests, send-backs, approvals and the
+ * people who changed a post while it waited, kept beside the site's other
+ * state (workflow/paths.ts) and never in its repository.
+ *
+ * `entries.json` holds every record and is written whole (temp file and
+ * rename, 0600 in 0700 folders), so a reader never sees half of it. Calls for
+ * a site run one at a time under a lock in this process. There is no lock
+ * across processes, as the schedule store has, because only the server
+ * writes here. A file that isn't valid is set aside as
+ * `entries.json.unreadable-<time>` and the call fails in a sentence; one a
+ * newer version saved is refused and left as it is.
+ *
+ * `versions/<id>.json` holds the files a request, send-back or approval was
+ * made on, stored once under their own id (`versionIdOf`). One whose bytes
+ * don't match its id is set aside.
+ *
+ * Reconcile runs once a site, the first time a store is asked about it, and
+ * whenever it is called. It drops the record of an entry whose file is gone
+ * when nothing on it is open, and deletes the version files no record points
+ * at. Running it again changes nothing.
+ */
+import { createHash, randomUUID } from "node:crypto";
+import { chmod, mkdir, readdir, readFile, rename, rm, stat, utimes, writeFile } from "node:fs/promises";
+import { basename, join } from "node:path";
+import { z } from "zod";
+import { PRODUCT } from "../brand";
+import { GalleyError } from "../errors";
+import { say, type Said } from "../messages/said";
+import { createKeyedLock } from "../site/util";
+import { workflowPaths, type WorkflowPaths } from "./paths";
+import { parseEntryKey, parseIsoDate, parseIsoTime, parsePersonId, parseReviewLinkId, parseVersionId, type EntryKey, type VersionId, type WorkflowRecord } from "./types";
+
+const VERSION = 1;
+/** A version this new is kept even with no record pointing at it: putVersion runs before the update that points at it. */
+const FRESH_MS = 60 * 60 * 1000;
+
+function branded<T>(parse: (value: unknown) => T | null) {
+  return z.unknown().transform((value, ctx) => {
+    const parsed = parse(value);
+
+    if (parsed === null) {
+      ctx.addIssue({ code: "custom", message: "refused by its parse function" });
+      return z.NEVER;
+    }
+    return parsed;
+  });
+}
+
+const Entry = branded(parseEntryKey);
+const Person = branded(parsePersonId);
+const Time = branded(parseIsoTime);
+const Version = branded(parseVersionId);
+const Text = z.string().regex(/\S/);
+const Actor = z.discriminatedUnion("kind", [z.object({ kind: z.literal("person"), person: Person }), z.object({ kind: z.literal("client"), link: branded(parseReviewLinkId), name: Text })]);
+const Approval = z.object({ by: Actor, at: Time, version: Version });
+const RecordSchema = z.object({
+  entry: Entry,
+  review: z
+    .object({
+      by: Person,
+      to: z.discriminatedUnion("kind", [z.object({ kind: z.literal("editors") }), z.object({ kind: z.literal("people"), people: z.tuple([Person], Person) })]),
+      note: z.string().optional(),
+      neededBy: branded(parseIsoDate).optional(),
+      at: Time,
+      version: Version,
+    })
+    .optional(),
+  sentBack: z.object({ by: Actor, note: Text, at: Time, version: Version }).optional(),
+  approval: Approval.optional(),
+  clientApprovals: z.array(Approval),
+  pendingAuthors: z.array(Person),
+  history: z.array(
+    z.object({
+      kind: z.enum(["submitted", "withdrawn", "sent_back", "approved", "scheduled", "unscheduled", "published", "failed", "unpublished"]),
+      by: z.discriminatedUnion("kind", [...Actor.options, z.object({ kind: z.literal("schedule") })]),
+      at: Time,
+      version: Version.optional(),
+    })
+  ),
+}) satisfies z.ZodType<WorkflowRecord>;
+const EntriesFile = z.object({ version: z.literal(VERSION), records: z.array(RecordSchema) });
+const VersionFile = z.object({ version: z.literal(VERSION), files: z.array(z.object({ path: Entry, base64: z.string() })) });
+const Versioned = z.object({ version: z.number() });
+
+export interface WorkflowStoreOptions {
+  home: string;
+  /** Whether an entry's file is in the site. Without it, reconcile drops no record. It must not call the store. */
+  entryExists?: (siteId: string, entry: EntryKey) => Promise<boolean>;
+}
+
+export interface Reconciled {
+  dropped: EntryKey[];
+  deleted: VersionId[];
+}
+
+export interface WorkflowStore {
+  get(siteId: string, entry: EntryKey): Promise<WorkflowRecord | null>;
+  list(siteId: string): Promise<WorkflowRecord[]>;
+  /**
+   * Hands `change` the entry's record (null when there is none) and writes
+   * what it returns under the site's lock, so a change made meanwhile is never
+   * lost. Null deletes the record. `change` is synchronous, so nothing else is
+   * waited for while the lock is held. Returns the record as written.
+   */
+  update(siteId: string, entry: EntryKey, change: (current: WorkflowRecord | null) => WorkflowRecord | null): Promise<WorkflowRecord | null>;
+  putVersion(siteId: string, files: ReadonlyMap<EntryKey, Uint8Array>): Promise<VersionId>;
+  /** Null when there is no such version. */
+  readVersion(siteId: string, id: VersionId): Promise<ReadonlyMap<EntryKey, Uint8Array> | null>;
+  reconcile(siteId: string): Promise<Reconciled>;
+}
+
+/** The SHA-256 of one line `<path>:<the file's SHA-256>\n` a file, the lines sorted as JavaScript sorts strings. Stored ids depend on it never changing. */
+export function versionIdOf(files: ReadonlyMap<EntryKey, Uint8Array>): VersionId {
+  const lines = [...files].map(([path, bytes]) => `${path}:${createHash("sha256").update(bytes).digest("hex")}\n`).sort();
+  const id = parseVersionId(createHash("sha256").update(lines.join("")).digest("hex"));
+
+  if (id === null) throw new Error("A SHA-256 digest in hex is always a version id.");
+  return id;
+}
+
+function isOpen(record: WorkflowRecord): boolean {
+  return record.review !== undefined || record.sentBack !== undefined || record.approval !== undefined || record.clientApprovals.length > 0 || record.pendingAuthors.length > 0;
+}
+
+function pointsAt(record: WorkflowRecord): VersionId[] {
+  return [record.review, record.sentBack, record.approval, ...record.clientApprovals].flatMap((item) => (item ? [item.version] : []));
+}
+
+function hasCode(error: unknown, code: string): boolean {
+  return error instanceof Error && "code" in error && error.code === code;
+}
+
+function jsonOf(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
+
+async function folder(dir: string): Promise<void> {
+  await mkdir(dir, { recursive: true, mode: 0o700 });
+  await chmod(dir, 0o700);
+}
+
+async function writeWhole(file: string, value: unknown): Promise<void> {
+  const temp = `${file}.${randomUUID()}.tmp`;
+
+  await writeFile(temp, `${JSON.stringify(value)}\n`, { mode: 0o600 });
+  await rename(temp, file);
+}
+
+async function setAside(file: string, unreadable: (name: string) => Said): Promise<GalleyError> {
+  const aside = `${file}.unreadable-${new Date().toISOString().replace(/[:.]/g, "-")}`;
+
+  await rename(file, aside);
+  return new GalleyError("internal", unreadable(basename(aside)), aside);
+}
+
+function recordsUnreadable(name: string): Said {
+  // i18n: When the saved review requests and approvals of a site are damaged. {file} is the name they were moved to in the editor's data folder.
+  return say({ id: "l4gmt6pu", defaultMessage: "This site's review requests and approvals couldn't be read, so they were set aside as {file}." }, { file: name });
+}
+
+function versionUnreadable(name: string): Said {
+  // i18n: When a saved copy of a post sent for review, sent back or approved is damaged. {file} is the name it was moved to in the editor's data folder.
+  return say({ id: "qusqymkf", defaultMessage: "A version saved for review couldn't be read, so it was set aside as {file}." }, { file: name });
+}
+
+/** The file's contents as `schema` reads them, or null when there is no file. */
+async function readStored<T>(file: string, schema: z.ZodType<T>, unreadable: (name: string) => Said): Promise<T | null> {
+  let text: string;
+
+  try {
+    text = await readFile(file, "utf8");
+  } catch (error) {
+    if (hasCode(error, "ENOENT")) return null;
+    throw new GalleyError(
+      "internal",
+      // i18n: When a site's saved review requests and approvals couldn't be opened (a permission or disk problem). They are left as they are.
+      say({ id: "f8989s4u", defaultMessage: "This site's review requests and approvals couldn't be opened, so nothing was changed." }),
+      error instanceof Error ? error.message : String(error)
+    );
+  }
+  const raw = jsonOf(text);
+  const version = Versioned.safeParse(raw).data?.version;
+
+  if (version !== undefined && version > VERSION) {
+    throw new GalleyError(
+      "conflict",
+      // i18n: When a site's review requests and approvals were saved by a newer version of the app than the one running. {product} is the app's name.
+      say({ id: "g1kcrpc1", defaultMessage: "This site's review requests and approvals were saved by a newer version of {product}. Update {product} to use them. Nothing was changed." }, { product: PRODUCT.name }),
+      file
+    );
+  }
+  const parsed = schema.safeParse(raw);
+
+  if (!parsed.success) throw await setAside(file, unreadable);
+  return parsed.data;
+}
+
+export function createWorkflowStore({ home, entryExists }: WorkflowStoreOptions): WorkflowStore {
+  const locked = createKeyedLock();
+  const loaded = new Map<string, Promise<Reconciled>>();
+
+  /** Null when there is no `entries.json`. */
+  async function readRecords(paths: WorkflowPaths): Promise<WorkflowRecord[] | null> {
+    return (await readStored(paths.entries, EntriesFile, recordsUnreadable))?.records ?? null;
+  }
+
+  async function writeRecords(paths: WorkflowPaths, records: readonly WorkflowRecord[]): Promise<void> {
+    await folder(paths.dir);
+    await writeWhole(paths.entries, { version: VERSION, records: [...records].sort((a, b) => (a.entry < b.entry ? -1 : a.entry > b.entry ? 1 : 0)) });
+  }
+
+  const versionFile = (paths: WorkflowPaths, id: VersionId) => join(paths.versions, `${id}.json`);
+
+  async function deleteUnused(paths: WorkflowPaths, records: readonly WorkflowRecord[]): Promise<VersionId[]> {
+    const used = new Set(records.flatMap(pointsAt));
+    const names = await readdir(paths.versions).catch((error: unknown) => {
+      if (hasCode(error, "ENOENT")) return [];
+      throw error;
+    });
+    const deleted: VersionId[] = [];
+
+    for (const name of names) {
+      const id = name.endsWith(".json") ? parseVersionId(name.slice(0, -".json".length)) : null;
+
+      if (id === null || used.has(id)) continue;
+      const file = join(paths.versions, name);
+
+      if (Date.now() - (await stat(file)).mtimeMs < FRESH_MS) continue;
+      await rm(file, { force: true });
+      deleted.push(id);
+    }
+    return deleted;
+  }
+
+  async function reconcile(siteId: string): Promise<Reconciled> {
+    const paths = workflowPaths(home, siteId);
+    const gone = new Set<EntryKey>();
+
+    // Asked outside the lock: entryExists may wait on locks of its own.
+    if (entryExists) {
+      for (const record of (await locked(siteId, () => readRecords(paths))) ?? []) {
+        if (!isOpen(record) && !(await entryExists(siteId, record.entry))) gone.add(record.entry);
+      }
+    }
+    return locked(siteId, async () => {
+      const records = await readRecords(paths);
+
+      // Without entries.json there is no telling which versions a record points at.
+      if (records === null) return { dropped: [], deleted: [] };
+      const drop = (record: WorkflowRecord) => !isOpen(record) && gone.has(record.entry);
+      const kept = records.filter((record) => !drop(record));
+
+      if (kept.length < records.length) await writeRecords(paths, kept);
+      return { dropped: records.filter(drop).map((record) => record.entry), deleted: await deleteUnused(paths, kept) };
+    });
+  }
+
+  /** The site's paths, once its first reconcile is done. A failed one is tried again on the next call. */
+  async function ready(siteId: string): Promise<WorkflowPaths> {
+    const paths = workflowPaths(home, siteId);
+
+    if (!loaded.has(siteId)) {
+      const started = reconcile(siteId);
+
+      loaded.set(siteId, started);
+      started.catch(() => {
+        if (loaded.get(siteId) === started) loaded.delete(siteId);
+      });
+    }
+    await loaded.get(siteId);
+    return paths;
+  }
+
+  async function list(siteId: string): Promise<WorkflowRecord[]> {
+    const paths = await ready(siteId);
+
+    return locked(siteId, async () => (await readRecords(paths)) ?? []);
+  }
+
+  return {
+    list,
+    get: async (siteId, entry) => (await list(siteId)).find((record) => record.entry === entry) ?? null,
+    async update(siteId, entry, change) {
+      const paths = await ready(siteId);
+
+      return locked(siteId, async () => {
+        const records = (await readRecords(paths)) ?? [];
+        const current = records.find((record) => record.entry === entry) ?? null;
+        const next = change(current);
+
+        if (next === null && current === null) return null;
+        // Checked as it will be read, so a record that slipped past its type never gets the whole file set aside.
+        const written = next === null ? null : RecordSchema.parse({ ...next, entry });
+        const rest = records.filter((record) => record.entry !== entry);
+
+        await writeRecords(paths, written === null ? rest : [...rest, written]);
+        return written;
+      });
+    },
+    async putVersion(siteId, files) {
+      const paths = await ready(siteId);
+      const id = versionIdOf(files);
+
+      return locked(siteId, async () => {
+        const file = versionFile(paths, id);
+        const now = new Date();
+
+        try {
+          // Already stored: made new again, so reconcile spares it until the update that points at it.
+          await utimes(file, now, now);
+          return id;
+        } catch (error) {
+          if (!hasCode(error, "ENOENT")) throw error;
+        }
+        await folder(paths.dir);
+        await folder(paths.versions);
+        await writeWhole(file, { version: VERSION, files: [...files].map(([path, bytes]) => ({ path, base64: Buffer.from(bytes).toString("base64") })) });
+        return id;
+      });
+    },
+    async readVersion(siteId, id) {
+      const paths = await ready(siteId);
+
+      return locked(siteId, async () => {
+        const file = versionFile(paths, id);
+        const stored = await readStored(file, VersionFile, versionUnreadable);
+
+        if (stored === null) return null;
+        const files = new Map(stored.files.map((item) => [item.path, Buffer.from(item.base64, "base64")]));
+
+        if (versionIdOf(files) !== id) throw await setAside(file, versionUnreadable);
+        return files;
+      });
+    },
+    reconcile,
+  };
+}
