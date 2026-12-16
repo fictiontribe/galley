@@ -47,7 +47,14 @@ function ScheduleRow({
       invalidate(keys.git(siteId));
       void useChanges.getState().refresh();
       void useSite.getState().refresh();
-      if (done.state === "failed") {
+      if (done.state === "failed" && done.failedStep === "deploy") {
+        notify({
+          tone: "danger",
+          // i18n: Toast title on Proof when Try again on a scheduled release deployed it again and the deploy failed. Its changes are live already. Short.
+          title: intl.formatMessage({ id: "buewa1ys", defaultMessage: "Couldn’t deploy" }),
+          body: done.error ?? "",
+        });
+      } else if (done.state === "failed") {
         notify({
           tone: "danger",
           // i18n: Toast title on Proof when Publish now on a scheduled release failed.
@@ -95,9 +102,12 @@ function ScheduleRow({
     }
   };
 
+  // Published already, only its deploy failed: there is nothing left to reschedule or put back.
+  const deployFailed = item.state === "failed" && item.failedStep === "deploy";
   const badgeTone = item.state === "failed" ? "danger" : item.state === "publishing" ? "warning" : "accent";
-  const badgeLabel =
-    item.state === "failed"
+  const badgeLabel = deployFailed
+    ? /* i18n: Chip on a scheduled release whose changes were published (they are in Version history) but the live site wasn't updated with them. Short. */ intl.formatMessage({ id: "agbo6uuf", defaultMessage: "Not live yet" })
+    : item.state === "failed"
       ? /* i18n: Chip on a scheduled release whose publish failed. Short. */ intl.formatMessage({ id: "lfnlfqa8", defaultMessage: "Failed" })
       : item.state === "publishing"
         ? /* i18n: Chip on a scheduled release while it publishes. Short. */ intl.formatMessage({ id: "k89ustbm", defaultMessage: "Publishing…" })
@@ -122,10 +132,15 @@ function ScheduleRow({
             {/* i18n: Button on a scheduled release that shows or hides its files: how many it holds. */ intl.formatMessage({ id: "dyhdohoi", defaultMessage: "{count, plural, one {# file} other {# files}}" }, { count: item.files.length })}
           </button>
         </p>
-        {item.error ? (
-          <p className="scheduled-item__error" role="alert">
-            {item.error}
-          </p>
+        {item.error || deployFailed ? (
+          <div className="scheduled-item__error" role="alert">
+            {deployFailed ? (
+              <p>
+                {/* i18n: Above the reason on a scheduled release whose changes were published but the live site wasn't updated with them. Version history is the list of published versions. */ intl.formatMessage({ id: "qu4nwfgo", defaultMessage: "These changes are published in Version history, but the live site wasn’t updated." })}
+              </p>
+            ) : null}
+            {item.error ? <p>{item.error}</p> : null}
+          </div>
         ) : null}
         {expanded ? (
           <ul className="scheduled-item__files">
@@ -156,22 +171,28 @@ function ScheduleRow({
             disabled={busyAction !== null}
             onClick={() => void runNow()}
           >
-            {/* i18n: Button on a scheduled release that publishes it now instead of at its time. Short. */ intl.formatMessage({ id: "jpel37sd", defaultMessage: "Publish now" })}
+            {item.state === "failed"
+              ? /* i18n: Button on a scheduled release that failed: runs it again (only the deploy, when its changes were published and only the deploy failed). Short. */ intl.formatMessage({ id: "bqamvqrg", defaultMessage: "Try again" })
+              : /* i18n: Button on a scheduled release that publishes it now instead of at its time. Short. */ intl.formatMessage({ id: "jpel37sd", defaultMessage: "Publish now" })}
           </Button>
-          <Button size="sm" variant="secondary" disabled={busyAction !== null} onClick={() => onReschedule(item)}>
-            {/* i18n: Button on a scheduled release that opens a dialog to choose a new time. Short. */ intl.formatMessage({ id: "wji68q1t", defaultMessage: "Reschedule" })}
-          </Button>
-          <Button
-            size="sm"
-            variant="quiet"
-            busy={busyAction === "cancel"}
-            // i18n: The Put back in Proof button on a scheduled release while its changes go back. Short.
-            busyLabel={intl.formatMessage({ id: "jsy6nycp", defaultMessage: "Restoring…" })}
-            disabled={busyAction !== null}
-            onClick={() => void cancel()}
-          >
-            {/* i18n: Button on a scheduled release that cancels it and puts its changes back to waiting in Proof. Short. */ intl.formatMessage({ id: "ocx0i5id", defaultMessage: "Put back in Proof" })}
-          </Button>
+          {deployFailed ? null : (
+            <>
+              <Button size="sm" variant="secondary" disabled={busyAction !== null} onClick={() => onReschedule(item)}>
+                {/* i18n: Button on a scheduled release that opens a dialog to choose a new time. Short. */ intl.formatMessage({ id: "wji68q1t", defaultMessage: "Reschedule" })}
+              </Button>
+              <Button
+                size="sm"
+                variant="quiet"
+                busy={busyAction === "cancel"}
+                // i18n: The Put back in Proof button on a scheduled release while its changes go back. Short.
+                busyLabel={intl.formatMessage({ id: "jsy6nycp", defaultMessage: "Restoring…" })}
+                disabled={busyAction !== null}
+                onClick={() => void cancel()}
+              >
+                {/* i18n: Button on a scheduled release that cancels it and puts its changes back to waiting in Proof. Short. */ intl.formatMessage({ id: "ocx0i5id", defaultMessage: "Put back in Proof" })}
+              </Button>
+            </>
+          )}
         </div>
       ) : null}
     </li>

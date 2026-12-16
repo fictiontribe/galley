@@ -96,6 +96,7 @@ declare global {
       "afl42ma3": {};
       "afx7s2af": {};
       "agbd37bu": { count: number; one: MessageValue; many: MessageValue };
+      "agbo6uuf": {};
       "agcz8rd1": {};
       "aghthgjc": { provider: MessageValue };
       "agm49zl6": {};
@@ -409,6 +410,7 @@ declare global {
       "bpm3knfz": {};
       "bq1gj96c": {};
       "bq4ul487": {};
+      "bqamvqrg": {};
       "bqehg97q": {};
       "bqheeb0g": { when: MessageValue; count: number; hostnames: MessageValue };
       "bqhlh310": {};
@@ -439,6 +441,7 @@ declare global {
       "btxapbo4": {};
       "btyjmucj": {};
       "bub49k1w": {};
+      "buewa1ys": {};
       "buggnq9t": {};
       "bul7dkhh": {};
       "buli0nmm": {};
@@ -3979,6 +3982,7 @@ declare global {
       "qttntfgz": {};
       "qu2rjfqr": {};
       "qu4cskou": {};
+      "qu4nwfgo": {};
       "qu58t9c1": {};
       "qu6z9ucd": {};
       "quhqo3r7": { label: MessageValue; hint: MessageValue };
