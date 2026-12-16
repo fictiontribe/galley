@@ -74,7 +74,7 @@ On any site, `_key` and `_variants` on a section belong to Galley. Don't use the
 - `_key` is a stable id for the section, unique within its list. Galley writes one only when a section needs it, so many sections have none. It keeps the `_key` when the section is moved or rewritten, and gives a copy its own.
 - `_variants` holds other versions of the section, which a host can choose between. Its format will be documented when Galley writes it.
 
-The form, search, translation and the SEO checks never take either for the page's content. The SEO checks still look at the images and links in a section's other versions, since a visitor may see them. A page where two sections of one list share a `_key` is flagged, so you can change one of them in the file.
+The form, search, translation and the SEO checks never take either for the page's content. The SEO checks still look at the images and links in a section's other versions, since a visitor may see them. A page where two sections of one list share a `_key`, or where a section has `_variants` and no `_key`, is flagged, so you can fix it in the file.
 
 ## Every section must draw when it is new
 

@@ -20,7 +20,8 @@ entry says how.
   between, and an edit that would drop them is refused. Search, translation,
   the SEO checks and Proof leave both out of a page's content, though the SEO
   checks still look at the images and links in a section's other versions. A
-  page where two sections of one list share a `_key` is flagged. A translated
+  page where two sections of one list share a `_key`, or where a section has
+  `_variants` and no `_key`, is flagged. A translated
   page keeps its own `_variants`, and a new translation starts without any.
 
 ### Changed

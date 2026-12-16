@@ -1,6 +1,7 @@
 /**
- * Validation of a section's `_key`: text, and unique within its list, so a
- * page that breaks either is flagged where a person can fix it.
+ * Validation of a section's `_key`: text, unique within its list, and there
+ * when the section has other versions, so a page that breaks any of these is
+ * flagged where a person can fix it.
  */
 import { describe, expect, it } from "vitest";
 
@@ -46,6 +47,16 @@ describe("section keys in validation", () => {
       ["error", "type", ["sections", 0, "_key"]],
       ["error", "type", ["sections", 1, "_key"]],
     ]);
+  });
+
+  it("flags a section with other versions and no _key, on the section", () => {
+    const issues = issuesFor([
+      "  - type: cta\n    label: One\n    _variants:\n      - audience: returning\n        fields:\n          label: Welcome back",
+      "  - type: cta\n    label: Two\n    _variants: []",
+    ]);
+
+    expect(issues.map((issue) => [issue.severity, issue.code, issue.field])).toEqual([["error", "missing-key", ["sections", 0]]]);
+    expect(issues[0]?.message).toBe("Sections › 1 has other versions (_variants) but no _key. Add a _key such as k7mq2xab in the file, or remove its _variants.");
   });
 
   it("has nothing to say about unique keys, or sections without one", () => {

@@ -1534,6 +1534,7 @@ export interface MessageValues {
   "m6c7m330": {};
   "m6wbu9ja": {};
   "m773xp9d": {};
+  "m7cx2hwl": { field: MessageValue };
   "m7fxy0z9": { reply: MessageValue };
   "m7h0p9r6": {};
   "m7j3qaez": {};

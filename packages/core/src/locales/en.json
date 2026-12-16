@@ -10342,6 +10342,13 @@
       "src/site-kit/fields.ts"
     ]
   },
+  "m7cx2hwl": {
+    "message": "{field} has other versions (_variants) but no _key. Add a _key such as k7mq2xab in the file, or remove its _variants.",
+    "description": "A problem with an entry, shown in the editor and in Proof. {field} names one item of a list of sections: the list's name, ›, and the item's position, such as “Sections › 2”. Other versions are versions of the section a site can show in its place. _key and _variants are names of lines in the page's file, kept as written; k7mq2xab is an example value, kept as written.",
+    "files": [
+      "src/content/validate/validate.ts"
+    ]
+  },
   "m7fxy0z9": {
     "message": "Cloudflare couldn't take the redirect list: “{reply}”. The rule wasn't changed.",
     "description": "{reply} is Cloudflare's own words, in its language.",
