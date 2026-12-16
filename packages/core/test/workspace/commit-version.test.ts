@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { commitVersion, landVersion, prepareVersion, type CommitVersionInput, type PreparedVersion } from "../../src/workspace/commit-version";
+import { commitVersion, landVersion, prepareVersion, type CommitVersionInput, type PreparedVersion, type VersionFile } from "../../src/workspace/commit-version";
 import { git } from "../../src/workspace/git";
 import { createWorkspace } from "../../src/workspace/index";
 import type { RepoHost } from "../../src/workspace/publish";
@@ -184,6 +184,60 @@ describe("commitVersion", GIT_HEAVY, () => {
     }
     expect(sh(root, "rev-parse", "HEAD")).toBe(head);
     expect(status(root)).toEqual([]);
+  });
+
+  it("refuses to delete a folder of the published version and keeps what is staged in it", async () => {
+    const root = makeRepo({ "src/content/blog/post.md": "p\n", "src/content/blog/draft.md": "d\n" });
+    const head = sh(root, "rev-parse", "HEAD");
+
+    writeFileSync(join(root, "src/content/blog/draft.md"), "staged by hand\n");
+    sh(root, "add", "src/content/blog/draft.md");
+    const result = await commitVersion(hostFor(root), { ...PUBLISH, push: false }, version([{ path: "src/content/blog", deleted: true }]));
+
+    expect(result).toMatchObject({ ok: false, reason: "refused", detail: expect.stringContaining("is a folder") });
+    expect(sh(root, "rev-parse", "HEAD")).toBe(head);
+    expect(status(root)).toEqual(["M  src/content/blog/draft.md"]);
+  });
+
+  it("refuses version paths that differ only in case, on a case-sensitive repository", async () => {
+    const root = makeRepo({ "src/content/About.md": "a\n", "src/content/post.md": "p\n" });
+
+    sh(root, "config", "core.ignorecase", "false");
+    const head = sh(root, "rev-parse", "HEAD");
+    const host = hostFor(root);
+    const collisions: VersionFile[][] = [
+      [
+        { path: "src/content/About.md", deleted: true },
+        { path: "src/content/about.md", bytes: bytes("renamed\n") },
+      ],
+      [
+        { path: "src/content/Post.md", bytes: bytes("capital\n") },
+        { path: "src/content/post.md", bytes: bytes("lower\n") },
+      ],
+    ];
+
+    for (const files of collisions) {
+      expect(await commitVersion(host, { ...PUBLISH, push: false }, version(files)), files[0]?.path).toMatchObject({ ok: false, reason: "refused" });
+    }
+    expect(sh(root, "rev-parse", "HEAD")).toBe(head);
+    expect(status(root)).toEqual([]);
+  });
+
+  it("commits a path the repository ignores, wherever the rule lives", async () => {
+    const root = makeRepo({ "src/content/post.md": "old\n", ".gitignore": "src/content/ignored.md\n" });
+
+    writeFileSync(join(root, ".git/info/exclude"), "src/content/excluded.md\n");
+    const result = await commitVersion(
+      hostFor(root),
+      { ...PUBLISH, push: false },
+      version([
+        { path: "src/content/excluded.md", bytes: bytes("e\n") },
+        { path: "src/content/ignored.md", bytes: bytes("i\n") },
+      ])
+    );
+
+    expect(result).toMatchObject({ ok: true, unchanged: false });
+    expect(sh(root, "show", "--name-only", "--format=", "HEAD").split("\n")).toEqual(["src/content/excluded.md", "src/content/ignored.md"]);
   });
 
   it("converges when run again after a failed push: no second version, and the push goes", async () => {

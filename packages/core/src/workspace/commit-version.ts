@@ -97,7 +97,8 @@ function refusal(reason: Refusal["reason"], said: Said, detail?: string): Refusa
 function place(files: VersionFile[], prefix: string): Placed[] | string {
   if (files.length === 0) return "the version has no files";
   const placed: Placed[] = [];
-  const seen = new Set<string>();
+  // Keyed without case: the scratch folder is often on a disk that ignores it, where two such paths are one file.
+  const seen = new Map<string, string>();
 
   for (const file of files) {
     let path: string;
@@ -109,8 +110,10 @@ function place(files: VersionFile[], prefix: string): Placed[] | string {
     }
     if (!path) return `not a path inside the site: ${JSON.stringify(file.path)}`;
     if (neverPublish(path)) return `never published: ${path}`;
-    if (seen.has(path)) return `named twice: ${path}`;
-    seen.add(path);
+    const before = seen.get(path.toLowerCase());
+
+    if (before !== undefined) return before === path ? `named twice: ${path}` : `named twice in different case: ${before}, ${path}`;
+    seen.set(path.toLowerCase(), path);
     placed.push({ path, top: `${prefix}${path}`, bytes: "deleted" in file ? null : file.bytes });
   }
   return placed.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
@@ -143,7 +146,8 @@ async function modesAt(repo: Git, treeish: string, tops: string[]): Promise<Map<
  * are written into a scratch folder laid out like the repository's top level
  * and added from there into the temporary index, so the repository's clean
  * filters and line-ending rules apply (from the index's .gitattributes, as
- * the scratch folder has only the version's own files).
+ * the scratch folder has only the version's own files). Ignore rules don't:
+ * every path is named, and `neverPublish` says what is never committed.
  */
 async function stageBytes(info: RepoInfo, files: Placed[], headModes: Map<string, string>, env: Record<string, string>): Promise<void> {
   const scratch = await mkdtemp(join(tmpdir(), `${PRODUCT.slug}-version-`));
@@ -157,7 +161,7 @@ async function stageBytes(info: RepoInfo, files: Placed[], headModes: Map<string
       await writeFile(at, file.bytes);
       if (headModes.get(file.top) === "100755") await chmod(at, 0o755);
     }
-    await runChunked(git(scratch), ["--git-dir", info.gitDir, "--work-tree", scratch, "add", "-A"], files.map((file) => file.top), { env });
+    await runChunked(git(scratch), ["--git-dir", info.gitDir, "--work-tree", scratch, "add", "-A", "-f"], files.map((file) => file.top), { env });
   } finally {
     await rm(scratch, { recursive: true, force: true });
   }
@@ -205,8 +209,11 @@ export async function prepareVersion(host: RepoHost, config: PublishConfig, inpu
   const linked = files.find((file) => headModes.get(file.top) === "120000" || headModes.get(file.top) === "160000");
 
   if (linked) return refusal("refused", CANT_PUBLISH, `${linked.path} is a symbolic link or a submodule in the published version`);
-  // A deletion of a file the published version doesn't have is already true.
-  const staged = files.filter((file) => file.bytes !== null || FILE_MODES.has(headModes.get(file.top) ?? ""));
+  const folder = files.find((file) => headModes.get(file.top) === "040000");
+
+  if (folder) return refusal("refused", CANT_PUBLISH, `${folder.path} is a folder in the published version`);
+  // A deletion of a path the published version doesn't have is already true.
+  const staged = files.filter((file) => file.bytes !== null || headModes.has(file.top));
   const parentTree = (await repo.run(["rev-parse", "--verify", `${parent}^{tree}`], { readOnly: true })).text.trim();
 
   try {
@@ -217,12 +224,14 @@ export async function prepareVersion(host: RepoHost, config: PublishConfig, inpu
 
     // A file replacing a folder, or a folder replacing a file, changes more than the version names.
     if (stray.length > 0) return refusal("refused", CANT_PUBLISH, `the version would also change ${stray.slice(0, 5).join(", ")}`);
-    const kept = files.filter((file) => file.bytes !== null);
-    const built = await modesAt(repo, tree, kept.map((file) => file.top));
+    const built = await modesAt(repo, tree, files.map((file) => file.top));
     // On a case-insensitive repository git keeps the name it already has, so a case variant would not be there as named.
-    const missing = kept.filter((file) => !FILE_MODES.has(built.get(file.top) ?? ""));
+    const missing = files.filter((file) => file.bytes !== null && !FILE_MODES.has(built.get(file.top) ?? ""));
 
     if (missing.length > 0) return refusal("refused", CANT_PUBLISH, `not in the built version under the name given: ${missing.slice(0, 5).map((file) => file.path).join(", ")}`);
+    const left = files.filter((file) => file.bytes === null && built.has(file.top));
+
+    if (left.length > 0) return refusal("refused", CANT_PUBLISH, `still in the built version: ${left.slice(0, 5).map((file) => file.path).join(", ")}`);
     const paths = files.map((file) => file.path);
 
     if (tree === parentTree) return { ok: true, branch, parent, commit: parent, files: paths };
