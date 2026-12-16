@@ -10,10 +10,10 @@ entry says how.
 ### Fixed
 
 - **A scheduled release whose deploy failed no longer shows as published.**
-  It shows as failed, with the deploy's own reason under it, where before the
-  reason only went to the server's log. Its changes are live already, so Try
-  again runs only the deploy, and it can't be rescheduled or put back in
-  Proof.
+  It shows as not live yet, with the deploy's own reason under it, where
+  before the reason only went to the server's log. Its changes are published
+  already, in Version history, so Try again runs only the deploy, and it
+  can't be rescheduled or put back in Proof.
 - **A scheduled release cut short by a crash or a restart no longer stays
   "publishing" for ever with every action hidden.** When the server starts
   again it shows as failed, with Try again.
@@ -26,6 +26,26 @@ entry says how.
   published. A list saved by a newer version is left alone.
 - **`galley schedule --run-due` refuses a release whose account may no longer
   publish, as the server already did.**
+- **Two scheduled releases due at the same time each wait for their own
+  deploy.** The second was marked published with the first one's deploy. Its
+  own changes went out only in a later deploy, whose result nobody checked.
+- **A scheduled release published just before a stop or a restart no longer
+  comes back failed.** Try again could never work for it, because its changes
+  were already published. Now it shows as published, or as not live yet with
+  Try again when it was still to be deployed.
+- **A stuck lock no longer blocks a site's scheduled releases or the
+  scheduler.** A lock file the app couldn't read made every change to that
+  site's releases wait for ever, and the server never started publishing due
+  releases. Now an old lock is taken over even when it can't be read, a wait
+  gives up after 30 seconds with a plain message, and the scheduler starts at
+  once.
+- **A list of scheduled releases that can't be opened stays where it is.** A
+  permission or disk problem set the whole list aside, and every scheduled
+  release of the site disappeared. Now the app says it couldn't open the list
+  and changes nothing.
+- **Try again after a failed deploy always deploys.** On a site that deploys
+  itself after each publish, or that no longer has a host, it said Published
+  without deploying. Now it deploys, or says why it can't.
 
 ## 0.5.3 — 2026-12-16
 
