@@ -364,7 +364,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
     const published = { publishedAt: now().toISOString(), ...(commit ? { commit } : {}) };
 
     if (!schedule.deployAfterPublish || !options.deploySite) return settle(site.id, schedule.id, { ...published, state: "published", error: undefined, failedStep: undefined });
-    // Kept before the deploy: should this process stop during it, the release is known to be live.
+    // Kept before the deploy: should this process stop during it, the release is known to be published.
     await settle(site.id, schedule.id, published);
     return deploy(site, schedule.id, retry);
   }
@@ -602,7 +602,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
                 ...current,
                 ...found,
                 state: "failed" as const,
-                // A release with a commit is live: only its deploy was cut short.
+                // A release with a commit is published: only its deploy was cut short.
                 failedStep: current.commit || live ? ("deploy" as const) : ("publish" as const),
                 // i18n: Why a scheduled release failed: it was going live when the editor's server stopped or restarted. {product} is the app's name. Try again is the button beside it.
                 error: speak(say({ id: "ntzvrgy9", defaultMessage: "{product} stopped while this was going live. Try again." }, { product: PRODUCT.name })),
