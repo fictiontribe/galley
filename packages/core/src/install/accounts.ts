@@ -94,6 +94,9 @@ export const CUSTOM_ROLE_LIMITS = { roles: 20, name: 60, screens: 32 } as const;
 /** A screen's id as a custom role or a sidebar names it. */
 export const SCREEN_ID = /^[a-z][a-z0-9-]{0,31}$/;
 
+/** An account's id. The other ids install.json keeps (custom roles, links) take the same shape, safe in an address and a file name. */
+export const ACCOUNT_ID = /^[A-Za-z0-9_-]{1,64}$/;
+
 /**
  * The custom role this person (or invitation) holds, or null. It holds only
  * while the role exists and its base is their role: a pair left behind by a

@@ -4,11 +4,8 @@
  *
  * Every read and every change runs under the site's lock: a keyed lock in this
  * process, and `<siteId>.lock` beside the file across processes (a server and
- * `galley schedule --run-due`). The lock file is made with `wx` and held only
- * while the file is read and written. One whose process is gone from this
- * machine, or that is older than a read and a write could take, was left by a
- * process that stopped half-way, and is taken over (one that can't be read, by
- * its age alone). A change that can't take the lock in time is refused.
+ * `galley schedule --run-due`), held as site/file-hold.ts describes. A change
+ * that can't take the lock in time is refused.
  *
  * A file that isn't a list of releases is set aside as
  * `<siteId>.json.unreadable-<time>` and never written over. One that can't be
@@ -21,15 +18,13 @@
  * read again only once the file has changed.
  */
 import { randomUUID } from "node:crypto";
-import { link, mkdir, open, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
-import { hostname } from "node:os";
+import { mkdir, open, readdir, readFile, rename, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
-import { setTimeout as pause } from "node:timers/promises";
 import { z } from "zod";
 import { PRODUCT } from "../brand";
 import { GalleyError } from "../errors";
-import { alive } from "../install/lock";
-import { say } from "../messages/said";
+import { say, type Said } from "../messages/said";
+import { hold, HOLD_WAIT_MS } from "../site/file-hold";
 import { createKeyedLock } from "../site/util";
 import type { HoldingRelease } from "./held";
 import type { ScheduledRelease } from "./types";
@@ -37,8 +32,6 @@ import type { ScheduledRelease } from "./types";
 const SAFE_SITE_ID = /^[A-Za-z0-9._-]{1,128}$/;
 /** Version 1 kept no file ids, and took a scheduled file out of the working copy until its time. */
 const VERSION = 2;
-const HOLD_STALE_MS = 10_000;
-const HOLD_WAIT_MS = 30_000;
 
 const releaseFields = {
   id: z.string(),
@@ -80,7 +73,6 @@ interface Stored {
   upgraded: boolean;
   releases: ScheduledRelease[];
 }
-const Holder = z.object({ pid: z.number(), hostname: z.string() });
 
 export interface ScheduleStoreOptions {
   /** How long a read or change waits for another's hold on a site's releases before it is refused. Default 30 s. */
@@ -143,59 +135,9 @@ function hasCode(error: unknown, code: string): boolean {
   return error instanceof Error && "code" in error && error.code === code;
 }
 
-/** Takes the lock file, waiting while someone else holds it, for at most `waitMs`. Resolves to its release. */
-async function hold(file: string, waitMs: number): Promise<() => Promise<void>> {
-  const mine = `${JSON.stringify({ pid: process.pid, hostname: hostname(), id: randomUUID() })}\n`;
-  const ours = async () => (await readFile(file, "utf8").catch(() => null)) === mine;
-  const deadline = Date.now() + waitMs;
-
-  for (;;) {
-    try {
-      await writeFile(file, mine, { flag: "wx", mode: 0o600 });
-      return async () => {
-        if (await ours()) await rm(file, { force: true });
-      };
-    } catch (error) {
-      if (!hasCode(error, "EEXIST")) throw error;
-    }
-    await dropIfStale(file);
-    if (Date.now() >= deadline) {
-      // i18n: When a site's scheduled releases are being read or changed by another part of the app for too long.
-      throw new GalleyError("busy", say({ id: "hkkdzj9y", defaultMessage: "This site's scheduled releases are busy right now. Nothing was changed. Try again in a moment." }));
-    }
-    await pause(5 + Math.random() * 20);
-  }
-}
-
-async function dropIfStale(file: string): Promise<void> {
-  const [text, info] = await Promise.all([readFile(file, "utf8").catch(() => null), stat(file).catch(() => null)]);
-
-  if (info === null) return;
-  const holder = text === null ? undefined : Holder.safeParse(jsonOf(text)).data;
-  const gone = holder !== undefined && holder.hostname === hostname() && !alive(holder.pid);
-
-  if (!gone && Date.now() - info.mtimeMs < HOLD_STALE_MS) return;
-  // Only the hold that was judged stale: another process may have taken it over and made its own since.
-  // Moved to a name of this process's own first, so what is looked at again is what goes.
-  const aside = `${file}.${randomUUID()}.stale`;
-
-  try {
-    await rename(file, aside);
-  } catch (error) {
-    if (hasCode(error, "ENOENT")) return;
-    throw error;
-  }
-  try {
-    const [movedText, moved] = await Promise.all([readFile(aside, "utf8").catch(() => null), stat(aside)]);
-
-    if (movedText === text && moved.ino === info.ino && moved.mtimeMs === info.mtimeMs) return;
-    // Another process's own hold: put back, never over one made meanwhile.
-    await link(aside, file).catch((error: unknown) => {
-      if (!hasCode(error, "EEXIST")) throw error;
-    });
-  } finally {
-    await rm(aside, { force: true });
-  }
+function busy(): Said {
+  // i18n: When a site's scheduled releases are being read or changed by another part of the app for too long.
+  return say({ id: "hkkdzj9y", defaultMessage: "This site's scheduled releases are busy right now. Nothing was changed. Try again in a moment." });
 }
 
 export function createScheduleStore(home?: string, options: ScheduleStoreOptions = {}): ScheduleStore {
@@ -211,7 +153,7 @@ export function createScheduleStore(home?: string, options: ScheduleStoreOptions
 
       if (!dir || !file) return work(null);
       await mkdir(dir, { recursive: true, mode: 0o700 });
-      const release = await hold(join(dir, `${siteId}.lock`), options.waitMs ?? HOLD_WAIT_MS);
+      const release = await hold(join(dir, `${siteId}.lock`), options.waitMs ?? HOLD_WAIT_MS, busy);
 
       try {
         return await work(file);

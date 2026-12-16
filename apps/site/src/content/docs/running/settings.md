@@ -18,7 +18,7 @@ This page is for developers and operators. Galley keeps no database. Per-compute
 | `secrets.json` | shared keys saved from App settings — readable by you only (0600) | from App settings |
 | `usage.jsonl` | one line per assistant or image request: model, token counts, estimated cost | after each request |
 | `sites.json` | the sites list: id, name, folder, group, pin, note, last opened | when a site is added, filed or opened |
-| `state/<site id>/` | per site: assistant conversations (`threads/`), form submissions (`submissions/`), deployments, the redirects record, large brand material (`brand/`), the last import, and the site's own keys and author (`secrets.json`, 0600) | as you work |
+| `state/<site id>/` | per site: assistant conversations (`threads/`), form submissions (`submissions/`), deployments, the redirects record, large brand material (`brand/`), the last import, review requests, send-backs and approvals (`workflow/`), and the site's own keys and author (`secrets.json`, 0600) | as you work |
 | `sites/<repository name>/` | sites cloned or created here, unless `GALLEY_SITES_DIR` points elsewhere | clone, create |
 | `plugins/` | plugins added with `galley plugin add` | `galley plugin` |
 | `tmp/candidates/` | generated images not saved to a site yet | image generation |
