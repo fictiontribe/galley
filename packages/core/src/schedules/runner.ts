@@ -284,7 +284,8 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
         if (!current || !mayRun(current)) return null;
         claimed.add(key);
         mine = true;
-        return { ...current, state: "publishing" as const };
+        // The last failure goes; its step stays, for a release only to be deployed again.
+        return { ...current, state: "publishing" as const, error: undefined };
       });
 
       return schedule ? await takeLive(site, schedule, runOptions) : null;

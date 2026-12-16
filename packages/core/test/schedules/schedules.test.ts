@@ -451,6 +451,36 @@ describe("ScheduleService", () => {
     }
   });
 
+  it("shows no earlier failure while a release is publishing again", async () => {
+    const { root, home, site, events } = await makeSite();
+
+    try {
+      const target = "src/content/pages/about.md";
+
+      writeFileSync(join(root, target), `${readFileSync(join(root, target), "utf8")}\nRelease copy.\n`, "utf8");
+      let clock = new Date("2026-12-01T12:00:00.000Z");
+      let verdict: Promise<boolean | string> = Promise.resolve("The account that scheduled this release is no longer active.");
+      const schedules = createScheduleService({ home, events, now: () => clock, canPublishSchedule: () => verdict });
+      const created = await schedules.create(site, { paths: [target], scheduledAt: "2026-12-01T13:00:00.000Z" });
+
+      clock = new Date("2026-12-01T13:05:00.000Z");
+      expect(await schedules.runDueForSite(site)).toMatchObject([{ state: "failed", failedStep: "publish", error: "The account that scheduled this release is no longer active." }]);
+      let allow!: (verdict: boolean) => void;
+
+      verdict = new Promise<boolean>((resolve) => {
+        allow = resolve;
+      });
+      const again = schedules.runNow(site, created.id);
+
+      await vi.waitFor(async () => expect(await schedules.list(site)).toMatchObject([{ state: "publishing" }]));
+      expect((await schedules.list(site))[0]!.error).toBeUndefined();
+      allow(true);
+      expect(await again).toMatchObject({ state: "published" });
+    } finally {
+      await site.dispose();
+    }
+  });
+
   it("keeps both of two releases created at the same moment by two processes", async () => {
     const { root, home, site } = await makeSite();
 
