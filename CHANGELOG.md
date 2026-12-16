@@ -5,6 +5,14 @@ All notable changes to Galley, newest first. Versions follow
 may change the configuration file, the HTTP API or the adapter API, and the
 entry says how.
 
+## Unreleased
+
+### Fixed
+
+- Putting an editor online on Fly.io no longer stops at the first step. Galley
+  sent the app's name twice, and Fly.io refuses that (“name and app_name params
+  conflict”), so nothing was created.
+
 ## 0.5.3 — 2026-12-16
 
 **A security fix for installs that run plugins other than the built-in
