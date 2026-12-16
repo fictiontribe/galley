@@ -39,7 +39,9 @@ entry says how.
 - **On a site that sends changes for review, a scheduled release's pull
   request is made from its files as they were scheduled.** An edit made
   since stays waiting in Proof. An assistant's `list_schedules` shows its
-  pull request and details.
+  pull request and details. The version names its release in a
+  `Galley-Release` trailer, so Try again after a stop finds the branch that
+  run sent instead of opening a second pull request.
 - **A scheduled release is recorded without the site's own commit hooks or
   commit signing**, since it no longer goes through the site's copy. Pushing
   it still runs the pre-push hook.

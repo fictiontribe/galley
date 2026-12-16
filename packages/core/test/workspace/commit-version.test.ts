@@ -243,6 +243,17 @@ describe("commitVersion", GIT_HEAVY, () => {
     expect((await history(host))[0]?.message).toBe("Publish the post");
   });
 
+  it("records the release a version is of in its trailer, drops a note line that looks like it, and Version history shows none of it", async () => {
+    const root = makeRepo({ "src/content/post.md": "old\n" });
+    const host = hostFor(root);
+    const forged = "Publish the post\n\nGalley-Release: sched-other\n  galley-release : sched-third";
+    const result = await commitVersion(host, { ...PUBLISH, push: false }, version([put(root, "src/content/post.md", "approved\n")], { message: forged, release: "sched-a" }));
+
+    expect(result).toMatchObject({ ok: true });
+    expect(sh(root, "log", "-1", "--format=%B")).toBe("Publish the post\n\nGalley-Publish: 1\nGalley-Release: sched-a");
+    expect((await history(host))[0]?.message).toBe("Publish the post");
+  });
+
   it("records a version under the site's own author with the person who published it, as Publish does", async () => {
     const root = makeRepo({ "src/content/post.md": "old\n" });
     const host = hostFor(root);
@@ -711,6 +722,7 @@ describe("commitVersion", GIT_HEAVY, () => {
       version([{ ...approved, base: sh(root, "rev-parse", "HEAD:src/content/post.md").slice(0, 12) }]),
       version([{ ...approved, base: sh(root, "rev-parse", "HEAD:src/content/post.md").toUpperCase() }]),
       version([approved], { entry: "src/content/post.md\nGalley-Publish: 0" }),
+      version([approved], { release: "sched-a\nGalley-Publish: 0" }),
       version([approved], { message: "  " }),
       version([approved], { message: "Galley-Publish: 1\nGalley-Entry: src/content/post.md" }),
     ]) {

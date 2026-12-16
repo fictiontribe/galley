@@ -80,7 +80,7 @@ const TRAILER = `${PRODUCT.commitTrailer}: 1`;
 const TRAILER_LINE = new RegExp(`^${PRODUCT.commitTrailer}:\\s*\\S+\\s*$`, "m");
 const PUBLISHER_LINE = new RegExp(`^${PRODUCT.publisherTrailer}: (.+)$`);
 /** Any of the editor's trailers, however it is written: git reads their names in any letter case. */
-const OWN_TRAILERS = new RegExp(`^[^\\S\\r\\n]*(?:${PRODUCT.commitTrailer}|${PRODUCT.publisherTrailer}|${PRODUCT.entryTrailer})[^\\S\\r\\n]*:.*$`, "gim");
+const OWN_TRAILERS = new RegExp(`^[^\\S\\r\\n]*(?:${PRODUCT.commitTrailer}|${PRODUCT.publisherTrailer}|${PRODUCT.entryTrailer}|${PRODUCT.releaseTrailer})[^\\S\\r\\n]*:.*$`, "gim");
 const HOOK_TIMEOUT_MS = 5 * 60_000;
 /**
  * Bringing fetched versions into the files is local work with no network in
@@ -726,7 +726,7 @@ export async function history(host: RepoHost, limit = 50): Promise<HistoryEntry[
     const names = fields.slice(6).join("\x1f");
     const viaGalley = TRAILER_LINE.test(body);
     const { publisher, message: said } = readPublisher(body);
-    const message = said.replace(new RegExp(`^(?:${PRODUCT.commitTrailer}|${PRODUCT.entryTrailer}):.*$`, "gm"), "").trim();
+    const message = said.replace(new RegExp(`^(?:${PRODUCT.commitTrailer}|${PRODUCT.entryTrailer}|${PRODUCT.releaseTrailer}):.*$`, "gm"), "").trim();
 
     entries.push({
       commit,

@@ -77,6 +77,8 @@ export interface CommitVersionInput {
   message: string;
   /** The entry the version is of (site-relative), recorded in a trailer. */
   entry?: string;
+  /** The scheduled release the version is of (its id), recorded in a trailer: run again, it finds the review branch it sent. */
+  release?: string;
 }
 
 /**
@@ -123,6 +125,8 @@ export interface PreparedVersion {
   commit: string;
   /** Site-relative, sorted. */
   files: string[];
+  /** The scheduled release the version is of, as its trailer names it. */
+  release?: string;
 }
 
 /** A version file placed in the repository: `top` is its path from the top level; `bytes` null for a deletion. */
@@ -193,6 +197,11 @@ function place(files: VersionFile[], prefix: string, idLength: number): Placed[]
     placed.push({ path, top: `${prefix}${path}`, bytes: "deleted" in file ? null : file.bytes, base: file.base });
   }
   return placed.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+}
+
+/** The trailer line naming the scheduled release `id`. */
+function releaseLine(id: string): string {
+  return `${PRODUCT.releaseTrailer}: ${id}`;
 }
 
 /** The entry for its trailer: a path inside the site with nothing in it that could start another trailer. */
@@ -380,6 +389,7 @@ export async function prepareVersion(host: RepoHost, config: PublishConfig, inpu
   const entry = input.entry === undefined ? null : cleanEntry(input.entry);
 
   if (input.entry !== undefined && entry === null) return refusal("refused", CANT_PUBLISH, `not a clean entry path: ${JSON.stringify(input.entry)}`);
+  if (input.release !== undefined && (CONTROL.test(input.release) || !input.release.trim())) return refusal("refused", CANT_PUBLISH, `not a clean release id: ${JSON.stringify(input.release)}`);
   if (!plainNote(input.message)) return refusal("refused", CANT_PUBLISH, "the version has no message");
   if (existsSync(join(info.gitDir, "index.lock"))) return refusal("refused", INDEX_LOCKED, join(info.gitDir, "index.lock"));
   const sendTo = config.push && !review ? await remoteFor(repo, config) : null;
@@ -441,9 +451,9 @@ export async function prepareVersion(host: RepoHost, config: PublishConfig, inpu
       return inTheWay.length > 0 ? { ...refusal("behind", behindWithChangesInTheWay(inTheWay)), inTheWay } : refusal("behind", BEHIND);
     }
     if (tree === parentTree) return { ok: true, branch, parent, commit: parent, files: paths };
-    const message = withTrailer(input.message, input.author, entry ? [`${PRODUCT.entryTrailer}: ${entry}`] : []);
+    const message = withTrailer(input.message, input.author, [...(entry ? [`${PRODUCT.entryTrailer}: ${entry}`] : []), ...(input.release !== undefined ? [releaseLine(input.release)] : [])]);
 
-    return { ok: true, branch, parent, commit: await commitTree(repo, tree, parent, input.author, message), files: paths };
+    return { ok: true, branch, parent, commit: await commitTree(repo, tree, parent, input.author, message), files: paths, ...(input.release !== undefined ? { release: input.release } : {}) };
   } catch (error) {
     const problem = buildProblem(error);
 
@@ -606,22 +616,25 @@ async function sendForReview(repo: Git, remote: string, base: string, commit: st
 
 /**
  * The app's own review branch the code host has with this version already,
- * sent by a run that stopped before it was recorded: its tip has the
- * version's tree on the version's parent. Read from this copy's
- * remote-tracking refs, which every push brings up (a hosted install's too,
- * whose repository never talks to the code host itself). Null when there is
- * none.
+ * sent by a run of the same scheduled release that stopped before it was
+ * recorded: its tip has the version's tree on the version's parent, and the
+ * trailer naming that release (a note can't write one). Read from this
+ * copy's remote-tracking refs, which every push brings up (a hosted
+ * install's too, whose repository never talks to the code host itself).
+ * Null when there is none, and for a version of no release.
  */
 async function sentForReviewAlready(repo: Git, remote: string, base: string, version: PreparedVersion): Promise<SentForReview | null> {
+  if (version.release === undefined) return null;
+  const own = releaseLine(version.release);
   const tracking = `refs/remotes/${remote}/`;
   const [tree, listed] = await Promise.all([
     repo.run(["rev-parse", "--verify", `${version.commit}^{tree}`], { readOnly: true }),
-    repo.run(["for-each-ref", "--sort=-committerdate", "--format=%(refname)%00%(objectname)%00%(tree)%00%(parent)", `${tracking}${PRODUCT.slug}/`], { readOnly: true }),
+    repo.run(["for-each-ref", "--sort=-committerdate", "--format=%(refname)%00%(objectname)%00%(tree)%00%(parent)%00%(contents)%1e", `${tracking}${PRODUCT.slug}/`], { readOnly: true }),
   ]);
   const found = listed.text
-    .split("\n")
-    .map((line) => line.split("\0"))
-    .find(([, , its, parents]) => its === tree.text.trim() && parents === version.parent);
+    .split("\x1e")
+    .map((record) => record.replace(/^\n/, "").split("\0"))
+    .find(([, , its, parents, message = ""]) => its === tree.text.trim() && parents === version.parent && message.split("\n").includes(own));
 
   if (!found?.[0] || !found[1]) return null;
   const branch = found[0].slice(tracking.length);

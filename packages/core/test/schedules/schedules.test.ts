@@ -418,6 +418,36 @@ describe("ScheduleService", () => {
     }
   });
 
+  it("never takes an earlier review branch of the same files for a release's own, and sends the release for review", async () => {
+    const { root, bare, home, site, events } = await makeSite({ sendsForReview: true });
+
+    try {
+      const target = "src/content/pages/about.md";
+      const spring = `${readFileSync(join(root, target), "utf8")}\nSpring copy.\n`;
+      const reviewBranches = () => execFileSync("git", ["--git-dir", bare, "for-each-ref", "--format=%(refname:short)", "refs/heads/galley/"], { encoding: "utf8" }).trim().split("\n").filter(Boolean);
+
+      writeFileSync(join(root, target), spring, "utf8");
+      expect(await site.publish({ message: "Spring copy", paths: [target] })).toMatchObject({ ok: true });
+      const earlier = reviewBranches();
+
+      expect(earlier).toHaveLength(1);
+      writeFileSync(join(root, target), spring, "utf8");
+      const schedules = createScheduleService({ home, events, now: () => new Date("2026-12-01T12:00:00.000Z") });
+      const { id } = await schedules.create(site, { message: "Spring copy", paths: [target], scheduledAt: "2026-12-01T13:00:00.000Z", deployAfterPublish: false });
+      const sent = await schedules.runNow(site, id);
+      const made = reviewBranches().filter((branch) => !earlier.includes(branch));
+
+      expect(made).toHaveLength(1);
+      expect(sent).toMatchObject({
+        state: "published",
+        commit: execFileSync("git", ["--git-dir", bare, "rev-parse", made[0]!], { encoding: "utf8" }).trim(),
+        pullRequestUrl: `https://gitlab.com/lowfield/site/-/merge_requests/new?merge_request%5Bsource_branch%5D=${encodeURIComponent(made[0]!)}&merge_request%5Btarget_branch%5D=main`,
+      });
+    } finally {
+      await site.dispose();
+    }
+  });
+
   it("lists every held path under held with changed by file id", async () => {
     const { root, home, site, git } = await makeSite();
 

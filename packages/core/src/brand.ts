@@ -19,6 +19,8 @@ export const PRODUCT = {
   publisherTrailer: "Galley-Published-By",
   /** Trailer naming the entry an approved version is of. */
   entryTrailer: "Galley-Entry",
+  /** Trailer naming the scheduled release a version is of. */
+  releaseTrailer: "Galley-Release",
   /** Per-user state directory name (inside the OS home), overridable with GALLEY_HOME. */
   homeDir: ".galley",
 } as const;
