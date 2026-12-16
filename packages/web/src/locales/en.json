@@ -3016,6 +3016,13 @@
       "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
+  "buewa1ys": {
+    "message": "Couldn’t deploy",
+    "description": "Toast title on Proof when Try again on a scheduled release deployed it again and the deploy failed. Its changes are live already. Short.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
+    ]
+  },
   "buggnq9t": {
     "message": "Scripts › Add a script",
     "description": "The Scripts screen and its Add a script dialog, in \"Shows up in …\" on a plugin's details. Glossary: Scripts.",

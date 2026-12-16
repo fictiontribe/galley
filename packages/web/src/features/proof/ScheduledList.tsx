@@ -47,7 +47,14 @@ function ScheduleRow({
       invalidate(keys.git(siteId));
       void useChanges.getState().refresh();
       void useSite.getState().refresh();
-      if (done.state === "failed") {
+      if (done.state === "failed" && done.failedStep === "deploy") {
+        notify({
+          tone: "danger",
+          // i18n: Toast title on Proof when Try again on a scheduled release deployed it again and the deploy failed. Its changes are live already. Short.
+          title: intl.formatMessage({ id: "buewa1ys", defaultMessage: "Couldn’t deploy" }),
+          body: done.error ?? "",
+        });
+      } else if (done.state === "failed") {
         notify({
           tone: "danger",
           // i18n: Toast title on Proof when Publish now on a scheduled release failed.
