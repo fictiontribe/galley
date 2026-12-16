@@ -28,7 +28,7 @@ import { CheckpointManager, type WorkspaceCheckpoint } from "./checkpoint";
 import { atomicWrite, bytesEqual, hashContent, isTempFile, listWithoutGit, readIfExists, toBytes } from "./files";
 import { git as createGit, siteRemoteFor, splitNul, type Git, type RepoInfo } from "./git";
 import { resolveContained, type ResolvedPath, normalizeRepoPath } from "./paths";
-import { deniedReason, mayBeShown, writeRefusal } from "./policy";
+import { deniedReason, guardVersionPaths, mayBeShown, writeRefusal } from "./policy";
 import * as publishing from "./publish";
 import * as versions from "./commit-version";
 import { authorForPerson, chooseAuthor, currentAccountAuthor, type AuthorLayers, type ChosenAuthor } from "./author";
@@ -123,6 +123,12 @@ export interface Workspace {
    * content-writable ones.
    */
   commitVersion(input: versions.VersionRequest, config: PublishConfig): Promise<versions.CommitVersionResult>;
+  /**
+   * Runs `task` holding the save lock, so no write, discard or publish of
+   * the site's runs beside it. Refused once the site is closing. `task` must
+   * not call into the workspace for anything that takes the lock itself.
+   */
+  exclusive<T>(task: () => Promise<T>): Promise<T>;
   history(limit?: number): Promise<HistoryEntry[]>;
   revert(commit: string, config: PublishConfig): Promise<PublishResult>;
   /** Push versions published here that the remote doesn't have yet. */
@@ -504,28 +510,6 @@ export async function createWorkspace(rootInput: string, options: WorkspaceOptio
     return resolved;
   }
 
-  /**
-   * Who may put a version's files live, decided as a write and a discard
-   * decide it, before anything is built: never a file on the deny-list, the
-   * settings file only at the settings level, and below build level only the
-   * content-writable paths.
-   */
-  function guardVersion(files: versions.VersionFile[]): void {
-    const paths = files.map((file) => normalizeRepoPath(file.path));
-
-    for (const path of paths) {
-      const denied = deniedReason(path, "build");
-
-      if (denied) throw new GalleyError("forbidden", denied, path);
-    }
-    if (paths.some(isSiteSettingsPath)) requireSiteSettings();
-    if (!callerMay(BUILD_MODE_LEVEL)) {
-      const writable = options.writable();
-
-      if (paths.some((path) => writeRefusal(path, writable, "content") !== null)) requireBuildMode();
-    }
-  }
-
   /** Containment and the hard deny-list only — for `system` writes. */
   function guardSystem(path: string): ResolvedPath {
     const resolved = resolve(path);
@@ -598,21 +582,24 @@ export async function createWorkspace(rootInput: string, options: WorkspaceOptio
     return present;
   }
 
-  async function restoreToHead(paths: string[]): Promise<string[]> {
+  async function restoreToHead(paths: string[], restoreOptions: { noHooks?: boolean } = {}): Promise<string[]> {
     const repoInfo = await info();
 
     if (!repoInfo || paths.length === 0) return [];
+    const config = restoreOptions.noHooks ? publishing.NO_HOOKS : undefined;
+
     return quietGit(async () => {
       const tracked = await inHead(repoInfo, paths);
       const restore = paths.filter((p) => tracked.has(p));
       const remove = paths.filter((p) => !tracked.has(p));
 
       for (let i = 0; i < restore.length; i += 200) {
-        await repo.run(["restore", "--source=HEAD", "--staged", "--worktree", "--", ...restore.slice(i, i + 200)]);
+        await repo.run(["restore", "--source=HEAD", "--staged", "--worktree", "--", ...restore.slice(i, i + 200)], { config });
       }
       for (let i = 0; i < remove.length; i += 200) {
         await repo.run(["rm", "--cached", "-r", "-q", "--ignore-unmatch", "--", ...remove.slice(i, i + 200)], {
           allowFailure: true,
+          config,
         });
       }
       for (const path of remove) {
@@ -887,10 +874,14 @@ export async function createWorkspace(rootInput: string, options: WorkspaceOptio
     },
 
     async commitVersion(input, config) {
-      guardVersion(input.files);
+      guardVersionPaths(input.files.map((file) => normalizeRepoPath(file.path)), options.writable());
       const author = authorForPerson({ name: input.author.name, email: input.author.email }, options.authorLayers?.()?.site);
 
       return gitAction(() => lock(() => quietGit(() => versions.commitVersion(host, config, { ...input, author }))));
+    },
+
+    exclusive(task) {
+      return lock(task);
     },
 
     history(limit) {

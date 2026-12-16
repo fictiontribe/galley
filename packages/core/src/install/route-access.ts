@@ -411,6 +411,7 @@ export const UNDO_BUILD_REFUSAL = englishOf(UNDO_BUILD_REFUSED);
  */
 export const SITE_METHOD_ACCESS = {
   publish: "POST /api/sites/:siteId/publish",
+  publishVersion: "POST /api/sites/:siteId/publish",
   revert: "POST /api/sites/:siteId/revert",
   send: "POST /api/sites/:siteId/send",
   pull: "POST /api/sites/:siteId/pull",

@@ -9,8 +9,12 @@ export interface ScheduledFileSnapshot {
   path: string;
   status: "added" | "modified" | "deleted";
   summary?: string;
-  /** Base64 file bytes to write when publishing (omitted when status === "deleted"). */
+  /** Base64 file bytes the release puts live (omitted when status === "deleted"). */
   contentBase64?: string;
+  /** The published version's file id at the path when it was scheduled; null when the path wasn't there. */
+  base?: string | null;
+  /** The id of the file as scheduled (as git would store it, so the site's line-ending rules apply); null for a deletion. */
+  sealed?: string | null;
 }
 
 export interface ScheduledRelease {
@@ -37,6 +41,8 @@ export interface ScheduledRelease {
   deployUrl?: string;
   /** Why it failed, in words for a person. */
   error?: string;
+  /** What lies behind `error`, for "Technical details" (the code host's own reply). */
+  detail?: string;
 }
 
 export interface CreateScheduleInput {

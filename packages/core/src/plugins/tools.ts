@@ -76,8 +76,8 @@ const WRITES = new Set(["updateEntry", "createEntry", "deleteEntry", "writeFile"
  * write; any other tool's file writes are made in the call's mode, whatever
  * the tool asks for — SiteService enforces the mode again underneath.
  */
-/** What a plugin's site never has: closing it (the app closes sites), and what the open site carries for the registry. */
-const WITHHELD_FROM_PLUGINS = new Set<string>(["dispose", "snapshot", "previewHandle", "liveUrl", "undoOffered", "isClosed", "letGoOfStaleCheckpoints"]);
+/** What a plugin's site never has: closing it (the app closes sites), what the open site carries for the registry, and putting a scheduled release live. */
+const WITHHELD_FROM_PLUGINS = new Set<string>(["dispose", "snapshot", "previewHandle", "liveUrl", "undoOffered", "isClosed", "letGoOfStaleCheckpoints", "publishVersion"]);
 
 /**
  * A checkpoint as a plugin is handed it: its public members only, each going

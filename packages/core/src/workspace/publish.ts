@@ -62,8 +62,8 @@ export interface RepoHost {
   identity(): Promise<Recorded>;
   /** Refresh the status cache for these paths and tell listeners. */
   changed(paths: string[], origin: ChangeOrigin): Promise<void>;
-  /** Put paths back to their HEAD version (deleting ones HEAD lacks), without emitting. */
-  restoreToHead(paths: string[]): Promise<string[]>;
+  /** Put paths back to their HEAD version (deleting ones HEAD lacks), without emitting. `noHooks`: none of the site's hooks run. */
+  restoreToHead(paths: string[], options?: { noHooks?: boolean }): Promise<string[]>;
 }
 
 const TRAILER = `${PRODUCT.commitTrailer}: 1`;

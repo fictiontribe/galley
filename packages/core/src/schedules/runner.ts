@@ -5,14 +5,16 @@
  * due releases (even alongside unrelated dirty files in Proof).
  */
 import { randomUUID } from "node:crypto";
-import { lstat, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { lstat, mkdir, rm, writeFile } from "node:fs/promises";
 import { dirname, relative, resolve, sep } from "node:path";
 import { PRODUCT } from "../brand";
 import { GalleyError, saidOf } from "../errors";
 import { currentCaller, isSiteSettingsPath, requireBuildMode, requireLevel, requireSiteSettings } from "../install/caller";
-import type { EventBus, PublishResult, SettingsService, SiteModel, SiteRegistry, SiteService } from "../types";
-import { currentAccountAuthor, withAccountAuthor } from "../workspace/author";
-import { deniedReason, mayBeShown, writeRefusal } from "../workspace/policy";
+import { releasesOf, type SealedFile } from "../site/releases";
+import type { EventBus, SettingsService, SiteModel, SiteRegistry, SiteService } from "../types";
+import { currentAccountAuthor } from "../workspace/author";
+import type { CommitVersionResult, VersionFile } from "../workspace/commit-version";
+import { deniedReason, guardVersionPaths, mayBeShown, writeRefusal } from "../workspace/policy";
 import { normalizeFutureSchedule } from "./dates";
 import { createScheduleStore, type ScheduleStore } from "./store";
 import type {
@@ -125,20 +127,6 @@ async function assertNoSymlinkPath(siteRoot: string, absTarget: string): Promise
   }
 }
 
-function enforceScheduleFileAccess(paths: string[], model: SiteModel): { touchesSiteSettings: boolean } {
-  let touchesSiteSettings = false;
-  let needsBuildMode = false;
-
-  for (const path of paths) {
-    assertAllowedSnapshotPath(path);
-    if (isSiteSettingsPath(path)) touchesSiteSettings = true;
-    else if (writeRefusal(path, model.writable, "content") !== null) needsBuildMode = true;
-  }
-  if (touchesSiteSettings) requireSiteSettings();
-  if (needsBuildMode) requireBuildMode();
-  return { touchesSiteSettings };
-}
-
 async function writeSnapshotsToWorkingTree(site: SiteService, files: ScheduledFileSnapshot[], model: SiteModel): Promise<void> {
   for (const file of files) {
     assertAllowedSnapshotPath(file.path);
@@ -229,6 +217,27 @@ async function publishedAlready(site: SiteService, files: ScheduledFileSnapshot[
   return (await site.gitStatus()).lastCommit?.commit ?? null;
 }
 
+// i18n: Why a scheduled release can't go live: it was saved before the app recorded which version of each file it changes. Unschedule is the button beside it.
+const CANT_RUN = say({ id: "frjto05p", defaultMessage: "This release was saved by an earlier version and couldn't be checked, so it can't go live. Unschedule it, then schedule the change again." });
+
+/** The release's files as a version to put live, or null for one saved without the file ids that check it. */
+function versionOf(release: ScheduledRelease): VersionFile[] | null {
+  const files: VersionFile[] = [];
+
+  for (const file of release.files) {
+    if (file.base === undefined || file.sealed === undefined) return null;
+    files.push(file.status === "deleted" ? { path: file.path, base: file.base, deleted: true } : { path: file.path, base: file.base, bytes: Buffer.from(file.contentBase64 ?? "", "base64") });
+  }
+  return files;
+}
+
+/** A sealed file as the release keeps it. */
+function snapshotOf(file: SealedFile, summary: string | undefined): ScheduledFileSnapshot {
+  const status = file.bytes === null ? "deleted" : file.base === null ? "added" : "modified";
+
+  return { path: file.path, status, ...(summary ? { summary } : {}), ...(file.bytes ? { contentBase64: Buffer.from(file.bytes).toString("base64") } : {}), base: file.base, sealed: file.sealed };
+}
+
 /** A failure in words for the release's reason: the error's own sentence when it has one. */
 function sentenceOf(error: unknown): string {
   return speak(saidOf(error, english(error instanceof Error ? error.message : String(error))));
@@ -267,7 +276,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
     } catch (error) {
       return settle(site.id, scheduleId, { state: "failed", failedStep: "deploy", error: sentenceOf(error) });
     }
-    return settle(site.id, scheduleId, { state: "published", error: undefined, failedStep: undefined, ...(deployed?.url ? { deployUrl: deployed.url } : {}) });
+    return settle(site.id, scheduleId, { state: "published", error: undefined, detail: undefined, failedStep: undefined, ...(deployed?.url ? { deployUrl: deployed.url } : {}) });
   }
 
   /**
@@ -285,7 +294,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
         claimed.add(key);
         mine = true;
         // The last failure goes; its step stays, for a release only to be deployed again.
-        return { ...current, state: "publishing" as const, error: undefined };
+        return { ...current, state: "publishing" as const, error: undefined, detail: undefined };
       });
 
       return schedule ? await takeLive(site, schedule, runOptions) : null;
@@ -294,17 +303,11 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
     }
   }
 
-  /** Takes a claimed release live. One whose deploy failed after its publish is only deployed again. */
+  /** Takes a claimed release live from its sealed files. One whose deploy failed after its publish is only deployed again. */
   async function takeLive(site: SiteService, schedule: ScheduledRelease, runOptions?: ScheduleRunOptions): Promise<ScheduledRelease> {
     if (schedule.failedStep === "deploy") return deploy(site, schedule.id, true);
-    const live = await publishedAlready(site, schedule.files).catch(() => null);
-
-    if (live) return wentLive(site, schedule, live, true);
     const guard = runOptions?.canPublish ?? options.canPublishSchedule;
-    // The working tree's own copies of the release's files, put back should the publish fail, so no edit is lost.
-    const backup = new Map<string, Buffer | null>();
-    const paths = schedule.files.map((file) => file.path);
-    let result: PublishResult;
+    let result: CommitVersionResult;
 
     try {
       const verdict = guard ? await guard(schedule) : true;
@@ -314,56 +317,24 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
 
         return settle(site.id, schedule.id, { state: "failed", failedStep: "publish", error: refusal });
       }
-      const model = await site.model();
+      const files = versionOf(schedule);
 
-      for (const file of schedule.files) {
-        assertAllowedSnapshotPath(file.path);
-        const abs = site.resolvePath(file.path);
-
-        await assertNoSymlinkPath(site.root, abs);
-        try {
-          backup.set(file.path, await readFile(abs));
-        } catch {
-          backup.set(file.path, null);
-        }
-      }
-
-      await writeSnapshotsToWorkingTree(site, schedule.files, model);
-      result = await withAccountAuthor(schedule.author, () => site.publish({ message: schedule.message, paths }));
-
-      if (!result.ok) {
-        throw new Error(result.error ?? "Publish was refused.");
-      }
+      if (!files) return settle(site.id, schedule.id, { state: "failed", failedStep: "publish", error: speak(CANT_RUN) });
+      result = await site.publishVersion({ files, message: schedule.message, author: schedule.author, follow: true });
     } catch (error) {
-      // Restore overlapping working-tree files on failure so nothing is corrupted (refusing symlinks).
-      for (const [relPath, bytes] of backup.entries()) {
-        try {
-          assertAllowedSnapshotPath(relPath);
-          const abs = site.resolvePath(relPath);
-
-          await assertNoSymlinkPath(site.root, abs);
-          if (bytes === null) {
-            await rm(abs, { force: true });
-          } else {
-            await mkdir(dirname(abs), { recursive: true });
-            await assertNoSymlinkPath(site.root, abs);
-            await writeFile(abs, bytes);
-          }
-        } catch {
-          // Best-effort rollback on failure.
-        }
-      }
-      return settle(site.id, schedule.id, { state: "failed", failedStep: "publish", error: sentenceOf(error) });
+      return settle(site.id, schedule.id, { state: "failed", failedStep: "publish", error: sentenceOf(error), ...(error instanceof GalleyError && error.detail ? { detail: error.detail } : {}) });
     }
-    options.events?.emit({ type: "changes.updated", siteId: site.id, paths, origin: "publish" });
-    return wentLive(site, schedule, result.commit, false);
+    if (!result.ok) return settle(site.id, schedule.id, { state: "failed", failedStep: "publish", error: result.sentence, ...(result.detail ? { detail: result.detail } : {}) });
+    if (result.detail) log(`${schedule.id} went live as ${result.commit}: ${result.detail}`);
+    // Unchanged: its files were live already, so this run published nothing and the site's own deploy after a publish didn't start.
+    return wentLive(site, schedule, result.commit, result.unchanged);
   }
 
   /** Records the release published at `commit`, then deploys it when it is to be deployed (`retry`: not published by this run). */
   async function wentLive(site: SiteService, schedule: ScheduledRelease, commit: string | undefined, retry: boolean): Promise<ScheduledRelease> {
     const published = { publishedAt: now().toISOString(), ...(commit ? { commit } : {}) };
 
-    if (!schedule.deployAfterPublish || !options.deploySite) return settle(site.id, schedule.id, { ...published, state: "published", error: undefined, failedStep: undefined });
+    if (!schedule.deployAfterPublish || !options.deploySite) return settle(site.id, schedule.id, { ...published, state: "published", error: undefined, detail: undefined, failedStep: undefined });
     // Kept before the deploy: should this process stop during it, the release is known to be published.
     await settle(site.id, schedule.id, published);
     return deploy(site, schedule.id, retry);
@@ -385,57 +356,34 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
         throw new GalleyError("invalid", say({ id: "dbffgztf", defaultMessage: "There are no pending changes selected to schedule." }));
       }
 
-      // Enforce secrets/protected-file rules, site-settings ownership, and build-mode access BEFORE sealing or persisting.
-      const { touchesSiteSettings } = enforceScheduleFileAccess(
-        selected.map((file) => file.path),
-        model
-      );
+      const paths = selected.map((file) => file.path);
+
+      // Who may change these files is asked before anything is sealed or saved.
+      guardVersionPaths(paths, model.writable);
       requireLevel("publish");
-
-      const files: ScheduledFileSnapshot[] = [];
-
-      for (const file of selected) {
-        if (file.status === "deleted") {
-          files.push({ path: file.path, status: "deleted", summary: file.summary });
-        } else {
-          const abs = site.resolvePath(file.path);
-
-          await assertNoSymlinkPath(site.root, abs);
-          const bytes = await readFile(abs);
-
-          files.push({
-            path: file.path,
-            status: file.status === "added" ? "added" : "modified",
-            summary: file.summary,
-            contentBase64: bytes.toString("base64"),
-          });
-        }
-      }
-
       const author = await resolveAuthor(site, options.settings);
       const caller = currentCaller();
       const defaultMessage = inSharedLanguage(() => (selected.length === 1 ? selected[0]!.summary || speak(updateOne(selected[0]!.path)) : speak(scheduledUpdate(selected.length))));
-      const schedule: ScheduledRelease = {
-        id: `sched-${randomUUID().slice(0, 8)}`,
-        siteId: site.id,
-        createdAt: now().toISOString(),
-        scheduledAt: checkedTime.iso,
-        ...(input.timezone?.trim() ? { timezone: input.timezone.trim() } : {}),
-        message: input.message?.trim() || defaultMessage,
-        author,
-        ...(caller?.accountId ? { createdByAccountId: caller.accountId } : {}),
-        ...(touchesSiteSettings ? { touchesSiteSettings: true } : {}),
-        deployAfterPublish: input.deployAfterPublish ?? Boolean(model.deploy?.autoDeploy ?? model.deploy),
-        state: "scheduled",
-        files,
-      };
+      const id = `sched-${randomUUID().slice(0, 8)}`;
+      const summaries = new Map(selected.map((file) => [file.path, file.summary]));
+      const schedule = await releasesOf(site).seal(paths, (files) =>
+        change(site.id, id, () => ({
+          id,
+          siteId: site.id,
+          createdAt: now().toISOString(),
+          scheduledAt: checkedTime.iso,
+          ...(input.timezone?.trim() ? { timezone: input.timezone.trim() } : {}),
+          message: input.message?.trim() || defaultMessage,
+          author,
+          ...(caller?.accountId ? { createdByAccountId: caller.accountId } : {}),
+          ...(paths.some(isSiteSettingsPath) ? { touchesSiteSettings: true } : {}),
+          deployAfterPublish: input.deployAfterPublish ?? Boolean(model.deploy?.autoDeploy ?? model.deploy),
+          state: "scheduled" as const,
+          files: files.map((file) => snapshotOf(file, summaries.get(file.path))),
+        }))
+      );
 
-      await change(site.id, schedule.id, () => schedule);
-
-      if (input.holdOutOfWorkingTree !== false) {
-        await site.discard(files.map((f) => f.path));
-      }
-
+      if (input.holdOutOfWorkingTree !== false) await site.discard(paths);
       return schedule;
     },
 
@@ -484,12 +432,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       if (existing.touchesSiteSettings || existing.files.some((file) => isSiteSettingsPath(file.path))) {
         requireSiteSettings();
       }
-      if (input.restoreToProof !== false && existing.files.length > 0) {
-        enforceScheduleFileAccess(
-          existing.files.map((file) => file.path),
-          model
-        );
-      }
+      if (input.restoreToProof !== false && existing.files.length > 0) guardVersionPaths(existing.files.map((file) => file.path), model.writable);
 
       const cancelled = await change(site.id, scheduleId, (current) => {
         if (!current) throw missing();
@@ -528,10 +471,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       if (existing.touchesSiteSettings || existing.files.some((file) => isSiteSettingsPath(file.path))) {
         requireSiteSettings();
       }
-      enforceScheduleFileAccess(
-        existing.files.map((file) => file.path),
-        model
-      );
+      guardVersionPaths(existing.files.map((file) => file.path), model.writable);
       const ran = await execute(
         site,
         scheduleId,

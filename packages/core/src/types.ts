@@ -2340,6 +2340,15 @@ export interface SiteService {
   discard(paths?: string[]): Promise<ChangeSet>;
   publish(request?: PublishRequest): Promise<PublishResult>;
   /**
+   * Puts a version's bytes live as the next published version, leaving the
+   * working copy as it is (workspace/commit-version.ts), recorded under the
+   * `author` the version names, as Publish records a person. With `follow`,
+   * a working file still at the version's base is brought up to it. What runs
+   * after a publish (deploying, the media store) runs when it published
+   * something. A scheduled release goes live through here.
+   */
+  publishVersion(request: import("./workspace/commit-version").VersionRequest): Promise<import("./workspace/commit-version").CommitVersionResult>;
+  /**
    * Send versions that were published on this computer but have not reached
    * the remote yet (a publish whose push failed). `ok: true, pushed: false`
    * with `pushError` when it still cannot be sent; `pushed: true` with an

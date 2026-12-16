@@ -9,6 +9,7 @@ import { GalleyError } from "../../src/errors";
 import { asEngine, BUILD_MODE_REFUSAL, SITE_SETTINGS_REFUSAL, withCaller } from "../../src/install/caller";
 import { createEventBus, createSiteService } from "../../src/site";
 import { createScheduleService, isEntryLiveAt, normalizeFutureSchedule, parsePublishAt, renderScheduleWorkflow } from "../../src/schedules";
+import { releasesOf, RELEASES } from "../../src/site/releases";
 import { withAccountAuthor } from "../../src/workspace/author";
 import { english, englishOf } from "../../src/messages/said";
 
@@ -162,6 +163,151 @@ describe("ScheduleService", () => {
       const remaining = (await site.changes()).files.map((f) => f.path);
 
       expect(remaining).toEqual([unrelatedPath]);
+    } finally {
+      await site.dispose();
+    }
+  });
+
+  it("keeps an edit made after scheduling pending when the release goes live", async () => {
+    const { root, home, site, events, git } = await makeSite();
+
+    try {
+      const target = "src/content/pages/about.md";
+      const original = readFileSync(join(root, target), "utf8");
+      const scheduled = `${original}\nScheduled copy.\n`;
+      const later = `${original}\nA later edit.\n`;
+
+      writeFileSync(join(root, target), scheduled, "utf8");
+      let clock = new Date("2026-12-01T12:00:00.000Z");
+      const schedules = createScheduleService({ home, events, now: () => clock });
+      const created = await schedules.create(site, { message: "Launch", paths: [target], scheduledAt: "2026-12-01T13:00:00.000Z", deployAfterPublish: false });
+
+      writeFileSync(join(root, target), later, "utf8");
+      clock = new Date("2026-12-01T13:05:00.000Z");
+      expect(await schedules.runDueForSite(site)).toMatchObject([{ id: created.id, state: "published" }]);
+      expect(git("show", `HEAD:${target}`)).toBe(scheduled);
+      expect(readFileSync(join(root, target), "utf8")).toBe(later);
+      expect((await site.changes()).files.map((file) => file.path)).toEqual([target]);
+    } finally {
+      await site.dispose();
+    }
+  });
+
+  it("records each file's published id and sealed id when scheduled", async () => {
+    const { root, home, site, git } = await makeSite();
+
+    try {
+      const modified = "src/content/pages/about.md";
+      const added = "src/content/pages/launch.md";
+      const deleted = "src/content/pages/contact.md";
+
+      writeFileSync(join(root, modified), `${readFileSync(join(root, modified), "utf8")}\nScheduled copy.\n`, "utf8");
+      writeFileSync(join(root, added), "---\ntitle: Launch\n---\nNew page.\n", "utf8");
+      rmSync(join(root, deleted));
+      const expected = [
+        { path: modified, status: "modified", base: git("rev-parse", `HEAD:${modified}`).trim(), sealed: git("hash-object", modified).trim() },
+        { path: added, status: "added", base: null, sealed: git("hash-object", added).trim() },
+        { path: deleted, status: "deleted", base: git("rev-parse", `HEAD:${deleted}`).trim(), sealed: null },
+      ];
+      const created = await createScheduleService({ home, now: () => new Date("2026-12-01T12:00:00.000Z") }).create(site, { paths: [modified, added, deleted], scheduledAt: "2026-12-02T12:00:00.000Z" });
+      const stored = JSON.parse(readFileSync(join(home, "schedules", `${site.id}.json`), "utf8")) as { schedules: Array<{ files: unknown[] }> };
+
+      for (const files of [created.files, stored.schedules[0]!.files]) {
+        expect([...files].sort((a, b) => ((a as { path: string }).path < (b as { path: string }).path ? -1 : 1))).toMatchObject([...expected].sort((a, b) => (a.path < b.path ? -1 : 1)));
+      }
+    } finally {
+      await site.dispose();
+    }
+  });
+
+  it("brings a file still at the published version up to the release", async () => {
+    const { root, home, site, events, git } = await makeSite();
+
+    try {
+      const target = "src/content/pages/about.md";
+      const original = readFileSync(join(root, target), "utf8");
+      const scheduled = `${original}\nScheduled copy.\n`;
+
+      writeFileSync(join(root, target), scheduled, "utf8");
+      let clock = new Date("2026-12-01T12:00:00.000Z");
+      const schedules = createScheduleService({ home, events, now: () => clock });
+
+      await schedules.create(site, { paths: [target], scheduledAt: "2026-12-01T13:00:00.000Z", deployAfterPublish: false });
+      writeFileSync(join(root, target), original, "utf8");
+      clock = new Date("2026-12-01T13:05:00.000Z");
+      expect(await schedules.runDueForSite(site)).toMatchObject([{ state: "published" }]);
+      expect(git("show", `HEAD:${target}`)).toBe(scheduled);
+      expect(readFileSync(join(root, target), "utf8")).toBe(scheduled);
+      expect((await site.changes()).files).toEqual([]);
+    } finally {
+      await site.dispose();
+    }
+  });
+
+  it("fails a release whose file was published again after it was scheduled, committing nothing", async () => {
+    const { root, home, site, events, git } = await makeSite();
+
+    try {
+      const target = "src/content/pages/about.md";
+      const original = readFileSync(join(root, target), "utf8");
+      const again = `${original}\nPublished again.\n`;
+
+      writeFileSync(join(root, target), `${original}\nScheduled copy.\n`, "utf8");
+      let clock = new Date("2026-12-01T12:00:00.000Z");
+      const schedules = createScheduleService({ home, events, now: () => clock });
+
+      await schedules.create(site, { paths: [target], scheduledAt: "2026-12-01T13:00:00.000Z", deployAfterPublish: false });
+      writeFileSync(join(root, target), again, "utf8");
+      git("commit", "-qam", "Published again");
+      const head = git("rev-parse", "HEAD").trim();
+
+      clock = new Date("2026-12-01T13:05:00.000Z");
+      const [ran] = await schedules.runDueForSite(site);
+
+      expect(ran).toMatchObject({ state: "failed", failedStep: "publish", error: expect.stringContaining("was published again after this version was made") });
+      expect(ran!.commit).toBeUndefined();
+      expect(git("rev-parse", "HEAD").trim()).toBe(head);
+      expect(readFileSync(join(root, target), "utf8")).toBe(again);
+    } finally {
+      await site.dispose();
+    }
+  });
+
+  it("keeps detail when the code host refuses, and Try again sends it", async () => {
+    const { tmp, root, home, site, events, git } = await makeSite();
+
+    try {
+      const bare = join(tmp, "remote.git");
+      const hook = join(bare, "hooks", "pre-receive");
+
+      execFileSync("git", ["init", "-q", "--bare", bare]);
+      git("remote", "add", "origin", bare);
+      git("push", "-q", "origin", "main");
+      writeFileSync(hook, "#!/bin/sh\necho 'Refused by the code host policy' >&2\nexit 1\n", { mode: 0o755 });
+      const target = "src/content/pages/about.md";
+      const head = git("rev-parse", "HEAD").trim();
+
+      writeFileSync(join(root, target), `${readFileSync(join(root, target), "utf8")}\nScheduled copy.\n`, "utf8");
+      let clock = new Date("2026-12-01T12:00:00.000Z");
+      const schedules = createScheduleService({ home, events, now: () => clock });
+      const created = await schedules.create(site, { paths: [target], scheduledAt: "2026-12-01T13:00:00.000Z", deployAfterPublish: false });
+
+      clock = new Date("2026-12-01T13:05:00.000Z");
+      const [refused] = await schedules.runDueForSite(site);
+
+      expect(refused).toMatchObject({
+        state: "failed",
+        failedStep: "publish",
+        error: "This version didn't reach the code host, so nothing was published. The technical details say why.",
+        detail: expect.stringContaining("Refused by the code host policy"),
+      });
+      expect(git("rev-parse", "HEAD").trim()).toBe(head);
+      rmSync(hook);
+      const again = await schedules.runNow(site, created.id);
+
+      expect(again).toMatchObject({ state: "published", commit: git("rev-parse", "HEAD").trim() });
+      expect(again.detail).toBeUndefined();
+      expect(execFileSync("git", ["rev-parse", "main"], { cwd: bare, encoding: "utf8" }).trim()).toBe(again.commit);
     } finally {
       await site.dispose();
     }
@@ -493,7 +639,7 @@ describe("ScheduleService", () => {
       const author = { name: "Maya Editor", email: "maya@example.org" };
       const pending = await site.changes();
       // The site answers at once, so both creates reach the store together instead of one git read apart.
-      const quick = { ...site, changes: async () => pending };
+      const quick = { ...site, [RELEASES]: releasesOf(site), changes: async () => pending };
       const [a, b] = await withAccountAuthor(author, () =>
         Promise.all([
           createScheduleService({ home, now: () => clock }).create(quick, { paths: [first], scheduledAt: "2026-12-02T12:00:00.000Z", holdOutOfWorkingTree: false }),

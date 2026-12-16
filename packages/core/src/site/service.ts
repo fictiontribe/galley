@@ -66,6 +66,7 @@ import {
   createPreviewController,
   createWorkspace,
   forgetPreviewSaves,
+  git,
   isBinary,
   isMediaFile,
   listMedia,
@@ -91,6 +92,8 @@ import { currentScope, isSiteSettingsPath, outsideAnyPerson, requireBuildMode, r
 import type { AccountRole } from "../install/accounts";
 import { levelFor, SITE_METHOD_ACCESS, SITE_SETTINGS_RECORDS, siteMethodLevel, type GuardedSiteMethod } from "../install/route-access";
 import { applyRecord, RECORD_SETTINGS, type SettingsRecord } from "./settings-records";
+import { createReleases, RELEASES } from "./releases";
+import { asPublishResult } from "../workspace/commit-version";
 import { readOnly } from "./read-only";
 import { createEnricher, describeChanges, sortChanges } from "./enrich";
 import { shapesModel } from "./model-files";
@@ -1481,6 +1484,37 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
       }
     },
 
+    async publishVersion(request) {
+      const actor = actorNow();
+      const paths = request.files.map((file) => file.path);
+
+      notifyActivity({ kind: "publish", phase: "start", actor, paths });
+      let failed = false;
+      let result: Awaited<ReturnType<SiteService["publishVersion"]>> | undefined;
+
+      try {
+        await refreshAuthor();
+        await enqueue(async () => {
+          await refreshPublish();
+        });
+        result = await workspace.commitVersion(request, model.publish);
+        if (result.ok && !result.unchanged) afterPublish(asPublishResult(result));
+        return result;
+      } catch (error) {
+        failed = true;
+        throw error;
+      } finally {
+        notifyActivity({
+          kind: "publish",
+          phase: "end",
+          actor,
+          paths: result?.ok ? result.files : paths,
+          ...(result?.ok ? { commit: result.commit } : {}),
+          ...(failed || (result && !result.ok) ? { failed: true } : {}),
+        });
+      }
+    },
+
     history(limit) {
       return workspace.history(limit);
     },
@@ -1711,6 +1745,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
 
   // Configurable and writable: the wrappers sites are handed out in (plugin hooks, a plugin's scoped site) are proxies, which may only bind it then.
   Object.defineProperty(service, RECORD_SETTINGS, { value: record, enumerable: false, configurable: true, writable: true });
+  Object.defineProperty(service, RELEASES, { value: createReleases(workspace, git(root)), enumerable: false, configurable: true, writable: true });
 
   // Publishing and the rest of SITE_METHOD_ACCESS: checked here, once, for every caller of the site.
   for (const method of Object.keys(SITE_METHOD_ACCESS) as GuardedSiteMethod[]) {

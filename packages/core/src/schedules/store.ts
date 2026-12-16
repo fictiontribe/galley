@@ -52,12 +52,15 @@ const releaseFields = {
       status: z.enum(["added", "modified", "deleted"]),
       summary: z.string().optional(),
       contentBase64: z.string().optional(),
+      base: z.string().nullable().optional(),
+      sealed: z.string().nullable().optional(),
     })
   ),
   publishedAt: z.string().optional(),
   commit: z.string().optional(),
   deployUrl: z.string().optional(),
   error: z.string().optional(),
+  detail: z.string().optional(),
 } satisfies Record<keyof ScheduledRelease, z.ZodType>;
 const StoredFile = z.object({ version: z.literal(VERSION), schedules: z.array(z.object(releaseFields) satisfies z.ZodType<ScheduledRelease>) });
 const Versioned = z.object({ version: z.number() });

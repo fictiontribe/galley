@@ -739,6 +739,7 @@ export interface MessageValues {
   "frark8o6": {};
   "frha8jb9": { first: MessageValue; second: MessageValue };
   "frihcoag": {};
+  "frjto05p": {};
   "frk0td5h": {};
   "frq2giwm": { field: MessageValue; kind: string };
   "frqzqlys": {};

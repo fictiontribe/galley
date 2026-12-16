@@ -1,7 +1,9 @@
 /**
  * Putting an approved version live: given bytes for given paths become the
  * next version on the site's branch, and the working copy is never written,
- * so edits made after the approval stay pending.
+ * so edits made after the approval stay pending. Only with `follow` is a
+ * working file that is still the published one it was made against brought
+ * up to the version, once the version is live.
  *
  * `prepareVersion` builds the version and moves no ref. `landVersion` sends
  * it to the code host first, then moves the branch only if it is still where
@@ -15,14 +17,14 @@
  * whatever else a run left (the push, the branch, the index).
  */
 import { existsSync } from "node:fs";
-import { chmod, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { chmod, lstat, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { PRODUCT } from "../brand";
 import { GalleyError } from "../errors";
 import { speak } from "../messages/language";
 import { say, type Said } from "../messages/said";
-import type { PublishConfig } from "../types";
+import type { PublishConfig, PublishResult } from "../types";
 import { git, INDEX_LOCKED, splitNul, type Git, type RepoInfo } from "./git";
 import { normalizeRepoPath } from "./paths";
 import {
@@ -70,6 +72,13 @@ export interface CommitVersionInput {
   message: string;
   /** The entry the version is of (site-relative), recorded in a trailer. */
   entry?: string;
+  /**
+   * Once the version is live, bring each of its paths whose working file is
+   * still the published one it was made against (`base`; absent, for a base
+   * of null) up to the version, with none of the site's hooks. Every other
+   * working file stays as it is.
+   */
+  follow?: boolean;
 }
 
 /**
@@ -288,6 +297,49 @@ async function stagedInTheWay(repo: Git, info: RepoInfo, parent: string, files: 
   return null;
 }
 
+/** The file id `HEAD` has at each of these site-relative paths, null where it has none. */
+export async function headIds(repo: Git, paths: string[]): Promise<Map<string, string | null>> {
+  const info = await repo.info();
+  const ids = new Map<string, string | null>(paths.map((path) => [path, null]));
+
+  if (!info || !(await repo.head()) || paths.length === 0) return ids;
+  const entries = await entriesAt(repo, "HEAD", paths.map((path) => `${info.prefix}${path}`));
+
+  for (const path of paths) ids.set(path, entries.get(`${info.prefix}${path}`)?.id ?? null);
+  return ids;
+}
+
+/**
+ * The file id each working file under `root` would have once added, through
+ * the site's clean filters and line-ending rules: null where there is no
+ * file. A path that is a folder or a link has no id here at all.
+ */
+export async function workingIds(repo: Git, root: string, paths: string[]): Promise<Map<string, string | null>> {
+  const ids = new Map<string, string | null>();
+  const files: string[] = [];
+
+  for (const path of paths) {
+    const kind = await lstat(join(root, ...path.split("/"))).catch(() => null);
+
+    if (!kind) ids.set(path, null);
+    else if (kind.isFile()) files.push(path);
+  }
+  for (let start = 0; start < files.length; start += 200) {
+    const chunk = files.slice(start, start + 200);
+    // Absolute: git reads these from the top level, not from where it runs.
+    const hashed = await repo.run(["hash-object", "--stdin-paths"], { input: chunk.map((path) => `${join(root, ...path.split("/"))}\n`).join(""), readOnly: true });
+    const lines = hashed.text.trim().split("\n");
+
+    chunk.forEach((path, at) => ids.set(path, lines[at] ?? null));
+  }
+  return ids;
+}
+
+/** The file id these bytes would have at `path` (site-relative), through the site's clean filters and line-ending rules. */
+export async function bytesId(repo: Git, path: string, bytes: Uint8Array): Promise<string> {
+  return (await repo.run(["hash-object", "--stdin", `--path=${path}`], { input: bytes, readOnly: true })).text.trim();
+}
+
 /** Why building failed, for "Technical details"; null for a failure that isn't the version's or git's, which is thrown on. */
 function buildProblem(error: unknown): string | null {
   if (error instanceof GalleyError) return error.detail ?? error.message;
@@ -447,7 +499,7 @@ async function tipOf(repo: Git, ref: string): Promise<string | null> {
  * stopped part way: a push the code host lacks is sent, the branch is moved,
  * the index is set.
  */
-export async function landVersion(host: RepoHost, config: PublishConfig, version: PreparedVersion): Promise<CommitVersionResult> {
+export async function landVersion(host: RepoHost, config: PublishConfig, version: PreparedVersion, follow?: ReadonlyArray<{ path: string; base: string | null }>): Promise<CommitVersionResult> {
   const { repo } = host;
   const { branch, parent, commit, files } = version;
   const info = await host.info();
@@ -485,16 +537,42 @@ export async function landVersion(host: RepoHost, config: PublishConfig, version
       return { ok: true, commit, branch, files, unchanged, index: "stale", pushed: true, detail: why };
     }
   }
-  // The version is live from here on: a problem with the index is reported, never thrown.
+  // The version is live from here on: a problem with the index, or with following it, is reported, never thrown.
   const { index, problem } = await pointIndex(repo, info, branch, commit, files);
+  const unfollowed = index === "set" && follow ? await followVersion(host, info, commit, follow) : null;
+  const detail = [problem, unfollowed].filter(Boolean).join("\n");
 
   await host.changed(files, "publish");
-  return { ok: true, commit, branch, files, unchanged, index, pushed: sendTo !== null, ...(problem ? { detail: problem } : {}) };
+  return { ok: true, commit, branch, files, unchanged, index, pushed: sendTo !== null, ...(detail ? { detail } : {}) };
+}
+
+/**
+ * Brings the working files still at the version's base up to the landed
+ * version, with none of the site's hooks. Says why it couldn't; never throws.
+ */
+async function followVersion(host: RepoHost, info: RepoInfo, commit: string, files: ReadonlyArray<{ path: string; base: string | null }>): Promise<string | null> {
+  try {
+    const paths = files.map((file) => file.path);
+    const [working, live] = await Promise.all([workingIds(host.repo, host.root, paths), entriesAt(host.repo, commit, paths.map((path) => `${info.prefix}${path}`))]);
+    const behind = files.filter((file) => working.get(file.path) === file.base && (live.get(`${info.prefix}${file.path}`)?.id ?? null) !== file.base).map((file) => file.path);
+
+    if (behind.length > 0) await host.restoreToHead(behind, { noHooks: true });
+    return null;
+  } catch (error) {
+    return `the working files still at the published version weren't brought up to this one: ${error instanceof Error ? error.message : String(error)}`;
+  }
 }
 
 /** Builds the version and makes it live. */
 export async function commitVersion(host: RepoHost, config: PublishConfig, input: CommitVersionInput): Promise<CommitVersionResult> {
   const prepared = await prepareVersion(host, config, input);
 
-  return prepared.ok ? landVersion(host, config, prepared) : prepared;
+  if (!prepared.ok) return prepared;
+  // Placed as prepareVersion placed them: it refused any path it couldn't.
+  return landVersion(host, config, prepared, input.follow ? input.files.map((file) => ({ path: normalizeRepoPath(file.path), base: file.base })) : undefined);
+}
+
+/** A version put live, as a publish reports it to what runs after one (deploying, the media store). */
+export function asPublishResult(result: Extract<CommitVersionResult, { ok: true }>): PublishResult {
+  return { ok: true, commit: result.commit, branch: result.branch, files: result.files, pushed: result.pushed };
 }

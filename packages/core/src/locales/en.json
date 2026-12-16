@@ -2378,7 +2378,8 @@
   "cpsgogh9": {
     "message": "Scheduled publishing can't read or write through a symbolic link.",
     "files": [
-      "src/schedules/runner.ts"
+      "src/schedules/runner.ts",
+      "src/site/releases.ts"
     ]
   },
   "cqcxcao5": {
@@ -4980,6 +4981,13 @@
       "src/seo/catalog.ts"
     ]
   },
+  "frjto05p": {
+    "message": "This release was saved by an earlier version and couldn't be checked, so it can't go live. Unschedule it, then schedule the change again.",
+    "description": "Why a scheduled release can't go live: it was saved before the app recorded which version of each file it changes. Unschedule is the button beside it.",
+    "files": [
+      "src/schedules/runner.ts"
+    ]
+  },
   "frk0td5h": {
     "message": "W3C WCAG 2.2 — link purpose (in context)",
     "description": "Search & AI, the name of the page a finding cites as its source, beside a link to it (https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context). W3C, WCAG and WAI are names.",
@@ -5879,6 +5887,7 @@
   "gqq2wnj9": {
     "message": "That's a folder, not a file.",
     "files": [
+      "src/site/releases.ts",
       "src/workspace/workspace.ts"
     ]
   },
