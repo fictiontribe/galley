@@ -3,7 +3,7 @@ import { hostname, tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { createScheduleStore } from "../../src/schedules";
-import type { ScheduledRelease } from "../../src/schedules";
+import type { Adopted, ScheduledRelease } from "../../src/schedules";
 
 const dirs: string[] = [];
 
@@ -113,6 +113,44 @@ describe("a list an earlier version left in the old place", () => {
       ["sched-2", "Launch"],
     ]);
     expect(await store.get("site-a", "sched-1")).toMatchObject({ message: "Kept" });
+  });
+});
+
+describe("taking up what an earlier version left", () => {
+  /** Hands back what it is given, marked, as upgrade.ts would decide it. */
+  const decide = (earlier: ScheduledRelease[], save: (decided: ScheduledRelease[]) => Promise<Adopted>) => save(earlier.map((item) => ({ ...item, message: "Decided" })));
+
+  it("picks up a list moved aside before the folder was made, and closes the old place", async () => {
+    const { home: root, dir, old } = home();
+    const moved = join(old, "site-a.json.moving-2026-12-01T12-00-00-000Z-1-0a1b2c3d");
+
+    writeFileSync(moved, JSON.stringify({ version: 1, schedules: [release("sched-1")] }));
+    const store = createScheduleStore(root);
+
+    expect(await store.listAllSiteIds()).toEqual(["site-a"]);
+    expect(await store.adopted("site-a")).toBe(false);
+    expect(await store.adopt("site-a", decide)).toMatchObject({ added: [{ id: "sched-1", message: "Decided" }], kept: [] });
+    expect(JSON.parse(readFileSync(join(dir, "releases.json"), "utf8"))).toMatchObject({ version: 2, schedules: [{ id: "sched-1", message: "Decided" }] });
+    expect(readdirSync(old)).toEqual(["site-a.json"]);
+    expect(readdirSync(join(old, "site-a.json"))).toEqual(["README.txt"]);
+    expect(await store.adopted("site-a")).toBe(true);
+  });
+
+  it("sets a list moved aside that isn't one aside for good, refuses once, then goes on", async () => {
+    const { home: root, dir, old } = home();
+    const damaged = "{ half a list";
+
+    writeFileSync(join(old, "site-a.json"), damaged);
+    const store = createScheduleStore(root);
+
+    await expect(store.adopt("site-a", decide)).rejects.toMatchObject({ message: expect.stringMatching(/^This site's list of scheduled releases couldn't be read, so it was set aside as site-a\.json\.unreadable-.+\. Nothing in it was published\.$/) });
+    const unreadable = readdirSync(old).filter((name) => name.startsWith("site-a.json.unreadable-"));
+
+    expect(unreadable.map((name) => readFileSync(join(old, name), "utf8"))).toEqual([damaged]);
+    expect(await store.adopt("site-a", decide)).toEqual({ added: [], kept: [] });
+    expect(readdirSync(old).sort()).toEqual(["site-a.json", ...unreadable]);
+    expect(readdirSync(join(old, "site-a.json"))).toEqual(["README.txt"]);
+    expect(existsSync(join(dir, "releases.json"))).toBe(false);
   });
 });
 

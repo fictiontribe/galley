@@ -26,11 +26,13 @@
  * part way is picked up by the next `adopt`. The note is written last:
  * finding it is all a touch costs (`adopted`).
  *
- * Reads change nothing. `list` and `get` also show the releases of a list
- * still in the old place or moved aside, and this list wins for a release in
- * both. What the releases hold (`holds`) is read from this list alone, without
- * the lock: a write replaces the file whole, so a reader sees the one before
- * or the one after. It is read again only once the file has changed.
+ * Reads take up nothing and leave what earlier versions left as it is (the
+ * lock makes the site's state folder, and a damaged list is set aside, as on
+ * any call). `list` and `get` also show the releases of a list still in the
+ * old place or moved aside, and this list wins for a release in both. What
+ * the releases hold (`holds`) is read from this list alone, without the lock:
+ * a write replaces the file whole, so a reader sees the one before or the one
+ * after. It is read again only once the file has changed.
  */
 import { randomBytes, randomUUID } from "node:crypto";
 import { lstat, mkdir, open, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
@@ -141,13 +143,16 @@ export interface ScheduleStore {
    * Closes the old place to earlier versions and takes up what they left
    * there, as the top of this file says. `decide` gets the releases version
    * 1 saved that this list has none of, once their list is out of the old
-   * place, and returns them as this version keeps them. It runs outside the
-   * store's lock, so it may hold the site's save lock and put files back.
-   * Throws, leaving the rest to the next call, when a list can't be read or
-   * saved; one moved aside that isn't a list is set aside as
-   * `<siteId>.json.unreadable-<time>`, once.
+   * place, and hands them as this version keeps them to `save`, which writes
+   * them into this list under the store's lock. `decide` runs outside that
+   * lock, so it may take the site's save lock, put files back, and call
+   * `save` inside the same hold: a file put back is held by its release
+   * before anything else may publish or discard it. Throws, leaving the
+   * rest to the next call, when a list can't be read or saved; one moved
+   * aside that isn't a list is set aside as `<siteId>.json.unreadable-<time>`,
+   * once.
    */
-  adopt(siteId: string, decide: (earlier: ScheduledRelease[]) => Promise<ScheduledRelease[]>): Promise<Adopted>;
+  adopt(siteId: string, decide: (earlier: ScheduledRelease[], save: (decided: ScheduledRelease[]) => Promise<Adopted>) => Promise<Adopted>): Promise<Adopted>;
   /** The site's scheduled and publishing releases, without their bytes. Read without the lock; throws the store's own sentence when the file can't be read. */
   holds(siteId: string): Promise<readonly HoldingRelease[]>;
 }
@@ -519,18 +524,19 @@ export function createScheduleStore(home?: string, options: ScheduleStoreOptions
       const have = new Set(current.map((release) => release.id));
       const waiting = [...theirs.values()].filter(({ release }) => !have.has(release.id));
       const earlier = waiting.filter((item) => !item.upgraded).map((item) => item.release);
-      const taken = [...waiting.filter((item) => item.upgraded).map((item) => item.release), ...(earlier.length > 0 ? await decide(earlier) : [])];
+      const save = (decided: ScheduledRelease[]) =>
+        locked(siteId, async () => {
+          const list = await readList(paths);
+          const listed = new Set(list.map((release) => release.id));
+          const added = [...waiting.filter((item) => item.upgraded).map((item) => item.release), ...decided].filter((release) => !listed.has(release.id));
 
-      return locked(siteId, async () => {
-        const list = await readList(paths);
-        const listed = new Set(list.map((release) => release.id));
-        const added = taken.filter((release) => !listed.has(release.id));
+          if (added.length > 0) await writeList(paths, [...list, ...added]);
+          for (const { file } of moved) await rm(file, { force: true });
+          await closeOldPlace(paths, siteId);
+          return { added, kept: [...theirs.keys()].filter((id) => listed.has(id)) };
+        });
 
-        if (added.length > 0) await writeList(paths, [...list, ...added]);
-        for (const { file } of moved) await rm(file, { force: true });
-        await closeOldPlace(paths, siteId);
-        return { added, kept: [...theirs.keys()].filter((id) => listed.has(id)) };
-      });
+      return earlier.length > 0 ? decide(earlier, save) : save([]);
     },
     holds,
   };
