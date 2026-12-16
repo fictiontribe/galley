@@ -4056,6 +4056,13 @@
       "src/media-storage/bucket-store.ts"
     ]
   },
+  "empjqx4h": {
+    "message": "This section has other versions, and they need its _key. Unset _variants first.",
+    "description": "An edit was refused: it removes the _key (a section's id) of a section of a page that has other versions, which a site finds by that _key. _key and _variants are names in the page's file, kept as written. Mostly read by the assistant's tools.",
+    "files": [
+      "src/content/edit/section-keys.ts"
+    ]
+  },
   "en6e7eb0": {
     "message": "There's a syntax or configuration error in {file}. Fix the error shown in the technical details for {file}, then restart the preview.",
     "description": "{file} is a config file's name, such as astro.config.mjs.",

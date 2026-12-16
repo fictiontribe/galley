@@ -59,18 +59,17 @@ export function withoutSectionKeys(value: Json): Json {
 }
 
 /**
- * A whole section written over `before`: `after`, plus the `_key` and
- * `_variants` of `before` that `after` doesn't set itself. A new type keeps
+ * A whole section written over `before`: `after`, plus the `_key` of
+ * `before` when `after` has none, and its `_variants` when `after` has none
+ * and is the same section (no `_key`, or the same one). A new type keeps
  * them too; nothing is dropped without saying so.
  */
 export function carrySectionKeys(before: Json | undefined, after: Json): Json {
   if (!isJsonObject(before) || !isJsonObject(after)) return after;
   const out: JsonObject = { ...after };
+  const same = !Object.hasOwn(after, SECTION_KEY) || after[SECTION_KEY] === before[SECTION_KEY];
 
-  for (const key of [SECTION_KEY, SECTION_VARIANTS]) {
-    const kept = before[key];
-
-    if (kept !== undefined && !Object.hasOwn(after, key)) out[key] = kept;
-  }
+  if (before[SECTION_KEY] !== undefined && !Object.hasOwn(after, SECTION_KEY)) out[SECTION_KEY] = before[SECTION_KEY];
+  if (before[SECTION_VARIANTS] !== undefined && !Object.hasOwn(after, SECTION_VARIANTS) && same) out[SECTION_VARIANTS] = before[SECTION_VARIANTS];
   return out;
 }

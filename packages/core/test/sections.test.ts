@@ -69,6 +69,11 @@ describe("carrySectionKeys", () => {
     expect(carrySectionKeys(before, { type: "hero", _key: "kzzzzzzz", _variants: [] })).toEqual({ type: "hero", _key: "kzzzzzzz", _variants: [] });
   });
 
+  it("carries _variants only onto a value with no _key or the same _key", () => {
+    expect(carrySectionKeys(before, { type: "hero", _key: "kzzzzzzz", heading: "New" })).toEqual({ type: "hero", _key: "kzzzzzzz", heading: "New" });
+    expect(carrySectionKeys(before, { type: "hero", _key: "kaaaaaaa", heading: "New" })).toEqual({ type: "hero", _key: "kaaaaaaa", heading: "New", _variants: before._variants });
+  });
+
   it("adds nothing a keyless section didn't have, and leaves values that aren't sections alone", () => {
     expect(carrySectionKeys({ type: "hero", heading: "Old" }, { type: "hero", heading: "New" })).toEqual({ type: "hero", heading: "New" });
     expect(carrySectionKeys(undefined, { type: "hero" })).toEqual({ type: "hero" });

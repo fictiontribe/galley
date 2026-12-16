@@ -19,10 +19,11 @@ export interface ApplyResult {
 }
 
 /**
- * Looks at each op against the content as it is when that op runs, and
- * either hands back the op to apply in its place or refuses it.
+ * Looks at each op (at `index` in the batch) against the content as it is
+ * when that op runs, and either hands back the op to apply in its place or
+ * refuses it.
  */
-export type EditRewrite = (op: EditOp, content: string) => { op: EditOp } | { refuse: Said };
+export type EditRewrite = (op: EditOp, content: string, index: number) => { op: EditOp } | { refuse: Said };
 
 // i18n: A field edit was refused because the fields are written in TOML, which the form can't change. The source view shows the file's text as written.
 const TOML_REASON = say({
@@ -143,7 +144,7 @@ export function applyEdits(raw: string, format: EntryFormat, ops: EditOp[], rewr
     let outcome: OpOutcome;
 
     try {
-      const rewritten = rewrite ? rewrite(op, content) : { op };
+      const rewritten = rewrite ? rewrite(op, content, index) : { op };
 
       outcome = "refuse" in rewritten ? refuse(rewritten.refuse) : applyOne(content, format, rewritten.op);
     } catch (error) {
