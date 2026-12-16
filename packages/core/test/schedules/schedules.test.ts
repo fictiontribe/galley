@@ -1573,6 +1573,33 @@ describe("releases an earlier version saved", () => {
     }
   });
 
+  it("decides a version-1 release published and still deploying by its deploy, never by its files", async () => {
+    const { root, home, site: open, events, git, original, publishAt } = await site();
+
+    try {
+      const scheduled = `${original(about)}\nScheduled copy.\n`;
+      const later = `${original(about)}\nA later edit.\n`;
+
+      publishAt(about, scheduled, "2026-12-01T13:00:10Z");
+      const commit = git("rev-parse", "HEAD").trim();
+
+      writeFileSync(join(root, about), later, "utf8");
+      const file = saveEarlier(home, [earlier("sched-p", "2026-12-01T13:00:00.000Z", [[about, scheduled]], { state: "publishing", commit, publishedAt: "2026-12-01T13:00:10.000Z", deployAfterPublish: true })]);
+      const deploys: boolean[] = [];
+      const schedules = createScheduleService({ home, events, now: () => new Date("2026-12-01T13:30:00.000Z"), deploySite: async (_, run) => void deploys.push(run.retry) });
+
+      await schedules.runDueForSite(open);
+      expect(storedIn(file).schedules).toMatchObject([{ id: "sched-p", state: "failed", failedStep: "deploy", commit, error: `${PRODUCT.name} stopped while this was going live. Try again.` }]);
+      expect(readFileSync(join(root, about), "utf8")).toBe(later);
+      expect(await schedules.runNow(open, "sched-p")).toMatchObject({ state: "published", commit });
+      expect(deploys).toEqual([true]);
+      expect(git("rev-parse", "HEAD").trim()).toBe(commit);
+      expect(readFileSync(join(root, about), "utf8")).toBe(later);
+    } finally {
+      await open.dispose();
+    }
+  });
+
   it("refuses someone who can't publish before upgrading or reading anything", async () => {
     const { root, home, site: open, events, original } = await site();
 

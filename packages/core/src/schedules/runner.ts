@@ -5,7 +5,6 @@
  * whatever else waits in Proof.
  */
 import { randomUUID } from "node:crypto";
-import { PRODUCT } from "../brand";
 import { GalleyError, saidOf } from "../errors";
 import { currentCaller, isSiteSettingsPath, requireLevel, requireSiteSettings } from "../install/caller";
 import { releasesOf, type SealedFile } from "../site/releases";
@@ -15,7 +14,7 @@ import type { VersionFile } from "../workspace/commit-version";
 import { guardVersionPaths } from "../workspace/policy";
 import { normalizeFutureSchedule } from "./dates";
 import { alreadyScheduled, holdRefusal } from "./held";
-import { claimNow, claimStands, takingLive } from "./claims";
+import { claimNow, claimStands, stoppedGoingLive, takingLive } from "./claims";
 import { createScheduleStore, type ScheduleStore } from "./store";
 import type {
   CreateScheduleInput,
@@ -280,8 +279,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
           claimedBy: undefined,
           // A release with a commit is published: only its deploy was cut short.
           failedStep: current.commit || live ? ("deploy" as const) : ("publish" as const),
-          // i18n: Why a scheduled release failed: it was going live when the editor's server stopped or restarted. {product} is the app's name. Try again is the button beside it.
-          error: speak(say({ id: "ntzvrgy9", defaultMessage: "{product} stopped while this was going live. Try again." }, { product: PRODUCT.name })),
+          error: speak(stoppedGoingLive()),
         };
       });
 

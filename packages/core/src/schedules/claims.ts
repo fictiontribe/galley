@@ -5,7 +5,9 @@
  */
 import { randomUUID } from "node:crypto";
 import { hostname } from "node:os";
+import { PRODUCT } from "../brand";
 import { alive, pidSpace } from "../install/lock";
+import { say, type Said } from "../messages/said";
 import { heldPaths, type HoldingRelease } from "./held";
 import type { ScheduleStore } from "./store";
 import type { ScheduledRelease } from "./types";
@@ -59,6 +61,12 @@ export function claimStands(siteId: string, release: Pick<ScheduledRelease, "id"
   if (Date.now() - Date.parse(claim.claimedAt) >= CLAIM_LIMIT_MS) return false;
   if (claim.hostname !== hostname() || claim.space !== SPACE) return true;
   return claim.pid !== process.pid && alive(claim.pid);
+}
+
+/** Why a release failed that a stopped process was taking live. */
+export function stoppedGoingLive(): Said {
+  // i18n: Why a scheduled release failed: it was going live when the editor's server stopped or restarted. {product} is the app's name. Try again is the button beside it.
+  return say({ id: "ntzvrgy9", defaultMessage: "{product} stopped while this was going live. Try again." }, { product: PRODUCT.name });
 }
 
 /** What holds the site's paths now (SiteDeps.held). */

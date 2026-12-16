@@ -22,6 +22,8 @@
  *   published, so it has none.
  * - A release whose ids can't be read gets none, so it can't run, and
  *   Unschedule still works. One waiting or going live fails, saying why.
+ * - One going live that was published already was cut short at its deploy:
+ *   it fails there, so Try again deploys it, whatever its files are now.
  * - Published and cancelled releases stay as they are.
  *
  * Decided again after a stop part way, a file already put back is there, so
@@ -32,6 +34,7 @@ import { speak } from "../messages/language";
 import { english, say, type Said } from "../messages/said";
 import { releasesOf, type UpgradeFiles } from "../site/releases";
 import type { SiteService } from "../types";
+import { stoppedGoingLive } from "./claims";
 import type { ScheduleStore } from "./store";
 import type { ScheduledFileSnapshot, ScheduledRelease } from "./types";
 
@@ -150,6 +153,10 @@ export function planUpgrade(releases: readonly ScheduledRelease[], ids: UpgradeI
   for (const release of active) {
     const unreadable = ids.unreadable.get(release.id);
 
+    if (release.commit) {
+      decided.set(release.id, { ...failed(release, unreadable ? release.files : withIds(release), stoppedGoingLive()), failedStep: "deploy" });
+      continue;
+    }
     if (unreadable) {
       decided.set(release.id, failed(release, release.files, unreadable.why, unreadable.detail));
       continue;
