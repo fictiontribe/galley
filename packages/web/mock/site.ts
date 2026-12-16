@@ -4,6 +4,7 @@
  * are all computed from those two snapshots, so mutations behave the way the
  * real engine's do (a pending change is simply base ≠ current).
  */
+import { OFFICE_TYPES } from "@galley/core/office-files";
 import { randomBytes } from "node:crypto";
 import YAML from "yaml";
 import type {
@@ -93,9 +94,9 @@ export class MockTooManyError extends MockError {
   }
 }
 
-// MP4 too: generated videos are saved into media like images.
-const IMAGE_EXT = /\.(svg|png|jpe?g|webp|gif|avif|mp4)$/i;
-const MIME: Record<string, string> = { svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif", avif: "image/avif", mp4: "video/mp4" };
+// MP4 too (generated videos are saved into media like images), and documents.
+const IMAGE_EXT = /\.(svg|png|jpe?g|webp|gif|avif|mp4|pdf|docx|xlsx|pptx)$/i;
+const MIME: Record<string, string> = { svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif", avif: "image/avif", mp4: "video/mp4", pdf: "application/pdf", ...OFFICE_TYPES };
 
 export function mimeOf(path: string): string {
   const ext = path.split(".").pop()?.toLowerCase() ?? "";

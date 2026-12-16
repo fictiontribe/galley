@@ -14,6 +14,7 @@ afterAll(() => rmSync(root, { recursive: true, force: true }));
 mkdirSync(join(root, "public/images"), { recursive: true });
 writeFileSync(join(root, "public/images/logo.svg"), '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
 writeFileSync(join(root, "public/images/photo.png"), Buffer.from([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]));
+writeFileSync(join(root, "public/цены '26.xlsx"), "PK");
 writeFileSync(join(root, "public/page.html"), "<script>steal()</script>");
 writeFileSync(join(root, "notes.md"), "# Notes\n");
 mkdirSync(join(root, "galley/sections"), { recursive: true });
@@ -59,6 +60,26 @@ describe("GET …/raw", () => {
     expect(response.headers.get("content-type")).toBe("image/svg+xml");
     expect(response.headers.get("content-security-policy")).toMatch(/^default-src 'none'; style-src 'unsafe-inline'/);
     expect(await response.text()).toContain("<svg");
+  });
+
+  it("gives an Office file out as a download, never shown on the app's own address", async () => {
+    const bucket = { readStored: async () => new Uint8Array([80, 75]), problems: () => ({}) };
+    const app = testApp({ site: fileSite({ readBase: async () => new Uint8Array([80, 75]) }) });
+
+    app.services.mediaStorage = bucket as never;
+    const name = encodeURIComponent("цены '26.xlsx").replace("'", "%27");
+
+    for (const query of [`path=${encodeURIComponent("public/цены '26.xlsx")}`, `path=${encodeURIComponent("public/цены '26.xlsx")}&rev=base`, `path=${encodeURIComponent("bucket:цены '26.xlsx")}`]) {
+      const response = await app.call("GET", `${S}/raw?${query}`);
+
+      expect(response.status, query).toBe(200);
+      expect(response.headers.get("content-disposition"), query).toContain("attachment; filename=");
+      expect(response.headers.get("content-disposition"), query).toContain("26.xlsx");
+      expect(response.headers.get("content-type"), query).toBe("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+      expect(response.headers.get("x-content-type-options"), query).toBe("nosniff");
+    }
+    expect((await app.call("GET", `${S}/raw?path=${encodeURIComponent("public/цены '26.xlsx")}`)).headers.get("content-disposition")).toContain(`filename*=UTF-8''${name}`);
+    expect((await app.call("GET", `${S}/raw?path=public/images/photo.png`)).headers.get("content-disposition")).toBeNull();
   });
 
   it("serves the published version with rev=base", async () => {
@@ -187,7 +208,22 @@ describe("POST …/media (data: URL uploads)", () => {
     const response = await testApp({ site }).call("POST", `${S}/media`, { filename: "x.html", data: "data:text/html;base64,PHNjcmlwdD4=" });
 
     expect(response.status).toBe(400);
-    expect((await json(response)).error.message).toBe("Only images, MP4 videos, and PDFs can be added to media.");
+    expect((await json(response)).error.message).toBe("Only images, MP4 videos, PDFs, and Word, Excel, or PowerPoint files (.docx, .xlsx, .pptx) can be added to media.");
+  });
+
+  it("takes an Office file whatever its computer calls it, by its name, and no other file that way", async () => {
+    const { call } = testApp({ site });
+    const send = (filename: string, type: string) => call("POST", `${S}/media`, { filename, data: `data:${type};base64,UEs=` });
+
+    for (const type of ["application/vnd.openxmlformats-officedocument.wordprocessingml.document", "application/octet-stream", "application/zip", "application/x-zip-compressed"]) {
+      expect((await send("Plan.docx", type)).status, type).toBe(200);
+      expect(saved.at(-1)!.filename).toBe("Plan.docx");
+    }
+    expect((await send("plan", "application/vnd.openxmlformats-officedocument.wordprocessingml.document")).status).toBe(200);
+    expect(saved.at(-1)!.filename).toBe("plan.docx");
+    for (const [filename, type] of [["plan.zip", "application/zip"], ["plan", "application/octet-stream"], ["plan.docx", "text/html"], ["plan.docm", "application/vnd.ms-word.document.macroEnabled.12"], ["plan.doc", "application/msword"], ["plan.xlsm", "application/octet-stream"]] as const) {
+      expect((await send(filename, type)).status, `${filename} ${type}`).toBe(400);
+    }
   });
 
   it("refuses a media type under a non-media file name", async () => {

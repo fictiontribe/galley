@@ -171,6 +171,11 @@
     "message": "サイズ",
     "source": "1af85190"
   },
+  "a786xfr9": {
+    "message": "ダウンロード",
+    "source": "d6eafe82",
+    "draft": true
+  },
   "a7da4y4r": {
     "message": "{count, plural, other {# 件のファイルが「校正」で公開待ちです。残すには公開してください。}}",
     "source": "7ca6c11a"
@@ -2209,6 +2214,11 @@
     "message": "配置",
     "source": "d557a972"
   },
+  "cd4i2zb7": {
+    "message": "ファイルを使用",
+    "source": "68955704",
+    "draft": true
+  },
   "cd5mvec9": {
     "message": "{amount} 未満",
     "source": "4d8de57c"
@@ -3364,6 +3374,11 @@
   "dpt5xag9": {
     "message": "ここにはまだサイトがありません。サイトをドラッグするか、「サイトのメニュー › グループに移動」を使ってください。",
     "source": "fca1634b"
+  },
+  "dpuf4ivn": {
+    "message": "ファイルを選択…",
+    "source": "e56832c9",
+    "draft": true
   },
   "dpvsu3o5": {
     "message": "{provider} でログイン",
@@ -7318,6 +7333,11 @@
     "message": "そのフィルターに一致するプラグインはありません。",
     "source": "3e6584a1"
   },
+  "hszn8v2n": {
+    "message": "ファイルはまだありません。",
+    "source": "390ddbd1",
+    "draft": true
+  },
   "ht2lvz8t": {
     "message": "プレビューを停止",
     "source": "abea4ad0"
@@ -8886,6 +8906,11 @@
     "message": "テーマを保存せずに終了しますか？",
     "source": "76655a83"
   },
+  "ji61ovf9": {
+    "message": "このファイルは画像ではありません",
+    "source": "b8589f13",
+    "draft": true
+  },
   "jicedii0": {
     "message": "フラットな雑誌風イラスト",
     "source": "b5ae1caa"
@@ -10122,6 +10147,11 @@
     "message": "このエディターに適用されます。",
     "source": "6ff9d599"
   },
+  "ksbu7qpk": {
+    "message": "何も変更されていません。ここでは画像を使うか、ファイルを「メディア」に追加してリンクしてください。",
+    "source": "14d2836b",
+    "draft": true
+  },
   "ksd3cwuk": {
     "message": "「{title}」 · {when}",
     "source": "c0239ed0"
@@ -10789,6 +10819,11 @@
   "lg29vfk8": {
     "message": "ここで読み込まれます（{pattern} に一致）",
     "source": "7bde55a6"
+  },
+  "lg92apwj": {
+    "message": "ファイルを開く",
+    "source": "bd5f6b1d",
+    "draft": true
   },
   "lgv729z9": {
     "message": "モデル",
@@ -17223,6 +17258,11 @@
     "message": "メモ",
     "source": "d8da2c49"
   },
+  "scmkqffr": {
+    "message": "ファイルを選択またはアップロード",
+    "source": "0eaacf76",
+    "draft": true
+  },
   "scrfnlqd": {
     "message": "{provider} で再ログインが求められなかったため、何も接続されませんでした。もう一度お試しください。",
     "source": "7be95763"
@@ -17686,6 +17726,11 @@
   "stipdwbl": {
     "message": "ラベル",
     "source": "934b8899"
+  },
+  "stlkxast": {
+    "message": "ここにファイルをドロップするか、アップロードすると、メディアに追加されます。",
+    "source": "c0ef8fc3",
+    "draft": true
   },
   "stnxejpq": {
     "message": "すぐに公開され、変更がサイトに反映されます。「バージョン履歴」から取り消せます。",
@@ -18823,6 +18868,11 @@
     "message": "メールアドレス",
     "source": "969ccbd3"
   },
+  "twy6pppr": {
+    "message": "ファイルを選択",
+    "source": "3e10c3cd",
+    "draft": true
+  },
   "twyr00x3": {
     "message": "サイトの見た目と文体です。アシスタントはこの範囲内で作業します。",
     "source": "dd9d18fa"
@@ -19368,8 +19418,9 @@
     "source": "1f568bb4"
   },
   "uf29y1ba": {
-    "message": "今後アップロードする画像、PDF、動画は、サイトのリポジトリではなくバケットに保存され、ページでは完全な公開アドレスを使います。リポジトリにある既存のファイルはそのまま残ります。",
-    "source": "f4700b6a"
+    "message": "今後アップロードする画像、ドキュメント、動画は、サイトのリポジトリではなくバケットに保存され、ページでは完全な公開アドレスを使います。リポジトリにある既存のファイルはそのまま残ります。",
+    "source": "8c86afa9",
+    "draft": true
   },
   "uf2cqcvd": {
     "message": "何も送信されません",

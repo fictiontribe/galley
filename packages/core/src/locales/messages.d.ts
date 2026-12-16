@@ -882,6 +882,7 @@ export interface MessageValues {
   "gtwpfl57": {};
   "guf1clkf": {};
   "guh90w8o": {};
+  "gulx1nw6": { kind: string };
   "gv562m4b": {};
   "gv5s6y4m": {};
   "gvteebfe": {};
@@ -1038,6 +1039,7 @@ export interface MessageValues {
   "idd1zpw8": {};
   "idjheerg": {};
   "ie1li84d": {};
+  "iecthfgd": {};
   "iejxr6vo": {};
   "iexmj2x4": {};
   "if18wk4x": { host: MessageValue };

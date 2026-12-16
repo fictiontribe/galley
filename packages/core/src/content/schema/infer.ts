@@ -29,6 +29,8 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const DATETIME = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?$/;
 const COLOR = /^#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 const IMAGE_EXT = /\.(png|jpe?g|gif|webp|avif|svg|bmp|ico|tiff?|heic)(\?[^\s]*)?$/i;
+/** Files a site links to rather than shows: in a media folder they are still links. */
+const DOCUMENT_EXT = /\.(pdf|docx|xlsx|pptx)$/i;
 const URL_LIKE = /^(https?:\/\/\S+|mailto:\S+|tel:\S+|\/\S*|#[\w-]+|\.{1,2}\/\S*)$/;
 const MARKDOWN_BLOCK = /(^|\n)(#{1,6}\s|\s*[-*+]\s+\S|\s*\d+\.\s+\S|>\s)/;
 const MARKDOWN_INLINE = /\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\)|`[^`]+`|(^|\s)_[^_\s][^_]*_(\s|$)/;
@@ -53,7 +55,7 @@ export function classifyString(value: string, options: InferOptions = {}): Strin
     if (IMAGE_EXT.test(trimmed)) return "image";
     const media = (options.mediaPublicPaths ?? []).filter((prefix) => prefix !== "/" && prefix !== "");
 
-    if (media.some((prefix) => trimmed.startsWith(`${prefix.replace(/\/$/, "")}/`)) && !/\/$/.test(trimmed)) return "image";
+    if (media.some((prefix) => trimmed.startsWith(`${prefix.replace(/\/$/, "")}/`)) && !/\/$/.test(trimmed) && !DOCUMENT_EXT.test(trimmed)) return "image";
     if (URL_LIKE.test(trimmed)) return "url";
   }
   if (MARKDOWN_INLINE.test(value) || (value.includes("\n") && MARKDOWN_BLOCK.test(value))) return "markdown";

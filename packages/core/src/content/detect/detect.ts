@@ -773,7 +773,7 @@ export async function runDetection(root: string, options: DetectOptions = {}): P
     ...inspected.map((collection) => (collection.kind === "data" ? normalizePath(collection.path) : `${collection.path === "." ? "" : `${normalizePath(collection.path)}/`}**`)),
     "galley/i18n/**",
     `${media.dir}/**`,
-    ...media.roots.filter((rootDir) => rootDir.dir !== media.dir).map((rootDir) => `${rootDir.dir}/**/*.{png,jpg,jpeg,gif,webp,avif,svg,ico,mp4,webm,pdf}`),
+    ...media.roots.filter((rootDir) => rootDir.dir !== media.dir).map((rootDir) => `${rootDir.dir}/**/*.{png,jpg,jpeg,gif,webp,avif,svg,ico,mp4,webm,pdf,docx,xlsx,pptx}`),
   ];
   const instructions = ASSISTANT_INSTRUCTION_FILES.filter((file) => existsSync(absolute(root, file)));
   const urls: SiteModel["urls"] = {};

@@ -171,6 +171,11 @@
     "message": "大小",
     "source": "1af85190"
   },
+  "a786xfr9": {
+    "message": "下载",
+    "source": "d6eafe82",
+    "draft": true
+  },
   "a7da4y4r": {
     "message": "{count, plural, other {# 个文件在“校对”中等待。发布即可保留。}}",
     "source": "7ca6c11a"
@@ -2209,6 +2214,11 @@
     "message": "编排",
     "source": "d557a972"
   },
+  "cd4i2zb7": {
+    "message": "使用文件",
+    "source": "68955704",
+    "draft": true
+  },
   "cd5mvec9": {
     "message": "不到 {amount}",
     "source": "4d8de57c"
@@ -3364,6 +3374,11 @@
   "dpt5xag9": {
     "message": "这里还没有站点。拖一个进来，或在站点菜单中选择“移至分组”。",
     "source": "fca1634b"
+  },
+  "dpuf4ivn": {
+    "message": "选择文件…",
+    "source": "e56832c9",
+    "draft": true
   },
   "dpvsu3o5": {
     "message": "使用 {provider} 登录",
@@ -7318,6 +7333,11 @@
     "message": "没有符合筛选条件的插件。",
     "source": "3e6584a1"
   },
+  "hszn8v2n": {
+    "message": "还没有文件。",
+    "source": "390ddbd1",
+    "draft": true
+  },
   "ht2lvz8t": {
     "message": "停止预览",
     "source": "abea4ad0"
@@ -8886,6 +8906,11 @@
     "message": "不保存主题就离开？",
     "source": "76655a83"
   },
+  "ji61ovf9": {
+    "message": "该文件不是图片",
+    "source": "b8589f13",
+    "draft": true
+  },
   "jicedii0": {
     "message": "扁平风格的编辑插画",
     "source": "b5ae1caa"
@@ -10122,6 +10147,11 @@
     "message": "这些设置仅作用于此编辑器。",
     "source": "6ff9d599"
   },
+  "ksbu7qpk": {
+    "message": "未做任何更改。请在此处使用图片，或将文件添加到“媒体”并链接到它。",
+    "source": "14d2836b",
+    "draft": true
+  },
   "ksd3cwuk": {
     "message": "“{title}” · {when}",
     "source": "c0239ed0"
@@ -10789,6 +10819,11 @@
   "lg29vfk8": {
     "message": "会在此加载：匹配 {pattern}",
     "source": "7bde55a6"
+  },
+  "lg92apwj": {
+    "message": "打开文件",
+    "source": "bd5f6b1d",
+    "draft": true
   },
   "lgv729z9": {
     "message": "模型",
@@ -17223,6 +17258,11 @@
     "message": "备注",
     "source": "d8da2c49"
   },
+  "scmkqffr": {
+    "message": "选择或上传文件",
+    "source": "0eaacf76",
+    "draft": true
+  },
   "scrfnlqd": {
     "message": "{provider} 没有要求你重新登录，因此未完成连接。请重试。",
     "source": "7be95763"
@@ -17686,6 +17726,11 @@
   "stipdwbl": {
     "message": "标签",
     "source": "934b8899"
+  },
+  "stlkxast": {
+    "message": "将文件拖放到此处，或上传文件，它就会保存到媒体库。",
+    "source": "c0ef8fc3",
+    "draft": true
   },
   "stnxejpq": {
     "message": "直接发布：更改会立即上线。你可以在“版本历史”中撤销此次发布。",
@@ -18823,6 +18868,11 @@
     "message": "邮箱",
     "source": "969ccbd3"
   },
+  "twy6pppr": {
+    "message": "选择文件",
+    "source": "3e10c3cd",
+    "draft": true
+  },
   "twyr00x3": {
     "message": "站点的视觉形象与语调。助手会在此范围内工作。",
     "source": "dd9d18fa"
@@ -19368,8 +19418,9 @@
     "source": "1f568bb4"
   },
   "uf29y1ba": {
-    "message": "从现在起上传的图片、PDF 和视频会存入存储桶，而不是站点的仓库，页面会使用它们的完整公开地址。仓库中已有的文件会保留在那里。",
-    "source": "f4700b6a"
+    "message": "从现在起上传的图片、文档和视频会存入存储桶，而不是站点的仓库，页面会使用它们的完整公开地址。仓库中已有的文件会保留在那里。",
+    "source": "8c86afa9",
+    "draft": true
   },
   "uf2cqcvd": {
     "message": "不会发送任何内容",

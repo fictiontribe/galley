@@ -171,6 +171,11 @@
     "message": "Tamanho",
     "source": "1af85190"
   },
+  "a786xfr9": {
+    "message": "Baixar",
+    "source": "d6eafe82",
+    "draft": true
+  },
   "a7da4y4r": {
     "message": "{count, plural, one {# arquivo está aguardando na Revisão. Publique para mantê-lo.} other {# arquivos estão aguardando na Revisão. Publique para mantê-los.}}",
     "source": "7ca6c11a"
@@ -2209,6 +2214,11 @@
     "message": "Organizar",
     "source": "d557a972"
   },
+  "cd4i2zb7": {
+    "message": "Usar arquivo",
+    "source": "68955704",
+    "draft": true
+  },
   "cd5mvec9": {
     "message": "menos de {amount}",
     "source": "4d8de57c"
@@ -3364,6 +3374,11 @@
   "dpt5xag9": {
     "message": "Nenhum site aqui ainda. Arraste um para cá ou use o menu de um site › Mover para grupo.",
     "source": "fca1634b"
+  },
+  "dpuf4ivn": {
+    "message": "Escolher um arquivo…",
+    "source": "e56832c9",
+    "draft": true
   },
   "dpvsu3o5": {
     "message": "Entrar com {provider}",
@@ -7318,6 +7333,11 @@
     "message": "Nenhum plugin corresponde a esse filtro.",
     "source": "3e6584a1"
   },
+  "hszn8v2n": {
+    "message": "Ainda não há arquivos.",
+    "source": "390ddbd1",
+    "draft": true
+  },
   "ht2lvz8t": {
     "message": "Parar a prévia",
     "source": "abea4ad0"
@@ -8886,6 +8906,11 @@
     "message": "Sair sem salvar o tema?",
     "source": "76655a83"
   },
+  "ji61ovf9": {
+    "message": "Esse arquivo não é uma imagem",
+    "source": "b8589f13",
+    "draft": true
+  },
   "jicedii0": {
     "message": "Ilustração editorial flat",
     "source": "b5ae1caa"
@@ -10122,6 +10147,11 @@
     "message": "Valem para este editor.",
     "source": "6ff9d599"
   },
+  "ksbu7qpk": {
+    "message": "Nada foi alterado. Use uma imagem aqui, ou adicione o arquivo em Mídia e crie um link para ele.",
+    "source": "14d2836b",
+    "draft": true
+  },
   "ksd3cwuk": {
     "message": "“{title}” · {when}",
     "source": "c0239ed0"
@@ -10789,6 +10819,11 @@
   "lg29vfk8": {
     "message": "Carrega aqui: corresponde a {pattern}",
     "source": "7bde55a6"
+  },
+  "lg92apwj": {
+    "message": "Abrir o arquivo",
+    "source": "bd5f6b1d",
+    "draft": true
   },
   "lgv729z9": {
     "message": "Modelo",
@@ -17223,6 +17258,11 @@
     "message": "Nota",
     "source": "d8da2c49"
   },
+  "scmkqffr": {
+    "message": "Escolher ou enviar um arquivo",
+    "source": "0eaacf76",
+    "draft": true
+  },
   "scrfnlqd": {
     "message": "{provider} não pediu que você entrasse de novo, então nada foi conectado. Tente novamente.",
     "source": "7be95763"
@@ -17686,6 +17726,11 @@
   "stipdwbl": {
     "message": "Rótulos",
     "source": "934b8899"
+  },
+  "stlkxast": {
+    "message": "Solte um arquivo aqui, ou envie um, e ele vai para a mídia.",
+    "source": "c0ef8fc3",
+    "draft": true
   },
   "stnxejpq": {
     "message": "Publica na hora: as alterações vão ao ar no site. Você pode desfazer isso no Histórico de versões.",
@@ -18823,6 +18868,11 @@
     "message": "E-mail",
     "source": "969ccbd3"
   },
+  "twy6pppr": {
+    "message": "Escolha um arquivo",
+    "source": "3e10c3cd",
+    "draft": true
+  },
   "twyr00x3": {
     "message": "O estilo e a voz do site. O assistente trabalha dentro deles.",
     "source": "dd9d18fa"
@@ -19368,8 +19418,9 @@
     "source": "1f568bb4"
   },
   "uf29y1ba": {
-    "message": "Daqui em diante, os uploads de imagens, PDFs e vídeos vão para o bucket em vez do repositório do site, e as páginas usam o endereço público completo deles. Os arquivos que já estão no repositório ficam lá.",
-    "source": "f4700b6a"
+    "message": "Daqui em diante, os uploads de imagens, documentos e vídeos vão para o bucket em vez do repositório do site, e as páginas usam o endereço público completo deles. Os arquivos que já estão no repositório ficam lá.",
+    "source": "8c86afa9",
+    "draft": true
   },
   "uf2cqcvd": {
     "message": "Nada é enviado",

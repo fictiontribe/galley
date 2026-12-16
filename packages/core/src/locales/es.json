@@ -2096,8 +2096,9 @@
     "source": "9f02df32"
   },
   "e1uh2d9p": {
-    "message": "Los archivos .{extension} no se pueden agregar a los archivos multimedia de este sitio (acepta imágenes, PDF y videos MP4), así que el enlace sigue apuntando al sitio anterior. Mueve el archivo a un lugar permanente antes de que el sitio anterior deje de existir.",
-    "source": "352d5af3"
+    "message": "Los archivos .{extension} no se pueden agregar a los archivos multimedia de este sitio (acepta imágenes, PDF, videos MP4 y archivos de Word, Excel y PowerPoint), así que el enlace sigue apuntando al sitio anterior. Mueve el archivo a un lugar permanente antes de que el sitio anterior deje de existir.",
+    "source": "41954fc5",
+    "draft": true
   },
   "e25to9sw": {
     "message": "Este texto aparece en {count, plural, one {# lugar} other {# lugares}}, demasiados para saber cuál es este.",
@@ -3516,6 +3517,11 @@
     "message": "No se pudo leer lo que midió la vista previa, así que no se usó. Inténtalo de nuevo.",
     "source": "ab069def"
   },
+  "gulx1nw6": {
+    "message": "Ese archivo no parece {kind, select, docx {un documento de Word válido} xlsx {un libro de Excel válido} other {una presentación de PowerPoint válida}}. Si tiene contraseña o está en un formato anterior, guárdalo de nuevo como .{kind} sin contraseña.",
+    "source": "dce08e4b",
+    "draft": true
+  },
   "gv562m4b": {
     "message": "Ninguna página del sitio renderizado ni ningún archivo de contenido enlaza aquí.",
     "source": "e892c353"
@@ -4139,6 +4145,11 @@
   "ie1li84d": {
     "message": "Esta dirección está en este equipo o en tu red local. Aquí no hay problema porque la app se ejecuta en este equipo; una app alojada en internet la rechazaría.",
     "source": "e41939a5"
+  },
+  "iecthfgd": {
+    "message": "Ese archivo contiene macros, así que no se puede agregar a Multimedia. Guarda una copia sin macros y agrégala.",
+    "source": "372abc86",
+    "draft": true
   },
   "iejxr6vo": {
     "message": "Ese archivo no existe, así que no hay nada que comparar.",
@@ -6325,8 +6336,9 @@
     "source": "779d00c0"
   },
   "mp9egh9w": {
-    "message": "Solo se pueden agregar a Multimedia imágenes, videos MP4 y archivos PDF.",
-    "source": "bf5da12c"
+    "message": "Solo se pueden agregar a Multimedia imágenes, videos MP4, archivos PDF y archivos de Word, Excel o PowerPoint (.docx, .xlsx, .pptx).",
+    "source": "44c7f09a",
+    "draft": true
   },
   "mpaimbqy": {
     "message": "Esa copia de seguridad contiene algo que se escribiría fuera de la carpeta de datos, así que se rechazó. {nothingChanged}",
@@ -8313,8 +8325,9 @@
     "source": "8a64f8ff"
   },
   "qq8r8hne": {
-    "message": "Ese tipo de archivo no se puede agregar a Multimedia. Usa una imagen (PNG, JPG, WebP, AVIF, GIF o SVG), un PDF o un video MP4.",
-    "source": "2460a2c0"
+    "message": "Ese tipo de archivo no se puede agregar a Multimedia. Usa una imagen (PNG, JPG, WebP, AVIF, GIF o SVG), un PDF, un video MP4 o un archivo de Word, Excel o PowerPoint (.docx, .xlsx o .pptx).",
+    "source": "bd6f6391",
+    "draft": true
   },
   "qqrks3ct": {
     "message": "Desde dónde cargan los archivos los visitantes: tu dirección de CloudFront o personalizada, o la del propio bucket (https://'<'bucket>.s3.'<'region>.amazonaws.com).",
@@ -9765,8 +9778,9 @@
     "source": "41b64f7e"
   },
   "twa8lnq5": {
-    "message": "Solo se pueden eliminar de Multimedia imágenes, videos y archivos PDF.",
-    "source": "9cf3c279"
+    "message": "Solo se pueden eliminar de Multimedia imágenes, videos, archivos PDF y archivos de Word, Excel o PowerPoint.",
+    "source": "88ff5a94",
+    "draft": true
   },
   "twep53se": {
     "message": "Un sitio estático no tiene sistema de comentarios; los comentarios se quedan en WordPress y en su exportación.",
@@ -9781,8 +9795,9 @@
     "source": "6659c2a3"
   },
   "tx91zvy6": {
-    "message": "“{filename}” no es una imagen, un video MP4 ni un PDF, así que no se puede agregar a Multimedia.",
-    "source": "f957ddd8"
+    "message": "“{filename}” no se puede agregar a Multimedia. Usa una imagen, un video MP4, un PDF o un archivo de Word, Excel o PowerPoint (.docx, .xlsx, .pptx).",
+    "source": "786f65c6",
+    "draft": true
   },
   "txdw7jhg": {
     "message": "{service, select, compatible {El almacenamiento compatible con S3 no reconoce ese “Access Key ID”. Vuelve a copiarlo de donde se creó la clave o crea una clave nueva.} unknown {El servicio de almacenamiento no reconoce ese “Access Key ID”. Vuelve a copiarlo de donde se creó la clave o crea una clave nueva.} other {{name} no reconoce ese “Access Key ID”. Vuelve a copiarlo de donde se creó la clave o crea una clave nueva.}}",

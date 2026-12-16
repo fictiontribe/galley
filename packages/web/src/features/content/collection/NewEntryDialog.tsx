@@ -74,6 +74,16 @@ function RequiredControl({ field, value, onChange, siteId }: { field: FieldDef; 
           <MediaPicker siteId={siteId} open={picking} onClose={() => setPicking(false)} onPick={(url) => onChange(url)} />
         </span>
       );
+    case "url":
+      return (
+        <span className="app-url">
+          <Input value={text} placeholder={placeholderFor(field)} onChange={(event) => onChange(event.target.value)} />
+          <Button size="sm" variant="secondary" onClick={() => setPicking(true)}>
+            {/* i18n: Button beside a link field in the New entry dialog: pick a file from Media, or upload one, and link to it. Short. */ intl.formatMessage({ id: "dpuf4ivn", defaultMessage: "Choose a file…" })}
+          </Button>
+          <MediaPicker siteId={siteId} open={picking} kind="all" current={text} onClose={() => setPicking(false)} onPick={(url) => onChange(url)} />
+        </span>
+      );
     default:
       return <Input value={text} placeholder={placeholderFor(field)} onChange={(event) => onChange(event.target.value)} />;
   }

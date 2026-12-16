@@ -300,6 +300,13 @@
       "src/features/install/InstallScreen.tsx"
     ]
   },
+  "a786xfr9": {
+    "message": "Download",
+    "description": "Link in the media details of a Word, Excel or PowerPoint file, which the browser saves rather than shows. Short.",
+    "files": [
+      "src/features/media/MediaDetails.tsx"
+    ]
+  },
   "a7da4y4r": {
     "message": "{count, plural, one {# file is waiting in Proof. Publish to keep it.} other {# files are waiting in Proof. Publish to keep them.}}",
     "description": "Toast after the brand was saved. {count} is how many of the site's files it wrote. Proof is the screen of changes waiting to be published; Publish puts them live. Glossary terms.",
@@ -3863,6 +3870,13 @@
       "src/features/preview/PreviewToolbar.tsx"
     ]
   },
+  "cd4i2zb7": {
+    "message": "Use file",
+    "description": "Button of the file picker that puts the chosen file's address in the link field. Short.",
+    "files": [
+      "src/features/media/MediaPicker.tsx"
+    ]
+  },
   "cd5mvec9": {
     "message": "under {amount}",
     "description": "The cost of rebuilding pages with the assistant when it is too small to show. {amount} is the smallest price shown, in US dollars ($0.01).",
@@ -5884,6 +5898,13 @@
     "description": "In an empty group on the Sites screen. “Move to group” is the item in each site's menu (keep it the same as that item, without the “…”).",
     "files": [
       "src/screens/sites/SiteViews.tsx"
+    ]
+  },
+  "dpuf4ivn": {
+    "message": "Choose a file…",
+    "description": "Button beside a link field in the New entry dialog: pick a file from Media, or upload one, and link to it. Short.",
+    "files": [
+      "src/features/content/collection/NewEntryDialog.tsx"
     ]
   },
   "dpvsu3o5": {
@@ -12810,6 +12831,13 @@
       "src/features/plugins/PluginsScreen.tsx"
     ]
   },
+  "hszn8v2n": {
+    "message": "No files yet.",
+    "description": "Heading of the file picker of a link field when the site's media has no files yet.",
+    "files": [
+      "src/features/media/MediaLibraryPane.tsx"
+    ]
+  },
   "ht2lvz8t": {
     "message": "Stop the preview",
     "description": "Item in a site's menu on the Sites screen: stops the site's preview (glossary term) on this computer.",
@@ -15561,6 +15589,13 @@
       "src/features/themes/ThemesScreen.tsx"
     ]
   },
+  "ji61ovf9": {
+    "message": "That file isn’t an image",
+    "description": "Toast title when a Word, Excel or PowerPoint file is dropped on an image field.",
+    "files": [
+      "src/features/content/fields/ImageField.tsx"
+    ]
+  },
   "jicedii0": {
     "message": "Flat editorial illustration",
     "description": "Placeholder of the image generator's Style box: an example style.",
@@ -17724,6 +17759,13 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
+  "ksbu7qpk": {
+    "message": "Nothing was changed. Use a picture here, or add the file in Media and link to it.",
+    "description": "Toast body under “That file isn’t an image”. Media is the screen of the site's images and files.",
+    "files": [
+      "src/features/content/fields/ImageField.tsx"
+    ]
+  },
   "ksd3cwuk": {
     "message": "“{title}” · {when}",
     "description": "Under “Continue your last conversation”: {title} is the conversation's title, {when} how long ago it was active (“5 min ago”, “yesterday”, or a date).",
@@ -18898,6 +18940,13 @@
     "description": "Result of “Try an address”: the script loads on the address typed. {pattern} is the page address pattern that matched, such as /pricing/*.",
     "files": [
       "src/features/scripts/PagesEditor.tsx"
+    ]
+  },
+  "lg92apwj": {
+    "message": "Open the file",
+    "description": "Button beside a link to a document in the site's media (tooltip and screen reader name): open the file, or save it.",
+    "files": [
+      "src/features/content/fields/UrlField.tsx"
     ]
   },
   "lgv729z9": {
@@ -30171,6 +30220,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "scmkqffr": {
+    "message": "Choose or upload a file",
+    "description": "Button beside a link field (tooltip and screen reader name): pick a file from the site's media, or upload one, and link to it.",
+    "files": [
+      "src/features/content/fields/UrlField.tsx"
+    ]
+  },
   "scrfnlqd": {
     "message": "{provider} didn’t ask you to sign in again, so nothing was connected. Try again.",
     "description": "In Your account when connecting the account to the identity provider failed because the provider didn't ask the person to sign in again. {provider} is its name (“Acme ID”).",
@@ -30981,6 +31037,13 @@
     "description": "Form settings, Appearance: label of the choice of where field labels show.",
     "files": [
       "src/features/forms/inspector/FormSettings.tsx"
+    ]
+  },
+  "stlkxast": {
+    "message": "Drop a file here, or upload one, and it goes in media.",
+    "description": "Under “No files yet.” in the file picker of a link field.",
+    "files": [
+      "src/features/media/MediaLibraryPane.tsx"
     ]
   },
   "stnxejpq": {
@@ -32978,6 +33041,13 @@
       "src/screens/site-settings/ConnectionsSection.tsx"
     ]
   },
+  "twy6pppr": {
+    "message": "Choose a file",
+    "description": "Title of the file picker, opened from a link field: any file in media.",
+    "files": [
+      "src/features/media/MediaPicker.tsx"
+    ]
+  },
   "twyr00x3": {
     "message": "The site’s look and voice. The assistant works inside it.",
     "description": "Under the Brand screen's heading once the site has a saved brand.",
@@ -33932,7 +34002,7 @@
     ]
   },
   "uf29y1ba": {
-    "message": "Pictures, PDFs and videos uploaded from now on go to the bucket instead of the site’s repository, and pages use their full public address. Files already in the repository stay there.",
+    "message": "Pictures, documents and videos uploaded from now on go to the bucket instead of the site’s repository, and pages use their full public address. Files already in the repository stay there.",
     "description": "At the top of the form to connect a storage bucket.",
     "files": [
       "src/features/media/storage/ConnectBucketDialog.tsx"

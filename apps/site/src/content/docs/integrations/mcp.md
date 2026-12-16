@@ -322,7 +322,8 @@ What each mode means, and where it is enforced:
   no network tool (except `generate_image`, which calls the image provider
   chosen in Settings, and is listed only when one is).
 - **`add_media` over stdio** copies a file from your computer into the
-  site's media folder. It takes images, PDFs and MP4s only, checks that the
+  site's media folder. It takes images, PDFs, MP4s and Office files
+  (`.docx`, `.xlsx`, `.pptx`, without macros) only, checks that the
   bytes are what the extension says, and refuses anything inside a hidden
   folder (`~/.ssh`, `~/.config`…). Over HTTP it takes the bytes as base64
   instead and never reads the server's disk.
@@ -514,7 +515,7 @@ Find every entry and file in the site that references a given media path or URL 
 
 *writes* · stdio form; over HTTP it takes `data` (base64) and `filename` instead of `file`
 
-Copy an image (PNG, JPG, WebP, AVIF, GIF, SVG), a PDF or an MP4 video from this computer into the site's media library, so it can be placed on a page. The file name is cleaned up and never overwrites an existing file. Returns the URL to use in an image field (then write alt text that describes the picture).
+Copy an image (PNG, JPG, WebP, AVIF, GIF, SVG), a PDF, an MP4 video or an Office file (DOCX, XLSX, PPTX) from this computer into the site's media library, so it can be placed on a page. The file name is cleaned up and never overwrites an existing file. Returns the URL to use: a picture's in an image field (then write alt text that describes it), any other file's in a link.
 
 | Argument | Type | Required | Meaning |
 | --- | --- | --- | --- |

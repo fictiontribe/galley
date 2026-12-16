@@ -9,6 +9,9 @@ entry says how.
 
 ### Added
 
+- Word, Excel and PowerPoint files (`.docx`, `.xlsx`, `.pptx`) can go in media,
+  as downloads, and a link field can pick or upload a file. Files with macros
+  or a password, and the older formats, are refused.
 - The last step of setting up a hosted editor can connect the assistant to
   Gemini with a Google AI API key, not only to Anthropic.
 

@@ -283,7 +283,7 @@ export async function runImport(site: SiteService, wp: WordPressSite, plan: Impo
     if (ext && !SAVABLE.has(ext)) {
       /* i18n: In the WordPress import's report, beside the address of a file left on the old site. {extension} is a file
          extension such as pdf or zip; keep the dot before it. */
-      const reason = say({ id: "e1uh2d9p", defaultMessage: ".{extension} files can't be added to this site's media library (it takes images, PDFs and MP4 video), so the link still points at the old site. Move the file somewhere permanent before the old site goes away." }, { extension: ext });
+      const reason = say({ id: "e1uh2d9p", defaultMessage: ".{extension} files can't be added to this site's media library (it takes images, PDFs, MP4 video and Word, Excel and PowerPoint files), so the link still points at the old site. Move the file somewhere permanent before the old site goes away." }, { extension: ext });
 
       tally.skipped.push({ url, reason: speak(reason) });
       return;

@@ -15,10 +15,12 @@ import { itemForValue, valueNames } from "./mediaPaths";
 export interface MediaPickerProps {
   siteId: string;
   open: boolean;
-  /** The field's current value. Its image starts out chosen. */
+  /** image: pictures only, with Generate. all: any file in media, for a field that holds a link. */
+  kind?: "image" | "all";
+  /** The field's current value. Its file starts out chosen. */
   current?: string;
   onClose: () => void;
-  /** Called with the chosen image's site URL, e.g. "/images/team/ana.webp". */
+  /** Called with the chosen file's site URL, e.g. "/images/team/ana.webp". */
   onPick: (url: string) => void;
 }
 
@@ -27,9 +29,10 @@ const TABS = [
   { id: "generate", label: /* i18n: Tab of the image picker: make a new image from a description. Short. */ message({ id: "kzt5ush5", defaultMessage: "Generate" }) },
 ];
 
-/** Choose an image for a field: from media (search, upload, drop, paste) or generate one. */
-export function MediaPicker({ siteId, open, current, onClose, onPick }: MediaPickerProps) {
+/** Choose a file for a field from media (search, upload, drop, paste); an image can also be generated. */
+export function MediaPicker({ siteId, open, kind = "image", current, onClose, onPick }: MediaPickerProps) {
   const intl = useIntl();
+  const images = kind === "image";
   const [tab, setTab] = useState("library");
   const [chosen, setChosen] = useState<MediaItem | null>(null);
   const library = useQuery(keys.media(siteId), () => api("GET /api/sites/:siteId/media", { params: { siteId } }), { enabled: open });
@@ -51,8 +54,11 @@ export function MediaPicker({ siteId, open, current, onClose, onPick }: MediaPic
     <Dialog
       open={open}
       onClose={onClose}
-      // i18n: Title of the image picker, opened from an image field.
-      title={intl.formatMessage({ id: "iytfvdpt", defaultMessage: "Choose an image" })}
+      title={
+        images
+          ? /* i18n: Title of the image picker, opened from an image field. */ intl.formatMessage({ id: "iytfvdpt", defaultMessage: "Choose an image" })
+          : /* i18n: Title of the file picker, opened from a link field: any file in media. */ intl.formatMessage({ id: "twy6pppr", defaultMessage: "Choose a file" })
+      }
       size="xl"
       className="app-picker"
       footer={
@@ -67,26 +73,34 @@ export function MediaPicker({ siteId, open, current, onClose, onPick }: MediaPic
           </Button>
           {tab === "library" ? (
             <Button variant="primary" disabled={!selected} onClick={() => use(selected)}>
-              {/* i18n: Button of the image picker that puts the chosen image in the field. Short. */ intl.formatMessage({ id: "hgb7bvkq", defaultMessage: "Use image" })}
+              {images
+                ? /* i18n: Button of the image picker that puts the chosen image in the field. Short. */ intl.formatMessage({ id: "hgb7bvkq", defaultMessage: "Use image" })
+                : /* i18n: Button of the file picker that puts the chosen file's address in the link field. Short. */ intl.formatMessage({ id: "cd4i2zb7", defaultMessage: "Use file" })}
             </Button>
           ) : null}
         </>
       }
     >
-      <Tabs
-        // i18n: Screen reader name of the image picker's tabs (From media, Generate).
-        label={intl.formatMessage({ id: "cy25usqt", defaultMessage: "Where the image comes from" })}
-        idBase="picker"
-        items={TABS.map(({ id, label }) => ({ id, label: intl.formatMessage(label) }))}
-        value={tab}
-        onChange={setTab}
-      />
-      <TabPanel idBase="picker" id="library" value={tab}>
-        <MediaLibraryPane siteId={siteId} kind="image" selected={selected?.path ?? null} onSelect={setChosen} onActivate={use} onGenerate={() => setTab("generate")} className="app-picker__library" />
-      </TabPanel>
-      <TabPanel idBase="picker" id="generate" value={tab}>
-        {tab === "generate" ? <GeneratePanel siteId={siteId} onSaved={(item) => use(item)} /> : null}
-      </TabPanel>
+      {images ? (
+        <>
+          <Tabs
+            // i18n: Screen reader name of the image picker's tabs (From media, Generate).
+            label={intl.formatMessage({ id: "cy25usqt", defaultMessage: "Where the image comes from" })}
+            idBase="picker"
+            items={TABS.map(({ id, label }) => ({ id, label: intl.formatMessage(label) }))}
+            value={tab}
+            onChange={setTab}
+          />
+          <TabPanel idBase="picker" id="library" value={tab}>
+            <MediaLibraryPane siteId={siteId} kind="image" selected={selected?.path ?? null} onSelect={setChosen} onActivate={use} onGenerate={() => setTab("generate")} className="app-picker__library" />
+          </TabPanel>
+          <TabPanel idBase="picker" id="generate" value={tab}>
+            {tab === "generate" ? <GeneratePanel siteId={siteId} onSaved={(item) => use(item)} /> : null}
+          </TabPanel>
+        </>
+      ) : (
+        <MediaLibraryPane siteId={siteId} kind="all" selected={selected?.path ?? null} onSelect={setChosen} onActivate={use} className="app-picker__library" />
+      )}
     </Dialog>
   );
 }

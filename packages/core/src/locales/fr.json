@@ -2096,8 +2096,9 @@
     "source": "9f02df32"
   },
   "e1uh2d9p": {
-    "message": "Les fichiers .{extension} ne peuvent pas être ajoutés aux médias de ce site (qui accepte les images, les PDF et les vidéos MP4) : le lien pointe donc toujours vers l’ancien site. Déplacez le fichier vers un emplacement durable avant que l’ancien site ne disparaisse.",
-    "source": "352d5af3"
+    "message": "Les fichiers .{extension} ne peuvent pas être ajoutés aux médias de ce site (qui accepte les images, les PDF, les vidéos MP4 et les fichiers Word, Excel et PowerPoint) : le lien pointe donc toujours vers l’ancien site. Déplacez le fichier vers un emplacement durable avant que l’ancien site ne disparaisse.",
+    "source": "41954fc5",
+    "draft": true
   },
   "e25to9sw": {
     "message": "Ce texte apparaît à {count, plural, one {# endroit} other {# endroits}} : c’est trop pour savoir duquel il s’agit.",
@@ -3516,6 +3517,11 @@
     "message": "Les mesures de l’aperçu n’ont pas pu être lues : elles n’ont donc pas été utilisées. Réessayez.",
     "source": "ab069def"
   },
+  "gulx1nw6": {
+    "message": "Ce fichier ne semble pas être {kind, select, docx {un document Word valide} xlsx {un classeur Excel valide} other {une présentation PowerPoint valide}}. S’il a un mot de passe ou s’il est dans un ancien format, enregistrez-le à nouveau en .{kind}, sans mot de passe.",
+    "source": "dce08e4b",
+    "draft": true
+  },
   "gv562m4b": {
     "message": "Aucune page du site généré et aucun fichier de contenu ne renvoie ici.",
     "source": "e892c353"
@@ -4139,6 +4145,11 @@
   "ie1li84d": {
     "message": "Cette adresse se trouve sur cet ordinateur ou sur votre réseau local. Ce n’est pas un problème ici, car l’application tourne sur cet ordinateur ; une application hébergée la refuserait.",
     "source": "e41939a5"
+  },
+  "iecthfgd": {
+    "message": "Ce fichier contient des macros et ne peut donc pas être ajouté aux médias. Enregistrez une copie sans macros et ajoutez-la.",
+    "source": "372abc86",
+    "draft": true
   },
   "iejxr6vo": {
     "message": "Ce fichier n’existe pas : il n’y a donc rien à comparer.",
@@ -6325,8 +6336,9 @@
     "source": "779d00c0"
   },
   "mp9egh9w": {
-    "message": "Les médias n’acceptent que les images, les vidéos MP4 et les PDF.",
-    "source": "bf5da12c"
+    "message": "Les médias n’acceptent que les images, les vidéos MP4, les PDF et les fichiers Word, Excel ou PowerPoint (.docx, .xlsx, .pptx).",
+    "source": "44c7f09a",
+    "draft": true
   },
   "mpaimbqy": {
     "message": "Cette sauvegarde contient un élément qui serait écrit en dehors du dossier de données : elle a donc été refusée. {nothingChanged}",
@@ -8313,8 +8325,9 @@
     "source": "8a64f8ff"
   },
   "qq8r8hne": {
-    "message": "Ce type de fichier ne peut pas être ajouté aux médias. Utilisez une image (PNG, JPG, WebP, AVIF, GIF ou SVG), un PDF ou une vidéo MP4.",
-    "source": "2460a2c0"
+    "message": "Ce type de fichier ne peut pas être ajouté aux médias. Utilisez une image (PNG, JPG, WebP, AVIF, GIF ou SVG), un PDF, une vidéo MP4 ou un fichier Word, Excel ou PowerPoint (.docx, .xlsx ou .pptx).",
+    "source": "bd6f6391",
+    "draft": true
   },
   "qqrks3ct": {
     "message": "L’adresse depuis laquelle les visiteurs chargent les fichiers : votre adresse CloudFront ou personnalisée, ou celle du bucket (https://'<'bucket>.s3.'<'region>.amazonaws.com).",
@@ -9765,8 +9778,9 @@
     "source": "41b64f7e"
   },
   "twa8lnq5": {
-    "message": "Les médias ne permettent de supprimer que des images, des vidéos et des PDF.",
-    "source": "9cf3c279"
+    "message": "Les médias ne permettent de supprimer que des images, des vidéos, des PDF et des fichiers Word, Excel ou PowerPoint.",
+    "source": "88ff5a94",
+    "draft": true
   },
   "twep53se": {
     "message": "Un site statique n’a pas de système de commentaires ; les commentaires restent dans WordPress et dans son exportation.",
@@ -9781,8 +9795,9 @@
     "source": "6659c2a3"
   },
   "tx91zvy6": {
-    "message": "« {filename} » n’est ni une image, ni une vidéo MP4, ni un PDF : ce fichier ne peut donc pas être ajouté aux médias.",
-    "source": "f957ddd8"
+    "message": "« {filename} » ne peut pas être ajouté aux médias. Utilisez une image, une vidéo MP4, un PDF ou un fichier Word, Excel ou PowerPoint (.docx, .xlsx, .pptx).",
+    "source": "786f65c6",
+    "draft": true
   },
   "txdw7jhg": {
     "message": "{service, select, compatible {Cet « Access Key ID » n’est pas reconnu par le stockage compatible S3. Copiez-le de nouveau depuis l’endroit où la clé a été créée, ou créez une nouvelle clé.} unknown {Cet « Access Key ID » n’est pas reconnu par le service de stockage. Copiez-le de nouveau depuis l’endroit où la clé a été créée, ou créez une nouvelle clé.} other {Cet « Access Key ID » n’est pas reconnu par {name}. Copiez-le de nouveau depuis l’endroit où la clé a été créée, ou créez une nouvelle clé.}}",
