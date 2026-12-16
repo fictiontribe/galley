@@ -123,7 +123,8 @@ export interface Workspace {
   ): Promise<PublishResult>;
   /**
    * Put an approved version's bytes live, leaving the working copy as it is
-   * (workspace/commit-version.ts), recorded as Publish records the person
+   * (workspace/commit-version.ts; sent for review, a file still exactly as
+   * sent goes back to the published one), recorded as Publish records the person
    * putting it live. Throws "forbidden", as a write does, for a file the
    * caller may not change: the deny-list, the settings file below the
    * settings level, and below build level a path outside the

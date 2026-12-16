@@ -1,10 +1,9 @@
 /**
  * Putting an approved version live: given bytes for given paths become the
  * next version on the site's branch, and the working copy is never written,
- * so edits made after the approval stay pending. Only with `follow` is a
- * working file that is still the published one it was made against brought
- * up to the version, once the version is live. A site that sends its changes
- * for review gets the version on a branch of its own, with a pull request
+ * so edits made after the approval stay pending, even one that brought a file
+ * back to the published version. A site that sends its changes for review
+ * gets the version on a branch of its own, with a pull request
  * (`proposeVersion`).
  *
  * `prepareVersion` builds the version and moves no ref. `landVersion` sends
@@ -77,13 +76,6 @@ export interface CommitVersionInput {
   message: string;
   /** The entry the version is of (site-relative), recorded in a trailer. */
   entry?: string;
-  /**
-   * Once the version is live, bring each of its paths whose working file is
-   * still the published one it was made against (`base`; absent, for a base
-   * of null) up to the version, with none of the site's hooks. Every other
-   * working file stays as it is.
-   */
-  follow?: boolean;
 }
 
 /**
@@ -517,7 +509,7 @@ async function tipOf(repo: Git, ref: string): Promise<string | null> {
  * stopped part way: a push the code host lacks is sent, the branch is moved,
  * the index is set.
  */
-export async function landVersion(host: RepoHost, config: PublishConfig, version: PreparedVersion, follow?: ReadonlyArray<{ path: string; base: string | null }>): Promise<CommitVersionResult> {
+export async function landVersion(host: RepoHost, config: PublishConfig, version: PreparedVersion): Promise<CommitVersionResult> {
   const { repo } = host;
   const { branch, parent, commit, files } = version;
   const info = await host.info();
@@ -555,41 +547,23 @@ export async function landVersion(host: RepoHost, config: PublishConfig, version
       return { ok: true, commit, branch, files, unchanged, index: "stale", pushed: true, detail: why };
     }
   }
-  // The version is live from here on: a problem with the index, or with following it, is reported, never thrown.
+  // The version is live from here on: a problem with the index is reported, never thrown.
   const { index, problem } = await pointIndex(repo, info, branch, commit, files);
-  const unfollowed = index === "set" && follow ? await followVersion(host, info, commit, follow) : null;
-  const detail = [problem, unfollowed].filter(Boolean).join("\n");
 
   await host.changed(files, "publish");
-  return { ok: true, commit, branch, files, unchanged, index, pushed: sendTo !== null, ...(detail ? { detail } : {}) };
-}
-
-/**
- * Brings the working files still at the version's base up to the landed
- * version, with none of the site's hooks. Says why it couldn't; never throws.
- */
-async function followVersion(host: RepoHost, info: RepoInfo, commit: string, files: ReadonlyArray<{ path: string; base: string | null }>): Promise<string | null> {
-  try {
-    const paths = files.map((file) => file.path);
-    const [working, live] = await Promise.all([workingIds(host.repo, host.root, paths), entriesAt(host.repo, commit, paths.map((path) => `${info.prefix}${path}`))]);
-    const behind = files.filter((file) => working.get(file.path) === file.base && (live.get(`${info.prefix}${file.path}`)?.id ?? null) !== file.base).map((file) => file.path);
-
-    if (behind.length > 0) await host.restoreToHead(behind, { noHooks: true });
-    return null;
-  } catch (error) {
-    return `the working files still at the published version weren't brought up to this one: ${error instanceof Error ? error.message : String(error)}`;
-  }
+  return { ok: true, commit, branch, files, unchanged, index, pushed: sendTo !== null, ...(problem ? { detail: problem } : {}) };
 }
 
 /**
  * Sends a prepared version for review: a branch of its own, made with none
  * of the site's hooks, pushed to the code host, and a pull request for it.
- * The site's own branch and the index stay as they are. With `follow`, each
- * working file still at the version's file goes back to the published one,
- * with no hooks, as Send for review takes a sent change out of this copy: a
- * file changed since stays. Says why it couldn't; never throws once sent.
+ * The site's own branch and the index stay as they are. Each working file
+ * still exactly as sent goes back to the published one, with no hooks, as
+ * Send for review takes a sent change out of this copy: its bytes are in the
+ * pull request, and left here they would be sent again. A file changed since
+ * stays. Says why it couldn't; never throws once sent.
  */
-export async function proposeVersion(host: RepoHost, config: PublishConfig, version: PreparedVersion, follow: boolean): Promise<CommitVersionResult> {
+export async function proposeVersion(host: RepoHost, config: PublishConfig, version: PreparedVersion): Promise<CommitVersionResult> {
   const { repo } = host;
   const { branch, parent, commit, files } = version;
 
@@ -608,7 +582,7 @@ export async function proposeVersion(host: RepoHost, config: PublishConfig, vers
 
   if (!sent.pushed) return refusal("unsent", NOT_SENT, sent.detail);
   const pullRequestUrl = await openPullRequest(repo, remote, config.branch || branch, review, message);
-  const unsent = follow ? await sentBack(host, info, commit, files) : null;
+  const unsent = await sentBack(host, info, commit, files);
 
   await host.changed(files, "publish");
   return { ok: true, commit, branch: review, files, unchanged: false, index: "set", pushed: true, sentForReview: true, ...(pullRequestUrl ? { pullRequestUrl } : {}), ...(unsent ? { detail: unsent } : {}) };
@@ -632,9 +606,7 @@ export async function commitVersion(host: RepoHost, config: PublishConfig, input
   const prepared = await prepareVersion(host, config, input);
 
   if (!prepared.ok) return prepared;
-  if (config.mode === "pull-request") return proposeVersion(host, config, prepared, input.follow === true);
-  // Placed as prepareVersion placed them: it refused any path it couldn't.
-  return landVersion(host, config, prepared, input.follow ? input.files.map((file) => ({ path: normalizeRepoPath(file.path), base: file.base })) : undefined);
+  return config.mode === "pull-request" ? proposeVersion(host, config, prepared) : landVersion(host, config, prepared);
 }
 
 /** A version put live, as a publish reports it to what runs after one (deploying, the media store). */

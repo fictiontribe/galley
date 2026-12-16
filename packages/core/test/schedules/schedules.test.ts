@@ -248,25 +248,24 @@ describe("ScheduleService", () => {
     }
   });
 
-  it("brings a file still at the published version up to the release", async () => {
+  it("keeps a new page deleted after scheduling deleted when the release goes live, so the deletion waits in Proof", async () => {
     const { root, home, site, events, git } = await makeSite();
 
     try {
-      const target = "src/content/pages/about.md";
-      const original = readFileSync(join(root, target), "utf8");
-      const scheduled = `${original}\nScheduled copy.\n`;
+      const page = "src/content/pages/launch.md";
+      const scheduled = "---\ntitle: Launch\n---\nNew page.\n";
 
-      writeFileSync(join(root, target), scheduled, "utf8");
+      writeFileSync(join(root, page), scheduled, "utf8");
       let clock = new Date("2026-12-01T12:00:00.000Z");
       const schedules = createScheduleService({ home, events, now: () => clock });
 
-      await schedules.create(site, { paths: [target], scheduledAt: "2026-12-01T13:00:00.000Z", deployAfterPublish: false });
-      writeFileSync(join(root, target), original, "utf8");
+      await schedules.create(site, { paths: [page], scheduledAt: "2026-12-01T13:00:00.000Z", deployAfterPublish: false });
+      rmSync(join(root, page));
       clock = new Date("2026-12-01T13:05:00.000Z");
       expect(await schedules.runDueForSite(site)).toMatchObject([{ state: "published" }]);
-      expect(git("show", `HEAD:${target}`)).toBe(scheduled);
-      expect(readFileSync(join(root, target), "utf8")).toBe(scheduled);
-      expect((await site.changes()).files).toEqual([]);
+      expect(git("show", `HEAD:${page}`)).toBe(scheduled);
+      expect(existsSync(join(root, page))).toBe(false);
+      expect((await site.changes()).files).toMatchObject([{ path: page, status: "deleted" }]);
     } finally {
       await site.dispose();
     }
@@ -1727,7 +1726,9 @@ describe("releases an earlier version saved", () => {
       expect(await schedules.runNow(open, "sched-b")).toMatchObject({ state: "published" });
       expect(git("show", `HEAD:${about}`)).toBe(second);
       expect(git("show", `HEAD~1:${about}`)).toBe(first);
-      expect(readFileSync(join(root, about), "utf8")).toBe(second);
+      // Going live writes no working file: the first release's copy, put back by the upgrade, waits in Proof.
+      expect(readFileSync(join(root, about), "utf8")).toBe(first);
+      expect((await open.changes()).files.map((file) => file.path)).toEqual([about]);
     } finally {
       await open.dispose();
     }

@@ -743,44 +743,6 @@ describe("Workspace.commitVersion", GIT_HEAVY, () => {
     }
   });
 
-  it("follows only files still at their base, with no hooks, and never throws once live", async () => {
-    const root = makeRepo({ "src/content/a.md": "a\n", "src/content/b.md": "b\n", "src/content/gone.md": "g\n" });
-    const log = join(tempDir("ws-follow-"), "hooks.log");
-    const noPush = { ...PUBLISH, push: false };
-
-    mkdirSync(join(root, ".git/hooks"), { recursive: true });
-    writeFileSync(join(root, ".git/hooks/post-checkout"), `#!/bin/sh\necho post-checkout >> "${log}"\nexit 1\n`, { mode: 0o755 });
-    const files = [put(root, "src/content/a.md", "approved a\n"), put(root, "src/content/b.md", "approved b\n"), put(root, "src/content/new.md", "approved new\n"), drop(root, "src/content/gone.md")];
-
-    writeFileSync(join(root, "src/content/b.md"), "later edit\n");
-    const ws = await createWorkspace(root, { writable: () => WRITABLE, author: () => AUTHOR, watch: false });
-
-    try {
-      expect(await ws.commitVersion({ ...version(files), follow: true }, noPush)).toMatchObject({ ok: true, unchanged: false, index: "set" });
-      expect(readFileSync(join(root, "src/content/a.md"), "utf8")).toBe("approved a\n");
-      expect(readFileSync(join(root, "src/content/b.md"), "utf8")).toBe("later edit\n");
-      expect(readFileSync(join(root, "src/content/new.md"), "utf8")).toBe("approved new\n");
-      expect(existsSync(join(root, "src/content/gone.md"))).toBe(false);
-      expect(status(root)).toEqual([" M src/content/b.md"]);
-      expect(ws.pendingPaths()).toEqual(["src/content/b.md"]);
-      expect(existsSync(log)).toBe(false);
-    } finally {
-      await ws.dispose();
-    }
-
-    const other = makeRepo({ "src/content/post.md": "old\n" });
-    const failing: RepoHost = {
-      ...hostFor(other),
-      restoreToHead: async () => {
-        throw new Error("the disk is full");
-      },
-    };
-    const live = await commitVersion(failing, noPush, { ...version([put(other, "src/content/post.md", "approved\n")]), follow: true });
-
-    expect(live).toMatchObject({ ok: true, unchanged: false, detail: expect.stringContaining("the disk is full") });
-    expect(sh(other, "show", "HEAD:src/content/post.md")).toBe("approved");
-  });
-
   it("sends a version for review on its own branch, with no hooks", async () => {
     const root = makeRepo({ "src/content/post.md": "old\n", "src/content/gone.md": "g\n" });
     const bare = addBareRemote(root);
@@ -798,7 +760,7 @@ describe("Workspace.commitVersion", GIT_HEAVY, () => {
     const ws = await createWorkspace(root, { writable: () => WRITABLE, author: () => AUTHOR, watch: false });
 
     try {
-      const result = await ws.commitVersion({ ...version(files, { message: "Propose the approved post" }), follow: true }, { ...PUBLISH, mode: "pull-request" });
+      const result = await ws.commitVersion(version(files, { message: "Propose the approved post" }), { ...PUBLISH, mode: "pull-request" });
 
       expect(result).toMatchObject({ ok: true, unchanged: false, pushed: true, sentForReview: true, branch: expect.stringMatching(/^galley\/propose-the-approved-post-[0-9a-f]{7}$/) });
       const branch = result.ok ? result.branch : "";

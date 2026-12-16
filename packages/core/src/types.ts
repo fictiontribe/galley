@@ -2370,9 +2370,10 @@ export interface SiteService {
   publish(request?: PublishRequest): Promise<PublishResult>;
   /**
    * Puts a version's bytes live as the next published version, leaving the
-   * working copy as it is (workspace/commit-version.ts), recorded under the
-   * `author` the version names, as Publish records a person. With `follow`,
-   * a working file still at the version's base is brought up to it. What runs
+   * working copy as it is (workspace/commit-version.ts; on a site that sends
+   * for review, a file still exactly as sent goes back to the published
+   * one, as Send for review does), recorded under the
+   * `author` the version names, as Publish records a person. What runs
    * after a publish (deploying, the media store) runs when it published
    * something. A scheduled release goes live through here. `check` judges
    * the version first, with no lock held.

@@ -350,7 +350,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       const files = versionOf(schedule);
 
       if (!files) return settle(site.id, schedule.id, { state: "failed", failedStep: "publish", error: speak(CANT_RUN) });
-      result = await site.publishVersion({ files, message: schedule.message, author: schedule.author, follow: true });
+      result = await site.publishVersion({ files, message: schedule.message, author: schedule.author });
     } catch (error) {
       return settle(site.id, schedule.id, { state: "failed", failedStep: "publish", error: sentenceOf(error), ...(error instanceof GalleyError && error.detail ? { detail: error.detail } : {}) });
     }
