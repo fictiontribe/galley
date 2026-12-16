@@ -19,6 +19,7 @@
  * known to draw; the person is told where it came from. Only when there is
  * nothing to borrow do they stay blank.
  */
+import { isReservedSectionKey, withoutSectionKeys } from "@galley/core/sections";
 import type { BlockSample, BlockType, Field, FieldPath, JsonValue } from "@galley/core/types";
 import { joinWords } from "@/lib/format";
 import { currentIntl, currentLanguage } from "@/lib/intl";
@@ -124,14 +125,14 @@ function blankObject(source: JsonObject, fields: readonly Field[], keep: readonl
     if (blanked !== undefined) out[key] = blanked;
   }
   for (const field of fields) {
-    if (field.required && !field.hidden && !Object.hasOwn(out, field.key)) out[field.key] = emptyValue(field);
+    if (field.required && !field.hidden && !isReservedSectionKey(field.key) && !Object.hasOwn(out, field.key)) out[field.key] = emptyValue(field);
   }
   return out;
 }
 
 /** The value inserted by "Add section" for one block type. */
 export function blockScaffold(block: BlockType, discriminator: string): JsonObject {
-  const source = block.example ?? {};
+  const source = withoutSectionKeys(block.example ?? {});
   const out = blankObject(source, block.fields, [discriminator]);
   // The discriminator comes first so the file reads "- type: hero".
   return { [discriminator]: block.type, ...Object.fromEntries(Object.entries(out).filter(([key]) => key !== discriminator)) };
@@ -245,7 +246,7 @@ const SETTING_TYPES = new Set(["select", "boolean", "number", "color"]);
 function blanks(fields: readonly Field[], value: JsonValue | undefined, path: FieldPath, out: Need[]): Need[] {
   if (!isObject(value)) return out;
   for (const field of fields) {
-    if (field.hidden) continue;
+    if (field.hidden || isReservedSectionKey(field.key)) continue;
     const own = value[field.key];
     const at = [...path, field.key];
     if (field.type === "object") blanks(field.fields ?? [], own, at, out);

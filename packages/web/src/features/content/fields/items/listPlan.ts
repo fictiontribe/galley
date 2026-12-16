@@ -4,8 +4,10 @@
  * of which item is which). The form's section cards and the page builder
  * both act through these, so the two can never produce different edits.
  */
+import { newSectionKey, SECTION_KEY } from "@galley/core/sections";
 import type { FieldPath, JsonValue } from "@galley/core/types";
 import { insertOp, moveOp, removeOp, type DataOp } from "../../form/ops";
+import { isObject } from "../../form/paths";
 
 /** How the list's items moved: the permutation item keys follow. */
 export type ListChange = { kind: "move"; from: number; to: number } | { kind: "insert"; index: number } | { kind: "remove"; index: number };
@@ -31,18 +33,26 @@ export function planStep(path: FieldPath, length: number, index: number, delta: 
   return planMove(path, length, index, index + delta);
 }
 
-/** A copy right below the original. */
+/** A copy right below the original. An item with a `_key` gives its copy one of its own. */
 export function planDuplicate(path: FieldPath, list: readonly JsonValue[], index: number): ListPlan | null {
   const item = list[index];
   if (item === undefined) return null;
+  const copy = structuredClone(item);
+  if (isObject(copy) && typeof copy[SECTION_KEY] === "string") copy[SECTION_KEY] = newSectionKey(keysOf(list));
   return {
     kind: "duplicate",
-    ops: [insertOp(path, index + 1, structuredClone(item))],
+    ops: [insertOp(path, index + 1, copy)],
     undo: [removeOp(path, index + 1)],
     change: { kind: "insert", index: index + 1 },
     undoChange: { kind: "remove", index: index + 1 },
     index: index + 1,
   };
+}
+
+function keysOf(list: readonly JsonValue[]): Set<string> {
+  const keys = new Set<string>();
+  for (const item of list) if (isObject(item) && typeof item[SECTION_KEY] === "string") keys.add(item[SECTION_KEY]);
+  return keys;
 }
 
 export function planRemove(path: FieldPath, list: readonly JsonValue[], index: number): ListPlan | null {

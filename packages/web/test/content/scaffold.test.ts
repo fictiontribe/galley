@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { inferFields } from "@galley/core/content";
 import type { BlockType, Field, JsonValue } from "@galley/core/types";
 import { blockScaffold, borrowedNote, needsValue, newSection } from "@/features/content/form/scaffold";
 
@@ -152,6 +153,24 @@ describe("what a new section starts with", () => {
     const { value, borrowed } = newSection(tabs, "type", { entryPath: "b.md" });
     expect(value).toEqual({ type: "tabs", heading: "", tabs: [{ label: "", visual: { src: "/home-two.webp", alt: "" } }] });
     expect(borrowed).toEqual([{ path: ["tabs", 0, "visual", "src"], label: "Src", from: { kind: "entry", title: "Home", noun: "page" } }]);
+  });
+
+  it("never starts with a _key or _variants, wherever its shape comes from", () => {
+    const sections: Array<{ [key: string]: JsonValue }> = [
+      { type: "film", _key: "about-film", heading: "Ours", video: "our-film", poster: "/our.webp", seconds: 60, _variants: [{ when: "returning", heading: "Welcome back", seconds: 30 }] },
+      { type: "film", _key: "k7mq2xab", heading: "Theirs", video: "their-film", poster: "/their.webp", seconds: 45 },
+    ];
+    const inferred = inferFields([{ sections }])[0]?.blocks?.find((block) => block.type === "film");
+    expect(inferred).toBeDefined();
+    const declared: BlockType = { ...inferred!, example: { ...sections[0], _key: "film-example" }, exampleDeclared: true };
+    // A site's schema may name both, since an Astro schema drops the keys it doesn't name.
+    const named: BlockType = { ...declared, fields: [...declared.fields, f("_key", "string"), f("_variants", "list", false, { of: f("version", "object", true, { fields: [f("heading", "string")] }) })] };
+    for (const block of [declared, named]) {
+      const { value, borrowed } = newSection(block, "type", { siblings: sections, index: 2, entryPath: "src/content/pages/about.md" });
+      expect(value).not.toHaveProperty("_key");
+      expect(value).not.toHaveProperty("_variants");
+      expect(borrowed.map((item) => item.path[0])).not.toContain("_key");
+    }
   });
 
   it("tells a name of a thing from words", () => {

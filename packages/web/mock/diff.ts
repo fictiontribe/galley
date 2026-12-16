@@ -104,7 +104,7 @@ function canonical(value: JsonValue | undefined): string {
   return JSON.stringify(value ?? null);
 }
 
-function keyOf(item: JsonValue | undefined): string | null {
+export function keyOf(item: JsonValue | undefined): string | null {
   const key = isObject(item) ? item[SECTION_KEY] : undefined;
   return typeof key === "string" && key !== "" ? key : null;
 }

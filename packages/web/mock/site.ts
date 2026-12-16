@@ -5,6 +5,7 @@
  * real engine's do (a pending change is simply base ≠ current).
  */
 import { OFFICE_TYPES } from "@galley/core/office-files";
+import { newSectionKey, SECTION_KEY } from "@galley/core/sections";
 import { randomBytes } from "node:crypto";
 import YAML from "yaml";
 import type {
@@ -43,7 +44,7 @@ import type {
   SourceMatch,
 } from "@galley/core/types";
 import { commitName } from "./describe.ts";
-import { hunks, planList, tally } from "./diff.ts";
+import { hunks, keyOf, planList, tally } from "./diff.ts";
 import { humanize, inferFields } from "./infer.ts";
 
 export type CollectionDef = Omit<Collection, "fields" | "count" | "source"> & { source?: Collection["source"] };
@@ -456,7 +457,12 @@ export class MockSite {
         return refuse("That field isn’t a list.");
       } else if (op.op === "insert") {
         if (op.index < 0 || op.index > list.length) return refuse("That position is outside the list.");
-        list.splice(op.index, 0, clone(op.value));
+        const value = clone(op.value);
+        const key = keyOf(value);
+        const taken = new Set(list.map(keyOf).filter((item): item is string => item !== null));
+        // A copied section gets a `_key` no other item of its list has, as the engine gives it.
+        if (key !== null && taken.has(key)) (value as Record<string, JsonValue>)[SECTION_KEY] = newSectionKey(taken);
+        list.splice(op.index, 0, value);
       } else if (op.op === "remove") {
         if (op.index < 0 || op.index >= list.length) return refuse("That item isn’t in the list.");
         list.splice(op.index, 1);
@@ -846,7 +852,11 @@ function fieldChanges(before: { [key: string]: JsonValue }, after: { [key: strin
     const isObj = (v: JsonValue | undefined) => v !== null && typeof v === "object" && !Array.isArray(v);
     if (isObj(a) && isObj(b)) {
       const keys = new Set([...Object.keys(a as object), ...Object.keys(b as object)]);
-      for (const key of keys) walk((a as Record<string, JsonValue>)[key], (b as Record<string, JsonValue>)[key], [...path, key]);
+      for (const key of keys) {
+        // A section's first `_key` is written by Galley when it needs one, not by the person.
+        if (key === SECTION_KEY && !Object.hasOwn(a as object, key)) continue;
+        walk((a as Record<string, JsonValue>)[key], (b as Record<string, JsonValue>)[key], [...path, key]);
+      }
       return;
     }
     if (Array.isArray(a) && Array.isArray(b) && [...a, ...b].some((item) => isObj(item))) {

@@ -63,6 +63,28 @@ describe("list plans", () => {
     expect(planInsert(["s"], 2, 3, "x")).toBeNull();
   });
 
+  it("a duplicate of a section with a _key gets its own, and keeps the other versions", () => {
+    const hero = { type: "hero", _key: "about-hero", heading: "Welcome", _variants: [{ when: "returning", heading: "Welcome back" }] };
+    const sections = [hero, { type: "cta", _key: "k7mq2xab", heading: "Call us" }];
+    const before = structuredClone(sections);
+    const plan = planDuplicate(["sections"], sections, 0)!;
+    const after = applyOpsLocal({ sections }, plan.ops).sections as JsonObject[];
+    const keys = after.map((item) => item._key);
+    expect(keys[0]).toBe("about-hero");
+    expect(keys[2]).toBe("k7mq2xab");
+    expect(typeof keys[1]).toBe("string");
+    expect(new Set(keys).size).toBe(3);
+    expect(after[1]).toEqual({ ...hero, _key: keys[1] });
+    expect(sections).toEqual(before);
+    expect(applyOpsLocal({ sections: after }, plan.undo)).toEqual({ sections: before });
+  });
+
+  it("a duplicate of an item without a _key is an exact copy", () => {
+    const item = { type: "hero", heading: "Welcome", links: [{ label: "Go", href: "/go/" }] };
+    const plan = planDuplicate(["sections"], [item], 0)!;
+    expect(plan.ops).toEqual([{ op: "insert", path: ["sections"], index: 1, value: item }]);
+  });
+
   it("follows an item through a reorder", () => {
     expect(followIndex(0, { kind: "move", from: 0, to: 3 })).toBe(3);
     expect(followIndex(2, { kind: "move", from: 0, to: 3 })).toBe(1);
