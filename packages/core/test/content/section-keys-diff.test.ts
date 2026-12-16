@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 
+import { planList } from "../../src/content/diff/lists";
 import { diffFields } from "../../src/content/index";
 import type { FieldChange, JsonValue } from "../../src/types";
 
@@ -59,6 +60,17 @@ describe("section keys in the proof", () => {
       ["Sections › 2 (Card) › Text", "changed"],
       ["Sections › 2 (Card) › Image", "changed"],
       ["Sections › 2 (Card) › Link", "changed"],
+    ]);
+  });
+
+  it("pairs sections that repeat a _key in their order, one to one", () => {
+    const before = [{ type: "hero", _key: "kaaaaaaa", heading: "a" }, { type: "hero", _key: "kaaaaaaa", heading: "b" }];
+    const after = [{ type: "hero", _key: "kaaaaaaa", heading: "a2" }, { type: "hero", _key: "kaaaaaaa", heading: "b2" }];
+
+    expect(planList(before, after, undefined)).toMatchObject({ pairs: [{ from: 0, to: 0 }, { from: 1, to: 1 }], removed: [], added: [] });
+    expect(diffFields(null, page(before), page(after)).map((change) => [change.field, change.kind])).toEqual([
+      [["sections", 0, "heading"], "changed"],
+      [["sections", 1, "heading"], "changed"],
     ]);
   });
 

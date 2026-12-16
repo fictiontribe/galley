@@ -386,18 +386,19 @@ export function planList(before: JsonValue[], after: JsonValue[], field: Field |
   }
   // The same `_key` and type: the same section, however much it changed.
   const sameType = (x: JsonValue, y: JsonValue) => isObject(x) && isObject(y) && typeKey(x, field)?.tag === typeKey(y, field)?.tag;
-  const keyed = new Map<string, number>();
+  const keyed = new Map<string, number[]>();
 
   for (let j = 0; j < m; j += 1) {
     const key = fromOf[j]! < 0 && !unsure.has(`a${j}`) ? sectionKeyOf(after[j]) : null;
 
-    if (key !== null && !keyed.has(key)) keyed.set(key, j);
+    if (key !== null) keyed.set(key, [...(keyed.get(key) ?? []), j]);
   }
+  // A repeated `_key` pairs in order: the first free before with the first free after.
   for (let i = 0; i < n; i += 1) {
     const key = toOf[i]! < 0 && !unsure.has(`b${i}`) ? sectionKeyOf(before[i]) : null;
-    const j = key === null ? undefined : keyed.get(key);
+    const j = key === null ? undefined : keyed.get(key)?.find((index) => fromOf[index]! < 0 && sameType(before[i]!, after[index]!));
 
-    if (j !== undefined && sameType(before[i]!, after[j]!)) link(i, j, false, false);
+    if (j !== undefined) link(i, j, false, false);
   }
   const describe = (item: JsonValue): Candidate | null => {
     if (!isObject(item)) return null;
