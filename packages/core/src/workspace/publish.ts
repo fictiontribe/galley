@@ -231,6 +231,36 @@ async function stagePaths(repo: Git, root: string, paths: string[], env?: Record
   await runChunked(repo, ["rm", "--cached", "-r", "-q", "--ignore-unmatch"], gone, { env });
 }
 
+/**
+ * The tree of `parent` with what `stage` puts in a temporary index on top
+ * (its `env` points git at that index), so the real index and the files on
+ * disk are never touched.
+ */
+export async function treeFrom(repo: Git, parent: string, stage: (env: Record<string, string>) => Promise<void>): Promise<string> {
+  const indexFile = join(tmpdir(), `${PRODUCT.slug}-index-${randomBytes(6).toString("hex")}`);
+  const env = { GIT_INDEX_FILE: indexFile };
+
+  try {
+    await repo.run(["read-tree", parent], { env });
+    await stage(env);
+    return (await repo.run(["write-tree"], { env })).text.trim();
+  } finally {
+    await rm(indexFile, { force: true });
+    await rm(`${indexFile}.lock`, { force: true });
+  }
+}
+
+/** A version of `tree` on top of `parent`, made by `author` as author and committer. Runs no hooks. */
+export async function commitTree(repo: Git, tree: string, parent: string, author: Identity, message: string): Promise<string> {
+  const name = cleanIdentityPart(author.name);
+  const email = cleanIdentityPart(author.email);
+  const made = await repo.run(["commit-tree", tree, "-p", parent, "-m", message], {
+    env: { GIT_AUTHOR_NAME: name, GIT_AUTHOR_EMAIL: email, GIT_COMMITTER_NAME: name, GIT_COMMITTER_EMAIL: email },
+  });
+
+  return made.text.trim();
+}
+
 function operationInProgress(info: RepoInfo): boolean {
   return ["MERGE_HEAD", "REVERT_HEAD", "CHERRY_PICK_HEAD", "rebase-merge", "rebase-apply"].some((name) =>
     existsSync(join(info.gitDir, name))
@@ -463,26 +493,8 @@ async function publishPullRequest(
     return failure(files, say({ id: "cuf0ela1", defaultMessage: "Sending for review needs the site to be connected to a code host, and this one isn't. Publish directly instead, or ask a developer to connect it." }));
   }
   const base = config.branch || currentBranch;
-  const indexFile = join(tmpdir(), `${PRODUCT.slug}-index-${randomBytes(6).toString("hex")}`);
-  const indexEnv = { GIT_INDEX_FILE: indexFile };
-  let commit: string;
-
-  try {
-    await repo.run(["read-tree", "HEAD"], { env: indexEnv });
-    await stagePaths(repo, host.root, files, indexEnv);
-    const tree = (await repo.run(["write-tree"], { env: indexEnv })).text.trim();
-    const name = cleanIdentityPart(identity.name);
-    const email = cleanIdentityPart(identity.email);
-
-    commit = (
-      await repo.run(["commit-tree", tree, "-p", head, "-m", message], {
-        env: { GIT_AUTHOR_NAME: name, GIT_AUTHOR_EMAIL: email, GIT_COMMITTER_NAME: name, GIT_COMMITTER_EMAIL: email },
-      })
-    ).text.trim();
-  } finally {
-    await rm(indexFile, { force: true });
-    await rm(`${indexFile}.lock`, { force: true });
-  }
+  const tree = await treeFrom(repo, head, (env) => stagePaths(repo, host.root, files, env));
+  const commit = await commitTree(repo, tree, head, identity, message);
   const subject = message.split("\n")[0] ?? "";
   let branchName = `${PRODUCT.slug}/${kebab(subject) || "update"}-${commit.slice(0, 7)}`;
   const valid = await repo.run(["check-ref-format", "--branch", branchName], { allowFailure: true, readOnly: true });
