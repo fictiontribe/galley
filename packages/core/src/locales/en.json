@@ -8110,6 +8110,13 @@
       "../server/src/import.ts"
     ]
   },
+  "jl2o0276": {
+    "message": "Earlier versions of {product} kept this site's scheduled releases here. Since {product} {version}, they are kept in {path} instead.\n\nUpdate every copy of {product} that works on this site to {version} or later: the desktop app, the command line, scheduled jobs and servers. An earlier copy can't see this site's scheduled releases, and can't schedule new ones.\n\nLeave this folder where it is. It keeps an earlier copy from starting a list of its own here.\n",
+    "description": "A text file the app leaves in its data folder, where earlier versions of the app kept a site's list of scheduled releases, for whoever looks there. {product} is the app's name. {version} is the version that moved the list (a version number such as 0.5.4). {path} is where the list is now, relative to the data folder. \"Scheduled jobs\" are tasks a computer runs by itself at set times.",
+    "files": [
+      "src/schedules/store.ts"
+    ]
+  },
   "jm4kuyql": {
     "message": "Google Cloud didn't list any zone in {region}. Choose another region.",
     "description": "{region} is a Google Cloud region's name, such as \"Iowa (us-central1)\".",
@@ -10466,13 +10473,6 @@
     "message": "The template “{label}” is for a different kind of entry, not a {singular}.",
     "files": [
       "src/site/service.ts"
-    ]
-  },
-  "mbk35bof": {
-    "message": "This site's scheduled releases were saved by an earlier version and haven't been brought up to date yet, so nothing was changed. Try again.",
-    "description": "An internal error: a change to a site's scheduled releases was asked for before the list an earlier version of the app saved was brought up to date.",
-    "files": [
-      "src/schedules/store.ts"
     ]
   },
   "mblmotgn": {

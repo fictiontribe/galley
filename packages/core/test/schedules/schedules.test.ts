@@ -2255,7 +2255,7 @@ describe("releases an earlier version saved", () => {
     const { home, site: open, events, original } = await site();
 
     try {
-      // Left as found by an upgrade, because it changed while the upgrade was deciding: it has no file ids.
+      // A version-2 list in the old place, as a build of this version saved before the list moved, is taken up as it is: this release has no file ids.
       saveEarlier(home, [earlier("sched-a", "2026-12-01T13:00:00.000Z", [[about, `${original(about)}\nScheduled copy.\n`]])], 2);
       const schedules = createScheduleService({ home, events, now: () => new Date("2026-12-01T12:00:00.000Z") });
 
