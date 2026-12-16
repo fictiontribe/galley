@@ -80,7 +80,9 @@ function ownKey(value: JsonValue, siblings: Set<string>): JsonValue {
 }
 
 /** A copy of `value` in which no list holds a `_key` twice: each repeat after the first gets a fresh one. */
-function unrepeated(value: JsonValue): JsonValue {
+export function unrepeated(value: JsonObject): JsonObject;
+export function unrepeated(value: JsonValue): JsonValue;
+export function unrepeated(value: JsonValue): JsonValue {
   if (isObject(value)) return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, unrepeated(item)]));
   if (!Array.isArray(value)) return value;
   const items = value.map(unrepeated);

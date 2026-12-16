@@ -251,6 +251,16 @@ describe("updateEntry and section keys", () => {
     expect(result.sections[2]!._key).not.toBe("kfeature");
   });
 
+  it("gives each repeat of a _key in a new entry's data its own, after the first", async () => {
+    const { site } = await siteWith(PAGE);
+    const entry = await site.createEntry({ collection: "pages", slug: "copies", data: { title: "Copies", sections: [HERO, { ...HERO, heading: "Again" }, FEATURES] } });
+    const sections = entry.data.sections as Json[];
+
+    expect(sections.map((section) => section._key)).toEqual(["kherokey", expect.stringMatching(KEY), "kfeature"]);
+    expect(sections[1]!._key).not.toBe("kherokey");
+    expect(sections[1]).toMatchObject({ heading: "Again", _variants: VARIANTS });
+  });
+
   it("never writes a _key where there was none", async () => {
     const { edit } = await siteWith(PAGE);
     const result = await edit([

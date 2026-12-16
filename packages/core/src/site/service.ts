@@ -34,7 +34,7 @@ import {
   updateConfigText,
   validateConfig,
 } from "../content/index";
-import { applyEditsKeepingSectionKeys } from "../content/edit/section-keys";
+import { applyEditsKeepingSectionKeys, unrepeated } from "../content/edit/section-keys";
 import { listCollectionFiles } from "../content/entries/files";
 import type { ContentIndex, ValidationContext } from "../content/index";
 import { GalleyError, saidOf } from "../errors";
@@ -1240,7 +1240,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
       if (collectionForPath(model, path)?.id !== collection.id) {
         throw new GalleyError("invalid", say({ id: "lcckr4ir", defaultMessage: "That address can't be used for a {singular}. Use plain words without slashes." }, { singular: collection.singular }), path);
       }
-      const text = input.template !== undefined ? await fromTemplate(collection, path, input) : serializeEntry(collection, input.data ?? {}, input.body);
+      const text = input.template !== undefined ? await fromTemplate(collection, path, input) : serializeEntry(collection, unrepeated(input.data ?? {}), input.body);
       const codeRefusal = heldWriteRefusal({ path, collection, before: null, after: text, write: { origin: options.origin ?? "user", ...(options.mode ? { mode: options.mode } : {}) } });
 
       if (codeRefusal) throw new GalleyError("forbidden", codeRefusal, path);
