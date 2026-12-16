@@ -247,6 +247,7 @@ try {
     } finally {
       await engine.dispose();
     }
+    check(count > 0, "0.5.3's refused save left no temp file to remove");
     check(left().length === 0, `left: ${left().join(", ")}`);
     return `${count} removed`;
   });
