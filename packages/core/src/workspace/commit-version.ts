@@ -223,6 +223,27 @@ async function stageBytes(info: RepoInfo, files: Placed[], head: Map<string, Ent
   }
 }
 
+/**
+ * Why a deletion can't be made as named where git takes names without letter
+ * case (core.ignorecase): `parent` has the path in other case, which an exact
+ * lookup misses, so the deletion would report success and delete nothing.
+ */
+async function caseVariant(repo: Git, info: RepoInfo, parent: string, deletions: Placed[]): Promise<string | null> {
+  if (deletions.length === 0) return null;
+  const ignoresCase = await repo.run(["config", "--type=bool", "--get", "core.ignorecase"], { allowFailure: true, readOnly: true });
+
+  if (ignoresCase.text.trim() !== "true") return null;
+  const listed = await repo.run(["ls-tree", "-r", "-t", "-z", "--name-only", "--full-tree", parent, ...(info.prefix ? ["--", info.prefix] : [])], { readOnly: true });
+  const byCase = new Map(splitNul(listed.text).map((top) => [top.toLowerCase(), top]));
+
+  for (const file of deletions) {
+    const named = byCase.get(file.top.toLowerCase());
+
+    if (named !== undefined) return `${file.path} is ${named.slice(info.prefix.length)} in the published version, in other letter case`;
+  }
+  return null;
+}
+
 /** Why building failed, for "Technical details"; null for a failure that isn't the version's or git's, which is thrown on. */
 function buildProblem(error: unknown): string | null {
   if (error instanceof GalleyError) return error.detail ?? error.message;
@@ -270,6 +291,9 @@ export async function prepareVersion(host: RepoHost, config: PublishConfig, inpu
   const folder = files.find((file) => head.get(file.top)?.mode === "040000");
 
   if (folder) return refusal("refused", CANT_PUBLISH, `${folder.path} is a folder in the published version`);
+  const variant = await caseVariant(repo, info, parent, files.filter((file) => file.bytes === null && !head.has(file.top)));
+
+  if (variant) return refusal("refused", CANT_PUBLISH, variant);
   // A deletion of a path the published version doesn't have is already true.
   const staged = files.filter((file) => file.bytes !== null || head.has(file.top));
   const parentTree = (await repo.run(["rev-parse", "--verify", `${parent}^{tree}`], { readOnly: true })).text.trim();

@@ -278,6 +278,25 @@ describe("commitVersion", GIT_HEAVY, () => {
     expect(status(root)).toEqual(["M  src/content/blog/draft.md"]);
   });
 
+  it("refuses to delete a path the published version has in other letter case, where the repository ignores case", async () => {
+    const root = makeRepo({ "src/content/About.md": "a\n", "src/content/blog/Post.md": "p\n" });
+
+    sh(root, "config", "core.ignorecase", "true");
+    const head = sh(root, "rev-parse", "HEAD");
+    const host = hostFor(root);
+
+    for (const [path, named] of [
+      ["src/content/about.md", "src/content/About.md"],
+      ["src/content/Blog/Post.md", "src/content/blog/Post.md"],
+    ] as const) {
+      const result = await commitVersion(host, { ...PUBLISH, push: false }, version([drop(root, path)]));
+
+      expect(result, path).toMatchObject({ ok: false, reason: "refused", detail: expect.stringContaining(named) });
+    }
+    expect(sh(root, "rev-parse", "HEAD")).toBe(head);
+    expect(status(root)).toEqual([]);
+  });
+
   it("refuses version paths that differ only in case, on a case-sensitive repository", async () => {
     const root = makeRepo({ "src/content/About.md": "a\n", "src/content/post.md": "p\n" });
 
