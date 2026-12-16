@@ -19,6 +19,26 @@ const SPACE = pidSpace();
 // Longer than any publish takes, each of its git steps stopped after two minutes at most: a claim this old was left by a process that stopped.
 const CLAIM_LIMIT_MS = 15 * 60_000;
 
+/** By site and release: how many of this process's runs are claiming it or taking it live now. */
+const taking = new Map<string, number>();
+
+const keyOf = (siteId: string, releaseId: string) => `${siteId}/${releaseId}`;
+
+/** Runs `work`, which claims the release and takes it live, with this process's claim on it standing until `work` ends. */
+export async function takingLive<T>(siteId: string, releaseId: string, work: () => Promise<T>): Promise<T> {
+  const key = keyOf(siteId, releaseId);
+
+  taking.set(key, (taking.get(key) ?? 0) + 1);
+  try {
+    return await work();
+  } finally {
+    const left = (taking.get(key) ?? 1) - 1;
+
+    if (left > 0) taking.set(key, left);
+    else taking.delete(key);
+  }
+}
+
 /** A claim on a release, by this process, now. */
 export function claimNow(): Claimant {
   return { pid: process.pid, hostname: hostname(), space: SPACE, instance: INSTANCE, claimedAt: new Date().toISOString() };
@@ -26,15 +46,16 @@ export function claimNow(): Claimant {
 
 /**
  * Whether the claim on `release`, a release of site `siteId`, still stands.
- * This process's own stands. Any other stands until it is older than any
- * publish takes, and, made on this machine among these process ids, while
- * its process runs (one with this process's id was an earlier start's).
+ * This process's own stands while it is taking the release live (one a run
+ * that threw left behind doesn't). Any other stands until it is older than
+ * any publish takes, and, made on this machine among these process ids,
+ * while its process runs (one with this process's id was an earlier start's).
  */
 export function claimStands(siteId: string, release: Pick<ScheduledRelease, "id" | "claimedBy">): boolean {
   const claim = release.claimedBy;
 
   if (!claim) return false;
-  if (claim.instance === INSTANCE) return true;
+  if (claim.instance === INSTANCE) return taking.has(keyOf(siteId, release.id));
   if (Date.now() - Date.parse(claim.claimedAt) >= CLAIM_LIMIT_MS) return false;
   if (claim.hostname !== hostname() || claim.space !== SPACE) return true;
   return claim.pid !== process.pid && alive(claim.pid);

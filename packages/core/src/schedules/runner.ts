@@ -15,7 +15,7 @@ import type { VersionFile } from "../workspace/commit-version";
 import { guardVersionPaths } from "../workspace/policy";
 import { normalizeFutureSchedule } from "./dates";
 import { alreadyScheduled, holdRefusal } from "./held";
-import { claimNow, claimStands } from "./claims";
+import { claimNow, claimStands, takingLive } from "./claims";
 import { createScheduleStore, type ScheduleStore } from "./store";
 import type {
   CreateScheduleInput,
@@ -251,23 +251,35 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
   /**
    * Claims the release for this process (to publishing, only when `mayRun`
    * still says so of it as it is now; null otherwise) and takes it live.
-   * While this process runs, the claim is its own, and nothing settles it
-   * as an orphan. When another release holds one of its paths, `held` says
+   * The claim stands while this runs, so nothing settles it as an orphan.
+   * Should this throw, the release is recorded failed where the store lets
+   * it be. When another release holds one of its paths, `held` says
    * what happens: Publish now and Try again throw, a due release fails.
    */
   async function execute(site: SiteService, scheduleId: string, mayRun: (current: ScheduledRelease) => boolean, held: "throw" | "fail", runOptions?: ScheduleRunOptions): Promise<ScheduledRelease | null> {
-    const schedule = await change(site.id, scheduleId, (current, all) => {
-      if (!current || !mayRun(current)) return null;
-      // Only deployed again, it publishes no file.
-      const refusal = current.failedStep === "deploy" ? null : holdRefusal(current, all, (other) => claimStands(site.id, other));
+    return takingLive(site.id, scheduleId, async () => {
+      const schedule = await change(site.id, scheduleId, (current, all) => {
+        if (!current || !mayRun(current)) return null;
+        // Only deployed again, it publishes no file.
+        const refusal = current.failedStep === "deploy" ? null : holdRefusal(current, all, (other) => claimStands(site.id, other));
 
-      if (refusal && held === "throw") throw new GalleyError("conflict", refusal);
-      if (refusal) return { ...current, state: "failed" as const, failedStep: "publish" as const, error: speak(refusal), detail: undefined };
-      // The last failure goes; its step stays, for a release only to be deployed again.
-      return { ...current, state: "publishing" as const, claimedBy: claimNow(), error: undefined, detail: undefined };
+        if (refusal && held === "throw") throw new GalleyError("conflict", refusal);
+        if (refusal) return { ...current, state: "failed" as const, failedStep: "publish" as const, error: speak(refusal), detail: undefined };
+        // The last failure goes; its step stays, for a release only to be deployed again.
+        return { ...current, state: "publishing" as const, claimedBy: claimNow(), error: undefined, detail: undefined };
+      });
+
+      if (schedule?.state !== "publishing") return schedule;
+      try {
+        return await takeLive(site, schedule, runOptions);
+      } catch (error) {
+        // Should this fail too, the claim ends with this run, and the next tick settles the release.
+        await change(site.id, schedule.id, (current) =>
+          current?.state === "publishing" ? { ...current, state: "failed" as const, failedStep: current.commit ? ("deploy" as const) : ("publish" as const), error: sentenceOf(error), claimedBy: undefined } : null
+        ).catch(() => undefined);
+        throw error;
+      }
     });
-
-    return schedule?.state === "publishing" ? takeLive(site, schedule, runOptions) : schedule;
   }
 
   /**

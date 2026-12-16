@@ -9,7 +9,7 @@ import { GalleyError } from "../../src/errors";
 import { asEngine, BUILD_MODE_REFUSAL, SITE_SETTINGS_REFUSAL, withCaller } from "../../src/install/caller";
 import { pidSpace } from "../../src/install/lock";
 import { createEventBus, createSiteService } from "../../src/site";
-import { createScheduleService, createScheduleStore, heldIn, isEntryLiveAt, normalizeFutureSchedule, parsePublishAt, releaseTime, renderScheduleWorkflow, type ScheduledRelease } from "../../src/schedules";
+import { createScheduleService, createScheduleStore, heldIn, isEntryLiveAt, normalizeFutureSchedule, parsePublishAt, releaseTime, renderScheduleWorkflow, type ScheduledRelease, type ScheduleStore } from "../../src/schedules";
 import { releasesOf, RELEASES } from "../../src/site/releases";
 import { withAccountAuthor } from "../../src/workspace/author";
 import { english, englishOf } from "../../src/messages/said";
@@ -896,6 +896,71 @@ describe("ScheduleService", () => {
       expect(byId.get(ids.get(running)!)).toMatchObject({ state: "failed", failedStep: "publish", error: stopped });
       expect(byId.get(ids.get(recent)!)).toMatchObject({ state: "publishing" });
       expect((await site.changes()).held?.map((held) => held.path)).toEqual([recent]);
+    } finally {
+      await site.dispose();
+    }
+  });
+
+  it("a run that throws once its version is live leaves nothing held, and the release is settled", async () => {
+    const { root, home, site, events, git } = await makeSite();
+
+    try {
+      const store = createScheduleStore(home);
+      let refusals = 0;
+      let refusedOnceLive = 0;
+      // Writes refused from the moment the version is live, as a full disk or a long-held lock would.
+      const refusing: ScheduleStore = {
+        ...store,
+        async update(siteId, scheduleId, change) {
+          if (refusals > 0) {
+            refusals -= 1;
+            throw new GalleyError("busy", english("The disk is full."));
+          }
+          return store.update(siteId, scheduleId, change);
+        },
+      };
+      const going = {
+        ...site,
+        [RELEASES]: releasesOf(site),
+        publishVersion: async (...args: Parameters<typeof site.publishVersion>) => {
+          const result = await site.publishVersion(...args);
+
+          refusals = refusedOnceLive;
+          return result;
+        },
+      };
+      let clock = new Date("2026-12-01T12:00:00.000Z");
+      const schedules = createScheduleService({ home, events, store: refusing, now: () => clock, deploySite: async () => ({ url: "https://example.pages.dev" }) });
+      const cases = [
+        { path: "src/content/pages/about.md", deployAfterPublish: false, refused: Infinity, settled: { state: "published" } },
+        { path: "src/content/pages/contact.md", deployAfterPublish: true, refused: Infinity, settled: { state: "failed", failedStep: "deploy" } },
+        // Only the first write refused: the run records the failure itself.
+        { path: "src/content/pages/index.md", deployAfterPublish: true, refused: 1, settled: { state: "failed", failedStep: "publish", error: "The disk is full." } },
+      ];
+      const ids: string[] = [];
+
+      for (const [at, item] of cases.entries()) {
+        writeFileSync(join(root, item.path), `${readFileSync(join(root, item.path), "utf8")}\nLaunch copy.\n`, "utf8");
+        ids.push((await schedules.create(site, { paths: [item.path], scheduledAt: `2026-12-01T1${3 + at}:00:00.000Z`, deployAfterPublish: item.deployAfterPublish })).id);
+      }
+      for (const [at, item] of cases.entries()) {
+        clock = new Date(`2026-12-01T1${3 + at}:05:00.000Z`);
+        refusedOnceLive = item.refused;
+        await expect(schedules.runDueForSite(going), item.path).rejects.toMatchObject({ message: "The disk is full." });
+        refusedOnceLive = 0;
+        refusals = 0;
+        expect((await site.changes()).held?.map((held) => held.path) ?? [], item.path).not.toContain(item.path);
+        clock = new Date(`2026-12-01T1${3 + at}:06:00.000Z`);
+        await schedules.runDueForSite(going);
+        const settled = (await schedules.list(site)).find((release) => release.id === ids[at]);
+
+        expect(settled, item.path).toMatchObject(item.settled);
+        expect(settled?.commit, item.path).toBe(item.refused === 1 ? undefined : git("rev-parse", "HEAD").trim());
+      }
+      const versions = git("rev-list", "--count", "HEAD").trim();
+
+      expect(await schedules.runNow(going, ids[2]!)).toMatchObject({ state: "published", commit: git("rev-parse", "HEAD").trim(), deployUrl: "https://example.pages.dev" });
+      expect(git("rev-list", "--count", "HEAD").trim()).toBe(versions);
     } finally {
       await site.dispose();
     }
