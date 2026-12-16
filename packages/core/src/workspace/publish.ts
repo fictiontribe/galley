@@ -800,7 +800,8 @@ const SEPARATE_WAYS = say({
     "This copy and the repository have gone separate ways: each has published versions the other doesn't, so newer versions can't come in by themselves. Your edits are safe. Someone who knows the repository needs to bring the two together.",
 });
 
-function fileList(paths: string[]): string {
+/** Up to three file names, for a sentence. */
+export function fileList(paths: string[]): string {
   const names = paths.slice(0, 3).map((p) => p.slice(p.lastIndexOf("/") + 1));
 
   return `${names.join(", ")}${paths.length > 3 ? ", …" : ""}`;

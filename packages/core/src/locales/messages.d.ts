@@ -1351,6 +1351,7 @@ export interface MessageValues {
   "kz03o7cn": {};
   "kzer6n5o": {};
   "kzvt5s26": {};
+  "l0dozhhy": { count: number; files: MessageValue };
   "l0qf4pun": { number: MessageValue };
   "l0qgh047": { host: string };
   "l0zwbnaq": {};

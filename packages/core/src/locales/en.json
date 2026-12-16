@@ -9102,6 +9102,13 @@
       "src/seo/catalog.ts"
     ]
   },
+  "l0dozhhy": {
+    "message": "{count, plural, =1 {{files} was published again after this version was made. Publishing this version would undo that, so nothing was published.} other {# files were published again after this version was made ({files}). Publishing this version would undo that, so nothing was published.}}",
+    "description": "{files} is up to three file names, comma-separated.",
+    "files": [
+      "src/workspace/commit-version.ts"
+    ]
+  },
   "l0qf4pun": {
     "message": "position on item {number}",
     "description": "Search & AI, a required detail missing from a page's breadcrumb data, in a list of property names. position is a schema.org property: keep it as it is. {number} is the item's place in the trail, from 1.",

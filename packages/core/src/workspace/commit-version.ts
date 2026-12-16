@@ -6,10 +6,12 @@
  * `prepareVersion` builds the version and moves no ref. `landVersion` moves
  * the branch only if it is still where the version was built (or finds it
  * already moved there by a run that stopped), points the real index at the
- * version for those paths alone, and pushes. Running the
- * same version again converges: once its bytes are live the build changes
- * nothing, and landing finishes whatever a failed or interrupted run left
- * (the index, the push).
+ * version for those paths alone, and pushes. Each file names the published
+ * file it was made against (`base`): a path published again since then is
+ * refused, never overwritten, and a path that already has the version's
+ * file is left as it is. So running the same version again converges: once
+ * its bytes are live the build changes nothing, and landing finishes
+ * whatever a failed or interrupted run left (the index, the push).
  */
 import { existsSync } from "node:fs";
 import { chmod, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
@@ -38,6 +40,7 @@ import {
   remoteFor,
   runChunked,
   treeFrom,
+  fileList,
   WRONG_LINE,
   wrongLineDetail,
   type Identity,
@@ -45,8 +48,14 @@ import {
   type TemporaryIndex,
 } from "./publish";
 
-/** One file of a version. `path` is site-relative; `bytes` are the file as it would be on disk. */
-export type VersionFile = { path: string; bytes: Uint8Array } | { path: string; deleted: true };
+/**
+ * One file of a version. `path` is site-relative; `bytes` are the file as it
+ * would be on disk. `base` is the file id the path had in the published
+ * version when the version was made (lowercase hex, as git writes it), null
+ * when the path wasn't there: a path published again since then is never
+ * overwritten.
+ */
+export type VersionFile = { path: string; base: string | null; bytes: Uint8Array } | { path: string; base: string | null; deleted: true };
 
 export interface CommitVersionInput {
   files: VersionFile[];
@@ -57,7 +66,16 @@ export interface CommitVersionInput {
   entry?: string;
 }
 
-/** `index` is "stale" when the real index couldn't take the version's paths: running the same version again sets it. */
+/**
+ * `unchanged` when every path already had the version's bytes. `index` is
+ * "stale" when the real index couldn't take the version's paths: running the
+ * same version again sets it.
+ *
+ * Refused: "behind" when the code host has newer versions; "moved" when the
+ * branch moved while publishing, or when files of the version were published
+ * again after it was made (`inTheWay` names them); "refused" for a version
+ * that can't be published as given.
+ */
 export type CommitVersionResult =
   | { ok: true; commit: string; branch: string; files: string[]; unchanged: boolean; index: "set" | "stale"; pushed: boolean; pushError?: string; detail?: string }
   | { ok: false; reason: "behind" | "moved" | "refused"; sentence: string; detail?: string; inTheWay?: string[] };
@@ -79,6 +97,13 @@ interface Placed {
   path: string;
   top: string;
   bytes: Uint8Array | null;
+  base: string | null;
+}
+
+/** What a tree has at one path. */
+interface Entry {
+  mode: string;
+  id: string;
 }
 
 // i18n: "Send for review" and "publish directly" are the two publishing choices (glossary: Send for review, Publish directly).
@@ -88,16 +113,29 @@ const CANT_PUBLISH = say({ id: "twxrg55k", defaultMessage: "This version couldn'
 // i18n: Version history is the app's name for the site's saved versions (glossary).
 const MOVED = say({ id: "rbwmfc41", defaultMessage: "The site's version history changed while this version was being published, so nothing was published. Try again." });
 
+function publishedAgain(paths: string[]): Said {
+  // i18n: {files} is up to three file names, comma-separated.
+  return say(
+    {
+      id: "l0dozhhy",
+      defaultMessage:
+        "{count, plural, =1 {{files} was published again after this version was made. Publishing this version would undo that, so nothing was published.} other {# files were published again after this version was made ({files}). Publishing this version would undo that, so nothing was published.}}",
+    },
+    { count: paths.length, files: fileList(paths) }
+  );
+}
+
 const CONTROL = /[\x00-\x1f\x7f]/;
 const TRAILER_KEY = new RegExp(`^(?:${PRODUCT.commitTrailer}|${PRODUCT.entryTrailer})`, "i");
 const FILE_MODES = new Set(["100644", "100755"]);
+const LOWER_HEX = /^[0-9a-f]+$/;
 
 function refusal(reason: Refusal["reason"], said: Said, detail?: string): Refusal {
   return { ok: false, reason, sentence: speak(said), ...(detail ? { detail } : {}) };
 }
 
-/** The version's files placed under the repository's top level, or why they can't be. */
-function place(files: VersionFile[], prefix: string): Placed[] | string {
+/** The version's files placed under the repository's top level, or why they can't be. `idLength` is the repository's file id length. */
+function place(files: VersionFile[], prefix: string, idLength: number): Placed[] | string {
   if (files.length === 0) return "the version has no files";
   const placed: Placed[] = [];
   // Keyed without case: the scratch folder is often on a disk that ignores it, where two such paths are one file.
@@ -116,8 +154,11 @@ function place(files: VersionFile[], prefix: string): Placed[] | string {
     const before = seen.get(path.toLowerCase());
 
     if (before !== undefined) return before === path ? `named twice: ${path}` : `named twice in different case: ${before}, ${path}`;
+    if (file.base !== null && (typeof file.base !== "string" || file.base.length !== idLength || !LOWER_HEX.test(file.base))) {
+      return `not a file id of this repository: ${JSON.stringify(file.base)} as the base of ${path}`;
+    }
     seen.set(path.toLowerCase(), path);
-    placed.push({ path, top: `${prefix}${path}`, bytes: "deleted" in file ? null : file.bytes });
+    placed.push({ path, top: `${prefix}${path}`, bytes: "deleted" in file ? null : file.bytes, base: file.base });
   }
   return placed.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
 }
@@ -141,16 +182,19 @@ function ownWords(message: string): string {
     .trim();
 }
 
-/** Modes of what `treeish` has at exactly these top-level paths ("040000" for a folder). */
-async function modesAt(repo: Git, treeish: string, tops: string[]): Promise<Map<string, string>> {
-  const modes = new Map<string, string>();
+/** What `treeish` has at exactly these top-level paths (mode "040000" for a folder). */
+async function entriesAt(repo: Git, treeish: string, tops: string[]): Promise<Map<string, Entry>> {
+  const entries = new Map<string, Entry>();
 
   for (const listed of await runChunked(repo, ["ls-tree", "-z", "--full-tree", treeish], tops)) {
     for (const line of splitNul(listed.text)) {
-      modes.set(line.slice(line.indexOf("\t") + 1), line.slice(0, line.indexOf(" ")));
+      const tab = line.indexOf("\t");
+      const [mode = "", , id = ""] = line.slice(0, tab).split(" ");
+
+      entries.set(line.slice(tab + 1), { mode, id });
     }
   }
-  return modes;
+  return entries;
 }
 
 /**
@@ -161,7 +205,7 @@ async function modesAt(repo: Git, treeish: string, tops: string[]): Promise<Map<
  * the scratch folder has only the version's own files). Ignore rules don't:
  * every path is named, and `neverPublish` says what is never committed.
  */
-async function stageBytes(info: RepoInfo, files: Placed[], headModes: Map<string, string>, index: TemporaryIndex): Promise<void> {
+async function stageBytes(info: RepoInfo, files: Placed[], head: Map<string, Entry>, index: TemporaryIndex): Promise<void> {
   const scratch = await mkdtemp(join(tmpdir(), `${PRODUCT.slug}-version-`));
 
   try {
@@ -171,7 +215,7 @@ async function stageBytes(info: RepoInfo, files: Placed[], headModes: Map<string
 
       await mkdir(dirname(at), { recursive: true });
       await writeFile(at, file.bytes);
-      if (headModes.get(file.top) === "100755") await chmod(at, 0o755);
+      if (head.get(file.top)?.mode === "100755") await chmod(at, 0o755);
     }
     await runChunked(git(scratch), ["--git-dir", info.gitDir, "--work-tree", scratch, "add", "-A", "-f"], files.map((file) => file.top), index);
   } finally {
@@ -202,7 +246,7 @@ export async function prepareVersion(host: RepoHost, config: PublishConfig, inpu
   const parent = await repo.head();
 
   if (!parent) return refusal("refused", NEVER_PUBLISHED);
-  const files = place(input.files, info.prefix);
+  const files = place(input.files, info.prefix, parent.length);
 
   if (typeof files === "string") return refusal("refused", CANT_PUBLISH, files);
   const entry = input.entry === undefined ? null : cleanEntry(input.entry);
@@ -219,33 +263,43 @@ export async function prepareVersion(host: RepoHost, config: PublishConfig, inpu
 
     return inTheWay.length > 0 ? { ...refusal("behind", behindWithChangesInTheWay(inTheWay)), inTheWay } : refusal("behind", BEHIND);
   }
-  const headModes = await modesAt(repo, parent, files.map((file) => file.top));
-  const linked = files.find((file) => headModes.get(file.top) === "120000" || headModes.get(file.top) === "160000");
+  const head = await entriesAt(repo, parent, files.map((file) => file.top));
+  const linked = files.find((file) => head.get(file.top)?.mode === "120000" || head.get(file.top)?.mode === "160000");
 
   if (linked) return refusal("refused", CANT_PUBLISH, `${linked.path} is a symbolic link or a submodule in the published version`);
-  const folder = files.find((file) => headModes.get(file.top) === "040000");
+  const folder = files.find((file) => head.get(file.top)?.mode === "040000");
 
   if (folder) return refusal("refused", CANT_PUBLISH, `${folder.path} is a folder in the published version`);
   // A deletion of a path the published version doesn't have is already true.
-  const staged = files.filter((file) => file.bytes !== null || headModes.has(file.top));
+  const staged = files.filter((file) => file.bytes !== null || head.has(file.top));
   const parentTree = (await repo.run(["rev-parse", "--verify", `${parent}^{tree}`], { readOnly: true })).text.trim();
 
   try {
-    const tree = staged.length === 0 ? parentTree : await treeFrom(repo, parent, (index) => stageBytes(info, staged, headModes, index));
+    const tree = staged.length === 0 ? parentTree : await treeFrom(repo, parent, (index) => stageBytes(info, staged, head, index));
     const asked = new Set(files.map((file) => file.top));
     const changed = splitNul((await repo.run(["diff-tree", "-r", "-z", "--name-only", "--no-renames", parent, tree], { readOnly: true })).text);
     const stray = changed.filter((top) => !asked.has(top));
 
     // A file replacing a folder, or a folder replacing a file, changes more than the version names.
     if (stray.length > 0) return refusal("refused", CANT_PUBLISH, `the version would also change ${stray.slice(0, 5).join(", ")}`);
-    const built = await modesAt(repo, tree, files.map((file) => file.top));
+    const built = await entriesAt(repo, tree, files.map((file) => file.top));
     // On a case-insensitive repository git keeps the name it already has, so a case variant would not be there as named.
-    const missing = files.filter((file) => file.bytes !== null && !FILE_MODES.has(built.get(file.top) ?? ""));
+    const missing = files.filter((file) => file.bytes !== null && !FILE_MODES.has(built.get(file.top)?.mode ?? ""));
 
     if (missing.length > 0) return refusal("refused", CANT_PUBLISH, `not in the built version under the name given: ${missing.slice(0, 5).map((file) => file.path).join(", ")}`);
     const left = files.filter((file) => file.bytes === null && built.has(file.top));
 
     if (left.length > 0) return refusal("refused", CANT_PUBLISH, `still in the built version: ${left.slice(0, 5).map((file) => file.path).join(", ")}`);
+    // A path is already live when it has the version's own file, and the version applies where it still has the base.
+    const publishedSince = files
+      .filter((file) => {
+        const was = head.get(file.top)?.id ?? null;
+
+        return was !== (built.get(file.top)?.id ?? null) && was !== file.base;
+      })
+      .map((file) => file.path);
+
+    if (publishedSince.length > 0) return { ...refusal("moved", publishedAgain(publishedSince)), inTheWay: publishedSince };
     const paths = files.map((file) => file.path);
 
     if (tree === parentTree) return { ok: true, branch, parent, commit: parent, files: paths };

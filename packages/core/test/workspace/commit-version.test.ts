@@ -11,6 +11,20 @@ import { addBareRemote, cleanupAll, makeRepo, PUBLISH, sh, tempDir, WRITABLE, wr
 const GIT_HEAVY = { timeout: 120_000 };
 const AUTHOR = { name: "Rae Reviewer", email: "rae@example.org" };
 const bytes = (text: string) => new TextEncoder().encode(text);
+
+/** The file id `path` has in `root`'s published version, or null: what a version made now records as its base. */
+function baseOf(root: string, path: string): string | null {
+  try {
+    return sh(root, "rev-parse", "-q", "--verify", `HEAD:./${path}`);
+  } catch {
+    return null;
+  }
+}
+
+/** A version file with these bytes, made against `root`'s published version as it is now. */
+const put = (root: string, path: string, text: string): VersionFile => ({ path, bytes: bytes(text), base: baseOf(root, path) });
+/** A deletion made against `root`'s published version as it is now. */
+const drop = (root: string, path: string): VersionFile => ({ path, deleted: true, base: baseOf(root, path) });
 const PAST = new Date("2020-01-02T03:04:05Z");
 /** `git status --porcelain` lines, sorted; the branch line comes first so no line loses its leading space to trimming. */
 const status = (root: string) => sh(root, "status", "--porcelain", "--branch").split("\n").slice(1).sort();
@@ -56,7 +70,7 @@ describe("commitVersion", GIT_HEAVY, () => {
     writeFileSync(post, "approved\nlater edit\n");
     utimesSync(post, PAST, PAST);
     const host = hostFor(root);
-    const result = await commitVersion(host, PUBLISH, version([{ path: "src/content/post.md", bytes: bytes("approved\n") }]));
+    const result = await commitVersion(host, PUBLISH, version([put(root, "src/content/post.md", "approved\n")]));
 
     expect(result).toMatchObject({ ok: true, branch: "main", files: ["src/content/post.md"], unchanged: false, pushed: true });
     if (!result.ok) return;
@@ -79,7 +93,7 @@ describe("commitVersion", GIT_HEAVY, () => {
     writeFileSync(join(root, "src/content/edited.md"), "edited\n");
     writeTree(root, { "src/content/new.md": "new\n" });
     const stagedEntry = sh(root, "ls-files", "-s", "src/content/staged.md");
-    const result = await commitVersion(hostFor(root), PUBLISH, version([{ path: "src/content/post.md", bytes: bytes("approved\n") }]));
+    const result = await commitVersion(hostFor(root), PUBLISH, version([put(root, "src/content/post.md", "approved\n")]));
 
     expect(result).toMatchObject({ ok: true, pushed: true });
     expect(sh(root, "show", "--name-only", "--format=", "HEAD")).toBe("src/content/post.md");
@@ -87,11 +101,60 @@ describe("commitVersion", GIT_HEAVY, () => {
     expect(status(root)).toEqual([" M src/content/edited.md", " M src/content/post.md", "?? src/content/new.md", "M  src/content/staged.md"]);
   });
 
+  it("refuses a version whose file was published again after it was made, and changes nothing", async () => {
+    const root = makeRepo({ "src/content/post.md": "old\n", "src/content/other.md": "o\n" });
+    const bare = addBareRemote(root);
+    const host = hostFor(root);
+    const approved = version([put(root, "src/content/post.md", "approved\n"), put(root, "src/content/other.md", "o\n")]);
+
+    writeFileSync(join(root, "src/content/post.md"), "newer\n");
+    sh(root, "commit", "-q", "-am", "A newer publish");
+    sh(root, "push", "-q", "origin", "main");
+    const newer = sh(root, "rev-parse", "HEAD");
+    const result = await commitVersion(host, PUBLISH, approved);
+
+    expect(result).toMatchObject({ ok: false, reason: "moved", inTheWay: ["src/content/post.md"], sentence: expect.stringContaining("post.md was published again") });
+    expect(sh(root, "rev-parse", "HEAD")).toBe(newer);
+    expect(sh(bare, "rev-parse", "main")).toBe(newer);
+    expect(sh(root, "show", "HEAD:src/content/post.md")).toBe("newer");
+    expect(status(root)).toEqual([]);
+    expect(host.told).toEqual([]);
+  });
+
+  it("runs the same version twice to the same end: the second run changes nothing", async () => {
+    const root = makeRepo({ "src/content/post.md": "old\n", "src/content/gone.md": "g\n" });
+    const bare = addBareRemote(root);
+    const host = hostFor(root);
+    const input = version([put(root, "src/content/post.md", "approved\n"), drop(root, "src/content/gone.md")]);
+    const first = await commitVersion(host, PUBLISH, input);
+    const second = await commitVersion(host, PUBLISH, input);
+
+    expect(first).toMatchObject({ ok: true, unchanged: false });
+    if (!first.ok) return;
+    expect(second).toMatchObject({ ok: true, unchanged: true, commit: first.commit, index: "set", pushed: true });
+    expect(sh(root, "rev-list", "--count", "HEAD")).toBe("2");
+    expect(sh(bare, "rev-parse", "main")).toBe(first.commit);
+  });
+
+  it("keeps a newer publish of another file made after the version", async () => {
+    const root = makeRepo({ "src/content/post.md": "old\n", "src/content/other.md": "o\n" });
+    const host = hostFor(root);
+    const approved = version([put(root, "src/content/post.md", "approved\n")]);
+
+    addBareRemote(root);
+    writeFileSync(join(root, "src/content/other.md"), "newer\n");
+    sh(root, "commit", "-q", "-am", "A newer publish of another file");
+    sh(root, "push", "-q", "origin", "main");
+    expect(await commitVersion(host, PUBLISH, approved)).toMatchObject({ ok: true, unchanged: false, pushed: true });
+    expect(sh(root, "show", "HEAD:src/content/post.md")).toBe("approved");
+    expect(sh(root, "show", "HEAD:src/content/other.md")).toBe("newer");
+  });
+
   it("refuses to land when the branch moved or was switched after the version was built", async () => {
     const root = makeRepo({ "src/content/post.md": "old\n", "src/content/other.md": "o\n" });
     const bare = addBareRemote(root);
     const host = hostFor(root);
-    const input = version([{ path: "src/content/post.md", bytes: bytes("approved\n") }]);
+    const input = version([put(root, "src/content/post.md", "approved\n")]);
     const remoteBefore = sh(bare, "rev-parse", "main");
     const built = await prepared(host, input);
 
@@ -122,8 +185,8 @@ describe("commitVersion", GIT_HEAVY, () => {
       hostFor(root),
       PUBLISH,
       version([
-        { path: "src/content/gone.md", deleted: true },
-        { path: "src/content/never-there.md", deleted: true },
+        drop(root, "src/content/gone.md"),
+        drop(root, "src/content/never-there.md"),
       ])
     );
 
@@ -140,7 +203,7 @@ describe("commitVersion", GIT_HEAVY, () => {
     const result = await commitVersion(
       hostFor(root),
       PUBLISH,
-      version([{ path: "src/content/post.md", bytes: bytes("approved\n") }], { message: "Publish “Hello”", entry: "src/content/post.md" })
+      version([put(root, "src/content/post.md", "approved\n")], { message: "Publish “Hello”", entry: "src/content/post.md" })
     );
 
     expect(result).toMatchObject({ ok: true });
@@ -156,7 +219,7 @@ describe("commitVersion", GIT_HEAVY, () => {
     const result = await commitVersion(
       host,
       { ...PUBLISH, push: false },
-      version([{ path: "src/content/post.md", bytes: bytes("approved\n") }], { message: forged, entry: "src/content/post.md" })
+      version([put(root, "src/content/post.md", "approved\n")], { message: forged, entry: "src/content/post.md" })
     );
 
     expect(result).toMatchObject({ ok: true });
@@ -173,7 +236,7 @@ describe("commitVersion", GIT_HEAVY, () => {
     sh(repo, "add", "-A");
     sh(repo, "commit", "-q", "-m", "Initial");
     const root = join(repo, "apps/site");
-    const result = await commitVersion(hostFor(root), { ...PUBLISH, push: false }, version([{ path: "src/content/a.md", bytes: bytes("hello\n") }]));
+    const result = await commitVersion(hostFor(root), { ...PUBLISH, push: false }, version([put(root, "src/content/a.md", "hello\n")]));
 
     expect(result).toMatchObject({ ok: true, files: ["src/content/a.md"], pushed: false });
     expect(sh(repo, "show", "--name-only", "--format=", "HEAD")).toBe("apps/site/src/content/a.md");
@@ -190,9 +253,9 @@ describe("commitVersion", GIT_HEAVY, () => {
     const noPush = { ...PUBLISH, push: false };
 
     for (const file of [
-      { path: "src/content/blog", bytes: bytes("a file now\n") },
-      { path: "src/content/about.md/inner.md", bytes: bytes("a folder now\n") },
-      { path: "src/content/About.md", bytes: bytes("case variant\n") },
+      put(root, "src/content/blog", "a file now\n"),
+      put(root, "src/content/about.md/inner.md", "a folder now\n"),
+      put(root, "src/content/About.md", "case variant\n"),
     ]) {
       const result = await commitVersion(host, noPush, version([file]));
 
@@ -208,7 +271,7 @@ describe("commitVersion", GIT_HEAVY, () => {
 
     writeFileSync(join(root, "src/content/blog/draft.md"), "staged by hand\n");
     sh(root, "add", "src/content/blog/draft.md");
-    const result = await commitVersion(hostFor(root), { ...PUBLISH, push: false }, version([{ path: "src/content/blog", deleted: true }]));
+    const result = await commitVersion(hostFor(root), { ...PUBLISH, push: false }, version([drop(root, "src/content/blog")]));
 
     expect(result).toMatchObject({ ok: false, reason: "refused", detail: expect.stringContaining("is a folder") });
     expect(sh(root, "rev-parse", "HEAD")).toBe(head);
@@ -223,12 +286,12 @@ describe("commitVersion", GIT_HEAVY, () => {
     const host = hostFor(root);
     const collisions: VersionFile[][] = [
       [
-        { path: "src/content/About.md", deleted: true },
-        { path: "src/content/about.md", bytes: bytes("renamed\n") },
+        drop(root, "src/content/About.md"),
+        put(root, "src/content/about.md", "renamed\n"),
       ],
       [
-        { path: "src/content/Post.md", bytes: bytes("capital\n") },
-        { path: "src/content/post.md", bytes: bytes("lower\n") },
+        put(root, "src/content/Post.md", "capital\n"),
+        put(root, "src/content/post.md", "lower\n"),
       ],
     ];
 
@@ -247,8 +310,8 @@ describe("commitVersion", GIT_HEAVY, () => {
       hostFor(root),
       { ...PUBLISH, push: false },
       version([
-        { path: "src/content/excluded.md", bytes: bytes("e\n") },
-        { path: "src/content/ignored.md", bytes: bytes("i\n") },
+        put(root, "src/content/excluded.md", "e\n"),
+        put(root, "src/content/ignored.md", "i\n"),
       ])
     );
 
@@ -261,7 +324,7 @@ describe("commitVersion", GIT_HEAVY, () => {
     const bare = addBareRemote(root);
     const address = sh(root, "remote", "get-url", "origin");
     const host = hostFor(root);
-    const input = version([{ path: "src/content/post.md", bytes: bytes("approved\n") }]);
+    const input = version([put(root, "src/content/post.md", "approved\n")]);
     const lock = join(root, ".git/index.lock");
 
     writeFileSync(join(root, "src/content/post.md"), "approved\nlater edit\n");
@@ -292,7 +355,7 @@ describe("commitVersion", GIT_HEAVY, () => {
     const host = hostFor(root);
 
     writeFileSync(join(root, "src/content/post.md"), "approved\nlater edit\n");
-    const built = await prepared(host, version([{ path: "src/content/post.md", bytes: bytes("approved\n") }]));
+    const built = await prepared(host, version([put(root, "src/content/post.md", "approved\n")]));
 
     sh(root, "update-ref", "refs/heads/main", built.commit, built.parent);
     expect(await landVersion(host, PUBLISH, built)).toMatchObject({ ok: true, commit: built.commit, unchanged: false, index: "set", pushed: true });
@@ -311,7 +374,7 @@ describe("commitVersion", GIT_HEAVY, () => {
     sh(root, "add", "src/content/other.md");
     expect(readFileSync(log, "utf8")).toBe("post-index-change\n");
     rmSync(log);
-    const result = await commitVersion(hostFor(root), PUBLISH, version([{ path: "src/content/post.md", bytes: bytes("approved\n") }]));
+    const result = await commitVersion(hostFor(root), PUBLISH, version([put(root, "src/content/post.md", "approved\n")]));
 
     expect(result).toMatchObject({ ok: true, pushed: true });
     expect(sh(bare, "rev-parse", "main")).toBe(sh(root, "rev-parse", "HEAD"));
@@ -321,7 +384,7 @@ describe("commitVersion", GIT_HEAVY, () => {
   it("refuses a site that publishes by pull request", async () => {
     const root = makeRepo({ "src/content/post.md": "old\n" });
     const head = sh(root, "rev-parse", "HEAD");
-    const result = await commitVersion(hostFor(root), { ...PUBLISH, mode: "pull-request" }, version([{ path: "src/content/post.md", bytes: bytes("approved\n") }]));
+    const result = await commitVersion(hostFor(root), { ...PUBLISH, mode: "pull-request" }, version([put(root, "src/content/post.md", "approved\n")]));
 
     expect(result).toMatchObject({ ok: false, reason: "refused", sentence: expect.stringContaining("sends its changes for review") });
     expect(sh(root, "rev-parse", "HEAD")).toBe(head);
@@ -339,12 +402,12 @@ describe("commitVersion", GIT_HEAVY, () => {
     const host = hostFor(root);
     const head = sh(root, "rev-parse", "HEAD");
 
-    expect(await commitVersion(host, PUBLISH, version([{ path: "src/content/post.md", bytes: bytes("approved\n") }]))).toMatchObject({
+    expect(await commitVersion(host, PUBLISH, version([put(root, "src/content/post.md", "approved\n")]))).toMatchObject({
       ok: false,
       reason: "behind",
       inTheWay: ["src/content/post.md"],
     });
-    const elsewhere = await commitVersion(host, PUBLISH, version([{ path: "src/content/other.md", bytes: bytes("approved\n") }]));
+    const elsewhere = await commitVersion(host, PUBLISH, version([put(root, "src/content/other.md", "approved\n")]));
 
     expect(elsewhere).toMatchObject({ ok: false, reason: "behind" });
     expect(elsewhere).not.toHaveProperty("inTheWay");
@@ -356,14 +419,17 @@ describe("commitVersion", GIT_HEAVY, () => {
     const host = hostFor(root);
     const head = sh(root, "rev-parse", "HEAD");
     const noPush = { ...PUBLISH, push: false };
-    const approved = { path: "src/content/post.md", bytes: bytes("approved\n") };
+    const approved = put(root, "src/content/post.md", "approved\n");
 
     for (const input of [
       version([]),
-      version([approved, { path: "./src/content/post.md", deleted: true }]),
-      version([{ path: "../outside.md", bytes: bytes("x\n") }]),
-      version([{ path: ".", bytes: bytes("x\n") }]),
-      version([{ path: ".env", bytes: bytes("KEY=1\n") }]),
+      version([approved, drop(root, "./src/content/post.md")]),
+      version([put(root, "../outside.md", "x\n")]),
+      version([put(root, ".", "x\n")]),
+      version([put(root, ".env", "KEY=1\n")]),
+      version([{ ...approved, base: "not an id" }]),
+      version([{ ...approved, base: sh(root, "rev-parse", "HEAD:src/content/post.md").slice(0, 12) }]),
+      version([{ ...approved, base: sh(root, "rev-parse", "HEAD:src/content/post.md").toUpperCase() }]),
       version([approved], { entry: "src/content/post.md\nGalley-Publish: 0" }),
       version([approved], { message: "  " }),
       version([approved], { message: "Galley-Publish: 1\nGalley-Entry: src/content/post.md" }),
@@ -389,7 +455,7 @@ describe("Workspace.commitVersion", GIT_HEAVY, () => {
     try {
       ws.onChange((paths, origin) => events.push([paths, origin]));
       expect(ws.statusOf("src/content/post.md")).toBe("modified");
-      expect(await ws.commitVersion(version([{ path: "src/content/post.md", bytes: bytes("approved\n") }]), PUBLISH)).toMatchObject({ ok: true, pushed: true });
+      expect(await ws.commitVersion(version([put(root, "src/content/post.md", "approved\n")]), PUBLISH)).toMatchObject({ ok: true, pushed: true });
       expect(ws.statusOf("src/content/post.md")).toBe("clean");
       expect(events).toEqual([[["src/content/post.md"], "publish"]]);
     } finally {
