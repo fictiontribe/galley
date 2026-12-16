@@ -2378,7 +2378,6 @@
   "cpsgogh9": {
     "message": "Scheduled publishing can't read or write through a symbolic link.",
     "files": [
-      "src/schedules/runner.ts",
       "src/site/releases.ts"
     ]
   },
@@ -3955,12 +3954,6 @@
     "description": "Under the step “Add the DNS name …”. {host} is the address; {target} the Fly.io address it points to (acme-editor.fly.dev). CNAME is a kind of DNS record; “DNS only” and “the grey cloud” are Cloudflare's own words on its screens.",
     "files": [
       "src/hosting/fly.ts"
-    ]
-  },
-  "ej2793w5": {
-    "message": "Scheduled publishing can only access files inside the site folder.",
-    "files": [
-      "src/schedules/runner.ts"
     ]
   },
   "ejahq3xp": {
@@ -8456,6 +8449,13 @@
       "src/redirects/path.ts"
     ]
   },
+  "k37c3je2": {
+    "message": "This release's changes are already published, in Version history. Only the live site wasn't updated, so it can't be rescheduled or unscheduled.",
+    "description": "Refusal to reschedule or unschedule a scheduled release when its changes were published and only the deploy after failed. Version history is the list of published versions.",
+    "files": [
+      "src/schedules/runner.ts"
+    ]
+  },
   "k4nhttc4": {
     "message": "Dropped the “!” (force): redirects here always apply.",
     "description": "Redirects, Add many: about a line of a _redirects file whose status ended in “!” (Netlify's “force”).",
@@ -11696,12 +11696,6 @@
       "src/redirects/words.ts"
     ]
   },
-  "nr9vamtf": {
-    "message": "That file is protected and can't be included in a scheduled release.",
-    "files": [
-      "src/schedules/runner.ts"
-    ]
-  },
   "nrd0q1px": {
     "message": "{label} can be edited but not deleted.",
     "files": [
@@ -12704,13 +12698,6 @@
     "description": "E-mail subject. {invitedBy} is the inviting person's name, {host} the editor's hostname.",
     "files": [
       "src/install/account-mail.ts"
-    ]
-  },
-  "p0cixqe0": {
-    "message": "This release's changes are already published, in Version history. Only the live site wasn't updated, so it can't be rescheduled or put back in Proof.",
-    "description": "Refusal to reschedule a scheduled release, or put it back in Proof, when its changes were published and only the deploy after failed. Version history is the list of published versions.",
-    "files": [
-      "src/schedules/runner.ts"
     ]
   },
   "p0m3ke6e": {

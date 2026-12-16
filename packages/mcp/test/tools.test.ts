@@ -715,7 +715,7 @@ describe("content, media & git utilities", () => {
 });
 
 describe("scheduled publishing over MCP", () => {
-  it("schedule_publish, list_schedules, and cancel_schedule restore held changes", async () => {
+  it("schedule_publish, list_schedules, and cancel_schedule leave the files as they are", async () => {
     const root = makeSite();
     const engine = await openEngine(root);
     const { client, close } = await connect(engine);
@@ -755,7 +755,8 @@ describe("scheduled publishing over MCP", () => {
     const cancelled = await callTool(client, "cancel_schedule", { id: sched.id, restoreToProof: true });
 
     expect(cancelled.isError).toBe(false);
-    expect(cancelled.json()).toMatchObject({ cancelled: true, restoredToProof: true });
+    expect(cancelled.json()).toMatchObject({ cancelled: true });
+    expect(git(root, "status", "--porcelain").trim()).toBe("M src/content/pages/about.md");
     expect(cancelled.json().schedule.state).toBe("cancelled");
     expect(readFileSync(join(root, "src/content/pages/about.md"), "utf8")).toContain("Scheduled About Title");
 

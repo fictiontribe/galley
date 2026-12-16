@@ -716,7 +716,7 @@ const schedulePublish: HarnessTool = {
   title: "Schedule a publish",
   group: "publish",
   description:
-    "Schedule pending changes (or specific pending files) to publish automatically at a future ISO-8601 date-time. By default the scheduled files are sealed and held out of the working tree so other changes can still be published immediately. Call this only when the person has asked to schedule a publish.",
+    "Schedule pending changes (or specific pending files) to publish automatically at a future ISO-8601 date-time. The files stay as they are, and the release goes live as they were when it was scheduled. Later edits to them wait for the next publish, and other changes can still be published now. Call this only when the person has asked to schedule a publish.",
   input: z.object({
     scheduledAt: z
       .string()
@@ -733,10 +733,7 @@ const schedulePublish: HarnessTool = {
       .describe("Schedule only these pending files (as get_changes lists them). Leave out to schedule every pending change."),
     timezone: z.string().trim().max(100).optional().describe('Optional IANA timezone for display, e.g. "America/Los_Angeles".'),
     deployAfterPublish: z.boolean().optional().describe("Also trigger a deploy after publishing when hosting is configured."),
-    holdOutOfWorkingTree: z
-      .boolean()
-      .optional()
-      .describe("Restore scheduled files in the working tree back to HEAD so other changes can still be published immediately. Default true."),
+    holdOutOfWorkingTree: z.boolean().optional().describe("Ignored. Kept so older clients still work: scheduling never changes a file."),
   }),
   effect: { readOnly: false, destructive: false, idempotent: false, openWorld: false },
   async run(input, ctx) {
@@ -760,7 +757,6 @@ const schedulePublish: HarnessTool = {
       ...(paths ? { paths } : {}),
       ...(input.timezone ? { timezone: String(input.timezone) } : {}),
       ...(input.deployAfterPublish !== undefined ? { deployAfterPublish: Boolean(input.deployAfterPublish) } : {}),
-      ...(input.holdOutOfWorkingTree !== undefined ? { holdOutOfWorkingTree: Boolean(input.holdOutOfWorkingTree) } : {}),
     });
 
     return { text: JSON.stringify({ scheduled: true, schedule: redactSchedule(created) }) };
@@ -772,24 +768,19 @@ const cancelSchedule: HarnessTool = {
   title: "Cancel a scheduled publish",
   group: "publish",
   description:
-    "Cancel a pending scheduled publish by its id (from list_schedules). By default the sealed changes are restored back to the working tree so they reappear as pending changes in Proof.",
+    "Cancel a pending scheduled publish by its id (from list_schedules). No file is written: its changes stay pending in Proof as they are now.",
   input: z.object({
     id: z.string().trim().min(1).max(100).describe("The scheduled release id from list_schedules."),
-    restoreToProof: z
-      .boolean()
-      .optional()
-      .describe("Restore the sealed files back into the working tree so they reappear in Proof. Default true."),
+    restoreToProof: z.boolean().optional().describe("Ignored. Kept so older clients still work: cancelling never writes a file."),
   }),
   effect: { readOnly: false, destructive: true, idempotent: true, openWorld: false },
   async run(input, ctx) {
     if (ctx.readOnly || !ctx.allowPublish) {
       return refusal("Cancelling a scheduled publish isn't allowed on this connection.");
     }
-    const cancelled = await ctx.schedules.cancel(ctx.site, String(input.id), {
-      ...(input.restoreToProof !== undefined ? { restoreToProof: Boolean(input.restoreToProof) } : {}),
-    });
+    const cancelled = await ctx.schedules.cancel(ctx.site, String(input.id));
 
-    return { text: JSON.stringify({ cancelled: true, restoredToProof: input.restoreToProof !== false, schedule: redactSchedule(cancelled) }) };
+    return { text: JSON.stringify({ cancelled: true, schedule: redactSchedule(cancelled) }) };
   },
 };
 

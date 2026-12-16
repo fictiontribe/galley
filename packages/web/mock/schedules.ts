@@ -1,9 +1,12 @@
 /**
  * In-memory scheduled publishing for the mock server and live /demo/.
  * Seeds one realistic upcoming scheduled release on the first site so visitors
- * immediately see scheduled publishing in action.
+ * immediately see scheduled publishing in action. As in the engine, a release
+ * holds its paths and never writes the working files when it is made or
+ * unscheduled.
  */
 import type { ScheduledFileSnapshot, ScheduledRelease } from "@galley/core/schedules/types";
+import type { HeldChange } from "@galley/core/types";
 import type { Handlers, MockBackend } from "./backend.ts";
 import { MockError } from "./site.ts";
 
@@ -21,7 +24,7 @@ function tomorrowMorningIso(daysAhead = 2): string {
   return date.toISOString();
 }
 
-export function createMockSchedules(mock: MockBackend): { handlers: Pick<Handlers, ScheduleRouteKey> } {
+export function createMockSchedules(mock: MockBackend): { handlers: Pick<Handlers, ScheduleRouteKey>; held: (siteId: string) => HeldChange[] } {
   const bySite = new Map<string, ScheduledRelease[]>();
   const firstSite = [...mock.sites.values()][0];
 
@@ -57,6 +60,21 @@ export function createMockSchedules(mock: MockBackend): { handlers: Pick<Handler
     return (bySite.get(siteId) ?? []).slice().sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt));
   }
 
+  /** The paths waiting releases hold, each with whether its working file is still the one scheduled. */
+  function held(siteId: string): HeldChange[] {
+    const site = mock.site(siteId);
+    const seen = new Map<string, HeldChange>();
+    for (const release of listOf(siteId).filter((item) => item.state === "scheduled" || item.state === "publishing")) {
+      for (const file of release.files) {
+        if (seen.has(file.path)) continue;
+        const now = site.read(file.path);
+        const changed = file.status === "deleted" ? now !== null : !now?.equals(Buffer.from(file.contentBase64 ?? "", "base64"));
+        seen.set(file.path, { path: file.path, releaseId: release.id, scheduledAt: release.scheduledAt, ...(release.timezone ? { timezone: release.timezone } : {}), changed });
+      }
+    }
+    return [...seen.values()];
+  }
+
   function upsert(siteId: string, item: ScheduledRelease): ScheduledRelease {
     const list = bySite.get(siteId) ?? [];
     const index = list.findIndex((existing) => existing.id === item.id);
@@ -78,9 +96,9 @@ export function createMockSchedules(mock: MockBackend): { handlers: Pick<Handler
       if (!Number.isFinite(ms) || ms <= Date.now() + 30_000) {
         throw new MockError("invalid", "Choose a publish time in the future.");
       }
-      const changes = site.changes();
+      const holding = new Set(held(site.id).map((file) => file.path));
       const wanted = body.paths?.length ? new Set(body.paths) : null;
-      const selected = changes.files.filter((file) => !wanted || wanted.has(file.path));
+      const selected = site.changes().files.filter((file) => !holding.has(file.path) && (!wanted || wanted.has(file.path)));
       if (selected.length === 0) {
         throw new MockError("invalid", "There are no pending changes selected to schedule.");
       }
@@ -107,11 +125,6 @@ export function createMockSchedules(mock: MockBackend): { handlers: Pick<Handler
         files,
       };
       upsert(site.id, schedule);
-      if (body.holdOutOfWorkingTree !== false) {
-        const paths = files.map((file) => file.path);
-        site.discard(paths);
-        mock.changed(site.id, paths, "discard");
-      }
       return schedule;
     },
 
@@ -148,12 +161,18 @@ export function createMockSchedules(mock: MockBackend): { handlers: Pick<Handler
       if (!existing) throw new MockError("not-found", "That scheduled release doesn’t exist.");
       if (existing.state === "published") return existing;
       if (existing.state === "cancelled") throw new MockError("invalid", "That scheduled release was cancelled.");
+      // Edits made since it was scheduled wait in Proof again; a file still at the published version is brought up to the release.
+      const later = existing.files.map((file) => ({ path: file.path, bytes: site.read(file.path), published: site.read(file.path, "base") }));
       for (const file of existing.files) {
         if (file.status === "deleted") site.write(file.path, null);
         else site.write(file.path, Buffer.from(file.contentBase64 ?? "", "base64"));
       }
       const paths = existing.files.map((file) => file.path);
       const result = site.publish({ message: existing.message, paths }, existing.author);
+      for (const file of later) {
+        const same = file.bytes === null ? file.published === null : file.published !== null && file.bytes.equals(file.published);
+        if (!same) site.write(file.path, file.bytes);
+      }
       const done: ScheduledRelease = {
         ...existing,
         state: "published",
@@ -166,21 +185,12 @@ export function createMockSchedules(mock: MockBackend): { handlers: Pick<Handler
       return done;
     },
 
-    "POST /api/sites/:siteId/schedules/:scheduleId/cancel": ({ params, body }) => {
+    "POST /api/sites/:siteId/schedules/:scheduleId/cancel": ({ params }) => {
       const site = mock.site(params.siteId);
       const existing = (bySite.get(params.siteId) ?? []).find((item) => item.id === params.scheduleId);
       if (!existing) throw new MockError("not-found", "That scheduled release doesn’t exist.");
       if (existing.state === "published") throw new MockError("invalid", "That scheduled release has already been published.");
-      const cancelled: ScheduledRelease = { ...existing, state: "cancelled" };
-      upsert(site.id, cancelled);
-      if (body.restoreToProof !== false && existing.files.length > 0) {
-        for (const file of existing.files) {
-          if (file.status === "deleted") site.write(file.path, null);
-          else site.write(file.path, Buffer.from(file.contentBase64 ?? "", "base64"));
-        }
-        mock.changed(site.id, existing.files.map((file) => file.path), "undo");
-      }
-      return cancelled;
+      return upsert(site.id, { ...existing, state: "cancelled" });
     },
 
     "POST /api/sites/:siteId/schedules/workflow": ({ params, body }) => {
@@ -197,5 +207,5 @@ export function createMockSchedules(mock: MockBackend): { handlers: Pick<Handler
     },
   };
 
-  return { handlers };
+  return { handlers, held };
 }

@@ -668,7 +668,7 @@ export interface ApiRoutes {
   "POST /api/sites/:siteId/schedules/:scheduleId/run": {
     response: import("./schedules/types").ScheduledRelease;
   };
-  /** Cancel a scheduled release and optionally put its files back in Proof (`restoreToProof` defaults to true). */
+  /** Unschedule a release. No file is written: its changes wait in Proof as they are now. */
   "POST /api/sites/:siteId/schedules/:scheduleId/cancel": {
     body: import("./schedules/types").CancelScheduleInput;
     response: import("./schedules/types").ScheduledRelease;

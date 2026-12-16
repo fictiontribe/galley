@@ -168,7 +168,8 @@ export function ProofScreen() {
   }
   const uploads = changes.storeUploads ?? [];
   const uploadsProblem = changes.storeUploadsProblem ?? null;
-  if (changes.files.length === 0 && uploads.length === 0 && !uploadsProblem) {
+  const heldProblem = changes.heldProblem ?? null;
+  if (changes.files.length === 0 && uploads.length === 0 && !uploadsProblem && !heldProblem) {
     return <NothingWaiting siteId={siteId} hasScheduled={upcomingSchedules.length > 0} />;
   }
 
@@ -203,6 +204,11 @@ export function ProofScreen() {
       </header>
       <ValidationSummary siteId={siteId} changes={changes} titles={titles} />
       <ScheduledList siteId={siteId} />
+      {heldProblem ? (
+        <p className="app-card app-card--pad proof-uploads" role="status">
+          {heldProblem}
+        </p>
+      ) : null}
       {uploads.length ? <StoreUploads siteId={siteId} items={uploads} /> : null}
       {uploadsProblem ? (
         <p className="app-card app-card--pad proof-uploads" role="status">

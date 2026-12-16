@@ -1,7 +1,6 @@
 /**
- * Scheduled publishing over HTTP: list, create, reschedule, cancel (with
- * restore to Proof), publish now, and generate the static GitHub rebuild
- * workflow.
+ * Scheduled publishing over HTTP: list, create, reschedule, unschedule,
+ * publish now, and generate the static GitHub rebuild workflow.
  */
 import { z } from "zod";
 import { createScheduleService, type ScheduledRelease, type ScheduleService } from "@galley/core/schedules";
@@ -27,6 +26,7 @@ export const createScheduleBody = z
     scheduledAt: z.string().trim().min(1).max(64),
     timezone: z.string().trim().max(100).optional(),
     deployAfterPublish: z.boolean().optional(),
+    // Sent by older clients; scheduling never changes a file.
     holdOutOfWorkingTree: z.boolean().optional(),
   })
   .strict();
@@ -42,6 +42,7 @@ export const updateScheduleBody = z
 
 export const cancelScheduleBody = z
   .object({
+    // Sent by older clients; unscheduling never writes a file.
     restoreToProof: z.boolean().optional(),
   })
   .strict();
@@ -111,9 +112,9 @@ export const scheduleRoutes: Pick<RouteTable, ScheduleRouteKey> = {
   },
   "POST /api/sites/:siteId/schedules/:scheduleId/cancel": async (c, ctx) => {
     const site = await siteOf(c, ctx);
-    const body = await v.body(c, cancelScheduleBody);
 
-    return redactSchedule(await schedulesOf(ctx).cancel(site, c.req.param("scheduleId") ?? "", body));
+    await v.body(c, cancelScheduleBody);
+    return redactSchedule(await schedulesOf(ctx).cancel(site, c.req.param("scheduleId") ?? ""));
   },
   "POST /api/sites/:siteId/schedules/workflow": async (c, ctx) => {
     const site = await siteOf(c, ctx);

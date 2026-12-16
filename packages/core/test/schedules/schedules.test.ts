@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -102,7 +102,7 @@ describe("ScheduleService", () => {
       expect(updated.scheduledAt).toBe("2026-12-03T17:00:00.000Z");
       expect(updated.message).toBe("Launch spring story (revised)");
 
-      const cancelled = await schedules.cancel(site, created.id, { restoreToProof: true });
+      const cancelled = await schedules.cancel(site, created.id);
 
       expect(cancelled.state).toBe("cancelled");
       expect(readFileSync(join(root, target), "utf8")).toBe(edited);
@@ -390,6 +390,37 @@ describe("ScheduleService", () => {
     }
   });
 
+  it("Unschedule keeps a later edit and writes nothing", async () => {
+    const { root, home, site, events, git } = await makeSite();
+
+    try {
+      const target = "src/content/pages/about.md";
+      const original = readFileSync(join(root, target), "utf8");
+      const later = `${original}\nA later edit.\n`;
+      const schedules = createScheduleService({ home, events, now: () => new Date("2026-12-01T12:00:00.000Z") });
+
+      writeFileSync(join(root, target), `${original}\nScheduled copy.\n`, "utf8");
+      const created = await schedules.create(site, { paths: [target], scheduledAt: "2026-12-02T12:00:00.000Z" });
+
+      writeFileSync(join(root, target), later, "utf8");
+      const head = git("rev-parse", "HEAD").trim();
+      const written = statSync(join(root, target)).mtimeMs;
+      const updates: string[] = [];
+
+      events.subscribe((event) => {
+        if (event.type === "changes.updated") updates.push(...event.paths);
+      });
+      expect(await schedules.cancel(site, created.id)).toMatchObject({ state: "cancelled" });
+      expect(readFileSync(join(root, target), "utf8")).toBe(later);
+      expect(statSync(join(root, target)).mtimeMs).toBe(written);
+      expect(updates).toEqual([]);
+      expect((await site.changes()).files.map((file) => file.path)).toEqual([target]);
+      expect(git("rev-parse", "HEAD").trim()).toBe(head);
+    } finally {
+      await site.dispose();
+    }
+  });
+
   it("publish all leaves a held path out", async () => {
     const { root, home, site, git } = await makeSite();
 
@@ -532,7 +563,7 @@ describe("ScheduleService", () => {
 
         expect(kept.filter((path) => sent.includes(path)), `round ${round}`).toEqual([]);
         if (kept.includes(held)) expect(git("diff", "--name-only", before, "HEAD", "--", held).trim(), `round ${round}`).toBe("");
-        if (created.status === "fulfilled") await schedules.cancel(site, created.value.id, { restoreToProof: false });
+        if (created.status === "fulfilled") await schedules.cancel(site, created.value.id);
       }
     } finally {
       await site.dispose();
@@ -974,7 +1005,7 @@ describe("ScheduleService", () => {
       expect(git("log", "-1", "--format=%s").trim()).toBe("Launch");
       expect(readFileSync(join(root, target), "utf8")).toBe(released);
       expect((await site.changes()).files).toHaveLength(0);
-      const refusal = { code: "invalid", message: "This release's changes are already published, in Version history. Only the live site wasn't updated, so it can't be rescheduled or put back in Proof." };
+      const refusal = { code: "invalid", message: "This release's changes are already published, in Version history. Only the live site wasn't updated, so it can't be rescheduled or unscheduled." };
 
       await expect(schedules.cancel(site, created.id)).rejects.toMatchObject(refusal);
       await expect(schedules.update(site, created.id, { scheduledAt: "2026-12-02T12:00:00.000Z" })).rejects.toMatchObject(refusal);

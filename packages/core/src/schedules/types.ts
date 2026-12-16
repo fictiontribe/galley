@@ -55,7 +55,7 @@ export interface CreateScheduleInput {
   scheduledAt: string;
   timezone?: string;
   deployAfterPublish?: boolean;
-  /** Restore scheduled files in the working tree back to HEAD so editors can keep publishing other changes. Default true. */
+  /** Accepted from older clients and ignored: scheduling never changes a file. */
   holdOutOfWorkingTree?: boolean;
 }
 
@@ -67,7 +67,7 @@ export interface UpdateScheduleInput {
 }
 
 export interface CancelScheduleInput {
-  /** Write the sealed files back into the working tree so they reappear in Proof. Default true. */
+  /** Accepted from older clients and ignored: unscheduling never writes a file. */
   restoreToProof?: boolean;
 }
 

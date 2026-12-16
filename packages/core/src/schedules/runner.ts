@@ -5,22 +5,19 @@
  * whatever else waits in Proof.
  */
 import { randomUUID } from "node:crypto";
-import { lstat, mkdir, rm, writeFile } from "node:fs/promises";
 import { hostname } from "node:os";
-import { dirname, relative, resolve, sep } from "node:path";
 import { PRODUCT } from "../brand";
 import { GalleyError, saidOf } from "../errors";
-import { currentCaller, isSiteSettingsPath, requireBuildMode, requireLevel, requireSiteSettings } from "../install/caller";
+import { currentCaller, isSiteSettingsPath, requireLevel, requireSiteSettings } from "../install/caller";
 import { releasesOf, type SealedFile } from "../site/releases";
-import type { EventBus, SettingsService, SiteModel, SiteRegistry, SiteService } from "../types";
+import type { EventBus, SettingsService, SiteRegistry, SiteService } from "../types";
 import { currentAccountAuthor } from "../workspace/author";
 import type { CommitVersionResult, VersionFile } from "../workspace/commit-version";
-import { deniedReason, guardVersionPaths, mayBeShown, writeRefusal } from "../workspace/policy";
+import { guardVersionPaths } from "../workspace/policy";
 import { normalizeFutureSchedule } from "./dates";
 import { alreadyScheduled, holdRefusal } from "./held";
 import { claimantAlive, createScheduleStore, type ScheduleStore } from "./store";
 import type {
-  CancelScheduleInput,
   CreateScheduleInput,
   ScheduledFileSnapshot,
   ScheduledRelease,
@@ -46,7 +43,8 @@ export interface ScheduleService {
   list(site: SiteService): Promise<ScheduledRelease[]>;
   create(site: SiteService, input: CreateScheduleInput): Promise<ScheduledRelease>;
   update(site: SiteService, scheduleId: string, input: UpdateScheduleInput): Promise<ScheduledRelease>;
-  cancel(site: SiteService, scheduleId: string, input?: CancelScheduleInput): Promise<ScheduledRelease>;
+  /** Unschedule: lets the release's paths go and writes no file. */
+  cancel(site: SiteService, scheduleId: string): Promise<ScheduledRelease>;
   /** Publish now, and Try again: a release whose deploy failed after it was published is only deployed again. */
   runNow(site: SiteService, scheduleId: string, options?: ScheduleRunOptions): Promise<ScheduledRelease>;
   runDueForSite(site: SiteService, now?: Date, options?: ScheduleRunOptions): Promise<ScheduledRelease[]>;
@@ -94,82 +92,6 @@ async function resolveAuthor(site: SiteService, settings?: Pick<SettingsService,
   return { name: "Galley", email: "galley@localhost" };
 }
 
-function assertAllowedSnapshotPath(path: string): void {
-  if (!mayBeShown(path)) {
-    throw new GalleyError("forbidden", say({ id: "nr9vamtf", defaultMessage: "That file is protected and can't be included in a scheduled release." }), path);
-  }
-  const denied = deniedReason(path, "build");
-
-  if (denied !== null) {
-    throw new GalleyError("forbidden", denied, path);
-  }
-}
-
-async function assertNoSymlinkPath(siteRoot: string, absTarget: string): Promise<void> {
-  const root = resolve(siteRoot);
-  const target = resolve(absTarget);
-  const rel = relative(root, target);
-
-  if (!rel || rel.startsWith("..") || rel.includes(`..${sep}`)) {
-    throw new GalleyError("forbidden", say({ id: "ej2793w5", defaultMessage: "Scheduled publishing can only access files inside the site folder." }), rel);
-  }
-  const parts = rel.split(sep).filter(Boolean);
-  let cursor = root;
-
-  for (const part of parts) {
-    cursor = resolve(cursor, part);
-    try {
-      const info = await lstat(cursor);
-
-      if (info.isSymbolicLink()) {
-        throw new GalleyError("forbidden", say({ id: "cpsgogh9", defaultMessage: "Scheduled publishing can't read or write through a symbolic link." }), rel);
-      }
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException)?.code === "ENOENT") break;
-      throw error;
-    }
-  }
-}
-
-async function writeSnapshotsToWorkingTree(site: SiteService, files: ScheduledFileSnapshot[], model: SiteModel): Promise<void> {
-  for (const file of files) {
-    assertAllowedSnapshotPath(file.path);
-    const abs = site.resolvePath(file.path);
-
-    await assertNoSymlinkPath(site.root, abs);
-    const isContent = !isSiteSettingsPath(file.path) && writeRefusal(file.path, model.writable, "content") === null;
-    const mode = isContent ? "content" : "build";
-
-    if (file.status === "deleted") {
-      if (mode === "content" || model.ai.allowBuild) {
-        try {
-          await site.deleteFile(file.path, { origin: "user", mode });
-        } catch (error) {
-          if (!(error instanceof GalleyError && error.code === "not-found")) throw error;
-        }
-      } else {
-        requireBuildMode();
-        if (isSiteSettingsPath(file.path)) requireSiteSettings();
-        await assertNoSymlinkPath(site.root, abs);
-        await rm(abs, { force: true });
-      }
-    } else {
-      const bytes = Buffer.from(file.contentBase64 ?? "", "base64");
-
-      if (mode === "content" || model.ai.allowBuild) {
-        await site.writeFile(file.path, bytes, { origin: "user", mode });
-      } else {
-        requireBuildMode();
-        if (isSiteSettingsPath(file.path)) requireSiteSettings();
-        await assertNoSymlinkPath(site.root, abs);
-        await mkdir(dirname(abs), { recursive: true });
-        await assertNoSymlinkPath(site.root, abs);
-        await writeFile(abs, bytes);
-      }
-    }
-  }
-}
-
 /** The commit message of a scheduled release of one file that has no summary of its own. */
 function updateOne(path: string): Said {
   // i18n: The commit message of a scheduled release of one file that has no summary of its own. {path} is the file's path in the site.
@@ -206,8 +128,8 @@ function runRefusal(state: ScheduledReleaseState): GalleyError | null {
 }
 
 function onlyDeployFailed(): GalleyError {
-  // i18n: Refusal to reschedule a scheduled release, or put it back in Proof, when its changes were published and only the deploy after failed. Version history is the list of published versions.
-  return new GalleyError("invalid", say({ id: "p0cixqe0", defaultMessage: "This release's changes are already published, in Version history. Only the live site wasn't updated, so it can't be rescheduled or put back in Proof." }));
+  // i18n: Refusal to reschedule or unschedule a scheduled release when its changes were published and only the deploy after failed. Version history is the list of published versions.
+  return new GalleyError("invalid", say({ id: "k37c3je2", defaultMessage: "This release's changes are already published, in Version history. Only the live site wasn't updated, so it can't be rescheduled or unscheduled." }));
 }
 
 /**
@@ -455,19 +377,15 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       });
     },
 
-    async cancel(site, scheduleId, input = {}) {
+    async cancel(site, scheduleId) {
       requireLevel("publish");
       const existing = await store.get(site.id, scheduleId);
 
       if (!existing) throw missing();
-      const model = await site.model();
-
       if (existing.touchesSiteSettings || existing.files.some((file) => isSiteSettingsPath(file.path))) {
         requireSiteSettings();
       }
-      if (input.restoreToProof !== false && existing.files.length > 0) guardVersionPaths(existing.files.map((file) => file.path), model.writable);
-
-      const cancelled = await change(site.id, scheduleId, (current) => {
+      return change(site.id, scheduleId, (current) => {
         if (!current) throw missing();
         if (current.state === "published") {
           throw new GalleyError("invalid", say({ id: "rjqfzbru", defaultMessage: "That scheduled release has already been published." }));
@@ -478,16 +396,6 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
         if (current.failedStep === "deploy") throw onlyDeployFailed();
         return { ...current, state: "cancelled" as const };
       });
-
-      if (input.restoreToProof !== false && cancelled.files.length > 0) {
-        await writeSnapshotsToWorkingTree(site, cancelled.files, model);
-        const paths = cancelled.files.map((f) => f.path);
-
-        await site.changes().catch(() => undefined);
-        options.events?.emit({ type: "changes.updated", siteId: site.id, paths, origin: "undo" });
-      }
-
-      return cancelled;
     },
 
     async runNow(site, scheduleId, runOptions) {
