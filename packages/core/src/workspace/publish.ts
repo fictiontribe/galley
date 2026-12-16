@@ -26,7 +26,8 @@ import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PRODUCT } from "../brand";
-import { GalleyError } from "../errors";
+import { GalleyError, saidOf } from "../errors";
+import { ALL_HELD, heldInTheWay, type HoldingRelease } from "../schedules/held";
 import { isSiteSettingsPath, requireSiteSettings } from "../install/caller";
 import type { ChangeOrigin, GitStatus, HistoryEntry, PublishConfig, PublishRequest, PublishResult } from "../types";
 import type { PendingStatus } from "./changes";
@@ -62,15 +63,24 @@ export interface RepoHost {
   identity(): Promise<Recorded>;
   /** Refresh the status cache for these paths and tell listeners. */
   changed(paths: string[], origin: ChangeOrigin): Promise<void>;
-  /** Put paths back to their HEAD version (deleting ones HEAD lacks), without emitting. */
-  restoreToHead(paths: string[]): Promise<string[]>;
+  /** Put paths back to their HEAD version (deleting ones HEAD lacks), without emitting. `noHooks`: none of the site's hooks run. */
+  restoreToHead(paths: string[], options?: { noHooks?: boolean }): Promise<string[]>;
+  /** The paths scheduled releases hold now; throws, in the store's words, when they can't be read. Absent: nothing is held. */
+  held?(): Promise<ReadonlyMap<string, HoldingRelease>>;
+}
+
+const NOTHING_HELD: ReadonlyMap<string, HoldingRelease> = new Map();
+
+/** The paths held now, or nothing held when they can't be read: for wording a refusal that refuses anyway. */
+async function heldForWords(host: RepoHost): Promise<ReadonlyMap<string, HoldingRelease>> {
+  return (await host.held?.().catch(() => NOTHING_HELD)) ?? NOTHING_HELD;
 }
 
 const TRAILER = `${PRODUCT.commitTrailer}: 1`;
 const TRAILER_LINE = new RegExp(`^${PRODUCT.commitTrailer}:\\s*\\S+\\s*$`, "m");
 const PUBLISHER_LINE = new RegExp(`^${PRODUCT.publisherTrailer}: (.+)$`);
 /** Any of the editor's trailers, however it is written: git reads their names in any letter case. */
-const OWN_TRAILERS = new RegExp(`^[^\\S\\r\\n]*(?:${PRODUCT.commitTrailer}|${PRODUCT.publisherTrailer}|${PRODUCT.entryTrailer})[^\\S\\r\\n]*:.*$`, "gim");
+const OWN_TRAILERS = new RegExp(`^[^\\S\\r\\n]*(?:${PRODUCT.commitTrailer}|${PRODUCT.publisherTrailer}|${PRODUCT.entryTrailer}|${PRODUCT.releaseTrailer})[^\\S\\r\\n]*:.*$`, "gim");
 const HOOK_TIMEOUT_MS = 5 * 60_000;
 /**
  * Bringing fetched versions into the files is local work with no network in
@@ -485,15 +495,26 @@ export async function publish(
   if (operationInProgress(info)) return failure([], IN_PROGRESS);
 
   const statuses = await host.statuses();
+  let held: ReadonlyMap<string, HoldingRelease>;
+
+  try {
+    // Read here, under the save lock: a release sealed a moment ago holds its paths already.
+    held = (await host.held?.()) ?? NOTHING_HELD;
+  } catch (error) {
+    return failure([], saidOf(error, english(error instanceof Error ? error.message : String(error))));
+  }
   let files: string[];
 
   if (request.paths && request.paths.length > 0) {
     const wanted = [...new Set(request.paths.map((p) => normalizeRepoPath(p)))];
+    const holding = wanted.filter((p) => held.has(p)).sort();
 
+    if (holding.length > 0) return failure([], heldInTheWay("publish", holding, held));
     files = wanted.filter((p) => statuses.has(p));
     if (files.length === 0) return nothingToPublish([], say({ id: "t2b1jswc", defaultMessage: "None of those files have changes to publish." }));
   } else {
-    files = [...statuses.keys()];
+    files = [...statuses.keys()].filter((p) => !held.has(p));
+    if (files.length === 0 && statuses.size > 0) return nothingToPublish([], ALL_HELD);
   }
   files = files.filter((p) => !neverPublish(p)).sort();
   if (files.length === 0) return nothingToPublish([], say({ id: "z08yaufl", defaultMessage: "There's nothing to publish." }));
@@ -575,18 +596,12 @@ async function publishPullRequest(
   }
   const remote = await remoteFor(repo, config);
 
-  if (!remote) {
-    // i18n: "Sending for review" and "publish directly" are the two publishing choices (glossary: Send for review, Publish directly).
-    return failure(files, say({ id: "cuf0ela1", defaultMessage: "Sending for review needs the site to be connected to a code host, and this one isn't. Publish directly instead, or ask a developer to connect it." }));
-  }
+  if (!remote) return failure(files, NO_CODE_HOST);
   const base = config.branch || currentBranch;
   const tree = await treeFrom(repo, head, (index) => stagePaths(repo, host.root, files, index));
   const commit = await commitTree(repo, tree, head, identity, message);
-  const subject = message.split("\n")[0] ?? "";
-  let branchName = `${PRODUCT.slug}/${kebab(subject) || "update"}-${commit.slice(0, 7)}`;
-  const valid = await repo.run(["check-ref-format", "--branch", branchName], { allowFailure: true, readOnly: true });
+  const branchName = await reviewBranch(repo, message, commit);
 
-  if (valid.code !== 0) branchName = `${PRODUCT.slug}/update-${commit.slice(0, 7)}`;
   await repo.run(["branch", branchName, commit]);
 
   const pushed = await push(repo, remote, `refs/heads/${branchName}`, branchName, { newBranch: true });
@@ -600,18 +615,42 @@ async function publishPullRequest(
   // checkout so the working tree matches the branch it is on.
   await host.restoreToHead(files);
   await host.changed(files, "publish");
-  // The pinned address on a hosted install, whatever the site wrote into its own remote.
-  const remoteUrl = siteRemoteFor(repo.root)?.address() ?? (await repo.remoteUrl(remote)) ?? "";
-  const pullRequestUrl =
-    (await createPullRequestWithGh({
-      remoteUrl,
-      base,
-      head: branchName,
-      title: subject,
-      body: message.split("\n").slice(1).join("\n").trim(),
-    })) ?? compareUrl(remoteUrl, base, branchName);
+  const pullRequestUrl = await openPullRequest(repo, remote, base, branchName, message);
 
   return { ok: true, commit, branch: branchName, files, pushed: true, ...(pullRequestUrl ? { pullRequestUrl } : {}) };
+}
+
+// i18n: "Sending for review" and "publish directly" are the two publishing choices (glossary: Send for review, Publish directly).
+export const NO_CODE_HOST = say({ id: "cuf0ela1", defaultMessage: "Sending for review needs the site to be connected to a code host, and this one isn't. Publish directly instead, or ask a developer to connect it." });
+
+/** The name of the branch a version sent for review goes on, from its message's first line and its id. */
+export async function reviewBranch(repo: Git, message: string, commit: string): Promise<string> {
+  const named = `${PRODUCT.slug}/${kebab(message.split("\n")[0] ?? "") || "update"}-${commit.slice(0, 7)}`;
+  const valid = await repo.run(["check-ref-format", "--branch", named], { allowFailure: true, readOnly: true });
+
+  return valid.code === 0 ? named : `${PRODUCT.slug}/update-${commit.slice(0, 7)}`;
+}
+
+/**
+ * Opens a pull request from `head` into `base` on the code host, titled with
+ * the message's first line: through the GitHub CLI when it can, otherwise the
+ * address that starts one. Undefined when there is neither.
+ */
+export async function openPullRequest(repo: Git, remote: string, base: string, head: string, message: string): Promise<string | undefined> {
+  const remoteUrl = await remoteAddress(repo, remote);
+  const lines = message.split("\n");
+
+  return (await createPullRequestWithGh({ remoteUrl, base, head, title: lines[0] ?? "", body: lines.slice(1).join("\n").trim() })) ?? compareUrl(remoteUrl, base, head);
+}
+
+/** The code host's page for a pull request from `head` into `base`, opening none. Undefined when the host isn't recognised. */
+export async function pullRequestPage(repo: Git, remote: string, base: string, head: string): Promise<string | undefined> {
+  return compareUrl(await remoteAddress(repo, remote), base, head);
+}
+
+/** The pinned address on a hosted install, whatever the site wrote into its own remote. */
+async function remoteAddress(repo: Git, remote: string): Promise<string> {
+  return siteRemoteFor(repo.root)?.address() ?? (await repo.remoteUrl(remote)) ?? "";
 }
 
 // ─────────────────────────────────────────────────────────────── send
@@ -687,7 +726,7 @@ export async function history(host: RepoHost, limit = 50): Promise<HistoryEntry[
     const names = fields.slice(6).join("\x1f");
     const viaGalley = TRAILER_LINE.test(body);
     const { publisher, message: said } = readPublisher(body);
-    const message = said.replace(new RegExp(`^(?:${PRODUCT.commitTrailer}|${PRODUCT.entryTrailer}):.*$`, "gm"), "").trim();
+    const message = said.replace(new RegExp(`^(?:${PRODUCT.commitTrailer}|${PRODUCT.entryTrailer}|${PRODUCT.releaseTrailer}):.*$`, "gm"), "").trim();
 
     entries.push({
       commit,
@@ -748,6 +787,10 @@ export async function revert(host: RepoHost, commit: string, config: PublishConf
   const sendTo = config.push ? await remoteFor(repo, config) : null;
   const waiting = sendTo ? (await behindRemote(repo, sendTo, branch)) > 0 : false;
 
+  const held = overlapping.length > 0 ? await heldForWords(host) : NOTHING_HELD;
+  const holding = overlapping.filter((p) => held.has(p));
+
+  if (holding.length > 0) return failure(overlapping, heldInTheWay("undo", holding, held));
   if (overlapping.length > 0) {
     const files = fileList(overlapping);
     // Publishing those changes is a way on only while nothing newer waits: when it does, publishing is paused.
@@ -898,11 +941,19 @@ export async function changedThereToo(repo: Git, info: RepoInfo, compare: string
  * they can: published versions here the code host lacks, or unpublished
  * changes to files they change too (git would refuse to overwrite them).
  */
-async function inTheWayOf(repo: Git, info: RepoInfo, compare: string, ahead: number, pending: Map<string, PendingStatus>): Promise<GitStatus["inTheWay"]> {
+async function inTheWayOf(host: RepoHost, info: RepoInfo, compare: string, ahead: number, pending: Map<string, PendingStatus>): Promise<GitStatus["inTheWay"]> {
   if (ahead > 0) return { kind: "separate-ways", message: speak(SEPARATE_WAYS), paths: [] };
-  const blocked = await changedThereToo(repo, info, compare, pending);
+  const blocked = await changedThereToo(host.repo, info, compare, pending);
 
-  return blocked.length > 0 ? { kind: "changes", message: speak(changesInTheWay(blocked)), paths: blocked } : undefined;
+  return blocked.length > 0 ? { kind: "changes", message: speak(await blockedBy(host, blocked)), paths: blocked } : undefined;
+}
+
+/** Why newer versions can't come in over these changed files. A held one can't be discarded, so the words point to its release instead. */
+async function blockedBy(host: RepoHost, paths: string[]): Promise<Said> {
+  const held = await heldForWords(host);
+  const holding = paths.filter((p) => held.has(p));
+
+  return holding.length > 0 ? heldInTheWay("latest", holding, held) : changesInTheWay(paths);
 }
 
 export async function gitStatus(host: RepoHost): Promise<GitStatus> {
@@ -933,7 +984,7 @@ export async function gitStatus(host: RepoHost): Promise<GitStatus> {
 
     ahead = Number(a) || 0;
     behind = Number(b) || 0;
-    if (behind > 0) inTheWay = await inTheWayOf(repo, info, compare, ahead, statuses);
+    if (behind > 0) inTheWay = await inTheWayOf(host, info, compare, ahead, statuses);
   }
   let lastCommit: GitStatus["lastCommit"];
 
@@ -1150,7 +1201,7 @@ export async function pull(host: RepoHost, looked: Look | null, options: { aroun
   // Refused before anything (the preview included) is touched, when it's already clear git would refuse.
   // A refusal is the state of the files, not a failure of the app: it answers as a conflict.
   if (ahead.inTheWay?.kind === "separate-ways") throw new GalleyError("conflict", NOT_COMBINABLE);
-  if (ahead.inTheWay) throw new GalleyError("conflict", changesInTheWay(ahead.inTheWay.paths), ahead.inTheWay.paths.join("\n"));
+  if (ahead.inTheWay) throw new GalleyError("conflict", await blockedBy(host, ahead.inTheWay.paths), ahead.inTheWay.paths.join("\n"));
   const moved = await fastForward(host, info, target, options.around);
 
   if (!moved.ok) {

@@ -328,6 +328,9 @@ export function createFakeSite(options: { id?: string; files?: Record<string, st
     async publish() {
       throw new Error("the assistant must never publish");
     },
+    async publishVersion() {
+      throw new Error("the assistant must never publish");
+    },
     async history() {
       return [];
     },

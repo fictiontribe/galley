@@ -1,8 +1,12 @@
 /**
  * The write surface (Principle 6): which repo paths the app may change in
- * which mode. Pure functions — containment on disk is `paths.ts`'s job.
+ * which mode. Pure functions, but for `guardVersionPaths`, which asks the
+ * caller's level. Containment on disk is `paths.ts`'s job.
  */
 import picomatch from "picomatch";
+import { GalleyError } from "../errors";
+import { callerMay, isSiteSettingsPath, requireBuildMode, requireSiteSettings } from "../install/caller";
+import { BUILD_MODE_LEVEL } from "../install/route-access";
 import { say, type Said } from "../messages/said";
 import type { AgentMode, WritableConfig } from "../types";
 
@@ -141,4 +145,21 @@ export function writeRefusal(path: string, config: WritableConfig, mode: AgentMo
     return say({ id: "mitjtph6", defaultMessage: "This file isn't one the app is allowed to change. Add it to the writable files in the site settings if it should be." });
   }
   return null;
+}
+
+/**
+ * Who may put a version's files live, decided as a write and a discard
+ * decide it, before anything is built: never a file on the deny-list, the
+ * settings file only at the settings level, and below build level only the
+ * content-writable paths. Throws "forbidden". `paths` are site-relative, as
+ * normalizeRepoPath gives them.
+ */
+export function guardVersionPaths(paths: string[], writable: WritableConfig): void {
+  for (const path of paths) {
+    const denied = deniedReason(path, "build");
+
+    if (denied) throw new GalleyError("forbidden", denied, path);
+  }
+  if (paths.some(isSiteSettingsPath)) requireSiteSettings();
+  if (!callerMay(BUILD_MODE_LEVEL) && paths.some((path) => writeRefusal(path, writable, "content") !== null)) requireBuildMode();
 }

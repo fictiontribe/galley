@@ -384,6 +384,21 @@ export function createHandlers(mock: MockBackend): Handlers {
   const visibility = createMockVisibility(mock);
   const i18n = createMockI18n(mock);
   const schedules = createMockSchedules(mock);
+  /** As the engine lists them: held paths leave the pending files and totals, and are listed under `held`. */
+  const withHeld = (siteId: string, changes: MockChangeSet): MockChangeSet => {
+    const held = schedules.held(siteId);
+    if (held.length === 0) return changes;
+    const holding = new Set(held.map((file) => file.path));
+    const files = changes.files.filter((file) => !holding.has(file.path));
+    return {
+      ...changes,
+      files,
+      totals: { files: files.length, additions: files.reduce((sum, f) => sum + f.additions, 0), deletions: files.reduce((sum, f) => sum + f.deletions, 0) },
+      held,
+    };
+  };
+  /** What a change set lists now, held paths left out. */
+  const pendingOf = (siteId: string) => withHeld(siteId, mock.site(siteId).changes());
   const plugins = createMockPlugins(mock);
   const siteBrand = createMockBrand(mock);
   const wordpress = createMockImport(mock);
@@ -683,22 +698,22 @@ export function createHandlers(mock: MockBackend): Handlers {
       return ok;
     },
 
-    "GET /api/sites/:siteId/changes": ({ params }) => withUploads(params.siteId, mock.site(params.siteId).changes()),
+    "GET /api/sites/:siteId/changes": ({ params }) => withUploads(params.siteId, pendingOf(params.siteId)),
     "GET /api/sites/:siteId/diff": ({ params, query }) => {
       const path = query.path ?? "";
       return mock.site(params.siteId).diff(path, (rev) => `/api/sites/${encodeURIComponent(params.siteId)}/raw?path=${encodeURIComponent(path)}${rev ? `&rev=${rev}` : ""}`);
     },
     "POST /api/sites/:siteId/discard": ({ params, body }) => {
       const site = mock.site(params.siteId);
-      const paths = body.paths ?? site.changes().files.map((f) => f.path);
-      site.discard(body.paths);
+      const paths = body.paths ?? pendingOf(site.id).files.map((f) => f.path);
+      site.discard(paths);
       mock.changed(site.id, paths, "discard");
-      return withUploads(site.id, site.changes());
+      return withUploads(site.id, pendingOf(site.id));
     },
     "POST /api/sites/:siteId/publish": async ({ params, body }) => {
       const site = mock.site(params.siteId);
       await sleep(900);
-      const result = site.publish(body, author());
+      const result = site.publish(body.paths ? body : { ...body, paths: pendingOf(site.id).files.map((f) => f.path) }, author());
       if (result.ok) {
         mediaStorage.afterPublish(site.id);
         mock.changed(site.id, result.files, "publish");

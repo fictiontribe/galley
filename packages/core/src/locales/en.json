@@ -442,6 +442,7 @@
     "message": "That file doesn't exist.",
     "files": [
       "../server/src/routes.ts",
+      "src/site/releases.ts",
       "src/workspace/workspace.ts"
     ]
   },
@@ -2378,7 +2379,7 @@
   "cpsgogh9": {
     "message": "Scheduled publishing can't read or write through a symbolic link.",
     "files": [
-      "src/schedules/runner.ts"
+      "src/site/releases.ts"
     ]
   },
   "cqcxcao5": {
@@ -3921,6 +3922,13 @@
       "src/content/detect/detect.ts"
     ]
   },
+  "ehssgg6e": {
+    "message": "This site's list of scheduled releases couldn't be read, so nothing in it was published or changed.",
+    "description": "When the saved list of a site's scheduled releases is damaged, said where scheduled changes are listed. It is set aside the next time the list is opened.",
+    "files": [
+      "src/schedules/store.ts"
+    ]
+  },
   "ei01hs1v": {
     "message": "{place, select, repository {Kept in the repository: {why}} bucket {Kept in the bucket: {why}} other {Kept in {name}: {why}}}",
     "description": "Shown after an upload, when a file went somewhere other than the first place media goes. {why} says why, in a sentence or two; {name} is a media store's name, such as Cloudflare Images. repository is the site's own files; bucket is the site's storage bucket.",
@@ -3947,12 +3955,6 @@
     "description": "Under the step “Add the DNS name …”. {host} is the address; {target} the Fly.io address it points to (acme-editor.fly.dev). CNAME is a kind of DNS record; “DNS only” and “the grey cloud” are Cloudflare's own words on its screens.",
     "files": [
       "src/hosting/fly.ts"
-    ]
-  },
-  "ej2793w5": {
-    "message": "Scheduled publishing can only access files inside the site folder.",
-    "files": [
-      "src/schedules/runner.ts"
     ]
   },
   "ejahq3xp": {
@@ -4980,6 +4982,13 @@
       "src/seo/catalog.ts"
     ]
   },
+  "frjto05p": {
+    "message": "This release was saved by an earlier version and couldn't be checked, so it can't go live. Unschedule it, then schedule the change again.",
+    "description": "Why a scheduled release can't go live: it was saved before the app recorded which version of each file it changes. Unschedule is the button beside it.",
+    "files": [
+      "src/schedules/runner.ts"
+    ]
+  },
   "frk0td5h": {
     "message": "W3C WCAG 2.2 — link purpose (in context)",
     "description": "Search & AI, the name of the page a finding cites as its source, beside a link to it (https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context). W3C, WCAG and WAI are names.",
@@ -5879,6 +5888,7 @@
   "gqq2wnj9": {
     "message": "That's a folder, not a file.",
     "files": [
+      "src/site/releases.ts",
       "src/workspace/workspace.ts"
     ]
   },
@@ -8440,6 +8450,13 @@
       "src/redirects/path.ts"
     ]
   },
+  "k37c3je2": {
+    "message": "This release's changes are already published, in Version history. Only the live site wasn't updated, so it can't be rescheduled or unscheduled.",
+    "description": "Refusal to reschedule or unschedule a scheduled release when its changes were published and only the deploy after failed. Version history is the list of published versions.",
+    "files": [
+      "src/schedules/runner.ts"
+    ]
+  },
   "k4nhttc4": {
     "message": "Dropped the “!” (force): redirects here always apply.",
     "description": "Redirects, Add many: about a line of a _redirects file whose status ended in “!” (Netlify's “force”).",
@@ -8471,6 +8488,13 @@
     "description": "A job's progress line while the hosted editor is put online on Fly.io.",
     "files": [
       "src/hosting/fly.ts"
+    ]
+  },
+  "k5fjw66e": {
+    "message": "{file} is already in a release scheduled for {time}. Unschedule that release first, or publish it now.",
+    "description": "Refusal to schedule a file, or to publish or reschedule a scheduled release, because another scheduled release already has the file. {file} is a file name, {time} when that release goes live (a weekday, date and time with its zone). Unschedule is a button on a scheduled release.",
+    "files": [
+      "src/schedules/held.ts"
     ]
   },
   "k5iek4kq": {
@@ -8987,6 +9011,13 @@
     "message": "An event's payload is JSON of at most 64 KB.",
     "files": [
       "../server/src/extensions/run.ts"
+    ]
+  },
+  "kpozl6yp": {
+    "message": "{files} {count, plural, =1 {is} other {are}} scheduled to go live {time}, and the newer versions change {count, plural, =1 {it} other {them}} too. Unschedule first, then get the latest versions.",
+    "description": "Why Get the latest can't bring newer versions in: they change files that are in a scheduled release. {files} is up to three file names, comma-separated; {time} when the release goes live (a weekday, date and time with its zone). Unschedule is a button on a scheduled release.",
+    "files": [
+      "src/schedules/held.ts"
     ]
   },
   "kpr4wixv": {
@@ -9994,6 +10025,13 @@
       "src/content/config/schema.ts"
     ]
   },
+  "lz87p4hl": {
+    "message": "{files} {count, plural, =1 {is} other {are}} scheduled to go live {time}, so nothing was discarded. Unschedule first, then discard.",
+    "description": "Refusal to discard files that are in a scheduled release. {files} is up to three file names, comma-separated; {time} when the release goes live (a weekday, date and time with its zone). Unschedule is a button on a scheduled release.",
+    "files": [
+      "src/schedules/held.ts"
+    ]
+  },
   "lzmawi81": {
     "message": "This file isn't a WordPress export. In WordPress, open Tools › Export, choose “All content” and download the file it makes.",
     "files": [
@@ -10393,6 +10431,13 @@
     "message": "The template “{label}” is for a different kind of entry, not a {singular}.",
     "files": [
       "src/site/service.ts"
+    ]
+  },
+  "mbk35bof": {
+    "message": "This site's scheduled releases were saved by an earlier version and haven't been brought up to date yet, so nothing was changed. Try again.",
+    "description": "An internal error: a change to a site's scheduled releases was asked for before the list an earlier version of the app saved was brought up to date.",
+    "files": [
+      "src/schedules/store.ts"
     ]
   },
   "mblmotgn": {
@@ -11659,12 +11704,6 @@
       "src/redirects/words.ts"
     ]
   },
-  "nr9vamtf": {
-    "message": "That file is protected and can't be included in a scheduled release.",
-    "files": [
-      "src/schedules/runner.ts"
-    ]
-  },
   "nrd0q1px": {
     "message": "{label} can be edited but not deleted.",
     "files": [
@@ -11710,7 +11749,7 @@
     "message": "{product} stopped while this was going live. Try again.",
     "description": "Why a scheduled release failed: it was going live when the editor's server stopped or restarted. {product} is the app's name. Try again is the button beside it.",
     "files": [
-      "src/schedules/runner.ts"
+      "src/schedules/claims.ts"
     ]
   },
   "nu36fdna": {
@@ -12452,6 +12491,13 @@
       "src/seo/rendered-checks.ts"
     ]
   },
+  "op3qkmzf": {
+    "message": "This file changed after it was scheduled. Check it, then schedule it again.",
+    "description": "Why a scheduled release saved by an earlier version of the app failed when the app was updated: one of its files was edited after it was scheduled.",
+    "files": [
+      "src/schedules/upgrade.ts"
+    ]
+  },
   "opj2qgcu": {
     "message": "{place}: {problem}",
     "description": "A problem in Proof, after where it is in a form file or the scripts setup. {place} is that place, its parts joined by › (“Fields › Work email › Checks › Custom pattern”); {problem} is a whole sentence about it.",
@@ -12667,13 +12713,6 @@
     "description": "E-mail subject. {invitedBy} is the inviting person's name, {host} the editor's hostname.",
     "files": [
       "src/install/account-mail.ts"
-    ]
-  },
-  "p0cixqe0": {
-    "message": "This release's changes are already published, in Version history. Only the live site wasn't updated, so it can't be rescheduled or put back in Proof.",
-    "description": "Refusal to reschedule a scheduled release, or put it back in Proof, when its changes were published and only the deploy after failed. Version history is the list of published versions.",
-    "files": [
-      "src/schedules/runner.ts"
     ]
   },
   "p0m3ke6e": {
@@ -13595,6 +13634,13 @@
       "src/install/copy.ts"
     ]
   },
+  "q3bmv7hz": {
+    "message": "{file} is in “{note}”, scheduled for {time}, so this release's copy of it can't be put back yet. Unschedule or publish that release first.",
+    "description": "Refusal to unschedule a scheduled release saved by an earlier version of the app: its copy of a file can't be put back in Proof while another release, still to go live, has that file. {file} is a file name, {note} that release's name, {time} when it goes live (a weekday, date and time with its zone). Unschedule is the button that was pressed.",
+    "files": [
+      "src/schedules/runner.ts"
+    ]
+  },
   "q3hsdv9s": {
     "message": "{label} can only be one of: {choices}.",
     "description": "{label} is the setting's name and {choices} its choices, both as the plugin names them.",
@@ -14178,13 +14224,6 @@
     "description": "The last line of the first-run job, once the site is copied (or the starter sent) and open.",
     "files": [
       "src/install/install.ts"
-    ]
-  },
-  "qv3vfgwh": {
-    "message": "This site sends its changes for review, so this version can't be published directly. Nothing was changed.",
-    "description": "\"Send for review\" and \"publish directly\" are the two publishing choices (glossary: Send for review, Publish directly).",
-    "files": [
-      "src/workspace/commit-version.ts"
     ]
   },
   "qvbdbaum": {
@@ -15043,6 +15082,13 @@
     "description": "Proof names where a problem is in a form file with the form builder's words, joined by ›: the details a conversion's event carries. Short.",
     "files": [
       "src/site-kit/fields.ts"
+    ]
+  },
+  "rww02jcb": {
+    "message": "{files} {count, plural, =1 {is} other {are}} scheduled to go live {time}, so nothing was published. Use Publish now on the scheduled release, or unschedule it first.",
+    "description": "Refusal to publish files that are in a scheduled release. {files} is up to three file names, comma-separated; {time} when the release goes live (a weekday, date and time with its zone). Publish now and Unschedule are buttons on a scheduled release.",
+    "files": [
+      "src/schedules/held.ts"
     ]
   },
   "rwyznlpd": {
@@ -16274,6 +16320,13 @@
       "src/site/starter-download.ts"
     ]
   },
+  "tf42soa0": {
+    "message": "Every change is scheduled, so there's nothing else to publish.",
+    "description": "After Publish, when every waiting change is in a scheduled release, which goes live by itself at its time.",
+    "files": [
+      "src/schedules/held.ts"
+    ]
+  },
   "tf8uq6yn": {
     "message": "Checking {hostname}…",
     "description": "{hostname} is a web address, such as www.example.com.",
@@ -16452,6 +16505,13 @@
     "description": "What the host “Any server with Docker” is, in the list of hosts. Caddy is a program that gets the HTTPS certificates.",
     "files": [
       "src/hosting/own-server.ts"
+    ]
+  },
+  "tp7t0ksx": {
+    "message": "Some files this would undo are scheduled to go live {time} ({files}). Unschedule first, then try again.",
+    "description": "Refusal of Undo publish, because files it would change are in a scheduled release. {files} is up to three file names, comma-separated; {time} when the release goes live (a weekday, date and time with its zone). Unschedule is a button on a scheduled release.",
+    "files": [
+      "src/schedules/held.ts"
     ]
   },
   "tpqtv48w": {
@@ -16677,6 +16737,13 @@
     "description": "Sentence 2 of step 2 of setting up Cloudflare R2 for media storage, done on Cloudflare's side. Names in quotes and paths with › are Cloudflare's own: keep them as it shows them.",
     "files": [
       "src/media-storage/info.ts"
+    ]
+  },
+  "u2hga4ht": {
+    "message": "{count, plural, =1 {The published {files} isn't the one this release was scheduled on, so publishing it would write over what's live now. Nothing was published.} other {The published files aren't the ones this release was scheduled on ({files}), so publishing it would write over what's live now. Nothing was published.}}",
+    "description": "Why a scheduled release wasn't published: the live version of some of its files isn't the one the release was made from (they were published again, or a release it was scheduled after was unscheduled). {files} is up to three file names, comma-separated.",
+    "files": [
+      "src/schedules/runner.ts"
     ]
   },
   "u2mt6kfd": {
@@ -17059,6 +17126,13 @@
       "src/redirects/cloudflare.ts"
     ]
   },
+  "uivthjo7": {
+    "message": "This copy of the site doesn't keep versions from when this was scheduled, so it couldn't be checked. Unschedule it, then schedule the change again.",
+    "description": "Why a scheduled release saved by an earlier version of the app failed when the app was updated: this copy of the site keeps only its recent versions, so which version the release was scheduled on can't be known. Unschedule is the button beside it.",
+    "files": [
+      "src/site/releases.ts"
+    ]
+  },
   "ujotgn2t": {
     "message": "The editor couldn't take the site. Choose Check to try again.",
     "files": [
@@ -17327,6 +17401,13 @@
     "description": "A starter is a ready-made site to begin from; a look is one of its designs. {look} is the look asked for, {looks} the ones it has, by id.",
     "files": [
       "src/site/scaffold-site.ts"
+    ]
+  },
+  "uvn0lkw0": {
+    "message": "Another scheduled release changes this file first. Try again after it goes live.",
+    "description": "Why a scheduled release saved by an earlier version of the app failed when the app was updated: a release due before it changes the same file. Try again is the button beside it.",
+    "files": [
+      "src/schedules/upgrade.ts"
     ]
   },
   "uvzui3ni": {
@@ -18196,6 +18277,13 @@
       "src/workspace/workspace.ts"
     ]
   },
+  "w8nfx2kd": {
+    "message": "This release was saved by an earlier version, and one of its files couldn't be put back in Proof, so it can't go live as it is. Unschedule it to bring its changes back to Proof, then schedule them again.",
+    "description": "Why a scheduled release saved by an earlier version of the app failed when the app was updated: the earlier version had taken one of its files out of Proof, and it couldn't be written back. Proof is the screen of changes waiting to be published; Unschedule is the button beside the release, and puts the release's changes back there.",
+    "files": [
+      "src/schedules/upgrade.ts"
+    ]
+  },
   "w8qg7e8j": {
     "message": "1 shared CPU, {gigabytes} GB memory, in {region}; sleeps while nobody is using it",
     "description": "What the plan will create on Fly.io: the computer, which sleeps while unused. {gigabytes} is its memory in GB (1 or 2); {region} is a place (Ashburn, Virginia (US)).",
@@ -18441,6 +18529,13 @@
       "src/workspace/preview/diagnose.ts"
     ]
   },
+  "wma3c3m5": {
+    "message": "Scheduled publishing isn't available on this server.",
+    "description": "When this server was started without scheduled publishing.",
+    "files": [
+      "../server/src/schedules.ts"
+    ]
+  },
   "wmg9itpj": {
     "message": "{form, select, start {{status, select, added {Added a new {singular}.} other {Deleted a {singular}.}}} other {{status, select, added {added a new {singular}.} other {deleted a {singular}.}}}}",
     "description": "A change summary on Proof: an entry with no title added or deleted. {singular} is what the site calls one of its kind (“blog post”). {status} is a code. {form} is a code: start, a sentence of its own; other, after a name and a colon in the Publish dialog, lower case in English.",
@@ -18460,6 +18555,13 @@
     "description": "Search & AI, how a page's words were counted, and why under 60 is flagged.",
     "files": [
       "src/seo/content-checks.ts"
+    ]
+  },
+  "wni2ef9e": {
+    "message": "This file was published again after it was scheduled, and this release would undo that. Unschedule it, then make the change again.",
+    "description": "Why a scheduled release saved by an earlier version of the app failed when the app was updated: one of its files was published again after it was scheduled, and putting the release live would undo that publish. Unschedule is the button beside it.",
+    "files": [
+      "src/schedules/upgrade.ts"
     ]
   },
   "wo3jupqk": {
@@ -19076,6 +19178,7 @@
   "xdi1d1bl": {
     "message": "This file isn't text (it may be an image or another kind of file), so it can't be opened here.",
     "files": [
+      "src/site/releases.ts",
       "src/site/service.ts"
     ]
   },
@@ -20765,6 +20868,13 @@
     "description": "Forms › Where it goes, the destination Webhook: the hint under its “Format” setting. Values in it that are typed as they are (such as frame, navigate, json, form, us, eu, au, eu1) stay as written.",
     "files": [
       "src/kit-words.ts"
+    ]
+  },
+  "zne7p3f5": {
+    "message": "{count, plural, =1 {{files} has other changes waiting in Proof, so this release's copy of it can't be put back there. Publish or discard those changes, then unschedule again.} other {{files} have other changes waiting in Proof, so this release's copies of them can't be put back there. Publish or discard those changes, then unschedule again.}}",
+    "description": "Refusal to unschedule a scheduled release saved by an earlier version of the app: its copy of some files isn't in Proof, and can't be put back there, as other changes to those files wait there. {files} is up to three file names, comma-separated. Proof is the screen of changes waiting to be published. Unschedule is the button that was pressed.",
+    "files": [
+      "src/schedules/runner.ts"
     ]
   },
   "znralur8": {

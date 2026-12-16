@@ -49,8 +49,8 @@ export const SITE_CHANGES = [
   "checkGit", "pull", "catchUp", "checkpoint", "preview", "build",
 ] as const satisfies ReadonlyArray<keyof SiteService>;
 
-/** Members an extension is never handed. */
-export const SITE_WITHHELD = ["dispose"] as const satisfies ReadonlyArray<keyof SiteService>;
+/** Members an extension is never handed: closing the site, and putting a scheduled release live (the scheduler's). */
+export const SITE_WITHHELD = ["dispose", "publishVersion"] as const satisfies ReadonlyArray<keyof SiteService>;
 
 /** What an open site carries for the engine's own use, beyond the site service. Never handed either. */
 export const SITE_INTERNAL = ["snapshot", "previewHandle", "liveUrl", "undoOffered", "isClosed", "letGoOfStaleCheckpoints", "withPathLock"] as const;

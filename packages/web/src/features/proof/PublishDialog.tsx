@@ -223,7 +223,6 @@ export function PublishDialog({ siteId, open, onClose }: PublishDialogProps) {
             scheduledAt: scheduledIso,
             timezone: tz,
             deployAfterPublish: online ? deployScheduled : false,
-            holdOutOfWorkingTree: true,
           },
         });
         invalidateSchedules(siteId);
@@ -238,9 +237,9 @@ export function PublishDialog({ siteId, open, onClose }: PublishDialogProps) {
                publishes, in the viewer's own format (for example “Tue, Dec 2, 9:00 AM”); {timeZone} is the time zone's name (for example
                “Europe/London”). */
             {
-              id: "ahmpnc6t",
+              id: "da0lcl15",
               defaultMessage:
-                "{count, plural, one {# change will go live {time} ({timeZone}). You can reschedule, publish early, or put them back in Proof any time.} other {# changes will go live {time} ({timeZone}). You can reschedule, publish early, or put them back in Proof any time.}}",
+                "{count, plural, one {# change will go live {time} ({timeZone}).} other {# changes will go live {time} ({timeZone}).}} Later edits wait for the next publish. You can reschedule, publish early, or unschedule any time.",
             },
             { count: created.files.length, time: formatScheduledTime(created.scheduledAt, tz), timeZone: tz },
           ),
@@ -523,9 +522,9 @@ export function PublishDialog({ siteId, open, onClose }: PublishDialogProps) {
                     : /* i18n: Under the date and time fields when scheduling in the Publish dialog, when the chosen time has passed. */ intl.formatMessage({ id: "sk023402", defaultMessage: "Choose a date and time in the future." })}
                 </p>
                 <p className="publish-schedule__note">
-                  {/* i18n: In the Publish dialog when scheduling. The draft is the changes not yet published. */ intl.formatMessage({
-                    id: "x08ww1d4",
-                    defaultMessage: "Scheduled changes are held safely outside your draft so you can keep editing and publishing other pages right away.",
+                  {/* i18n: In the Publish dialog when scheduling. Each change goes live as it is now; edits made after scheduling wait in Proof for the next publish. */ intl.formatMessage({
+                    id: "ds5izyt2",
+                    defaultMessage: "Each goes live as it was when you scheduled it. Later edits wait for the next publish.",
                   })}
                 </p>
                 {online ? (

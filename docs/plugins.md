@@ -786,6 +786,15 @@ export interface PluginHooks {
   publish result carries the warnings too (`warnings`).
   A `beforePublish` that throws or takes longer than 30 seconds is reported
   and the publish goes ahead — only a refusal stops it.
+- When a scheduled release goes live, `beforePublish` judges the release as
+  it was scheduled, not the files as they are now. `changes` lists its files.
+  `ctx.site`'s `readFile`, `readEntry`, `diff`, `changes` and `pendingPaths`
+  answer from the release: its files, and the changes it makes. Every other
+  read, such as `validate`, `listEntries`, `listFiles` and `readConfig`,
+  reads the site as it is now, with any edit made since the release was
+  scheduled. A refusal fails the release with the same sentence, shown on it
+  in Proof. Warnings have no one to read them then, so they aren't shown.
+  Once the release is live, `afterPublish` gets the same `ctx.site`.
 - `afterPublish`, `afterDeploy` and `onSubmission` run after the fact, in the
   background, one after another, each with a 60-second limit. A failure is
   logged against the plugin (secrets cut out) and changes nothing that

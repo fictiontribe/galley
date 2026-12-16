@@ -49,6 +49,7 @@ export async function scheduleCommand(argv: string[], io: Io): Promise<number> {
     const canPublishSchedule = runDue && existsSync(join(home, STATE_FILE)) ? creatorMayPublish((await openPeople(home)).people) : undefined;
     const schedules = createScheduleService({
       home,
+      store: engine.scheduleStore,
       settings: engine.settings,
       events: engine.events,
       ...(canPublishSchedule ? { canPublishSchedule } : {}),

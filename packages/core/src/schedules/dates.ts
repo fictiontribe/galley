@@ -1,3 +1,4 @@
+import { currentLanguage } from "../messages/language";
 import { say, type Said } from "../messages/said";
 /**
  * Content entry date/time matching for scheduled publishing (`publishAt` /
@@ -61,4 +62,21 @@ export function normalizeFutureSchedule(scheduledAt: string, now: Date = new Dat
     return { ok: false, message: say({ id: "xkehazpc", defaultMessage: "Pick a time at least a minute in the future." }) };
   }
   return { ok: true, iso: new Date(ms).toISOString() };
+}
+
+/**
+ * When a release goes live, for a sentence that names it: in the zone it was
+ * scheduled in and the language of whoever reads it, with the zone's name
+ * ("Wednesday, December 2 at 4:00 AM PST").
+ */
+export function releaseTime(release: { scheduledAt: string; timezone?: string }): string {
+  const options: Intl.DateTimeFormatOptions = { weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" };
+  const at = new Date(release.scheduledAt);
+
+  try {
+    return new Intl.DateTimeFormat(currentLanguage(), { ...options, timeZone: release.timezone || "UTC" }).format(at);
+  } catch {
+    // A zone this runtime doesn't know.
+    return new Intl.DateTimeFormat(currentLanguage(), { ...options, timeZone: "UTC" }).format(at);
+  }
 }

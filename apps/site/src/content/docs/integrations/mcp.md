@@ -714,7 +714,7 @@ Read one form's full definition: its fields, types, options, validation rules, c
 
 *read-only*
 
-Show everything that has changed since the last publish — the proof. For each file: its title, whether it is new, changed or removed, a one-line summary, and for pages and posts every field that changed with its value before → after. This is what the person would review before publishing: use it to tell them, in plain words, what is about to go live. Results are paged: pass offset for more. get_diff shows one file's exact lines.
+Show everything that has changed since the last publish: the proof. For each file: its title, whether it is new, changed or removed, a one-line summary, and for pages and posts every field that changed with its value before → after. This is what the person would review before publishing: use it to tell them, in plain words, what is about to go live. Results are paged: pass offset for more. get_diff shows one file's exact lines. Files in a scheduled release are listed apart under held, with when the release goes live and whether the file changed since it was scheduled. Publish and discard leave them alone, and a later edit to one waits for the next publish after the release.
 
 | Argument | Type | Required | Meaning |
 | --- | --- | --- | --- |
@@ -786,7 +786,7 @@ Undo one published version by publishing a new version that reverses it (history
 
 *read-only*
 
-List scheduled publishes for the site — upcoming, publishing, published, failed or cancelled — with each release's id, scheduled timestamp, message, state and file list.
+List scheduled publishes for the site (upcoming, publishing, published, failed or cancelled), with each release's id, scheduled timestamp, message, state and file list. Once a release has run, it also has its version, pull request address, error and details when there are any.
 
 | Argument | Type | Required | Meaning |
 | --- | --- | --- | --- |
@@ -796,7 +796,7 @@ List scheduled publishes for the site — upcoming, publishing, published, faile
 
 *writes* · not listed with publishing turned off
 
-Schedule pending changes (or specific pending files) to publish automatically at a future ISO-8601 date-time. By default the scheduled files are sealed and held out of the working tree so other changes can still be published immediately. Call this only when the person has asked to schedule a publish.
+Schedule pending changes (or specific pending files) to publish automatically at a future ISO-8601 date-time. The files stay as they are, and the release goes live as they were when it was scheduled. Later edits to them wait for the next publish, and other changes can still be published now. Call this only when the person has asked to schedule a publish.
 
 | Argument | Type | Required | Meaning |
 | --- | --- | --- | --- |
@@ -805,18 +805,18 @@ Schedule pending changes (or specific pending files) to publish automatically at
 | `paths` | list of string | no | Schedule only these pending files (as get_changes lists them). Leave out to schedule every pending change. |
 | `timezone` | string | no | Optional IANA timezone for display, e.g. "America/Los_Angeles". |
 | `deployAfterPublish` | boolean | no | Also trigger a deploy after publishing when hosting is configured. |
-| `holdOutOfWorkingTree` | boolean | no | Restore scheduled files in the working tree back to HEAD so other changes can still be published immediately. Default true. |
+| `holdOutOfWorkingTree` | boolean | no | Ignored. Kept so older clients still work: scheduling never changes a file. |
 
 #### `cancel_schedule` — Cancel a scheduled publish
 
 *destructive, idempotent* · not listed with publishing turned off
 
-Cancel a pending scheduled publish by its id (from list_schedules). By default the sealed changes are restored back to the working tree so they reappear as pending changes in Proof.
+Cancel a pending scheduled publish by its id (from list_schedules). No file is written: Proof keeps its files as they are now. The one exception is a file of a release saved by an earlier version of the app that isn't in Proof: it is put back there, and cancelling is refused, naming the file, when other changes wait in it.
 
 | Argument | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `id` | string | yes | The scheduled release id from list_schedules. |
-| `restoreToProof` | boolean | no | Restore the sealed files back into the working tree so they reappear in Proof. Default true. |
+| `restoreToProof` | boolean | no | Ignored. Kept so older clients still work. |
 
 ### Preview
 

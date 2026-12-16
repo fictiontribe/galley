@@ -1,7 +1,7 @@
 ---
 title: Schedule a publish
 navTitle: Schedule a publish
-description: Pick a future date and time in the Publish window, keep editing other pages while scheduled releases wait safely outside Proof, or filter future-dated posts automatically with @galleycms/astro.
+description: Pick a future date and time in the Publish window. A scheduled release goes live as it was when you scheduled it, and later edits wait in Proof. Or filter future-dated posts automatically with @galleycms/astro.
 group: editing
 order: 7.5
 ---
@@ -18,21 +18,33 @@ For people who edit a site. You can publish changes straight away or choose a fu
 6. If the site is connected to Cloudflare or Vercel, leave **Deploy automatically after publishing** ticked so the live site rebuilds as soon as the release commits.
 7. Press **Schedule 3 changes** (the number is yours).
 
-Galley seals the chosen files into a scheduled release and restores those files in your working copy to the last published version. That way, Proof stays clear and you can keep editing and publishing other pages immediately without accidentally shipping your scheduled release early.
+Galley seals the chosen files into a scheduled release, as they are at that moment. Your files stay as they are. In Proof they move from the list of changes to the **Scheduled** list, so you can keep editing and publishing other pages without sending the release out early.
+
+## Edit a scheduled page
+
+You can keep editing a page after you schedule it. The release still goes live as it was when you scheduled it, and your later edit waits in Proof for the next publish. Proof marks the release **Changed since it was scheduled**, and marks the file too when you open the release's file list, so you see it before its time. To put your latest edit live at that time instead, unschedule the release and schedule it again.
+
+While a release is scheduled, its files are its own. **Publish** and **Discard all** leave them alone, and publishing or discarding one of them by itself is refused with the release's time. **Undo this publish** and **Get the latest** stop too when they would change a scheduled file. Unschedule the release first, or use **Publish now** on it.
 
 ## Manage scheduled releases
 
 Upcoming scheduled releases appear in a **Scheduled** section on both **Proof** (even when no draft changes are waiting) and **Version history**. Each release shows its note, local publish time and timezone, author, and the list of included files.
 
-- **Publish now** — commits and publishes the scheduled release immediately instead of waiting.
-- **Reschedule** — opens a dialog to pick a new future date and time.
-- **Put back in Proof** — cancels the scheduled release and restores its sealed files into Proof as ordinary pending changes so you can keep editing them.
+- **Publish now** puts the release live straight away, as it was when you scheduled it.
+- **Reschedule** opens a dialog to pick a new future date and time.
+- **Unschedule** cancels the release. Its changes, with any edits you made since, wait in Proof as ordinary changes. A release saved by an earlier version of Galley may have a file that isn't in Proof. Unschedule puts it back there, and if other changes wait in that file, it says so and changes nothing.
 
-A release that couldn't be published shows **Failed**, with the reason under it, and its first button reads **Try again**. If the changes were published but the deploy after them failed, the release shows **Not live yet**. Its changes are in Version history, but the live site wasn't updated. **Try again** then runs only the deploy, and the release can't be rescheduled or put back in Proof. A release that was publishing when the editor stopped or restarted shows as failed too, ready to try again. If its changes had already been published, it shows as published instead, or as **Not live yet** when it was still to be deployed.
+A release that couldn't be published shows **Failed**, with the reason under it, and its first button reads **Try again**. If the changes were published but the deploy after them failed, the release shows **Not live yet**. Its changes are in Version history, but the live site wasn't updated. **Try again** then runs only the deploy, and the release can't be rescheduled or unscheduled.
+
+A release that was going live when the editor stopped shows as failed too, ready to try again. A running editor settles it at its next check, and one that starts again does so as it starts. If its changes had already been published, it shows as published instead, or as **Not live yet** when it was still to be deployed. When it was going live on another computer, the release is settled 15 minutes after that computer last showed it was still at work, which it does every minute while a release goes live.
 
 ## How due releases publish
 
-When a Galley server (local or hosted) is running, a background scheduler checks for due releases every 15 seconds. When a release's time arrives, Galley writes only that release's sealed files, commits and pushes them, triggers a production deploy when configured, and leaves any unrelated edits waiting in Proof untouched.
+When a Galley server (local or hosted) is running, a background scheduler checks for due releases every 15 seconds. When a release's time arrives, Galley publishes that release's files as they were when you scheduled them, and nothing else. It never writes over the files you're editing: edits made since, and every other change in Proof, keep waiting. Then it deploys the site when the release is set to.
+
+If someone published one of the release's files after you scheduled it, the release doesn't go live, so their version isn't written over. It shows **Failed** with the reason.
+
+On a site set to **Send for review**, a release is sent for review at its time instead: a pull request of its own, with the files as they were scheduled. Nothing goes live until a developer approves it, and Galley runs no deploy for it.
 
 You can also inspect or run due releases from the terminal or CI:
 

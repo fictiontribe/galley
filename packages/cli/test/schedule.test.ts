@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -95,6 +95,57 @@ describe("galley schedule", () => {
     expect(ran.ran[0]!.state).toBe("published");
     expect(ran.ran[0]!.commit).toBeTruthy();
     expect(readFileSync(join(root, target), "utf8")).toBe(updatedText);
+  }, 30_000);
+
+  it("--run-due upgrades, then fires", async () => {
+    const root = join(tmp, "site-earlier");
+    const home = join(tmp, "home-earlier");
+
+    cpSync(starter, root, { recursive: true, filter: (src) => !["node_modules", ".astro", "dist"].includes(basename(src)) });
+    const git = (...args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8" });
+
+    git("init", "-q");
+    git("symbolic-ref", "HEAD", "refs/heads/main");
+    git("config", "user.name", "CLI Schedule Test");
+    git("config", "user.email", "cli-sched@example.invalid");
+    git("add", "-A");
+    // Published before the release below was made, as an earlier version's release always was.
+    execFileSync("git", ["commit", "-q", "-m", "Initial"], { cwd: root, env: { ...process.env, GIT_AUTHOR_DATE: "2019-12-31T00:00:00Z", GIT_COMMITTER_DATE: "2019-12-31T00:00:00Z" } });
+    const target = "src/content/pages/about.md";
+    const scheduled = `${readFileSync(join(root, target), "utf8")}\nScheduled by an earlier version.\n`;
+    const engine = await openSingleSite({ root, home, watch: false });
+    const siteId = engine.site.id;
+
+    await engine.dispose();
+    // As an earlier version left it: the file taken out of the working copy until its time, its bytes in the list.
+    const file = join(home, "schedules", `${siteId}.json`);
+    const release = {
+      id: "sched-earlier",
+      siteId,
+      createdAt: "2020-01-01T00:00:00.000Z",
+      scheduledAt: "2020-01-02T00:00:00.000Z",
+      message: "Earlier release",
+      author: { name: "Maya Editor", email: "maya@example.org" },
+      deployAfterPublish: false,
+      state: "scheduled",
+      files: [{ path: target, status: "modified", contentBase64: Buffer.from(scheduled).toString("base64") }],
+    };
+
+    mkdirSync(join(home, "schedules"), { recursive: true });
+    writeFileSync(file, JSON.stringify({ version: 1, schedules: [release] }));
+    const listIo = testIo(home, tmp);
+
+    expect(await main(["schedule", root, "--list", "--json"], listIo)).toBe(0);
+    expect(JSON.parse(listIo.stdout.join("\n"))).toMatchObject({ items: [{ id: "sched-earlier", state: "scheduled" }] });
+    expect(JSON.parse(readFileSync(file, "utf8"))).toMatchObject({ version: 1 });
+    const runIo = testIo(home, tmp);
+
+    expect(await main(["schedule", root, "--run-due", "--json"], runIo)).toBe(0);
+    expect(JSON.parse(runIo.stdout.join("\n"))).toMatchObject({ ran: [{ id: "sched-earlier", state: "published" }] });
+    expect(JSON.parse(readFileSync(file, "utf8"))).toMatchObject({ version: 2 });
+    expect(git("show", `HEAD:${target}`)).toBe(scheduled);
+    expect(readFileSync(join(root, target), "utf8")).toBe(scheduled);
+    expect(git("status", "--porcelain").trim()).toBe("");
   }, 30_000);
 
   it("refuses with --run-due a release whose account may no longer publish, as the server does", async () => {

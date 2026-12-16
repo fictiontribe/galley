@@ -789,6 +789,25 @@ export interface ChangeSet {
   storeUploads?: MediaItem[];
   /** Set when the uploads in a media store couldn't be looked up just now: one sentence. */
   storeUploadsProblem?: string;
+  /**
+   * Every path a scheduled release holds, pending or not: it goes live with
+   * its release, and nothing else publishes or discards it. Held paths are
+   * left out of `files` and `totals`. Absent when nothing is held.
+   */
+  held?: HeldChange[];
+  /** Set when the scheduled releases couldn't be read just now, in one sentence; `files` then lists every pending path. */
+  heldProblem?: string;
+}
+
+/** A path a scheduled release holds. `changed`: the working file is no longer the one the release will put live. */
+export interface HeldChange {
+  path: string;
+  releaseId: string;
+  /** ISO-8601 UTC, when the release goes live. */
+  scheduledAt: string;
+  /** The zone the release was scheduled in, for saying its time. */
+  timezone?: string;
+  changed: boolean;
 }
 
 export interface DiffLine {
@@ -870,6 +889,16 @@ export interface PublishCheck {
   /** The first plugin that would stop this publish, and why; null when none would. */
   refusal: PublishWarning | null;
 }
+
+/**
+ * What stops a version going live, in words for the person and for
+ * "Technical details"; null when nothing does. `view` is the site as the
+ * version has it, read-only; `changes` what putting it live changes.
+ */
+export type VersionCheck = (view: SiteService, changes: ChangeSet) => Promise<{ sentence: string; detail: string } | null>;
+
+/** A version put live, or why not: `stopped` when a check stopped it, before anything was built. */
+export type SiteVersionResult = import("./workspace/commit-version").CommitVersionResult | { ok: false; reason: "stopped"; sentence: string; detail: string };
 
 export interface HistoryEntry {
   commit: string;
@@ -2339,6 +2368,17 @@ export interface SiteService {
   readBase(path: string): Promise<Uint8Array | null>;
   discard(paths?: string[]): Promise<ChangeSet>;
   publish(request?: PublishRequest): Promise<PublishResult>;
+  /**
+   * Puts a version's bytes live as the next published version, leaving the
+   * working copy as it is (workspace/commit-version.ts; on a site that sends
+   * for review, a file still exactly as sent goes back to the published
+   * one, as Send for review does), recorded under the
+   * `author` the version names, as Publish records a person. What runs
+   * after a publish (deploying, the media store) runs when it published
+   * something. A scheduled release goes live through here. `check` judges
+   * the version first, with no lock held.
+   */
+  publishVersion(request: import("./workspace/commit-version").VersionRequest, check?: VersionCheck): Promise<SiteVersionResult>;
   /**
    * Send versions that were published on this computer but have not reached
    * the remote yet (a publish whose push failed). `ok: true, pushed: false`

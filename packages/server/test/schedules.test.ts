@@ -89,7 +89,7 @@ describe("scheduled publishing HTTP routes", () => {
     expect(roleMayCall("owner", "POST /api/sites/:siteId/schedules/workflow")).toBe(true);
   });
 
-  it("supports create, list, reschedule, cancel-and-restore, publish-now, and workflow setup", async () => {
+  it("supports create, list, reschedule, unschedule, publish-now, and workflow setup", async () => {
     const empty = await api<{ items: ScheduledRelease[] }>("GET", `/api/sites/${siteId}/schedules`);
 
     expect(empty.status).toBe(200);
@@ -128,9 +128,7 @@ describe("scheduled publishing HTTP routes", () => {
     expect(patched.body.message).toBe("Spring update v2");
     expect(patched.body.files.every((f) => f.contentBase64 === undefined)).toBe(true);
 
-    const cancelled = await api<ScheduledRelease>("POST", `/api/sites/${siteId}/schedules/${created.body.id}/cancel`, {
-      restoreToProof: true,
-    });
+    const cancelled = await api<ScheduledRelease>("POST", `/api/sites/${siteId}/schedules/${created.body.id}/cancel`, {});
 
     expect(cancelled.status).toBe(200);
     expect(cancelled.body.state).toBe("cancelled");
@@ -173,6 +171,44 @@ describe("scheduled publishing HTTP routes", () => {
     const again = await api<ScheduledRelease>("POST", `/api/sites/${siteId}/schedules/${created.body.id}/run`);
 
     expect(again.body).toMatchObject({ state: "failed", failedStep: "deploy", error: "This site isn't set up to go online yet. Choose a host first." });
+  });
+
+  it("never shows which process is taking a release live", async () => {
+    const target = "src/content/pages/services.md";
+
+    writeFileSync(join(siteRoot, target), `${readFileSync(join(siteRoot, target), "utf8")}\nGoing live elsewhere.\n`, "utf8");
+    const created = await api<ScheduledRelease>("POST", `/api/sites/${siteId}/schedules`, { paths: [target], scheduledAt: new Date(Date.now() + 86_400_000).toISOString() });
+    const file = join(tmp, "home", "schedules", `${siteId}.json`);
+    const stored = JSON.parse(readFileSync(file, "utf8")) as { schedules: Array<Record<string, unknown>> };
+
+    // On another machine, so this server takes it for running and leaves it publishing.
+    Object.assign(stored.schedules.find((item) => item.id === created.body.id)!, { state: "publishing", claimedBy: { id: "a claim made elsewhere", pid: 4242, hostname: "another-machine.invalid", space: null, claimedAt: new Date().toISOString() } });
+    writeFileSync(file, JSON.stringify(stored), "utf8");
+    const listed = await api<{ items: ScheduledRelease[] }>("GET", `/api/sites/${siteId}/schedules`);
+    const going = listed.body.items.find((item) => item.id === created.body.id);
+
+    expect(going?.state).toBe("publishing");
+    expect(going).not.toHaveProperty("claimedBy");
+  });
+
+  it("accepts the old fields as no-ops", async () => {
+    const target = "src/content/pages/pricing.md";
+    const edited = `${readFileSync(join(siteRoot, target), "utf8")}\nOld client copy.\n`;
+
+    for (const value of [true, false]) {
+      writeFileSync(join(siteRoot, target), edited, "utf8");
+      const created = await api<ScheduledRelease>("POST", `/api/sites/${siteId}/schedules`, { paths: [target], scheduledAt: new Date(Date.now() + 86_400_000).toISOString(), holdOutOfWorkingTree: value });
+
+      expect(created.status).toBe(200);
+      expect(readFileSync(join(siteRoot, target), "utf8")).toBe(edited);
+      const later = `${edited}Later, with ${value}.\n`;
+
+      writeFileSync(join(siteRoot, target), later, "utf8");
+      const cancelled = await api<ScheduledRelease>("POST", `/api/sites/${siteId}/schedules/${created.body.id}/cancel`, { restoreToProof: value });
+
+      expect(cancelled.body.state).toBe("cancelled");
+      expect(readFileSync(join(siteRoot, target), "utf8")).toBe(later);
+    }
   });
 });
 

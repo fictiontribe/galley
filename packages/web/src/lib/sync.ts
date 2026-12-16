@@ -84,9 +84,10 @@ export function startSync(): void {
     void settleChanges(event.siteId);
   });
 
-  // A scheduled release was made or changed state, here or by the server's scheduler on its own.
+  // A scheduled release was made or changed state, here or by the server's scheduler on its own. What it holds leaves or joins Proof's list.
   subscribe("schedules.updated", (event) => {
     invalidate(keys.schedules(event.siteId));
+    if (useChanges.getState().siteId === event.siteId) void useChanges.getState().refresh();
   });
 
   subscribe("site.updated", (event) => {

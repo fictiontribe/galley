@@ -44,7 +44,7 @@ export interface Services {
   visibility?: VisibilityService;
   /** Languages & translations. Absent: the routes build one from `settings` and `events` on first use. */
   i18n?: I18nService;
-  /** Scheduled releases. Absent: the routes build one from `registry`, `settings` and `events` on first use. */
+  /** Scheduled releases. Absent: the schedule routes say they aren't available. */
   schedules?: ScheduleService;
   /** Bringing a WordPress site over. Absent: the import routes keep their state in a folder of their own. */
   imports?: ImportService;

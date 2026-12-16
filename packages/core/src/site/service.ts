@@ -66,6 +66,7 @@ import {
   createPreviewController,
   createWorkspace,
   forgetPreviewSaves,
+  git,
   isBinary,
   isMediaFile,
   listMedia,
@@ -91,13 +92,16 @@ import { currentScope, isSiteSettingsPath, outsideAnyPerson, requireBuildMode, r
 import type { AccountRole } from "../install/accounts";
 import { levelFor, SITE_METHOD_ACCESS, SITE_SETTINGS_RECORDS, siteMethodLevel, type GuardedSiteMethod } from "../install/route-access";
 import { applyRecord, RECORD_SETTINGS, type SettingsRecord } from "./settings-records";
+import { createReleases, judgeVersion, RELEASES, withHeld } from "./releases";
+import { heldInTheWay, type HoldingRelease } from "../schedules/held";
+import { asPublishResult } from "../workspace/commit-version";
 import { readOnly } from "./read-only";
 import { createEnricher, describeChanges, sortChanges } from "./enrich";
 import { shapesModel } from "./model-files";
 import { resolvePublishConfig, type PublishFacts } from "./publish-config";
 import { createKeyedLock, folderName, prettifyName } from "./util";
 import { isStoreAddress, type SiteMediaRouter } from "../media-storage/router";
-import { mayBeShown } from "../workspace/policy";
+import { guardVersionPaths, mayBeShown } from "../workspace/policy";
 import { english, say, type Said } from "../messages/said";
 import { inSharedLanguage, speak } from "../messages/language";
 
@@ -209,6 +213,8 @@ export interface SiteDeps {
   addLockfile?: boolean;
   /** Optional lifecycle hooks for an embedding program. */
   hooks?: SiteHooks;
+  /** The paths scheduled releases hold now (schedules/claims.ts heldIn). Absent: nothing is held. */
+  held?: () => Promise<Map<string, HoldingRelease>>;
 }
 
 /** What the registry reads without awaiting anything, so listing sites stays instant. */
@@ -338,6 +344,20 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
     }
   };
 
+  /** The paths releases held when last read, left out of the count of waiting changes. Empty when they couldn't be read, so every change counts, as Proof lists them. */
+  let releaseHeld: ReadonlySet<string> = new Set();
+  const readHolds = deps.held;
+  const releaseHolds = readHolds
+    ? async () => {
+        releaseHeld = new Set();
+        const holders = await readHolds();
+
+        releaseHeld = new Set(holders.keys());
+        return holders;
+      }
+    : undefined;
+  const waiting = () => workspace.pendingPaths().filter((path) => !releaseHeld.has(path)).length;
+
   const actorNow = (): SiteActor => currentScope() ?? { kind: "outside" };
   const notifyActivity = (notice: Omit<SiteActivityNotice, "siteId">) => {
     try {
@@ -352,6 +372,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
     author: () => author,
     ...(deps.authorLayers ? { authorLayers: () => layers } : {}),
     watch: deps.watch !== false,
+    ...(releaseHolds ? { held: releaseHolds } : {}),
     ...(deps.hooks?.onFileWrite
       ? {
           onFileWrite: (write) => {
@@ -624,8 +645,9 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
     return { path: normalized, collection };
   }
 
-  async function entryFromText(path: string, raw: string): Promise<Entry> {
-    const info = await workspace.stat(path);
+  /** `onDisk`: `raw` is the working file's text, so the parse cache may keep it. Otherwise (a version's text) nothing is cached. */
+  async function entryFromText(path: string, raw: string, onDisk = true): Promise<Entry> {
+    const info = onDisk ? await workspace.stat(path) : null;
 
     // The parse cache keys on mtime and size; recording what we just wrote
     // makes the next listing skip a re-parse and never serve the old text.
@@ -1045,12 +1067,13 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
         framework: model.framework,
         ...(facts.branch ? { branch: facts.branch } : {}),
         ...(facts.remoteUrl ? { remoteUrl: redactRemoteUrl(facts.remoteUrl) } : {}),
-        pendingChanges: workspace.pendingPaths().length,
+        pendingChanges: waiting(),
       };
     },
 
     async summary(): Promise<SiteSummary> {
       await settled();
+      await releaseHolds?.().catch(() => undefined);
       const snap = service.snapshot();
 
       return {
@@ -1071,7 +1094,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
       return {
         ...summary,
         // gitStatus refreshed the status cache; count from it.
-        pendingChanges: workspace.pendingPaths().length,
+        pendingChanges: waiting(),
         model,
         git,
         hasConfig,
@@ -1388,7 +1411,8 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
     // ── proof & publish
 
     async changes(): Promise<ChangeSet> {
-      const changes = sortChanges(await workspace.changes(createEnricher(() => model)));
+      const pending = sortChanges(await workspace.changes(createEnricher(() => model)));
+      const changes = releaseHolds ? await withHeld(pending, releaseHolds, git(root), root) : pending;
       // Uploads to a media store since the last publish: never in a commit, but part of what is pending.
       let problem: string | null = null;
       const storeUploads = deps.media
@@ -1420,7 +1444,13 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
 
     async discard(paths) {
       const actor = actorNow();
-      const targets = paths ? [...new Set(paths.map((p) => normalizeRepoPath(p)))] : workspace.pendingPaths();
+      // Read before the guards, so neither a guard nor an observer is told of a held path: naming one is refused, and discarding everything leaves them alone.
+      const held = releaseHolds ? await releaseHolds() : null;
+      const named = paths ? [...new Set(paths.map((p) => normalizeRepoPath(p)))] : null;
+      const holding = named?.filter((path) => held?.has(path)).sort() ?? [];
+
+      if (held && holding.length > 0) throw new GalleyError("conflict", heldInTheWay("discard", holding, held));
+      const targets = named ?? workspace.pendingPaths().filter((path) => !held?.has(path));
 
       if (deps.hooks?.beforeDiscard && targets.length > 0) {
         const refusal = await deps.hooks.beforeDiscard({ siteId: deps.id, paths: targets, actor });
@@ -1477,6 +1507,44 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
           ...(result?.files ? { paths: result.files } : {}),
           ...(result?.commit ? { commit: result.commit } : {}),
           ...(failed || answeredFailed(result) ? { failed: true } : {}),
+        });
+      }
+    },
+
+    async publishVersion(request, check) {
+      const actor = actorNow();
+      const paths = request.files.map((file) => file.path);
+
+      notifyActivity({ kind: "publish", phase: "start", actor, paths });
+      let failed = false;
+      let result: Awaited<ReturnType<SiteService["publishVersion"]>> | undefined;
+
+      try {
+        await refreshAuthor();
+        await enqueue(async () => {
+          await refreshPublish();
+        });
+        if (check) {
+          guardVersionPaths(paths.map((path) => normalizeRepoPath(path)), model.writable);
+          const reading = { repo: git(root), enrich: createEnricher(() => model), entryOf: (path: string, text: string) => entryFromText(requireCollection(path).path, text, false) };
+          const stopped = await judgeVersion(service, request.files, check, reading);
+
+          if (stopped) return (result = stopped);
+        }
+        result = await workspace.commitVersion(request, model.publish);
+        if (result.ok && !result.unchanged) afterPublish(asPublishResult(result));
+        return result;
+      } catch (error) {
+        failed = true;
+        throw error;
+      } finally {
+        notifyActivity({
+          kind: "publish",
+          phase: "end",
+          actor,
+          paths: result?.ok ? result.files : paths,
+          ...(result?.ok ? { commit: result.commit } : {}),
+          ...(failed || (result && !result.ok) ? { failed: true } : {}),
         });
       }
     },
@@ -1711,6 +1779,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
 
   // Configurable and writable: the wrappers sites are handed out in (plugin hooks, a plugin's scoped site) are proxies, which may only bind it then.
   Object.defineProperty(service, RECORD_SETTINGS, { value: record, enumerable: false, configurable: true, writable: true });
+  Object.defineProperty(service, RELEASES, { value: createReleases(workspace, git(root)), enumerable: false, configurable: true, writable: true });
 
   // Publishing and the rest of SITE_METHOD_ACCESS: checked here, once, for every caller of the site.
   for (const method of Object.keys(SITE_METHOD_ACCESS) as GuardedSiteMethod[]) {

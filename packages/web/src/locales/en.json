@@ -727,13 +727,6 @@
       "src/features/proof/PublishDialog.tsx"
     ]
   },
-  "ahmpnc6t": {
-    "message": "{count, plural, one {# change will go live {time} ({timeZone}). You can reschedule, publish early, or put them back in Proof any time.} other {# changes will go live {time} ({timeZone}). You can reschedule, publish early, or put them back in Proof any time.}}",
-    "description": "In the Publish dialog under “Scheduled.”. {count} is how many changes the release holds; {time} is the day and time it publishes, in the viewer's own format (for example “Tue, Dec 2, 9:00 AM”); {timeZone} is the time zone's name (for example “Europe/London”).",
-    "files": [
-      "src/features/proof/PublishDialog.tsx"
-    ]
-  },
   "ahqtnvj9": {
     "message": "No referring domains returned in this snapshot.",
     "description": "Search & AI's Backlinks tab when the search data had no referring domains. A snapshot is the search data as fetched at one time.",
@@ -774,13 +767,6 @@
     "description": "Confirm button that deletes the account of someone who signed in through the identity provider. {name} is their name or e-mail. Keep it short.",
     "files": [
       "src/features/accounts/People.tsx"
-    ]
-  },
-  "aip5ns8j": {
-    "message": "Put back in Proof",
-    "description": "Toast title after a scheduled release was cancelled and its changes went back to waiting in Proof.",
-    "files": [
-      "src/features/proof/ScheduledList.tsx"
     ]
   },
   "aiubylsf": {
@@ -2825,6 +2811,13 @@
     "description": "Switch in the step “What it will be handed”: give the hosted editor the address of the site's code repository (on GitHub or the like). Keep it short.",
     "files": [
       "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
+  "bpwdpbpl": {
+    "message": "Unscheduling…",
+    "description": "The Unschedule button on a scheduled release while it is unscheduled. Short.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
     ]
   },
   "bq1gj96c": {
@@ -5305,6 +5298,13 @@
       "src/features/scripts/ConsentCard.tsx"
     ]
   },
+  "da0lcl15": {
+    "message": "{count, plural, one {# change will go live {time} ({timeZone}).} other {# changes will go live {time} ({timeZone}).}} Later edits wait for the next publish. You can reschedule, publish early, or unschedule any time.",
+    "description": "In the Publish dialog under “Scheduled.”. {count} is how many changes the release holds; {time} is the day and time it publishes, in the viewer's own format (for example “Tue, Dec 2, 9:00 AM”); {timeZone} is the time zone's name (for example “Europe/London”).",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
   "da7tut9n": {
     "message": "Check this site’s AI settings in Galley Cloud.",
     "description": "Under “Video generation isn’t currently available for this site.” Galley Cloud is a product name.",
@@ -6103,6 +6103,13 @@
       "src/features/plugins/PluginSettings.tsx"
     ]
   },
+  "ds5izyt2": {
+    "message": "Each goes live as it was when you scheduled it. Later edits wait for the next publish.",
+    "description": "In the Publish dialog when scheduling. Each change goes live as it is now; edits made after scheduling wait in Proof for the next publish.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
   "ds8xttfq": {
     "message": "Take them off Cloudflare…",
     "description": "Set the redirects on Cloudflare dialog: link-style button that asks before removing the redirects this app set on Cloudflare.",
@@ -6367,6 +6374,13 @@
     "description": "Error under an address field in the dialog “Host the editor online” when it is longer than a domain name may be. The live comparison is the hosted editor's third address.",
     "files": [
       "src/features/hosting/logic.ts"
+    ]
+  },
+  "dxah1lys": {
+    "message": "Unscheduled",
+    "description": "Toast title after a scheduled release was unscheduled: it won't go live.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
     ]
   },
   "dxfov1me": {
@@ -7200,6 +7214,13 @@
     "description": "Toast title after Put back on a page's main text on Proof, when nothing differed.",
     "files": [
       "src/features/proof/WhatChanged.tsx"
+    ]
+  },
+  "eglblss3": {
+    "message": "Couldn’t unschedule",
+    "description": "Toast title when unscheduling a scheduled release failed.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
     ]
   },
   "eglo74ug": {
@@ -14427,6 +14448,13 @@
       "src/features/scripts/ConsentCard.tsx"
     ]
   },
+  "iokoc9lj": {
+    "message": "Changed since it was scheduled",
+    "description": "Beside a scheduled release, and beside one of its files: the file was edited after the release was scheduled. The release still goes live as it was; the edit waits in Proof. Short.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
+    ]
+  },
   "ioson2f4": {
     "message": "{reason} Nothing was added.",
     "description": "Error text in the New entry dialog. {reason} is why, a sentence of its own from the server.",
@@ -15631,6 +15659,13 @@
       "src/features/forms/inspector/FormSettings.tsx"
     ]
   },
+  "jhpm03lq": {
+    "message": "Each goes live as it was when you scheduled it. Later edits wait for the next publish.",
+    "description": "Beside the heading of the scheduled releases on Proof. Each release goes live with its files as they were when it was scheduled; edits made since wait in Proof.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
+    ]
+  },
   "jhsi99co": {
     "message": "Not covered yet",
     "description": "Search & AI's keyword explorer, when none of the site's pages covers the query.",
@@ -16189,13 +16224,6 @@
     "description": "Under the translate dialog's title. Translation Memory (saved translations, reused for free) and Proof (the screen of changes waiting to be published) are glossary terms.",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
-    ]
-  },
-  "jsy6nycp": {
-    "message": "Restoring…",
-    "description": "The Put back in Proof button on a scheduled release while its changes go back. Short.",
-    "files": [
-      "src/features/proof/ScheduledList.tsx"
     ]
   },
   "jt7nld9l": {
@@ -21133,13 +21161,6 @@
       "src/features/redirects/WhereCard.tsx"
     ]
   },
-  "mqaueo3k": {
-    "message": "Couldn’t cancel scheduled release",
-    "description": "Toast title when putting a scheduled release back in Proof failed.",
-    "files": [
-      "src/features/proof/ScheduledList.tsx"
-    ]
-  },
   "mqdthf2f": {
     "message": "Leave out",
     "description": "Brand screen button on a file added to the brand: don't read it for the brand, but keep it. Short.",
@@ -22897,6 +22918,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "nvw7a9t6": {
+    "message": "Unschedule",
+    "description": "Button on a scheduled release: it won't go live at its time, and its files are left as they are, waiting in Proof. Short.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
+    ]
+  },
   "nvzcztay": {
     "message": "Results",
     "description": "Screen reader name of the command palette's list of results.",
@@ -23770,13 +23798,6 @@
     "description": "Status bar: when the site was last published. {date} is a date and time, such as “12 Mar, 14:05”.",
     "files": [
       "src/app/StatusBar.tsx"
-    ]
-  },
-  "ocx0i5id": {
-    "message": "Put back in Proof",
-    "description": "Button on a scheduled release that cancels it and puts its changes back to waiting in Proof. Short.",
-    "files": [
-      "src/features/proof/ScheduledList.tsx"
     ]
   },
   "ocynnorn": {
@@ -24906,13 +24927,6 @@
       "src/features/accounts/CompleteAccount.tsx"
     ]
   },
-  "p25qnkhi": {
-    "message": "“{note}” is back in Proof as pending changes.",
-    "description": "Toast body under “Put back in Proof”. {note} is the release's note, as written.",
-    "files": [
-      "src/features/proof/ScheduledList.tsx"
-    ]
-  },
   "p26pk3w7": {
     "message": "Nothing in the directory matches “{query}”. You can generate a bespoke plugin for it in seconds with AI.",
     "description": "Under \"No matching plugins yet.\" in the Plugins screen's Directory. {query} is what the person searched for.",
@@ -25989,6 +26003,13 @@
     "description": "Screen reader text of the spinner on an image field while a dropped file uploads.",
     "files": [
       "src/features/content/fields/ImageField.tsx"
+    ]
+  },
+  "pp7m8186": {
+    "message": "“{note}” won’t go live at its time. Its files stay in Proof as they are now.",
+    "description": "Toast body under “Unscheduled”. {note} is the release's note, as written. Unscheduling a release that is waiting changes no file. Proof is the screen of changes waiting to be published.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
     ]
   },
   "ppln0dur": {
@@ -35240,13 +35261,6 @@
       "src/features/content/fields/items/listActions.ts"
     ]
   },
-  "v5q806yv": {
-    "message": "Held safely outside your draft until their publish time arrives.",
-    "description": "Beside the heading of the scheduled releases on Proof. The draft is the changes not yet published.",
-    "files": [
-      "src/features/proof/ScheduledList.tsx"
-    ]
-  },
   "v5qa9ehj": {
     "message": "Stop using the bucket",
     "description": "Confirm button of the dialog after Stop using the bucket.",
@@ -36738,6 +36752,13 @@
       "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
+  "w39zitba": {
+    "message": "“{note}” won’t go live. Its changes wait in Proof, except in files changed since.",
+    "description": "Toast body under “Unscheduled”, for a release that had failed. {note} is the release's note, as written. Its changes are still in Proof, the screen of changes waiting to be published, except in files edited or discarded since.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
+    ]
+  },
   "w3d5y2wa": {
     "message": "Your account",
     "description": "The Your account screen's name (a glossary term): its breadcrumb, window title and heading.",
@@ -38227,13 +38248,6 @@
     "description": "Form builder, a step's menu: renames the step.",
     "files": [
       "src/features/forms/canvas/StepTabs.tsx"
-    ]
-  },
-  "x08ww1d4": {
-    "message": "Scheduled changes are held safely outside your draft so you can keep editing and publishing other pages right away.",
-    "description": "In the Publish dialog when scheduling. The draft is the changes not yet published.",
-    "files": [
-      "src/features/proof/PublishDialog.tsx"
     ]
   },
   "x0t1fsms": {

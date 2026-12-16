@@ -14,8 +14,8 @@ import { english, GalleyError } from "@galley/core";
 import { OFFICE_TYPES } from "@galley/core/office-files";
 import { notReadReason } from "@galley/core/workspace";
 import { buildSiteCard, loadInstructionFiles, READ_ONLY, type ToolEffect } from "@galley/core/ai";
-import type { ScheduledRelease, ScheduleService } from "@galley/core/schedules";
-import type { AgentMode, ChangeSet, Field, FileChange, JsonValue, PublishResult, SiteModel, SiteService, SourceLocation } from "@galley/core/types";
+import { alreadyScheduled, releaseTime, type ScheduledRelease, type ScheduleService } from "@galley/core/schedules";
+import type { AgentMode, ChangeSet, Field, FileChange, HeldChange, JsonValue, PublishResult, SiteModel, SiteService, SourceLocation } from "@galley/core/types";
 
 export interface HarnessContext {
   site: SiteService;
@@ -424,12 +424,18 @@ function describeFile(file: FileChange): string[] {
   return lines;
 }
 
+function describeHeld(file: HeldChange): string {
+  const when = `  ${file.path}: goes live ${releaseTime(file)} (release ${file.releaseId})`;
+
+  return file.changed ? `${when}, changed since it was scheduled. The release puts the scheduled version live, and the later edit waits for the next publish.` : `${when}, as it is now.`;
+}
+
 const getChanges: HarnessTool = {
   name: "get_changes",
   title: "Show the pending changes",
   group: "proof",
   description:
-    "Show everything that has changed since the last publish — the proof. For each file: its title, whether it is new, changed or removed, a one-line summary, and for pages and posts every field that changed with its value before → after. This is what the person would review before publishing: use it to tell them, in plain words, what is about to go live. Results are paged: pass offset for more. get_diff shows one file's exact lines.",
+    "Show everything that has changed since the last publish: the proof. For each file: its title, whether it is new, changed or removed, a one-line summary, and for pages and posts every field that changed with its value before → after. This is what the person would review before publishing: use it to tell them, in plain words, what is about to go live. Results are paged: pass offset for more. get_diff shows one file's exact lines. Files in a scheduled release are listed apart under held, with when the release goes live and whether the file changed since it was scheduled. Publish and discard leave them alone, and a later edit to one waits for the next publish after the release.",
   input: z.object({
     limit: z.number().int().min(1).max(100).optional().describe("How many files (default 30)."),
     offset: z.number().int().min(0).optional(),
@@ -440,25 +446,39 @@ const getChanges: HarnessTool = {
     totals: z.object({ files: z.number(), additions: z.number(), deletions: z.number() }),
     offset: z.number(),
     files: z.array(z.looseObject({ path: z.string(), status: z.string(), summary: z.string() })),
+    held: z.array(z.looseObject({ path: z.string(), releaseId: z.string(), scheduledAt: z.string(), changed: z.boolean() })).optional(),
+    heldProblem: z.string().optional(),
   }),
   effect: READ_ONLY,
   async run(input, ctx) {
     const changes = await ctx.site.changes();
+    const held = changes.held ?? [];
     const offset = (input.offset as number | undefined) ?? 0;
     const page = changes.files.slice(offset, offset + ((input.limit as number | undefined) ?? 30));
     const more = changes.files.length > offset + page.length ? `pass offset ${offset + page.length} for the next files` : undefined;
-    const text =
+    const lines =
       changes.files.length === 0
-        ? "Nothing has changed since the last publish."
+        ? [held.length ? "Nothing outside scheduled releases is waiting to be published." : "Nothing has changed since the last publish."]
         : [
             `${plural(changes.files.length, "file")} changed on ${changes.branch}, not published yet:`,
             ...page.flatMap(describeFile),
             ...(more ? [`(${changes.files.length - offset - page.length} more — ${more})`] : []),
-          ].join("\n");
+          ];
 
+    if (held.length) lines.push(`${plural(held.length, "file")} in scheduled releases, which publish and discard leave alone:`, ...held.map(describeHeld));
+    if (changes.heldProblem) lines.push(changes.heldProblem);
     return {
-      text,
-      structured: { branch: changes.branch, baseCommit: changes.baseCommit, totals: changes.totals, offset, files: page.map(fileOutput), ...(more ? { more } : {}) },
+      text: lines.join("\n"),
+      structured: {
+        branch: changes.branch,
+        baseCommit: changes.baseCommit,
+        totals: changes.totals,
+        offset,
+        files: page.map(fileOutput),
+        ...(more ? { more } : {}),
+        ...(held.length ? { held } : {}),
+        ...(changes.heldProblem ? { heldProblem: changes.heldProblem } : {}),
+      },
     };
   },
 };
@@ -685,7 +705,9 @@ function redactSchedule(release: ScheduledRelease) {
     ...(release.publishedAt ? { publishedAt: release.publishedAt } : {}),
     ...(release.commit ? { commit: release.commit } : {}),
     ...(release.deployUrl ? { deployUrl: release.deployUrl } : {}),
+    ...(release.pullRequestUrl ? { pullRequestUrl: release.pullRequestUrl } : {}),
     ...(release.error ? { error: release.error } : {}),
+    ...(release.detail ? { detail: release.detail } : {}),
   };
 }
 
@@ -694,7 +716,7 @@ const listSchedules: HarnessTool = {
   title: "List scheduled publishes",
   group: "publish",
   description:
-    "List scheduled publishes for the site — upcoming, publishing, published, failed or cancelled — with each release's id, scheduled timestamp, message, state and file list.",
+    "List scheduled publishes for the site (upcoming, publishing, published, failed or cancelled), with each release's id, scheduled timestamp, message, state and file list. Once a release has run, it also has its version, pull request address, error and details when there are any.",
   input: z.object({
     state: z
       .enum(["all", "scheduled", "publishing", "published", "failed", "cancelled"])
@@ -706,8 +728,9 @@ const listSchedules: HarnessTool = {
     const all = await ctx.schedules.list(ctx.site);
     const filter = (input.state as string | undefined) ?? "all";
     const items = (filter === "all" ? all : all.filter((item) => item.state === filter)).map(redactSchedule);
+    const out = { count: items.length, total: all.length, schedules: items };
 
-    return { text: JSON.stringify({ count: items.length, total: all.length, schedules: items }) };
+    return { text: JSON.stringify(out), structured: out };
   },
 };
 
@@ -716,7 +739,7 @@ const schedulePublish: HarnessTool = {
   title: "Schedule a publish",
   group: "publish",
   description:
-    "Schedule pending changes (or specific pending files) to publish automatically at a future ISO-8601 date-time. By default the scheduled files are sealed and held out of the working tree so other changes can still be published immediately. Call this only when the person has asked to schedule a publish.",
+    "Schedule pending changes (or specific pending files) to publish automatically at a future ISO-8601 date-time. The files stay as they are, and the release goes live as they were when it was scheduled. Later edits to them wait for the next publish, and other changes can still be published now. Call this only when the person has asked to schedule a publish.",
   input: z.object({
     scheduledAt: z
       .string()
@@ -733,10 +756,7 @@ const schedulePublish: HarnessTool = {
       .describe("Schedule only these pending files (as get_changes lists them). Leave out to schedule every pending change."),
     timezone: z.string().trim().max(100).optional().describe('Optional IANA timezone for display, e.g. "America/Los_Angeles".'),
     deployAfterPublish: z.boolean().optional().describe("Also trigger a deploy after publishing when hosting is configured."),
-    holdOutOfWorkingTree: z
-      .boolean()
-      .optional()
-      .describe("Restore scheduled files in the working tree back to HEAD so other changes can still be published immediately. Default true."),
+    holdOutOfWorkingTree: z.boolean().optional().describe("Ignored. Kept so older clients still work: scheduling never changes a file."),
   }),
   effect: { readOnly: false, destructive: false, idempotent: false, openWorld: false },
   async run(input, ctx) {
@@ -745,7 +765,10 @@ const schedulePublish: HarnessTool = {
     }
     const changes = await ctx.site.changes();
     const paths = input.paths as string[] | undefined;
+    // In a release already: not listed in `files`, and refused with that release's time.
+    const taken = changes.held?.find((held) => paths?.includes(held.path));
 
+    if (taken) throw new GalleyError("conflict", alreadyScheduled(taken.path, taken));
     if (changes.files.length === 0) return refusal("There's nothing waiting to be published.");
     if (paths) {
       const unknown = paths.filter((path) => !changes.files.some((file) => file.path === path));
@@ -760,7 +783,6 @@ const schedulePublish: HarnessTool = {
       ...(paths ? { paths } : {}),
       ...(input.timezone ? { timezone: String(input.timezone) } : {}),
       ...(input.deployAfterPublish !== undefined ? { deployAfterPublish: Boolean(input.deployAfterPublish) } : {}),
-      ...(input.holdOutOfWorkingTree !== undefined ? { holdOutOfWorkingTree: Boolean(input.holdOutOfWorkingTree) } : {}),
     });
 
     return { text: JSON.stringify({ scheduled: true, schedule: redactSchedule(created) }) };
@@ -772,24 +794,19 @@ const cancelSchedule: HarnessTool = {
   title: "Cancel a scheduled publish",
   group: "publish",
   description:
-    "Cancel a pending scheduled publish by its id (from list_schedules). By default the sealed changes are restored back to the working tree so they reappear as pending changes in Proof.",
+    "Cancel a pending scheduled publish by its id (from list_schedules). No file is written: Proof keeps its files as they are now. The one exception is a file of a release saved by an earlier version of the app that isn't in Proof: it is put back there, and cancelling is refused, naming the file, when other changes wait in it.",
   input: z.object({
     id: z.string().trim().min(1).max(100).describe("The scheduled release id from list_schedules."),
-    restoreToProof: z
-      .boolean()
-      .optional()
-      .describe("Restore the sealed files back into the working tree so they reappear in Proof. Default true."),
+    restoreToProof: z.boolean().optional().describe("Ignored. Kept so older clients still work."),
   }),
   effect: { readOnly: false, destructive: true, idempotent: true, openWorld: false },
   async run(input, ctx) {
     if (ctx.readOnly || !ctx.allowPublish) {
       return refusal("Cancelling a scheduled publish isn't allowed on this connection.");
     }
-    const cancelled = await ctx.schedules.cancel(ctx.site, String(input.id), {
-      ...(input.restoreToProof !== undefined ? { restoreToProof: Boolean(input.restoreToProof) } : {}),
-    });
+    const cancelled = await ctx.schedules.cancel(ctx.site, String(input.id));
 
-    return { text: JSON.stringify({ cancelled: true, restoredToProof: input.restoreToProof !== false, schedule: redactSchedule(cancelled) }) };
+    return { text: JSON.stringify({ cancelled: true, schedule: redactSchedule(cancelled) }) };
   },
 };
 

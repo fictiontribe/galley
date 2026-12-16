@@ -93,6 +93,26 @@ function shown(row) {
   return row ? `shown as ${row.badge}${row.alert ? `, saying "${row.alert.join(" ")}"` : ""}, with ${row.buttons.join(", ") || "no buttons"}` : "missing from the Scheduled list";
 }
 
+/** Sets an entry's title as the editor does, from a person's page. */
+async function setTitle(page, siteId, path, title) {
+  const answer = await call(page, "PATCH", `/api/sites/${siteId}/entry?path=${encodeURIComponent(path)}`, { ops: [{ op: "set", path: ["title"], value: title }] });
+  check(answer.status === 200 && answer.body.applied === 1, `setting the title of ${path} to "${title}": ${answer.status} ${answer.text.slice(0, 300)}`);
+}
+
+/** An entry's title as it is now, through the API. */
+async function titleNow(page, siteId, path) {
+  const answer = await call(page, "GET", `/api/sites/${siteId}/entry?path=${encodeURIComponent(path)}`);
+  check(answer.status === 200, `reading ${path}: ${answer.status} ${answer.text.slice(0, 300)}`);
+  return answer.body.data.title;
+}
+
+/** The name a file's row in Proof's list of changes shows, or null while it isn't listed. */
+async function changeRow(page, path) {
+  const row = page.locator(`.proof-row__select[data-path="${path}"]`);
+  return (await row.count()) ? ((await row.locator(".g-file__title").textContent()) ?? "") : null;
+}
+
+
 /** @type {Step[]} */
 const STEPS = [
   {
@@ -203,6 +223,90 @@ const STEPS = [
 
       check(after.length === published.length && after[0].hash === published[0].hash && second.commit === first.commit, `Try again published again: ${after.length - published.length} more versions`);
       return `deploy job ${firstJob.id.slice(0, 8)} at its time, then ${secondJob.id.slice(0, 8)} on Try again, both failed`;
+    },
+  },
+  {
+    name: "ben-edits-a-scheduled-post",
+    async run({ page, siteId, people, repo }) {
+      const ben = page("ben");
+      const api = `/api/sites/${siteId}`;
+      const post = "src/content/blog/insulating-the-loft-with-wool.md";
+      const scheduledTitle = "Insulating the loft with wool, as scheduled";
+      const laterTitle = "Insulating the loft with wool, edited after scheduling";
+      const message = "Ben's loft post, scheduled";
+
+      await setTitle(ben, siteId, post, scheduledTitle);
+      const before = await repo.log();
+      // The product refuses a time less than a minute ahead.
+      const at = Date.now() + 65_000;
+      const scheduled = await call(ben, "POST", `${api}/schedules`, { paths: [post], scheduledAt: new Date(at).toISOString(), deployAfterPublish: false, message });
+      check(scheduled.status === 200 && scheduled.body.state === "scheduled", `Ben scheduling the post: ${scheduled.status} ${scheduled.text.slice(0, 300)}`);
+      await setTitle(ben, siteId, post, laterTitle);
+
+      await ben.locator('nav[aria-label="Site"] a[href$="/proof"]').click();
+      const marker = scheduledItem(ben, message).locator(".scheduled-item__changed");
+      await waitFor(async () => (await marker.count()) > 0, 10_000, "the marker on Ben's scheduled release").catch(() => undefined);
+      const seen = await scheduledRow(ben, message);
+      const said = (await marker.count()) ? await marker.first().textContent() : null;
+      check(seen?.badge === "Scheduled" && said === "Changed since it was scheduled", `before its time, on Ben's Proof page the release is ${shown(seen)}, marked "${said ?? "nothing"}"`);
+      const waiting = (await call(ben, "GET", `${api}/changes`)).body;
+      const count = waiting.totals.files;
+      const sidebar = (await ben.evaluate(proofCounts)).sidebar;
+      const heading = (await ben.locator(".proof-head__title").first().textContent()) ?? "";
+      check((await changeRow(ben, post)) === null && !waiting.files.some((file) => file.path === post), `the scheduled post is in Proof's list of changes`);
+      check(waiting.held?.some((held) => held.path === post && held.releaseId === scheduled.body.id && held.changed), `the changes say of what the release holds: ${JSON.stringify(waiting.held)}`);
+      check(sidebar === (count ? String(count) : "none") && heading.startsWith(count ? `${count} change` : "Nothing waiting"), `Proof's count is ${sidebar} in the sidebar and its heading says "${heading}", with ${count} changes waiting`);
+
+      await new Promise((later) => setTimeout(later, Math.max(0, at - Date.now())));
+      let release;
+      // The server looks for due releases every 15 s.
+      await waitFor(async () => !["scheduled", "publishing"].includes((release = (await call(ben, "GET", `${api}/schedules`)).body.items.find((item) => item.id === scheduled.body.id)).state), 45_000, "the release going out at its time");
+      check(release.state === "published", `at its time the release is ${release.state}${release.error ? `, saying "${release.error}"` : ""}`);
+      const log = await repo.log();
+      const newOnes = log.slice(0, log.length - before.length);
+      check(newOnes.length === 1 && newOnes[0].subject === message && newOnes[0].author.includes(people.ben.email), `the site's repository has ${newOnes.length} new versions: ${newOnes.map((commit) => `${commit.subject} (${commit.author})`).join("; ")}`);
+      const published = repo.file(post);
+      check(published.includes(scheduledTitle) && !published.includes(laterTitle), `the published post's title isn't the scheduled one: ${published.split("\n").find((line) => line.startsWith("title:"))}`);
+
+      let row = null;
+      await waitFor(async () => (row = await changeRow(ben, post)) !== null, 10_000, "the post back in Ben's list of changes").catch(() => undefined);
+      const title = await titleNow(ben, siteId, post);
+      check(row?.includes(laterTitle) && title === laterTitle, `after the release went live, Proof lists the post as ${row === null ? "nothing" : `"${row}"`} and its title is "${title}": Ben's later edit is lost`);
+      return `${newOnes[0].hash.slice(0, 7)} put "${scheduledTitle}" live, and "${laterTitle}" waits in Proof`;
+    },
+  },
+  {
+    name: "ben-unschedules-and-keeps-his-edit",
+    async run({ page, siteId, repo }) {
+      const ben = page("ben");
+      const api = `/api/sites/${siteId}`;
+      const post = "src/content/blog/wood-fibre-on-a-solid-wall.md";
+      const laterTitle = "Wood fibre on a solid wall, edited after scheduling";
+      const message = "Ben's wood fibre post, scheduled";
+
+      await setTitle(ben, siteId, post, "Wood fibre on a solid wall, as scheduled");
+      const before = await repo.log();
+      const scheduled = await call(ben, "POST", `${api}/schedules`, { paths: [post], scheduledAt: new Date(Date.now() + 10 * 60_000).toISOString(), deployAfterPublish: false, message });
+      check(scheduled.status === 200 && scheduled.body.state === "scheduled", `Ben scheduling the post: ${scheduled.status} ${scheduled.text.slice(0, 300)}`);
+      await setTitle(ben, siteId, post, laterTitle);
+
+      await ben.locator('nav[aria-label="Site"] a[href$="/proof"]').click();
+      const unschedule = scheduledItem(ben, message).getByRole("button", { name: "Unschedule", exact: true });
+      await unschedule.waitFor({ timeout: 10_000 });
+      await unschedule.click();
+      let seen = await scheduledRow(ben, message);
+      await waitFor(async () => (seen = await scheduledRow(ben, message)) === null, 10_000, "the release leaving Ben's Scheduled list").catch(() => undefined);
+      check(seen === null, `after Unschedule, on Ben's Proof page the release is ${shown(seen)}`);
+      const release = (await call(ben, "GET", `${api}/schedules`)).body.items.find((item) => item.id === scheduled.body.id);
+      check(release.state === "cancelled", `after Unschedule the release is ${release.state}`);
+
+      let row = null;
+      await waitFor(async () => (row = await changeRow(ben, post)) !== null, 10_000, "the post in Ben's list of changes").catch(() => undefined);
+      const title = await titleNow(ben, siteId, post);
+      check(row?.includes(laterTitle) && title === laterTitle, `after Unschedule, Proof lists the post as ${row === null ? "nothing" : `"${row}"`} and its title is "${title}"`);
+      const after = await repo.log();
+      check(after.length === before.length && after[0].hash === before[0].hash, `Unschedule made ${after.length - before.length} new versions`);
+      return `"${laterTitle}" waits in Proof, and no version was made`;
     },
   },
 ];

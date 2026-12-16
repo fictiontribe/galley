@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useIntl } from "react-intl";
-import type { ScheduledRelease } from "@galley/core/schedules/types";
+import type { ScheduledReleaseResponse } from "@galley/core/schedules/types";
 import { api, errorShape } from "@/lib/api";
 import { fileName } from "@/lib/format";
 import { invalidate } from "@/lib/query";
@@ -23,15 +23,20 @@ import {
 function ScheduleRow({
   siteId,
   item,
+  changed,
   mayPublish,
   onReschedule,
 }: {
   siteId: string;
-  item: ScheduledRelease;
+  item: ScheduledReleaseResponse;
+  /** Its paths whose working file is no longer the one it will put live. */
+  changed: ReadonlySet<string>;
   mayPublish: boolean;
-  onReschedule: (item: ScheduledRelease) => void;
+  onReschedule: (item: ScheduledReleaseResponse) => void;
 }) {
   const intl = useIntl();
+  // i18n: Beside a scheduled release, and beside one of its files: the file was edited after the release was scheduled. The release still goes live as it was; the edit waits in Proof. Short.
+  const changedLabel = intl.formatMessage({ id: "iokoc9lj", defaultMessage: "Changed since it was scheduled" });
   const [expanded, setExpanded] = useState(false);
   const [busyAction, setBusyAction] = useState<"run" | "cancel" | null>(null);
   const tz = item.timezone || localTimeZone();
@@ -83,26 +88,28 @@ function ScheduleRow({
     try {
       await api("POST /api/sites/:siteId/schedules/:scheduleId/cancel", {
         params: { siteId, scheduleId: item.id },
-        body: { restoreToProof: true },
+        body: {},
       });
       invalidateSchedules(siteId);
       void useChanges.getState().refresh();
       notify({
         tone: "success",
-        // i18n: Toast title after a scheduled release was cancelled and its changes went back to waiting in Proof.
-        title: intl.formatMessage({ id: "aip5ns8j", defaultMessage: "Put back in Proof" }),
-        // i18n: Toast body under “Put back in Proof”. {note} is the release's note, as written.
-        body: intl.formatMessage({ id: "p25qnkhi", defaultMessage: "“{note}” is back in Proof as pending changes." }, { note: item.message }),
+        // i18n: Toast title after a scheduled release was unscheduled: it won't go live.
+        title: intl.formatMessage({ id: "dxah1lys", defaultMessage: "Unscheduled" }),
+        body:
+          item.state === "failed"
+            ? /* i18n: Toast body under “Unscheduled”, for a release that had failed. {note} is the release's note, as written. Its changes are still in Proof, the screen of changes waiting to be published, except in files edited or discarded since. */ intl.formatMessage({ id: "w39zitba", defaultMessage: "“{note}” won’t go live. Its changes wait in Proof, except in files changed since." }, { note: item.message })
+            : /* i18n: Toast body under “Unscheduled”. {note} is the release's note, as written. Unscheduling a release that is waiting changes no file. Proof is the screen of changes waiting to be published. */ intl.formatMessage({ id: "pp7m8186", defaultMessage: "“{note}” won’t go live at its time. Its files stay in Proof as they are now." }, { note: item.message }),
       });
     } catch (error) {
       const shape = errorShape(error);
-      notify({ tone: "danger", title: /* i18n: Toast title when putting a scheduled release back in Proof failed. */ intl.formatMessage({ id: "mqaueo3k", defaultMessage: "Couldn’t cancel scheduled release" }), body: shape.message, detail: shape.detail });
+      notify({ tone: "danger", title: /* i18n: Toast title when unscheduling a scheduled release failed. */ intl.formatMessage({ id: "eglblss3", defaultMessage: "Couldn’t unschedule" }), body: shape.message, detail: shape.detail });
     } finally {
       setBusyAction(null);
     }
   };
 
-  // Published already, only its deploy failed: there is nothing left to reschedule or put back.
+  // Published already, only its deploy failed: there is nothing left to reschedule or unschedule.
   const deployFailed = item.state === "failed" && item.failedStep === "deploy";
   const badgeTone = item.state === "failed" ? "danger" : item.state === "publishing" ? "warning" : "accent";
   const badgeLabel = deployFailed
@@ -132,6 +139,7 @@ function ScheduleRow({
             {/* i18n: Button on a scheduled release that shows or hides its files: how many it holds. */ intl.formatMessage({ id: "dyhdohoi", defaultMessage: "{count, plural, one {# file} other {# files}}" }, { count: item.files.length })}
           </button>
         </p>
+        {changed.size > 0 ? <p className="scheduled-item__changed">{changedLabel}</p> : null}
         {item.error || deployFailed ? (
           <div className="scheduled-item__error" role="alert">
             {deployFailed ? (
@@ -155,6 +163,12 @@ function ScheduleRow({
                     { status: file.status },
                   )}
                 </span>
+                {changed.has(file.path) ? (
+                  <>
+                    {" "}
+                    <span className="scheduled-item__changed">{changedLabel}</span>
+                  </>
+                ) : null}
               </li>
             ))}
           </ul>
@@ -184,12 +198,12 @@ function ScheduleRow({
                 size="sm"
                 variant="quiet"
                 busy={busyAction === "cancel"}
-                // i18n: The Put back in Proof button on a scheduled release while its changes go back. Short.
-                busyLabel={intl.formatMessage({ id: "jsy6nycp", defaultMessage: "Restoring…" })}
+                // i18n: The Unschedule button on a scheduled release while it is unscheduled. Short.
+                busyLabel={intl.formatMessage({ id: "bpwdpbpl", defaultMessage: "Unscheduling…" })}
                 disabled={busyAction !== null}
                 onClick={() => void cancel()}
               >
-                {/* i18n: Button on a scheduled release that cancels it and puts its changes back to waiting in Proof. Short. */ intl.formatMessage({ id: "ocx0i5id", defaultMessage: "Put back in Proof" })}
+                {/* i18n: Button on a scheduled release: it won't go live at its time, and its files are left as they are, waiting in Proof. Short. */ intl.formatMessage({ id: "nvw7a9t6", defaultMessage: "Unschedule" })}
               </Button>
             </>
           )}
@@ -204,14 +218,15 @@ export function ScheduledList({ siteId, compact = false }: { siteId: string; com
   const schedules = useSchedules(siteId);
   const mayPublish = useMay()("POST /api/sites/:siteId/schedules");
   const upcoming = activeSchedules(schedules.data?.items);
-  const [editing, setEditing] = useState<ScheduledRelease | null>(null);
+  const held = useChanges((state) => state.changes?.held);
+  const [editing, setEditing] = useState<ScheduledReleaseResponse | null>(null);
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [saving, setSaving] = useState(false);
 
   if (upcoming.length === 0) return null;
 
-  const openReschedule = (item: ScheduledRelease) => {
+  const openReschedule = (item: ScheduledReleaseResponse) => {
     const parts = toLocalDateTimeInputs(item.scheduledAt);
     setDate(parts.date);
     setTime(parts.time);
@@ -261,12 +276,19 @@ export function ScheduledList({ siteId, compact = false }: { siteId: string; com
           </h2>
         </div>
         <p className="scheduled-panel__hint">
-          {/* i18n: Beside the heading of the scheduled releases on Proof. The draft is the changes not yet published. */ intl.formatMessage({ id: "v5q806yv", defaultMessage: "Held safely outside your draft until their publish time arrives." })}
+          {/* i18n: Beside the heading of the scheduled releases on Proof. Each release goes live with its files as they were when it was scheduled; edits made since wait in Proof. */ intl.formatMessage({ id: "jhpm03lq", defaultMessage: "Each goes live as it was when you scheduled it. Later edits wait for the next publish." })}
         </p>
       </div>
       <ul className="scheduled-panel__list">
         {upcoming.map((item) => (
-          <ScheduleRow key={item.id} siteId={siteId} item={item} mayPublish={mayPublish} onReschedule={openReschedule} />
+          <ScheduleRow
+            key={item.id}
+            siteId={siteId}
+            item={item}
+            changed={new Set((held ?? []).filter((file) => file.releaseId === item.id && file.changed).map((file) => file.path))}
+            mayPublish={mayPublish}
+            onReschedule={openReschedule}
+          />
         ))}
       </ul>
       <Dialog
