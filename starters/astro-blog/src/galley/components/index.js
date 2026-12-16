@@ -1,4 +1,4 @@
-// Vendored from @galleycms/astro 0.5.3 by scripts/vendor.mjs. Don't edit: run the script again to update.
+// Vendored from @galleycms/astro 0.5.4 by scripts/vendor.mjs. Don't edit: run the script again to update.
 // `@galleycms/astro/components`
 export { default as Form } from "./Form.astro";
 export { default as Scripts } from "./Scripts.astro";
