@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, statSync, utimesSync, writ
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { commitVersion, landVersion, prepareVersion, type CommitVersionInput, type PreparedVersion, type VersionFile } from "../../src/workspace/commit-version";
-import { git } from "../../src/workspace/git";
+import { git, type Git } from "../../src/workspace/git";
 import { createWorkspace } from "../../src/workspace/index";
 import { history, type RepoHost } from "../../src/workspace/publish";
 import { BUILD_MODE_REFUSAL, SITE_SETTINGS_REFUSAL, withCaller } from "../../src/install/caller";
@@ -31,9 +31,22 @@ const PAST = new Date("2020-01-02T03:04:05Z");
 /** `git status --porcelain` lines, sorted; the branch line comes first so no line loses its leading space to trimming. */
 const status = (root: string) => sh(root, "status", "--porcelain", "--branch").split("\n").slice(1).sort();
 
+/** `repo`, with every run of `command` exiting 1 and saying nothing. */
+function silentlyFailing(repo: Git, command: string): Git {
+  return {
+    root: repo.root,
+    run: (args, options) => (args[0] === command ? Promise.resolve({ code: 1, stdout: Buffer.alloc(0), text: "", stderr: "", timedOut: false }) : repo.run(args, options)),
+    isRepository: () => repo.isRepository(),
+    info: () => repo.info(),
+    currentBranch: () => repo.currentBranch(),
+    head: () => repo.head(),
+    remotes: () => repo.remotes(),
+    remoteUrl: (remote) => repo.remoteUrl(remote),
+  };
+}
+
 /** The workspace's side of a version, recording what it was told changed. */
-function hostFor(root: string): RepoHost & { told: string[][] } {
-  const repo = git(root);
+function hostFor(root: string, repo: Git = git(root)): RepoHost & { told: string[][] } {
   const told: string[][] = [];
 
   return {
@@ -368,6 +381,18 @@ describe("commitVersion", GIT_HEAVY, () => {
     expect(sh(bare, "rev-parse", "main")).toBe(first.commit);
     expect(status(root)).toEqual([" M src/content/post.md"]);
     expect(await commitVersion(host, PUBLISH, input)).toMatchObject({ ok: true, unchanged: true, pushed: true, commit: first.commit });
+  });
+
+  it("reports the index stale when setting it fails without a word, and the next run sets it", async () => {
+    const root = makeRepo({ "src/content/post.md": "old\n" });
+    const input = version([put(root, "src/content/post.md", "approved\n")]);
+    const noPush = { ...PUBLISH, push: false };
+    const stale = await commitVersion(hostFor(root, silentlyFailing(git(root), "reset")), noPush, input);
+
+    expect(stale).toMatchObject({ ok: true, unchanged: false, index: "stale" });
+    expect(status(root)).toEqual(["M  src/content/post.md"]);
+    expect(await commitVersion(hostFor(root), noPush, input)).toMatchObject({ ok: true, unchanged: true, index: "set" });
+    expect(status(root)).toEqual([" M src/content/post.md"]);
   });
 
   it("finishes a version whose branch was moved by a run that stopped before the index and the push", async () => {

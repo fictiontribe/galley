@@ -374,13 +374,12 @@ export async function landVersion(host: RepoHost, config: PublishConfig, version
     }
   }
   // The version is live from here on: a problem with the index is reported, never thrown.
-  const reset = await runChunked(repo, ["reset", "-q", commit], files, { config: NO_HOOKS, allowFailure: true });
-  const resetProblem = reset
-    .filter((result) => result.code !== 0)
+  const failed = (await runChunked(repo, ["reset", "-q", commit], files, { config: NO_HOOKS, allowFailure: true })).filter((result) => result.code !== 0);
+  const index: "set" | "stale" = failed.length > 0 ? "stale" : "set";
+  const resetProblem = failed
     .map((result) => result.stderr.trim())
+    .filter(Boolean)
     .join("\n");
-
-  const index: "set" | "stale" = resetProblem ? "stale" : "set";
 
   await host.changed(files, "publish");
   const landed = { ok: true as const, commit, branch, files, unchanged, index, ...(resetProblem ? { detail: resetProblem } : {}) };
