@@ -22,8 +22,11 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-/** `sendsForReview`: the site sends its changes for review, to a code host that is a bare repository here, under a GitLab address. */
-async function makeSite(options: { sendsForReview?: boolean; hooks?: SiteHooks } = {}) {
+/**
+ * `sendsForReview`: the site sends its changes for review, to a code host that is a bare repository here, under a GitLab address.
+ * `publishedAt`: when its first version was made (default: now).
+ */
+async function makeSite(options: { sendsForReview?: boolean; hooks?: SiteHooks; publishedAt?: string } = {}) {
   const tmp = realpathSync(mkdtempSync(join(tmpdir(), "galley-sched-core-")));
   dirs.push(tmp);
   const root = join(tmp, "site");
@@ -43,7 +46,7 @@ async function makeSite(options: { sendsForReview?: boolean; hooks?: SiteHooks }
   git("config", "user.name", "Schedule Test");
   git("config", "user.email", "sched@example.invalid");
   git("add", "-A");
-  git("commit", "-q", "-m", "Initial");
+  execFileSync("git", ["commit", "-q", "-m", "Initial"], { cwd: root, env: options.publishedAt ? { ...process.env, GIT_AUTHOR_DATE: options.publishedAt, GIT_COMMITTER_DATE: options.publishedAt } : process.env });
   if (options.sendsForReview) {
     execFileSync("git", ["init", "-q", "--bare", "-b", "main", bare]);
     git("remote", "add", "origin", "https://gitlab.com/lowfield/site.git");
@@ -1406,13 +1409,20 @@ describe("releases an earlier version saved", () => {
   const about = "src/content/pages/about.md";
   const contact = "src/content/pages/contact.md";
   const changedSince = "This file changed after it was scheduled. Check it, then schedule it again.";
+  const publishedSince = "This file was published again after it was scheduled, and this release would undo that. Unschedule it, then make the change again.";
 
+  /** A site first published before the releases below were made (11:00 on 1 December). */
   async function site() {
-    const made = await makeSite();
+    const made = await makeSite({ publishedAt: "2026-11-30T12:00:00Z" });
     const id = (path: string, text: string) => execFileSync("git", ["hash-object", "--stdin", `--path=${path}`], { cwd: made.root, input: text, encoding: "utf8" }).trim();
     const original = (path: string) => made.git("show", `HEAD:${path}`);
+    /** Publishes `text` at `path` as a version made at `at`. */
+    const publishAt = (path: string, text: string, at: string) => {
+      writeFileSync(join(made.root, path), text, "utf8");
+      execFileSync("git", ["commit", "-qm", `Publish ${path}`, "--", path], { cwd: made.root, env: { ...process.env, GIT_AUTHOR_DATE: at, GIT_COMMITTER_DATE: at } });
+    };
 
-    return { ...made, id, original, head: (path: string) => made.git("rev-parse", `HEAD:${path}`).trim() };
+    return { ...made, id, original, publishAt, head: (path: string) => made.git("rev-parse", `HEAD:${path}`).trim() };
   }
 
   it("puts back a version-1 release whose files are unchanged", async () => {
@@ -1489,6 +1499,75 @@ describe("releases an earlier version saved", () => {
 
       expect(changes.held?.map((held) => [held.path, held.releaseId])).toEqual([[about, "sched-a"]]);
       expect(changes.files.map((change) => change.path)).toEqual([contact]);
+    } finally {
+      await open.dispose();
+    }
+  });
+
+  it("never puts a failed version-1 release's file back over a later publish of it", async () => {
+    const { root, home, site: open, events, id, original, head, publishAt } = await site();
+
+    try {
+      const scheduled = `${original(about)}\nScheduled copy.\n`;
+      const fix = `${original(about)}\nA fix published after it was scheduled.\n`;
+      const base = head(about);
+
+      publishAt(about, fix, "2026-12-01T11:30:00Z");
+      const file = saveEarlier(home, [earlier("sched-f", "2026-12-01T13:00:00.000Z", [[about, scheduled]], { state: "failed", failedStep: "publish", error: "The code host refused it." })]);
+      const schedules = createScheduleService({ home, events, now: () => new Date("2026-12-01T12:00:00.000Z") });
+
+      await schedules.runDueForSite(open);
+      expect(readFileSync(join(root, about), "utf8")).toBe(fix);
+      expect(storedIn(file).schedules).toMatchObject([{ id: "sched-f", state: "failed", files: [{ path: about, base, sealed: id(about, scheduled) }] }]);
+      expect((await open.changes()).files).toEqual([]);
+    } finally {
+      await open.dispose();
+    }
+  });
+
+  it("fails a version-1 release whose file was published again after it was scheduled, and its time publishes nothing", async () => {
+    const { root, home, site: open, events, git, id, original, head, publishAt } = await site();
+
+    try {
+      const scheduled = `${original(about)}\nScheduled copy.\n`;
+      const fix = `${original(about)}\nA fix published after it was scheduled.\n`;
+      const base = head(about);
+
+      publishAt(about, fix, "2026-12-01T11:30:00Z");
+      const published = git("rev-parse", "HEAD").trim();
+      const file = saveEarlier(home, [earlier("sched-a", "2026-12-01T13:00:00.000Z", [[about, scheduled]])]);
+      let clock = new Date("2026-12-01T12:00:00.000Z");
+      const schedules = createScheduleService({ home, events, now: () => clock });
+
+      await schedules.runDueForSite(open);
+      expect(storedIn(file).schedules).toMatchObject([{ id: "sched-a", state: "failed", failedStep: "publish", error: publishedSince, files: [{ path: about, base, sealed: id(about, scheduled) }] }]);
+      expect(readFileSync(join(root, about), "utf8")).toBe(fix);
+      clock = new Date("2026-12-01T13:00:30.000Z");
+      expect(await schedules.runDueForSite(open)).toEqual([]);
+      expect(git("rev-parse", "HEAD").trim()).toBe(published);
+      expect(readFileSync(join(root, about), "utf8")).toBe(fix);
+    } finally {
+      await open.dispose();
+    }
+  });
+
+  it("upgrades as before when later versions left its files alone", async () => {
+    const { root, home, site: open, events, git, id, original, head, publishAt } = await site();
+
+    try {
+      const scheduled = `${original(about)}\nScheduled copy.\n`;
+
+      publishAt(contact, `${original(contact)}\nPublished after it was scheduled.\n`, "2026-12-01T11:30:00Z");
+      const file = saveEarlier(home, [earlier("sched-a", "2026-12-01T13:00:00.000Z", [[about, scheduled]])]);
+      let clock = new Date("2026-12-01T12:00:00.000Z");
+      const schedules = createScheduleService({ home, events, now: () => clock });
+
+      await schedules.runDueForSite(open);
+      expect(storedIn(file).schedules).toMatchObject([{ id: "sched-a", state: "scheduled", files: [{ path: about, base: head(about), sealed: id(about, scheduled) }] }]);
+      expect(readFileSync(join(root, about), "utf8")).toBe(scheduled);
+      clock = new Date("2026-12-01T13:00:30.000Z");
+      expect(await schedules.runDueForSite(open)).toMatchObject([{ id: "sched-a", state: "published" }]);
+      expect(git("show", `HEAD:${about}`)).toBe(scheduled);
     } finally {
       await open.dispose();
     }

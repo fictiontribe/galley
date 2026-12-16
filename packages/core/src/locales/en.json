@@ -17112,6 +17112,13 @@
       "src/redirects/cloudflare.ts"
     ]
   },
+  "uivthjo7": {
+    "message": "This copy of the site doesn't keep versions from when this was scheduled, so it couldn't be checked. Unschedule it, then schedule the change again.",
+    "description": "Why a scheduled release saved by an earlier version of the app failed when the app was updated: this copy of the site keeps only its recent versions, so which version the release was scheduled on can't be known. Unschedule is the button beside it.",
+    "files": [
+      "src/site/releases.ts"
+    ]
+  },
   "ujotgn2t": {
     "message": "The editor couldn't take the site. Choose Check to try again.",
     "files": [
@@ -18527,6 +18534,13 @@
     "description": "Search & AI, how a page's words were counted, and why under 60 is flagged.",
     "files": [
       "src/seo/content-checks.ts"
+    ]
+  },
+  "wni2ef9e": {
+    "message": "This file was published again after it was scheduled, and this release would undo that. Unschedule it, then make the change again.",
+    "description": "Why a scheduled release saved by an earlier version of the app failed when the app was updated: one of its files was published again after it was scheduled, and putting the release live would undo that publish. Unschedule is the button beside it.",
+    "files": [
+      "src/schedules/upgrade.ts"
     ]
   },
   "wo3jupqk": {

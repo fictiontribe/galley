@@ -5,17 +5,21 @@
  * from its sealed ids, so each release is decided from file ids alone (never
  * raw bytes: under the site's line-ending rules one file has many):
  *
+ * - A file's base is what was published at its path when the release was
+ *   made, as the earlier version took the file back to then.
  * - Releases waiting or going live, earliest first. A file already in an
  *   earlier one fails the later release, its base that release's sealed id,
  *   so Try again applies it on top once the earlier one is live.
- * - Otherwise each working file is the sealed one (there), the published one
- *   (put back), or neither (changed: the whole release fails). A release
- *   kept holds its paths, its base the published id.
+ * - Otherwise a file published again since the release was made fails it:
+ *   going live would undo that publish. Else each working file is the
+ *   sealed one (there), the base (put back), or neither (changed: the whole
+ *   release fails). A release kept holds its paths.
  * - A failed release, failed already or here, holds nothing and gets its
- *   ids, for Try again. Its files still at the published one are put back,
- *   earliest release first, where no kept release has the path: they wait
- *   in Proof as pending changes, so Unschedule, which writes nothing, loses
- *   none of them. One failed at its deploy is published, so it has none.
+ *   ids, for Try again. Its files still at the published one, where that is
+ *   its base, are put back, earliest release first, where no kept release
+ *   has the path: they wait in Proof as pending changes, so Unschedule, which
+ *   writes nothing, loses none of them. One failed at its deploy is
+ *   published, so it has none.
  * - A release whose ids can't be read gets none, so it can't run, and
  *   Unschedule still works. One waiting or going live fails, saying why.
  * - Published and cancelled releases stay as they are.
@@ -38,6 +42,8 @@ export interface UpgradeIds {
   working: ReadonlyMap<string, string | null>;
   /** By release id, then path: the id of the file as the release has it; null for a deletion. */
   sealed: ReadonlyMap<string, ReadonlyMap<string, string | null>>;
+  /** By release id, then path: the published file's id when the release was made; null where there was none. */
+  base: ReadonlyMap<string, ReadonlyMap<string, string | null>>;
   /** By release id: why its ids couldn't be read. Such a release gets none, so it can't run. */
   unreadable: ReadonlyMap<string, { why: Said; detail?: string }>;
 }
@@ -51,6 +57,8 @@ export interface Upgrade {
 
 // i18n: Why a scheduled release saved by an earlier version of the app failed when the app was updated: one of its files was edited after it was scheduled.
 const CHANGED_SINCE = say({ id: "op3qkmzf", defaultMessage: "This file changed after it was scheduled. Check it, then schedule it again." });
+// i18n: Why a scheduled release saved by an earlier version of the app failed when the app was updated: one of its files was published again after it was scheduled, and putting the release live would undo that publish. Unschedule is the button beside it.
+const PUBLISHED_SINCE = say({ id: "wni2ef9e", defaultMessage: "This file was published again after it was scheduled, and this release would undo that. Unschedule it, then make the change again." });
 // i18n: Why a scheduled release saved by an earlier version of the app failed when the app was updated: a release due before it changes the same file. Try again is the button beside it.
 const ANOTHER_FIRST = say({ id: "uvn0lkw0", defaultMessage: "Another scheduled release changes this file first. Try again after it goes live." });
 
@@ -94,11 +102,13 @@ async function readIds(releases: readonly ScheduledRelease[], files: UpgradeFile
   const head = new Map<string, string | null>();
   const working = new Map<string, string | null>();
   const sealed = new Map<string, Map<string, string | null>>();
+  const base = new Map<string, Map<string, string | null>>();
   const unreadable = new Map<string, { why: Said; detail?: string }>();
 
   for (const release of releases.filter((release) => release.state === "scheduled" || release.state === "publishing" || release.state === "failed")) {
     try {
-      const read = await files.ids(release.files.map((file) => file.path));
+      const paths = release.files.map((file) => file.path);
+      const [read, then] = await Promise.all([files.ids(paths), files.idsWhen(paths, release.createdAt)]);
       const own = new Map<string, string | null>();
 
       for (const file of release.files) {
@@ -109,11 +119,12 @@ async function readIds(releases: readonly ScheduledRelease[], files: UpgradeFile
       for (const [path, id] of read.head) head.set(path, id);
       for (const [path, id] of read.working) working.set(path, id);
       sealed.set(release.id, own);
+      base.set(release.id, then);
     } catch (error) {
       unreadable.set(release.id, { why: saidOf(error, english(error instanceof Error ? error.message : String(error))), ...(error instanceof GalleyError && error.detail ? { detail: error.detail } : {}) });
     }
   }
-  return { head, working, sealed, unreadable };
+  return { head, working, sealed, base, unreadable };
 }
 
 export function planUpgrade(releases: readonly ScheduledRelease[], ids: UpgradeIds): Upgrade {
@@ -122,7 +133,8 @@ export function planUpgrade(releases: readonly ScheduledRelease[], ids: UpgradeI
   const decided = new Map<string, ScheduledRelease>();
   const putBack: Upgrade["putBack"] = [];
   const withIds = (release: ScheduledRelease): ScheduledFileSnapshot[] =>
-    release.files.map((file) => ({ ...file, base: claimed.has(file.path) ? claimed.get(file.path)! : (ids.head.get(file.path) ?? null), sealed: ids.sealed.get(release.id)?.get(file.path) ?? null }));
+    release.files.map((file) => ({ ...file, base: claimed.has(file.path) ? claimed.get(file.path)! : (ids.base.get(release.id)?.get(file.path) ?? null), sealed: ids.sealed.get(release.id)?.get(file.path) ?? null }));
+  const headOf = (path: string) => ids.head.get(path) ?? null;
   const failed = (release: ScheduledRelease, files: ScheduledFileSnapshot[], why: Said, detail?: string): ScheduledRelease => ({
     ...release,
     files,
@@ -148,6 +160,10 @@ export function planUpgrade(releases: readonly ScheduledRelease[], ids: UpgradeI
       decided.set(release.id, failed(release, files, ANOTHER_FIRST));
       continue;
     }
+    if (files.some((file) => headOf(file.path) !== file.base && headOf(file.path) !== file.sealed)) {
+      decided.set(release.id, failed(release, files, PUBLISHED_SINCE));
+      continue;
+    }
     const put = files.filter((file) => ids.working.get(file.path) !== file.sealed && ids.working.get(file.path) === file.base);
 
     if (files.some((file) => ids.working.get(file.path) !== file.sealed && ids.working.get(file.path) !== file.base)) {
@@ -165,7 +181,8 @@ export function planUpgrade(releases: readonly ScheduledRelease[], ids: UpgradeI
     for (const file of release.files) {
       const working = ids.working.get(file.path);
 
-      if (working !== (ids.head.get(file.path) ?? null) || working === file.sealed || claimed.has(file.path) || putting.has(file.path)) continue;
+      // Published again since the release was made, the file isn't put back over that publish.
+      if (working !== headOf(file.path) || headOf(file.path) !== file.base || working === file.sealed || claimed.has(file.path) || putting.has(file.path)) continue;
       putting.add(file.path);
       putBack.push({ path: file.path, bytes: bytesOf(file) });
     }

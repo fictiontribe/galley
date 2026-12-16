@@ -305,16 +305,21 @@ async function stagedInTheWay(repo: Git, info: RepoInfo, parent: string, files: 
   return null;
 }
 
-/** The file id `HEAD` has at each of these site-relative paths, null where it has none. */
-export async function headIds(repo: Git, paths: string[]): Promise<Map<string, string | null>> {
+/** The file id `commit` has at each of these site-relative paths: null where it has none, and everywhere when there is no commit. */
+export async function idsAt(repo: Git, commit: string | null, paths: string[]): Promise<Map<string, string | null>> {
   const info = await repo.info();
   const ids = new Map<string, string | null>(paths.map((path) => [path, null]));
 
-  if (!info || !(await repo.head()) || paths.length === 0) return ids;
-  const entries = await entriesAt(repo, "HEAD", paths.map((path) => `${info.prefix}${path}`));
+  if (!info || !commit || paths.length === 0) return ids;
+  const entries = await entriesAt(repo, commit, paths.map((path) => `${info.prefix}${path}`));
 
   for (const path of paths) ids.set(path, entries.get(`${info.prefix}${path}`)?.id ?? null);
   return ids;
+}
+
+/** The file id `HEAD` has at each of these site-relative paths, null where it has none. */
+export async function headIds(repo: Git, paths: string[]): Promise<Map<string, string | null>> {
+  return idsAt(repo, await repo.head(), paths);
 }
 
 /**

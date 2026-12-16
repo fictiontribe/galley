@@ -15,7 +15,7 @@ import { english, say } from "../messages/said";
 import type { HoldingRelease } from "../schedules/held";
 import type { ChangeSet, Entry, HeldChange, SiteService, SiteVersionResult, VersionCheck } from "../types";
 import { diffOf, readBaseBlobs, versionChanges, type ChangeEnricher, type VersionChange } from "../workspace/changes";
-import { bytesId, headIds, workingIds, type VersionFile } from "../workspace/commit-version";
+import { bytesId, headIds, idsAt, workingIds, type VersionFile } from "../workspace/commit-version";
 import { isBinary } from "../workspace/files";
 import type { Git } from "../workspace/git";
 import { normalizeRepoPath } from "../workspace/paths";
@@ -48,6 +48,13 @@ export interface Releases {
 export interface UpgradeFiles {
   /** HEAD's file id at each path, and the working file's, through the site's clean filters: null where there is no file. A working path that is a folder or a link has none. */
   ids(paths: string[]): Promise<{ head: Map<string, string | null>; working: Map<string, string | null> }>;
+  /**
+   * The file id each path had in the published version at `time` (an ISO
+   * date): the last version on the branch's main line made by then. Null
+   * where it had none, or where no version was made by then. Throws when
+   * the site's history may not reach back that far.
+   */
+  idsWhen(paths: string[], time: string): Promise<Map<string, string | null>>;
   /** The file id `bytes` would have at `path`. */
   idOf(path: string, bytes: Uint8Array): Promise<string>;
   /** Writes the file into the working copy as the app's own (null deletes it): inside the site, never a denied path. */
@@ -104,6 +111,18 @@ export function createReleases(workspace: Workspace, repo: Git): Releases {
             const [head, working] = await Promise.all([headIds(repo, paths), workingIds(repo, workspace.root, paths)]);
 
             return { head, working };
+          },
+          async idsWhen(paths, time) {
+            if (!(await repo.head())) return idsAt(repo, null, paths);
+            const before = new Date(Date.parse(time)).toISOString();
+            const then = (await repo.run(["rev-list", "-1", "--first-parent", `--before=${before}`, "HEAD"], { readOnly: true })).text.trim();
+
+            // With no version that old, a copy holding only recent history can't say what was published then.
+            if (!then && (await repo.run(["rev-parse", "--is-shallow-repository"], { readOnly: true })).text.trim() === "true") {
+              // i18n: Why a scheduled release saved by an earlier version of the app failed when the app was updated: this copy of the site keeps only its recent versions, so which version the release was scheduled on can't be known. Unschedule is the button beside it.
+              throw new GalleyError("invalid", say({ id: "uivthjo7", defaultMessage: "This copy of the site doesn't keep versions from when this was scheduled, so it couldn't be checked. Unschedule it, then schedule the change again." }));
+            }
+            return idsAt(repo, then || null, paths);
           },
           idOf: (path, bytes) => bytesId(repo, path, bytes),
           putBack: (path, bytes) => write(path, bytes),

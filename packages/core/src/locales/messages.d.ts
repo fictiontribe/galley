@@ -2540,6 +2540,7 @@ export interface MessageValues {
   "ui40a7em": {};
   "ui8dsnr4": {};
   "uieimymd": { count: number; free: number };
+  "uivthjo7": {};
   "ujotgn2t": {};
   "ujyszk9b": {};
   "ukb4nqzo": {};
@@ -2751,6 +2752,7 @@ export interface MessageValues {
   "wmg9itpj": { form: string; status: string; singular: MessageValue };
   "wmknbek4": {};
   "wn8a3hlp": {};
+  "wni2ef9e": {};
   "wo3jupqk": {};
   "wohjjrtj": {};
   "woq1fy59": { pinNote: MessageValue };
