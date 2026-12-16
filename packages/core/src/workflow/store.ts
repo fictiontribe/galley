@@ -328,6 +328,21 @@ export function createWorkflowStore({ home, entryExists }: WorkflowStoreOptions)
         // Checked as it will be read, so a record that slipped past its type never gets the whole file set aside.
         const written = next === null ? null : RecordSchema.parse({ ...next, entry });
         const rest = records.filter((record) => record.entry !== entry);
+        const now = new Date();
+
+        // utimes finds out whether the version is there and makes it new, so reconcile spares it for an hour.
+        for (const id of written === null ? [] : pointsAt(written)) {
+          try {
+            await utimes(versionFile(paths, id), now, now);
+          } catch (error) {
+            if (!hasCode(error, "ENOENT")) throw error;
+            // One the record already pointed at may have been set aside, and the entry must stay editable.
+            if (current === null || !pointsAt(current).includes(id)) {
+              // i18n: When a review request, send-back or approval points at a saved copy of a post that is no longer there. Nothing was saved.
+              throw new GalleyError("conflict", say({ id: "7evkkn2a", defaultMessage: "A saved version this change needs is gone, so nothing was changed. Try again." }));
+            }
+          }
+        }
 
         await writeRecords(paths, written === null ? rest : [...rest, written]);
         return written;

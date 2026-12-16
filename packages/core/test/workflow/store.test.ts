@@ -102,6 +102,38 @@ describe("the workflow store's records", () => {
     expect(readFileSync(paths.entries, "utf8")).toBe(before);
   });
 
+  it("refuses a record that points at a version that was never saved, and keeps the file as it was", async () => {
+    const { paths, store } = setup();
+
+    await store.update(SITE, entry("a.md"), () => record("a.md"));
+    const before = readFileSync(paths.entries, "utf8");
+
+    await expect(store.update(SITE, entry("a.md"), () => record("a.md", { review: { kind: "approved", by: MAYA, at: AT, version: must(parseVersionId(HEX)) } }))).rejects.toMatchObject({
+      code: "conflict",
+      message: "A saved version this change needs is gone, so nothing was changed. Try again.",
+    });
+    expect(readFileSync(paths.entries, "utf8")).toBe(before);
+  });
+
+  it("makes a version new again when an update keeps pointing at it", async () => {
+    const { paths, store } = setup();
+    const version = await store.putVersion(SITE, files(["a.md", "draft"]));
+
+    await store.update(SITE, entry("a.md"), () => record("a.md", { review: { kind: "approved", by: MAYA, at: AT, version } }));
+    age(versionFile(paths, version), 2);
+    await store.update(SITE, entry("a.md"), (current) => ({ ...must(current), pendingAuthors: [MAYA] }));
+    expect(Date.now() - statSync(versionFile(paths, version)).mtimeMs).toBeLessThan(60_000);
+  });
+
+  it("still updates a record that already pointed at a version removed by hand", async () => {
+    const { paths, store } = setup();
+    const version = await store.putVersion(SITE, files(["a.md", "draft"]));
+
+    await store.update(SITE, entry("a.md"), () => record("a.md", { review: { kind: "in_review", by: MAYA, to: { kind: "editors" }, at: AT, version } }));
+    rmSync(versionFile(paths, version));
+    expect(await store.update(SITE, entry("a.md"), (current) => ({ ...must(current), pendingAuthors: [MAYA] }))).toMatchObject({ pendingAuthors: [MAYA], review: { version } });
+  });
+
   it.skipIf(process.platform === "win32")("writes its files 0600 in 0700 folders under the site's state", async () => {
     const { home, paths, store } = setup();
     const version = await store.putVersion(SITE, files(["a.md", "draft"]));
