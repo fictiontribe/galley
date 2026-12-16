@@ -198,16 +198,18 @@ export async function createHarness({ scratch, keep }) {
   /**
    * `galley serve` in hosted mode, until it says it is serving. `publicUrl: true` makes this loopback port the
    * editor's public address; a hostname one goes in `env` (GALLEY_PUBLIC_URL), with the `port` it names.
+   * `command` starts another program in its place (what follows Node's own path; `args` then go unused): it gets
+   * the same environment and is waited for the same way, so it must listen on `port` and say "Press Ctrl+C to stop.".
    *
    * @param {string} home
-   * @param {{ args?: string[]; mail?: boolean; publicUrl?: boolean; env?: Record<string, string>; port?: number }} [options]
+   * @param {{ args?: string[]; command?: string[]; mail?: boolean; publicUrl?: boolean; env?: Record<string, string>; port?: number }} [options]
    * @returns {Promise<Server>}
    */
-  async function serve(home, { args = [], mail = false, publicUrl = false, env: extra = {}, port: given } = {}) {
+  async function serve(home, { args = [], command, mail = false, publicUrl = false, env: extra = {}, port: given } = {}) {
     const port = given ?? (await freePort());
     // Links are only ever built from the editor's public address, and only e-mailed when it is set.
     const env = { ...baseEnv(), GALLEY_HOME: home, ...(mail ? { GALLEY_SMTP_URL: `smtp://127.0.0.1:${sink.port}`, GALLEY_MAIL_FROM: "editor@example.com" } : {}), ...(publicUrl ? { GALLEY_PUBLIC_URL: `http://127.0.0.1:${port}` } : {}), ...extra };
-    const child = spawn(process.execPath, [CLI, "serve", "--host", "127.0.0.1", "--port", String(port), ...args], { cwd: scratch, env, stdio: ["ignore", "pipe", "pipe"] });
+    const child = spawn(process.execPath, command ?? [CLI, "serve", "--host", "127.0.0.1", "--port", String(port), ...args], { cwd: scratch, env, stdio: ["ignore", "pipe", "pipe"] });
     const server = { port, child, out: "", log: "" };
 
     running.push(server);
