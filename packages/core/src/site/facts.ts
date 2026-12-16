@@ -13,6 +13,7 @@ import { readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { PRODUCT } from "../brand";
 import { readDeployments } from "../deploy/history";
+import type { HoldingRelease } from "../schedules/held";
 import { SubmissionStore } from "../forms/store";
 import type { SiteFacts } from "../types";
 import { runGit } from "../workspace/git";
@@ -52,8 +53,8 @@ export interface FactsResult {
   thumbnail?: string;
 }
 
-/** Counts entries of `git status --porcelain=v1 -z` (a rename or copy carries a second path). */
-export function countPorcelain(output: string): number {
+/** Counts entries of `git status --porcelain=v1 -z` (a rename or copy carries a second path), leaving out those at `held` (paths from the repository's top level). */
+export function countPorcelain(output: string, held: ReadonlySet<string> = new Set()): number {
   const parts = output.split("\0");
   let count = 0;
 
@@ -61,10 +62,20 @@ export function countPorcelain(output: string): number {
     const entry = parts[index]!;
 
     if (entry.length < 4) continue;
-    count += 1;
+    if (!held.has(entry.slice(3))) count += 1;
     if (entry[0] === "R" || entry[0] === "C") index += 1;
   }
   return count;
+}
+
+/** The paths scheduled releases hold, from the repository's top level. None when they can't be read, so every change counts, as Proof lists them. */
+async function heldFromTop(root: string, held: (() => Promise<Map<string, HoldingRelease>>) | undefined): Promise<Set<string>> {
+  const holders = held ? await held().catch(() => null) : null;
+
+  if (!holders?.size) return new Set();
+  const prefix = (await runGit(root, ["rev-parse", "--show-prefix"], readOnly)).text.trim();
+
+  return new Set([...holders.keys()].map((path) => `${prefix}${path}`));
 }
 
 export async function findShareImage(root: string): Promise<string | undefined> {
@@ -109,18 +120,19 @@ async function unreadSubmissions(home: string, siteId: string): Promise<number> 
 
 const readOnly = { allowFailure: true, readOnly: true, timeoutMs: 15_000 } as const;
 
-/** Reads a site's facts from its folder and its state in the Galley home. null when the folder is gone. */
-export async function readSiteFacts(record: SiteRecord, home: string, now = Date.now()): Promise<FactsResult | null> {
+/** Reads a site's facts from its folder and its state in the Galley home. null when the folder is gone. `held`: the paths scheduled releases hold, left out of the pending changes. */
+export async function readSiteFacts(record: SiteRecord, home: string, now = Date.now(), held?: () => Promise<Map<string, HoldingRelease>>): Promise<FactsResult | null> {
   const { root } = record;
 
   if (!existsSync(root)) return null;
-  const [status, ahead, configured, deployments, unread, thumbnail] = await Promise.all([
+  const [status, ahead, configured, deployments, unread, thumbnail, holds] = await Promise.all([
     runGit(root, ["status", "--porcelain=v1", "-z", "--untracked-files=all"], readOnly),
     runGit(root, ["rev-list", "--count", "@{upstream}..HEAD"], readOnly),
     liveAddressFromConfig(root),
     readDeployments(home, record.id, 20).catch(() => []),
     unreadSubmissions(home, record.id),
     findShareImage(root),
+    heldFromTop(root, held),
   ]);
   const production = deployments.find((deployment) => deployment.kind === "production");
   let notLive: number | null = null;
@@ -137,7 +149,7 @@ export async function readSiteFacts(record: SiteRecord, home: string, now = Date
   return {
     facts: {
       checkedAt: now,
-      pendingChanges: status.code === 0 ? countPorcelain(status.text) : 0,
+      pendingChanges: status.code === 0 ? countPorcelain(status.text, holds) : 0,
       unsent: ahead.code === 0 && Number.isInteger(unsent) ? unsent : 0,
       ...(liveUrl ? { liveUrl } : {}),
       notLive,

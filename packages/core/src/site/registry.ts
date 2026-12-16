@@ -234,7 +234,7 @@ export async function createSiteRegistry(options: SiteRegistryOptions): Promise<
   }
   const releaseAfterMs = options.releaseAfterMs ?? 60 * 60_000;
   const factsMaxAgeMs = options.factsMaxAgeMs ?? 5 * 60_000;
-  const readFacts = options.readFacts ?? ((record: SiteRecord) => readSiteFacts(record, options.home));
+  const readFacts = options.readFacts ?? ((record: SiteRecord) => readSiteFacts(record, options.home, Date.now(), options.schedules ? heldIn(options.schedules, record.id) : undefined));
   let refreshing: Promise<void> | null = null;
   const policy: PreviewPolicy | null =
     options.previewPolicy === false

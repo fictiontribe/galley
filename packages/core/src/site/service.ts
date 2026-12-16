@@ -344,6 +344,20 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
     }
   };
 
+  /** The paths releases held when last read, left out of the count of waiting changes. Empty when they couldn't be read, so every change counts, as Proof lists them. */
+  let releaseHeld: ReadonlySet<string> = new Set();
+  const readHolds = deps.held;
+  const releaseHolds = readHolds
+    ? async () => {
+        releaseHeld = new Set();
+        const holders = await readHolds();
+
+        releaseHeld = new Set(holders.keys());
+        return holders;
+      }
+    : undefined;
+  const waiting = () => workspace.pendingPaths().filter((path) => !releaseHeld.has(path)).length;
+
   const actorNow = (): SiteActor => currentScope() ?? { kind: "outside" };
   const notifyActivity = (notice: Omit<SiteActivityNotice, "siteId">) => {
     try {
@@ -358,7 +372,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
     author: () => author,
     ...(deps.authorLayers ? { authorLayers: () => layers } : {}),
     watch: deps.watch !== false,
-    ...(deps.held ? { held: deps.held } : {}),
+    ...(releaseHolds ? { held: releaseHolds } : {}),
     ...(deps.hooks?.onFileWrite
       ? {
           onFileWrite: (write) => {
@@ -1053,12 +1067,13 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
         framework: model.framework,
         ...(facts.branch ? { branch: facts.branch } : {}),
         ...(facts.remoteUrl ? { remoteUrl: redactRemoteUrl(facts.remoteUrl) } : {}),
-        pendingChanges: workspace.pendingPaths().length,
+        pendingChanges: waiting(),
       };
     },
 
     async summary(): Promise<SiteSummary> {
       await settled();
+      await releaseHolds?.().catch(() => undefined);
       const snap = service.snapshot();
 
       return {
@@ -1079,7 +1094,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
       return {
         ...summary,
         // gitStatus refreshed the status cache; count from it.
-        pendingChanges: workspace.pendingPaths().length,
+        pendingChanges: waiting(),
         model,
         git,
         hasConfig,
@@ -1397,7 +1412,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
 
     async changes(): Promise<ChangeSet> {
       const pending = sortChanges(await workspace.changes(createEnricher(() => model)));
-      const changes = deps.held ? await withHeld(pending, deps.held, git(root), root) : pending;
+      const changes = releaseHolds ? await withHeld(pending, releaseHolds, git(root), root) : pending;
       // Uploads to a media store since the last publish: never in a commit, but part of what is pending.
       let problem: string | null = null;
       const storeUploads = deps.media
@@ -1430,7 +1445,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
     async discard(paths) {
       const actor = actorNow();
       // Discarding everything leaves held paths alone, so neither a guard nor an observer is told of them.
-      const held = paths || !deps.held ? null : await deps.held();
+      const held = paths || !releaseHolds ? null : await releaseHolds();
       const targets = paths ? [...new Set(paths.map((p) => normalizeRepoPath(p)))] : workspace.pendingPaths().filter((path) => !held?.has(path));
 
       if (deps.hooks?.beforeDiscard && targets.length > 0) {

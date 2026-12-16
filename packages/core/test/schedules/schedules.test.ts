@@ -9,7 +9,8 @@ import { GalleyError } from "../../src/errors";
 import { asEngine, SITE_SETTINGS_REFUSAL, withCaller } from "../../src/install/caller";
 import { pidSpace } from "../../src/install/lock";
 import { ROLE_REFUSAL } from "../../src/install/route-access";
-import { createEventBus, createSiteService, type SiteHooks } from "../../src/site";
+import { createEventBus, readSiteFacts, type SiteHooks } from "../../src/site";
+import { openSiteService } from "../../src/site/service";
 import { createScheduleService, createScheduleStore, heldIn, isEntryLiveAt, normalizeFutureSchedule, parsePublishAt, releaseTime, renderScheduleWorkflow, type ScheduledRelease, type ScheduleStore } from "../../src/schedules";
 import { releasesOf, RELEASES } from "../../src/site/releases";
 import { withAccountAuthor } from "../../src/workspace/author";
@@ -55,7 +56,7 @@ async function makeSite(options: { sendsForReview?: boolean; hooks?: SiteHooks; 
   }
 
   const events = createEventBus();
-  const site = await createSiteService(root, { id: "site-sched", events, overlayScript: () => "", author: async () => null, watch: false, held: heldIn(createScheduleStore(home), "site-sched"), ...(options.hooks ? { hooks: options.hooks } : {}) });
+  const site = await openSiteService(root, { id: "site-sched", events, overlayScript: () => "", author: async () => null, watch: false, held: heldIn(createScheduleStore(home), "site-sched"), ...(options.hooks ? { hooks: options.hooks } : {}) });
 
   return { tmp, root, home, bare, site, events, git };
 }
@@ -438,6 +439,30 @@ describe("ScheduleService", () => {
       expect(changes.heldProblem).toBe(`This site's scheduled releases were saved by a newer version of ${PRODUCT.name}. Update ${PRODUCT.name} to use them. Nothing was published or changed.`);
       expect(changes.held).toBeUndefined();
       expect(changes.files.map((file) => file.path)).toEqual([target]);
+    } finally {
+      await site.dispose();
+    }
+  });
+
+  it("leaves scheduled files out of the site's count of waiting changes, and counts them all when holds can't be read", async () => {
+    const { root, home, site, events } = await makeSite();
+
+    try {
+      const held = "src/content/pages/about.md";
+      const other = "src/content/pages/contact.md";
+      const record = { id: site.id, root, name: "Lowfield", framework: { id: "astro", name: "Astro" }, lastOpenedAt: 0 };
+      const facts = async () => (await readSiteFacts(record, home, Date.now(), heldIn(createScheduleStore(home), site.id)))?.facts.pendingChanges;
+
+      for (const path of [held, other]) writeFileSync(join(root, path), `${readFileSync(join(root, path), "utf8")}\nPending copy.\n`, "utf8");
+      await createScheduleService({ home, events, now: () => new Date("2026-12-01T12:00:00.000Z") }).create(site, { paths: [held], scheduledAt: "2026-12-01T13:00:00.000Z" });
+      expect((await site.summary()).pendingChanges).toBe(1);
+      expect((await site.detail()).pendingChanges).toBe(1);
+      expect(site.snapshot().pendingChanges).toBe(1);
+      expect(await facts()).toBe(1);
+      writeFileSync(join(home, "schedules", `${site.id}.json`), JSON.stringify({ version: 99, schedules: [] }), "utf8");
+      expect((await site.summary()).pendingChanges).toBe(2);
+      expect(site.snapshot().pendingChanges).toBe(2);
+      expect(await facts()).toBe(2);
     } finally {
       await site.dispose();
     }
