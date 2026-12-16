@@ -451,6 +451,7 @@ describe("commitVersion", GIT_HEAVY, () => {
     expect(refused).toMatchObject({ ok: false, reason: "unsent", sentence: expect.stringContaining("nothing was published"), detail: expect.stringContaining("not today") });
     // Nothing moved here, so the sentence can't say the version is saved on this computer, as a failed push after a publish does.
     expect(refused.ok ? "" : refused.sentence).not.toMatch(/saved/i);
+    expect(refused.ok ? "" : refused.detail).not.toMatch(/saved/i);
     expect(sh(root, "rev-parse", "HEAD")).toBe(head);
     expect(sh(bare, "rev-parse", "main")).toBe(head);
     expect(sh(root, "ls-files", "-s", "src/content/post.md")).toBe(entry);
@@ -478,6 +479,22 @@ describe("commitVersion", GIT_HEAVY, () => {
     expect(result).toMatchObject({ ok: true, pushed: true });
     if (!result.ok) return;
     expect(readFileSync(log, "utf8").trim().split("\n")).toEqual([head, `${result.commit} ${result.commit} refs/heads/main ${head}`]);
+  });
+
+  it("moves nothing when the site's pre-push hook refuses, and never says the version is saved here", async () => {
+    const root = makeRepo({ "src/content/post.md": "old\n" });
+    const bare = addBareRemote(root);
+    const head = sh(root, "rev-parse", "HEAD");
+
+    mkdirSync(join(root, ".git/hooks"), { recursive: true });
+    writeFileSync(join(root, ".git/hooks/pre-push"), "#!/bin/sh\necho 'checks failed' >&2\nexit 1\n", { mode: 0o755 });
+    const result = await commitVersion(hostFor(root), PUBLISH, version([put(root, "src/content/post.md", "approved\n")]));
+
+    expect(result).toMatchObject({ ok: false, reason: "unsent", detail: expect.stringContaining("checks failed") });
+    if (result.ok) return;
+    expect(`${result.sentence}\n${result.detail ?? ""}`).not.toMatch(/saved/i);
+    expect(sh(root, "rev-parse", "HEAD")).toBe(head);
+    expect(sh(bare, "rev-parse", "main")).toBe(head);
   });
 
   it("leaves the index alone when the checkout switched branches while the version was landing", async () => {

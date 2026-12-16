@@ -450,8 +450,8 @@ export async function landVersion(host: RepoHost, config: PublishConfig, version
       // The version itself, by its id: the branch here hasn't moved, so the site's pre-push hook is told what is sent.
       const sent = await push(repo, sendTo, commit, branch);
 
-      // The push's own sentence says the version is saved here, as it is after a publish: here nothing moved.
-      if (!sent.pushed) return refusal("unsent", NOT_SENT, [sent.pushError, sent.detail].filter(Boolean).join("\n"));
+      // Not the push's own sentence, in the result or its details: it says the version is saved here, as it is after a publish. Here nothing moved.
+      if (!sent.pushed) return refusal("unsent", NOT_SENT, sent.detail);
     }
   }
   if (tip !== commit) {
