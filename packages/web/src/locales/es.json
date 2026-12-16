@@ -267,6 +267,11 @@
     "message": "Estados Unidos",
     "source": "49dca65f"
   },
+  "abxkbqtz": {
+    "message": "El asistente cambia páginas cuando se lo pides en el chat. Funciona con tu propia clave de API, de Anthropic o para Gemini de Google, que se guarda en el servidor y no se vuelve a mostrar.",
+    "source": "e04ba188",
+    "draft": true
+  },
   "ac3g4uqc": {
     "message": "No se guarda con el contenido de la página: es parte del diseño del sitio o se calcula a partir de otros datos, así que no se puede editar aquí.",
     "source": "a9542b3f"
@@ -1038,6 +1043,11 @@
   "b3wuagbf": {
     "message": "La app ya no reconoce este video: se reinició o el video caducó. No se usarán más créditos en él.",
     "source": "98237906"
+  },
+  "b423l5bm": {
+    "message": "Servicio",
+    "source": "d677190e",
+    "draft": true
   },
   "b47jyo2t": {
     "message": "La generación de videos no está disponible en este momento.",
@@ -5446,6 +5456,11 @@
   "ft0s9mqn": {
     "message": "{builder} · {sections, plural, one {# sección} other {# secciones}}, {matched, plural, one {# con un tipo de sección equivalente} other {# con un tipo de sección equivalente}}{started, select, yes { · iniciada} other {}}",
     "source": "4daf4088"
+  },
+  "ft7y5hxr": {
+    "message": "Servicio",
+    "source": "d677190e",
+    "draft": true
   },
   "ft8pjwqg": {
     "message": "Definido",
@@ -13051,6 +13066,11 @@
     "message": "Se cerró la sesión en todos los navegadores donde esa persona la había iniciado. Puede volver a iniciar sesión.",
     "source": "52e31428"
   },
+  "nxuhbekr": {
+    "message": "La traducción y las descripciones para buscadores siempre usan Anthropic.",
+    "source": "42045912",
+    "draft": true
+  },
   "nxvaspje": {
     "message": "Poner los cambios en línea cada vez que publico",
     "source": "8e03271c"
@@ -19358,6 +19378,11 @@
   "ufai0wh6": {
     "message": "En una copia de seguridad",
     "source": "69c173bd"
+  },
+  "uffdlf12": {
+    "message": "Clave de API de Google AI",
+    "source": "23b9f1c0",
+    "draft": true
   },
   "ufkdz4wo": {
     "message": "Los navegadores siempre indican en qué sitio están, y solo se aceptan las direcciones de este sitio. Un programa en un servidor no indica nada, así que necesita una clave, enviada como encabezado <code>X-Capture-Key</code>.",

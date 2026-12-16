@@ -468,6 +468,13 @@
       "src/features/seo/IntelligencePanels.tsx"
     ]
   },
+  "abxkbqtz": {
+    "message": "The assistant changes pages when you ask in chat. It works with your own API key, from Anthropic or for Google’s Gemini, stored on the server and never shown again.",
+    "description": "Under Assistant in first run. Anthropic and Gemini are names of AI services: keep them as they are.",
+    "files": [
+      "src/features/install/setup/DetailsStep.tsx"
+    ]
+  },
   "ac3g4uqc": {
     "message": "It isn’t stored with the page’s content: it’s part of the site’s design, or worked out from other details, so it can’t be edited here.",
     "description": "Why clicked text on the previewed page can't be edited there, in the click-to-edit popover under “This text is part of the site’s design.” “The assistant can change it for you.” follows.",
@@ -1817,6 +1824,13 @@
     "description": "At the top of Media, for a video the server no longer knows, on Galley Cloud.",
     "files": [
       "src/features/media/video/VideoJobs.tsx"
+    ]
+  },
+  "b423l5bm": {
+    "message": "Service",
+    "description": "First run's A few details: name of the choice of which AI company's models the assistant runs on, over a row of choices such as Anthropic and Gemini (and their name for screen readers). Keep it short.",
+    "files": [
+      "src/features/install/setup/DetailsStep.tsx"
     ]
   },
   "b47jyo2t": {
@@ -5993,7 +6007,7 @@
   },
   "drqbzfu7": {
     "message": "Optional. You can add it later in App settings",
-    "description": "Hint under the Anthropic API key field in first run. App settings is a screen.",
+    "description": "Hint under the assistant's API key field in first run. App settings is a screen.",
     "files": [
       "src/features/install/setup/DetailsStep.tsx"
     ]
@@ -22876,6 +22890,13 @@
       "src/features/accounts/People.tsx"
     ]
   },
+  "nxuhbekr": {
+    "message": "Translation and search descriptions always use Anthropic.",
+    "description": "First run's A few details: hint under the choice of service the assistant runs on. Anthropic is a company name.",
+    "files": [
+      "src/features/install/setup/DetailsStep.tsx"
+    ]
+  },
   "nxvaspje": {
     "message": "Put changes live every time I publish",
     "description": "Switch once the site is online: each publish also puts the new version on the live site.",
@@ -33929,6 +33950,13 @@
     "description": "Column heading in What is stored where: whether a downloaded backup carries it. Short.",
     "files": [
       "src/features/install/InstallScreen.tsx"
+    ]
+  },
+  "uffdlf12": {
+    "message": "Google AI API key",
+    "description": "First run's A few details: label of the field for the assistant's key when it runs on Gemini. Google AI is a service's name: keep it as it is.",
+    "files": [
+      "src/features/install/setup/DetailsStep.tsx"
     ]
   },
   "ufkdz4wo": {

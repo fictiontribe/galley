@@ -149,6 +149,17 @@ describe("secrets", () => {
     }
   });
 
+  it("takes Google's newer keys, which start “AQ.”, and scrubs one it never saw", async () => {
+    const settings = createSettingsService({ home: tempDir(), env: cleanEnv() });
+    const key = "AQ.Fake0123456789_abcdefghijklmnopqrstuvwxyz-ABCDEFGHIJK";
+
+    await settings.setSecret("google", key);
+    expect(await settings.readSecret("google")).toBe(key);
+    await expect(settings.setSecret("google", "www.example-site-address.com")).rejects.toMatchObject({ code: "invalid" });
+    await expect(settings.setSecret("google", "AQ.short")).rejects.toMatchObject({ code: "invalid" });
+    expect(scrubSecrets("refused: AQ.Other0123456789_abcdefghijklmnopqrstuvwxyz, try again")).toBe("refused: [redacted], try again");
+  });
+
   it("scrubs keys from any text, including keys it has seen", async () => {
     const settings = createSettingsService({ home: tempDir(), env: cleanEnv() });
 
