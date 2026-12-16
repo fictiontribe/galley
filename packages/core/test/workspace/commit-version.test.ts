@@ -312,6 +312,45 @@ describe("commitVersion", GIT_HEAVY, () => {
     expect(status(root)).toEqual([]);
   });
 
+  it("refuses a version path that is a folder of changes prepared outside the app, and keeps them", async () => {
+    const root = makeRepo({ "src/content/notes": "a file\n", "src/content/post.md": "p\n" });
+    const head = sh(root, "rev-parse", "HEAD");
+
+    rmSync(join(root, "src/content/notes"));
+    writeTree(root, { "src/content/notes/draft.md": "staged by hand\n" });
+    sh(root, "rm", "-q", "--cached", "src/content/notes");
+    sh(root, "add", "src/content/notes/draft.md");
+    const before = status(root);
+
+    for (const file of [drop(root, "src/content/notes"), put(root, "src/content/notes", "a file again\n")]) {
+      expect(await commitVersion(hostFor(root), { ...PUBLISH, push: false }, version([file])), "deleted" in file ? "deleted" : "written").toMatchObject({
+        ok: false,
+        reason: "refused",
+        sentence: expect.stringContaining("prepared for publishing outside the app"),
+        detail: expect.stringContaining("src/content/notes/draft.md"),
+      });
+    }
+    expect(sh(root, "rev-parse", "HEAD")).toBe(head);
+    expect(status(root)).toEqual(before);
+  });
+
+  it("sets only the version's own entries in the index, never what is staged under a folder of the same name", async () => {
+    const root = makeRepo({ "src/content/notes": "a file\n", "src/content/post.md": "p\n" });
+    const host = hostFor(root);
+    const built = await prepared(host, version([drop(root, "src/content/notes")]));
+
+    rmSync(join(root, "src/content/notes"));
+    writeTree(root, { "src/content/notes/draft.md": "staged by hand\n" });
+    sh(root, "rm", "-q", "--cached", "src/content/notes");
+    sh(root, "add", "src/content/notes/draft.md");
+    const staged = sh(root, "ls-files", "-s", "src/content/notes/draft.md");
+
+    expect(await landVersion(host, PUBLISH, built)).toMatchObject({ ok: true, unchanged: false, index: "set" });
+    expect(sh(root, "ls-tree", "-r", "--name-only", "HEAD")).toBe("src/content/post.md");
+    expect(sh(root, "ls-files", "-s", "src/content/notes/draft.md")).toBe(staged);
+    expect(status(root)).toEqual(["A  src/content/notes/draft.md"]);
+  });
+
   it("refuses version paths that differ only in case, on a case-sensitive repository", async () => {
     const root = makeRepo({ "src/content/About.md": "a\n", "src/content/post.md": "p\n" });
 
@@ -387,7 +426,7 @@ describe("commitVersion", GIT_HEAVY, () => {
     const root = makeRepo({ "src/content/post.md": "old\n" });
     const input = version([put(root, "src/content/post.md", "approved\n")]);
     const noPush = { ...PUBLISH, push: false };
-    const stale = await commitVersion(hostFor(root, silentlyFailing(git(root), "reset")), noPush, input);
+    const stale = await commitVersion(hostFor(root, silentlyFailing(git(root), "update-index")), noPush, input);
 
     expect(stale).toMatchObject({ ok: true, unchanged: false, index: "stale" });
     expect(status(root)).toEqual(["M  src/content/post.md"]);

@@ -292,6 +292,9 @@ export function operationInProgress(info: RepoInfo): boolean {
   );
 }
 
+/** Changes staged by hand are in the way. */
+export const PREPARED_OUTSIDE = say({ id: "dd0zars7", defaultMessage: "Some changes were prepared for publishing outside the app. Publish or discard them first, then try again." });
+
 export const IN_PROGRESS =
   say({ id: "fsfiiqsd", defaultMessage: "The site's version history is in the middle of another operation that was started outside the app. Finish or cancel it there, then try again." });
 
@@ -698,9 +701,7 @@ export async function revert(host: RepoHost, commit: string, config: PublishConf
   }
   const staged = await repo.run(["diff", "--cached", "--quiet"], { allowFailure: true, readOnly: true });
 
-  if (staged.code !== 0) {
-    return failure([], say({ id: "dd0zars7", defaultMessage: "Some changes were prepared for publishing outside the app. Publish or discard them first, then try again." }));
-  }
+  if (staged.code !== 0) return failure([], PREPARED_OUTSIDE);
   if (waiting) return { ...failure(touched, UNDO_BEHIND), behind: true };
   const subject = (await repo.run(["log", "-1", "--format=%s", full], { readOnly: true })).text.trim();
   const applied = await repo.run(["revert", "--no-commit", full], { allowFailure: true });

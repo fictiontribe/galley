@@ -36,6 +36,7 @@ import {
   NO_HOOKS,
   NOT_A_REPO,
   operationInProgress,
+  PREPARED_OUTSIDE,
   push,
   remoteFor,
   runChunked,
@@ -244,6 +245,18 @@ async function caseVariant(repo: Git, info: RepoInfo, parent: string, deletions:
   return null;
 }
 
+/** A version path the real index holds as a folder, said for "Technical details": setting the version's entry would drop what is staged under it. */
+async function stagedFolder(repo: Git, files: Placed[]): Promise<string | null> {
+  for (const listed of await runChunked(repo, ["ls-files", "-z"], files.map((file) => file.path))) {
+    for (const name of splitNul(listed.text)) {
+      const file = files.find((candidate) => name.startsWith(`${candidate.path}/`));
+
+      if (file) return `${file.path} is a folder in the index, with ${name} staged in it`;
+    }
+  }
+  return null;
+}
+
 /** Why building failed, for "Technical details"; null for a failure that isn't the version's or git's, which is thrown on. */
 function buildProblem(error: unknown): string | null {
   if (error instanceof GalleyError) return error.detail ?? error.message;
@@ -294,6 +307,9 @@ export async function prepareVersion(host: RepoHost, config: PublishConfig, inpu
   const variant = await caseVariant(repo, info, parent, files.filter((file) => file.bytes === null && !head.has(file.top)));
 
   if (variant) return refusal("refused", CANT_PUBLISH, variant);
+  const stagedUnder = await stagedFolder(repo, files);
+
+  if (stagedUnder) return refusal("refused", PREPARED_OUTSIDE, stagedUnder);
   // A deletion of a path the published version doesn't have is already true.
   const staged = files.filter((file) => file.bytes !== null || head.has(file.top));
   const parentTree = (await repo.run(["rev-parse", "--verify", `${parent}^{tree}`], { readOnly: true })).text.trim();
@@ -354,6 +370,9 @@ async function tipOf(repo: Git, ref: string): Promise<string | null> {
 export async function landVersion(host: RepoHost, config: PublishConfig, version: PreparedVersion): Promise<CommitVersionResult> {
   const { repo } = host;
   const { branch, parent, commit, files } = version;
+  const info = await host.info();
+
+  if (!info) return refusal("refused", NOT_A_REPO);
   const ref = `refs/heads/${branch}`;
   const unchanged = commit === parent;
   const on = await repo.run(["symbolic-ref", "-q", "HEAD"], { allowFailure: true, readOnly: true });
@@ -374,12 +393,17 @@ export async function landVersion(host: RepoHost, config: PublishConfig, version
     }
   }
   // The version is live from here on: a problem with the index is reported, never thrown.
-  const failed = (await runChunked(repo, ["reset", "-q", commit], files, { config: NO_HOOKS, allowFailure: true })).filter((result) => result.code !== 0);
-  const index: "set" | "stale" = failed.length > 0 ? "stale" : "set";
-  const resetProblem = failed
-    .map((result) => result.stderr.trim())
-    .filter(Boolean)
-    .join("\n");
+  // Exactly the version's entries, from the commit itself (the zero id with mode 0 takes one out): a pathspec would reach under a folder of the same name.
+  const tops = files.map((file) => `${info.prefix}${file}`);
+  const inCommit = await entriesAt(repo, commit, tops);
+  const entries = tops.map((top) => {
+    const entry = inCommit.get(top);
+
+    return entry ? `${entry.mode} ${entry.id}\t${top}` : `0 ${"0".repeat(commit.length)}\t${top}`;
+  });
+  const set = await repo.run(["update-index", "-z", "--index-info"], { input: `${entries.join("\0")}\0`, config: NO_HOOKS, allowFailure: true });
+  const index: "set" | "stale" = set.code === 0 ? "set" : "stale";
+  const resetProblem = set.code === 0 ? "" : set.stderr.trim();
 
   await host.changed(files, "publish");
   const landed = { ok: true as const, commit, branch, files, unchanged, index, ...(resetProblem ? { detail: resetProblem } : {}) };
