@@ -8,9 +8,9 @@
  * that can't take the lock in time is refused.
  *
  * A file that isn't a list of releases is set aside as
- * `<siteId>.json.unreadable-<time>` and never written over. One that can't be
- * opened (a permission or disk problem), or is from a newer version, is
- * refused and left where it is. One an earlier version saved is read as it
+ * `<siteId>.json.unreadable-<time>-<random>` and never written over. One that
+ * can't be opened (a permission or disk problem), or is from a newer version,
+ * is refused and left where it is. One an earlier version saved is read as it
  * is, and only `upgrade` writes over it (schedules/upgrade.ts).
  *
  * What the releases hold (`holds`) is read without the lock: a write replaces
@@ -170,7 +170,7 @@ export function createScheduleStore(home?: string, options: ScheduleStoreOptions
   }
 
   async function setAside(file: LockedFile): Promise<GalleyError> {
-    const aside = `${file.path}.unreadable-${new Date().toISOString().replace(/[:.]/g, "-")}`;
+    const aside = `${file.path}.unreadable-${new Date().toISOString().replace(/[:.]/g, "-")}-${randomUUID().slice(0, 8)}`;
 
     await file.hold.check();
     await rename(file.path, aside);

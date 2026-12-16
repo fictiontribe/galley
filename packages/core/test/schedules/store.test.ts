@@ -1,7 +1,7 @@
 import { chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { hostname, tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createScheduleStore } from "../../src/schedules";
 import type { ScheduledRelease } from "../../src/schedules";
 
@@ -79,6 +79,24 @@ describe("the schedule store's file", () => {
     });
     expect(statSync(join(dir, "site-a.json")).isDirectory()).toBe(true);
     expect(readdirSync(dir).filter((name) => name.includes(".unreadable-"))).toEqual([]);
+  });
+
+  it("keeps both damaged files when two are set aside in the same millisecond", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-17T09:30:00.000Z"));
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const { home: root, dir } = home();
+    const store = createScheduleStore(root);
+
+    for (const damaged of ["{ half a file", "[ another half"]) {
+      writeFileSync(join(dir, "site-a.json"), damaged);
+      await expect(store.list("site-a")).rejects.toMatchObject({ code: "internal" });
+    }
+    const asides = readdirSync(dir).filter((name) => name.startsWith("site-a.json.unreadable-"));
+
+    expect(asides.map((name) => readFileSync(join(dir, name), "utf8")).sort()).toEqual(["[ another half", "{ half a file"]);
   });
 });
 

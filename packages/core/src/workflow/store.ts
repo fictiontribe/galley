@@ -8,8 +8,8 @@
  * server and the command line both write here, so calls for a site run one at
  * a time: under a lock in this process, and under `store.lock` across
  * processes (site/file-hold.ts). A file that isn't valid is set aside as
- * `entries.json.unreadable-<time>` and the call fails in a sentence; one a
- * newer version saved is refused and left as it is. One an earlier version
+ * `entries.json.unreadable-<time>-<random>` and the call fails in a sentence;
+ * one a newer version saved is refused and left as it is. One an earlier version
  * saved is read in today's shape (workflow/layout.ts).
  *
  * `versions/<id>.json` holds the files a request, send-back or approval was
@@ -162,7 +162,7 @@ async function namesIn(dir: string): Promise<string[]> {
   });
 }
 
-/** The names of the records files that were set aside, oldest first: each name ends in the time it was set aside. */
+/** The names of the records files that were set aside, oldest first. Each name has the time it was set aside before its random part. */
 async function recordsSetAside(paths: WorkflowPaths): Promise<string[]> {
   const prefix = `${basename(paths.entries)}.unreadable-`;
 
@@ -188,7 +188,7 @@ async function writeWhole(file: string, value: unknown, held: Hold): Promise<voi
 }
 
 async function setAside(file: string, unreadable: (name: string) => Said, held: Hold): Promise<GalleyError> {
-  const aside = `${file}.unreadable-${new Date().toISOString().replace(/[:.]/g, "-")}`;
+  const aside = `${file}.unreadable-${new Date().toISOString().replace(/[:.]/g, "-")}-${randomUUID().slice(0, 8)}`;
 
   await held.check();
   await rename(file, aside);
