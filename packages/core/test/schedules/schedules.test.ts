@@ -1673,6 +1673,7 @@ describe("releases an earlier version saved", () => {
   const contact = "src/content/pages/contact.md";
   const changedSince = "This file changed after it was scheduled. Check it, then schedule it again.";
   const publishedSince = "This file was published again after it was scheduled, and this release would undo that. Unschedule it, then make the change again.";
+  const couldNotPutBack = "This release was saved by an earlier version, and one of its files couldn't be put back in Proof, so it can't go live as it is. Unschedule it to bring its changes back to Proof, then schedule them again.";
   const notScheduledOn = (files: string) => `The published ${files} isn't the one this release was scheduled on, so publishing it would write over what's live now. Nothing was published.`;
 
   /** A site first published before the releases below were made (11:00 on 1 December). */
@@ -1994,6 +1995,33 @@ describe("releases an earlier version saved", () => {
     }
   });
 
+  it("fails a waiting release whose file the upgrade couldn't put back, so it never goes live with Proof undoing it", async () => {
+    const { root, home, site: open, events, git, original } = await site();
+    const folder = join(root, "src/content/pages");
+
+    try {
+      const scheduled = `${original(about)}\nScheduled copy.\n`;
+      const file = saveEarlier(home, [earlier("sched-k", "2026-12-01T13:00:00.000Z", [[about, scheduled]])]);
+      let clock = new Date("2026-12-01T12:00:00.000Z");
+      const schedules = createScheduleService({ home, events, now: () => clock, logger: () => undefined });
+      const head = git("rev-parse", "HEAD").trim();
+
+      chmodSync(folder, 0o555);
+      await schedules.runDueForSite(open);
+      chmodSync(folder, 0o755);
+      expect(readFileSync(join(root, about), "utf8")).toBe(original(about));
+      expect(storedIn(file).schedules).toMatchObject([{ id: "sched-k", state: "failed", failedStep: "publish", error: couldNotPutBack, files: [{ path: about, outOfProof: true }] }]);
+      clock = new Date("2026-12-01T13:00:30.000Z");
+      expect(await schedules.runDueForSite(open)).toEqual([]);
+      expect(git("rev-parse", "HEAD").trim()).toBe(head);
+      expect(await schedules.cancel(open, "sched-k")).toMatchObject({ state: "cancelled" });
+      expect(readFileSync(join(root, about), "utf8")).toBe(scheduled);
+    } finally {
+      chmodSync(folder, 0o755);
+      await open.dispose();
+    }
+  });
+
   it("marks a file the upgrade couldn't put back, and Unschedule puts it back", async () => {
     const { root, home, site: open, events, original } = await site();
     const folder = join(root, "src/content/pages");
@@ -2116,7 +2144,7 @@ describe("releases an earlier version saved", () => {
         schedules: [
           { id: "sched-a", state: "scheduled", files: [{ path: about, base: head(about), sealed: id(about, scheduled) }] },
           { id: "sched-b", state: "failed", failedStep: "publish", error: "The site's version history couldn't do that (hash-object). The technical details say why." },
-          { id: "sched-c", state: "scheduled", files: [{ path: added, base: null }] },
+          { id: "sched-c", state: "failed", failedStep: "publish", error: couldNotPutBack, files: [{ path: added, base: null, outOfProof: true }] },
         ],
       });
       expect(storedIn(file).schedules[1]!.files[0]).not.toHaveProperty("sealed");

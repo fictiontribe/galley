@@ -13,7 +13,9 @@
  * - Otherwise a file published again since the release was made fails it:
  *   going live would undo that publish. Else each working file is the
  *   sealed one (there), the base (put back), or neither (changed: the whole
- *   release fails). A release kept holds its paths.
+ *   release fails). A release kept holds its paths. One whose put-back
+ *   write fails fails instead, its file marked outOfProof: nothing would
+ *   write it back before its time, and Proof would hold a change undoing it.
  * - A failed release, failed already or here, holds nothing and gets its
  *   ids, for Try again. Its files still at the published one, where that is
  *   its base, are put back, earliest release first, where no kept release
@@ -64,6 +66,8 @@ export interface Upgrade {
 const CHANGED_SINCE = say({ id: "op3qkmzf", defaultMessage: "This file changed after it was scheduled. Check it, then schedule it again." });
 // i18n: Why a scheduled release saved by an earlier version of the app failed when the app was updated: one of its files was published again after it was scheduled, and putting the release live would undo that publish. Unschedule is the button beside it.
 const PUBLISHED_SINCE = say({ id: "wni2ef9e", defaultMessage: "This file was published again after it was scheduled, and this release would undo that. Unschedule it, then make the change again." });
+// i18n: Why a scheduled release saved by an earlier version of the app failed when the app was updated: the earlier version had taken one of its files out of Proof, and it couldn't be written back. Proof is the screen of changes waiting to be published; Unschedule is the button beside the release, and puts the release's changes back there.
+const NOT_PUT_BACK = say({ id: "w8nfx2kd", defaultMessage: "This release was saved by an earlier version, and one of its files couldn't be put back in Proof, so it can't go live as it is. Unschedule it to bring its changes back to Proof, then schedule them again." });
 // i18n: Why a scheduled release saved by an earlier version of the app failed when the app was updated: a release due before it changes the same file. Try again is the button beside it.
 const ANOTHER_FIRST = say({ id: "uvn0lkw0", defaultMessage: "Another scheduled release changes this file first. Try again after it goes live." });
 
@@ -77,7 +81,8 @@ export function bytesOf(file: ScheduledFileSnapshot): Uint8Array | null {
  * reads their ids, decides each, puts back what was taken out of the working
  * copy, and saves them, all in one hold of the site's save lock. A release
  * whose ids can't be read fails without them, and a file that can't be put
- * back is logged and marked outOfProof: neither stops the rest. Returns the
+ * back is logged and marked outOfProof, failing its release if it was still
+ * to go live: neither stops the rest. Returns the
  * releases whose state it changed. Throws only when the list can't be read
  * or saved, which leaves it as it was, for the next touch to try again.
  */
@@ -98,7 +103,7 @@ export async function upgradeReleases(site: SiteService, store: Pick<ScheduleSto
         unwritten.set(file.releaseId, (unwritten.get(file.releaseId) ?? new Set()).add(file.path));
       });
     }
-    const decided = new Map(plan.releases.map((release) => [release.id, outOfProof(release, unwritten.get(release.id))]));
+    const decided = new Map(plan.releases.map((release) => [release.id, notPutBack(release, unwritten.get(release.id))]));
     let written: ScheduledRelease[] = [];
 
     // Checked again under the store's lock: a release no longer as it was seen is left as found, without ids, so it can't run.
@@ -140,6 +145,18 @@ async function readIds(releases: readonly ScheduledRelease[], files: ReleaseFile
 /** `release` with its files at `paths` marked as left out of the working copy. */
 function outOfProof(release: ScheduledRelease, paths: ReadonlySet<string> = new Set()): ScheduledRelease {
   return paths.size ? { ...release, files: release.files.map((file) => (paths.has(file.path) ? { ...file, outOfProof: true } : file)) } : release;
+}
+
+/**
+ * `release` with the files whose put-back failed marked. One still to go
+ * live fails instead: nothing would write its copy back before its time, so
+ * Proof would hold a change undoing it.
+ */
+function notPutBack(release: ScheduledRelease, paths: ReadonlySet<string> = new Set()): ScheduledRelease {
+  const marked = outOfProof(release, paths);
+
+  if (paths.size === 0 || (release.state !== "scheduled" && release.state !== "publishing")) return marked;
+  return { ...marked, state: "failed", failedStep: "publish", error: speak(NOT_PUT_BACK), detail: undefined, claimedBy: undefined };
 }
 
 export function planUpgrade(releases: readonly ScheduledRelease[], ids: UpgradeIds): Upgrade {

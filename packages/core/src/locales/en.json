@@ -18277,6 +18277,13 @@
       "src/workspace/workspace.ts"
     ]
   },
+  "w8nfx2kd": {
+    "message": "This release was saved by an earlier version, and one of its files couldn't be put back in Proof, so it can't go live as it is. Unschedule it to bring its changes back to Proof, then schedule them again.",
+    "description": "Why a scheduled release saved by an earlier version of the app failed when the app was updated: the earlier version had taken one of its files out of Proof, and it couldn't be written back. Proof is the screen of changes waiting to be published; Unschedule is the button beside the release, and puts the release's changes back there.",
+    "files": [
+      "src/schedules/upgrade.ts"
+    ]
+  },
   "w8qg7e8j": {
     "message": "1 shared CPU, {gigabytes} GB memory, in {region}; sleeps while nobody is using it",
     "description": "What the plan will create on Fly.io: the computer, which sleeps while unused. {gigabytes} is its memory in GB (1 or 2); {region} is a place (Ashburn, Virginia (US)).",

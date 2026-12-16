@@ -55,11 +55,14 @@ entry says how.
   published, whether it failed before or now, has the files nobody edited or
   published since back in Proof as pending changes, unless a release still
   waiting has the same file. Such a file is put back when its release is
-  unscheduled. A release that was published and still
-  deploying fails at its deploy, so Try again deploys it. A release whose
-  files can't be read fails and can't run, and Unschedule still works on it. `galley schedule --list` reads releases as
-  they are and changes nothing. Once upgraded, an earlier version of Galley
-  can't read them.
+  unscheduled, once the release waiting before it is unscheduled or live. A
+  release still waiting whose file can't be written back fails, so it never
+  goes live with Proof holding a change that undoes it, and Unschedule brings
+  its changes back. A release that was published and still deploying fails
+  at its deploy, so Try again deploys it. A release whose files can't be read
+  fails and can't run, and Unschedule still works on it. `galley schedule
+  --list` reads releases as they are and changes nothing. Once upgraded, an
+  earlier version of Galley can't read them.
 - **Older editors and assistants can still schedule and unschedule.** The
   server and the MCP tools accept `holdOutOfWorkingTree` and `restoreToProof`
   and ignore them.
