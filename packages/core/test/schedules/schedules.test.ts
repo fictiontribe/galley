@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { PRODUCT } from "../../src/brand";
 import { GalleyError } from "../../src/errors";
 import { asEngine, BUILD_MODE_REFUSAL, SITE_SETTINGS_REFUSAL, withCaller } from "../../src/install/caller";
+import { pidSpace } from "../../src/install/lock";
 import { createEventBus, createSiteService } from "../../src/site";
 import { createScheduleService, createScheduleStore, heldIn, isEntryLiveAt, normalizeFutureSchedule, parsePublishAt, releaseTime, renderScheduleWorkflow, type ScheduledRelease } from "../../src/schedules";
 import { releasesOf, RELEASES } from "../../src/site/releases";
@@ -54,6 +55,17 @@ async function makeSite(options: { sendsForReview?: boolean } = {}) {
 
   return { tmp, root, home, bare, site, events, git };
 }
+
+/** Marks a release in `home`'s store as going live, claimed as `claimedBy` says, with `extra` over it. */
+function markPublishing(home: string, id: string, claimedBy: Record<string, unknown>, extra: Record<string, unknown> = {}): void {
+  const file = join(home, "schedules", "site-sched.json");
+  const stored = JSON.parse(readFileSync(file, "utf8")) as { schedules: Array<Record<string, unknown>> };
+
+  Object.assign(stored.schedules.find((item) => item.id === id)!, { state: "publishing", claimedBy, ...extra });
+  writeFileSync(file, JSON.stringify(stored), "utf8");
+}
+
+const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
 
 describe("schedule date helpers", () => {
   it("parses ISO dates and date-times and evaluates isEntryLiveAt", () => {
@@ -836,7 +848,7 @@ describe("ScheduleService", () => {
       for (const item of stored.schedules) {
         item.state = "publishing";
         // A process that has ended, and one that had this process's id before it started.
-        item.claimedBy = item.id === killed.id ? { pid: spawnSync(process.execPath, ["-e", ""]).pid, hostname: hostname(), instance: "ended" } : { pid: process.pid, hostname: hostname(), instance: "an earlier start" };
+        item.claimedBy = { pid: item.id === killed.id ? spawnSync(process.execPath, ["-e", ""]).pid : process.pid, hostname: hostname(), space: pidSpace(), instance: item.id === killed.id ? "ended" : "an earlier start", claimedAt: new Date().toISOString() };
       }
       writeFileSync(file, JSON.stringify(stored), "utf8");
       const changes = await site.changes();
@@ -852,6 +864,59 @@ describe("ScheduleService", () => {
         { id: restarted.id, state: "failed", failedStep: "publish", error: stopped },
       ]);
       expect((await schedules.list(site)).map((item) => item.claimedBy)).toEqual([undefined, undefined]);
+    } finally {
+      await site.dispose();
+    }
+  });
+
+  it("a claim holds until it is older than any publish takes, wherever it was made, and then the next tick settles it", async () => {
+    const { root, home, site, events } = await makeSite();
+
+    try {
+      const [old, recent, running] = ["src/content/pages/about.md", "src/content/pages/contact.md", "src/content/pages/index.md"];
+      const schedules = createScheduleService({ home, events, now: () => new Date("2026-12-01T12:00:00.000Z") });
+      const ids = new Map<string, string>();
+
+      for (const path of [old, recent, running]) {
+        writeFileSync(join(root, path), `${readFileSync(join(root, path), "utf8")}\nInterrupted copy.\n`, "utf8");
+        ids.set(path, (await schedules.create(site, { paths: [path], scheduledAt: "2026-12-01T13:00:00.000Z" })).id);
+      }
+      const elsewhere = { pid: 4242, hostname: "another-machine.invalid", space: null, instance: "its start" };
+
+      markPublishing(home, ids.get(old)!, { ...elsewhere, claimedAt: minutesAgo(16) });
+      markPublishing(home, ids.get(recent)!, { ...elsewhere, claimedAt: minutesAgo(1) });
+      // A process on this machine that still runs, but has had longer than any publish takes.
+      markPublishing(home, ids.get(running)!, { pid: process.ppid, hostname: hostname(), space: pidSpace(), instance: "another start", claimedAt: minutesAgo(16) });
+      expect((await site.changes()).held?.map((held) => held.path)).toEqual([recent]);
+      await schedules.runDueForSite(site);
+      const byId = new Map((await schedules.list(site)).map((item) => [item.id, item]));
+      const stopped = `${PRODUCT.name} stopped while this was going live. Try again.`;
+
+      expect(byId.get(ids.get(old)!)).toMatchObject({ state: "failed", failedStep: "publish", error: stopped });
+      expect(byId.get(ids.get(running)!)).toMatchObject({ state: "failed", failedStep: "publish", error: stopped });
+      expect(byId.get(ids.get(recent)!)).toMatchObject({ state: "publishing" });
+      expect((await site.changes()).held?.map((held) => held.path)).toEqual([recent]);
+    } finally {
+      await site.dispose();
+    }
+  });
+
+  it("a release whose version is live holds no path while it deploys", async () => {
+    const { root, home, site, events, git } = await makeSite();
+
+    try {
+      const target = "src/content/pages/about.md";
+      const original = readFileSync(join(root, target), "utf8");
+      const schedules = createScheduleService({ home, events, now: () => new Date("2026-12-01T12:00:00.000Z") });
+
+      writeFileSync(join(root, target), `${original}\nLaunch copy.\n`, "utf8");
+      const created = await schedules.create(site, { paths: [target], scheduledAt: "2026-12-01T13:00:00.000Z", deployAfterPublish: true });
+
+      git("commit", "-qam", "Launch");
+      markPublishing(home, created.id, { pid: 4242, hostname: "another-machine.invalid", space: null, instance: "its start", claimedAt: minutesAgo(1) }, { commit: git("rev-parse", "HEAD").trim() });
+      writeFileSync(join(root, target), `${original}\nLaunch copy.\nA later edit.\n`, "utf8");
+      expect((await site.changes()).held ?? []).toEqual([]);
+      expect(await site.publish({ message: "A later edit", paths: [target] })).toMatchObject({ ok: true, files: [target] });
     } finally {
       await site.dispose();
     }

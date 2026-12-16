@@ -87,7 +87,7 @@ const heldHere = new Set<string>();
 const pause = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 
 /** Which set of process ids this process lives in. Linux gives each container its own; elsewhere a machine has one. */
-function pidSpace(): string | null {
+export function pidSpace(): string | null {
   try {
     return readlinkSync("/proc/self/ns/pid");
   } catch {

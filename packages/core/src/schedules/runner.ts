@@ -15,7 +15,8 @@ import type { VersionFile } from "../workspace/commit-version";
 import { guardVersionPaths } from "../workspace/policy";
 import { normalizeFutureSchedule } from "./dates";
 import { alreadyScheduled, holdRefusal } from "./held";
-import { claimantAlive, createScheduleStore, thisProcess, type ScheduleStore } from "./store";
+import { claimNow, claimStands } from "./claims";
+import { createScheduleStore, type ScheduleStore } from "./store";
 import type {
   CreateScheduleInput,
   ScheduledFileSnapshot,
@@ -258,12 +259,12 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
     const schedule = await change(site.id, scheduleId, (current, all) => {
       if (!current || !mayRun(current)) return null;
       // Only deployed again, it publishes no file.
-      const refusal = current.failedStep === "deploy" ? null : holdRefusal(current, all, claimantAlive);
+      const refusal = current.failedStep === "deploy" ? null : holdRefusal(current, all, (other) => claimStands(site.id, other));
 
       if (refusal && held === "throw") throw new GalleyError("conflict", refusal);
       if (refusal) return { ...current, state: "failed" as const, failedStep: "publish" as const, error: speak(refusal), detail: undefined };
       // The last failure goes; its step stays, for a release only to be deployed again.
-      return { ...current, state: "publishing" as const, claimedBy: thisProcess(), error: undefined, detail: undefined };
+      return { ...current, state: "publishing" as const, claimedBy: claimNow(), error: undefined, detail: undefined };
     });
 
     return schedule?.state === "publishing" ? takeLive(site, schedule, runOptions) : schedule;
@@ -276,7 +277,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
    * can be tried again. A second run changes nothing. Returns what it settled.
    */
   async function settleOrphans(siteId: string, site: SiteService | null): Promise<ScheduledRelease[]> {
-    const orphaned = (release: ScheduledRelease | null) => release?.state === "publishing" && !(release.claimedBy && claimantAlive(release.claimedBy));
+    const orphaned = (release: ScheduledRelease | null) => release?.state === "publishing" && !claimStands(siteId, release);
     const settled: ScheduledRelease[] = [];
 
     for (const item of (await store.list(siteId)).filter(orphaned)) {
@@ -394,7 +395,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
             state: "scheduled",
             files: files.map((file) => snapshotOf(file, summaries.get(file.path))),
           };
-          const refusal = holdRefusal(release, all, claimantAlive);
+          const refusal = holdRefusal(release, all, (other) => claimStands(site.id, other));
 
           if (refusal) throw new GalleyError("conflict", refusal);
           return release;
@@ -436,7 +437,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
           failedStep: undefined,
         };
         // A failed release holds nothing: scheduled again, it takes its paths back only when no other release has one.
-        const refusal = current.state === "failed" ? holdRefusal(next, all, claimantAlive) : null;
+        const refusal = current.state === "failed" ? holdRefusal(next, all, (other) => claimStands(site.id, other)) : null;
 
         if (refusal) throw new GalleyError("conflict", refusal);
         return next;

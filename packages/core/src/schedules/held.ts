@@ -8,20 +8,18 @@ import { releaseTime } from "./dates";
 import type { ScheduledFileSnapshot, ScheduledRelease } from "./types";
 
 /** What holding needs of a release: never its bytes. */
-export type HoldingRelease = Pick<ScheduledRelease, "id" | "state" | "scheduledAt" | "timezone" | "claimedBy"> & { files: Array<Pick<ScheduledFileSnapshot, "path" | "sealed">> };
-
-/** The process taking a release live: its id, on the machine named. */
-export type Claimant = NonNullable<ScheduledRelease["claimedBy"]>;
+export type HoldingRelease = Pick<ScheduledRelease, "id" | "state" | "scheduledAt" | "timezone" | "claimedBy" | "commit"> & { files: Array<Pick<ScheduledFileSnapshot, "path" | "sealed">> };
 
 /**
  * Path to the release that holds it. A scheduled release holds its paths. A
- * publishing one holds them while the process taking it live still runs
- * (`alive` decides); one a stopped process left publishing holds nothing.
- * Should two releases name one path, the one due first holds it.
+ * publishing one holds them while its claim stands (`claimed` decides) and
+ * until its version is live: one with a commit is only being deployed, and
+ * one a stopped process left publishing holds nothing. Should two releases
+ * name one path, the one due first holds it.
  */
-export function heldPaths(releases: readonly HoldingRelease[], alive: (claimant: Claimant) => boolean): Map<string, HoldingRelease> {
+export function heldPaths(releases: readonly HoldingRelease[], claimed: (release: HoldingRelease) => boolean): Map<string, HoldingRelease> {
   const held = new Map<string, HoldingRelease>();
-  const holding = releases.filter((release) => release.state === "scheduled" || (release.state === "publishing" && release.claimedBy !== undefined && alive(release.claimedBy)));
+  const holding = releases.filter((release) => release.state === "scheduled" || (release.state === "publishing" && release.commit === undefined && claimed(release)));
 
   for (const release of [...holding].sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt))) {
     for (const file of release.files) if (!held.has(file.path)) held.set(file.path, release);
@@ -50,10 +48,10 @@ export function alreadyScheduled(path: string, holder: Pick<HoldingRelease, "sch
  * named with that release's time. Null when it can. `all` may include
  * `release` itself.
  */
-export function holdRefusal(release: HoldingRelease, all: readonly HoldingRelease[], alive: (claimant: Claimant) => boolean): Said | null {
+export function holdRefusal(release: HoldingRelease, all: readonly HoldingRelease[], claimed: (release: HoldingRelease) => boolean): Said | null {
   const held = heldPaths(
     all.filter((other) => other.id !== release.id),
-    alive
+    claimed
   );
 
   for (const file of release.files) {

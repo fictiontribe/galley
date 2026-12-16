@@ -780,7 +780,7 @@ describe("scheduled publishing over MCP", () => {
     const stored = JSON.parse(readFileSync(file, "utf8")) as { schedules: Array<Record<string, unknown>> };
 
     // On another machine, so it counts as running and stays publishing.
-    Object.assign(stored.schedules.find((item) => item.id === sched.id)!, { state: "publishing", claimedBy: { pid: 4242, hostname: "another-machine.invalid", instance: "its start" } });
+    Object.assign(stored.schedules.find((item) => item.id === sched.id)!, { state: "publishing", claimedBy: { pid: 4242, hostname: "another-machine.invalid", space: null, instance: "its start", claimedAt: new Date().toISOString() } });
     writeFileSync(file, JSON.stringify(stored), "utf8");
     const listed = (await callTool(client, "list_schedules")).json();
 

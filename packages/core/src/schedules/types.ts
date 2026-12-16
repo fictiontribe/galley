@@ -45,8 +45,12 @@ export interface ScheduledRelease {
   error?: string;
   /** What lies behind `error`, for "Technical details" (the code host's own reply). */
   detail?: string;
-  /** With state "publishing": the process taking it live (`instance`: which start of it). Cleared once it settles. */
-  claimedBy?: { pid: number; hostname: string; instance: string };
+  /**
+   * With state "publishing": the process taking it live (`space`: the set of
+   * process ids its pid belongs to; `instance`: which start of it), and when
+   * it claimed it. Cleared once it settles.
+   */
+  claimedBy?: { pid: number; hostname: string; space: string | null; instance: string; claimedAt: string };
 }
 
 export interface CreateScheduleInput {

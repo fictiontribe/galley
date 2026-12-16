@@ -182,7 +182,7 @@ describe("scheduled publishing HTTP routes", () => {
     const stored = JSON.parse(readFileSync(file, "utf8")) as { schedules: Array<Record<string, unknown>> };
 
     // On another machine, so this server takes it for running and leaves it publishing.
-    Object.assign(stored.schedules.find((item) => item.id === created.body.id)!, { state: "publishing", claimedBy: { pid: 4242, hostname: "another-machine.invalid", instance: "its start" } });
+    Object.assign(stored.schedules.find((item) => item.id === created.body.id)!, { state: "publishing", claimedBy: { pid: 4242, hostname: "another-machine.invalid", space: null, instance: "its start", claimedAt: new Date().toISOString() } });
     writeFileSync(file, JSON.stringify(stored), "utf8");
     const listed = await api<{ items: ScheduledRelease[] }>("GET", `/api/sites/${siteId}/schedules`);
     const going = listed.body.items.find((item) => item.id === created.body.id);

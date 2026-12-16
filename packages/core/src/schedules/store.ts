@@ -31,7 +31,7 @@ import { GalleyError } from "../errors";
 import { alive } from "../install/lock";
 import { say } from "../messages/said";
 import { createKeyedLock } from "../site/util";
-import { heldPaths, type Claimant, type HoldingRelease } from "./held";
+import type { HoldingRelease } from "./held";
 import type { ScheduledRelease } from "./types";
 
 const SAFE_SITE_ID = /^[A-Za-z0-9._-]{1,128}$/;
@@ -69,7 +69,7 @@ const releaseFields = {
   deployUrl: z.string().optional(),
   error: z.string().optional(),
   detail: z.string().optional(),
-  claimedBy: z.object({ pid: z.number(), hostname: z.string(), instance: z.string() }).optional(),
+  claimedBy: z.object({ pid: z.number(), hostname: z.string(), space: z.string().nullable(), instance: z.string(), claimedAt: z.iso.datetime() }).optional(),
 } satisfies Record<keyof ScheduledRelease, z.ZodType>;
 const StoredFile = z.object({ version: z.union([z.literal(1), z.literal(VERSION)]), schedules: z.array(z.object(releaseFields) satisfies z.ZodType<ScheduledRelease>) });
 const Versioned = z.object({ version: z.number() });
@@ -116,25 +116,6 @@ export interface ScheduleStore {
   holds(siteId: string): Promise<readonly HoldingRelease[]>;
 }
 
-/** This process's own start, so a later process given the same id (a container started again) isn't taken for it. */
-const INSTANCE = randomUUID();
-
-/** This process, as it claims a release to take it live. */
-export function thisProcess(): Claimant {
-  return { pid: process.pid, hostname: hostname(), instance: INSTANCE };
-}
-
-/** Whether the process taking a release live still runs. One on another machine can't be asked, so it counts as running. */
-export function claimantAlive(claimant: Claimant): boolean {
-  if (claimant.hostname !== hostname()) return true;
-  return claimant.pid === process.pid ? claimant.instance === INSTANCE : alive(claimant.pid);
-}
-
-/** What holds the site's paths now (SiteDeps.held). */
-export function heldIn(store: Pick<ScheduleStore, "holds">, siteId: string): () => Promise<Map<string, HoldingRelease>> {
-  return async () => heldPaths(await store.holds(siteId), claimantAlive);
-}
-
 function holdingOf(releases: readonly ScheduledRelease[]): HoldingRelease[] {
   return releases
     .filter((release) => release.state === "scheduled" || release.state === "publishing")
@@ -144,6 +125,7 @@ function holdingOf(releases: readonly ScheduledRelease[]): HoldingRelease[] {
       scheduledAt: release.scheduledAt,
       ...(release.timezone ? { timezone: release.timezone } : {}),
       ...(release.claimedBy ? { claimedBy: release.claimedBy } : {}),
+      ...(release.commit ? { commit: release.commit } : {}),
       files: release.files.map((file) => ({ path: file.path, ...(file.sealed !== undefined ? { sealed: file.sealed } : {}) })),
     }));
 }

@@ -213,7 +213,7 @@ export interface SiteDeps {
   addLockfile?: boolean;
   /** Optional lifecycle hooks for an embedding program. */
   hooks?: SiteHooks;
-  /** The paths scheduled releases hold now (schedules/store.ts heldIn). Absent: nothing is held. */
+  /** The paths scheduled releases hold now (schedules/claims.ts heldIn). Absent: nothing is held. */
   held?: () => Promise<Map<string, HoldingRelease>>;
 }
 
