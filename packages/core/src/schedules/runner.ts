@@ -157,8 +157,7 @@ function notScheduledOn(paths: string[]): Said {
   );
 }
 
-/** Why Unschedule was refused: other changes wait in the files at `paths`, where the release's own copy would be put back. */
-/** Why a release's copy of `path` can't be put back yet: `holder`, still to go live, has the file. */
+/** Why a release's copy of `path` can't be put back yet: `holder`, due before it, has the file. */
 function heldByAnother(path: string, holder: Pick<ScheduledRelease, "message" | "scheduledAt" | "timezone">): Said {
   // i18n: Refusal to unschedule a scheduled release saved by an earlier version of the app: its copy of a file can't be put back in Proof while another release, still to go live, has that file. {file} is a file name, {note} that release's name, {time} when it goes live (a weekday, date and time with its zone). Unschedule is the button that was pressed.
   return say(
@@ -167,6 +166,7 @@ function heldByAnother(path: string, holder: Pick<ScheduledRelease, "message" | 
   );
 }
 
+/** Why Unschedule was refused: other changes wait in the files at `paths`, where the release's own copy would be put back. */
 function otherChangesWaiting(paths: string[]): Said {
   // i18n: Refusal to unschedule a scheduled release saved by an earlier version of the app: its copy of some files isn't in Proof, and can't be put back there, as other changes to those files wait there. {files} is up to three file names, comma-separated. Proof is the screen of changes waiting to be published. Unschedule is the button that was pressed.
   return say(
@@ -268,17 +268,30 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
    * working file must still be what the release was made on (its base: for
    * one chained on a release unscheduled since, that one's copy) or the
    * published one. Throws, writing nothing, when another change waits in one,
-   * or while another release still to go live has one: its copy is there.
+   * or while a release due before it still has one: one waiting or going
+   * live, whose copy is there, or one failed with its own copy still to put
+   * back. A release due after it never blocks it: this one's copy is what
+   * that one goes on top of.
    */
   async function putBackLeftOut(release: ScheduledRelease, files: ReleaseFiles): Promise<void> {
     const left = release.files.filter((file) => file.outOfProof);
     const { head, working } = await files.ids(left.map((file) => file.path));
     const now = (file: ScheduledFileSnapshot) => working.get(file.path) ?? null;
     const owed = left.filter((file) => now(file) !== file.sealed);
-    const held = heldPaths((await store.list(release.siteId)).filter((other) => other.id !== release.id), claimStands);
+    const all = await store.list(release.siteId);
+    // Due first, ties in the order they are kept, as heldPaths takes them.
+    const place = (other: ScheduledRelease) => [Date.parse(other.scheduledAt), all.findIndex((one) => one.id === other.id)] as const;
+    const [at, index] = place(release);
+    const before = all.filter((other) => {
+      const [otherAt, otherIndex] = place(other);
+
+      return other.id !== release.id && (otherAt < at || (otherAt === at && otherIndex < index));
+    });
+    const held = heldPaths(before, claimStands);
+    const stillOwing = (path: string) => before.find((other) => other.state === "failed" && other.failedStep !== "deploy" && other.files.some((file) => file.path === path && file.outOfProof));
 
     for (const file of owed) {
-      const holder = held.get(file.path);
+      const holder = held.get(file.path) ?? stillOwing(file.path);
 
       if (holder) throw new GalleyError("conflict", heldByAnother(file.path, holder));
     }

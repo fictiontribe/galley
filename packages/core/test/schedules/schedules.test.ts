@@ -1995,6 +1995,46 @@ describe("releases an earlier version saved", () => {
     }
   });
 
+  it("unschedules three releases chained on one file in order, each putting its copy back, and a later one never blocks an earlier", async () => {
+    const chain = async () => {
+      const made = await site();
+      const copy = (n: string) => `${made.original(about)}\n${n} copy.\n`;
+
+      saveEarlier(made.home, [
+        earlier("sched-1", "2026-12-01T13:00:00.000Z", [[about, copy("First")]]),
+        earlier("sched-2", "2026-12-01T14:00:00.000Z", [[about, copy("Second")]]),
+        earlier("sched-3", "2026-12-01T15:00:00.000Z", [[about, copy("Third")]]),
+      ]);
+      const schedules = createScheduleService({ home: made.home, events: made.events, now: () => new Date("2026-12-01T12:00:00.000Z") });
+
+      await schedules.runDueForSite(made.site);
+      expect(readFileSync(join(made.root, about), "utf8")).toBe(copy("First"));
+      expect(await schedules.cancel(made.site, "sched-1")).toMatchObject({ state: "cancelled" });
+      return { ...made, copy, schedules };
+    };
+    const inOrder = await chain();
+
+    try {
+      expect(await inOrder.schedules.cancel(inOrder.site, "sched-2")).toMatchObject({ state: "cancelled" });
+      expect(readFileSync(join(inOrder.root, about), "utf8")).toBe(inOrder.copy("Second"));
+      expect(await inOrder.schedules.cancel(inOrder.site, "sched-3")).toMatchObject({ state: "cancelled" });
+      expect(readFileSync(join(inOrder.root, about), "utf8")).toBe(inOrder.copy("Third"));
+    } finally {
+      await inOrder.site.dispose();
+    }
+    const outOfOrder = await chain();
+
+    try {
+      await expect(outOfOrder.schedules.cancel(outOfOrder.site, "sched-3")).rejects.toMatchObject({ code: "conflict", message: expect.stringMatching(/^about\.md is in “Release sched-2”, scheduled for .+, so this release's copy of it can't be put back yet\. Unschedule or publish that release first\.$/) });
+      expect(readFileSync(join(outOfOrder.root, about), "utf8")).toBe(outOfOrder.copy("First"));
+      expect(await outOfOrder.schedules.cancel(outOfOrder.site, "sched-2")).toMatchObject({ state: "cancelled" });
+      expect(await outOfOrder.schedules.cancel(outOfOrder.site, "sched-3")).toMatchObject({ state: "cancelled" });
+      expect(readFileSync(join(outOfOrder.root, about), "utf8")).toBe(outOfOrder.copy("Third"));
+    } finally {
+      await outOfOrder.site.dispose();
+    }
+  });
+
   it("fails a waiting release whose file the upgrade couldn't put back, so it never goes live with Proof undoing it", async () => {
     const { root, home, site: open, events, git, original } = await site();
     const folder = join(root, "src/content/pages");

@@ -160,7 +160,7 @@ function notPutBack(release: ScheduledRelease, paths: ReadonlySet<string> = new 
 }
 
 export function planUpgrade(releases: readonly ScheduledRelease[], ids: UpgradeIds): Upgrade {
-  /** Path to the sealed id of the kept release that has it. */
+  /** Path to the sealed id of the last release in line for it: a kept one, or one failed waiting behind it. */
   const claimed = new Map<string, string | null>();
   const decided = new Map<string, ScheduledRelease>();
   const putBack: Upgrade["putBack"] = [];
@@ -194,6 +194,8 @@ export function planUpgrade(releases: readonly ScheduledRelease[], ids: UpgradeI
 
     if (release.files.some((file) => claimed.has(file.path))) {
       decided.set(release.id, failed(release, files, ANOTHER_FIRST));
+      // Next in line for the files it waits on: a later release on one goes on top of this one.
+      for (const file of files) if (claimed.has(file.path)) claimed.set(file.path, file.sealed ?? null);
       continue;
     }
     if (files.some((file) => headOf(file.path) !== file.base && headOf(file.path) !== file.sealed)) {
@@ -219,7 +221,7 @@ export function planUpgrade(releases: readonly ScheduledRelease[], ids: UpgradeI
     for (const file of release.files) {
       const working = ids.working.get(file.path);
 
-      // Chained on a kept release, whose own copy the working file will be: its base.
+      // In line behind an earlier release, whose copy the working file will be: its base.
       if (claimed.has(file.path)) {
         if (file.sealed !== file.base) left.add(file.path);
         continue;
