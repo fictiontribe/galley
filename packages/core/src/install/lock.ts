@@ -177,7 +177,8 @@ async function readLock(home: string): Promise<ServerLock | null> {
   return (await look(home).catch(() => ({ raw: null, lock: null }))).lock;
 }
 
-function alive(pid: number): boolean {
+/** Whether a process with this id runs on this machine (one that isn't ours to signal still runs). */
+export function alive(pid: number): boolean {
   try {
     process.kill(pid, 0);
     return true;

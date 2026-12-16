@@ -401,11 +401,13 @@ export interface MessageValues {
   "d28lqs7u": {};
   "d2gcusn0": {};
   "d374bg6t": {};
+  "d3artfbe": { file: MessageValue };
   "d3nczxjr": {};
   "d494zowd": {};
   "d4ehb5r4": { code: MessageValue };
   "d4j56r1i": {};
   "d4wtxlyw": { status: MessageValue };
+  "d5xy2fkp": { product: MessageValue };
   "d67kuz6q": {};
   "d70t4n17": {};
   "d7cc2pm1": {};

@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -295,6 +295,63 @@ describe("ScheduleService", () => {
       expect(published).toHaveLength(1);
       expect(published[0]!.state).toBe("published");
       expect(git("log", "-1", "--format=%an <%ae>").trim()).toBe("Maya Editor <maya@example.org>");
+    } finally {
+      await site.dispose();
+    }
+  });
+
+  it("keeps both of two releases created at the same moment by two processes", async () => {
+    const { root, home, site } = await makeSite();
+
+    try {
+      const first = "src/content/pages/about.md";
+      const second = "src/content/pages/contact.md";
+
+      for (const path of [first, second]) writeFileSync(join(root, path), `${readFileSync(join(root, path), "utf8")}\nScheduled copy.\n`, "utf8");
+      const clock = new Date("2026-12-01T12:00:00.000Z");
+      const author = { name: "Maya Editor", email: "maya@example.org" };
+      const pending = await site.changes();
+      // The site answers at once, so both creates reach the store together instead of one git read apart.
+      const quick = { ...site, changes: async () => pending };
+      const [a, b] = await withAccountAuthor(author, () =>
+        Promise.all([
+          createScheduleService({ home, now: () => clock }).create(quick, { paths: [first], scheduledAt: "2026-12-02T12:00:00.000Z", holdOutOfWorkingTree: false }),
+          createScheduleService({ home, now: () => clock }).create(quick, { paths: [second], scheduledAt: "2026-12-02T12:00:00.000Z", holdOutOfWorkingTree: false }),
+        ])
+      );
+      const stored = JSON.parse(readFileSync(join(home, "schedules", `${site.id}.json`), "utf8")) as { schedules: Array<{ id: string }> };
+
+      expect(stored.schedules.map((item) => item.id).sort()).toEqual([a.id, b.id].sort());
+    } finally {
+      await site.dispose();
+    }
+  });
+
+  it("sets an unreadable store file aside and refuses, and leaves a newer version's file where it is", async () => {
+    const { home, site } = await makeSite();
+
+    try {
+      const dir = join(home, "schedules");
+      const file = join(dir, `${site.id}.json`);
+      const schedules = createScheduleService({ home });
+
+      mkdirSync(dir, { recursive: true });
+      for (const damaged of ["{ half a file", JSON.stringify({ version: 1, schedules: "none" })]) {
+        writeFileSync(file, damaged, "utf8");
+        await expect(schedules.list(site)).rejects.toMatchObject({ message: expect.stringMatching(/set aside as .+\. Nothing in it was published\.$/) });
+        expect(existsSync(file)).toBe(false);
+        const aside = readdirSync(dir).filter((name) => name.startsWith(`${site.id}.json.unreadable-`));
+
+        expect(aside.map((name) => readFileSync(join(dir, name), "utf8"))).toContain(damaged);
+        rmSync(join(dir, aside.find((name) => readFileSync(join(dir, name), "utf8") === damaged)!));
+        expect(await schedules.list(site)).toEqual([]);
+      }
+
+      const newer = JSON.stringify({ version: 2, schedules: [] });
+
+      writeFileSync(file, newer, "utf8");
+      await expect(schedules.list(site)).rejects.toMatchObject({ code: "conflict" });
+      expect(readFileSync(file, "utf8")).toBe(newer);
     } finally {
       await site.dispose();
     }

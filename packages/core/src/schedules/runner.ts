@@ -200,7 +200,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
           error: typeof verdict === "string" && verdict.trim() ? verdict.trim() : "The account that scheduled this release no longer has permission to publish it.",
         };
 
-        await store.upsert(site.id, failed);
+        await store.update(site.id, failed.id, () => failed);
         return failed;
       }
     }
@@ -208,7 +208,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
     inFlight.add(lockKey);
     const publishing: ScheduledRelease = { ...schedule, state: "publishing", error: undefined };
 
-    await store.upsert(site.id, publishing);
+    await store.update(site.id, publishing.id, () => publishing);
 
     // Snapshot any overlapping working-tree files so we can restore them on failure without losing edits.
     const backup = new Map<string, Buffer | null>();
@@ -256,7 +256,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
         ...(deployUrl ? { deployUrl } : {}),
       };
 
-      await store.upsert(site.id, done);
+      await store.update(site.id, done.id, () => done);
       options.events?.emit({ type: "changes.updated", siteId: site.id, paths, origin: "publish" });
       return done;
     } catch (error) {
@@ -284,7 +284,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
         error: speak(saidOf(error, english(error instanceof Error ? error.message : String(error)))),
       };
 
-      await store.upsert(site.id, failed);
+      await store.update(site.id, failed.id, () => failed);
       return failed;
     } finally {
       inFlight.delete(lockKey);
@@ -352,7 +352,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
         files,
       };
 
-      await store.upsert(site.id, schedule);
+      await store.update(site.id, schedule.id, () => schedule);
 
       if (input.holdOutOfWorkingTree !== false) {
         await site.discard(files.map((f) => f.path));
@@ -390,7 +390,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
         error: undefined,
       };
 
-      return store.upsert(site.id, next);
+      return store.update(site.id, next.id, () => next);
     },
 
     async cancel(site, scheduleId, input = {}) {
@@ -418,7 +418,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
 
       const cancelled: ScheduledRelease = { ...existing, state: "cancelled" };
 
-      await store.upsert(site.id, cancelled);
+      await store.update(site.id, cancelled.id, () => cancelled);
 
       if (input.restoreToProof !== false && existing.files.length > 0) {
         await writeSnapshotsToWorkingTree(site, existing.files, model);

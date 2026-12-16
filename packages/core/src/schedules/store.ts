@@ -1,67 +1,197 @@
 /**
- * Atomic file-backed store for scheduled releases (`<galleyHome>/schedules/<siteId>.json`).
- * Uses temp file + rename with 0o600 permissions so partial writes never corrupt state.
+ * Scheduled releases, one file a site: `<galleyHome>/schedules/<siteId>.json`,
+ * written whole (temp file + rename, 0o600) so a reader never sees half of one.
+ *
+ * Every read and every change runs under the site's lock: a keyed lock in this
+ * process, and `<siteId>.lock` beside the file across processes (a server and
+ * `galley schedule --run-due`). The lock file is made with `wx` and held only
+ * while the file is read and written. One whose process is gone from this
+ * machine, or that is older than a read and a write could take, was left by a
+ * process that stopped half-way, and is taken over.
+ *
+ * A file that can't be read, or isn't a list of releases, is set aside as
+ * `<siteId>.json.unreadable-<time>` and never written over. A file from a newer
+ * version is left where it is.
  */
 import { randomUUID } from "node:crypto";
-import { mkdir, readdir, readFile, rename, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { hostname } from "node:os";
+import { basename, join } from "node:path";
+import { setTimeout as pause } from "node:timers/promises";
+import { z } from "zod";
+import { PRODUCT } from "../brand";
+import { GalleyError } from "../errors";
+import { alive } from "../install/lock";
+import { say } from "../messages/said";
+import { createKeyedLock } from "../site/util";
 import type { ScheduledRelease } from "./types";
 
 const SAFE_SITE_ID = /^[A-Za-z0-9._-]{1,128}$/;
+const VERSION = 1;
+const HOLD_STALE_MS = 10_000;
+
+const releaseFields = {
+  id: z.string(),
+  siteId: z.string(),
+  createdAt: z.string(),
+  scheduledAt: z.string(),
+  timezone: z.string().optional(),
+  message: z.string(),
+  author: z.object({ name: z.string(), email: z.string() }),
+  createdByAccountId: z.string().optional(),
+  touchesSiteSettings: z.boolean().optional(),
+  deployAfterPublish: z.boolean(),
+  state: z.enum(["scheduled", "publishing", "published", "failed", "cancelled"]),
+  files: z.array(
+    z.object({
+      path: z.string(),
+      status: z.enum(["added", "modified", "deleted"]),
+      summary: z.string().optional(),
+      contentBase64: z.string().optional(),
+    })
+  ),
+  publishedAt: z.string().optional(),
+  commit: z.string().optional(),
+  deployUrl: z.string().optional(),
+  error: z.string().optional(),
+} satisfies Record<keyof ScheduledRelease, z.ZodType>;
+const StoredFile = z.object({ version: z.literal(VERSION), schedules: z.array(z.object(releaseFields) satisfies z.ZodType<ScheduledRelease>) });
+const Versioned = z.object({ version: z.number() });
+const Holder = z.object({ pid: z.number(), hostname: z.string() });
 
 export interface ScheduleStore {
   list(siteId: string): Promise<ScheduledRelease[]>;
   listAllSiteIds(): Promise<string[]>;
   get(siteId: string, scheduleId: string): Promise<ScheduledRelease | null>;
-  save(siteId: string, schedules: ScheduledRelease[]): Promise<void>;
-  upsert(siteId: string, schedule: ScheduledRelease): Promise<ScheduledRelease>;
+  /**
+   * Hands `change` the release as it is now (null when there is none) and
+   * writes what it returns, all under the site's lock, so a change made
+   * meanwhile is never lost. Null writes nothing; `change` throws to refuse.
+   * Returns what `change` returned.
+   */
+  update<T extends ScheduledRelease | null>(siteId: string, scheduleId: string, change: (current: ScheduledRelease | null) => T): Promise<T>;
 }
 
-interface StoredFile {
-  version: 1;
-  schedules: ScheduledRelease[];
+function jsonOf(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
+
+function hasCode(error: unknown, code: string): boolean {
+  return error instanceof Error && "code" in error && error.code === code;
+}
+
+/** Takes the lock file, waiting while someone else holds it. Resolves to its release. */
+async function hold(file: string): Promise<() => Promise<void>> {
+  const mine = `${JSON.stringify({ pid: process.pid, hostname: hostname(), id: randomUUID() })}\n`;
+  const ours = async () => (await readFile(file, "utf8").catch(() => null)) === mine;
+
+  for (;;) {
+    try {
+      await writeFile(file, mine, { flag: "wx", mode: 0o600 });
+      return async () => {
+        if (await ours()) await rm(file, { force: true });
+      };
+    } catch (error) {
+      if (!hasCode(error, "EEXIST")) throw error;
+    }
+    await dropIfStale(file);
+    await pause(5 + Math.random() * 20);
+  }
+}
+
+async function dropIfStale(file: string): Promise<void> {
+  const [text, info] = await Promise.all([readFile(file, "utf8").catch(() => null), stat(file).catch(() => null)]);
+
+  if (text === null || info === null) return;
+  const holder = Holder.safeParse(jsonOf(text)).data;
+  const gone = holder !== undefined && holder.hostname === hostname() && !alive(holder.pid);
+
+  if (!gone && Date.now() - info.mtimeMs < HOLD_STALE_MS) return;
+  // Only the hold that was judged stale: another process may have taken it over and made its own since.
+  if ((await readFile(file, "utf8").catch(() => null)) === text) await rm(file, { force: true });
 }
 
 export function createScheduleStore(home?: string): ScheduleStore {
   const memory = new Map<string, ScheduledRelease[]>();
   const dir = home ? join(home, "schedules") : null;
+  const inProcess = createKeyedLock();
 
-  const filePath = (siteId: string): string | null => {
-    if (!dir || !SAFE_SITE_ID.test(siteId)) return null;
-    return join(dir, `${siteId}.json`);
-  };
+  const filePath = (siteId: string): string | null => (dir && SAFE_SITE_ID.test(siteId) ? join(dir, `${siteId}.json`) : null);
 
-  async function readSite(siteId: string): Promise<ScheduledRelease[]> {
-    const path = filePath(siteId);
+  function locked<T>(siteId: string, work: (file: string | null) => Promise<T>): Promise<T> {
+    return inProcess(siteId, async () => {
+      const file = filePath(siteId);
 
-    if (!path) return [...(memory.get(siteId) ?? [])];
-    try {
-      const parsed = JSON.parse(await readFile(path, "utf8")) as Partial<StoredFile>;
+      if (!dir || !file) return work(null);
+      await mkdir(dir, { recursive: true, mode: 0o700 });
+      const release = await hold(join(dir, `${siteId}.lock`));
 
-      if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.schedules)) return [];
-      return parsed.schedules;
-    } catch {
-      return [];
-    }
+      try {
+        return await work(file);
+      } finally {
+        await release();
+      }
+    });
   }
 
-  async function writeSite(siteId: string, schedules: ScheduledRelease[]): Promise<void> {
-    const ordered = [...schedules].sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt));
-    const path = filePath(siteId);
+  async function setAside(file: string): Promise<GalleyError> {
+    const aside = `${file}.unreadable-${new Date().toISOString().replace(/[:.]/g, "-")}`;
 
-    if (!path) {
+    await rename(file, aside);
+    return new GalleyError(
+      "internal",
+      // i18n: When the saved list of a site's scheduled releases is damaged. {file} is the name it was moved to in the editor's data folder.
+      say({ id: "d3artfbe", defaultMessage: "This site's list of scheduled releases couldn't be read, so it was set aside as {file}. Nothing in it was published." }, { file: basename(aside) }),
+      aside
+    );
+  }
+
+  async function read(siteId: string, file: string | null): Promise<ScheduledRelease[]> {
+    if (!file) return [...(memory.get(siteId) ?? [])];
+    let text: string;
+
+    try {
+      text = await readFile(file, "utf8");
+    } catch (error) {
+      if (hasCode(error, "ENOENT")) return [];
+      throw await setAside(file);
+    }
+    const raw = jsonOf(text);
+    const version = Versioned.safeParse(raw).data?.version;
+
+    if (version !== undefined && version > VERSION) {
+      throw new GalleyError(
+        "conflict",
+        // i18n: When a site's scheduled releases were saved by a newer version of the app than the one running. {product} is the app's name.
+        say({ id: "d5xy2fkp", defaultMessage: "This site's scheduled releases were saved by a newer version of {product}. Update {product} to use them. Nothing was published or changed." }, { product: PRODUCT.name }),
+        file
+      );
+    }
+    const parsed = StoredFile.safeParse(raw);
+
+    if (!parsed.success) throw await setAside(file);
+    return parsed.data.schedules;
+  }
+
+  async function write(siteId: string, file: string | null, schedules: ScheduledRelease[]): Promise<void> {
+    const ordered = [...schedules].sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt));
+
+    if (!dir || !file) {
       memory.set(siteId, ordered);
       return;
     }
-    await mkdir(dir!, { recursive: true, mode: 0o700 });
-    const tmp = join(dir!, `.${siteId}-${randomUUID()}.tmp`);
+    const tmp = join(dir, `.${siteId}-${randomUUID()}.tmp`);
 
-    await writeFile(tmp, `${JSON.stringify({ version: 1, schedules: ordered } satisfies StoredFile, null, 2)}\n`, { mode: 0o600 });
-    await rename(tmp, path);
+    await writeFile(tmp, `${JSON.stringify({ version: VERSION, schedules: ordered }, null, 2)}\n`, { mode: 0o600 });
+    await rename(tmp, file);
   }
 
   return {
-    list: readSite,
+    list: (siteId) => locked(siteId, (file) => read(siteId, file)),
     async listAllSiteIds() {
       if (!dir) return [...memory.keys()];
       try {
@@ -75,20 +205,14 @@ export function createScheduleStore(home?: string): ScheduleStore {
         return [];
       }
     },
-    async get(siteId, scheduleId) {
-      const list = await readSite(siteId);
+    get: (siteId, scheduleId) => locked(siteId, async (file) => (await read(siteId, file)).find((item) => item.id === scheduleId) ?? null),
+    update: (siteId, scheduleId, change) =>
+      locked(siteId, async (file) => {
+        const list = await read(siteId, file);
+        const next = change(list.find((item) => item.id === scheduleId) ?? null);
 
-      return list.find((item) => item.id === scheduleId) ?? null;
-    },
-    save: writeSite,
-    async upsert(siteId, schedule) {
-      const list = await readSite(siteId);
-      const index = list.findIndex((item) => item.id === schedule.id);
-
-      if (index === -1) list.push(schedule);
-      else list[index] = schedule;
-      await writeSite(siteId, list);
-      return schedule;
-    },
+        if (next !== null) await write(siteId, file, [...list.filter((item) => item.id !== scheduleId), next]);
+        return next;
+      }),
   };
 }

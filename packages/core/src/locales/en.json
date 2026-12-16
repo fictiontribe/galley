@@ -2710,6 +2710,13 @@
       "src/site-kit/setup.ts"
     ]
   },
+  "d3artfbe": {
+    "message": "This site's list of scheduled releases couldn't be read, so it was set aside as {file}. Nothing in it was published.",
+    "description": "When the saved list of a site's scheduled releases is damaged. {file} is the name it was moved to in the editor's data folder.",
+    "files": [
+      "src/schedules/store.ts"
+    ]
+  },
   "d3nczxjr": {
     "message": "ChatGPT's search crawler",
     "description": "Search & AI, the name of an AI crawler or control, as the AI crawler list and its sentences show it (OpenAI's robots.txt token OAI-SearchBot). A noun phrase: it is the subject of “… is allowed” and “… is blocked”. Product names (ChatGPT, Claude, Gemini…) stay as they are.",
@@ -2741,6 +2748,13 @@
     "description": "{status} is Google Cloud's own word for the machine's state, as it gives it: \"terminated\" or \"suspended\".",
     "files": [
       "src/hosting/gcp.ts"
+    ]
+  },
+  "d5xy2fkp": {
+    "message": "This site's scheduled releases were saved by a newer version of {product}. Update {product} to use them. Nothing was published or changed.",
+    "description": "When a site's scheduled releases were saved by a newer version of the app than the one running. {product} is the app's name.",
+    "files": [
+      "src/schedules/store.ts"
     ]
   },
   "d67kuz6q": {
