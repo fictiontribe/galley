@@ -40,8 +40,10 @@ Galley exposes its schema-aware, format-preserving engine over MCP (`galley mcp`
 - Use `get_history` to inspect past commits; only call `undo_publish` (which creates a non-destructive revert commit) when asked.
 - For future launches:
   - `list_schedules` inspects queued, published, failed, or cancelled releases.
-  - `schedule_publish` seals pending changes (or specific `paths`) for a future ISO-8601 timestamp and holds them out of the working tree by default (`holdOutOfWorkingTree: true`) so other immediate edits can still be published.
-  - `cancel_schedule` cancels a pending schedule and restores its changes back to Proof by default (`restoreToProof: true`).
+  - `schedule_publish` seals pending changes (or specific `paths`) for a future ISO-8601 timestamp. The files stay as they are, and the release goes live as they were when it was scheduled. Edits made to them later wait for the next publish.
+  - A scheduled file is the release's until it goes live: `get_changes` leaves it out, `publish` and `discard_changes` leave it alone, and naming it in their `paths` is refused. `list_schedules` shows which release has it.
+  - `cancel_schedule` unschedules a release and writes no file: its changes stay pending, as they are now.
+  - `holdOutOfWorkingTree` and `restoreToProof` are ignored. Older clients may still send them.
 - If the connection was started with `--no-publish` or `--read-only`, publish and schedule write tools are hidden and refused; tell the user their changes are waiting in Galley.
 
 ## 3. Media, Redirects, i18n, and Forms Tools

@@ -220,7 +220,7 @@ Addresses outside `/api` have their own rules: `/mcp` (the [MCP endpoint](/docs/
 | `POST /api/sites/:siteId/schedules` | Seal selected pending changes from Proof into a scheduled release and hold them until `scheduledAt`. | `CreateScheduleInput` | `ScheduledRelease` | Editors and owners |
 | `PATCH /api/sites/:siteId/schedules/:scheduleId` | Reschedule an upcoming or failed release, or update its note and deploy setting. | `UpdateScheduleInput` | `ScheduledRelease` | Editors and owners |
 | `POST /api/sites/:siteId/schedules/:scheduleId/run` | Publish a scheduled release immediately instead of waiting for its scheduled time. | — | `ScheduledRelease` | Editors and owners |
-| `POST /api/sites/:siteId/schedules/:scheduleId/cancel` | Cancel a scheduled release and optionally put its files back in Proof (`restoreToProof` defaults to true). | `CancelScheduleInput` | `ScheduledRelease` | Editors and owners |
+| `POST /api/sites/:siteId/schedules/:scheduleId/cancel` | Unschedule a release. | `CancelScheduleInput` | `ScheduledRelease` | Editors and owners |
 | `POST /api/sites/:siteId/schedules/workflow` | Write a scheduled rebuild GitHub Actions workflow (`.github/workflows/galley-schedule.yml`) into Proof for static sites using `publishAt` dates. | `{ cron? }` | `ScheduleWorkflowResult` | Owners |
 
 ## Preview and build

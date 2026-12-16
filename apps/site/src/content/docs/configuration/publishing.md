@@ -41,6 +41,8 @@ In pull-request mode, step 2 commits onto a new branch named from the message an
 
 **Undo this publish** is `git revert --no-edit` on that commit, committed as *Undo “…”* with the trailer, and pushed the same way.
 
+A [scheduled release](/docs/editing/scheduling/) is committed from its files as they were scheduled, not from the working copy, so none of the site's commit hooks run and `commit.gpgsign` is ignored. It is pushed the same way, so a pre-push hook still runs. In pull-request mode it goes on a branch of its own.
+
 ## Who a version is recorded as
 
 On your own computer it is the author above. On a [hosted editor](/docs/running/hosted/) where people sign in, author and committer are the signed-in person, by name and e-mail.

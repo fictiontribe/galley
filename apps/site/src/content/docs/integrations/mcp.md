@@ -796,7 +796,7 @@ List scheduled publishes for the site — upcoming, publishing, published, faile
 
 *writes* · not listed with publishing turned off
 
-Schedule pending changes (or specific pending files) to publish automatically at a future ISO-8601 date-time. By default the scheduled files are sealed and held out of the working tree so other changes can still be published immediately. Call this only when the person has asked to schedule a publish.
+Schedule pending changes (or specific pending files) to publish automatically at a future ISO-8601 date-time. The files stay as they are, and the release goes live as they were when it was scheduled. Later edits to them wait for the next publish, and other changes can still be published now. Call this only when the person has asked to schedule a publish.
 
 | Argument | Type | Required | Meaning |
 | --- | --- | --- | --- |
@@ -805,18 +805,18 @@ Schedule pending changes (or specific pending files) to publish automatically at
 | `paths` | list of string | no | Schedule only these pending files (as get_changes lists them). Leave out to schedule every pending change. |
 | `timezone` | string | no | Optional IANA timezone for display, e.g. "America/Los_Angeles". |
 | `deployAfterPublish` | boolean | no | Also trigger a deploy after publishing when hosting is configured. |
-| `holdOutOfWorkingTree` | boolean | no | Restore scheduled files in the working tree back to HEAD so other changes can still be published immediately. Default true. |
+| `holdOutOfWorkingTree` | boolean | no | Ignored. Kept so older clients still work: scheduling never changes a file. |
 
 #### `cancel_schedule` — Cancel a scheduled publish
 
 *destructive, idempotent* · not listed with publishing turned off
 
-Cancel a pending scheduled publish by its id (from list_schedules). By default the sealed changes are restored back to the working tree so they reappear as pending changes in Proof.
+Cancel a pending scheduled publish by its id (from list_schedules). No file is written: its changes stay pending in Proof as they are now.
 
 | Argument | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `id` | string | yes | The scheduled release id from list_schedules. |
-| `restoreToProof` | boolean | no | Restore the sealed files back into the working tree so they reappear in Proof. Default true. |
+| `restoreToProof` | boolean | no | Ignored. Kept so older clients still work: cancelling never writes a file. |
 
 ### Preview
 
