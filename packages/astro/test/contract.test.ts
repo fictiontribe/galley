@@ -33,6 +33,8 @@ assert<Same<Core.ScriptEntry, Mirror.ScriptEntry>>();
 assert<Same<Core.ConsentSettings, Mirror.ConsentSettings>>();
 assert<Same<Core.ScriptIntegrationInfo, Mirror.ScriptIntegrationInfo>>();
 assert<Same<Core.FormProviderInfo, Mirror.FormProviderInfo>>();
+assert<Same<Core.SectionVariant, Mirror.SectionVariant>>();
+assert<Same<Core.VariantsIndex, Mirror.VariantsIndex>>();
 
 // The schemas parse exactly the contract's shapes.
 type Form = z.infer<typeof formSchema>;

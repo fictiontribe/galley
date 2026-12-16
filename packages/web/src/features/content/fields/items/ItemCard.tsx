@@ -5,7 +5,7 @@ import { EditMark, Icon, Menu, ProofMark, cx, type MenuItem } from "@/ui";
 import { FormIcon } from "@/ui/form/FormIcon";
 import { ToolButton } from "@/ui/form/ToolButton";
 import { SectionHeaderAdditions } from "@/additions/places";
-import { useChangeKind, useEditCount, useForm, useFormValue } from "../../form/context";
+import { useChangeKind, useEditCount, useForm, useFormValue, useIssues } from "../../form/context";
 import { nounValues, type ItemNoun } from "./listActions";
 
 /** What a card asks its list to do. Stable across renders (methods read the latest list). */
@@ -53,6 +53,22 @@ function ItemEditMark({ path }: { path: FieldPath }) {
     <EditMark className="app-card-mark">
       {/* i18n: Badge on a section or list item's card: how many of its fields were edited since the last publish. Short. */ intl.formatMessage({ id: "nemmb80a", defaultMessage: "{count, plural, =1 {Edited} other {# edits}}" }, { count: edits })}
     </EditMark>
+  );
+}
+
+/** What the site's checks say about the item as a whole (a section's versions, its _key), shown whether the card is open or not. */
+function ItemIssues({ path }: { path: FieldPath }) {
+  const issues = useIssues(path);
+  if (issues.length === 0) return null;
+  return (
+    <div className="app-card__issues">
+      {issues.map((issue) => (
+        <p key={issue.code + issue.message} className={issue.severity === "error" ? "g-error-text" : "g-hint app-field-warning"}>
+          <ProofMark kind="bang" />
+          <span>{issue.message}</span>
+        </p>
+      ))}
+    </div>
   );
 }
 
@@ -185,6 +201,7 @@ export const ItemCard = memo(function ItemCard({ id, index, total, listPath, ope
           />
         </span>
       </div>
+      <ItemIssues path={itemPath} />
       {open ? <div className="g-block__body app-card__body">{renderBody(itemPath, item)}</div> : null}
     </div>
   );

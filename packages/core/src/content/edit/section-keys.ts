@@ -1,13 +1,15 @@
 /**
  * Keeps sections' reserved keys (sections.ts) safe through a batch of edits.
  * A section is an object in a list that carries `_key` or `_variants`; the
- * data says so, not the field definitions.
+ * data says so, not the field definitions. A `_key` is unique in the whole
+ * entry, since a page can show several lists and a host finds a section by
+ * its `_key`.
  *
  * Each op is judged on the file as it is when that op runs:
- * - An inserted section gets a `_key` no other item of its list has.
+ * - An inserted section gets a `_key` no other section of the entry has.
  * - A whole section written over another keeps its `_key`, and its
  *   `_variants` when it is the same section (carrySectionKeys).
- * - Giving a section a `_key` another section of its list has is refused,
+ * - Giving a section a `_key` another section of the entry has is refused,
  *   and so is unsetting the `_key` of a section with other versions.
  *
  * The end state is judged on the batch as a whole, because a swap made of
@@ -16,7 +18,7 @@
  *   batch removed it, unset it or set its `_variants`. Versions a new value
  *   left out are carried onto it. A set that loses them is refused, and the
  *   batch runs again without it.
- * - A repeat of a `_key` the batch made in a list gets a fresh one.
+ * - A repeat of a `_key` the batch made, in any list, gets a fresh one.
  *
  * Nothing gets a `_key` it didn't have. A batch with a source edit (raw) is
  * judged op by op only: the person is writing the file themselves.
@@ -32,8 +34,8 @@ import { applyEdits, type ApplyResult } from "./apply";
 /* i18n: An edit was refused: it would remove the other versions of a section of a page, which a site can show in its place. _key and _variants
    are names in the page's file, kept as written. Mostly read by the assistant's tools. */
 const DROPS_VERSIONS = say({ id: "o59ghs3b", defaultMessage: "This change would drop the other versions of a section. Keep each section's _key and _variants in the new value, or unset _variants first." });
-// i18n: An edit was refused: it gives a section of a page the same _key (its id, a name in the page's file, kept as written) as another section of the same list.
-const KEY_TAKEN = say({ id: "n2rblefo", defaultMessage: "Another section in this list already has that _key. Give each section its own." });
+// i18n: An edit was refused: it gives a section of a page the same _key (its id, a name in the page's file, kept as written) as another section of the page, in any of its lists.
+const KEY_TAKEN = say({ id: "n2rblefo", defaultMessage: "Another section on this page already has that _key. Give each section its own." });
 /* i18n: An edit was refused: it removes the _key (a section's id) of a section of a page that has other versions, which a site finds by that
    _key. _key and _variants are names in the page's file, kept as written. Mostly read by the assistant's tools. */
 const UNSET_VERSIONS_FIRST = say({ id: "empjqx4h", defaultMessage: "This section has other versions, and they need its _key. Unset _variants first." });
@@ -60,48 +62,36 @@ function hasVersions(value: JsonValue | undefined): boolean {
   return Array.isArray(versions) && versions.length > 0;
 }
 
-/** The `_key`s of a list's items, but the one at `except`. */
-function keysOf(list: JsonValue[], except = -1): Set<string> {
-  const keys = new Set<string>();
-
-  list.forEach((item, index) => {
-    const key = keyOf(item);
-
-    if (index !== except && key !== null) keys.add(key);
-  });
-  return keys;
-}
-
-/** `value` with a fresh `_key` when one of `siblings` already has its own. */
-function ownKey(value: JsonValue, siblings: Set<string>): JsonValue {
+/** `value` with a fresh `_key` when another section already has its own. */
+function ownKey(value: JsonValue, taken: Set<string>): JsonValue {
   const key = keyOf(value);
 
-  return isObject(value) && key !== null && siblings.has(key) ? { ...value, [SECTION_KEY]: newSectionKey(siblings) } : value;
+  return isObject(value) && key !== null && taken.has(key) ? { ...value, [SECTION_KEY]: newSectionKey(taken) } : value;
 }
 
-/** A copy of `value` in which no list holds a `_key` twice: each repeat after the first gets a fresh one. */
+/** A copy of `value` in which no `_key` is held twice, in one list or across lists: each repeat after the first gets a fresh one. */
 export function unrepeated(value: JsonObject): JsonObject;
 export function unrepeated(value: JsonValue): JsonValue;
 export function unrepeated(value: JsonValue): JsonValue {
-  if (isObject(value)) return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, unrepeated(item)]));
-  if (!Array.isArray(value)) return value;
-  const items = value.map(unrepeated);
-  const taken = keysOf(items);
+  const taken = new Set(sectionsIn(value, [], false).map((found) => found.key));
   const seen = new Set<string>();
-
-  return items.map((item) => {
+  const copy = (item: JsonValue, listed: boolean): JsonValue => {
+    if (Array.isArray(item)) return item.map((inner) => copy(inner, true));
+    if (!isObject(item)) return item;
     const key = keyOf(item);
+    const repeat = listed && key !== null && seen.has(key);
 
-    if (!isObject(item) || key === null) return item;
-    if (!seen.has(key)) {
-      seen.add(key);
-      return item;
-    }
+    if (listed && key !== null) seen.add(key);
+    const out = Object.fromEntries(Object.entries(item).map(([name, inner]) => [name, copy(inner, false)]));
+
+    if (!repeat) return out;
     const fresh = newSectionKey(taken);
 
     taken.add(fresh);
-    return { ...item, [SECTION_KEY]: fresh };
-  });
+    return { ...out, [SECTION_KEY]: fresh };
+  };
+
+  return copy(value, false);
 }
 
 function isListed(data: JsonObject, path: FieldPath): boolean {
@@ -120,6 +110,13 @@ function sectionsIn(value: JsonValue | undefined, at: FieldPath, listed: boolean
   return out;
 }
 
+/** Every section `_key` in the entry's `data`, but the one of the section at `except`. */
+function keysIn(data: JsonObject, except?: FieldPath): Set<string> {
+  const other = except ? JSON.stringify(except) : null;
+
+  return new Set(sectionsIn(data, [], false).flatMap((found) => (JSON.stringify(found.path) === other ? [] : [found.key])));
+}
+
 /** The `_key`s of the sections at `path` and inside it; `versioned`: only those with other versions. */
 function keysAt(data: JsonObject, path: FieldPath, versioned = false): string[] {
   return sectionsIn(getIn(data, path), path, isListed(data, path))
@@ -136,21 +133,15 @@ function judge(op: Extract<EditOp, { op: "insert" | "set" | "unset" | "remove" }
   const ownVersions = last === SECTION_VARIANTS && ownerKey !== null ? [ownerKey] : [];
 
   switch (op.op) {
-    case "insert": {
-      const list = getIn(data, op.path);
-
-      return { op: { ...op, value: ownKey(unrepeated(op.value), Array.isArray(list) ? keysOf(list) : new Set()) }, dropped: [], replaced: [] };
-    }
+    case "insert":
+      return { op: { ...op, value: ownKey(unrepeated(op.value), keysIn(data)) }, dropped: [], replaced: [] };
     case "remove":
       return { op, dropped: [...keysAt(data, [...op.path, op.index]), ...ownVersions], replaced: [] };
     case "unset":
       if (last === SECTION_KEY && hasVersions(owner)) return { refuse: UNSET_VERSIONS_FIRST };
       return { op, dropped: [...keysAt(data, op.path), ...ownVersions], replaced: [] };
     case "set": {
-      const outer = getIn(data, op.path.slice(0, -2));
-      const index = op.path.at(-2);
-
-      if (last === SECTION_KEY && typeof op.value === "string" && typeof index === "number" && Array.isArray(outer) && keysOf(outer, index).has(op.value)) return { refuse: KEY_TAKEN };
+      if (last === SECTION_KEY && typeof op.value === "string" && owner !== undefined && keysIn(data, at).has(op.value)) return { refuse: KEY_TAKEN };
       const old = getIn(data, op.path);
       const whole = isListed(data, op.path);
       // A section given a new `_key` on purpose keeps its versions under it.
@@ -178,41 +169,27 @@ function run(raw: string, format: EntryFormat, ops: EditOp[], skipped: ReadonlyS
 }
 
 /**
- * The sections of `end` that repeat a `_key` in their list more often than
- * `start` did, each with a fresh one. The item at the place that held the
+ * The sections of `end` that repeat a `_key` in the entry more often than
+ * `start` did, each with a fresh one. The section at the place that held the
  * `_key` at the start keeps it, if it still does; otherwise the first does.
  */
 function repeatsMade(start: Found[], end: Found[]): Array<{ path: FieldPath; key: string }> {
-  const byList = (found: Found[]) => {
-    const lists = new Map<string, Found[]>();
-
-    for (const item of found) {
-      const list = JSON.stringify(item.path.slice(0, -1));
-
-      lists.set(list, [...(lists.get(list) ?? []), item]);
-    }
-    return lists;
-  };
-  const before = byList(start);
+  const taken = new Set(end.map((item) => item.key));
   const fresh: Array<{ path: FieldPath; key: string }> = [];
 
-  for (const [list, items] of byList(end)) {
-    const taken = new Set(items.map((item) => item.key));
+  for (const key of taken) {
+    const holders = end.filter((item) => item.key === key);
+    const held = start.filter((item) => item.key === key);
 
-    for (const key of new Set(items.map((item) => item.key))) {
-      const holders = items.filter((item) => item.key === key);
-      const held = (before.get(list) ?? []).filter((item) => item.key === key);
+    if (holders.length <= Math.max(1, held.length)) continue;
+    const keeper = holders.find((item) => JSON.stringify(item.path) === JSON.stringify(held[0]?.path)) ?? holders[0];
 
-      if (holders.length <= Math.max(1, held.length)) continue;
-      const keeper = holders.find((item) => item.path.at(-1) === held[0]?.path.at(-1)) ?? holders[0];
+    for (const item of holders) {
+      if (item === keeper) continue;
+      const next = newSectionKey(taken);
 
-      for (const item of holders) {
-        if (item === keeper) continue;
-        const next = newSectionKey(taken);
-
-        taken.add(next);
-        fresh.push({ path: item.path, key: next });
-      }
+      taken.add(next);
+      fresh.push({ path: item.path, key: next });
     }
   }
   return fresh;

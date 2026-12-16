@@ -24,7 +24,7 @@ const HERO = { type: "hero", _key: "kherokey", heading: "Hello", _variants: VARI
 const FEATURES = { type: "features", _key: "kfeature", heading: "What we do" };
 const FAQ = { type: "faq", heading: "Questions" };
 const DROPS = "This change would drop the other versions of a section. Keep each section's _key and _variants in the new value, or unset _variants first.";
-const TAKEN = "Another section in this list already has that _key. Give each section its own.";
+const TAKEN = "Another section on this page already has that _key. Give each section its own.";
 const UNSET_VERSIONS_FIRST = "This section has other versions, and they need its _key. Unset _variants first.";
 const FEATURE_VARIANTS = [{ audience: "new", fields: { heading: "Start here" }, writtenAgainst: "def456" }];
 const pageOf = (sections: Json[]) => `---\n${stringify({ title: "Home", sections })}---\n\nBody.\n`;
@@ -77,6 +77,38 @@ describe("updateEntry and section keys", () => {
     expect(result.sections.map((section) => section._key)).toEqual(["kherokey", "kfeature", expect.stringMatching(KEY), undefined]);
     expect(result.sections[2]!._key).not.toBe("kfeature");
     expect(result.sections[2]).toMatchObject({ type: "features", heading: "What we do, again" });
+  });
+
+  it("gives an insert into one list a fresh _key when another list of the page holds it", async () => {
+    const { edit } = await siteWith(`---\n${stringify({ title: "Home", sections: [HERO, FEATURES], aside: [FAQ] })}---\n\nBody.\n`);
+    const result = await edit([{ op: "insert", path: ["aside"], index: 1, value: { ...FEATURES, heading: "Copied" } }]);
+    const aside = result.entry.data.aside as Json[];
+
+    expect(result.refused).toEqual([]);
+    expect(result.sections.map((section) => section._key)).toEqual(["kherokey", "kfeature"]);
+    expect(aside.map((section) => section._key)).toEqual([undefined, expect.stringMatching(KEY)]);
+    expect(aside[1]!._key).not.toBe("kfeature");
+  });
+
+  it("gives a repeat a batch makes across two lists a fresh _key, and the place that held it keeps it", async () => {
+    const { edit } = await siteWith(`---\n${stringify({ title: "Home", sections: [HERO, FEATURES], aside: [FAQ] })}---\n\nBody.\n`);
+    const result = await edit([{ op: "set", path: ["aside"], value: [FAQ, { ...FEATURES, heading: "Copied" }] }]);
+    const aside = result.entry.data.aside as Json[];
+
+    expect(result.refused).toEqual([]);
+    expect(result.sections.map((section) => section._key)).toEqual(["kherokey", "kfeature"]);
+    expect(aside[1]!._key).toMatch(KEY);
+    expect(aside[1]!._key).not.toBe("kfeature");
+  });
+
+  it("gives a repeat in a new entry's data a fresh _key across its lists too", async () => {
+    const { site } = await siteWith(PAGE);
+    const entry = await site.createEntry({ collection: "pages", slug: "two-lists", data: { title: "Two lists", sections: [FEATURES], aside: [{ ...FEATURES, heading: "Again" }] } });
+    const aside = entry.data.aside as Json[];
+
+    expect((entry.data.sections as Json[])[0]!._key).toBe("kfeature");
+    expect(aside[0]!._key).toMatch(KEY);
+    expect(aside[0]!._key).not.toBe("kfeature");
   });
 
   it("gives an appended copy its own _key, through set as through insert", async () => {
@@ -210,13 +242,20 @@ describe("updateEntry and section keys", () => {
     expect(unset.sections[0]).toEqual({ type: "hero", _key: "kherokey", heading: "Hi" });
   });
 
-  it("refuses a _key another section of the list has, and says so of the op as it was sent", async () => {
+  it("refuses a _key another section of the page has, in any list, and says so of the op as it was sent", async () => {
     const { edit, text } = await siteWith(PAGE);
     const op: EditOp = { op: "set", path: ["sections", 1, "_key"], value: "kherokey" };
     const result = await edit([op]);
 
     expect(result.refused).toEqual([{ index: 0, op, reason: TAKEN }]);
     expect(text()).toBe(PAGE);
+
+    const page = `---\n${stringify({ title: "Home", sections: [HERO], aside: [FEATURES] })}---\n\nBody.\n`;
+    const other = await siteWith(page);
+    const across: EditOp = { op: "set", path: ["aside", 0, "_key"], value: "kherokey" };
+
+    expect((await other.edit([across])).refused).toEqual([{ index: 0, op: across, reason: TAKEN }]);
+    expect(other.text()).toBe(page);
   });
 
   it("reports a refused op as it was sent, not as it was rewritten", async () => {

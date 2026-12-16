@@ -23,6 +23,11 @@ entry says how.
   page where two sections of one list share a `_key`, or where a section has
   `_variants` and no `_key`, is flagged. A translated
   page keeps its own `_variants`, and a new translation starts without any.
+- A section's other versions have a documented format: up to five, each for
+  an audience a host names, with the fields it changes laid over the section.
+  Galley checks them and warns when the section changes under one. A `_key`
+  is now unique on the whole page, not just in its list, and the form shows
+  a problem with a whole section on its card.
 
 ### Changed
 

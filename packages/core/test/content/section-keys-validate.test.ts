@@ -1,5 +1,5 @@
 /**
- * Validation of a section's `_key`: text, unique within its list, and there
+ * Validation of a section's `_key`: text, unique in the entry, and there
  * when the section has other versions, so a page that breaks any of these is
  * flagged where a person can fix it.
  */
@@ -51,7 +51,7 @@ describe("section keys in validation", () => {
 
   it("flags a section with other versions and no _key, on the section", () => {
     const issues = issuesFor([
-      "  - type: cta\n    label: One\n    _variants:\n      - audience: returning\n        fields:\n          label: Welcome back",
+      "  - type: cta\n    label: One\n    _variants:\n      - audience: returning\n        fields:\n          label: Welcome back\n        writtenAgainst: 49a9fb4163be7c53",
       "  - type: cta\n    label: Two\n    _variants: []",
     ]);
 

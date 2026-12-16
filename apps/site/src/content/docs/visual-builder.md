@@ -71,10 +71,48 @@ How it works underneath — the overlay protocol, the drag, the edit queue: [`do
 
 On any site, `_key` and `_variants` on a section belong to Galley. Don't use them as field names.
 
-- `_key` is a stable id for the section, unique within its list. Galley writes one only when a section needs it, so many sections have none. It keeps the `_key` when the section is moved or rewritten, and gives a copy its own.
-- `_variants` holds other versions of the section, which a host can choose between. Its format will be documented when Galley writes it.
+- `_key` is a stable id for the section, unique on its page, across all of the page's lists. Galley writes one only when a section needs it, so many sections have none. It keeps the `_key` when the section is moved or rewritten, and gives a copy its own.
+- `_variants` holds other versions of the section, which a host can choose between. Its format is below.
 
-The form, search, translation and the SEO checks never take either for the page's content. The SEO checks still look at the images and links in a section's other versions, since a visitor may see them. A page where two sections of one list share a `_key`, or where a section has `_variants` and no `_key`, is flagged, so you can fix it in the file.
+The form, search, translation and the SEO checks never take either for the page's content. The SEO checks still look at the images and links in a section's other versions, since a visitor may see them. A page where two sections share a `_key`, or where a section has `_variants` and no `_key`, is flagged, so you can fix it in the file.
+
+## Versions of a section
+
+A section can carry up to five other versions, each for an audience a host names. A host shows a visitor at most one of them in place of the section. They are plain data in the page's file, so any site or host can read them.
+
+```yaml
+sections:
+  - type: hero
+    _key: k7mq2xab
+    heading: Welcome
+    cta: { label: Start, href: /start/ }
+    _variants:
+      - audience: returning
+        fields:
+          heading: Welcome back
+          cta: { label: Pick up where you left off }
+        writtenAgainst: 66e9ec202b8cb937
+  - type: newsletter
+    _key: p4zr8wnc
+    heading: Get our letter
+    _variants:
+      - audience: subscribers
+        hidden: true
+        writtenAgainst: 09612b07b5ecb5a5
+```
+
+Each version has:
+
+- `audience`, who it is for, in the host's words. Each audience appears once per section.
+- `fields`, optional: the section's fields this version changes, by name.
+- `hidden: true`, optional: this audience doesn't see the section at all.
+- `writtenAgainst`, a hash of the section's values this version changes, as they were when it was written.
+
+**How a version merges.** The section is shown with the version's `fields` laid over it. Where both hold a plain object, the two merge key by key, at any depth. So a later edit to the section's `cta.href` reaches a version that only changed `cta.label`. A list or any other value replaces the section's own. The section's type, `id`, `_key` and `_variants` are ignored in `fields`, and the result never has `_variants`.
+
+**What Galley checks.** These are flagged as problems: `_variants` that isn't a list of versions, more than five versions, and an audience that is missing, empty, not text or used twice in the section. So is a key in `fields` that isn't one of the section's fields, or is its type, `id`, `_key` or `_variants`. Versions never change prices, so a number field, or a field whose name contains "price", is a problem in `fields`. Every other field a version changes is checked like the section's own. The first section of a list at the top of the page's data holds the page's heading, so it can't be hidden. When the section's own values change where a version overrides them, Galley warns "Original changed, check this."
+
+**How `writtenAgainst` is computed.** Take the paths the version overrides. Each leaf of a plain object in `fields` is a path, and so is each list or other value (an empty object counts as one value). A hidden version, or one without `fields`, overrides nothing and never goes out of date. For each path write `[path, value]`, with the section's own value there, or `[path]` where the section has none. Sort these by the JSON text of their path. Write the list as JSON, with every object's keys sorted and no spaces. The hash is FNV-1a 64 of that text's UTF-8 bytes, as 16 lowercase hex digits. For the `returning` version above, the text is `[[["cta","label"],"Start"],[["heading"],"Welcome"]]`.
 
 ## Every section must draw when it is new
 

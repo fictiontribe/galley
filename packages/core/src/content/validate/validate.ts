@@ -13,6 +13,7 @@ import { isRedirectsFile } from "../../redirects/locate";
 import { SECTION_KEY, SECTION_VARIANTS } from "../../sections";
 import { validateKitFile } from "../../site-kit/validate";
 import { isObject } from "../util/json";
+import { checkVariants } from "./variants";
 
 const DATE = /^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/;
 const COLOR = /^(#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|rgba?\(.+\)|hsla?\(.+\)|[a-z]+)$/i;
@@ -43,8 +44,9 @@ const UNTYPED_SECTION = message({ id: "io9miph4", defaultMessage: "{field} doesn
 /* i18n: A problem with an entry, shown in the editor and in Proof. {field} names one item of a list of sections: the list's name, ›, and the item's
    position, such as “Sections › 2”. _key is the name of a line in the page's file, kept as written; k7mq2xab is an example value, kept as written. */
 const BAD_SECTION_KEY = message({ id: "nzo83a1l", defaultMessage: "The _key of {field} is empty or isn't text. Write a value such as k7mq2xab in the file, or remove the line." });
-/* i18n: A problem with an entry, shown in the editor and in Proof. {field} and {first} each name one item of the same list of sections: the list's
-   name, ›, and the item's position, such as “Sections › 3” and “Sections › 1”. _key is the name of a line in the page's file, kept as written. */
+/* i18n: A problem with an entry, shown in the editor and in Proof. {field} and {first} each name one item of a list of sections, the same list or
+   two of the page's lists: the list's name, ›, and the item's position, such as “Sections › 3” and “Sections › 1”. _key is the name of a line in
+   the page's file, kept as written. */
 const DUPLICATE_SECTION_KEY = message({ id: "hs3asdmh", defaultMessage: "{field} has the same _key as {first}. Change one of them in the file so each section has its own." });
 /* i18n: A problem with an entry, shown in the editor and in Proof. {field} names one item of a list of sections: the list's name, ›, and the item's
    position, such as “Sections › 2”. Other versions are versions of the section a site can show in its place. _key and _variants are names of lines
@@ -60,6 +62,8 @@ interface Walk {
   issues: ValidationIssue[];
   /** Off for the redirects list: its addresses are old and new addresses, not links (see isRedirectsFile). */
   links: boolean;
+  /** Each section `_key` met so far, with the name of the first section that has it, from any list in the entry. */
+  keys: Map<string, string>;
 }
 
 function severity(field: Field): ValidationIssue["severity"] {
@@ -219,33 +223,34 @@ function checkValue(walk: Walk, field: Field, value: JsonValue | undefined, path
         return;
       }
       const key = field.discriminator ?? "type";
-      const firstWithKey = new Map<string, number>();
 
       value.forEach((item, index) => {
         const at = [...path, index];
+        const name = `${label} › ${index + 1}`;
 
         if (!isObject(item)) {
-          issue(walk, field, "type", say(NOT_A_SECTION, { field: `${label} › ${index + 1}` }), at);
+          issue(walk, field, "type", say(NOT_A_SECTION, { field: name }), at);
           return;
         }
         const versions = item[SECTION_VARIANTS];
 
         if (Object.hasOwn(item, SECTION_KEY)) {
           const own = item[SECTION_KEY];
-          const first = typeof own === "string" ? firstWithKey.get(own) : undefined;
+          const first = typeof own === "string" ? walk.keys.get(own) : undefined;
 
-          if (typeof own !== "string" || own === "") issue(walk, field, "type", say(BAD_SECTION_KEY, { field: `${label} › ${index + 1}` }), [...at, SECTION_KEY], "error");
-          else if (first !== undefined) issue(walk, field, "duplicate-key", say(DUPLICATE_SECTION_KEY, { field: `${label} › ${index + 1}`, first: `${label} › ${first + 1}` }), at, "error");
-          else firstWithKey.set(own, index);
-        } else if (Array.isArray(versions) && versions.length > 0) issue(walk, field, "missing-key", say(VERSIONS_WITHOUT_KEY, { field: `${label} › ${index + 1}` }), at, "error");
+          if (typeof own !== "string" || own === "") issue(walk, field, "type", say(BAD_SECTION_KEY, { field: name }), [...at, SECTION_KEY], "error");
+          else if (first !== undefined) issue(walk, field, "duplicate-key", say(DUPLICATE_SECTION_KEY, { field: name, first }), at, "error");
+          else walk.keys.set(own, name);
+        } else if (Array.isArray(versions) && versions.length > 0) issue(walk, field, "missing-key", say(VERSIONS_WITHOUT_KEY, { field: name }), at, "error");
         const type = item[key];
         const block = typeof type === "string" ? field.blocks?.find((candidate) => candidate.type === type) : undefined;
 
         if (!block) {
-          issue(walk, field, "unknown-block", typeof type === "string" ? say(UNKNOWN_SECTION, { field: `${label} › ${index + 1}`, type }) : say(UNTYPED_SECTION, { field: `${label} › ${index + 1}` }), at);
+          issue(walk, field, "unknown-block", typeof type === "string" ? say(UNKNOWN_SECTION, { field: name, type }) : say(UNTYPED_SECTION, { field: name }), at);
           return;
         }
-        checkObject(walk, block.fields, item, at, `${label} › ${index + 1} (${block.label})`, false);
+        checkObject(walk, block.fields, item, at, `${name} (${block.label})`, false);
+        checkVariants({ section: item, block, discriminator: key, at, name, first: index === 0 && path.length === 1, report: (found) => walk.issues.push({ ...found, path: walk.path }), checkValue: (inner, version, where, said) => checkValue(walk, inner, version, where, said) });
       });
       return;
     }
@@ -257,7 +262,7 @@ function checkValue(walk: Walk, field: Field, value: JsonValue | undefined, path
 export function validateEntry(model: SiteModel, entry: Entry, ctx: ValidationContext): ValidationIssue[] {
   const collection = model.collections.find((candidate) => candidate.id === entry.collection);
   // An old address in the redirects list is meant to match no page; the Redirects screen reports the ones that lead nowhere.
-  const walk: Walk = { ctx, path: entry.path, issues: [], links: !isRedirectsFile(model, entry.path) };
+  const walk: Walk = { ctx, path: entry.path, issues: [], links: !isRedirectsFile(model, entry.path), keys: new Map() };
 
   if (!collection) return [];
   // Site-kit files (forms, the scripts setup) are checked with the kit's own schema, in its own words.
