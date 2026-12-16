@@ -596,18 +596,12 @@ async function publishPullRequest(
   }
   const remote = await remoteFor(repo, config);
 
-  if (!remote) {
-    // i18n: "Sending for review" and "publish directly" are the two publishing choices (glossary: Send for review, Publish directly).
-    return failure(files, say({ id: "cuf0ela1", defaultMessage: "Sending for review needs the site to be connected to a code host, and this one isn't. Publish directly instead, or ask a developer to connect it." }));
-  }
+  if (!remote) return failure(files, NO_CODE_HOST);
   const base = config.branch || currentBranch;
   const tree = await treeFrom(repo, head, (index) => stagePaths(repo, host.root, files, index));
   const commit = await commitTree(repo, tree, head, identity, message);
-  const subject = message.split("\n")[0] ?? "";
-  let branchName = `${PRODUCT.slug}/${kebab(subject) || "update"}-${commit.slice(0, 7)}`;
-  const valid = await repo.run(["check-ref-format", "--branch", branchName], { allowFailure: true, readOnly: true });
+  const branchName = await reviewBranch(repo, message, commit);
 
-  if (valid.code !== 0) branchName = `${PRODUCT.slug}/update-${commit.slice(0, 7)}`;
   await repo.run(["branch", branchName, commit]);
 
   const pushed = await push(repo, remote, `refs/heads/${branchName}`, branchName, { newBranch: true });
@@ -621,18 +615,33 @@ async function publishPullRequest(
   // checkout so the working tree matches the branch it is on.
   await host.restoreToHead(files);
   await host.changed(files, "publish");
-  // The pinned address on a hosted install, whatever the site wrote into its own remote.
-  const remoteUrl = siteRemoteFor(repo.root)?.address() ?? (await repo.remoteUrl(remote)) ?? "";
-  const pullRequestUrl =
-    (await createPullRequestWithGh({
-      remoteUrl,
-      base,
-      head: branchName,
-      title: subject,
-      body: message.split("\n").slice(1).join("\n").trim(),
-    })) ?? compareUrl(remoteUrl, base, branchName);
+  const pullRequestUrl = await openPullRequest(repo, remote, base, branchName, message);
 
   return { ok: true, commit, branch: branchName, files, pushed: true, ...(pullRequestUrl ? { pullRequestUrl } : {}) };
+}
+
+// i18n: "Sending for review" and "publish directly" are the two publishing choices (glossary: Send for review, Publish directly).
+export const NO_CODE_HOST = say({ id: "cuf0ela1", defaultMessage: "Sending for review needs the site to be connected to a code host, and this one isn't. Publish directly instead, or ask a developer to connect it." });
+
+/** The name of the branch a version sent for review goes on, from its message's first line and its id. */
+export async function reviewBranch(repo: Git, message: string, commit: string): Promise<string> {
+  const named = `${PRODUCT.slug}/${kebab(message.split("\n")[0] ?? "") || "update"}-${commit.slice(0, 7)}`;
+  const valid = await repo.run(["check-ref-format", "--branch", named], { allowFailure: true, readOnly: true });
+
+  return valid.code === 0 ? named : `${PRODUCT.slug}/update-${commit.slice(0, 7)}`;
+}
+
+/**
+ * Opens a pull request from `head` into `base` on the code host, titled with
+ * the message's first line: through the GitHub CLI when it can, otherwise the
+ * address that starts one. Undefined when there is neither.
+ */
+export async function openPullRequest(repo: Git, remote: string, base: string, head: string, message: string): Promise<string | undefined> {
+  // The pinned address on a hosted install, whatever the site wrote into its own remote.
+  const remoteUrl = siteRemoteFor(repo.root)?.address() ?? (await repo.remoteUrl(remote)) ?? "";
+  const lines = message.split("\n");
+
+  return (await createPullRequestWithGh({ remoteUrl, base, head, title: lines[0] ?? "", body: lines.slice(1).join("\n").trim() })) ?? compareUrl(remoteUrl, base, head);
 }
 
 // ─────────────────────────────────────────────────────────────── send

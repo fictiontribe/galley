@@ -38,6 +38,8 @@ export interface ScheduledRelease {
   files: ScheduledFileSnapshot[];
   publishedAt?: string;
   commit?: string;
+  /** On a site that sends its changes for review: the pull request it opened, when there is an address for it. */
+  pullRequestUrl?: string;
   deployUrl?: string;
   /** Why it failed, in words for a person. */
   error?: string;

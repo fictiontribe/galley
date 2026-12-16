@@ -273,18 +273,19 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
     }
     if (!result.ok) return settle(site.id, schedule.id, { state: "failed", failedStep: "publish", error: result.sentence, ...(result.detail ? { detail: result.detail } : {}) });
     if (result.detail) log(`${schedule.id} went live as ${result.commit}: ${result.detail}`);
-    // Unchanged: its files were live already, so this run published nothing and the site's own deploy after a publish didn't start.
-    return wentLive(site, schedule, result.commit, result.unchanged);
+    return wentLive(site, schedule, result);
   }
 
-  /** Records the release published at `commit`, then deploys it when it is to be deployed (`retry`: not published by this run). */
-  async function wentLive(site: SiteService, schedule: ScheduledRelease, commit: string | undefined, retry: boolean): Promise<ScheduledRelease> {
-    const published = { publishedAt: now().toISOString(), ...(commit ? { commit } : {}) };
+  /** Records the release published as `result` says, then deploys it when it is to be deployed. */
+  async function wentLive(site: SiteService, schedule: ScheduledRelease, result: Extract<SiteVersionResult, { ok: true }>): Promise<ScheduledRelease> {
+    const published = { publishedAt: now().toISOString(), commit: result.commit, ...(result.pullRequestUrl ? { pullRequestUrl: result.pullRequestUrl } : {}) };
 
-    if (!schedule.deployAfterPublish || !options.deploySite) return settle(site.id, schedule.id, { ...published, state: "published", error: undefined, detail: undefined, failedStep: undefined });
+    // Sent for review, nothing is live until someone merges it on the code host, and the site deploys from there.
+    if (!schedule.deployAfterPublish || !options.deploySite || result.sentForReview) return settle(site.id, schedule.id, { ...published, state: "published", error: undefined, detail: undefined, failedStep: undefined });
     // Kept before the deploy: should this process stop during it, the release is known to be published.
     await settle(site.id, schedule.id, published);
-    return deploy(site, schedule.id, retry);
+    // Unchanged: its files were live already, so this run published nothing and the site's own deploy after a publish didn't start.
+    return deploy(site, schedule.id, result.unchanged);
   }
 
   return {

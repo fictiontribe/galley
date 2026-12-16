@@ -20,26 +20,39 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-async function makeSite() {
+/** `sendsForReview`: the site sends its changes for review, to a code host that is a bare repository here, under a GitLab address. */
+async function makeSite(options: { sendsForReview?: boolean } = {}) {
   const tmp = realpathSync(mkdtempSync(join(tmpdir(), "galley-sched-core-")));
   dirs.push(tmp);
   const root = join(tmp, "site");
   const home = join(tmp, "home");
+  const bare = join(tmp, "bare.git");
 
   cpSync(starter, root, { recursive: true, filter: (src) => !["node_modules", ".astro", "dist"].includes(basename(src)) });
   const git = (...args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8" });
 
+  if (options.sendsForReview) {
+    const config = JSON.parse(readFileSync(join(root, "galley.config.json"), "utf8")) as Record<string, unknown>;
+
+    writeFileSync(join(root, "galley.config.json"), `${JSON.stringify({ ...config, publish: { mode: "pull-request" } }, null, 2)}\n`);
+  }
   git("init", "-q");
   git("symbolic-ref", "HEAD", "refs/heads/main");
   git("config", "user.name", "Schedule Test");
   git("config", "user.email", "sched@example.invalid");
   git("add", "-A");
   git("commit", "-q", "-m", "Initial");
+  if (options.sendsForReview) {
+    execFileSync("git", ["init", "-q", "--bare", "-b", "main", bare]);
+    git("remote", "add", "origin", "https://gitlab.com/lowfield/site.git");
+    git("remote", "set-url", "--push", "origin", bare);
+    git("push", "-q", "origin", "main");
+  }
 
   const events = createEventBus();
   const site = await createSiteService(root, { id: "site-sched", events, overlayScript: () => "", author: async () => null, watch: false, held: heldIn(createScheduleStore(home), "site-sched") });
 
-  return { tmp, root, home, site, events, git };
+  return { tmp, root, home, bare, site, events, git };
 }
 
 describe("schedule date helpers", () => {
@@ -306,6 +319,44 @@ describe("ScheduleService", () => {
       expect(again).toMatchObject({ state: "published", commit: git("rev-parse", "HEAD").trim() });
       expect(again.detail).toBeUndefined();
       expect(execFileSync("git", ["rev-parse", "main"], { cwd: bare, encoding: "utf8" }).trim()).toBe(again.commit);
+    } finally {
+      await site.dispose();
+    }
+  });
+
+  it("a release on a site that sends for review opens a pull request and keeps a later edit", async () => {
+    const { root, home, bare, site, events, git } = await makeSite({ sendsForReview: true });
+
+    try {
+      const edited = "src/content/pages/about.md";
+      const kept = "src/content/pages/contact.md";
+      const originals = new Map([edited, kept].map((path) => [path, readFileSync(join(root, path), "utf8")]));
+      const head = git("rev-parse", "HEAD").trim();
+
+      for (const path of [edited, kept]) writeFileSync(join(root, path), `${originals.get(path)}\nSpring copy.\n`, "utf8");
+      let clock = new Date("2026-12-01T12:00:00.000Z");
+      let deploys = 0;
+      const schedules = createScheduleService({ home, events, now: () => clock, deploySite: async () => void (deploys += 1) });
+      const created = await schedules.create(site, { message: "Spring copy", paths: [edited, kept], scheduledAt: "2026-12-01T13:00:00.000Z", deployAfterPublish: true });
+
+      writeFileSync(join(root, edited), `${originals.get(edited)}\nA later edit.\n`, "utf8");
+      clock = new Date("2026-12-01T13:00:30.000Z");
+      const [ran] = await schedules.runDueForSite(site);
+      const branch = execFileSync("git", ["--git-dir", bare, "for-each-ref", "--format=%(refname:short)", "refs/heads/galley/"], { encoding: "utf8" }).trim();
+
+      expect(branch).toMatch(/^galley\/spring-copy-[0-9a-f]{7}$/);
+      expect(ran).toMatchObject({
+        id: created.id,
+        state: "published",
+        commit: execFileSync("git", ["--git-dir", bare, "rev-parse", branch], { encoding: "utf8" }).trim(),
+        pullRequestUrl: `https://gitlab.com/lowfield/site/-/merge_requests/new?merge_request%5Bsource_branch%5D=${encodeURIComponent(branch)}&merge_request%5Btarget_branch%5D=main`,
+      });
+      expect(deploys).toBe(0);
+      expect(execFileSync("git", ["--git-dir", bare, "show", `${branch}:${edited}`], { encoding: "utf8" })).toBe(`${originals.get(edited)}\nSpring copy.\n`);
+      expect(git("rev-parse", "HEAD").trim()).toBe(head);
+      expect(readFileSync(join(root, edited), "utf8")).toBe(`${originals.get(edited)}\nA later edit.\n`);
+      expect(readFileSync(join(root, kept), "utf8")).toBe(originals.get(kept));
+      expect((await site.changes()).files.map((file) => file.path)).toEqual([edited]);
     } finally {
       await site.dispose();
     }

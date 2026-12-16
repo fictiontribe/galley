@@ -63,6 +63,7 @@ const releaseFields = {
   ),
   publishedAt: z.string().optional(),
   commit: z.string().optional(),
+  pullRequestUrl: z.string().optional(),
   deployUrl: z.string().optional(),
   error: z.string().optional(),
   detail: z.string().optional(),

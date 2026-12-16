@@ -3,7 +3,9 @@
  * next version on the site's branch, and the working copy is never written,
  * so edits made after the approval stay pending. Only with `follow` is a
  * working file that is still the published one it was made against brought
- * up to the version, once the version is live.
+ * up to the version, once the version is live. A site that sends its changes
+ * for review gets the version on a branch of its own, with a pull request
+ * (`proposeVersion`).
  *
  * `prepareVersion` builds the version and moves no ref. `landVersion` sends
  * it to the code host first, then moves the branch only if it is still where
@@ -37,12 +39,15 @@ import {
   fileList,
   IN_PROGRESS,
   neverPublish,
+  NO_CODE_HOST,
   NO_HOOKS,
   NOT_A_REPO,
+  openPullRequest,
   operationInProgress,
   PREPARED_OUTSIDE,
   push,
   remoteFor,
+  reviewBranch,
   runChunked,
   SEPARATE_WAYS,
   treeFrom,
@@ -95,6 +100,11 @@ export type VersionRequest = Omit<CommitVersionInput, "author"> & { author: Iden
  * version (its index, or its branch after the code host took it): running
  * the same version again finishes it. `detail` says why.
  *
+ * On a site that sends for review, `sentForReview`: the version went to
+ * the code host on a branch of its own (`branch`), with a pull request
+ * (`pullRequestUrl`, when there is an address for it), and nothing moved
+ * here.
+ *
  * Not put live, nothing changed: "behind" when the code host has versions
  * this copy lacks (said as separate ways when this copy has some the code
  * host lacks too); "moved" when the branch moved while publishing, or when
@@ -103,7 +113,7 @@ export type VersionRequest = Omit<CommitVersionInput, "author"> & { author: Iden
  * "unsent" when the push failed, in the push's own words.
  */
 export type CommitVersionResult =
-  | { ok: true; commit: string; branch: string; files: string[]; unchanged: boolean; index: "set" | "stale"; pushed: boolean; detail?: string }
+  | { ok: true; commit: string; branch: string; files: string[]; unchanged: boolean; index: "set" | "stale"; pushed: boolean; detail?: string; sentForReview?: true; pullRequestUrl?: string }
   | { ok: false; reason: "behind" | "moved" | "refused" | "unsent"; sentence: string; detail?: string; inTheWay?: string[] };
 
 type Refusal = Extract<CommitVersionResult, { ok: false }>;
@@ -136,8 +146,6 @@ interface Entry {
   id: string;
 }
 
-// i18n: "Send for review" and "publish directly" are the two publishing choices (glossary: Send for review, Publish directly).
-const SENDS_FOR_REVIEW = say({ id: "qv3vfgwh", defaultMessage: "This site sends its changes for review, so this version can't be published directly. Nothing was changed." });
 const NEVER_PUBLISHED = say({ id: "dnxysh4u", defaultMessage: "This site has never been published, so this version can't go live on its own yet. Publish the site once, then try again." });
 const CANT_PUBLISH = say({ id: "twxrg55k", defaultMessage: "This version couldn't be published, so nothing was changed. The technical details say why." });
 // i18n: Version history is the app's name for the site's saved versions (glossary).
@@ -347,11 +355,15 @@ function buildProblem(error: unknown): string | null {
   return null;
 }
 
-/** Builds the version on the branch's current tip and moves no ref. */
+/**
+ * Builds the version on the branch's current tip and moves no ref. On a site
+ * that sends for review, as Send for review does, from whichever branch is
+ * checked out, and whether or not the code host has newer versions: a review
+ * branch is often behind once others are merged.
+ */
 export async function prepareVersion(host: RepoHost, config: PublishConfig, input: CommitVersionInput): Promise<PreparedVersion | Refusal> {
   const { repo } = host;
-
-  if (config.mode === "pull-request") return refusal("refused", SENDS_FOR_REVIEW);
+  const review = config.mode === "pull-request";
   const info = await host.info();
 
   if (!info) return refusal("refused", NOT_A_REPO);
@@ -359,7 +371,8 @@ export async function prepareVersion(host: RepoHost, config: PublishConfig, inpu
 
   if (!branch) return refusal("refused", DETACHED);
   if (operationInProgress(info)) return refusal("refused", IN_PROGRESS);
-  if (config.branch && config.branch !== branch) return refusal("refused", WRONG_LINE, wrongLineDetail(config.branch, branch));
+  if (review && !(await remoteFor(repo, config))) return refusal("refused", NO_CODE_HOST);
+  if (!review && config.branch && config.branch !== branch) return refusal("refused", WRONG_LINE, wrongLineDetail(config.branch, branch));
   const parent = await repo.head();
 
   if (!parent) return refusal("refused", NEVER_PUBLISHED);
@@ -371,7 +384,7 @@ export async function prepareVersion(host: RepoHost, config: PublishConfig, inpu
   if (input.entry !== undefined && entry === null) return refusal("refused", CANT_PUBLISH, `not a clean entry path: ${JSON.stringify(input.entry)}`);
   if (!plainNote(input.message)) return refusal("refused", CANT_PUBLISH, "the version has no message");
   if (existsSync(join(info.gitDir, "index.lock"))) return refusal("refused", INDEX_LOCKED, join(info.gitDir, "index.lock"));
-  const sendTo = config.push ? await remoteFor(repo, config) : null;
+  const sendTo = config.push && !review ? await remoteFor(repo, config) : null;
   // What was last seen of the code host's branch, when it has versions this copy lacks (the look just made says so).
   const newer = sendTo && (await behindRemote(repo, sendTo, branch)) > 0 ? `refs/remotes/${sendTo}/${branch}` : null;
 
@@ -563,16 +576,63 @@ async function followVersion(host: RepoHost, info: RepoInfo, commit: string, fil
   }
 }
 
-/** Builds the version and makes it live. */
+/**
+ * Sends a prepared version for review: a branch of its own, made with none
+ * of the site's hooks, pushed to the code host, and a pull request for it.
+ * The site's own branch and the index stay as they are. With `follow`, each
+ * working file still at the version's file goes back to the published one,
+ * with no hooks, as Send for review takes a sent change out of this copy: a
+ * file changed since stays. Says why it couldn't; never throws once sent.
+ */
+export async function proposeVersion(host: RepoHost, config: PublishConfig, version: PreparedVersion, follow: boolean): Promise<CommitVersionResult> {
+  const { repo } = host;
+  const { branch, parent, commit, files } = version;
+
+  // Its files are in the published version already: there is nothing to review.
+  if (commit === parent) return { ok: true, commit, branch, files, unchanged: true, index: "set", pushed: false, sentForReview: true };
+  const [info, remote] = await Promise.all([host.info(), remoteFor(repo, config)]);
+
+  if (!info) return refusal("refused", NOT_A_REPO);
+  if (!remote) return refusal("refused", NO_CODE_HOST);
+  const message = (await repo.run(["show", "-s", "--format=%B", commit], { readOnly: true })).text;
+  const review = await reviewBranch(repo, message, commit);
+  const made = await repo.run(["branch", "-f", review, commit], { config: NO_HOOKS, allowFailure: true });
+
+  if (made.code !== 0) return refusal("refused", CANT_PUBLISH, made.stderr.trim());
+  const sent = await push(repo, remote, `refs/heads/${review}`, review, { newBranch: true });
+
+  if (!sent.pushed) return refusal("unsent", NOT_SENT, sent.detail);
+  const pullRequestUrl = await openPullRequest(repo, remote, config.branch || branch, review, message);
+  const unsent = follow ? await sentBack(host, info, commit, files) : null;
+
+  await host.changed(files, "publish");
+  return { ok: true, commit, branch: review, files, unchanged: false, index: "set", pushed: true, sentForReview: true, ...(pullRequestUrl ? { pullRequestUrl } : {}), ...(unsent ? { detail: unsent } : {}) };
+}
+
+/** Puts the working files still at the version sent for review back to the published version, with none of the site's hooks. Says why it couldn't; never throws. */
+async function sentBack(host: RepoHost, info: RepoInfo, commit: string, paths: string[]): Promise<string | null> {
+  try {
+    const [working, sent] = await Promise.all([workingIds(host.repo, host.root, paths), entriesAt(host.repo, commit, paths.map((path) => `${info.prefix}${path}`))]);
+    const still = paths.filter((path) => working.get(path) === (sent.get(`${info.prefix}${path}`)?.id ?? null));
+
+    if (still.length > 0) await host.restoreToHead(still, { noHooks: true });
+    return null;
+  } catch (error) {
+    return `the working files still at the version sent for review weren't put back to the published version: ${error instanceof Error ? error.message : String(error)}`;
+  }
+}
+
+/** Builds the version and makes it live, or sends it for review on a site that sends its changes for review. */
 export async function commitVersion(host: RepoHost, config: PublishConfig, input: CommitVersionInput): Promise<CommitVersionResult> {
   const prepared = await prepareVersion(host, config, input);
 
   if (!prepared.ok) return prepared;
+  if (config.mode === "pull-request") return proposeVersion(host, config, prepared, input.follow === true);
   // Placed as prepareVersion placed them: it refused any path it couldn't.
   return landVersion(host, config, prepared, input.follow ? input.files.map((file) => ({ path: normalizeRepoPath(file.path), base: file.base })) : undefined);
 }
 
 /** A version put live, as a publish reports it to what runs after one (deploying, the media store). */
 export function asPublishResult(result: Extract<CommitVersionResult, { ok: true }>): PublishResult {
-  return { ok: true, commit: result.commit, branch: result.branch, files: result.files, pushed: result.pushed };
+  return { ok: true, commit: result.commit, branch: result.branch, files: result.files, pushed: result.pushed, ...(result.pullRequestUrl ? { pullRequestUrl: result.pullRequestUrl } : {}) };
 }

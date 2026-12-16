@@ -652,13 +652,22 @@ describe("commitVersion", GIT_HEAVY, () => {
     expect(readFileSync(log, "utf8")).toBe("pre-push\n");
   });
 
-  it("refuses a site that publishes by pull request", async () => {
-    const root = makeRepo({ "src/content/post.md": "old\n" });
-    const head = sh(root, "rev-parse", "HEAD");
-    const result = await commitVersion(hostFor(root), { ...PUBLISH, mode: "pull-request" }, version([put(root, "src/content/post.md", "approved\n")]));
+  it("runs none of the site's hooks and ignores commit signing", async () => {
+    for (const mode of ["commit", "pull-request"] as const) {
+      const root = makeRepo({ "src/content/post.md": "old\n" });
+      const log = join(tempDir("ws-signing-"), "hooks.log");
 
-    expect(result).toMatchObject({ ok: false, reason: "refused", sentence: expect.stringContaining("sends its changes for review") });
-    expect(sh(root, "rev-parse", "HEAD")).toBe(head);
+      addBareRemote(root);
+      mkdirSync(join(root, ".git/hooks"), { recursive: true });
+      for (const hook of ["pre-commit", "commit-msg", "post-commit"]) writeFileSync(join(root, ".git/hooks", hook), `#!/bin/sh\necho ${hook} >> "${log}"\nexit 1\n`, { mode: 0o755 });
+      // Signing would run `false`, found on the PATH, and fail.
+      sh(root, "config", "commit.gpgsign", "true");
+      sh(root, "config", "gpg.program", "false");
+      const result = await commitVersion(hostFor(root), { ...PUBLISH, mode }, version([put(root, "src/content/post.md", "approved\n")]));
+
+      expect(result, mode).toMatchObject({ ok: true, unchanged: false, pushed: true });
+      expect(existsSync(log), mode).toBe(false);
+    }
   });
 
   it("refuses when the remote has newer versions, naming the version's own files they change", async () => {
@@ -770,6 +779,46 @@ describe("Workspace.commitVersion", GIT_HEAVY, () => {
 
     expect(live).toMatchObject({ ok: true, unchanged: false, detail: expect.stringContaining("the disk is full") });
     expect(sh(other, "show", "HEAD:src/content/post.md")).toBe("approved");
+  });
+
+  it("sends a version for review on its own branch, with no hooks", async () => {
+    const root = makeRepo({ "src/content/post.md": "old\n", "src/content/gone.md": "g\n" });
+    const bare = addBareRemote(root);
+    const log = join(tempDir("ws-review-"), "hooks.log");
+    const head = sh(root, "rev-parse", "HEAD");
+
+    mkdirSync(join(root, ".git/hooks"), { recursive: true });
+    writeFileSync(join(root, ".git/hooks/reference-transaction"), `#!/bin/sh\nwhile read old new ref; do echo "$ref" >> "${log}"; done\n`, { mode: 0o755 });
+    writeFileSync(join(root, ".git/hooks/post-checkout"), `#!/bin/sh\necho post-checkout >> "${log}"\nexit 1\n`, { mode: 0o755 });
+    const files = [put(root, "src/content/post.md", "approved\n"), put(root, "src/content/new.md", "new\n"), drop(root, "src/content/gone.md")];
+
+    writeFileSync(join(root, "src/content/post.md"), "approved\n");
+    writeFileSync(join(root, "src/content/new.md"), "new, edited later\n");
+    rmSync(join(root, "src/content/gone.md"));
+    const ws = await createWorkspace(root, { writable: () => WRITABLE, author: () => AUTHOR, watch: false });
+
+    try {
+      const result = await ws.commitVersion({ ...version(files, { message: "Propose the approved post" }), follow: true }, { ...PUBLISH, mode: "pull-request" });
+
+      expect(result).toMatchObject({ ok: true, unchanged: false, pushed: true, sentForReview: true, branch: expect.stringMatching(/^galley\/propose-the-approved-post-[0-9a-f]{7}$/) });
+      const branch = result.ok ? result.branch : "";
+
+      expect(sh(bare, "show", `${branch}:src/content/post.md`)).toBe("approved");
+      expect(sh(bare, "show", `${branch}:src/content/new.md`)).toBe("new");
+      expect(sh(bare, "ls-tree", "--name-only", `${branch}`, "src/content/")).toBe("src/content/new.md\nsrc/content/post.md");
+      expect(sh(root, "rev-parse", "HEAD")).toBe(head);
+      expect(sh(bare, "rev-parse", "main")).toBe(head);
+      // What is still as it was sent goes back to the published version; what changed since stays.
+      expect(readFileSync(join(root, "src/content/post.md"), "utf8")).toBe("old\n");
+      expect(readFileSync(join(root, "src/content/gone.md"), "utf8")).toBe("g\n");
+      expect(readFileSync(join(root, "src/content/new.md"), "utf8")).toBe("new, edited later\n");
+      expect(ws.pendingPaths()).toEqual(["src/content/new.md"]);
+      const ran = existsSync(log) ? readFileSync(log, "utf8").trim().split("\n") : [];
+
+      expect(ran.filter((line) => line.startsWith("refs/heads/") || line === "post-checkout")).toEqual([]);
+    } finally {
+      await ws.dispose();
+    }
   });
 
   it("records a version through the workspace under the site's own author for everyone, as Publish does", async () => {
