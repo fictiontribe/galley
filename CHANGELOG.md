@@ -87,8 +87,9 @@ entry says how.
   that stopped, such as `galley schedule --run-due`, is settled at the
   running server's next check. When that process ran on another machine, or
   its process id now belongs to another process, the release is settled 15
-  minutes after it started going live. A release whose run fails part way is
-  recorded as failed, not left going live.
+  minutes after that process last showed it was still at work, which it does
+  every minute, so a slow publish is never cut short. A release whose run
+  fails part way is recorded as failed, not left going live.
 - **Two scheduled releases saved at the same moment are both kept.** One of
   them could vanish when `galley schedule --run-due` and the server, or two
   people, changed a site's releases together.

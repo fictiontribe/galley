@@ -69,7 +69,7 @@ const releaseFields = {
   deployUrl: z.string().optional(),
   error: z.string().optional(),
   detail: z.string().optional(),
-  claimedBy: z.object({ pid: z.number(), hostname: z.string(), space: z.string().nullable(), instance: z.string(), claimedAt: z.iso.datetime() }).optional(),
+  claimedBy: z.object({ id: z.string(), pid: z.number(), hostname: z.string(), space: z.string().nullable(), claimedAt: z.iso.datetime() }).optional(),
 } satisfies Record<keyof ScheduledRelease, z.ZodType>;
 const StoredFile = z.object({ version: z.union([z.literal(1), z.literal(VERSION)]), schedules: z.array(z.object(releaseFields) satisfies z.ZodType<ScheduledRelease>) });
 const Versioned = z.object({ version: z.number() });

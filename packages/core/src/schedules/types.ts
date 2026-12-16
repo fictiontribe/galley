@@ -49,11 +49,11 @@ export interface ScheduledRelease {
   /** What lies behind `error`, for "Technical details" (the code host's own reply). */
   detail?: string;
   /**
-   * With state "publishing": the process taking it live (`space`: the set of
-   * process ids its pid belongs to; `instance`: which start of it), and when
-   * it claimed it. Cleared once it settles.
+   * With state "publishing": the run taking it live (`id`: the claim's own;
+   * `space`: the set of process ids its pid belongs to), and when it claimed
+   * it, brought up to date while the run goes on. Cleared once it settles.
    */
-  claimedBy?: { pid: number; hostname: string; space: string | null; instance: string; claimedAt: string };
+  claimedBy?: { id: string; pid: number; hostname: string; space: string | null; claimedAt: string };
 }
 
 /** A release as the API sends it: never a file's bytes, nor which process is taking it live. */

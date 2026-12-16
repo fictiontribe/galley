@@ -8,8 +8,8 @@ function release(id: string, state: HoldingRelease["state"], paths: string[], ex
 describe("heldPaths", () => {
   it("holds scheduled releases and publishing ones whose claim stands, until their version is live", () => {
     const claim = { hostname: "here", space: null, claimedAt: "2026-12-02T12:00:00.000Z" };
-    const living = { ...claim, pid: 101, instance: "a" };
-    const gone = { ...claim, pid: 102, instance: "b" };
+    const living = { ...claim, pid: 101, id: "a" };
+    const gone = { ...claim, pid: 102, id: "b" };
     const held = heldPaths(
       [
         release("scheduled", "scheduled", ["src/a.md", "src/b.md"]),

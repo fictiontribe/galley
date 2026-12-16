@@ -984,7 +984,7 @@ describe("ScheduleService", () => {
       for (const item of stored.schedules) {
         item.state = "publishing";
         // A process that has ended, and one that had this process's id before it started.
-        item.claimedBy = { pid: item.id === killed.id ? spawnSync(process.execPath, ["-e", ""]).pid : process.pid, hostname: hostname(), space: pidSpace(), instance: item.id === killed.id ? "ended" : "an earlier start", claimedAt: new Date().toISOString() };
+        item.claimedBy = { pid: item.id === killed.id ? spawnSync(process.execPath, ["-e", ""]).pid : process.pid, hostname: hostname(), space: pidSpace(), id: item.id === killed.id ? "a claim of a process that ended" : "a claim of an earlier start", claimedAt: new Date().toISOString() };
       }
       writeFileSync(file, JSON.stringify(stored), "utf8");
       const changes = await site.changes();
@@ -1017,12 +1017,12 @@ describe("ScheduleService", () => {
         writeFileSync(join(root, path), `${readFileSync(join(root, path), "utf8")}\nInterrupted copy.\n`, "utf8");
         ids.set(path, (await schedules.create(site, { paths: [path], scheduledAt: "2026-12-01T13:00:00.000Z" })).id);
       }
-      const elsewhere = { pid: 4242, hostname: "another-machine.invalid", space: null, instance: "its start" };
+      const elsewhere = { id: "a claim made elsewhere", pid: 4242, hostname: "another-machine.invalid", space: null };
 
       markPublishing(home, ids.get(old)!, { ...elsewhere, claimedAt: minutesAgo(16) });
       markPublishing(home, ids.get(recent)!, { ...elsewhere, claimedAt: minutesAgo(1) });
       // A process on this machine that still runs, but has had longer than any publish takes.
-      markPublishing(home, ids.get(running)!, { pid: process.ppid, hostname: hostname(), space: pidSpace(), instance: "another start", claimedAt: minutesAgo(16) });
+      markPublishing(home, ids.get(running)!, { id: "a claim of another process", pid: process.ppid, hostname: hostname(), space: pidSpace(), claimedAt: minutesAgo(16) });
       expect((await site.changes()).held?.map((held) => held.path)).toEqual([recent]);
       await schedules.runDueForSite(site);
       const byId = new Map((await schedules.list(site)).map((item) => [item.id, item]));
@@ -1033,6 +1033,85 @@ describe("ScheduleService", () => {
       expect(byId.get(ids.get(recent)!)).toMatchObject({ state: "publishing" });
       expect((await site.changes()).held?.map((held) => held.path)).toEqual([recent]);
     } finally {
+      await site.dispose();
+    }
+  });
+
+  it("a run whose release was settled elsewhere, then unscheduled or rescheduled, writes nothing over it when it finishes", async () => {
+    const { root, home, site, events } = await makeSite();
+
+    try {
+      const clock = new Date("2026-12-01T12:00:00.000Z");
+      const schedules = createScheduleService({ home, events, now: () => clock });
+      const elsewhere = createScheduleService({ home, events, now: () => clock });
+      const cases = [
+        { path: "src/content/pages/about.md", then: (id: string) => elsewhere.cancel(site, id), state: "cancelled" },
+        { path: "src/content/pages/contact.md", then: (id: string) => elsewhere.update(site, id, { scheduledAt: "2026-12-02T12:00:00.000Z" }), state: "scheduled" },
+      ];
+
+      for (const item of cases) {
+        writeFileSync(join(root, item.path), `${readFileSync(join(root, item.path), "utf8")}\nLaunch copy.\n`, "utf8");
+        const { id } = await schedules.create(site, { paths: [item.path], scheduledAt: "2026-12-01T13:00:00.000Z", deployAfterPublish: false });
+        const slow = {
+          ...site,
+          [RELEASES]: releasesOf(site),
+          publishVersion: async (...args: Parameters<typeof site.publishVersion>) => {
+            // Taken elsewhere for a run a stop left, then acted on, while this run is still going.
+            await createScheduleStore(home).update(site.id, id, (current) => current && { ...current, state: "failed", failedStep: "publish", error: "Stopped.", claimedBy: undefined });
+            await item.then(id);
+            return site.publishVersion(...args);
+          },
+        };
+
+        expect(await schedules.runNow(slow, id), item.path).toMatchObject({ id, state: item.state });
+        expect((await schedules.list(site)).find((release) => release.id === id), item.path).toMatchObject({ state: item.state });
+      }
+    } finally {
+      await site.dispose();
+    }
+  });
+
+  it("a slow run keeps its claim fresh, so another process never settles it as one a stop left", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    const { root, home, site, events } = await makeSite();
+
+    try {
+      const target = "src/content/pages/about.md";
+      const file = join(home, "schedules", `${site.id}.json`);
+      const claimOf = () => (JSON.parse(readFileSync(file, "utf8")) as { schedules: ScheduledRelease[] }).schedules[0]!.claimedBy;
+      const schedules = createScheduleService({ home, events, now: () => new Date("2026-12-01T12:00:00.000Z") });
+
+      writeFileSync(join(root, target), `${readFileSync(join(root, target), "utf8")}\nLaunch copy.\n`, "utf8");
+      const { id } = await schedules.create(site, { paths: [target], scheduledAt: "2026-12-01T13:00:00.000Z", deployAfterPublish: false });
+      let publishing!: () => void;
+      let resume!: () => void;
+      const started = new Promise<void>((resolve) => (publishing = resolve));
+      const waiting = new Promise<void>((resolve) => (resume = resolve));
+      const slow = {
+        ...site,
+        [RELEASES]: releasesOf(site),
+        publishVersion: async (...args: Parameters<typeof site.publishVersion>) => {
+          publishing();
+          await waiting;
+          return site.publishVersion(...args);
+        },
+      };
+      const run = schedules.runNow(slow, id);
+
+      await started;
+      // As another machine sees it once the run has taken longer than any publish takes.
+      markPublishing(home, id, { ...claimOf()!, hostname: "another-machine.invalid", claimedAt: minutesAgo(16) });
+      vi.advanceTimersByTime(60_000);
+      await vi.waitFor(() => expect(Date.parse(claimOf()!.claimedAt)).toBeGreaterThan(Date.now() - 60_000));
+      vi.resetModules();
+      const another = await import("../../src/schedules");
+
+      expect(await another.createScheduleService({ home, events }).reconcile()).toEqual([]);
+      expect(claimOf()).toBeDefined();
+      resume();
+      expect(await run).toMatchObject({ id, state: "published" });
+    } finally {
+      vi.useRealTimers();
       await site.dispose();
     }
   });
@@ -1114,7 +1193,7 @@ describe("ScheduleService", () => {
       const created = await schedules.create(site, { paths: [target], scheduledAt: "2026-12-01T13:00:00.000Z", deployAfterPublish: true });
 
       git("commit", "-qam", "Launch");
-      markPublishing(home, created.id, { pid: 4242, hostname: "another-machine.invalid", space: null, instance: "its start", claimedAt: minutesAgo(1) }, { commit: git("rev-parse", "HEAD").trim() });
+      markPublishing(home, created.id, { id: "a claim made elsewhere", pid: 4242, hostname: "another-machine.invalid", space: null, claimedAt: minutesAgo(1) }, { commit: git("rev-parse", "HEAD").trim() });
       writeFileSync(join(root, target), `${original}\nLaunch copy.\nA later edit.\n`, "utf8");
       expect((await site.changes()).held ?? []).toEqual([]);
       expect(await site.publish({ message: "A later edit", paths: [target] })).toMatchObject({ ok: true, files: [target] });

@@ -12,52 +12,58 @@ import { heldPaths, type HoldingRelease } from "./held";
 import type { ScheduleStore } from "./store";
 import type { ScheduledRelease } from "./types";
 
-/** The process taking a release live, and when it claimed it. */
+/** The process taking a release live, the claim's own id, and when it claimed it (brought up to date while the run goes on). */
 export type Claimant = NonNullable<ScheduledRelease["claimedBy"]>;
 
-/** This process's own start, so a later process given the same id (a container started again) isn't taken for it. */
-const INSTANCE = randomUUID();
 const SPACE = pidSpace();
 // Longer than any publish takes, each of its git steps stopped after two minutes at most: a claim this old was left by a process that stopped.
 const CLAIM_LIMIT_MS = 15 * 60_000;
+// Well inside the limit, so a slow run is never taken for one a stop left.
+const REFRESH_MS = 60_000;
 
-/** By site and release: how many of this process's runs are claiming it or taking it live now. */
-const taking = new Map<string, number>();
+/** The ids of the claims this process's runs hold now. */
+const running = new Set<string>();
 
-const keyOf = (siteId: string, releaseId: string) => `${siteId}/${releaseId}`;
+/**
+ * Runs `work` with a claim of its own, which `work` records as it claims
+ * the release in `store`. The claim stands while `work` runs, and its time
+ * is brought up every minute while the release is still publishing under
+ * it, written straight to the store, so no state change is announced.
+ */
+export async function takingLive<T>(store: Pick<ScheduleStore, "update">, siteId: string, releaseId: string, work: (claim: Claimant) => Promise<T>): Promise<T> {
+  const claim: Claimant = { id: randomUUID(), pid: process.pid, hostname: hostname(), space: SPACE, claimedAt: new Date().toISOString() };
+  const refresh = setInterval(() => {
+    store
+      .update(siteId, releaseId, (current) => (current && underClaim(current, claim) ? { ...current, claimedBy: { ...current.claimedBy, claimedAt: new Date().toISOString() } } : null))
+      .catch(() => undefined);
+  }, REFRESH_MS);
 
-/** Runs `work`, which claims the release and takes it live, with this process's claim on it standing until `work` ends. */
-export async function takingLive<T>(siteId: string, releaseId: string, work: () => Promise<T>): Promise<T> {
-  const key = keyOf(siteId, releaseId);
-
-  taking.set(key, (taking.get(key) ?? 0) + 1);
+  running.add(claim.id);
   try {
-    return await work();
+    return await work(claim);
   } finally {
-    const left = (taking.get(key) ?? 1) - 1;
-
-    if (left > 0) taking.set(key, left);
-    else taking.delete(key);
+    clearInterval(refresh);
+    running.delete(claim.id);
   }
 }
 
-/** A claim on a release, by this process, now. */
-export function claimNow(): Claimant {
-  return { pid: process.pid, hostname: hostname(), space: SPACE, instance: INSTANCE, claimedAt: new Date().toISOString() };
+/** Whether `release` is still publishing under `claim`: nothing has settled it, or claimed it again, since. */
+export function underClaim<R extends Pick<ScheduledRelease, "state" | "claimedBy">>(release: R, claim: Claimant): release is R & { claimedBy: Claimant } {
+  return release.state === "publishing" && release.claimedBy?.id === claim.id;
 }
 
 /**
- * Whether the claim on `release`, a release of site `siteId`, still stands.
- * This process's own stands while it is taking the release live (one a run
- * that threw left behind doesn't). Any other stands until it is older than
- * any publish takes, and, made on this machine among these process ids,
- * while its process runs (one with this process's id was an earlier start's).
+ * Whether the claim on `release` still stands. One of this process's runs'
+ * stands while the run goes on. Any other stands until it is older than any
+ * publish takes, and, made on this machine among these process ids, while
+ * its process runs: one with this process's id is from an earlier start, or
+ * from a run here that ended.
  */
-export function claimStands(siteId: string, release: Pick<ScheduledRelease, "id" | "claimedBy">): boolean {
+export function claimStands(release: Pick<ScheduledRelease, "claimedBy">): boolean {
   const claim = release.claimedBy;
 
   if (!claim) return false;
-  if (claim.instance === INSTANCE) return taking.has(keyOf(siteId, release.id));
+  if (running.has(claim.id)) return true;
   if (Date.now() - Date.parse(claim.claimedAt) >= CLAIM_LIMIT_MS) return false;
   if (claim.hostname !== hostname() || claim.space !== SPACE) return true;
   return claim.pid !== process.pid && alive(claim.pid);
@@ -71,5 +77,5 @@ export function stoppedGoingLive(): Said {
 
 /** What holds the site's paths now (SiteDeps.held). */
 export function heldIn(store: Pick<ScheduleStore, "holds">, siteId: string): () => Promise<Map<string, HoldingRelease>> {
-  return async () => heldPaths(await store.holds(siteId), (release) => claimStands(siteId, release));
+  return async () => heldPaths(await store.holds(siteId), claimStands);
 }

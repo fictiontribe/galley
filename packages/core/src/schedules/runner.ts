@@ -15,7 +15,7 @@ import { guardVersionPaths } from "../workspace/policy";
 import { fileList } from "../workspace/publish";
 import { normalizeFutureSchedule } from "./dates";
 import { alreadyScheduled, heldPaths, holdRefusal } from "./held";
-import { claimNow, claimStands, stoppedGoingLive, takingLive } from "./claims";
+import { claimStands, stoppedGoingLive, takingLive, underClaim, type Claimant } from "./claims";
 import { createScheduleStore, type ScheduleStore } from "./store";
 import type {
   CreateScheduleInput,
@@ -219,14 +219,25 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
     return written;
   }
 
-  /** The release as it is now, with `patch` over it. Out of publishing, no process is taking it live. */
-  function settle(siteId: string, scheduleId: string, patch: Partial<ScheduledRelease>): Promise<ScheduledRelease> {
-    return change(siteId, scheduleId, (current) => {
+  /**
+   * The release as it is now, with `patch` over it, while it is still
+   * publishing under this run's `claim`. Out of publishing, no process is
+   * taking it live. One settled meanwhile (by another process that took the
+   * run for one a stop left, and maybe unscheduled or rescheduled since) is
+   * written nothing, and comes back as it is.
+   */
+  async function settle(siteId: string, scheduleId: string, claim: Claimant, patch: Partial<ScheduledRelease>): Promise<ScheduledRelease> {
+    const written = await change(siteId, scheduleId, (current) => {
       if (!current) throw missing();
+      if (!underClaim(current, claim)) return null;
       const next = { ...current, ...patch };
 
       return next.state === "publishing" ? next : { ...next, claimedBy: undefined };
     });
+    const stored = written ?? (await store.get(siteId, scheduleId));
+
+    if (!stored) throw missing();
+    return stored;
   }
 
   /**
@@ -237,7 +248,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
    * chained on one that never went live), and no other release holds it.
    */
   async function putBackFailed(siteId: string, release: ScheduledRelease, files: ReleaseFiles): Promise<void> {
-    const others = heldPaths((await store.list(siteId)).filter((other) => other.id !== release.id), (other) => claimStands(siteId, other));
+    const others = heldPaths((await store.list(siteId)).filter((other) => other.id !== release.id), claimStands);
     const candidates = release.files.filter((file) => file.sealed !== undefined && !others.has(file.path));
     const paths = candidates.map((file) => file.path);
 
@@ -253,45 +264,46 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
   }
 
   /** Deploys a release whose changes are published. They stay published whatever the deploy does. */
-  async function deploy(site: SiteService, scheduleId: string, retry: boolean): Promise<ScheduledRelease> {
+  async function deploy(site: SiteService, scheduleId: string, claim: Claimant, retry: boolean): Promise<ScheduledRelease> {
     let deployed: { url?: string } | void;
 
     try {
       deployed = await options.deploySite?.(site, { retry });
     } catch (error) {
-      return settle(site.id, scheduleId, { state: "failed", failedStep: "deploy", error: sentenceOf(error) });
+      return settle(site.id, scheduleId, claim, { state: "failed", failedStep: "deploy", error: sentenceOf(error) });
     }
-    return settle(site.id, scheduleId, { state: "published", error: undefined, detail: undefined, failedStep: undefined, ...(deployed?.url ? { deployUrl: deployed.url } : {}) });
+    return settle(site.id, scheduleId, claim, { state: "published", error: undefined, detail: undefined, failedStep: undefined, ...(deployed?.url ? { deployUrl: deployed.url } : {}) });
   }
 
   /**
    * Claims the release for this process (to publishing, only when `mayRun`
    * still says so of it as it is now; null otherwise) and takes it live.
-   * The claim stands while this runs, so nothing settles it as an orphan.
-   * Should this throw, the release is recorded failed where the store lets
-   * it be. When another release holds one of its paths, `held` says
+   * The claim stands while this runs, so nothing settles it as an orphan,
+   * and every write after it is made only while the claim is still this
+   * run's. Should this throw, the release is recorded failed where the store
+   * lets it be. When another release holds one of its paths, `held` says
    * what happens: Publish now and Try again throw, a due release fails.
    */
   async function execute(site: SiteService, scheduleId: string, mayRun: (current: ScheduledRelease) => boolean, held: "throw" | "fail", runOptions?: ScheduleRunOptions): Promise<ScheduledRelease | null> {
-    return takingLive(site.id, scheduleId, async () => {
+    return takingLive(store, site.id, scheduleId, async (claim) => {
       const schedule = await change(site.id, scheduleId, (current, all) => {
         if (!current || !mayRun(current)) return null;
         // Only deployed again, it publishes no file.
-        const refusal = current.failedStep === "deploy" ? null : holdRefusal(current, all, (other) => claimStands(site.id, other));
+        const refusal = current.failedStep === "deploy" ? null : holdRefusal(current, all, claimStands);
 
         if (refusal && held === "throw") throw new GalleyError("conflict", refusal);
         if (refusal) return { ...current, state: "failed" as const, failedStep: "publish" as const, error: speak(refusal), detail: undefined };
         // The last failure goes; its step stays, for a release only to be deployed again.
-        return { ...current, state: "publishing" as const, claimedBy: claimNow(), error: undefined, detail: undefined };
+        return { ...current, state: "publishing" as const, claimedBy: claim, error: undefined, detail: undefined };
       });
 
       if (schedule?.state !== "publishing") return schedule;
       try {
-        return await takeLive(site, schedule, runOptions);
+        return await takeLive(site, schedule, claim, runOptions);
       } catch (error) {
         // Should this fail too, the claim ends with this run, and the next tick settles the release.
         await change(site.id, schedule.id, (current) =>
-          current?.state === "publishing" ? { ...current, state: "failed" as const, failedStep: current.commit ? ("deploy" as const) : ("publish" as const), error: sentenceOf(error), claimedBy: undefined } : null
+          current && underClaim(current, claim) ? { ...current, state: "failed" as const, failedStep: current.commit ? ("deploy" as const) : ("publish" as const), error: sentenceOf(error), claimedBy: undefined } : null
         ).catch(() => undefined);
         throw error;
       }
@@ -305,7 +317,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
    * can be tried again. A second run changes nothing. Returns what it settled.
    */
   async function settleOrphans(siteId: string, site: SiteService | null): Promise<ScheduledRelease[]> {
-    const orphaned = (release: ScheduledRelease | null) => release?.state === "publishing" && !claimStands(siteId, release);
+    const orphaned = (release: ScheduledRelease | null) => release?.state === "publishing" && !claimStands(release);
     const settled: ScheduledRelease[] = [];
 
     for (const item of (await store.list(siteId)).filter(orphaned)) {
@@ -334,8 +346,8 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
   }
 
   /** Takes a claimed release live from its sealed files. One whose deploy failed after its publish is only deployed again. */
-  async function takeLive(site: SiteService, schedule: ScheduledRelease, runOptions?: ScheduleRunOptions): Promise<ScheduledRelease> {
-    if (schedule.failedStep === "deploy") return deploy(site, schedule.id, true);
+  async function takeLive(site: SiteService, schedule: ScheduledRelease, claim: Claimant, runOptions?: ScheduleRunOptions): Promise<ScheduledRelease> {
+    if (schedule.failedStep === "deploy") return deploy(site, schedule.id, claim, true);
     const guard = runOptions?.canPublish ?? options.canPublishSchedule;
     let result: SiteVersionResult;
 
@@ -345,34 +357,36 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       if (verdict !== true) {
         const refusal = typeof verdict === "string" && verdict.trim() ? verdict.trim() : "The account that scheduled this release no longer has permission to publish it.";
 
-        return settle(site.id, schedule.id, { state: "failed", failedStep: "publish", error: refusal });
+        return settle(site.id, schedule.id, claim, { state: "failed", failedStep: "publish", error: refusal });
       }
       const files = versionOf(schedule);
 
-      if (!files) return settle(site.id, schedule.id, { state: "failed", failedStep: "publish", error: speak(CANT_RUN) });
+      if (!files) return settle(site.id, schedule.id, claim, { state: "failed", failedStep: "publish", error: speak(CANT_RUN) });
       result = await site.publishVersion({ files, message: schedule.message, author: schedule.author });
     } catch (error) {
-      return settle(site.id, schedule.id, { state: "failed", failedStep: "publish", error: sentenceOf(error), ...(error instanceof GalleyError && error.detail ? { detail: error.detail } : {}) });
+      return settle(site.id, schedule.id, claim, { state: "failed", failedStep: "publish", error: sentenceOf(error), ...(error instanceof GalleyError && error.detail ? { detail: error.detail } : {}) });
     }
     if (!result.ok) {
       const error = result.reason === "moved" && result.inTheWay?.length ? speak(notScheduledOn(result.inTheWay)) : result.sentence;
 
-      return settle(site.id, schedule.id, { state: "failed", failedStep: "publish", error, ...(result.detail ? { detail: result.detail } : {}) });
+      return settle(site.id, schedule.id, claim, { state: "failed", failedStep: "publish", error, ...(result.detail ? { detail: result.detail } : {}) });
     }
     if (result.detail) log(`${schedule.id} went live as ${result.commit}: ${result.detail}`);
-    return wentLive(site, schedule, result);
+    return wentLive(site, schedule, claim, result);
   }
 
   /** Records the release published as `result` says, then deploys it when it is to be deployed. */
-  async function wentLive(site: SiteService, schedule: ScheduledRelease, result: Extract<SiteVersionResult, { ok: true }>): Promise<ScheduledRelease> {
+  async function wentLive(site: SiteService, schedule: ScheduledRelease, claim: Claimant, result: Extract<SiteVersionResult, { ok: true }>): Promise<ScheduledRelease> {
     const published = { publishedAt: now().toISOString(), commit: result.commit, ...(result.pullRequestUrl ? { pullRequestUrl: result.pullRequestUrl } : {}) };
 
     // Sent for review, nothing is live until someone merges it on the code host, and the site deploys from there.
-    if (!schedule.deployAfterPublish || !options.deploySite || result.sentForReview) return settle(site.id, schedule.id, { ...published, state: "published", error: undefined, detail: undefined, failedStep: undefined });
+    if (!schedule.deployAfterPublish || !options.deploySite || result.sentForReview) return settle(site.id, schedule.id, claim, { ...published, state: "published", error: undefined, detail: undefined, failedStep: undefined });
     // Kept before the deploy: should this process stop during it, the release is known to be published.
-    await settle(site.id, schedule.id, published);
+    const recorded = await settle(site.id, schedule.id, claim, published);
+
+    if (!underClaim(recorded, claim)) return recorded;
     // Unchanged: its files were live already, so this run published nothing and the site's own deploy after a publish didn't start.
-    return deploy(site, schedule.id, result.unchanged);
+    return deploy(site, schedule.id, claim, result.unchanged);
   }
 
   return {
@@ -426,7 +440,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
             state: "scheduled",
             files: files.map((file) => snapshotOf(file, summaries.get(file.path))),
           };
-          const refusal = holdRefusal(release, all, (other) => claimStands(site.id, other));
+          const refusal = holdRefusal(release, all, claimStands);
 
           if (refusal) throw new GalleyError("conflict", refusal);
           return release;
@@ -468,7 +482,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
           failedStep: undefined,
         };
         // A failed release holds nothing: scheduled again, it takes its paths back only when no other release has one.
-        const refusal = current.state === "failed" ? holdRefusal(next, all, (other) => claimStands(site.id, other)) : null;
+        const refusal = current.state === "failed" ? holdRefusal(next, all, claimStands) : null;
 
         if (refusal) throw new GalleyError("conflict", refusal);
         return next;
