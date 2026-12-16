@@ -875,8 +875,12 @@ export interface HistoryEntry {
   commit: string;
   shortCommit: string;
   message: string;
+  /** Who published it: the name it is recorded under, or the person it names when it is recorded under the site's own author. */
   author: string;
+  /** Their e-mail address. Empty when the version names them without one (`recordedAs`). */
   email: string;
+  /** The site's own author, when the version is recorded under it and `author` is the person who published. */
+  recordedAs?: { name: string; email: string };
   /** ISO 8601. */
   date: string;
   files: string[];
@@ -899,9 +903,10 @@ export interface GitStatus {
    * Who the next publish is recorded as, and which setting chose it: this
    * site's own author, the repository's own git settings, App settings › You,
    * the computer's git identity, or a neutral default. On a hosted install
-   * it is the signed-in person ("account"), ahead of all of those.
+   * it is the signed-in person ("account"), ahead of all of those, unless
+   * the site's own author stands for everyone: then `person` is their name.
    */
-  author?: { name: string; email: string; from: "site" | "repository" | "app" | "machine" | "default" | "account" };
+  author?: { name: string; email: string; from: "site" | "repository" | "app" | "machine" | "default" | "account"; person?: string };
   /**
    * When this copy last heard from the code host (ISO 8601): a look
    * (POST …/git/check), Get latest, or a hosted editor's own round. `ahead`
@@ -1687,8 +1692,8 @@ export interface SiteConnections {
     name: string;
     email: string;
     inUse: "site" | "shared";
-    /** This site's own author, when set. */
-    site: { name: string; email: string } | null;
+    /** This site's own author, when set. `forAccounts`: also the author of what signed-in people publish. */
+    site: { name: string; email: string; forAccounts?: boolean } | null;
   };
 }
 
@@ -2485,7 +2490,7 @@ export interface SettingsService {
    * (App settings › You) — never filled in from the computer's git identity.
    * Publishing places the repository's own git settings between the two.
    */
-  authorLayers?(options?: { siteId?: string }): Promise<{ site: { name: string; email: string } | null; app: { name: string; email: string } | null }>;
+  authorLayers?(options?: { siteId?: string }): Promise<{ site: { name: string; email: string; forAccounts?: boolean } | null; app: { name: string; email: string } | null }>;
   update(patch: SettingsPatch): Promise<Settings>;
   setSecret(name: SecretName, value: string | null): Promise<SecretStatus>;
   /**
@@ -2503,8 +2508,8 @@ export interface SettingsService {
   siteConnections?(siteId: string): Promise<SiteConnections>;
   /** This site's own key; null removes it (the shared key is used again). */
   setSiteSecret?(siteId: string, name: SecretName, value: string | null): Promise<SiteConnections>;
-  /** This site's own author; null removes it. */
-  setSiteAuthor?(siteId: string, author: { name: string; email: string } | null): Promise<SiteConnections>;
+  /** This site's own author; null removes it. `forAccounts`: also for what signed-in people publish, who are then named in the version. */
+  setSiteAuthor?(siteId: string, author: { name: string; email: string; forAccounts?: boolean } | null): Promise<SiteConnections>;
   /** Removes everything stored for the site (its own keys and author), when it leaves the list. */
   forgetSite?(siteId: string): Promise<void>;
   /** Every site's assistant use this month and in all. */

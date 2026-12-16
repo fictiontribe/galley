@@ -1066,7 +1066,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
     },
 
     async detail(): Promise<SiteDetail> {
-      const [summary, git] = await Promise.all([service.summary(), workspace.gitStatus()]);
+      const [summary, git] = await Promise.all([service.summary(), service.gitStatus()]);
 
       return {
         ...summary,

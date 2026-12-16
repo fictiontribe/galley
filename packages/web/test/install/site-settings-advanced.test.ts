@@ -60,6 +60,35 @@ describe("site settings", () => {
   });
 });
 
+describe("one publishing author, where people sign in", () => {
+  const button = (text: string) => byText(connections()!, "button", text);
+
+  it("is off at first, is turned on by saving a name and e-mail, and goes back to each person's own", async () => {
+    const server = await startServer({ mode: "hosted", setup: "done", role: "owner" });
+    page = await renderApp(server, `/sites/${siteOf(server)}/settings#connections`);
+    await until(() => expect(connections()?.textContent).toContain("Now: each person’s own name and email"));
+    expect(advanced()?.open).toBe(true);
+    expect(button("Use each person’s own name")).toBeNull();
+
+    await click(button("Use one author for every version…"));
+    await type(field(connections()!, "Name"), "Site team");
+    await type(field(connections()!, "Email"), "team@example.com");
+    await submit(field(connections()!, "Email"));
+    await until(() => expect(connections()?.textContent).toContain("Every version is recorded as Site team <team@example.com>."));
+    expect(server.log.filter((entry) => entry.method === "PUT" && entry.path.endsWith("/author")).map((entry) => entry.body)).toEqual([{ author: { name: "Site team", email: "team@example.com", forAccounts: true } }]);
+
+    await click(button("Use each person’s own name"));
+    await until(() => expect(connections()?.textContent).toContain("Now: each person’s own name and email"));
+  });
+
+  it("isn't offered on a person's own computer", async () => {
+    const server = await startServer({ mode: "local", setup: "done" });
+    page = await renderApp(server, `/sites/${siteOf(server)}/settings#connections`);
+    await until(() => expect(connections()?.textContent).toContain("This site uses the shared keys and author."));
+    expect(connections()?.textContent).not.toContain("every version");
+  });
+});
+
 describe("connections", () => {
   it("list only what this site has of its own, and add one through a single picker", async () => {
     const server = await startServer({ mode: "local", setup: "done" });

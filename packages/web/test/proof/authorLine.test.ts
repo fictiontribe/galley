@@ -18,6 +18,13 @@ describe("who a version is recorded as, in the Publish dialog", () => {
     expect(authorLine({ name: "Site editor", email: "site-editor@localhost", from: "default" }, "s1")).toEqual({ text: "Recorded as Site editor.", note: expect.objectContaining({ defaultMessage: "Set your name in {link}." }), change: { label: "App settings", to: "/settings#you" } });
   });
 
+  it("says when the site's own author stands for everyone, and that the person is still named", () => {
+    expect(authorLine({ name: "Site team", email: "team@example.com", from: "site", person: "Ana Ruiz" }, "s1", true)).toEqual({
+      text: "Recorded as Site team (team@example.com), this site’s own author. Version history shows your name, Ana Ruiz.",
+      change: null,
+    });
+  });
+
   it("says the whole small print, note and link included", () => {
     expect(said(authorLine({ ...who, from: "machine" }, "s1"))).toBe("Recorded as Ana Ruiz (ana@example.com), from this computer’s settings. To use another name, set it in App settings › You.");
     expect(said(authorLine({ ...who, from: "machine" }, "s1", true))).toBe("Recorded as Ana Ruiz (ana@example.com), from the server’s settings. To use another name, set it in App settings › You.");

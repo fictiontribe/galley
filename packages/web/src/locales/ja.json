@@ -635,6 +635,11 @@
     "message": "AI でプラグインを作成",
     "source": "4f0e60f6"
   },
+  "aq17hbpg": {
+    "message": "各バージョンには、公開した人の名前とメールアドレスが記録されます。ホスティングサービスによっては、公開者がそのサービスのアカウントを持っている場合にだけ、バージョンをオンラインにします。その場合は、サービスが認識できる1人の公開者としてすべてのバージョンを記録してください。「バージョン履歴」には、引き続き実際に公開した人が表示されます。",
+    "source": "6039f6c7",
+    "draft": true
+  },
   "aq71jf0u": {
     "message": "Webhook",
     "source": "4814f62c"
@@ -1298,6 +1303,11 @@
   "beqjtvsu": {
     "message": "もう一度引っ越す",
     "source": "9875eab2"
+  },
+  "bey0w85j": {
+    "message": "「バージョン履歴」には、各バージョンを公開した人が表示されます。「サイト設定」で全員共通の公開者を設定していない限り、その人の名前とメールアドレスも記録されます。",
+    "source": "85340a88",
+    "draft": true
   },
   "bfktc4hf": {
     "message": "{position} 番目に追加",
@@ -3126,6 +3136,11 @@
   "devav8gm": {
     "message": "オーナーに接続を依頼してください。",
     "source": "3229a495"
+  },
+  "deyit7jc": {
+    "message": "公開者を読み込めませんでした",
+    "source": "f2070929",
+    "draft": true
   },
   "df2429ey": {
     "message": "このサイトから公開したバージョンは、<strong>{name}</strong>として記録されます。",
@@ -5035,6 +5050,11 @@
     "message": "ページ自身の Markdown 版：{from}。",
     "source": "ac800c64"
   },
+  "femb6226": {
+    "message": "公開者",
+    "source": "37e1c7c8",
+    "draft": true
+  },
   "fend4vx7": {
     "message": "翻訳済み",
     "source": "abbc13c1"
@@ -5062,10 +5082,6 @@
   "ffnlhnnn": {
     "message": "アシスタントにサイトのコードの変更を許可しますか？",
     "source": "b688b94a"
-  },
-  "ffuae975": {
-    "message": "各バージョンには公開した人の名前とメールアドレスが記録され、「バージョン履歴」に表示されます。",
-    "source": "c6eeede7"
   },
   "ffxvxs47": {
     "message": "{count, plural, =1 {読み取る} other {読み取る}}",
@@ -5310,6 +5326,11 @@
   "fntlnhbw": {
     "message": "エディターは 3 つの名前（アドレス）を使います。エディター自体の名前、変更のプレビュー用、本番比較用です。3 つとも、自分のドメイン上の名前である必要があります。",
     "source": "bfe30545"
+  },
+  "fnynkgza": {
+    "message": "このサイト専用の公開者である{name}（{email}）として記録されます。「バージョン履歴」にはあなたの名前（{person}）が表示されます。",
+    "source": "3084eb19",
+    "draft": true
   },
   "fohr7c9c": {
     "message": "キーを保存",
@@ -8115,6 +8136,11 @@
     "message": "出力",
     "source": "4c6031d1"
   },
+  "ilb5clf4": {
+    "message": "バージョンは再び各自の名前で記録されます",
+    "source": "133c6ea1",
+    "draft": true
+  },
   "ilbvrzje": {
     "message": "{reason}変更は引き続き「校正」で公開待ちです。",
     "source": "e15060a2"
@@ -8414,6 +8440,11 @@
   "izw276e6": {
     "message": "横並び",
     "source": "b67e5d56"
+  },
+  "j02y3q6f": {
+    "message": "すべてのバージョンは、<strong>{name}</strong><mono> '<'{email}></mono> として記録されます。",
+    "source": "258202a8",
+    "draft": true
   },
   "j058ai70": {
     "message": "選択中 · {number}/{total}",
@@ -8890,6 +8921,11 @@
   "jj58ic52": {
     "message": "{name} · {size}（アップロード済み）",
     "source": "9d37d2f9"
+  },
+  "jjb10x5m": {
+    "message": "公開者を変更…",
+    "source": "70fd592a",
+    "draft": true
   },
   "jjr0d59y": {
     "message": "読みやすさ",
@@ -11522,6 +11558,11 @@
   "m9nwebsm": {
     "message": "このファイルは空です。WordPress からもう一度エクスポートしてください。",
     "source": "b59e1d58"
+  },
+  "m9nz6ai0": {
+    "message": "各自の名前を使う",
+    "source": "e1f3fb1f",
+    "draft": true
   },
   "m9xccyey": {
     "message": "「{name}」をメディアに追加しました。すぐに使えます。",
@@ -14294,6 +14335,11 @@
   "p9jmad91": {
     "message": "afterPublish で、整形した要約（サイト名、公開者、コミットメッセージ、変更されたファイル数）を Slack または Discord の Incoming Webhook URL に投稿して。Webhook URL は必須のシークレット設定として宣言して。",
     "source": "2436dabb"
+  },
+  "p9rem1n5": {
+    "message": "現在：各自の名前とメールアドレス",
+    "source": "a96bc8d8",
+    "draft": true
   },
   "p9rrauti": {
     "message": "エディター",
@@ -19875,6 +19921,11 @@
     "message": "「必須」のスクリプトは常に読み込まれます。先に同意が必要と法律で定められている場合は、これらをオフのままにしてください。",
     "source": "77aad69a"
   },
+  "v0rvqucx": {
+    "message": "すべてのバージョンで1人の公開者を使う…",
+    "source": "3734f6f1",
+    "draft": true
+  },
   "v0rwlhg4": {
     "message": "アップロード",
     "source": "865e89de"
@@ -20230,6 +20281,11 @@
   "vdswywk5": {
     "message": "奥行き",
     "source": "f1dbc339"
+  },
+  "ve1nxv5l": {
+    "message": "解除中",
+    "source": "06648760",
+    "draft": true
   },
   "vek07xct": {
     "message": "実際に使われているのを確認した値です。サイトのページ上、または追加したファイルのピクセルから測定しました。",

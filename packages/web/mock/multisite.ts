@@ -51,7 +51,7 @@ export function createMultiSite(mock: MockBackend) {
   ];
   const listing = new Map<string, Listing>();
   const ownKeys = new Map<string, Partial<Record<SecretName, string>>>();
-  const ownAuthor = new Map<string, { name: string; email: string }>();
+  const ownAuthor = new Map<string, { name: string; email: string; forAccounts?: boolean }>();
   let seeded = false;
 
   /** Files the fixture sites under the sample groups the first time anything asks. */
@@ -233,7 +233,7 @@ export function createMultiSite(mock: MockBackend) {
     "PUT /api/sites/:siteId/author": ({ params, body }) => {
       if (body.author) {
         if (!/^[^\s@]+@[^\s@]+$/.test(body.author.email)) throw new MockError("invalid", "That email address doesn’t look right. It should look like name@example.com.");
-        ownAuthor.set(params.siteId, { name: body.author.name.trim(), email: body.author.email.trim() });
+        ownAuthor.set(params.siteId, { name: body.author.name.trim(), email: body.author.email.trim(), ...(body.author.forAccounts ? { forAccounts: true } : {}) });
       } else ownAuthor.delete(params.siteId);
       return connections(params.siteId);
     },

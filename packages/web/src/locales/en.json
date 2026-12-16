@@ -1112,6 +1112,13 @@
       "src/features/plugins/CreatePluginDialog.tsx"
     ]
   },
+  "aq17hbpg": {
+    "message": "Each version is recorded with the name and email of the person who published it. Some hosts only put a version online when its author has an account with them. For those, record every version under one author they know. Version history still shows who published.",
+    "description": "Under the Publishing author heading in Site settings, on a server install where people sign in. The host is the service that puts the site online. Version history is a screen name; version is a glossary term.",
+    "files": [
+      "src/screens/site-settings/ConnectionsSection.tsx"
+    ]
+  },
   "aq71jf0u": {
     "message": "Webhook",
     "description": "Forms › Where it goes, the destination Webhook: its name, in the list to pick from and on its card. Short.",
@@ -2272,6 +2279,13 @@
     "description": "Button on the WordPress import's report: back to the first step to import again.",
     "files": [
       "src/features/import/ImportScreen.tsx"
+    ]
+  },
+  "bey0w85j": {
+    "message": "Version history shows who published each version. Their name and email are recorded with it, unless Site settings has one publishing author for everyone.",
+    "description": "Under the You heading in App settings, on an editor where each person signs in. Version history and Site settings are screen names (glossary terms). The publishing author is one name and e-mail an owner can set for everyone's versions.",
+    "files": [
+      "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
   "bfktc4hf": {
@@ -5471,6 +5485,13 @@
     "description": "After a sentence saying the assistant isn't connected, for someone who may not connect it. Owner is a role.",
     "files": [
       "src/features/forms/file/AskBox.tsx"
+    ]
+  },
+  "deyit7jc": {
+    "message": "Couldn’t load the publishing author",
+    "description": "Error title in Site settings › Publishing author, on a server install, when the setting can't be loaded.",
+    "files": [
+      "src/screens/site-settings/ConnectionsSection.tsx"
     ]
   },
   "df2429ey": {
@@ -8819,6 +8840,13 @@
       "src/features/seo/logic.ts"
     ]
   },
+  "femb6226": {
+    "message": "Publishing author",
+    "description": "Site settings section heading on a server install: the name and e-mail this site's versions are recorded under.",
+    "files": [
+      "src/screens/site-settings/ConnectionsSection.tsx"
+    ]
+  },
   "fend4vx7": {
     "message": "Translated",
     "description": "Badge on a page in the translate dialog's progress list: AI translated it. Keep it short.",
@@ -8866,13 +8894,6 @@
     "description": "Title of the dialog shown the first time someone switches chat to Build mode.",
     "files": [
       "src/features/chat/ChatPanel.tsx"
-    ]
-  },
-  "ffuae975": {
-    "message": "Each version is recorded with the name and email of the person who published it, shown in Version history.",
-    "description": "Under the You heading in App settings, on an editor where each person signs in. Version history is a screen name (glossary term).",
-    "files": [
-      "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
   "ffxvxs47": {
@@ -9300,6 +9321,13 @@
     "description": "In the dialog “Host the editor online”, under the editor's address. The editor is the app; the names are web addresses.",
     "files": [
       "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
+  "fnynkgza": {
+    "message": "Recorded as {name} ({email}), this site’s own author. Version history shows your name, {person}.",
+    "description": "Publish dialog small print on a server install whose owner chose one author for every version. {name} and {email} are that author's; {person} is the name of the signed-in person who is publishing. Version history is a screen name (glossary).",
+    "files": [
+      "src/features/proof/authorLine.ts"
     ]
   },
   "fohr7c9c": {
@@ -14217,6 +14245,13 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
+  "ilb5clf4": {
+    "message": "Versions are recorded under each person’s own name again",
+    "description": "Site settings › Publishing author: toast title after the one author for every version is removed.",
+    "files": [
+      "src/screens/site-settings/ConnectionsSection.tsx"
+    ]
+  },
   "ilbvrzje": {
     "message": "{reason} They are still waiting in Proof.",
     "description": "Shown when publishing the online settings failed. {reason} is the server's sentence on what went wrong. Proof is the screen of changes waiting to be published.",
@@ -14747,6 +14782,13 @@
     "description": "Form settings, Appearance, Layout: the fields and button side by side. Short (a segmented control).",
     "files": [
       "src/features/forms/inspector/FormSettings.tsx"
+    ]
+  },
+  "j02y3q6f": {
+    "message": "Every version is recorded as <strong>{name}</strong><mono> '<'{email}></mono>.",
+    "description": "Site settings › Publishing author, on a server install: one author is used for everyone's versions. {name} is that author's name, in bold; {email} their e-mail address, in code type between angle brackets.",
+    "files": [
+      "src/screens/site-settings/ConnectionsSection.tsx"
     ]
   },
   "j058ai70": {
@@ -15580,6 +15622,13 @@
     "description": "After a backup file has been uploaded for restoring. {name} is the file's name; {size} its size (“2.4 MB”).",
     "files": [
       "src/features/install/parts.tsx"
+    ]
+  },
+  "jjb10x5m": {
+    "message": "Change the author…",
+    "description": "Site settings › Publishing author: button that opens fields to change the one author used for every version.",
+    "files": [
+      "src/screens/site-settings/ConnectionsSection.tsx"
     ]
   },
   "jjr0d59y": {
@@ -20193,6 +20242,13 @@
     "description": "Error in Bring your WordPress site when the dropped export file is empty.",
     "files": [
       "src/features/import/logic.ts"
+    ]
+  },
+  "m9nz6ai0": {
+    "message": "Use each person’s own name",
+    "description": "Site settings › Publishing author: button that removes the one author, so each person's versions carry their own name again.",
+    "files": [
+      "src/screens/site-settings/ConnectionsSection.tsx"
     ]
   },
   "m9xccyey": {
@@ -25051,6 +25107,13 @@
     "description": "The idea Generate with AI puts in the Create a plugin with AI box, for the Slack / Discord Publish Notifier blueprint. The person reads and edits it, then AI writes the plugin from it. Keep afterPublish as written: code names.",
     "files": [
       "src/features/plugins/directory.ts"
+    ]
+  },
+  "p9rem1n5": {
+    "message": "Now: each person’s own name and email",
+    "description": "Site settings › Publishing author, on a server install: the usual setting, where each person's versions carry their own name.",
+    "files": [
+      "src/screens/site-settings/ConnectionsSection.tsx"
     ]
   },
   "p9rrauti": {
@@ -34834,6 +34897,13 @@
       "src/features/scripts/ConsentCard.tsx"
     ]
   },
+  "v0rvqucx": {
+    "message": "Use one author for every version…",
+    "description": "Site settings › Publishing author: button that opens fields for one name and e-mail to record every version under.",
+    "files": [
+      "src/screens/site-settings/ConnectionsSection.tsx"
+    ]
+  },
   "v0rwlhg4": {
     "message": "Upload",
     "description": "Button at the top of the Media screen that opens the file chooser. Short.",
@@ -35455,6 +35525,13 @@
     "description": "Themes screen heading of a choice: how raised panels and edges look. Short.",
     "files": [
       "src/features/themes/model.ts"
+    ]
+  },
+  "ve1nxv5l": {
+    "message": "Clearing",
+    "description": "Site settings › Publishing author: the Use each person’s own name button while the one author is being removed.",
+    "files": [
+      "src/screens/site-settings/ConnectionsSection.tsx"
     ]
   },
   "vek07xct": {

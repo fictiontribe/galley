@@ -635,6 +635,11 @@
     "message": "Criar um plugin com IA",
     "source": "4f0e60f6"
   },
+  "aq17hbpg": {
+    "message": "Cada versão é registrada com o nome e o e-mail de quem a publicou. Alguns serviços de hospedagem só colocam uma versão no ar quando o autor tem uma conta com eles. Nesse caso, registre todas as versões com um só autor que eles conheçam. O Histórico de versões continua mostrando quem publicou.",
+    "source": "6039f6c7",
+    "draft": true
+  },
   "aq71jf0u": {
     "message": "Webhook",
     "source": "4814f62c"
@@ -1298,6 +1303,11 @@
   "beqjtvsu": {
     "message": "Trazer novamente",
     "source": "9875eab2"
+  },
+  "bey0w85j": {
+    "message": "O Histórico de versões mostra quem publicou cada versão. O nome e o e-mail da pessoa são registrados com ela, a menos que as Configurações do site tenham um só autor da publicação para todos.",
+    "source": "85340a88",
+    "draft": true
   },
   "bfktc4hf": {
     "message": "Adicionado na posição {position}",
@@ -3126,6 +3136,11 @@
   "devav8gm": {
     "message": "Peça a um Proprietário para conectá-lo.",
     "source": "3229a495"
+  },
+  "deyit7jc": {
+    "message": "Não foi possível carregar o autor da publicação",
+    "source": "f2070929",
+    "draft": true
   },
   "df2429ey": {
     "message": "Cada versão publicada deste site é registrada como <strong>{name}</strong>.",
@@ -5035,6 +5050,11 @@
     "message": "A versão em Markdown da própria página: {from}.",
     "source": "ac800c64"
   },
+  "femb6226": {
+    "message": "Autor da publicação",
+    "source": "37e1c7c8",
+    "draft": true
+  },
   "fend4vx7": {
     "message": "Traduzida",
     "source": "abbc13c1"
@@ -5062,10 +5082,6 @@
   "ffnlhnnn": {
     "message": "Permitir que o assistente altere o código do site?",
     "source": "b688b94a"
-  },
-  "ffuae975": {
-    "message": "Cada versão é registrada com o nome e o e-mail de quem a publicou, mostrados no Histórico de versões.",
-    "source": "c6eeede7"
   },
   "ffxvxs47": {
     "message": "{count, plural, =1 {Ler} one {Ler} other {Ler todos}}",
@@ -5310,6 +5326,11 @@
   "fntlnhbw": {
     "message": "O editor usa três nomes: o próprio, um para a prévia das suas alterações e um para comparar com o site no ar. Os três precisam estar em um domínio seu.",
     "source": "bfe30545"
+  },
+  "fnynkgza": {
+    "message": "A versão é registrada como {name} ({email}), o autor da publicação definido para este site. O Histórico de versões mostra seu nome, {person}.",
+    "source": "3084eb19",
+    "draft": true
   },
   "fohr7c9c": {
     "message": "Salvar chave",
@@ -8115,6 +8136,11 @@
     "message": "Escritos",
     "source": "4c6031d1"
   },
+  "ilb5clf4": {
+    "message": "As versões voltaram a ser registradas com o nome de cada pessoa",
+    "source": "133c6ea1",
+    "draft": true
+  },
   "ilbvrzje": {
     "message": "{reason} As configurações continuam aguardando na Revisão.",
     "source": "e15060a2"
@@ -8414,6 +8440,11 @@
   "izw276e6": {
     "message": "Em linha",
     "source": "b67e5d56"
+  },
+  "j02y3q6f": {
+    "message": "Todas as versões são registradas como <strong>{name}</strong><mono> '<'{email}></mono>.",
+    "source": "258202a8",
+    "draft": true
   },
   "j058ai70": {
     "message": "Selecionada · {number} de {total}",
@@ -8890,6 +8921,11 @@
   "jj58ic52": {
     "message": "{name} · upload de {size} concluído",
     "source": "9d37d2f9"
+  },
+  "jjb10x5m": {
+    "message": "Alterar o autor…",
+    "source": "70fd592a",
+    "draft": true
   },
   "jjr0d59y": {
     "message": "Legibilidade",
@@ -11522,6 +11558,11 @@
   "m9nwebsm": {
     "message": "Esse arquivo está vazio. Exporte-o do WordPress novamente.",
     "source": "b59e1d58"
+  },
+  "m9nz6ai0": {
+    "message": "Usar o nome de cada pessoa",
+    "source": "e1f3fb1f",
+    "draft": true
   },
   "m9xccyey": {
     "message": "“{name}” está na mídia, pronto para usar.",
@@ -14294,6 +14335,11 @@
   "p9jmad91": {
     "message": "Poste um resumo formatado (nome do site, autor, mensagem do commit e número de arquivos alterados) em uma URL de webhook de entrada do Slack ou do Discord no afterPublish. Declare a URL do webhook como uma configuração secreta obrigatória.",
     "source": "2436dabb"
+  },
+  "p9rem1n5": {
+    "message": "Agora: o nome e o e-mail de cada pessoa",
+    "source": "a96bc8d8",
+    "draft": true
   },
   "p9rrauti": {
     "message": "Editor",
@@ -19875,6 +19921,11 @@
     "message": "Os scripts necessários sempre carregam. Deixe estas desativadas onde a lei exige consentimento antes.",
     "source": "77aad69a"
   },
+  "v0rvqucx": {
+    "message": "Usar um só autor para todas as versões…",
+    "source": "3734f6f1",
+    "draft": true
+  },
   "v0rwlhg4": {
     "message": "Fazer upload",
     "source": "865e89de"
@@ -20230,6 +20281,11 @@
   "vdswywk5": {
     "message": "Profundidade",
     "source": "f1dbc339"
+  },
+  "ve1nxv5l": {
+    "message": "Removendo",
+    "source": "06648760",
+    "draft": true
   },
   "vek07xct": {
     "message": "Visto em uso: nas páginas do site ou nos pixels de um arquivo que você adicionou.",

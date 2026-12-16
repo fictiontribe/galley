@@ -35,6 +35,8 @@ import { say } from "../messages/said";
 export interface SiteAuthor {
   name: string;
   email: string;
+  /** Also the author of what signed-in people publish (workspace/author.ts). */
+  forAccounts?: boolean;
 }
 
 function stateDir(home: string, siteId: string): string {
@@ -62,7 +64,7 @@ export function createSiteSettingsStore(home: string) {
       const name = typeof parsed.author?.name === "string" ? tidyName(parsed.author.name) : "";
       const email = typeof parsed.author?.email === "string" ? parsed.author.email.trim() : "";
 
-      return name && email ? { name, email } : null;
+      return name && email ? { name, email, ...(parsed.author?.forAccounts === true ? { forAccounts: true } : {}) } : null;
     } catch {
       return null;
     }
