@@ -272,6 +272,33 @@ function textOrNull(bytes: Uint8Array | null): string | null {
   return Buffer.from(bytes).toString("utf8");
 }
 
+/** One file's change as Proof describes it, from its counts and both versions (null where there is no file). Pending files and a version's files both come through here. */
+async function describeChange(
+  path: string,
+  status: PendingStatus,
+  counts: Pick<FileChange, "binary" | "additions" | "deletions">,
+  before: Uint8Array | null,
+  after: Uint8Array | null,
+  enrich?: ChangeEnricher
+): Promise<FileChange> {
+  const change: FileChange = {
+    path,
+    status,
+    kind: classifyKind(path),
+    ...counts,
+    summary: defaultSummary(status, path),
+    summaryInline: defaultSummary(status, path, "inline"),
+  };
+  // What an image is now (a deleted one has nothing to describe).
+  const media = after ? imageFacts(path, after) : null;
+
+  if (media) change.media = media;
+  if (!enrich) return change;
+  const text = (bytes: Uint8Array | null) => (counts.binary ? null : textOrNull(bytes));
+
+  return { ...change, ...(await enrich(change, text(before), text(after))), path, status };
+}
+
 export async function buildChangeSet(
   context: ChangeContext,
   statuses: Map<string, PendingStatus>,
@@ -306,27 +333,7 @@ export async function buildChangeSet(
     } else if (after && !binary) {
       binary = isBinary(after);
     }
-    let change: FileChange = {
-      path,
-      status,
-      kind: classifyKind(path),
-      binary,
-      additions,
-      deletions,
-      summary: defaultSummary(status, path),
-      summaryInline: defaultSummary(status, path, "inline"),
-    };
-    // What an image is now (a deleted one has nothing to describe).
-    const media = after ? imageFacts(path, after) : null;
-
-    if (media) change.media = media;
-
-    if (enrich) {
-      const extra = await enrich(change, binary ? null : textOrNull(before), binary ? null : textOrNull(after));
-
-      change = { ...change, ...extra, path, status };
-    }
-    files.push(change);
+    files.push(await describeChange(path, status, { binary, additions, deletions }, before, after, enrich));
   }
   return {
     branch: context.branch,
@@ -355,21 +362,9 @@ export async function versionChanges(base: Pick<ChangeSet, "branch" | "baseCommi
     const status: PendingStatus = !before ? "added" : !after ? "deleted" : "modified";
     const binary = (before ? isBinary(before) : false) || (after ? isBinary(after) : false);
     const lines = binary ? [] : computeHunks(before ? Buffer.from(before).toString("utf8") : "", after ? Buffer.from(after).toString("utf8") : "").flatMap((hunk) => hunk.lines);
-    let change: FileChange = {
-      path,
-      status,
-      kind: classifyKind(path),
-      binary,
-      additions: lines.filter((line) => line.type === "add").length,
-      deletions: lines.filter((line) => line.type === "del").length,
-      summary: defaultSummary(status, path),
-      summaryInline: defaultSummary(status, path, "inline"),
-    };
-    const media = after ? imageFacts(path, after) : null;
+    const counts = { binary, additions: lines.filter((line) => line.type === "add").length, deletions: lines.filter((line) => line.type === "del").length };
 
-    if (media) change.media = media;
-    if (enrich) change = { ...change, ...(await enrich(change, binary ? null : textOrNull(before), binary ? null : textOrNull(after))), path, status };
-    out.push(change);
+    out.push(await describeChange(path, status, counts, before, after, enrich));
   }
   return {
     ...base,
