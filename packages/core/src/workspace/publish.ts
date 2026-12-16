@@ -69,8 +69,8 @@ export interface RepoHost {
 const TRAILER = `${PRODUCT.commitTrailer}: 1`;
 const TRAILER_LINE = new RegExp(`^${PRODUCT.commitTrailer}:\\s*\\S+\\s*$`, "m");
 const PUBLISHER_LINE = new RegExp(`^${PRODUCT.publisherTrailer}: (.+)$`);
-/** Either trailer, however it is written: git reads their names in any letter case. */
-const OWN_TRAILERS = new RegExp(`^[^\\S\\r\\n]*(?:${PRODUCT.commitTrailer}|${PRODUCT.publisherTrailer})[^\\S\\r\\n]*:.*$`, "gim");
+/** Any of the editor's trailers, however it is written: git reads their names in any letter case. */
+const OWN_TRAILERS = new RegExp(`^[^\\S\\r\\n]*(?:${PRODUCT.commitTrailer}|${PRODUCT.publisherTrailer}|${PRODUCT.entryTrailer})[^\\S\\r\\n]*:.*$`, "gim");
 const HOOK_TIMEOUT_MS = 5 * 60_000;
 /**
  * Bringing fetched versions into the files is local work with no network in
@@ -192,7 +192,7 @@ function authorArg(identity: Identity): string {
  * editor's own trailers (those say who published, so only the editor writes
  * them), and without control characters, which nobody sees.
  */
-function plainNote(note: string): string {
+export function plainNote(note: string): string {
   return note
     .replace(/\r\n?/g, "\n")
     .replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, "")
@@ -214,15 +214,16 @@ function publisherName(person: Identity): string {
 
 /**
  * The message as it is committed: the note, then a last paragraph of the
- * editor's own. The note can't speak for it: any such line in it is left out,
- * and a name is one line by construction (tidyName).
+ * editor's own, ending with `after` (more of the editor's trailers). The note
+ * can't speak for it: any such line in it is left out, and a name is one line
+ * by construction (tidyName).
  */
-function withTrailer(message: string, identity: Recorded): string {
+export function withTrailer(message: string, identity: Recorded, after: string[] = []): string {
   const { person } = identity;
   const same = person && person.name === identity.name && person.email === identity.email;
   const publisher = person && !same ? publisherName(person) : "";
 
-  return [plainNote(message), "", TRAILER, ...(publisher ? [`${PRODUCT.publisherTrailer}: ${publisher}`] : [])].join("\n");
+  return [plainNote(message), "", TRAILER, ...(publisher ? [`${PRODUCT.publisherTrailer}: ${publisher}`] : []), ...after].join("\n");
 }
 
 /**

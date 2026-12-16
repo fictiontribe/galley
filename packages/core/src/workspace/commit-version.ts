@@ -44,9 +44,11 @@ import {
   runChunked,
   SEPARATE_WAYS,
   treeFrom,
+  withTrailer,
   WRONG_LINE,
   wrongLineDetail,
-  type Identity,
+  plainNote,
+  type Recorded,
   type RepoHost,
   type TemporaryIndex,
 } from "./publish";
@@ -62,8 +64,8 @@ export type VersionFile = { path: string; base: string | null; bytes: Uint8Array
 
 export interface CommitVersionInput {
   files: VersionFile[];
-  /** Recorded as both author and committer. */
-  author: Identity;
+  /** Recorded as both author and committer. `person`, when someone else, is named in the publisher trailer, as Publish does. */
+  author: Recorded;
   message: string;
   /** The entry the version is of (site-relative), recorded in a trailer. */
   entry?: string;
@@ -139,7 +141,6 @@ function publishedAgain(paths: string[]): Said {
 }
 
 const CONTROL = /[\x00-\x1f\x7f]/;
-const TRAILER_KEY = new RegExp(`^(?:${PRODUCT.commitTrailer}|${PRODUCT.entryTrailer})`, "i");
 const FILE_MODES = new Set(["100644", "100755"]);
 const LOWER_HEX = /^[0-9a-f]+$/;
 
@@ -184,15 +185,6 @@ function cleanEntry(entry: string): string | null {
   } catch {
     return null;
   }
-}
-
-/** The message without any line that starts like one of the product's trailers, so the version's own block is the only one. */
-function ownWords(message: string): string {
-  return message
-    .split("\n")
-    .filter((line) => !TRAILER_KEY.test(line))
-    .join("\n")
-    .trim();
 }
 
 /** What `treeish` has at exactly these top-level paths (mode "040000" for a folder). */
@@ -298,9 +290,7 @@ export async function prepareVersion(host: RepoHost, config: PublishConfig, inpu
   const entry = input.entry === undefined ? null : cleanEntry(input.entry);
 
   if (input.entry !== undefined && entry === null) return refusal("refused", CANT_PUBLISH, `not a clean entry path: ${JSON.stringify(input.entry)}`);
-  const words = ownWords(input.message);
-
-  if (!words) return refusal("refused", CANT_PUBLISH, "the version has no message");
+  if (!plainNote(input.message)) return refusal("refused", CANT_PUBLISH, "the version has no message");
   if (existsSync(join(info.gitDir, "index.lock"))) return refusal("refused", INDEX_LOCKED, join(info.gitDir, "index.lock"));
   const sendTo = config.push ? await remoteFor(repo, config) : null;
   // What was last seen of the code host's branch, when it has versions this copy lacks (the look just made says so).
@@ -361,7 +351,7 @@ export async function prepareVersion(host: RepoHost, config: PublishConfig, inpu
       return inTheWay.length > 0 ? { ...refusal("behind", behindWithChangesInTheWay(inTheWay)), inTheWay } : refusal("behind", BEHIND);
     }
     if (tree === parentTree) return { ok: true, branch, parent, commit: parent, files: paths };
-    const message = [words, "", `${PRODUCT.commitTrailer}: 1`, ...(entry ? [`${PRODUCT.entryTrailer}: ${entry}`] : [])].join("\n");
+    const message = withTrailer(input.message, input.author, entry ? [`${PRODUCT.entryTrailer}: ${entry}`] : []);
 
     return { ok: true, branch, parent, commit: await commitTree(repo, tree, parent, input.author, message), files: paths };
   } catch (error) {

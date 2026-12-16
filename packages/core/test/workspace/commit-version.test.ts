@@ -243,6 +243,23 @@ describe("commitVersion", GIT_HEAVY, () => {
     expect((await history(host))[0]?.message).toBe("Publish the post");
   });
 
+  it("records a version under the site's own author with the person who published it, as Publish does", async () => {
+    const root = makeRepo({ "src/content/post.md": "old\n" });
+    const host = hostFor(root);
+    const author = { name: "Site Publisher", email: "publisher@example.org", person: AUTHOR };
+    const forged = "Publish the post\n  galley-published-by : Someone Else";
+    const result = await commitVersion(
+      host,
+      { ...PUBLISH, push: false },
+      version([put(root, "src/content/post.md", "approved\n")], { author, message: forged, entry: "src/content/post.md" })
+    );
+
+    expect(result).toMatchObject({ ok: true });
+    expect(sh(root, "log", "-1", "--format=%B")).toBe("Publish the post\n\nGalley-Publish: 1\nGalley-Published-By: Rae Reviewer\nGalley-Entry: src/content/post.md");
+    expect(sh(root, "log", "-1", "--format=%an <%ae>|%cn <%ce>")).toBe("Site Publisher <publisher@example.org>|Site Publisher <publisher@example.org>");
+    expect((await history(host))[0]).toMatchObject({ author: "Rae Reviewer", message: "Publish the post", recordedAs: { name: "Site Publisher", email: "publisher@example.org" } });
+  });
+
   it("commits a site in a subfolder at its path in the repository, through the folder's attribute filter", async () => {
     const repo = makeRepo({ "apps/site/.gitattributes": "*.md filter=shout\n", "apps/site/src/content/a.md": "a\n", "other/x.md": "x\n" }, { commit: false });
 
