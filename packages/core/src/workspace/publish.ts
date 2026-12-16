@@ -618,7 +618,7 @@ export async function history(host: RepoHost, limit = 50): Promise<HistoryEntry[
     const [commit = "", shortCommit = "", author = "", email = "", date = "", body = ""] = fields;
     const names = fields.slice(6).join("\x1f");
     const viaGalley = TRAILER_LINE.test(body);
-    const message = body.replace(new RegExp(`^${PRODUCT.commitTrailer}:.*$`, "gm"), "").trim();
+    const message = body.replace(new RegExp(`^(?:${PRODUCT.commitTrailer}|${PRODUCT.entryTrailer}):.*$`, "gm"), "").trim();
 
     entries.push({
       commit,

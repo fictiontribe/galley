@@ -38,7 +38,6 @@ import {
   remoteFor,
   runChunked,
   treeFrom,
-  withTrailer,
   WRONG_LINE,
   wrongLineDetail,
   type Identity,
@@ -89,6 +88,7 @@ const CANT_PUBLISH = say({ id: "twxrg55k", defaultMessage: "This version couldn'
 const MOVED = say({ id: "rbwmfc41", defaultMessage: "The site's version history changed while this version was being published, so nothing was published. Try again." });
 
 const CONTROL = /[\x00-\x1f\x7f]/;
+const TRAILER_KEY = new RegExp(`^(?:${PRODUCT.commitTrailer}|${PRODUCT.entryTrailer})`, "i");
 const FILE_MODES = new Set(["100644", "100755"]);
 
 function refusal(reason: Refusal["reason"], said: Said, detail?: string): Refusal {
@@ -129,6 +129,15 @@ function cleanEntry(entry: string): string | null {
   } catch {
     return null;
   }
+}
+
+/** The message without any line that starts like one of the product's trailers, so the version's own block is the only one. */
+function ownWords(message: string): string {
+  return message
+    .split("\n")
+    .filter((line) => !TRAILER_KEY.test(line))
+    .join("\n")
+    .trim();
 }
 
 /** Modes of what `treeish` has at exactly these top-level paths ("040000" for a folder). */
@@ -198,7 +207,9 @@ export async function prepareVersion(host: RepoHost, config: PublishConfig, inpu
   const entry = input.entry === undefined ? null : cleanEntry(input.entry);
 
   if (input.entry !== undefined && entry === null) return refusal("refused", CANT_PUBLISH, `not a clean entry path: ${JSON.stringify(input.entry)}`);
-  if (!input.message.trim()) return refusal("refused", CANT_PUBLISH, "the version has no message");
+  const words = ownWords(input.message);
+
+  if (!words) return refusal("refused", CANT_PUBLISH, "the version has no message");
   if (existsSync(join(info.gitDir, "index.lock"))) return refusal("refused", INDEX_LOCKED, join(info.gitDir, "index.lock"));
   const sendTo = config.push ? await remoteFor(repo, config) : null;
 
@@ -237,7 +248,7 @@ export async function prepareVersion(host: RepoHost, config: PublishConfig, inpu
     const paths = files.map((file) => file.path);
 
     if (tree === parentTree) return { ok: true, branch, parent, commit: parent, files: paths };
-    const message = entry ? `${withTrailer(input.message)}\n${PRODUCT.entryTrailer}: ${entry}` : withTrailer(input.message);
+    const message = [words, "", `${PRODUCT.commitTrailer}: 1`, ...(entry ? [`${PRODUCT.entryTrailer}: ${entry}`] : [])].join("\n");
 
     return { ok: true, branch, parent, commit: await commitTree(repo, tree, parent, input.author, message), files: paths };
   } catch (error) {

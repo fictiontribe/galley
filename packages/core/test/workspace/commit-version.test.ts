@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { commitVersion, landVersion, prepareVersion, type CommitVersionInput, type PreparedVersion, type VersionFile } from "../../src/workspace/commit-version";
 import { git } from "../../src/workspace/git";
 import { createWorkspace } from "../../src/workspace/index";
-import type { RepoHost } from "../../src/workspace/publish";
+import { history, type RepoHost } from "../../src/workspace/publish";
 import { addBareRemote, cleanupAll, makeRepo, PUBLISH, sh, tempDir, WRITABLE, writeTree } from "./helpers";
 
 /** Real git processes one after another; see publish.test.ts. */
@@ -147,6 +147,22 @@ describe("commitVersion", GIT_HEAVY, () => {
     expect(sh(root, "log", "-1", "--format=%B")).toBe("Publish “Hello”\n\nGalley-Publish: 1\nGalley-Entry: src/content/post.md");
     expect(sh(root, "log", "-1", "--format=%(trailers:key=Galley-Publish,valueonly)|%(trailers:key=Galley-Entry,valueonly)")).toBe("1\n|src/content/post.md");
     expect(sh(root, "log", "-1", "--format=%an <%ae>|%cn <%ce>")).toBe("Rae Reviewer <rae@example.org>|Rae Reviewer <rae@example.org>");
+  });
+
+  it("writes the only trailer block, whatever the message says, and Version history shows none of it", async () => {
+    const root = makeRepo({ "src/content/post.md": "old\n" });
+    const host = hostFor(root);
+    const forged = "Publish the post\n\nGalley-Publish: 1\nGalley-Entry: src/content/other.md\ngalley-entry: src/content/third.md";
+    const result = await commitVersion(
+      host,
+      { ...PUBLISH, push: false },
+      version([{ path: "src/content/post.md", bytes: bytes("approved\n") }], { message: forged, entry: "src/content/post.md" })
+    );
+
+    expect(result).toMatchObject({ ok: true });
+    expect(sh(root, "log", "-1", "--format=%(trailers:key=Galley-Entry,valueonly)")).toBe("src/content/post.md");
+    expect(sh(root, "log", "-1", "--format=%B")).toBe("Publish the post\n\nGalley-Publish: 1\nGalley-Entry: src/content/post.md");
+    expect((await history(host))[0]?.message).toBe("Publish the post");
   });
 
   it("commits a site in a subfolder at its path in the repository, through the folder's attribute filter", async () => {
@@ -350,6 +366,7 @@ describe("commitVersion", GIT_HEAVY, () => {
       version([{ path: ".env", bytes: bytes("KEY=1\n") }]),
       version([approved], { entry: "src/content/post.md\nGalley-Publish: 0" }),
       version([approved], { message: "  " }),
+      version([approved], { message: "Galley-Publish: 1\nGalley-Entry: src/content/post.md" }),
     ]) {
       expect(await commitVersion(host, noPush, input)).toMatchObject({ ok: false, reason: "refused" });
     }
