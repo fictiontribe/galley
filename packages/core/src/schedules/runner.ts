@@ -24,6 +24,7 @@ import type {
   ScheduleWorkflowResult,
   UpdateScheduleInput,
 } from "./types";
+import { planUpgrade } from "./upgrade";
 import { setupScheduleWorkflow } from "./workflow";
 import { english, say, type Said } from "../messages/said";
 import { inSharedLanguage, speak } from "../messages/language";
@@ -162,6 +163,60 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
   const now = options.now ?? (() => new Date());
   const log = options.logger ?? ((line: string) => process.stderr.write(`[schedules] ${line}\n`));
 
+  /** By site: its releases upgraded by this process, or being upgraded. One that failed is forgotten, so the next touch tries again. */
+  const upgrades = new Map<string, Promise<void>>();
+
+  /**
+   * Upgrades the site's releases once, should an earlier version have saved
+   * them (schedules/upgrade.ts), before anything that writes to them. Read
+   * only, they are used as they are.
+   */
+  function ready(site: SiteService): Promise<void> {
+    let upgrading = upgrades.get(site.id);
+
+    if (!upgrading) {
+      upgrading = upgrade(site).catch((error: unknown) => {
+        upgrades.delete(site.id);
+        throw error;
+      });
+      upgrades.set(site.id, upgrading);
+    }
+    return upgrading;
+  }
+
+  /** Decides every release, writes back what is put back, and saves them, all in one hold of the site's save lock. */
+  async function upgrade(site: SiteService): Promise<void> {
+    if ((await store.stored(site.id)).upgraded) return;
+    const changed = await releasesOf(site).upgrade(async (files) => {
+      // Read again in the hold: another process may have upgraded them meanwhile.
+      const { upgraded, releases } = await store.stored(site.id);
+
+      if (upgraded) return [];
+      const deciding = releases.filter((release) => release.state === "scheduled" || release.state === "publishing" || release.state === "failed");
+      const { head, working } = await files.ids([...new Set(deciding.flatMap((release) => release.files.map((file) => file.path)))]);
+      const sealed = new Map<string, Map<string, string | null>>();
+
+      for (const release of deciding) {
+        const own = new Map<string, string | null>();
+
+        for (const file of release.files) own.set(file.path, file.status === "deleted" ? null : await files.idOf(file.path, Buffer.from(file.contentBase64 ?? "", "base64")));
+        sealed.set(release.id, own);
+      }
+      const plan = planUpgrade(releases, { head, working, sealed });
+      const seen = new Map(releases.map((release) => [release.id, release.state]));
+      const decided = new Map(plan.releases.map((release) => [release.id, release]));
+
+      await files.putBack(plan.putBack);
+      let written: ScheduledRelease[] = [];
+
+      // Checked again under the store's lock: a release no longer as it was seen is left as found, without ids, so it can't run.
+      await store.upgrade(site.id, (current) => (written = current.map((release) => (seen.get(release.id) === release.state ? (decided.get(release.id) ?? release) : release))));
+      return written.filter((release) => seen.get(release.id) !== undefined && release.state !== seen.get(release.id));
+    });
+
+    for (const release of changed) options.events?.emit({ type: "schedules.updated", siteId: site.id, releaseId: release.id, state: release.state });
+  }
+
   /** Writes a release's change under the store's lock and announces its state. Every change of state goes through here. */
   async function change<T extends ScheduledRelease | null>(siteId: string, scheduleId: string, next: (current: ScheduledRelease | null, all: readonly ScheduledRelease[]) => T): Promise<T> {
     const written = await store.update(siteId, scheduleId, next);
@@ -295,6 +350,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       const checkedTime = normalizeFutureSchedule(input.scheduledAt, now());
 
       if (!checkedTime.ok) throw new GalleyError("invalid", checkedTime.message);
+      await ready(site);
       // The release's files keep their summaries for everyone, and one may become its commit message: said in the shared language.
       const [changes, model] = await Promise.all([inSharedLanguage(() => site.changes()), site.model()]);
       const wanted = input.paths?.length ? new Set(input.paths) : null;
@@ -348,6 +404,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
 
     async update(site, scheduleId, input) {
       requireLevel("publish");
+      await ready(site);
       const existing = await store.get(site.id, scheduleId);
 
       if (!existing) throw missing();
@@ -388,6 +445,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
 
     async cancel(site, scheduleId) {
       requireLevel("publish");
+      await ready(site);
       const existing = await store.get(site.id, scheduleId);
 
       if (!existing) throw missing();
@@ -409,6 +467,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
 
     async runNow(site, scheduleId, runOptions) {
       requireLevel("publish");
+      await ready(site);
       const existing = await store.get(site.id, scheduleId);
 
       if (!existing) throw missing();
@@ -442,6 +501,8 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
     async runDueForSite(site, at = now(), runOptions) {
       const nowMs = at.getTime();
       const isDue = (item: ScheduledRelease) => item.state === "scheduled" && Date.parse(item.scheduledAt) <= nowMs;
+
+      await ready(site);
       // A release a stopped process left publishing is settled on the next tick, not only when a server starts.
       const results: ScheduledRelease[] = await settleOrphans(site.id, site);
 
@@ -480,6 +541,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
         try {
           const site = (await options.registry?.get(siteId).catch(() => null)) ?? null;
 
+          if (site) await ready(site);
           failed.push(...(await settleOrphans(siteId, site)).filter((item) => item.state === "failed"));
         } catch (error) {
           log(`scheduled releases of ${siteId} couldn't be checked: ${error instanceof Error ? error.message : String(error)}`);

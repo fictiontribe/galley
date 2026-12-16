@@ -8,7 +8,7 @@ import { PRODUCT } from "../../src/brand";
 import { GalleyError } from "../../src/errors";
 import { asEngine, BUILD_MODE_REFUSAL, SITE_SETTINGS_REFUSAL, withCaller } from "../../src/install/caller";
 import { createEventBus, createSiteService } from "../../src/site";
-import { createScheduleService, createScheduleStore, heldIn, isEntryLiveAt, normalizeFutureSchedule, parsePublishAt, releaseTime, renderScheduleWorkflow } from "../../src/schedules";
+import { createScheduleService, createScheduleStore, heldIn, isEntryLiveAt, normalizeFutureSchedule, parsePublishAt, releaseTime, renderScheduleWorkflow, type ScheduledRelease } from "../../src/schedules";
 import { releasesOf, RELEASES } from "../../src/site/releases";
 import { withAccountAuthor } from "../../src/workspace/author";
 import { english, englishOf } from "../../src/messages/said";
@@ -1053,7 +1053,7 @@ describe("ScheduleService", () => {
         expect(await schedules.list(site)).toEqual([]);
       }
 
-      const newer = JSON.stringify({ version: 2, schedules: [] });
+      const newer = JSON.stringify({ version: 3, schedules: [] });
 
       writeFileSync(file, newer, "utf8");
       await expect(schedules.list(site)).rejects.toMatchObject({ code: "conflict" });
@@ -1163,5 +1163,203 @@ describe("ScheduleService", () => {
     expect(() => renderScheduleWorkflow({ cron: "0 * * * *", branch: "main\n      - run: evil", packageManager: "npm", buildCommand: "npm run build" })).toThrow();
     expect(() => renderScheduleWorkflow({ cron: "0 * * * *", branch: "--upload-pack=evil", packageManager: "npm", buildCommand: "npm run build" })).toThrow();
     expect(() => renderScheduleWorkflow({ cron: "0 * * * *", branch: "main", packageManager: "npm", buildCommand: "npm run build\n      - run: pwn" })).toThrow();
+  });
+});
+
+/** A release as an earlier version saved it: its files' bytes (null: deleted), and no file ids. */
+function earlier(id: string, scheduledAt: string, files: Array<[path: string, text: string | null]>, extra: Partial<ScheduledRelease> = {}): ScheduledRelease {
+  return {
+    id,
+    siteId: "site-sched",
+    createdAt: "2026-12-01T11:00:00.000Z",
+    scheduledAt,
+    message: `Release ${id}`,
+    author: { name: "Maya Editor", email: "maya@example.org" },
+    deployAfterPublish: false,
+    state: "scheduled",
+    files: files.map(([path, text]) => (text === null ? { path, status: "deleted" as const } : { path, status: "modified" as const, contentBase64: Buffer.from(text).toString("base64") })),
+    ...extra,
+  };
+}
+
+/** Saves `releases` as an earlier version did; returns the store's file. */
+function saveEarlier(home: string, releases: ScheduledRelease[], version = 1): string {
+  const file = join(home, "schedules", "site-sched.json");
+
+  mkdirSync(join(home, "schedules"), { recursive: true });
+  writeFileSync(file, `${JSON.stringify({ version, schedules: releases }, null, 2)}\n`);
+  return file;
+}
+
+const storedIn = (file: string) => JSON.parse(readFileSync(file, "utf8")) as { version: number; schedules: ScheduledRelease[] };
+
+describe("releases an earlier version saved", () => {
+  const about = "src/content/pages/about.md";
+  const contact = "src/content/pages/contact.md";
+  const changedSince = "This file changed after it was scheduled. Check it, then schedule it again.";
+
+  async function site() {
+    const made = await makeSite();
+    const id = (path: string, text: string) => execFileSync("git", ["hash-object", "--stdin", `--path=${path}`], { cwd: made.root, input: text, encoding: "utf8" }).trim();
+    const original = (path: string) => made.git("show", `HEAD:${path}`);
+
+    return { ...made, id, original, head: (path: string) => made.git("rev-parse", `HEAD:${path}`).trim() };
+  }
+
+  it("puts back a version-1 release whose files are unchanged", async () => {
+    const { root, home, site: open, events, git, id, original, head } = await site();
+
+    try {
+      const texts = new Map([about, contact].map((path) => [path, `${original(path)}\nScheduled copy.\n`]));
+      const file = saveEarlier(home, [earlier("sched-a", "2026-12-01T13:00:00.000Z", [[about, texts.get(about)!], [contact, texts.get(contact)!]])]);
+      let clock = new Date("2026-12-01T12:00:00.000Z");
+      const schedules = createScheduleService({ home, events, now: () => clock });
+
+      expect(await schedules.runDueForSite(open)).toEqual([]);
+      for (const path of [about, contact]) expect(readFileSync(join(root, path), "utf8")).toBe(texts.get(path));
+      expect(storedIn(file)).toMatchObject({
+        version: 2,
+        schedules: [{ id: "sched-a", state: "scheduled", files: [about, contact].map((path) => ({ path, base: head(path), sealed: id(path, texts.get(path)!) })) }],
+      });
+      expect((await open.changes()).held).toMatchObject([
+        { path: about, releaseId: "sched-a", changed: false },
+        { path: contact, releaseId: "sched-a", changed: false },
+      ]);
+      clock = new Date("2026-12-01T13:00:30.000Z");
+      expect(await schedules.runDueForSite(open)).toMatchObject([{ id: "sched-a", state: "published" }]);
+      expect(git("show", `HEAD:${about}`)).toBe(texts.get(about));
+      expect((await open.changes()).files).toEqual([]);
+    } finally {
+      await open.dispose();
+    }
+  });
+
+  it("fails a version-1 release with one changed file and puts back none of it", async () => {
+    const { root, home, site: open, events, id, original, head } = await site();
+
+    try {
+      const later = `${original(about)}\nA later edit.\n`;
+      const scheduled = `${original(about)}\nScheduled copy.\n`;
+      const file = saveEarlier(home, [earlier("sched-a", "2026-12-01T13:00:00.000Z", [[about, scheduled], [contact, `${original(contact)}\nScheduled copy.\n`]])]);
+
+      writeFileSync(join(root, about), later, "utf8");
+      const schedules = createScheduleService({ home, events, now: () => new Date("2026-12-01T12:00:00.000Z") });
+
+      await schedules.runDueForSite(open);
+      expect(readFileSync(join(root, about), "utf8")).toBe(later);
+      expect(readFileSync(join(root, contact), "utf8")).toBe(original(contact));
+      expect(storedIn(file)).toMatchObject({ version: 2, schedules: [{ id: "sched-a", state: "failed", failedStep: "publish", error: changedSince, files: [{ path: about, base: head(about), sealed: id(about, scheduled) }, { path: contact, base: head(contact) }] }] });
+      expect((await open.changes()).files.map((change) => change.path)).toEqual([about]);
+    } finally {
+      await open.dispose();
+    }
+  });
+
+  it("chains two version-1 releases on one path", async () => {
+    const { root, home, site: open, events, git, id, original } = await site();
+
+    try {
+      const first = `${original(about)}\nFirst copy.\n`;
+      const second = `${original(about)}\nSecond copy.\n`;
+      const file = saveEarlier(home, [earlier("sched-b", "2026-12-01T14:00:00.000Z", [[about, second]]), earlier("sched-a", "2026-12-01T13:00:00.000Z", [[about, first]])]);
+      const schedules = createScheduleService({ home, events, now: () => new Date("2026-12-01T12:00:00.000Z") });
+
+      await schedules.runDueForSite(open);
+      expect(readFileSync(join(root, about), "utf8")).toBe(first);
+      expect(storedIn(file).schedules).toMatchObject([
+        { id: "sched-a", state: "scheduled" },
+        { id: "sched-b", state: "failed", error: "Another scheduled release changes this file first. Try again after it goes live.", files: [{ path: about, base: id(about, first), sealed: id(about, second) }] },
+      ]);
+      expect(await schedules.runNow(open, "sched-a")).toMatchObject({ state: "published" });
+      expect(await schedules.runNow(open, "sched-b")).toMatchObject({ state: "published" });
+      expect(git("show", `HEAD:${about}`)).toBe(second);
+      expect(git("show", `HEAD~1:${about}`)).toBe(first);
+      expect(readFileSync(join(root, about), "utf8")).toBe(second);
+    } finally {
+      await open.dispose();
+    }
+  });
+
+  it("never puts back a failed version-1 release", async () => {
+    const { root, home, site: open, events, git, id, original, head } = await site();
+
+    try {
+      const scheduled = `${original(about)}\nScheduled copy.\n`;
+      const file = saveEarlier(home, [earlier("sched-f", "2026-12-01T13:00:00.000Z", [[about, scheduled]], { state: "failed", failedStep: "publish", error: "The code host refused it." })]);
+      const schedules = createScheduleService({ home, events, now: () => new Date("2026-12-01T12:00:00.000Z") });
+
+      await schedules.runDueForSite(open);
+      expect(readFileSync(join(root, about), "utf8")).toBe(original(about));
+      expect(storedIn(file).schedules).toMatchObject([{ id: "sched-f", state: "failed", error: "The code host refused it.", files: [{ path: about, base: head(about), sealed: id(about, scheduled) }] }]);
+      expect(await schedules.runNow(open, "sched-f")).toMatchObject({ state: "published" });
+      expect(git("show", `HEAD:${about}`)).toBe(scheduled);
+    } finally {
+      await open.dispose();
+    }
+  });
+
+  it("compares by file id under autocrlf", async () => {
+    const { root, home, site: open, events, git, id, original, head } = await site();
+
+    try {
+      const crlf = (text: string) => text.replace(/\r?\n/g, "\r\n");
+      const scheduled = crlf(`${original(about)}\nScheduled copy.\n`);
+
+      git("config", "core.autocrlf", "true");
+      // As a checkout under autocrlf writes the published file: its bytes differ, its id doesn't.
+      writeFileSync(join(root, about), crlf(original(about)), "utf8");
+      expect(id(about, crlf(original(about)))).toBe(head(about));
+      const file = saveEarlier(home, [earlier("sched-a", "2026-12-01T13:00:00.000Z", [[about, scheduled]])]);
+      const schedules = createScheduleService({ home, events, now: () => new Date("2026-12-01T12:00:00.000Z") });
+
+      await schedules.runDueForSite(open);
+      expect(storedIn(file).schedules).toMatchObject([{ id: "sched-a", state: "scheduled", files: [{ path: about, base: head(about), sealed: id(about, scheduled) }] }]);
+      expect(readFileSync(join(root, about), "utf8")).toBe(scheduled);
+    } finally {
+      await open.dispose();
+    }
+  });
+
+  it("running it twice changes nothing", async () => {
+    const { root, home, site: open, events, original } = await site();
+
+    try {
+      const texts = new Map([about, contact].map((path) => [path, `${original(path)}\nScheduled copy.\n`]));
+      const file = saveEarlier(home, [earlier("sched-a", "2026-12-01T13:00:00.000Z", [[about, texts.get(about)!]]), earlier("sched-c", "2026-12-01T13:00:00.000Z", [[contact, texts.get(contact)!]])]);
+
+      // As a stop part way through an upgrade leaves it: one file written back, the list not saved yet.
+      writeFileSync(join(root, contact), texts.get(contact)!, "utf8");
+      const clock = () => new Date("2026-12-01T12:00:00.000Z");
+
+      await createScheduleService({ home, events, now: clock }).runDueForSite(open);
+      const upgraded = readFileSync(file, "utf8");
+
+      expect(storedIn(file).schedules.map((release) => release.state)).toEqual(["scheduled", "scheduled"]);
+      for (const path of [about, contact]) expect(readFileSync(join(root, path), "utf8")).toBe(texts.get(path));
+      await createScheduleService({ home, events, now: clock }).runDueForSite(open);
+      expect(readFileSync(file, "utf8")).toBe(upgraded);
+      for (const path of [about, contact]) expect(readFileSync(join(root, path), "utf8")).toBe(texts.get(path));
+    } finally {
+      await open.dispose();
+    }
+  });
+
+  it("a version-1 release can't run before it is upgraded", async () => {
+    const { home, site: open, events, original } = await site();
+
+    try {
+      // Left as found by an upgrade, because it changed while the upgrade was deciding: it has no file ids.
+      saveEarlier(home, [earlier("sched-a", "2026-12-01T13:00:00.000Z", [[about, `${original(about)}\nScheduled copy.\n`]])], 2);
+      const schedules = createScheduleService({ home, events, now: () => new Date("2026-12-01T12:00:00.000Z") });
+
+      expect(await schedules.runNow(open, "sched-a")).toMatchObject({
+        state: "failed",
+        failedStep: "publish",
+        error: "This release was saved by an earlier version and couldn't be checked, so it can't go live. Unschedule it, then schedule the change again.",
+      });
+      expect(await schedules.cancel(open, "sched-a")).toMatchObject({ state: "cancelled" });
+    } finally {
+      await open.dispose();
+    }
   });
 });

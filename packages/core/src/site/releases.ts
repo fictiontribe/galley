@@ -40,6 +40,18 @@ export interface Releases {
   seal<T>(paths: string[], record: (files: SealedFile[]) => Promise<T>): Promise<T>;
   /** The published version, when it has each of `files` as sealed (a deletion, absent); null otherwise, and for a file sealed with no id. Reads only. */
   live(files: ReadonlyArray<{ path: string; sealed?: string | null }>): Promise<string | null>;
+  /** Runs `work` inside one hold of the save lock, with what upgrading an earlier version's releases reads and writes. */
+  upgrade<T>(work: (files: UpgradeFiles) => Promise<T>): Promise<T>;
+}
+
+/** What upgrading an earlier version's releases reads and writes. Each works only inside the hold it was handed in. */
+export interface UpgradeFiles {
+  /** HEAD's file id at each path, and the working file's, through the site's clean filters: null where there is no file. A working path that is a folder or a link has none. */
+  ids(paths: string[]): Promise<{ head: Map<string, string | null>; working: Map<string, string | null> }>;
+  /** The file id `bytes` would have at `path`. */
+  idOf(path: string, bytes: Uint8Array): Promise<string>;
+  /** Writes each file into the working copy as the app's own (null deletes it): inside the site, never a denied path. */
+  putBack(files: ReadonlyArray<{ path: string; bytes: Uint8Array | null }>): Promise<void>;
 }
 
 export const RELEASES: unique symbol = Symbol("site releases");
@@ -83,6 +95,22 @@ export function createReleases(workspace: Workspace, repo: Git): Releases {
       const heads = await headIds(repo, files.map((file) => file.path));
 
       return files.every((file) => (heads.get(file.path) ?? null) === file.sealed) ? repo.head() : null;
+    },
+
+    upgrade(work) {
+      return workspace.exclusive((write) =>
+        work({
+          async ids(paths) {
+            const [head, working] = await Promise.all([headIds(repo, paths), workingIds(repo, workspace.root, paths)]);
+
+            return { head, working };
+          },
+          idOf: (path, bytes) => bytesId(repo, path, bytes),
+          async putBack(files) {
+            for (const file of files) await write(file.path, file.bytes);
+          },
+        })
+      );
     },
   };
 }

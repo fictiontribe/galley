@@ -1,4 +1,4 @@
-import { chmodSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { hostname, tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -79,6 +79,47 @@ describe("the schedule store's file", () => {
     });
     expect(statSync(join(dir, "site-a.json")).isDirectory()).toBe(true);
     expect(readdirSync(dir).filter((name) => name.includes(".unreadable-"))).toEqual([]);
+  });
+});
+
+describe("an earlier version's file", () => {
+  it("reads a version-1 file as it is and refuses to write over it", async () => {
+    const { home: root, dir } = home();
+    const file = join(dir, "site-a.json");
+    const text = `${JSON.stringify({ version: 1, schedules: [release("sched-1")] }, null, 2)}\n`;
+
+    writeFileSync(file, text);
+    const store = createScheduleStore(root);
+
+    expect(await store.list("site-a")).toMatchObject([{ id: "sched-1", state: "scheduled" }]);
+    expect(await store.get("site-a", "sched-1")).toMatchObject({ id: "sched-1" });
+    expect((await store.holds("site-a")).map((item) => item.id)).toEqual(["sched-1"]);
+    await expect(store.update("site-a", "sched-2", () => release("sched-2"))).rejects.toMatchObject({ code: "internal" });
+    await expect(store.update("site-a", "sched-1", (current) => current && { ...current, state: "cancelled" })).rejects.toMatchObject({ code: "internal" });
+    expect(readFileSync(file, "utf8")).toBe(text);
+  });
+
+  it("upgrades once", async () => {
+    const { home: root, dir } = home();
+    const file = join(dir, "site-a.json");
+
+    writeFileSync(file, JSON.stringify({ version: 1, schedules: [release("sched-1")] }));
+    const store = createScheduleStore(root);
+
+    expect(await store.stored("site-a")).toMatchObject({ upgraded: false, releases: [{ id: "sched-1" }] });
+    expect(await store.upgrade("site-a", (releases) => releases.map((item) => ({ ...item, message: "Upgraded" })))).toBe(true);
+    const upgraded = readFileSync(file, "utf8");
+
+    expect(JSON.parse(upgraded)).toMatchObject({ version: 2, schedules: [{ id: "sched-1", message: "Upgraded" }] });
+    expect(
+      await store.upgrade("site-a", () => {
+        throw new Error("an upgraded file is never migrated again");
+      })
+    ).toBe(false);
+    expect(readFileSync(file, "utf8")).toBe(upgraded);
+    expect(await store.stored("site-a")).toMatchObject({ upgraded: true });
+    expect(await store.update("site-a", "sched-2", () => release("sched-2"))).toMatchObject({ id: "sched-2" });
+    expect(await createScheduleStore(join(root, "elsewhere")).stored("site-a")).toEqual({ upgraded: true, releases: [] });
   });
 });
 

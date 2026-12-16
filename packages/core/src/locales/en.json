@@ -10433,6 +10433,13 @@
       "src/site/service.ts"
     ]
   },
+  "mbk35bof": {
+    "message": "This site's scheduled releases were saved by an earlier version and haven't been brought up to date yet, so nothing was changed. Try again.",
+    "description": "An internal error: a change to a site's scheduled releases was asked for before the list an earlier version of the app saved was brought up to date.",
+    "files": [
+      "src/schedules/store.ts"
+    ]
+  },
   "mblmotgn": {
     "message": "The page is sent without a description.",
     "description": "Search & AI, under the finding that a page has no description, found on the page as the site sends it.",
@@ -12482,6 +12489,13 @@
     "description": "Search & AI, the label of a measurement under the finding that an image file is very large: its size.",
     "files": [
       "src/seo/rendered-checks.ts"
+    ]
+  },
+  "op3qkmzf": {
+    "message": "This file changed after it was scheduled. Check it, then schedule it again.",
+    "description": "Why a scheduled release saved by an earlier version of the app failed when the app was updated: one of its files was edited after it was scheduled.",
+    "files": [
+      "src/schedules/upgrade.ts"
     ]
   },
   "opj2qgcu": {
@@ -17366,6 +17380,13 @@
     "description": "A starter is a ready-made site to begin from; a look is one of its designs. {look} is the look asked for, {looks} the ones it has, by id.",
     "files": [
       "src/site/scaffold-site.ts"
+    ]
+  },
+  "uvn0lkw0": {
+    "message": "Another scheduled release changes this file first. Try again after it goes live.",
+    "description": "Why a scheduled release saved by an earlier version of the app failed when the app was updated: a release due before it changes the same file. Try again is the button beside it.",
+    "files": [
+      "src/schedules/upgrade.ts"
     ]
   },
   "uvzui3ni": {

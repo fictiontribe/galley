@@ -133,9 +133,11 @@ export interface Workspace {
   /**
    * Runs `task` holding the save lock, so no write, discard or publish of
    * the site's runs beside it. Refused once the site is closing. `task` must
-   * not call into the workspace for anything that takes the lock itself.
+   * not call into the workspace for anything that takes the lock itself;
+   * `write` writes a file inside this hold (null deletes it), as the app's
+   * own file is written: inside the site, never a denied path, whole.
    */
-  exclusive<T>(task: () => Promise<T>): Promise<T>;
+  exclusive<T>(task: (write: (path: string, bytes: Uint8Array | null) => Promise<void>) => Promise<T>): Promise<T>;
   history(limit?: number): Promise<HistoryEntry[]>;
   revert(commit: string, config: PublishConfig): Promise<PublishResult>;
   /** Push versions published here that the remote doesn't have yet. */
@@ -895,7 +897,13 @@ export async function createWorkspace(rootInput: string, options: WorkspaceOptio
     },
 
     exclusive(task) {
-      return lock(task);
+      return lock(() =>
+        task(async (path, bytes) => {
+          const resolved = guardSystem(path);
+
+          if (await applyWrite(resolved, bytes, { origin: "user" })) await changed([resolved.path], "user");
+        })
+      );
     },
 
     history(limit) {
