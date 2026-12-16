@@ -46,12 +46,14 @@ entry says how.
   site's releases the first time it starts, runs `galley schedule --run-due`,
   or changes one of them. A release still waiting has its files back in Proof,
   under Scheduled. It fails instead, with the reason, when a file of it was
-  edited after it was scheduled, so the edit isn't written over, or when a
+  edited after it was scheduled, so the edit isn't written over, when a file
+  of it was published again since, so that publish isn't undone, or when a
   release due before it changes the same file. A failed release that wasn't
-  published, whether it failed before or now, has the files nobody edited back
-  in Proof as pending changes, unless a release still waiting has the same
-  file. A release whose files can't be read fails and can't run, and
-  Unschedule still works on it. `galley schedule --list` reads releases as
+  published, whether it failed before or now, has the files nobody edited or
+  published since back in Proof as pending changes, unless a release still
+  waiting has the same file. A release that was published and still
+  deploying fails at its deploy, so Try again deploys it. A release whose
+  files can't be read fails and can't run, and Unschedule still works on it. `galley schedule --list` reads releases as
   they are and changes nothing. Once upgraded, an earlier version of Galley
   can't read them.
 - **Older editors and assistants can still schedule and unschedule.** The
