@@ -163,7 +163,7 @@ function walkData(
   }
 
   for (const [k, v] of Object.entries(value)) {
-    if (discriminatorKey && k === discriminatorKey) continue;
+    if ((discriminatorKey && k === discriminatorKey) || isReservedSectionKey(k)) continue;
     walkData(v, [...path, k], findFieldDef(field?.fields, k), out);
   }
 }

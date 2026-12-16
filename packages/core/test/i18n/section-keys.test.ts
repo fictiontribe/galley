@@ -43,4 +43,23 @@ describe("section keys in translation", () => {
       [["sections", 0, "heading"], "A small light with a long history"],
     ]);
   });
+
+  it("extracts neither from a plain list of objects, at any depth", () => {
+    const section = (heading: string) => ({
+      type: "hero",
+      _key: "kqvwxyzh",
+      heading,
+      _variants: [{ audience: "returning", fields: { heading: "Welcome back to the north pier" }, writtenAgainst: "abc123" }],
+    });
+    const { segments } = extractTranslatableSegments({
+      fields: [],
+      body: null,
+      data: { sections: [section("A small light with a long history")], page: { rows: [{ cells: [section("Kept on the harbour wall")] }] } },
+    });
+
+    expect(segments.map((segment) => [segment.fieldPath, segment.text])).toEqual([
+      [["sections", 0, "heading"], "A small light with a long history"],
+      [["page", "rows", 0, "cells", 0, "heading"], "Kept on the harbour wall"],
+    ]);
+  });
 });
