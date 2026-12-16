@@ -404,6 +404,7 @@ declare global {
       "bpm3knfz": {};
       "bq1gj96c": {};
       "bq4ul487": {};
+      "bqamvqrg": {};
       "bqehg97q": {};
       "bqheeb0g": { when: MessageValue; count: number; hostnames: MessageValue };
       "bqhlh310": {};

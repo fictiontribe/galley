@@ -12621,6 +12621,13 @@
       "src/install/account-mail.ts"
     ]
   },
+  "p0cixqe0": {
+    "message": "This release is already live. Only its deploy failed, so it can't be rescheduled or put back in Proof.",
+    "description": "Refusal to reschedule a scheduled release, or put it back in Proof, when its changes were published and only the deploy after failed.",
+    "files": [
+      "src/schedules/runner.ts"
+    ]
+  },
   "p0m3ke6e": {
     "message": "Enter your site's live domain (for example, example.com) to fetch search intelligence.",
     "files": [

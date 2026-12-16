@@ -95,6 +95,8 @@ function ScheduleRow({
     }
   };
 
+  // Published already, only its deploy failed: there is nothing left to reschedule or put back.
+  const live = item.failedStep === "deploy";
   const badgeTone = item.state === "failed" ? "danger" : item.state === "publishing" ? "warning" : "accent";
   const badgeLabel =
     item.state === "failed"
@@ -156,22 +158,28 @@ function ScheduleRow({
             disabled={busyAction !== null}
             onClick={() => void runNow()}
           >
-            {/* i18n: Button on a scheduled release that publishes it now instead of at its time. Short. */ intl.formatMessage({ id: "jpel37sd", defaultMessage: "Publish now" })}
+            {item.state === "failed"
+              ? /* i18n: Button on a scheduled release that failed: runs it again (only the deploy, when its changes were published and only the deploy failed). Short. */ intl.formatMessage({ id: "bqamvqrg", defaultMessage: "Try again" })
+              : /* i18n: Button on a scheduled release that publishes it now instead of at its time. Short. */ intl.formatMessage({ id: "jpel37sd", defaultMessage: "Publish now" })}
           </Button>
-          <Button size="sm" variant="secondary" disabled={busyAction !== null} onClick={() => onReschedule(item)}>
-            {/* i18n: Button on a scheduled release that opens a dialog to choose a new time. Short. */ intl.formatMessage({ id: "wji68q1t", defaultMessage: "Reschedule" })}
-          </Button>
-          <Button
-            size="sm"
-            variant="quiet"
-            busy={busyAction === "cancel"}
-            // i18n: The Put back in Proof button on a scheduled release while its changes go back. Short.
-            busyLabel={intl.formatMessage({ id: "jsy6nycp", defaultMessage: "Restoring…" })}
-            disabled={busyAction !== null}
-            onClick={() => void cancel()}
-          >
-            {/* i18n: Button on a scheduled release that cancels it and puts its changes back to waiting in Proof. Short. */ intl.formatMessage({ id: "ocx0i5id", defaultMessage: "Put back in Proof" })}
-          </Button>
+          {live ? null : (
+            <>
+              <Button size="sm" variant="secondary" disabled={busyAction !== null} onClick={() => onReschedule(item)}>
+                {/* i18n: Button on a scheduled release that opens a dialog to choose a new time. Short. */ intl.formatMessage({ id: "wji68q1t", defaultMessage: "Reschedule" })}
+              </Button>
+              <Button
+                size="sm"
+                variant="quiet"
+                busy={busyAction === "cancel"}
+                // i18n: The Put back in Proof button on a scheduled release while its changes go back. Short.
+                busyLabel={intl.formatMessage({ id: "jsy6nycp", defaultMessage: "Restoring…" })}
+                disabled={busyAction !== null}
+                onClick={() => void cancel()}
+              >
+                {/* i18n: Button on a scheduled release that cancels it and puts its changes back to waiting in Proof. Short. */ intl.formatMessage({ id: "ocx0i5id", defaultMessage: "Put back in Proof" })}
+              </Button>
+            </>
+          )}
         </div>
       ) : null}
     </li>

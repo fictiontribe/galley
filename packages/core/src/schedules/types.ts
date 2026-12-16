@@ -29,7 +29,7 @@ export interface ScheduledRelease {
   touchesSiteSettings?: boolean;
   deployAfterPublish: boolean;
   state: ScheduledReleaseState;
-  /** With state "failed": the step that failed. */
+  /** With state "failed": the step that failed. After "deploy" the changes are published (`commit`) and only the deploy is tried again. */
   failedStep?: "publish" | "deploy";
   files: ScheduledFileSnapshot[];
   publishedAt?: string;

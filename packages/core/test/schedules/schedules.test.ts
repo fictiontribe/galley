@@ -5,11 +5,12 @@ import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import { PRODUCT } from "../../src/brand";
+import { GalleyError } from "../../src/errors";
 import { asEngine, BUILD_MODE_REFUSAL, SITE_SETTINGS_REFUSAL, withCaller } from "../../src/install/caller";
 import { createEventBus, createSiteService } from "../../src/site";
 import { createScheduleService, isEntryLiveAt, normalizeFutureSchedule, parsePublishAt, renderScheduleWorkflow } from "../../src/schedules";
 import { withAccountAuthor } from "../../src/workspace/author";
-import { englishOf } from "../../src/messages/said";
+import { english, englishOf } from "../../src/messages/said";
 
 const starter = fileURLToPath(new URL("../../../../starters/astro-starter", import.meta.url));
 const dirs: string[] = [];
@@ -383,6 +384,53 @@ describe("ScheduleService", () => {
       writeFileSync(file, newer, "utf8");
       await expect(schedules.list(site)).rejects.toMatchObject({ code: "conflict" });
       expect(readFileSync(file, "utf8")).toBe(newer);
+    } finally {
+      await site.dispose();
+    }
+  });
+
+  it("marks a release whose deploy failed as failed at the deploy and leaves it live, and Try again only deploys", async () => {
+    const { root, home, site, events, git } = await makeSite();
+
+    try {
+      const target = "src/content/pages/about.md";
+      const released = `${readFileSync(join(root, target), "utf8")}\nRelease copy.\n`;
+
+      writeFileSync(join(root, target), released, "utf8");
+      let clock = new Date("2026-12-01T12:00:00.000Z");
+      let deployFails = true;
+      let deploys = 0;
+      const schedules = createScheduleService({
+        home,
+        events,
+        now: () => clock,
+        deploySite: async () => {
+          deploys += 1;
+          if (deployFails) throw new GalleyError("invalid", english("The site's build failed."));
+          return { url: "https://example.pages.dev" };
+        },
+      });
+      const created = await schedules.create(site, { message: "Launch", paths: [target], scheduledAt: "2026-12-01T13:00:00.000Z", deployAfterPublish: true });
+
+      clock = new Date("2026-12-01T13:05:00.000Z");
+      const [ran] = await schedules.runDueForSite(site);
+
+      expect(ran).toMatchObject({ id: created.id, state: "failed", failedStep: "deploy", error: "The site's build failed." });
+      expect(ran!.commit).toBeTruthy();
+      expect(git("log", "-1", "--format=%s").trim()).toBe("Launch");
+      expect(readFileSync(join(root, target), "utf8")).toBe(released);
+      expect((await site.changes()).files).toHaveLength(0);
+      await expect(schedules.cancel(site, created.id)).rejects.toMatchObject({ code: "invalid" });
+      await expect(schedules.update(site, created.id, { scheduledAt: "2026-12-02T12:00:00.000Z" })).rejects.toMatchObject({ code: "invalid" });
+
+      deployFails = false;
+      const again = await schedules.runNow(site, created.id);
+
+      expect(again).toMatchObject({ state: "published", commit: ran!.commit, deployUrl: "https://example.pages.dev" });
+      expect(again.error).toBeUndefined();
+      expect(again.failedStep).toBeUndefined();
+      expect(deploys).toBe(2);
+      expect(git("rev-list", "--count", "HEAD").trim()).toBe("2");
     } finally {
       await site.dispose();
     }

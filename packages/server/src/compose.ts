@@ -188,9 +188,10 @@ export async function createServices(options: ServicesOptions): Promise<Services
 
       // When autoDeploy is on, onPublished already triggers deploy.afterPublish.
       if (!model?.deploy || model.deploy.autoDeploy) return;
-      const job = await deploy.start(site, { kind: "production" });
+      // Waits for the deploy, so a failed build or upload fails the release instead of only reaching the log.
+      const deployment = await deploy.run(site, { kind: "production" });
 
-      return job.url ? { url: job.url } : undefined;
+      return { url: deployment.url };
     },
   });
   // After the registry: it follows list edits made through any part of the app (the assistant's entry tools, Undo).

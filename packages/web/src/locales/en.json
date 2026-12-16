@@ -2799,6 +2799,13 @@
       "src/features/content/CollectionScreen.tsx"
     ]
   },
+  "bqamvqrg": {
+    "message": "Try again",
+    "description": "Button on a scheduled release that failed: runs it again (only the deploy, when its changes were published and only the deploy failed). Short.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
+    ]
+  },
   "bqehg97q": {
     "message": "Move site",
     "description": "Button in the Move dialog: puts the site in the chosen group. Keep it short.",
