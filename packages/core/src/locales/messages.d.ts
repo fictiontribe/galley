@@ -2023,6 +2023,7 @@ export interface MessageValues {
   "q2q6bkdq": {};
   "q34y10op": {};
   "q3a28dkg": {};
+  "q3bmv7hz": { file: MessageValue; note: MessageValue; time: MessageValue };
   "q3hsdv9s": { label: MessageValue; choices: MessageValue };
   "q3t04pqq": {};
   "q49w5a1d": {};

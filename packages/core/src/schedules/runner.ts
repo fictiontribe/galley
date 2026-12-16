@@ -13,8 +13,8 @@ import { currentAccountAuthor } from "../workspace/author";
 import type { VersionFile } from "../workspace/commit-version";
 import { guardVersionPaths } from "../workspace/policy";
 import { fileList } from "../workspace/publish";
-import { normalizeFutureSchedule } from "./dates";
-import { alreadyScheduled, holdRefusal } from "./held";
+import { normalizeFutureSchedule, releaseTime } from "./dates";
+import { alreadyScheduled, heldPaths, holdRefusal } from "./held";
 import { claimStands, stoppedGoingLive, takingLive, underClaim, type Claimant } from "./claims";
 import { createScheduleStore, type ScheduleStore } from "./store";
 import type {
@@ -158,6 +158,15 @@ function notScheduledOn(paths: string[]): Said {
 }
 
 /** Why Unschedule was refused: other changes wait in the files at `paths`, where the release's own copy would be put back. */
+/** Why a release's copy of `path` can't be put back yet: `holder`, still to go live, has the file. */
+function heldByAnother(path: string, holder: Pick<ScheduledRelease, "message" | "scheduledAt" | "timezone">): Said {
+  // i18n: Refusal to unschedule a scheduled release saved by an earlier version of the app: its copy of a file can't be put back in Proof while another release, still to go live, has that file. {file} is a file name, {note} that release's name, {time} when it goes live (a weekday, date and time with its zone). Unschedule is the button that was pressed.
+  return say(
+    { id: "q3bmv7hz", defaultMessage: "{file} is in “{note}”, scheduled for {time}, so this release's copy of it can't be put back yet. Unschedule or publish that release first." },
+    { file: path.slice(path.lastIndexOf("/") + 1), note: holder.message, time: releaseTime(holder) }
+  );
+}
+
 function otherChangesWaiting(paths: string[]): Said {
   // i18n: Refusal to unschedule a scheduled release saved by an earlier version of the app: its copy of some files isn't in Proof, and can't be put back there, as other changes to those files wait there. {files} is up to three file names, comma-separated. Proof is the screen of changes waiting to be published. Unschedule is the button that was pressed.
   return say(
@@ -258,13 +267,21 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
    * of it (outOfProof) and not there yet, so unscheduling it loses none. The
    * working file must still be what the release was made on (its base: for
    * one chained on a release unscheduled since, that one's copy) or the
-   * published one. Throws, writing nothing, when another change waits in one.
+   * published one. Throws, writing nothing, when another change waits in one,
+   * or while another release still to go live has one: its copy is there.
    */
   async function putBackLeftOut(release: ScheduledRelease, files: ReleaseFiles): Promise<void> {
     const left = release.files.filter((file) => file.outOfProof);
     const { head, working } = await files.ids(left.map((file) => file.path));
     const now = (file: ScheduledFileSnapshot) => working.get(file.path) ?? null;
     const owed = left.filter((file) => now(file) !== file.sealed);
+    const held = heldPaths((await store.list(release.siteId)).filter((other) => other.id !== release.id), claimStands);
+
+    for (const file of owed) {
+      const holder = held.get(file.path);
+
+      if (holder) throw new GalleyError("conflict", heldByAnother(file.path, holder));
+    }
     const blocked = owed.filter((file) => now(file) !== file.base && now(file) !== (head.get(file.path) ?? null));
 
     if (blocked.length > 0) throw new GalleyError("conflict", otherChangesWaiting(blocked.map((file) => file.path)));

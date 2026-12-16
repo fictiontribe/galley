@@ -13634,6 +13634,13 @@
       "src/install/copy.ts"
     ]
   },
+  "q3bmv7hz": {
+    "message": "{file} is in “{note}”, scheduled for {time}, so this release's copy of it can't be put back yet. Unschedule or publish that release first.",
+    "description": "Refusal to unschedule a scheduled release saved by an earlier version of the app: its copy of a file can't be put back in Proof while another release, still to go live, has that file. {file} is a file name, {note} that release's name, {time} when it goes live (a weekday, date and time with its zone). Unschedule is the button that was pressed.",
+    "files": [
+      "src/schedules/runner.ts"
+    ]
+  },
   "q3hsdv9s": {
     "message": "{label} can only be one of: {choices}.",
     "description": "{label} is the setting's name and {choices} its choices, both as the plugin names them.",

@@ -1952,6 +1952,7 @@ describe("releases an earlier version saved", () => {
       const schedules = createScheduleService({ home, events, now: () => new Date("2026-12-01T12:00:00.000Z") });
 
       await schedules.runDueForSite(open);
+      expect(await schedules.cancel(open, "sched-a")).toMatchObject({ state: "cancelled" });
       writeFileSync(join(root, about), edit, "utf8");
       const before = storedIn(file).schedules;
 
@@ -1961,6 +1962,33 @@ describe("releases an earlier version saved", () => {
       });
       expect(readFileSync(join(root, about), "utf8")).toBe(edit);
       expect(storedIn(file).schedules).toEqual(before);
+    } finally {
+      await open.dispose();
+    }
+  });
+
+  it("refuses to unschedule a chained release while the release before it still holds the file, naming that release", async () => {
+    const { root, home, site: open, events, original } = await site();
+
+    try {
+      const first = `${original(about)}\nFirst copy.\n`;
+      const second = `${original(about)}\nSecond copy.\n`;
+      const file = saveEarlier(home, [earlier("sched-a", "2026-12-01T13:00:00.000Z", [[about, first]]), earlier("sched-b", "2026-12-01T14:00:00.000Z", [[about, second]])]);
+      const schedules = createScheduleService({ home, events, now: () => new Date("2026-12-01T12:00:00.000Z") });
+
+      await schedules.runDueForSite(open);
+      expect(readFileSync(join(root, about), "utf8")).toBe(first);
+      const before = storedIn(file).schedules;
+
+      await expect(schedules.cancel(open, "sched-b")).rejects.toMatchObject({
+        code: "conflict",
+        message: expect.stringMatching(/^about\.md is in “Release sched-a”, scheduled for .+, so this release's copy of it can't be put back yet\. Unschedule or publish that release first\.$/),
+      });
+      expect(readFileSync(join(root, about), "utf8")).toBe(first);
+      expect(storedIn(file).schedules).toEqual(before);
+      expect(await schedules.cancel(open, "sched-a")).toMatchObject({ state: "cancelled" });
+      expect(await schedules.cancel(open, "sched-b")).toMatchObject({ state: "cancelled" });
+      expect(readFileSync(join(root, about), "utf8")).toBe(second);
     } finally {
       await open.dispose();
     }

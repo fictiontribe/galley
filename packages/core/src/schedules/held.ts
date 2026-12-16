@@ -17,8 +17,8 @@ export type HoldingRelease = Pick<ScheduledRelease, "id" | "state" | "scheduledA
  * one a stopped process left publishing holds nothing. Should two releases
  * name one path, the one due first holds it.
  */
-export function heldPaths(releases: readonly HoldingRelease[], claimed: (release: HoldingRelease) => boolean): Map<string, HoldingRelease> {
-  const held = new Map<string, HoldingRelease>();
+export function heldPaths<R extends HoldingRelease>(releases: readonly R[], claimed: (release: R) => boolean): Map<string, R> {
+  const held = new Map<string, R>();
   const holding = releases.filter((release) => release.state === "scheduled" || (release.state === "publishing" && release.commit === undefined && claimed(release)));
 
   for (const release of [...holding].sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt))) {
