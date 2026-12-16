@@ -22,6 +22,8 @@ import {
   writeBackupFile,
   type BackupManifest,
 } from "../../src/install/index";
+import { createWorkflowStore } from "../../src/workflow/store";
+import { parseEntryKey, parseIsoTime, parsePersonId } from "../../src/workflow/types";
 import { cleanupAll, sh, tempDir, writeTree } from "../workspace/helpers";
 
 afterAll(() => cleanupAll());
@@ -148,8 +150,18 @@ describe("a backup, restored", () => {
     expect(readFileSync(join(target, "site/src/pages/b.md"), "utf8")).toBe("# A\n");
   });
 
-  it("round-trips: the state, the keys, the inbox and the checkout with its unpublished change and history", async () => {
+  it("round-trips: the state, the keys, the inbox, the review records and the checkout with its unpublished change and history", async () => {
     const home = dataFolder();
+    const post = parseEntryKey("src/pages/index.md");
+    const owner = parsePersonId("ownerAccount");
+    const at = parseIsoTime("2026-12-17T09:30:00.000Z");
+
+    if (!post || !owner || !at) throw new Error("a fixture the parse functions refuse");
+    const sent = Buffer.from("# Home, sent for review\n");
+    const workflow = createWorkflowStore({ home });
+    const version = await workflow.putVersion("s1", new Map([[post, sent]]));
+
+    await workflow.update("s1", post, () => ({ entry: post, review: { kind: "in_review", by: owner, to: { kind: "editors" }, at, version }, clientApprovals: [], pendingAuthors: [], history: [] }));
     const file = await backupOf(home);
     const bytes = readFileSync(file);
 
@@ -171,6 +183,10 @@ describe("a backup, restored", () => {
     expect(readFileSync(join(target, "keys/deploy_key"), "utf8")).toBe("PRIVATE KEY (fake)\n");
     expect(statSync(join(target, "keys/deploy_key")).mode & 0o077).toBe(lstatSync(join(home, "keys/deploy_key")).mode & 0o077);
     expect(readFileSync(join(target, "state/s1/submissions/one.json"), "utf8")).toBe("{\"name\":\"Sam\"}");
+    const restored = createWorkflowStore({ home: target });
+
+    expect(await restored.get("s1", post)).toMatchObject({ review: { by: owner, version } });
+    expect((await restored.readVersion("s1", version))?.get(post)).toEqual(sent);
     expect(readFileSync(join(target, "site/src/pages/index.md"), "utf8")).toBe("# Home, changed and not published\n");
     expect(sh(join(target, "site"), "log", "--format=%s")).toBe("First");
     expect(sh(join(target, "site"), "status", "--porcelain")).toContain("src/pages/index.md");

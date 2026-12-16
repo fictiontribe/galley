@@ -47,12 +47,12 @@ afterEach(() => {
 describe("taking over a stale lock", () => {
   it("leaves the lock another process made after taking the same stale one over", { timeout: 10_000 }, async () => {
     const root = realpathSync(mkdtempSync(join(tmpdir(), "galley-sched-takeover-")));
-    const lock = join(root, "schedules", "site-a.lock");
+    const lock = join(root, "state", "site-a", "releases.lock");
     const old = new Date(Date.now() - 60_000);
     const theirs = `${JSON.stringify({ pid: process.pid, hostname: hostname(), id: "took-it-over" })}\n`;
 
     dirs.push(root);
-    mkdirSync(join(root, "schedules"));
+    mkdirSync(join(root, "state", "site-a"), { recursive: true });
     writeFileSync(lock, `${JSON.stringify({ pid: process.pid, hostname: hostname(), id: "left-behind" })}\n`);
     utimesSync(lock, old, old);
     race.lock = lock;

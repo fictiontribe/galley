@@ -1,44 +1,62 @@
 /**
- * Scheduled releases, one file a site: `<galleyHome>/schedules/<siteId>.json`,
- * written whole (temp file + rename, 0o600) so a reader never sees half of one.
+ * Scheduled releases, one list a site, kept beside the site's other state in
+ * `<galleyHome>/state/<siteId>/releases.json`, written whole (temp file and
+ * rename, 0600 in 0700 folders) so a reader never sees half of one.
  *
  * Every read and every change runs under the site's lock: a keyed lock in this
- * process, and `<siteId>.lock` beside the file across processes (a server and
- * `galley schedule --run-due`). The lock file is made with `wx` and held only
- * while the file is read and written. One whose process is gone from this
- * machine, or that is older than a read and a write could take, was left by a
- * process that stopped half-way, and is taken over (one that can't be read, by
- * its age alone). A change that can't take the lock in time is refused.
+ * process, and `releases.lock` beside the list across processes (a server and
+ * `galley schedule --run-due`), held as site/file-hold.ts describes. A change
+ * that can't take the lock in time is refused.
  *
- * A file that isn't a list of releases is set aside as
- * `<siteId>.json.unreadable-<time>` and never written over. One that can't be
- * opened (a permission or disk problem), or is from a newer version, is
- * refused and left where it is. One an earlier version saved is read as it
- * is, and only `upgrade` writes over it (schedules/upgrade.ts).
+ * A list that isn't one is set aside as `releases.json.unreadable-<time>` and
+ * never written over. One that can't be opened (a permission or disk
+ * problem), or is from a newer version, is refused and left where it is.
  *
- * What the releases hold (`holds`) is read without the lock: a write replaces
- * the file whole, so a reader sees the one before or the one after. It is
- * read again only once the file has changed.
+ * Galley 0.5.3 and earlier kept the list in
+ * `<galleyHome>/schedules/<siteId>.json`, never read its version, and took
+ * live whatever was due there, writing its stored copies of files over newer
+ * ones. So `adopt` closes that old place to them. It moves a list found there
+ * aside, as `<siteId>.json.moving-<time>-<try>-<random>`, and makes a folder
+ * with a note (`README.txt`) in its place, where an earlier version reads an
+ * empty list and can't save one. It removes the temp files an earlier
+ * version's saves left beside it for the site. Then it takes up the releases
+ * moved aside in this version's shape (schedules/upgrade.ts decides them),
+ * keeping this list's record of a release in both, and deletes the moved
+ * copies, which hold the releases' files. Each step can run again, so a stop
+ * part way is picked up by the next `adopt`. The note is written last:
+ * finding it is all a touch costs (`adopted`).
+ *
+ * Reads take up nothing and leave what earlier versions left as it is (the
+ * lock makes the site's state folder, and a damaged list is set aside, as on
+ * any call). `list` and `get` also show the releases of a list still in the
+ * old place or moved aside, and this list wins for a release in both. What
+ * the releases hold (`holds`) is read from this list alone, without the lock:
+ * a write replaces the file whole, so a reader sees the one before or the one
+ * after. It is read again only once the file has changed.
  */
-import { randomUUID } from "node:crypto";
-import { link, mkdir, open, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
-import { hostname } from "node:os";
+import { randomBytes, randomUUID } from "node:crypto";
+import { lstat, mkdir, open, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
-import { setTimeout as pause } from "node:timers/promises";
 import { z } from "zod";
 import { PRODUCT } from "../brand";
 import { GalleyError } from "../errors";
-import { alive } from "../install/lock";
-import { say } from "../messages/said";
+import { inSharedLanguage, speak } from "../messages/language";
+import { say, type Said } from "../messages/said";
+import { hold, HOLD_WAIT_MS } from "../site/file-hold";
 import { createKeyedLock } from "../site/util";
 import type { HoldingRelease } from "./held";
 import type { ScheduledRelease } from "./types";
 
-const SAFE_SITE_ID = /^[A-Za-z0-9._-]{1,128}$/;
+/** Site ids are hex digests (siteIdFor). Anything else can't name a folder here, and is kept in memory. */
+const SAFE_SITE_ID = /^[A-Za-z0-9_-]{1,128}$/;
 /** Version 1 kept no file ids, and took a scheduled file out of the working copy until its time. */
 const VERSION = 2;
-const HOLD_STALE_MS = 10_000;
-const HOLD_WAIT_MS = 30_000;
+/** The version that moved the list out of the old place, named in the note left there. */
+const MOVED_IN = "0.5.4";
+/** How many times a list an earlier version saves again is moved aside before the folder is in its place, before the change is refused. */
+const MOVE_TRIES = 5;
+/** What an earlier version names the temp file it saves a site's list through: `.<siteId>-<uuid>.tmp`. */
+const EARLIER_TEMP = /^\.(.+)-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.tmp$/;
 
 const releaseFields = {
   id: z.string(),
@@ -75,12 +93,29 @@ const releaseFields = {
 const StoredFile = z.object({ version: z.union([z.literal(1), z.literal(VERSION)]), schedules: z.array(z.object(releaseFields) satisfies z.ZodType<ScheduledRelease>) });
 const Versioned = z.object({ version: z.number() });
 
-/** A site's releases as read: `upgraded` false for a file an earlier version saved. */
+/** A list as read: the version that saved it, and its releases. */
 interface Stored {
-  upgraded: boolean;
+  version: 1 | typeof VERSION;
   releases: ScheduledRelease[];
 }
-const Holder = z.object({ pid: z.number(), hostname: z.string() });
+
+/** Every name the store keeps a site's releases under. */
+interface SitePaths {
+  dir: string;
+  list: string;
+  lock: string;
+  /** The folder earlier versions kept every site's list in. */
+  oldDir: string;
+  /** Where an earlier version kept this site's list, and where the folder with the note goes. */
+  old: string;
+  note: string;
+}
+
+/** What `adopt` took up: the releases it added to the list, and the ids of those this list had already, whose record here was kept. */
+export interface Adopted {
+  added: ScheduledRelease[];
+  kept: string[];
+}
 
 export interface ScheduleStoreOptions {
   /** How long a read or change waits for another's hold on a site's releases before it is refused. Default 30 s. */
@@ -89,6 +124,7 @@ export interface ScheduleStoreOptions {
 
 export interface ScheduleStore {
   list(siteId: string): Promise<ScheduledRelease[]>;
+  /** The sites with releases: a list here, or one an earlier version left in the old place. */
   listAllSiteIds(): Promise<string[]>;
   get(siteId: string, scheduleId: string): Promise<ScheduledRelease | null>;
   /**
@@ -98,21 +134,25 @@ export interface ScheduleStore {
    * nothing; `change` throws to refuse. Returns what `change` returned.
    * `change` is synchronous: nothing else is waited for while the lock is
    * held, so the site's save lock, when it is held too, is always taken first.
+   * It sees this list alone: `adopt` first.
    */
   update<T extends ScheduledRelease | null>(siteId: string, scheduleId: string, change: (current: ScheduledRelease | null, all: readonly ScheduledRelease[]) => T): Promise<T>;
+  /** Whether earlier versions left nothing to take up: the note is in the old place. One look at the disk. */
+  adopted(siteId: string): Promise<boolean>;
   /**
-   * The site's releases, and whether they are upgraded: false for a file an
-   * earlier version saved, which `update` refuses until `upgrade` has written
-   * over it.
+   * Closes the old place to earlier versions and takes up what they left
+   * there, as the top of this file says. `decide` gets the releases version
+   * 1 saved that this list has none of, once their list is out of the old
+   * place, and hands them as this version keeps them to `save`, which writes
+   * them into this list under the store's lock. `decide` runs outside that
+   * lock, so it may take the site's save lock, put files back, and call
+   * `save` inside the same hold: a file put back is held by its release
+   * before anything else may publish or discard it. Throws, leaving the
+   * rest to the next call, when a list can't be read or saved; one moved
+   * aside that isn't a list is set aside as `<siteId>.json.unreadable-<time>`,
+   * once.
    */
-  stored(siteId: string): Promise<{ upgraded: boolean; releases: ScheduledRelease[] }>;
-  /**
-   * Writes what `migrate` makes of an earlier version's releases, as this
-   * version's, under the site's lock. Does nothing to a file that is
-   * upgraded already. `migrate` is synchronous, as `update`'s change is.
-   * True when it wrote.
-   */
-  upgrade(siteId: string, migrate: (releases: readonly ScheduledRelease[]) => ScheduledRelease[]): Promise<boolean>;
+  adopt(siteId: string, decide: (earlier: ScheduledRelease[], save: (decided: ScheduledRelease[]) => Promise<Adopted>) => Promise<Adopted>): Promise<Adopted>;
   /** The site's scheduled and publishing releases, without their bytes. Read without the lock; throws the store's own sentence when the file can't be read. */
   holds(siteId: string): Promise<readonly HoldingRelease[]>;
 }
@@ -143,93 +183,95 @@ function hasCode(error: unknown, code: string): boolean {
   return error instanceof Error && "code" in error && error.code === code;
 }
 
-/** Takes the lock file, waiting while someone else holds it, for at most `waitMs`. Resolves to its release. */
-async function hold(file: string, waitMs: number): Promise<() => Promise<void>> {
-  const mine = `${JSON.stringify({ pid: process.pid, hostname: hostname(), id: randomUUID() })}\n`;
-  const ours = async () => (await readFile(file, "utf8").catch(() => null)) === mine;
-  const deadline = Date.now() + waitMs;
-
-  for (;;) {
-    try {
-      await writeFile(file, mine, { flag: "wx", mode: 0o600 });
-      return async () => {
-        if (await ours()) await rm(file, { force: true });
-      };
-    } catch (error) {
-      if (!hasCode(error, "EEXIST")) throw error;
-    }
-    await dropIfStale(file);
-    if (Date.now() >= deadline) {
-      // i18n: When a site's scheduled releases are being read or changed by another part of the app for too long.
-      throw new GalleyError("busy", say({ id: "hkkdzj9y", defaultMessage: "This site's scheduled releases are busy right now. Nothing was changed. Try again in a moment." }));
-    }
-    await pause(5 + Math.random() * 20);
-  }
+/** Ignores a file someone else moved or removed first. */
+function unlessGone(error: unknown): void {
+  if (!hasCode(error, "ENOENT")) throw error;
 }
 
-async function dropIfStale(file: string): Promise<void> {
-  const [text, info] = await Promise.all([readFile(file, "utf8").catch(() => null), stat(file).catch(() => null)]);
+async function exists(file: string): Promise<boolean> {
+  return lstat(file).then(
+    () => true,
+    () => false
+  );
+}
 
-  if (info === null) return;
-  const holder = text === null ? undefined : Holder.safeParse(jsonOf(text)).data;
-  const gone = holder !== undefined && holder.hostname === hostname() && !alive(holder.pid);
+const stamp = () => new Date().toISOString().replace(/[:.]/g, "-");
 
-  if (!gone && Date.now() - info.mtimeMs < HOLD_STALE_MS) return;
-  // Only the hold that was judged stale: another process may have taken it over and made its own since.
-  // Moved to a name of this process's own first, so what is looked at again is what goes.
-  const aside = `${file}.${randomUUID()}.stale`;
+/** Earliest first, ties in the order given. */
+function ordered(releases: readonly ScheduledRelease[]): ScheduledRelease[] {
+  return [...releases].sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt));
+}
 
-  try {
-    await rename(file, aside);
-  } catch (error) {
-    if (hasCode(error, "ENOENT")) return;
-    throw error;
-  }
-  try {
-    const [movedText, moved] = await Promise.all([readFile(aside, "utf8").catch(() => null), stat(aside)]);
+/** `current`, with each release of `earlier` (oldest list first, a later list's record winning) that it has none of. */
+function merged(current: readonly ScheduledRelease[], earlier: readonly Stored[]): ScheduledRelease[] {
+  const theirs = new Map<string, ScheduledRelease>();
 
-    if (movedText === text && moved.ino === info.ino && moved.mtimeMs === info.mtimeMs) return;
-    // Another process's own hold: put back, never over one made meanwhile.
-    await link(aside, file).catch((error: unknown) => {
-      if (!hasCode(error, "EEXIST")) throw error;
-    });
-  } finally {
-    await rm(aside, { force: true });
-  }
+  for (const list of earlier) for (const release of list.releases) theirs.set(release.id, release);
+  for (const release of current) theirs.delete(release.id);
+  return ordered([...current, ...theirs.values()]);
+}
+
+function busy(): Said {
+  // i18n: When a site's scheduled releases are being read or changed by another part of the app for too long.
+  return say({ id: "hkkdzj9y", defaultMessage: "This site's scheduled releases are busy right now. Nothing was changed. Try again in a moment." });
+}
+
+/** The note left where earlier versions kept the site's list. */
+function note(siteId: string): string {
+  return inSharedLanguage(() =>
+    speak(
+      // i18n: A text file the app leaves in its data folder, where earlier versions of the app kept a site's list of scheduled releases, for whoever looks there. {product} is the app's name. {version} is the version that moved the list (a version number such as 0.5.4). {path} is where the list is now, relative to the data folder. "Scheduled jobs" are tasks a computer runs by itself at set times.
+      say(
+        {
+          id: "jl2o0276",
+          defaultMessage:
+            "Earlier versions of {product} kept this site's scheduled releases here. Since {product} {version}, they are kept in {path} instead.\n\nUpdate every copy of {product} that works on this site to {version} or later: the desktop app, the command line, scheduled jobs and servers. An earlier copy can't see this site's scheduled releases, and can't schedule new ones.\n\nLeave this folder where it is. It keeps an earlier copy from starting a list of its own here.\n",
+        },
+        { product: PRODUCT.name, version: MOVED_IN, path: `state/${siteId}/releases.json` }
+      )
+    )
+  );
 }
 
 export function createScheduleStore(home?: string, options: ScheduleStoreOptions = {}): ScheduleStore {
   const memory = new Map<string, ScheduledRelease[]>();
-  const dir = home ? join(home, "schedules") : null;
   const inProcess = createKeyedLock();
 
-  const filePath = (siteId: string): string | null => (dir && SAFE_SITE_ID.test(siteId) ? join(dir, `${siteId}.json`) : null);
+  function pathsOf(siteId: string): SitePaths | null {
+    if (!home || !SAFE_SITE_ID.test(siteId)) return null;
+    const dir = join(home, "state", siteId);
+    const oldDir = join(home, "schedules");
+    const old = join(oldDir, `${siteId}.json`);
 
-  function locked<T>(siteId: string, work: (file: string | null) => Promise<T>): Promise<T> {
+    return { dir, list: join(dir, "releases.json"), lock: join(dir, "releases.lock"), oldDir, old, note: join(old, "README.txt") };
+  }
+
+  function locked<T>(siteId: string, work: (paths: SitePaths | null) => Promise<T>): Promise<T> {
     return inProcess(siteId, async () => {
-      const file = filePath(siteId);
+      const paths = pathsOf(siteId);
 
-      if (!dir || !file) return work(null);
-      await mkdir(dir, { recursive: true, mode: 0o700 });
-      const release = await hold(join(dir, `${siteId}.lock`), options.waitMs ?? HOLD_WAIT_MS);
+      if (!paths) return work(null);
+      await mkdir(paths.dir, { recursive: true, mode: 0o700 });
+      const release = await hold(paths.lock, options.waitMs ?? HOLD_WAIT_MS, busy);
 
       try {
-        return await work(file);
+        return await work(paths);
       } finally {
         await release();
       }
     });
   }
 
-  async function setAside(file: string): Promise<GalleyError> {
-    const aside = `${file}.unreadable-${new Date().toISOString().replace(/[:.]/g, "-")}`;
+  /** Moves `file` aside as `aside`-<time> and says so: what the store does with a list that isn't one. */
+  async function setAside(file: string, aside: string): Promise<GalleyError> {
+    const to = `${aside}.unreadable-${stamp()}`;
 
-    await rename(file, aside);
+    await rename(file, to);
     return new GalleyError(
       "internal",
       // i18n: When the saved list of a site's scheduled releases is damaged. {file} is the name it was moved to in the editor's data folder.
-      say({ id: "d3artfbe", defaultMessage: "This site's list of scheduled releases couldn't be read, so it was set aside as {file}. Nothing in it was published." }, { file: basename(aside) }),
-      aside
+      say({ id: "d3artfbe", defaultMessage: "This site's list of scheduled releases couldn't be read, so it was set aside as {file}. Nothing in it was published." }, { file: basename(to) }),
+      to
     );
   }
 
@@ -257,36 +299,145 @@ export function createScheduleStore(home?: string, options: ScheduleStoreOptions
     }
     const stored = StoredFile.safeParse(raw).data;
 
-    return stored ? { upgraded: stored.version === VERSION, releases: stored.schedules } : null;
+    return stored ? { version: stored.version, releases: stored.schedules } : null;
   }
 
-  async function read(siteId: string, file: string | null): Promise<Stored> {
-    if (!file) return { upgraded: true, releases: [...(memory.get(siteId) ?? [])] };
+  /** This list's releases: none when there is no list yet. */
+  async function readList(paths: SitePaths): Promise<ScheduledRelease[]> {
     let text: string;
 
     try {
-      text = await readFile(file, "utf8");
+      text = await readFile(paths.list, "utf8");
     } catch (error) {
-      if (hasCode(error, "ENOENT")) return { upgraded: true, releases: [] };
+      if (hasCode(error, "ENOENT")) return [];
       throw cantOpen(error);
     }
-    const stored = parse(text, file);
+    const stored = parse(text, paths.list);
 
-    if (!stored) throw await setAside(file);
-    return stored;
+    if (stored?.version !== VERSION) throw await setAside(paths.list, paths.list);
+    return stored.releases;
+  }
+
+  async function writeList(paths: SitePaths, releases: readonly ScheduledRelease[]): Promise<void> {
+    const temp = `${paths.list}.${randomUUID()}.tmp`;
+
+    await mkdir(paths.dir, { recursive: true, mode: 0o700 });
+    try {
+      await writeFile(temp, `${JSON.stringify({ version: VERSION, schedules: ordered(releases) }, null, 2)}\n`, { mode: 0o600 });
+      await rename(temp, paths.list);
+    } catch (error) {
+      await rm(temp, { force: true });
+      throw error;
+    }
+  }
+
+  /** The names in `dir`, or none when there is no such folder. */
+  async function namesIn(dir: string): Promise<string[]> {
+    return readdir(dir).catch((error: unknown) => {
+      if (hasCode(error, "ENOENT")) return [];
+      throw error;
+    });
+  }
+
+  /** The site's lists moved aside, oldest first: each name ends in the time it was moved. */
+  async function movingIn(paths: SitePaths): Promise<string[]> {
+    const prefix = `${basename(paths.old)}.moving-`;
+
+    return (await namesIn(paths.oldDir))
+      .filter((name) => name.startsWith(prefix))
+      .sort()
+      .map((name) => join(paths.oldDir, name));
+  }
+
+  /** The text of a list an earlier version left, or null once it is gone. */
+  async function textOf(file: string): Promise<string | null> {
+    try {
+      return await readFile(file, "utf8");
+    } catch (error) {
+      if (hasCode(error, "ENOENT")) return null;
+      throw cantOpen(error);
+    }
+  }
+
+  /** What earlier versions left for the site, as a read shows it: the lists moved aside, oldest first, then one in the old place. None once the note is there. */
+  async function earlierLists(paths: SitePaths): Promise<Stored[]> {
+    if (await exists(paths.note)) return [];
+    const old = await lstat(paths.old).catch(() => null);
+    const files = [...(await movingIn(paths)), ...(old && !old.isDirectory() ? [paths.old] : [])];
+    const lists: Stored[] = [];
+
+    for (const file of files) {
+      const text = await textOf(file);
+      // One that isn't a list is set aside by the next change, which says so.
+      const stored = text === null ? null : parse(text, file);
+
+      if (stored) lists.push(stored);
+    }
+    return lists;
+  }
+
+  /**
+   * Under the lock: moves a list in the old place aside, puts the folder in
+   * its place, removes the temp files an earlier version's saves left there
+   * for the site, and reads the lists moved aside. With none, writes the
+   * note. Returns them, and this list.
+   */
+  async function moveAside(paths: SitePaths, siteId: string): Promise<{ moved: Array<{ file: string; stored: Stored }>; current: ScheduledRelease[] }> {
+    await mkdir(paths.oldDir, { recursive: true, mode: 0o700 });
+    for (let tries = 1; ; tries += 1) {
+      const old = await lstat(paths.old).catch((error: unknown) => {
+        unlessGone(error);
+        return null;
+      });
+
+      if (old?.isDirectory()) break;
+      // The try in the name keeps one saved in between after the first in the same millisecond, so it wins as the later.
+      if (old) await rename(paths.old, `${paths.old}.moving-${stamp()}-${tries}-${randomBytes(4).toString("hex")}`).catch(unlessGone);
+      try {
+        await mkdir(paths.old, { mode: 0o700 });
+        break;
+      } catch (error) {
+        // An earlier version saved its list there again in between: that one is moved aside too.
+        if (!hasCode(error, "EEXIST")) throw error;
+      }
+      if (tries >= MOVE_TRIES) throw new GalleyError("busy", busy());
+    }
+    for (const name of await namesIn(paths.oldDir)) {
+      if (EARLIER_TEMP.exec(name)?.[1] === siteId) await rm(join(paths.oldDir, name), { force: true });
+    }
+    const moved: Array<{ file: string; stored: Stored }> = [];
+
+    for (const file of await movingIn(paths)) {
+      const text = await textOf(file);
+
+      if (text === null) continue;
+      const stored = parse(text, file);
+
+      if (!stored) throw await setAside(file, paths.old);
+      moved.push({ file, stored });
+    }
+    if (moved.length === 0) await closeOldPlace(paths, siteId);
+    return { moved, current: await readList(paths) };
+  }
+
+  /** Writes the note once no list of the site is moved aside: what `adopted` looks for. */
+  async function closeOldPlace(paths: SitePaths, siteId: string): Promise<void> {
+    if ((await movingIn(paths)).length > 0) return;
+    // Gone since it was made: the next touch makes it again.
+    await writeFile(paths.note, note(siteId), { mode: 0o600 }).catch(unlessGone);
   }
 
   /** What each site's file held when last read for `holds`, by the file it was read from. */
   const seen = new Map<string, { file: string; holds: readonly HoldingRelease[] }>();
 
   async function holds(siteId: string): Promise<readonly HoldingRelease[]> {
-    const file = filePath(siteId);
+    const paths = pathsOf(siteId);
 
-    if (!file) return holdingOf(memory.get(siteId) ?? []);
+    if (!paths) return holdingOf(memory.get(siteId) ?? []);
     let handle: Awaited<ReturnType<typeof open>>;
 
     try {
-      handle = await open(file, "r");
+      handle = await open(paths.list, "r");
     } catch (error) {
       if (hasCode(error, "ENOENT")) return [];
       throw cantOpen(error);
@@ -304,13 +455,13 @@ export function createScheduleStore(home?: string, options: ScheduleStoreOptions
       const text = await handle.readFile("utf8").catch((error: unknown) => {
         throw cantOpen(error);
       });
-      const releases = parse(text, file)?.releases;
+      const stored = parse(text, paths.list);
 
-      if (!releases) {
+      if (stored?.version !== VERSION) {
         // i18n: When the saved list of a site's scheduled releases is damaged, said where scheduled changes are listed. It is set aside the next time the list is opened.
-        throw new GalleyError("internal", say({ id: "ehssgg6e", defaultMessage: "This site's list of scheduled releases couldn't be read, so nothing in it was published or changed." }), file);
+        throw new GalleyError("internal", say({ id: "ehssgg6e", defaultMessage: "This site's list of scheduled releases couldn't be read, so nothing in it was published or changed." }), paths.list);
       }
-      const holding = holdingOf(releases);
+      const holding = holdingOf(stored.releases);
 
       seen.set(siteId, { file: which, holds: holding });
       return holding;
@@ -319,58 +470,74 @@ export function createScheduleStore(home?: string, options: ScheduleStoreOptions
     }
   }
 
-  async function write(siteId: string, file: string | null, schedules: ScheduledRelease[]): Promise<void> {
-    const ordered = [...schedules].sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt));
-
-    if (!dir || !file) {
-      memory.set(siteId, ordered);
-      return;
-    }
-    const tmp = join(dir, `.${siteId}-${randomUUID()}.tmp`);
-
-    await writeFile(tmp, `${JSON.stringify({ version: VERSION, schedules: ordered }, null, 2)}\n`, { mode: 0o600 });
-    await rename(tmp, file);
+  async function shown(siteId: string, paths: SitePaths | null): Promise<ScheduledRelease[]> {
+    if (!paths) return [...(memory.get(siteId) ?? [])];
+    return merged(await readList(paths), await earlierLists(paths));
   }
 
   return {
-    list: (siteId) => locked(siteId, async (file) => (await read(siteId, file)).releases),
+    list: (siteId) => locked(siteId, (paths) => shown(siteId, paths)),
     async listAllSiteIds() {
-      if (!dir) return [...memory.keys()];
-      try {
-        const names = await readdir(dir);
+      if (!home) return [...memory.keys()];
+      const ids = new Set<string>();
+      const state = join(home, "state");
 
-        return names
-          .filter((name) => name.endsWith(".json") && !name.startsWith("."))
-          .map((name) => name.slice(0, -5))
-          .filter((id) => SAFE_SITE_ID.test(id));
-      } catch {
-        return [];
+      for (const id of await namesIn(state).catch(() => [])) {
+        if (SAFE_SITE_ID.test(id) && (await lstat(join(state, id, "releases.json")).then((info) => info.isFile(), () => false))) ids.add(id);
       }
-    },
-    get: (siteId, scheduleId) => locked(siteId, async (file) => (await read(siteId, file)).releases.find((item) => item.id === scheduleId) ?? null),
-    update: (siteId, scheduleId, change) =>
-      locked(siteId, async (file) => {
-        const { upgraded, releases: list } = await read(siteId, file);
+      for (const entry of await readdir(join(home, "schedules"), { withFileTypes: true }).catch(() => [])) {
+        const moving = entry.name.indexOf(".json.moving-");
+        const id = moving > 0 ? entry.name.slice(0, moving) : entry.name.endsWith(".json") && !entry.isDirectory() ? entry.name.slice(0, -".json".length) : "";
 
-        // Written over before it is upgraded, an earlier version's file would pass for this version's with no file ids in it.
-        if (!upgraded) {
-          // i18n: An internal error: a change to a site's scheduled releases was asked for before the list an earlier version of the app saved was brought up to date.
-          throw new GalleyError("internal", say({ id: "mbk35bof", defaultMessage: "This site's scheduled releases were saved by an earlier version and haven't been brought up to date yet, so nothing was changed. Try again." }), file ?? undefined);
-        }
+        if (SAFE_SITE_ID.test(id)) ids.add(id);
+      }
+      return [...ids];
+    },
+    get: (siteId, scheduleId) => locked(siteId, async (paths) => (await shown(siteId, paths)).find((item) => item.id === scheduleId) ?? null),
+    update: (siteId, scheduleId, change) =>
+      locked(siteId, async (paths) => {
+        const list = paths ? await readList(paths) : [...(memory.get(siteId) ?? [])];
         const next = change(list.find((item) => item.id === scheduleId) ?? null, list);
 
-        if (next !== null) await write(siteId, file, [...list.filter((item) => item.id !== scheduleId), next]);
+        if (next === null) return next;
+        const written = [...list.filter((item) => item.id !== scheduleId), next];
+
+        if (paths) await writeList(paths, written);
+        else memory.set(siteId, ordered(written));
         return next;
       }),
-    stored: (siteId) => locked(siteId, (file) => read(siteId, file)),
-    upgrade: (siteId, migrate) =>
-      locked(siteId, async (file) => {
-        const { upgraded, releases } = await read(siteId, file);
+    async adopted(siteId) {
+      const paths = pathsOf(siteId);
 
-        if (upgraded) return false;
-        await write(siteId, file, migrate(releases));
-        return true;
-      }),
+      return !paths || (await exists(paths.note));
+    },
+    async adopt(siteId, decide) {
+      const paths = pathsOf(siteId);
+
+      if (!paths) return { added: [], kept: [] };
+      const { moved, current } = await locked(siteId, () => moveAside(paths, siteId));
+
+      if (moved.length === 0) return { added: [], kept: [] };
+      const theirs = new Map<string, { release: ScheduledRelease; upgraded: boolean }>();
+
+      for (const { stored } of moved) for (const release of stored.releases) theirs.set(release.id, { release, upgraded: stored.version === VERSION });
+      const have = new Set(current.map((release) => release.id));
+      const waiting = [...theirs.values()].filter(({ release }) => !have.has(release.id));
+      const earlier = waiting.filter((item) => !item.upgraded).map((item) => item.release);
+      const save = (decided: ScheduledRelease[]) =>
+        locked(siteId, async () => {
+          const list = await readList(paths);
+          const listed = new Set(list.map((release) => release.id));
+          const added = [...waiting.filter((item) => item.upgraded).map((item) => item.release), ...decided].filter((release) => !listed.has(release.id));
+
+          if (added.length > 0) await writeList(paths, [...list, ...added]);
+          for (const { file } of moved) await rm(file, { force: true });
+          await closeOldPlace(paths, siteId);
+          return { added, kept: [...theirs.keys()].filter((id) => listed.has(id)) };
+        });
+
+      return earlier.length > 0 ? decide(earlier, save) : save([]);
+    },
     holds,
   };
 }

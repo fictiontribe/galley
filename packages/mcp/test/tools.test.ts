@@ -791,7 +791,7 @@ describe("scheduled publishing over MCP", () => {
 
     expect(changed.result.structuredContent).toMatchObject({ files: [], held: [{ path, releaseId: sched.id, changed: true }] });
     expect(changed.text).toContain("changed since it was scheduled");
-    writeFileSync(join(engine.home, "schedules", "test-site.json"), "{ not json", "utf8");
+    writeFileSync(join(engine.home, "state", "test-site", "releases.json"), "{ not json", "utf8");
     const unreadable = await callTool(client, "get_changes");
     const problem = (unreadable.result.structuredContent as Record<string, any>).heldProblem;
 
@@ -810,7 +810,7 @@ describe("scheduled publishing over MCP", () => {
 
     await callTool(client, "update_entry", { path: about.path, baseHash: about.hash, ops: [{ op: "set", path: "title", value: "Sent for review" }] });
     const sched = (await callTool(client, "schedule_publish", { scheduledAt: new Date(Date.now() + 86_400_000).toISOString(), message: "Sent for review" })).json().schedule;
-    const file = join(engine.home, "schedules", "test-site.json");
+    const file = join(engine.home, "state", "test-site", "releases.json");
     const stored = JSON.parse(readFileSync(file, "utf8")) as { schedules: Array<Record<string, unknown>> };
     const sent = { pullRequestUrl: "https://code.example.com/site/pull/7", detail: "The code host answered slowly." };
 
@@ -833,7 +833,7 @@ describe("scheduled publishing over MCP", () => {
 
     await callTool(client, "update_entry", { path: about.path, baseHash: about.hash, ops: [{ op: "set", path: "title", value: "Going live elsewhere" }] });
     const sched = (await callTool(client, "schedule_publish", { scheduledAt: new Date(Date.now() + 86_400_000).toISOString(), message: "Going live elsewhere" })).json().schedule;
-    const file = join(engine.home, "schedules", "test-site.json");
+    const file = join(engine.home, "state", "test-site", "releases.json");
     const stored = JSON.parse(readFileSync(file, "utf8")) as { schedules: Array<Record<string, unknown>> };
 
     // On another machine, so it counts as running and stays publishing.

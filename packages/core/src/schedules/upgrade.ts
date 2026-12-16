@@ -31,7 +31,9 @@
  * - Published and cancelled releases stay as they are.
  *
  * Decided again after a stop part way, a file already put back is there, so
- * the end is the same.
+ * the end is the same. Their list is out of the old place before any file is
+ * put back (store.ts), so an earlier version running beside this one finds
+ * nothing to take live with stale copies.
  */
 import { GalleyError, saidOf } from "../errors";
 import { speak } from "../messages/language";
@@ -77,39 +79,41 @@ export function bytesOf(file: ScheduledFileSnapshot): Uint8Array | null {
 }
 
 /**
- * Upgrades the site's releases, should an earlier version have saved them:
- * reads their ids, decides each, puts back what was taken out of the working
- * copy, and saves them, all in one hold of the site's save lock. A release
- * whose ids can't be read fails without them, and a file that can't be put
- * back is logged and marked outOfProof, failing its release if it was still
- * to go live: neither stops the rest. Returns the
- * releases whose state it changed. Throws only when the list can't be read
- * or saved, which leaves it as it was, for the next touch to try again.
+ * Takes up the releases earlier versions left for the site, should there be
+ * any (store.adopt). Once their list is out of the old place it reads their
+ * ids, decides each, puts back what was taken out of the working copy, and
+ * saves them, all in one hold of the site's save lock. A release whose ids can't be read
+ * fails without them, and a file that can't be put back is logged and marked
+ * outOfProof, failing its release if it was still to go live: neither stops
+ * the rest. A release this version's list has already keeps its record
+ * there, and is logged. Returns the releases whose state it changed. Throws
+ * only when a list can't be read or saved, which leaves the rest for the
+ * next touch to pick up. Unless `everything`, a touch that finds the old
+ * place closed looks no further: `everything` also removes what an earlier
+ * version's failed saves left there since.
  */
-export async function upgradeReleases(site: SiteService, store: Pick<ScheduleStore, "stored" | "upgrade">, log: (line: string) => void): Promise<ScheduledRelease[]> {
-  if ((await store.stored(site.id)).upgraded) return [];
-  return releasesOf(site).files(async (files) => {
-    // Read again in the hold: another process may have upgraded them meanwhile.
-    const { upgraded, releases } = await store.stored(site.id);
+export async function adoptReleases(site: SiteService, store: Pick<ScheduleStore, "adopted" | "adopt">, log: (line: string) => void, everything = false): Promise<ScheduledRelease[]> {
+  if (!everything && (await store.adopted(site.id))) return [];
+  const was = new Map<string, ScheduledRelease["state"]>();
+  const { added, kept } = await store.adopt(site.id, (earlier, save) =>
+    releasesOf(site).files(async (files) => {
+      for (const release of earlier) was.set(release.id, release.state);
+      const plan = planUpgrade(earlier, await readIds(earlier, files));
+      const unwritten = new Map<string, Set<string>>();
 
-    if (upgraded) return [];
-    const plan = planUpgrade(releases, await readIds(releases, files));
-    const seen = new Map(releases.map((release) => [release.id, release.state]));
-    const unwritten = new Map<string, Set<string>>();
+      for (const file of plan.putBack) {
+        await files.putBack(file.path, file.bytes).catch((error: unknown) => {
+          log(`${file.path} couldn't be put back in the working copy: ${error instanceof Error ? error.message : String(error)}`);
+          unwritten.set(file.releaseId, (unwritten.get(file.releaseId) ?? new Set()).add(file.path));
+        });
+      }
+      // Saved in the same hold, so nothing publishes or discards a file put back before its release holds it.
+      return save(plan.releases.map((release) => notPutBack(release, unwritten.get(release.id))));
+    })
+  );
 
-    for (const file of plan.putBack) {
-      await files.putBack(file.path, file.bytes).catch((error: unknown) => {
-        log(`${file.path} couldn't be put back in the working copy: ${error instanceof Error ? error.message : String(error)}`);
-        unwritten.set(file.releaseId, (unwritten.get(file.releaseId) ?? new Set()).add(file.path));
-      });
-    }
-    const decided = new Map(plan.releases.map((release) => [release.id, notPutBack(release, unwritten.get(release.id))]));
-    let written: ScheduledRelease[] = [];
-
-    // Checked again under the store's lock: a release no longer as it was seen is left as found, without ids, so it can't run.
-    await store.upgrade(site.id, (current) => (written = current.map((release) => (seen.get(release.id) === release.state ? (decided.get(release.id) ?? release) : release))));
-    return written.filter((release) => seen.get(release.id) !== undefined && release.state !== seen.get(release.id));
-  });
+  for (const id of kept) log(`${id} is in this version's list and in one an earlier version saved: the record in this version's list was kept`);
+  return added.filter((release) => was.has(release.id) && release.state !== was.get(release.id));
 }
 
 /** The ids of every release still to be decided, each read on its own, so one that can't be read is only that one. */

@@ -269,7 +269,7 @@ const STEPS = [
       check(published.includes(scheduledTitle) && !published.includes(laterTitle), `the published post's title isn't the scheduled one: ${published.split("\n").find((line) => line.startsWith("title:"))}`);
 
       let row = null;
-      await waitFor(async () => (row = await changeRow(ben, post)) !== null, 10_000, "the post back in Ben's list of changes").catch(() => undefined);
+      await waitFor(async () => (row = await changeRow(ben, post))?.includes(laterTitle) === true, 10_000, "Ben's later edit in his list of changes").catch(() => undefined);
       const title = await titleNow(ben, siteId, post);
       check(row?.includes(laterTitle) && title === laterTitle, `after the release went live, Proof lists the post as ${row === null ? "nothing" : `"${row}"`} and its title is "${title}": Ben's later edit is lost`);
       return `${newOnes[0].hash.slice(0, 7)} put "${scheduledTitle}" live, and "${laterTitle}" waits in Proof`;
@@ -301,7 +301,8 @@ const STEPS = [
       check(release.state === "cancelled", `after Unschedule the release is ${release.state}`);
 
       let row = null;
-      await waitFor(async () => (row = await changeRow(ben, post)) !== null, 10_000, "the post in Ben's list of changes").catch(() => undefined);
+      // Until the list asked for after Unschedule arrives, Proof can still show the one from before scheduling, with the scheduled title.
+      await waitFor(async () => (row = await changeRow(ben, post))?.includes(laterTitle) === true, 10_000, "Ben's later edit in his list of changes").catch(() => undefined);
       const title = await titleNow(ben, siteId, post);
       check(row?.includes(laterTitle) && title === laterTitle, `after Unschedule, Proof lists the post as ${row === null ? "nothing" : `"${row}"`} and its title is "${title}"`);
       const after = await repo.log();

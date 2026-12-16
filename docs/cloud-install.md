@@ -97,7 +97,8 @@ in the image and the one volume a compose file mounts.
 | `settings.json`, `secrets.json` | Settings, and the stored service keys (the assistant's key and others), owner-only. |
 | `keys/` | The install's own deploy key pair, an access token when one is used, and `known_hosts`. |
 | `site/` | The repository's checkout. The site may be a folder inside it (`GALLEY_SITE_FOLDER`). |
-| `state/<siteId>/` | The inbox, the history of going online, brand material, assistant conversations, plugin state. |
+| `state/<siteId>/` | The inbox, the history of going online, brand material, assistant conversations, plugin state, scheduled releases (`releases.json`). |
+| `schedules/` | Where Galley 0.5.3 and earlier kept scheduled releases. Galley 0.5.4 moves a site's list into `state/<siteId>/` and leaves a folder with a note (`README.txt`) in its place, where an earlier copy finds no releases and can't save any. |
 | `plugins/` | Plugins added to this install. |
 | `home/` | `HOME` in the image: package caches. Rebuilt when needed; not in a backup. |
 | `backups/` | Where the operator keeps backups on the volume (`galley backup create --out /data/backups/…`). Never part of a backup, never replaced by a restore. |
