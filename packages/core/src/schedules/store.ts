@@ -83,11 +83,13 @@ export interface ScheduleStore {
   get(siteId: string, scheduleId: string): Promise<ScheduledRelease | null>;
   /**
    * Hands `change` the release as it is now (null when there is none) and
-   * writes what it returns, all under the site's lock, so a change made
-   * meanwhile is never lost. Null writes nothing; `change` throws to refuse.
-   * Returns what `change` returned.
+   * every release of the site, and writes what it returns, all under the
+   * site's lock, so a change made meanwhile is never lost. Null writes
+   * nothing; `change` throws to refuse. Returns what `change` returned.
+   * `change` is synchronous: nothing else is waited for while the lock is
+   * held, so the site's save lock, when it is held too, is always taken first.
    */
-  update<T extends ScheduledRelease | null>(siteId: string, scheduleId: string, change: (current: ScheduledRelease | null) => T): Promise<T>;
+  update<T extends ScheduledRelease | null>(siteId: string, scheduleId: string, change: (current: ScheduledRelease | null, all: readonly ScheduledRelease[]) => T): Promise<T>;
   /** The site's scheduled and publishing releases, without their bytes. Read without the lock; throws the store's own sentence when the file can't be read. */
   holds(siteId: string): Promise<readonly HoldingRelease[]>;
 }
@@ -332,7 +334,7 @@ export function createScheduleStore(home?: string, options: ScheduleStoreOptions
     update: (siteId, scheduleId, change) =>
       locked(siteId, async (file) => {
         const list = await read(siteId, file);
-        const next = change(list.find((item) => item.id === scheduleId) ?? null);
+        const next = change(list.find((item) => item.id === scheduleId) ?? null, list);
 
         if (next !== null) await write(siteId, file, [...list.filter((item) => item.id !== scheduleId), next]);
         return next;

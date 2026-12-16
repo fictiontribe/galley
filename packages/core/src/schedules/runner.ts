@@ -1,11 +1,12 @@
 /**
- * Scheduled publishing engine: seals chosen Proof changes into immutable
- * scheduled releases, holds them out of the working tree so editors can keep
- * publishing immediate edits, restores them cleanly on cancel, and publishes
- * due releases (even alongside unrelated dirty files in Proof).
+ * Scheduled publishing engine: seals chosen Proof changes into scheduled
+ * releases, which hold their paths so nothing else publishes or discards
+ * them, and puts each live from its sealed files at its time, alongside
+ * whatever else waits in Proof.
  */
 import { randomUUID } from "node:crypto";
 import { lstat, mkdir, rm, writeFile } from "node:fs/promises";
+import { hostname } from "node:os";
 import { dirname, relative, resolve, sep } from "node:path";
 import { PRODUCT } from "../brand";
 import { GalleyError, saidOf } from "../errors";
@@ -16,7 +17,8 @@ import { currentAccountAuthor } from "../workspace/author";
 import type { CommitVersionResult, VersionFile } from "../workspace/commit-version";
 import { deniedReason, guardVersionPaths, mayBeShown, writeRefusal } from "../workspace/policy";
 import { normalizeFutureSchedule } from "./dates";
-import { createScheduleStore, type ScheduleStore } from "./store";
+import { alreadyScheduled, holdRefusal } from "./held";
+import { claimantAlive, createScheduleStore, type ScheduleStore } from "./store";
 import type {
   CancelScheduleInput,
   CreateScheduleInput,
@@ -180,6 +182,10 @@ function scheduledUpdate(count: number): Said {
   return say({ id: "m7s2dz2p", defaultMessage: "Scheduled update ({count, plural, one {# file} other {# files}})" }, { count });
 }
 
+function nothingSelected(): GalleyError {
+  return new GalleyError("invalid", say({ id: "dbffgztf", defaultMessage: "There are no pending changes selected to schedule." }));
+}
+
 function missing(): GalleyError {
   return new GalleyError("not-found", say({ id: "et51zbi1", defaultMessage: "That scheduled release doesn't exist." }));
 }
@@ -254,18 +260,20 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
   const claimKey = (siteId: string, scheduleId: string) => `${siteId}/${scheduleId}`;
 
   /** Writes a release's change under the store's lock and announces its state. Every change of state goes through here. */
-  async function change<T extends ScheduledRelease | null>(siteId: string, scheduleId: string, next: (current: ScheduledRelease | null) => T): Promise<T> {
+  async function change<T extends ScheduledRelease | null>(siteId: string, scheduleId: string, next: (current: ScheduledRelease | null, all: readonly ScheduledRelease[]) => T): Promise<T> {
     const written = await store.update(siteId, scheduleId, next);
 
     if (written) options.events?.emit({ type: "schedules.updated", siteId, releaseId: written.id, state: written.state });
     return written;
   }
 
-  /** The release as it is now, with `patch` over it. */
+  /** The release as it is now, with `patch` over it. Out of publishing, no process is taking it live. */
   function settle(siteId: string, scheduleId: string, patch: Partial<ScheduledRelease>): Promise<ScheduledRelease> {
     return change(siteId, scheduleId, (current) => {
       if (!current) throw missing();
-      return { ...current, ...patch };
+      const next = { ...current, ...patch };
+
+      return next.state === "publishing" ? next : { ...next, claimedBy: undefined };
     });
   }
 
@@ -284,22 +292,29 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
   /**
    * Claims the release (to publishing, only when `mayRun` still says so of
    * it as it is now; null otherwise) and takes it live. Until that settles
-   * the claim is this process's own, and `reconcile` leaves it alone.
+   * the claim is this process's own, and `reconcile` leaves it alone. When
+   * another release holds one of its paths, `held` says what happens: Publish
+   * now and Try again throw, a due release fails.
    */
-  async function execute(site: SiteService, scheduleId: string, mayRun: (current: ScheduledRelease) => boolean, runOptions?: ScheduleRunOptions): Promise<ScheduledRelease | null> {
+  async function execute(site: SiteService, scheduleId: string, mayRun: (current: ScheduledRelease) => boolean, held: "throw" | "fail", runOptions?: ScheduleRunOptions): Promise<ScheduledRelease | null> {
     const key = claimKey(site.id, scheduleId);
     let mine = false;
 
     try {
-      const schedule = await change(site.id, scheduleId, (current) => {
+      const schedule = await change(site.id, scheduleId, (current, all) => {
         if (!current || !mayRun(current)) return null;
+        // Only deployed again, it publishes no file.
+        const refusal = current.failedStep === "deploy" ? null : holdRefusal(current, all, claimantAlive);
+
+        if (refusal && held === "throw") throw new GalleyError("conflict", refusal);
+        if (refusal) return { ...current, state: "failed" as const, failedStep: "publish" as const, error: speak(refusal), detail: undefined };
         claimed.add(key);
         mine = true;
         // The last failure goes; its step stays, for a release only to be deployed again.
-        return { ...current, state: "publishing" as const, error: undefined, detail: undefined };
+        return { ...current, state: "publishing" as const, claimedBy: { pid: process.pid, hostname: hostname() }, error: undefined, detail: undefined };
       });
 
-      return schedule ? await takeLive(site, schedule, runOptions) : null;
+      return schedule?.state === "publishing" ? await takeLive(site, schedule, runOptions) : schedule;
     } finally {
       if (mine) claimed.delete(key);
     }
@@ -352,11 +367,13 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       // The release's files keep their summaries for everyone, and one may become its commit message: said in the shared language.
       const [changes, model] = await Promise.all([inSharedLanguage(() => site.changes()), site.model()]);
       const wanted = input.paths?.length ? new Set(input.paths) : null;
+      const taken = wanted ? changes.held?.find((held) => wanted.has(held.path)) : undefined;
+
+      // Held paths aren't in `files`: named, one is refused here, with the time of the release that has it.
+      if (taken) throw new GalleyError("conflict", alreadyScheduled(taken.path, taken));
       const selected = changes.files.filter((file) => !wanted || wanted.has(file.path));
 
-      if (selected.length === 0) {
-        throw new GalleyError("invalid", say({ id: "dbffgztf", defaultMessage: "There are no pending changes selected to schedule." }));
-      }
+      if (selected.length === 0) throw nothingSelected();
 
       const paths = selected.map((file) => file.path);
 
@@ -368,25 +385,34 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       const defaultMessage = inSharedLanguage(() => (selected.length === 1 ? selected[0]!.summary || speak(updateOne(selected[0]!.path)) : speak(scheduledUpdate(selected.length))));
       const id = `sched-${randomUUID().slice(0, 8)}`;
       const summaries = new Map(selected.map((file) => [file.path, file.summary]));
-      const schedule = await releasesOf(site).seal(paths, (files) =>
-        change(site.id, id, () => ({
-          id,
-          siteId: site.id,
-          createdAt: now().toISOString(),
-          scheduledAt: checkedTime.iso,
-          ...(input.timezone?.trim() ? { timezone: input.timezone.trim() } : {}),
-          message: input.message?.trim() || defaultMessage,
-          author,
-          ...(caller?.accountId ? { createdByAccountId: caller.accountId } : {}),
-          ...(paths.some(isSiteSettingsPath) ? { touchesSiteSettings: true } : {}),
-          deployAfterPublish: input.deployAfterPublish ?? Boolean(model.deploy?.autoDeploy ?? model.deploy),
-          state: "scheduled" as const,
-          files: files.map((file) => snapshotOf(file, summaries.get(file.path))),
-        }))
-      );
 
-      if (input.holdOutOfWorkingTree !== false) await site.discard(paths);
-      return schedule;
+      // Sealed and saved in one hold of the save lock: from then on, publish and discard leave these paths alone.
+      return releasesOf(site).seal(paths, (sealed) =>
+        change(site.id, id, (_, all) => {
+          // A file published since Proof was read has nothing left to schedule.
+          const files = sealed.filter((file) => file.sealed !== file.base);
+
+          if (files.length === 0) throw nothingSelected();
+          const release: ScheduledRelease = {
+            id,
+            siteId: site.id,
+            createdAt: now().toISOString(),
+            scheduledAt: checkedTime.iso,
+            ...(input.timezone?.trim() ? { timezone: input.timezone.trim() } : {}),
+            message: input.message?.trim() || defaultMessage,
+            author,
+            ...(caller?.accountId ? { createdByAccountId: caller.accountId } : {}),
+            ...(files.some((file) => isSiteSettingsPath(file.path)) ? { touchesSiteSettings: true } : {}),
+            deployAfterPublish: input.deployAfterPublish ?? Boolean(model.deploy?.autoDeploy ?? model.deploy),
+            state: "scheduled",
+            files: files.map((file) => snapshotOf(file, summaries.get(file.path))),
+          };
+          const refusal = holdRefusal(release, all, claimantAlive);
+
+          if (refusal) throw new GalleyError("conflict", refusal);
+          return release;
+        })
+      );
     },
 
     async update(site, scheduleId, input) {
@@ -405,13 +431,13 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
         if (!checked.ok) throw new GalleyError("invalid", checked.message);
         scheduledAt = checked.iso;
       }
-      return change(site.id, scheduleId, (current) => {
+      return change(site.id, scheduleId, (current, all) => {
         if (!current) throw missing();
         if (current.state !== "scheduled" && current.state !== "failed") {
           throw new GalleyError("invalid", say({ id: "dfnr1lqn", defaultMessage: "Only upcoming or failed scheduled releases can be rescheduled." }));
         }
         if (current.failedStep === "deploy") throw onlyDeployFailed();
-        return {
+        const next: ScheduledRelease = {
           ...current,
           ...(scheduledAt ? { scheduledAt } : {}),
           ...(input.timezone !== undefined ? { timezone: input.timezone.trim() || undefined } : {}),
@@ -421,6 +447,11 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
           error: undefined,
           failedStep: undefined,
         };
+        // A failed release holds nothing: scheduled again, it takes its paths back only when no other release has one.
+        const refusal = current.state === "failed" ? holdRefusal(next, all, claimantAlive) : null;
+
+        if (refusal) throw new GalleyError("conflict", refusal);
+        return next;
       });
     },
 
@@ -483,6 +514,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
           if (refusal) throw refusal;
           return true;
         },
+        "throw",
         runOptions
       );
 
@@ -497,7 +529,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
 
       for (const item of (await store.list(site.id)).filter(isDue)) {
         // Checked again as it is claimed: cancelled or rescheduled meanwhile, it is left alone.
-        const ran = await execute(site, item.id, isDue, runOptions);
+        const ran = await execute(site, item.id, isDue, "fail", runOptions);
 
         if (ran) results.push(ran);
       }
@@ -539,11 +571,12 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
               if (current?.state !== "publishing" || claimed.has(claimKey(siteId, current.id))) return null;
               const found = !current.commit && live ? { commit: live, publishedAt: now().toISOString() } : {};
 
-              if (live && !(current.deployAfterPublish && options.deploySite)) return { ...current, ...found, state: "published" as const, error: undefined, failedStep: undefined };
+              if (live && !(current.deployAfterPublish && options.deploySite)) return { ...current, ...found, state: "published" as const, claimedBy: undefined, error: undefined, failedStep: undefined };
               return {
                 ...current,
                 ...found,
                 state: "failed" as const,
+                claimedBy: undefined,
                 // A release with a commit is published: only its deploy was cut short.
                 failedStep: current.commit || live ? ("deploy" as const) : ("publish" as const),
                 // i18n: Why a scheduled release failed: it was going live when the editor's server stopped or restarted. {product} is the app's name. Try again is the button beside it.

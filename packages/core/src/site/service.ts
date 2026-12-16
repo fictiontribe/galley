@@ -358,6 +358,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
     author: () => author,
     ...(deps.authorLayers ? { authorLayers: () => layers } : {}),
     watch: deps.watch !== false,
+    ...(deps.held ? { held: deps.held } : {}),
     ...(deps.hooks?.onFileWrite
       ? {
           onFileWrite: (write) => {

@@ -38,6 +38,7 @@ import { watchTree, type TreeWatcher, type WatchBatch } from "./watch";
 import { realpathSync, statSync } from "node:fs";
 import { say, type Said } from "../messages/said";
 import { speak } from "../messages/language";
+import { heldInTheWay, type HoldingRelease } from "../schedules/held";
 
 export interface WorkspaceFileWrite {
   path: string;
@@ -64,6 +65,12 @@ export interface WorkspaceOptions {
   onFileWrite?: (write: WorkspaceFileWrite) => void;
   /** Whether onFileWrite has anyone to tell now; without it, it does. Nothing is hashed for a write while it says no. */
   wantsFileWrites?: () => boolean;
+  /**
+   * The paths scheduled releases hold now, read by publish and discard inside
+   * their own hold of the save lock. Throws, in the store's words, when they
+   * can't be read: both then refuse. Absent: nothing is held.
+   */
+  held?: () => Promise<ReadonlyMap<string, HoldingRelease>>;
 }
 
 /** WriteOptions plus engine-internal flags. */
@@ -621,6 +628,7 @@ export async function createWorkspace(rootInput: string, options: WorkspaceOptio
     identity,
     changed,
     restoreToHead,
+    ...(options.held ? { held: options.held } : {}),
   };
 
   async function onBatch(batch: WatchBatch) {
@@ -849,8 +857,14 @@ export async function createWorkspace(rootInput: string, options: WorkspaceOptio
         throw new GalleyError("invalid", say({ id: "gbykwljp", defaultMessage: "This folder isn't under version control, so there's no saved version to go back to. Nothing was changed." }));
       }
       return lock(async () => {
+        // Read here, under the save lock: a release sealed a moment ago holds its paths already.
+        const held = (await options.held?.()) ?? new Map<string, HoldingRelease>();
         const statuses = await refreshStatus();
-        const wanted = paths ? [...new Set(paths.map((p) => normalizeRepoPath(p)))] : [...statuses.keys()];
+        const named = paths ? [...new Set(paths.map((p) => normalizeRepoPath(p)))] : null;
+        const holding = named?.filter((p) => held.has(p)).sort() ?? [];
+
+        if (holding.length > 0) throw new GalleyError("conflict", heldInTheWay("discard", holding, held));
+        const wanted = named ?? [...statuses.keys()].filter((p) => !held.has(p));
         // Secrets, installed packages and tool folders are never touched, even by discard.
         const targets = wanted.filter((p) => statuses.has(p) && deniedReason(p, "build") === null).sort();
 

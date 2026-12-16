@@ -744,8 +744,8 @@ describe("scheduled publishing over MCP", () => {
     expect(sched.files[0]).toMatchObject({ path: "src/content/pages/about.md" });
     // Raw file snapshot bytes are never leaked over MCP.
     expect(sched.files[0].contentBase64).toBeUndefined();
-    // Held out of working tree by default.
-    expect(git(root, "status", "--porcelain")).toBe("");
+    // Left in place, held by the release.
+    expect(git(root, "status", "--porcelain").trim()).toBe("M src/content/pages/about.md");
 
     const listed = (await callTool(client, "list_schedules", { state: "scheduled" })).json();
 

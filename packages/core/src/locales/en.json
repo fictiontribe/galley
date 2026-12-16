@@ -8489,6 +8489,13 @@
       "src/hosting/fly.ts"
     ]
   },
+  "k5fjw66e": {
+    "message": "{file} is already in a release scheduled for {time}. Unschedule that release first, or publish it now.",
+    "description": "Refusal to schedule a file, or to publish or reschedule a scheduled release, because another scheduled release already has the file. {file} is a file name, {time} when that release goes live (a weekday, date and time with its zone). Unschedule is a button on a scheduled release.",
+    "files": [
+      "src/schedules/held.ts"
+    ]
+  },
   "k5iek4kq": {
     "message": "The team ID is in the team's Settings on Vercel, under General.",
     "description": "On the setup screen for Vercel, when the team can't be picked from a list. Settings and General are Vercel's own page names.",
@@ -9003,6 +9010,13 @@
     "message": "An event's payload is JSON of at most 64 KB.",
     "files": [
       "../server/src/extensions/run.ts"
+    ]
+  },
+  "kpozl6yp": {
+    "message": "{files} {count, plural, =1 {is} other {are}} scheduled to go live {time}, and the newer versions change {count, plural, =1 {it} other {them}} too. Unschedule first, then get the latest versions.",
+    "description": "Why Get the latest can't bring newer versions in: they change files that are in a scheduled release. {files} is up to three file names, comma-separated; {time} when the release goes live (a weekday, date and time with its zone). Unschedule is a button on a scheduled release.",
+    "files": [
+      "src/schedules/held.ts"
     ]
   },
   "kpr4wixv": {
@@ -10008,6 +10022,13 @@
     "description": "What is wrong with a field's data source setting, shown after the setting's name and a colon. “shopify-products” is an example id: keep it as written.",
     "files": [
       "src/content/config/schema.ts"
+    ]
+  },
+  "lz87p4hl": {
+    "message": "{files} {count, plural, =1 {is} other {are}} scheduled to go live {time}, so nothing was discarded. Unschedule first, then discard.",
+    "description": "Refusal to discard files that are in a scheduled release. {files} is up to three file names, comma-separated; {time} when the release goes live (a weekday, date and time with its zone). Unschedule is a button on a scheduled release.",
+    "files": [
+      "src/schedules/held.ts"
     ]
   },
   "lzmawi81": {
@@ -15061,6 +15082,13 @@
       "src/site-kit/fields.ts"
     ]
   },
+  "rww02jcb": {
+    "message": "{files} {count, plural, =1 {is} other {are}} scheduled to go live {time}, so nothing was published. Use Publish now on the scheduled release, or unschedule it first.",
+    "description": "Refusal to publish files that are in a scheduled release. {files} is up to three file names, comma-separated; {time} when the release goes live (a weekday, date and time with its zone). Publish now and Unschedule are buttons on a scheduled release.",
+    "files": [
+      "src/schedules/held.ts"
+    ]
+  },
   "rwyznlpd": {
     "message": "Let visitors read the files",
     "description": "The heading of step 2 of setting up Amazon S3 for media storage: what to do on AWS's side.",
@@ -16290,6 +16318,13 @@
       "src/site/starter-download.ts"
     ]
   },
+  "tf42soa0": {
+    "message": "Every change is scheduled, so there's nothing else to publish.",
+    "description": "After Publish, when every waiting change is in a scheduled release, which goes live by itself at its time.",
+    "files": [
+      "src/schedules/held.ts"
+    ]
+  },
   "tf8uq6yn": {
     "message": "Checking {hostname}…",
     "description": "{hostname} is a web address, such as www.example.com.",
@@ -16468,6 +16503,13 @@
     "description": "What the host “Any server with Docker” is, in the list of hosts. Caddy is a program that gets the HTTPS certificates.",
     "files": [
       "src/hosting/own-server.ts"
+    ]
+  },
+  "tp7t0ksx": {
+    "message": "Some files this would undo are scheduled to go live {time} ({files}). Unschedule first, then try again.",
+    "description": "Refusal of Undo publish, because files it would change are in a scheduled release. {files} is up to three file names, comma-separated; {time} when the release goes live (a weekday, date and time with its zone). Unschedule is a button on a scheduled release.",
+    "files": [
+      "src/schedules/held.ts"
     ]
   },
   "tpqtv48w": {

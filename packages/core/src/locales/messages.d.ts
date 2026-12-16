@@ -1260,6 +1260,7 @@ export interface MessageValues {
   "k4zolrry": {};
   "k58ia6xp": {};
   "k5ecfrfk": {};
+  "k5fjw66e": { file: MessageValue; time: MessageValue };
   "k5iek4kq": {};
   "k5o01s30": { project: MessageValue; role: MessageValue };
   "k5zx7f0s": { first: MessageValue; second: MessageValue };
@@ -1336,6 +1337,7 @@ export interface MessageValues {
   "koyhzgx7": { image: MessageValue };
   "kozqmga7": { missing: string };
   "kpnr01co": {};
+  "kpozl6yp": { files: MessageValue; count: number; time: MessageValue };
   "kpr4wixv": { product: MessageValue };
   "kq481ot8": {};
   "kq516qzb": {};
@@ -1485,6 +1487,7 @@ export interface MessageValues {
   "lxrgal11": {};
   "lyk7c59x": {};
   "lykc7s2c": {};
+  "lz87p4hl": { files: MessageValue; count: number; time: MessageValue };
   "lzmawi81": {};
   "lzmkviry": {};
   "lzpxbkeh": {};
@@ -2235,6 +2238,7 @@ export interface MessageValues {
   "rwb0k120": {};
   "rwem81es": { what: string; text: MessageValue; ground: MessageValue; ratio: number };
   "rwrlbrsj": {};
+  "rww02jcb": { files: MessageValue; count: number; time: MessageValue };
   "rwyznlpd": {};
   "rwzsw1hc": { product: MessageValue; bucket: MessageValue };
   "rxovuyed": {};
@@ -2418,6 +2422,7 @@ export interface MessageValues {
   "tefd3n5g": { form: string; status: string; title: MessageValue };
   "teikjktf": {};
   "tf0ayudf": {};
+  "tf42soa0": {};
   "tf8uq6yn": { hostname: MessageValue };
   "tf9rbgh8": {};
   "tg4do93x": { count: number; name: MessageValue };
@@ -2445,6 +2450,7 @@ export interface MessageValues {
   "tn829ynf": { portalId: MessageValue };
   "tnbaw6i2": {};
   "tnpmnda7": {};
+  "tp7t0ksx": { time: MessageValue; files: MessageValue };
   "tpqtv48w": {};
   "tq1ac88o": { reason: MessageValue };
   "tr9ebsu3": { name: MessageValue; command: MessageValue };

@@ -8,7 +8,7 @@ import { PRODUCT } from "../../src/brand";
 import { GalleyError } from "../../src/errors";
 import { asEngine, BUILD_MODE_REFUSAL, SITE_SETTINGS_REFUSAL, withCaller } from "../../src/install/caller";
 import { createEventBus, createSiteService } from "../../src/site";
-import { createScheduleService, createScheduleStore, heldIn, isEntryLiveAt, normalizeFutureSchedule, parsePublishAt, renderScheduleWorkflow } from "../../src/schedules";
+import { createScheduleService, createScheduleStore, heldIn, isEntryLiveAt, normalizeFutureSchedule, parsePublishAt, releaseTime, renderScheduleWorkflow } from "../../src/schedules";
 import { releasesOf, RELEASES } from "../../src/site/releases";
 import { withAccountAuthor } from "../../src/workspace/author";
 import { english, englishOf } from "../../src/messages/said";
@@ -68,7 +68,7 @@ describe("schedule date helpers", () => {
 });
 
 describe("ScheduleService", () => {
-  it("seals chosen Proof files, holds them out of the working tree, reschedules, and restores on cancel", async () => {
+  it("seals chosen Proof files, keeps them in place and held, reschedules, and lets them go on cancel", async () => {
     const { root, home, site, events } = await makeSite();
 
     try {
@@ -90,8 +90,7 @@ describe("ScheduleService", () => {
 
       expect(created.state).toBe("scheduled");
       expect(created.files).toHaveLength(1);
-      // Working tree was restored to HEAD so editors can keep publishing other changes.
-      expect(readFileSync(join(root, target), "utf8")).toBe(original);
+      expect(readFileSync(join(root, target), "utf8")).toBe(edited);
       expect((await site.changes()).files).toHaveLength(0);
 
       // Reschedule forward
@@ -103,7 +102,6 @@ describe("ScheduleService", () => {
       expect(updated.scheduledAt).toBe("2026-12-03T17:00:00.000Z");
       expect(updated.message).toBe("Launch spring story (revised)");
 
-      // Cancel and restore to Proof
       const cancelled = await schedules.cancel(site, created.id, { restoreToProof: true });
 
       expect(cancelled.state).toBe("cancelled");
@@ -367,6 +365,208 @@ describe("ScheduleService", () => {
       expect(changes.heldProblem).toBe(`This site's scheduled releases were saved by a newer version of ${PRODUCT.name}. Update ${PRODUCT.name} to use them. Nothing was published or changed.`);
       expect(changes.held).toBeUndefined();
       expect(changes.files.map((file) => file.path)).toEqual([target]);
+    } finally {
+      await site.dispose();
+    }
+  });
+
+  it("scheduling leaves the files in place and held", async () => {
+    const { root, home, site, git } = await makeSite();
+
+    try {
+      const target = "src/content/pages/about.md";
+      const scheduled = `${readFileSync(join(root, target), "utf8")}\nScheduled copy.\n`;
+
+      writeFileSync(join(root, target), scheduled, "utf8");
+      const created = await createScheduleService({ home, now: () => new Date("2026-12-01T12:00:00.000Z") }).create(site, { paths: [target], scheduledAt: "2026-12-02T12:00:00.000Z" });
+      const changes = await site.changes();
+
+      expect(readFileSync(join(root, target), "utf8")).toBe(scheduled);
+      expect(git("status", "--porcelain", "--", target).trim()).toBe(`M ${target}`);
+      expect(changes.files).toEqual([]);
+      expect(changes.held).toEqual([{ path: target, releaseId: created.id, scheduledAt: created.scheduledAt, changed: false }]);
+    } finally {
+      await site.dispose();
+    }
+  });
+
+  it("publish all leaves a held path out", async () => {
+    const { root, home, site, git } = await makeSite();
+
+    try {
+      const held = "src/content/pages/about.md";
+      const other = "src/content/pages/contact.md";
+      const original = readFileSync(join(root, held), "utf8");
+
+      writeFileSync(join(root, held), `${original}\nScheduled copy.\n`, "utf8");
+      await createScheduleService({ home, now: () => new Date("2026-12-01T12:00:00.000Z") }).create(site, { paths: [held], scheduledAt: "2026-12-02T12:00:00.000Z" });
+      writeFileSync(join(root, held), `${original}\nA later edit.\n`, "utf8");
+      writeFileSync(join(root, other), `${readFileSync(join(root, other), "utf8")}\nPublished now.\n`, "utf8");
+      const published = await site.publish({ message: "Everything else" });
+
+      expect(published).toMatchObject({ ok: true, files: [other] });
+      expect(git("show", `HEAD:${held}`)).toBe(original);
+      expect(readFileSync(join(root, held), "utf8")).toBe(`${original}\nA later edit.\n`);
+      expect(await site.publish({ message: "Again" })).toMatchObject({ ok: false, reason: "nothing", error: "Every change is scheduled, so there's nothing else to publish." });
+    } finally {
+      await site.dispose();
+    }
+  });
+
+  it("publish or discard naming a held path is refused", async () => {
+    const { root, home, site, git } = await makeSite();
+
+    try {
+      const held = "src/content/pages/about.md";
+      const other = "src/content/pages/contact.md";
+      const later = `${readFileSync(join(root, held), "utf8")}\nA later edit.\n`;
+
+      writeFileSync(join(root, held), `${readFileSync(join(root, held), "utf8")}\nScheduled copy.\n`, "utf8");
+      const created = await createScheduleService({ home, now: () => new Date("2026-12-01T12:00:00.000Z") }).create(site, { paths: [held], scheduledAt: "2026-12-02T12:00:00.000Z", timezone: "America/Los_Angeles" });
+      const time = releaseTime(created);
+      const head = git("rev-parse", "HEAD").trim();
+
+      writeFileSync(join(root, held), later, "utf8");
+      writeFileSync(join(root, other), `${readFileSync(join(root, other), "utf8")}\nPending.\n`, "utf8");
+      expect(await site.publish({ message: "Both", paths: [held, other] })).toMatchObject({
+        ok: false,
+        error: `about.md is scheduled to go live ${time}, so nothing was published. Use Publish now on the scheduled release, or unschedule it first.`,
+      });
+      expect(git("rev-parse", "HEAD").trim()).toBe(head);
+      await expect(site.discard([held, other])).rejects.toMatchObject({ code: "conflict", message: `about.md is scheduled to go live ${time}, so nothing was discarded. Unschedule first, then discard.` });
+      expect(readFileSync(join(root, held), "utf8")).toBe(later);
+      expect((await site.changes()).files.map((file) => file.path)).toEqual([other]);
+    } finally {
+      await site.dispose();
+    }
+  });
+
+  it("discard all keeps held paths", async () => {
+    const { root, home, site } = await makeSite();
+
+    try {
+      const held = "src/content/pages/about.md";
+      const other = "src/content/pages/contact.md";
+      const otherOriginal = readFileSync(join(root, other), "utf8");
+      const later = `${readFileSync(join(root, held), "utf8")}\nA later edit.\n`;
+
+      writeFileSync(join(root, held), `${readFileSync(join(root, held), "utf8")}\nScheduled copy.\n`, "utf8");
+      await createScheduleService({ home, now: () => new Date("2026-12-01T12:00:00.000Z") }).create(site, { paths: [held], scheduledAt: "2026-12-02T12:00:00.000Z" });
+      writeFileSync(join(root, held), later, "utf8");
+      writeFileSync(join(root, other), `${otherOriginal}\nPending.\n`, "utf8");
+      const after = await site.discard();
+
+      expect(readFileSync(join(root, other), "utf8")).toBe(otherOriginal);
+      expect(readFileSync(join(root, held), "utf8")).toBe(later);
+      expect(after.held).toMatchObject([{ path: held, changed: true }]);
+    } finally {
+      await site.dispose();
+    }
+  });
+
+  it("a second release on a held path is refused with the first one's time", async () => {
+    const { root, home, site } = await makeSite();
+
+    try {
+      const held = "src/content/pages/about.md";
+      const clock = () => new Date("2026-12-01T12:00:00.000Z");
+
+      writeFileSync(join(root, held), `${readFileSync(join(root, held), "utf8")}\nScheduled copy.\n`, "utf8");
+      // Read before the first release holds the path, as a second person's screen might have.
+      const stale = await site.changes();
+      const first = await createScheduleService({ home, now: clock }).create(site, { paths: [held], scheduledAt: "2026-12-02T12:00:00.000Z", timezone: "Europe/Lisbon" });
+      const refusal = { code: "conflict", message: `about.md is already in a release scheduled for ${releaseTime(first)}. Unschedule that release first, or publish it now.` };
+
+      await expect(createScheduleService({ home, now: clock }).create(site, { paths: [held], scheduledAt: "2026-12-03T12:00:00.000Z" })).rejects.toMatchObject(refusal);
+      const behind = { ...site, [RELEASES]: releasesOf(site), changes: async () => stale };
+
+      await expect(createScheduleService({ home, now: clock }).create(behind, { paths: [held], scheduledAt: "2026-12-03T12:00:00.000Z" })).rejects.toMatchObject(refusal);
+      expect((await createScheduleService({ home }).list(site)).map((item) => item.id)).toEqual([first.id]);
+    } finally {
+      await site.dispose();
+    }
+  });
+
+  it("a failed release can't be retried or rescheduled while another holds its path", async () => {
+    const { root, home, site } = await makeSite();
+
+    try {
+      const held = "src/content/pages/about.md";
+      let clock = new Date("2026-12-01T12:00:00.000Z");
+      let verdict: boolean | string = "The account that scheduled this release is no longer active.";
+      const schedules = createScheduleService({ home, now: () => clock, canPublishSchedule: () => verdict });
+
+      writeFileSync(join(root, held), `${readFileSync(join(root, held), "utf8")}\nFirst copy.\n`, "utf8");
+      const failing = await schedules.create(site, { paths: [held], scheduledAt: "2026-12-01T13:00:00.000Z" });
+
+      clock = new Date("2026-12-01T13:05:00.000Z");
+      expect(await schedules.runDueForSite(site)).toMatchObject([{ id: failing.id, state: "failed" }]);
+      verdict = true;
+      writeFileSync(join(root, held), `${readFileSync(join(root, held), "utf8")}\nSecond copy.\n`, "utf8");
+      const holding = await schedules.create(site, { paths: [held], scheduledAt: "2026-12-02T12:00:00.000Z", timezone: "Asia/Tokyo" });
+      const refusal = { code: "conflict", message: `about.md is already in a release scheduled for ${releaseTime(holding)}. Unschedule that release first, or publish it now.` };
+
+      await expect(schedules.runNow(site, failing.id)).rejects.toMatchObject(refusal);
+      await expect(schedules.update(site, failing.id, { scheduledAt: "2026-12-03T12:00:00.000Z" })).rejects.toMatchObject(refusal);
+      expect((await schedules.list(site)).find((item) => item.id === failing.id)).toMatchObject({ state: "failed", scheduledAt: "2026-12-01T13:00:00.000Z" });
+    } finally {
+      await site.dispose();
+    }
+  });
+
+  it("scheduling and publishing all at once never publish a held path", async () => {
+    const { root, home, site, git } = await makeSite();
+
+    try {
+      const held = "src/content/pages/about.md";
+      const other = "src/content/pages/contact.md";
+      const schedules = createScheduleService({ home, now: () => new Date("2026-12-01T12:00:00.000Z") });
+
+      for (const round of [1, 2, 3]) {
+        writeFileSync(join(root, held), `${readFileSync(join(root, held), "utf8")}\nRound ${round}.\n`, "utf8");
+        writeFileSync(join(root, other), `${readFileSync(join(root, other), "utf8")}\nRound ${round}.\n`, "utf8");
+        const before = git("rev-parse", "HEAD").trim();
+        const [created, published] = await Promise.allSettled([schedules.create(site, { paths: [held], scheduledAt: "2026-12-02T12:00:00.000Z" }), site.publish({ message: `Round ${round}` })]);
+        const sent = published.status === "fulfilled" && published.value.ok ? published.value.files : [];
+        const kept = created.status === "fulfilled" ? created.value.files.map((file) => file.path) : [];
+
+        expect(kept.filter((path) => sent.includes(path)), `round ${round}`).toEqual([]);
+        if (kept.includes(held)) expect(git("diff", "--name-only", before, "HEAD", "--", held).trim(), `round ${round}`).toBe("");
+        if (created.status === "fulfilled") await schedules.cancel(site, created.value.id, { restoreToProof: false });
+      }
+    } finally {
+      await site.dispose();
+    }
+  });
+
+  it("Undo publish and Get the latest name the release when a held path is in the way", async () => {
+    const { tmp, root, home, site, git } = await makeSite();
+
+    try {
+      const held = "src/content/pages/about.md";
+      const bare = join(tmp, "remote.git");
+      const theirs = join(tmp, "theirs");
+
+      execFileSync("git", ["init", "-q", "--bare", bare]);
+      git("remote", "add", "origin", bare);
+      git("push", "-q", "-u", "origin", "main");
+      writeFileSync(join(root, held), `${readFileSync(join(root, held), "utf8")}\nPublished copy.\n`, "utf8");
+      const published = await site.publish({ message: "Publish about", paths: [held] });
+
+      expect(published.ok).toBe(true);
+      writeFileSync(join(root, held), `${readFileSync(join(root, held), "utf8")}\nScheduled copy.\n`, "utf8");
+      const created = await createScheduleService({ home, now: () => new Date("2026-12-01T12:00:00.000Z") }).create(site, { paths: [held], scheduledAt: "2026-12-02T12:00:00.000Z", timezone: "Europe/Lisbon" });
+      const time = releaseTime(created);
+
+      expect(await site.revert(published.commit!)).toMatchObject({ ok: false, error: `Some files this would undo are scheduled to go live ${time} (about.md). Unschedule first, then try again.` });
+      execFileSync("git", ["clone", "-q", bare, theirs]);
+      writeFileSync(join(theirs, held), "---\ntitle: Theirs\n---\nNewer.\n", "utf8");
+      execFileSync("git", ["-c", "user.name=Them", "-c", "user.email=them@example.invalid", "commit", "-qam", "Theirs"], { cwd: theirs });
+      execFileSync("git", ["push", "-q", "origin", "main"], { cwd: theirs });
+      const latest = `about.md is scheduled to go live ${time}, and the newer versions change it too. Unschedule first, then get the latest versions.`;
+
+      await expect(site.pull()).rejects.toMatchObject({ code: "conflict", message: latest });
+      expect((await site.gitStatus()).inTheWay).toMatchObject({ kind: "changes", message: latest, paths: [held] });
     } finally {
       await site.dispose();
     }
