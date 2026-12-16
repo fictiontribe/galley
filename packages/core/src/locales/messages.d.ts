@@ -934,6 +934,7 @@ export interface MessageValues {
   "h9q1lfo2": { project: MessageValue; chosen: MessageValue };
   "h9ujabi5": { form: string; verb: string; count: number };
   "habbjxh6": {};
+  "halwhj91": {};
   "hb41hvlp": {};
   "hb6erj8o": {};
   "hbmtnxad": { count: number };
@@ -2252,6 +2253,7 @@ export interface MessageValues {
   "rxq2yww8": { colours: number; fonts: number; file: MessageValue };
   "rxq9495d": {};
   "rxyxfdxs": {};
+  "ry2oup5s": {};
   "ry3qu5lj": {};
   "ry5of2lw": {};
   "ry70shy8": { role: string };

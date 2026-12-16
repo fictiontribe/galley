@@ -6293,6 +6293,13 @@
       "src/sitebrand/service.ts"
     ]
   },
+  "halwhj91": {
+    "message": "A section's _key has to be text that isn't empty, such as k7mq2xab.",
+    "description": "An edit was refused: it gives a section of a page a _key (its id, a name in the page's file, kept as written) that is empty or isn't text. k7mq2xab is an example value, kept as written. Mostly read by the assistant's tools.",
+    "files": [
+      "src/content/edit/section-keys.ts"
+    ]
+  },
   "hb41hvlp": {
     "message": "Plugin settings and data",
     "description": "The WordPress import's list of what isn't brought over: a heading.",
@@ -15178,6 +15185,13 @@
     "message": "Changing the site's settings needs build mode. Content mode can change pages, posts, data files and images only.",
     "files": [
       "src/site/service.ts"
+    ]
+  },
+  "ry2oup5s": {
+    "message": "A section keeps its _key, so a site can keep finding it. Add a new section instead.",
+    "description": "An edit was refused: it gives a section of a page that already has a _key (its id, a name in the page's file, kept as written) a different one. A site finds a section by its _key. Mostly read by the assistant's tools.",
+    "files": [
+      "src/content/edit/section-keys.ts"
     ]
   },
   "ry3qu5lj": {

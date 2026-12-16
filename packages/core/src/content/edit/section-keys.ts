@@ -7,8 +7,10 @@
  * - An inserted section gets a `_key` no other item of its list has.
  * - A whole section written over another keeps its `_key`, and its
  *   `_variants` when it is the same section (carrySectionKeys).
- * - Giving a section a `_key` another section of its list has is refused,
- *   and so is unsetting the `_key` of a section with other versions.
+ * - A `_key` is an identity: a section that has one keeps it, unless its
+ *   list repeats it, and then it may get a new one. A `_key` that is empty
+ *   or isn't text, one another section of the list has, and unsetting the
+ *   `_key` of a section with other versions are refused.
  *
  * The end state is judged on the batch as a whole, because a swap made of
  * two sets has a moment where one section is written twice:
@@ -37,6 +39,12 @@ const KEY_TAKEN = say({ id: "n2rblefo", defaultMessage: "Another section in this
 /* i18n: An edit was refused: it removes the _key (a section's id) of a section of a page that has other versions, which a site finds by that
    _key. _key and _variants are names in the page's file, kept as written. Mostly read by the assistant's tools. */
 const UNSET_VERSIONS_FIRST = say({ id: "empjqx4h", defaultMessage: "This section has other versions, and they need its _key. Unset _variants first." });
+/* i18n: An edit was refused: it gives a section of a page that already has a _key (its id, a name in the page's file, kept as written) a
+   different one. A site finds a section by its _key. Mostly read by the assistant's tools. */
+const KEEPS_KEY = say({ id: "ry2oup5s", defaultMessage: "A section keeps its _key, so a site can keep finding it. Add a new section instead." });
+/* i18n: An edit was refused: it gives a section of a page a _key (its id, a name in the page's file, kept as written) that is empty or isn't
+   text. k7mq2xab is an example value, kept as written. Mostly read by the assistant's tools. */
+const BAD_KEY = say({ id: "halwhj91", defaultMessage: "A section's _key has to be text that isn't empty, such as k7mq2xab." });
 
 /** A section in a value: an object in a list with a `_key`, at `path`. */
 interface Found {
@@ -52,6 +60,15 @@ function keyOf(value: JsonValue | undefined): string | null {
   const key = isObject(value) ? value[SECTION_KEY] : undefined;
 
   return typeof key === "string" ? key : null;
+}
+
+function isUsableKey(key: JsonValue | undefined): key is string {
+  return typeof key === "string" && key !== "";
+}
+
+/** Whether `value` is a section with a `_key` of its own that is empty or isn't text. */
+function hasBadKey(value: JsonValue): boolean {
+  return isObject(value) && Object.hasOwn(value, SECTION_KEY) && !isUsableKey(value[SECTION_KEY]);
 }
 
 function hasVersions(value: JsonValue | undefined): boolean {
@@ -139,6 +156,7 @@ function judge(op: Extract<EditOp, { op: "insert" | "set" | "unset" | "remove" }
     case "insert": {
       const list = getIn(data, op.path);
 
+      if (hasBadKey(op.value)) return { refuse: BAD_KEY };
       return { op: { ...op, value: ownKey(unrepeated(op.value), Array.isArray(list) ? keysOf(list) : new Set()) }, dropped: [], replaced: [] };
     }
     case "remove":
@@ -149,14 +167,21 @@ function judge(op: Extract<EditOp, { op: "insert" | "set" | "unset" | "remove" }
     case "set": {
       const outer = getIn(data, op.path.slice(0, -2));
       const index = op.path.at(-2);
-
-      if (last === SECTION_KEY && typeof op.value === "string" && typeof index === "number" && Array.isArray(outer) && keysOf(outer, index).has(op.value)) return { refuse: KEY_TAKEN };
       const old = getIn(data, op.path);
       const whole = isListed(data, op.path);
-      // A section given a new `_key` on purpose keeps its versions under it.
-      const renamed = last === SECTION_KEY && ownerKey !== null && ownerKey !== op.value ? [ownerKey] : [];
+      let repaired: string[] = [];
 
-      return { op: { ...op, value: unrepeated(whole ? carrySectionKeys(old, op.value) : op.value) }, dropped: [...ownVersions, ...renamed], replaced: keysAt(data, op.path, true) };
+      if (whole && hasBadKey(op.value)) return { refuse: BAD_KEY };
+      if (last === SECTION_KEY && typeof index === "number" && Array.isArray(outer)) {
+        if (!isUsableKey(op.value)) return { refuse: BAD_KEY };
+        // A key is an identity: it changes only to repair one its list repeats.
+        if (isUsableKey(ownerKey) && ownerKey !== op.value) {
+          if (outer.filter((item) => keyOf(item) === ownerKey).length < 2) return { refuse: KEEPS_KEY };
+          repaired = [ownerKey];
+        }
+        if (keysOf(outer, index).has(op.value)) return { refuse: KEY_TAKEN };
+      }
+      return { op: { ...op, value: unrepeated(whole ? carrySectionKeys(old, op.value) : op.value) }, dropped: [...ownVersions, ...repaired], replaced: keysAt(data, op.path, true) };
     }
   }
 }
