@@ -10,9 +10,10 @@
  * process that stopped half-way, and is taken over (one that can't be read, by
  * its age alone). A change that can't take the lock in time is refused.
  *
- * A file that can't be read, or isn't a list of releases, is set aside as
- * `<siteId>.json.unreadable-<time>` and never written over. A file from a newer
- * version is left where it is.
+ * A file that isn't a list of releases is set aside as
+ * `<siteId>.json.unreadable-<time>` and never written over. One that can't be
+ * opened (a permission or disk problem), or is from a newer version, is
+ * refused and left where it is.
  */
 import { randomUUID } from "node:crypto";
 import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
@@ -171,7 +172,12 @@ export function createScheduleStore(home?: string, options: ScheduleStoreOptions
       text = await readFile(file, "utf8");
     } catch (error) {
       if (hasCode(error, "ENOENT")) return [];
-      throw await setAside(file);
+      throw new GalleyError(
+        "internal",
+        // i18n: When the saved list of a site's scheduled releases couldn't be opened (a permission or disk problem). It is left as it is.
+        say({ id: "b9gc0xmg", defaultMessage: "This site's list of scheduled releases couldn't be opened, so nothing in it was published or changed." }),
+        error instanceof Error ? error.message : String(error)
+      );
     }
     const raw = jsonOf(text);
     const version = Versioned.safeParse(raw).data?.version;

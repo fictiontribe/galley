@@ -1144,6 +1144,13 @@
       "src/hosting/cloudflare.ts"
     ]
   },
+  "b9gc0xmg": {
+    "message": "This site's list of scheduled releases couldn't be opened, so nothing in it was published or changed.",
+    "description": "When the saved list of a site's scheduled releases couldn't be opened (a permission or disk problem). It is left as it is.",
+    "files": [
+      "src/schedules/store.ts"
+    ]
+  },
   "b9x8rnpf": {
     "message": "The config",
     "description": "Stands for the whole site settings file where a setting's name would go, as in “The config: should be an object.”.",

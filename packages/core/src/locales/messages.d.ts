@@ -171,6 +171,7 @@ export interface MessageValues {
   "b8aixrus": { min: number };
   "b8t5l868": { problem: MessageValue };
   "b97tpase": {};
+  "b9gc0xmg": {};
   "b9x8rnpf": {};
   "ba6k9apr": { page: MessageValue; id: MessageValue };
   "bbexwtfg": { address: MessageValue };

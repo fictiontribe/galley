@@ -1,4 +1,4 @@
-import { chmodSync, mkdirSync, mkdtempSync, realpathSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { hostname, tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -63,5 +63,21 @@ describe("the schedule store's lock", () => {
       message: "This site's scheduled releases are busy right now. Nothing was changed. Try again in a moment.",
     });
     expect(Date.now() - started).toBeLessThan(2_000);
+  });
+});
+
+describe("the schedule store's file", () => {
+  it("refuses a file it can't open and leaves it where it is", async () => {
+    const { home: root, dir } = home();
+
+    mkdirSync(join(dir, "site-a.json"));
+    const store = createScheduleStore(root);
+
+    await expect(store.list("site-a")).rejects.toMatchObject({
+      code: "internal",
+      message: "This site's list of scheduled releases couldn't be opened, so nothing in it was published or changed.",
+    });
+    expect(statSync(join(dir, "site-a.json")).isDirectory()).toBe(true);
+    expect(readdirSync(dir).filter((name) => name.includes(".unreadable-"))).toEqual([]);
   });
 });
