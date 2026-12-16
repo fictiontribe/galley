@@ -30,11 +30,9 @@ import {
   createInstallRegistry,
   holdDataFolder,
   isSingleSiteRegistry,
-  isSiteSettingsPath,
   LINK_PATHS,
   openInstallState,
   readStartingValues,
-  roleMay,
   SITE_FOLDER,
   type DataFolderHold,
   type Install,
@@ -43,6 +41,7 @@ import {
   type ReadyStatus,
   type StartingValues,
 } from "@galley/core/install";
+import { creatorMayPublish } from "@galley/core/schedules";
 import type { BrandConfig, Job } from "@galley/core/types";
 import { createApp, installRevocations } from "./app";
 import { errorBody } from "./errors";
@@ -1319,25 +1318,7 @@ export async function startServer(options: ServerOptions = {}): Promise<RunningS
 
   if (interrupted?.length) out.event(`${interrupted.length} scheduled release${interrupted.length === 1 ? " was" : "s were"} cut short by the last stop and now show as failed, to be tried again.`);
   // Background scheduled publishing loop: checks due releases every 15 seconds.
-  const canPublishSchedule = install
-    ? (schedule: import("@galley/core/schedules").ScheduledRelease): boolean | string => {
-        if (!schedule.createdByAccountId) return true;
-        const account = install!.people.get(schedule.createdByAccountId);
-
-        if (!account || account.disabled) {
-          return "The account that scheduled this release is no longer active.";
-        }
-        if (!roleMay(account.role, "publish")) {
-          return "The account that scheduled this release no longer has permission to publish.";
-        }
-        const touchesSettings = schedule.touchesSiteSettings || schedule.files.some((file) => isSiteSettingsPath(file.path));
-
-        if (touchesSettings && !roleMay(account.role, "manage")) {
-          return "The account that scheduled this release no longer has permission to publish site settings.";
-        }
-        return true;
-      }
-    : undefined;
+  const canPublishSchedule = install ? creatorMayPublish(install.people) : undefined;
   const scheduleTimer = services.schedules
     ? setInterval(() => {
         if (draining || phase !== "running") return;

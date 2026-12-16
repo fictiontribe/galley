@@ -71,7 +71,7 @@ Options
                             machine uses the folder (only when you know it is stopped)
   -h, --help                Show this help`;
 
-async function openPeople(home: string): Promise<{ store: InstallStore; people: PeopleService }> {
+export async function openPeople(home: string): Promise<{ store: InstallStore; people: PeopleService }> {
   if (!existsSync(join(home, STATE_FILE))) throw new UsageError(`There is no install in ${home}. Give its data folder with --home, or set GALLEY_HOME.`);
   const store = await openInstallState(home);
 

@@ -9581,6 +9581,13 @@
       "src/hosting/service.ts"
     ]
   },
+  "liugw8hv": {
+    "message": "The account that scheduled this release no longer has permission to publish site settings.",
+    "description": "Why a scheduled release failed: it changes the site's settings, which the role of the account that scheduled it no longer allows.",
+    "files": [
+      "src/schedules/guard.ts"
+    ]
+  },
   "liwzvopu": {
     "message": "Structured data is missing required details",
     "description": "Search & AI, Site checks: the title of a finding in the group about structured data (schema.org details in a page) (check jsonld-required-missing). What is wrong, in a few words.",
@@ -13416,6 +13423,13 @@
       "src/deploy/info.ts"
     ]
   },
+  "pwtsoicf": {
+    "message": "The account that scheduled this release no longer has permission to publish.",
+    "description": "Why a scheduled release failed: the role of the account that scheduled it no longer allows publishing.",
+    "files": [
+      "src/schedules/guard.ts"
+    ]
+  },
   "pwyxtn4l": {
     "message": "{hostname} is already used by another Vercel project. Remove it there, or choose another address. Nothing was changed.",
     "files": [
@@ -17014,6 +17028,13 @@
     "files": [
       "src/hosting/gcp-api.ts",
       "src/hosting/http.ts"
+    ]
+  },
+  "um2uxr7d": {
+    "message": "The account that scheduled this release is no longer active.",
+    "description": "Why a scheduled release failed: the account that scheduled it was switched off or removed since.",
+    "files": [
+      "src/schedules/guard.ts"
     ]
   },
   "umdwtamf": {
