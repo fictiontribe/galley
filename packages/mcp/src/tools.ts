@@ -435,7 +435,7 @@ const getChanges: HarnessTool = {
   title: "Show the pending changes",
   group: "proof",
   description:
-    "Show everything that has changed since the last publish — the proof. For each file: its title, whether it is new, changed or removed, a one-line summary, and for pages and posts every field that changed with its value before → after. This is what the person would review before publishing: use it to tell them, in plain words, what is about to go live. Results are paged: pass offset for more. get_diff shows one file's exact lines. Files in a scheduled release are listed apart under held, with when the release goes live and whether the file changed since it was scheduled. Publish and discard leave them alone, and a later edit to one waits for the next publish after the release.",
+    "Show everything that has changed since the last publish: the proof. For each file: its title, whether it is new, changed or removed, a one-line summary, and for pages and posts every field that changed with its value before → after. This is what the person would review before publishing: use it to tell them, in plain words, what is about to go live. Results are paged: pass offset for more. get_diff shows one file's exact lines. Files in a scheduled release are listed apart under held, with when the release goes live and whether the file changed since it was scheduled. Publish and discard leave them alone, and a later edit to one waits for the next publish after the release.",
   input: z.object({
     limit: z.number().int().min(1).max(100).optional().describe("How many files (default 30)."),
     offset: z.number().int().min(0).optional(),
@@ -716,7 +716,7 @@ const listSchedules: HarnessTool = {
   title: "List scheduled publishes",
   group: "publish",
   description:
-    "List scheduled publishes for the site — upcoming, publishing, published, failed or cancelled — with each release's id, scheduled timestamp, message, state and file list. Once a release has run, it also has its version, pull request address, error and details when there are any.",
+    "List scheduled publishes for the site (upcoming, publishing, published, failed or cancelled), with each release's id, scheduled timestamp, message, state and file list. Once a release has run, it also has its version, pull request address, error and details when there are any.",
   input: z.object({
     state: z
       .enum(["all", "scheduled", "publishing", "published", "failed", "cancelled"])
