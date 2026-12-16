@@ -7,8 +7,8 @@ function release(id: string, state: HoldingRelease["state"], paths: string[], ex
 
 describe("heldPaths", () => {
   it("holds scheduled releases and publishing ones whose claimant lives", () => {
-    const living = { pid: 101, hostname: "here" };
-    const gone = { pid: 102, hostname: "here" };
+    const living = { pid: 101, hostname: "here", instance: "a" };
+    const gone = { pid: 102, hostname: "here", instance: "b" };
     const held = heldPaths(
       [
         release("scheduled", "scheduled", ["src/a.md", "src/b.md"]),

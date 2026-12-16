@@ -38,6 +38,8 @@ export interface Releases {
    * link, "invalid" for a folder.
    */
   seal<T>(paths: string[], record: (files: SealedFile[]) => Promise<T>): Promise<T>;
+  /** The published version, when it has each of `files` as sealed (a deletion, absent); null otherwise, and for a file sealed with no id. Reads only. */
+  live(files: ReadonlyArray<{ path: string; sealed?: string | null }>): Promise<string | null>;
 }
 
 export const RELEASES: unique symbol = Symbol("site releases");
@@ -74,6 +76,13 @@ export function createReleases(workspace: Workspace, repo: Git): Releases {
         }
         return record(files);
       });
+    },
+
+    async live(files) {
+      if (files.some((file) => file.sealed === undefined)) return null;
+      const heads = await headIds(repo, files.map((file) => file.path));
+
+      return files.every((file) => (heads.get(file.path) ?? null) === file.sealed) ? repo.head() : null;
     },
   };
 }

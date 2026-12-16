@@ -43,8 +43,8 @@ export interface ScheduledRelease {
   error?: string;
   /** What lies behind `error`, for "Technical details" (the code host's own reply). */
   detail?: string;
-  /** With state "publishing": the process taking it live. Cleared once it settles. */
-  claimedBy?: { pid: number; hostname: string };
+  /** With state "publishing": the process taking it live (`instance`: which start of it). Cleared once it settles. */
+  claimedBy?: { pid: number; hostname: string; instance: string };
 }
 
 export interface CreateScheduleInput {

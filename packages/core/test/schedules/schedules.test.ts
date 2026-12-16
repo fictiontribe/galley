@@ -1,6 +1,6 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { hostname, tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -768,7 +768,45 @@ describe("ScheduleService", () => {
     }
   });
 
-  it("finds a release whose changes were published just before a stop already published on Try again, and only deploys it", async () => {
+  it("a publishing release whose process is gone holds nothing and the next tick settles it", async () => {
+    const { root, home, site, events } = await makeSite();
+
+    try {
+      const paths = ["src/content/pages/about.md", "src/content/pages/contact.md"];
+
+      for (const path of paths) writeFileSync(join(root, path), `${readFileSync(join(root, path), "utf8")}\nInterrupted copy.\n`, "utf8");
+      let clock = new Date("2026-12-01T12:00:00.000Z");
+      const schedules = createScheduleService({ home, events, now: () => clock });
+      const killed = await schedules.create(site, { paths: [paths[0]!], scheduledAt: "2026-12-01T13:00:00.000Z" });
+      const restarted = await schedules.create(site, { paths: [paths[1]!], scheduledAt: "2026-12-01T13:00:00.000Z" });
+      const file = join(home, "schedules", `${site.id}.json`);
+      const stored = JSON.parse(readFileSync(file, "utf8")) as { schedules: Array<{ id: string; state: string; claimedBy?: unknown }> };
+
+      for (const item of stored.schedules) {
+        item.state = "publishing";
+        // A process that has ended, and one that had this process's id before it started.
+        item.claimedBy = item.id === killed.id ? { pid: spawnSync(process.execPath, ["-e", ""]).pid, hostname: hostname(), instance: "ended" } : { pid: process.pid, hostname: hostname(), instance: "an earlier start" };
+      }
+      writeFileSync(file, JSON.stringify(stored), "utf8");
+      const changes = await site.changes();
+
+      expect(changes.held ?? []).toEqual([]);
+      expect(changes.files.map((f) => f.path)).toEqual(paths);
+      clock = new Date("2026-12-01T12:00:15.000Z");
+      await schedules.runDueForSite(site);
+      const stopped = `${PRODUCT.name} stopped while this was going live. Try again.`;
+
+      expect(await schedules.list(site)).toMatchObject([
+        { id: killed.id, state: "failed", failedStep: "publish", error: stopped },
+        { id: restarted.id, state: "failed", failedStep: "publish", error: stopped },
+      ]);
+      expect((await schedules.list(site)).map((item) => item.claimedBy)).toEqual([undefined, undefined]);
+    } finally {
+      await site.dispose();
+    }
+  });
+
+  it("Try again settles a release already live with no second version", async () => {
     const { root, home, site, events, git } = await makeSite();
 
     try {

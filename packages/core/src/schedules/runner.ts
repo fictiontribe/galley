@@ -5,7 +5,6 @@
  * whatever else waits in Proof.
  */
 import { randomUUID } from "node:crypto";
-import { hostname } from "node:os";
 import { PRODUCT } from "../brand";
 import { GalleyError, saidOf } from "../errors";
 import { currentCaller, isSiteSettingsPath, requireLevel, requireSiteSettings } from "../install/caller";
@@ -16,7 +15,7 @@ import type { VersionFile } from "../workspace/commit-version";
 import { guardVersionPaths } from "../workspace/policy";
 import { normalizeFutureSchedule } from "./dates";
 import { alreadyScheduled, holdRefusal } from "./held";
-import { claimantAlive, createScheduleStore, type ScheduleStore } from "./store";
+import { claimantAlive, createScheduleStore, thisProcess, type ScheduleStore } from "./store";
 import type {
   CreateScheduleInput,
   ScheduledFileSnapshot,
@@ -132,21 +131,6 @@ function onlyDeployFailed(): GalleyError {
   return new GalleyError("invalid", say({ id: "k37c3je2", defaultMessage: "This release's changes are already published, in Version history. Only the live site wasn't updated, so it can't be rescheduled or unscheduled." }));
 }
 
-/**
- * The published version, when every file of the release already is in it as
- * the release has it (a publish that went through just before a stop). Null
- * otherwise.
- */
-async function publishedAlready(site: SiteService, files: ScheduledFileSnapshot[]): Promise<string | null> {
-  for (const file of files) {
-    const base = await site.readBase(file.path);
-    const same = file.status === "deleted" ? base === null : base !== null && Buffer.from(file.contentBase64 ?? "", "base64").equals(base);
-
-    if (!same) return null;
-  }
-  return (await site.gitStatus()).lastCommit?.commit ?? null;
-}
-
 // i18n: Why a scheduled release can't go live: it was saved before the app recorded which version of each file it changes. Unschedule is the button beside it.
 const CANT_RUN = say({ id: "frjto05p", defaultMessage: "This release was saved by an earlier version and couldn't be checked, so it can't go live. Unschedule it, then schedule the change again." });
 
@@ -177,9 +161,6 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
   const store: ScheduleStore = options.store ?? createScheduleStore(options.home);
   const now = options.now ?? (() => new Date());
   const log = options.logger ?? ((line: string) => process.stderr.write(`[schedules] ${line}\n`));
-  /** The releases this process has claimed and is taking live: publishing, but not left so by a stop. */
-  const claimed = new Set<string>();
-  const claimKey = (siteId: string, scheduleId: string) => `${siteId}/${scheduleId}`;
 
   /** Writes a release's change under the store's lock and announces its state. Every change of state goes through here. */
   async function change<T extends ScheduledRelease | null>(siteId: string, scheduleId: string, next: (current: ScheduledRelease | null, all: readonly ScheduledRelease[]) => T): Promise<T> {
@@ -212,34 +193,61 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
   }
 
   /**
-   * Claims the release (to publishing, only when `mayRun` still says so of
-   * it as it is now; null otherwise) and takes it live. Until that settles
-   * the claim is this process's own, and `reconcile` leaves it alone. When
-   * another release holds one of its paths, `held` says what happens: Publish
-   * now and Try again throw, a due release fails.
+   * Claims the release for this process (to publishing, only when `mayRun`
+   * still says so of it as it is now; null otherwise) and takes it live.
+   * While this process runs, the claim is its own, and nothing settles it
+   * as an orphan. When another release holds one of its paths, `held` says
+   * what happens: Publish now and Try again throw, a due release fails.
    */
   async function execute(site: SiteService, scheduleId: string, mayRun: (current: ScheduledRelease) => boolean, held: "throw" | "fail", runOptions?: ScheduleRunOptions): Promise<ScheduledRelease | null> {
-    const key = claimKey(site.id, scheduleId);
-    let mine = false;
+    const schedule = await change(site.id, scheduleId, (current, all) => {
+      if (!current || !mayRun(current)) return null;
+      // Only deployed again, it publishes no file.
+      const refusal = current.failedStep === "deploy" ? null : holdRefusal(current, all, claimantAlive);
 
-    try {
-      const schedule = await change(site.id, scheduleId, (current, all) => {
-        if (!current || !mayRun(current)) return null;
-        // Only deployed again, it publishes no file.
-        const refusal = current.failedStep === "deploy" ? null : holdRefusal(current, all, claimantAlive);
+      if (refusal && held === "throw") throw new GalleyError("conflict", refusal);
+      if (refusal) return { ...current, state: "failed" as const, failedStep: "publish" as const, error: speak(refusal), detail: undefined };
+      // The last failure goes; its step stays, for a release only to be deployed again.
+      return { ...current, state: "publishing" as const, claimedBy: thisProcess(), error: undefined, detail: undefined };
+    });
 
-        if (refusal && held === "throw") throw new GalleyError("conflict", refusal);
-        if (refusal) return { ...current, state: "failed" as const, failedStep: "publish" as const, error: speak(refusal), detail: undefined };
-        claimed.add(key);
-        mine = true;
-        // The last failure goes; its step stays, for a release only to be deployed again.
-        return { ...current, state: "publishing" as const, claimedBy: { pid: process.pid, hostname: hostname() }, error: undefined, detail: undefined };
+    return schedule?.state === "publishing" ? takeLive(site, schedule, runOptions) : schedule;
+  }
+
+  /**
+   * Settles the site's releases left publishing by a process that is gone:
+   * published when their files are live already and they weren't to be
+   * deployed (known only with the site to look at), failed otherwise, so they
+   * can be tried again. A second run changes nothing. Returns what it settled.
+   */
+  async function settleOrphans(siteId: string, site: SiteService | null): Promise<ScheduledRelease[]> {
+    const orphaned = (release: ScheduledRelease | null) => release?.state === "publishing" && !(release.claimedBy && claimantAlive(release.claimedBy));
+    const settled: ScheduledRelease[] = [];
+
+    for (const item of (await store.list(siteId)).filter(orphaned)) {
+      // A publish that went through just before the stop, its version not noted yet.
+      const live = !item.commit && site ? await releasesOf(site).live(item.files).catch(() => null) : null;
+      const done = await change(siteId, item.id, (current) => {
+        // Checked again under the store's lock, where a claim is made.
+        if (!current || !orphaned(current)) return null;
+        const found = !current.commit && live ? { commit: live, publishedAt: now().toISOString() } : {};
+
+        if (live && !(current.deployAfterPublish && options.deploySite)) return { ...current, ...found, state: "published" as const, claimedBy: undefined, error: undefined, failedStep: undefined };
+        return {
+          ...current,
+          ...found,
+          state: "failed" as const,
+          claimedBy: undefined,
+          // A release with a commit is published: only its deploy was cut short.
+          failedStep: current.commit || live ? ("deploy" as const) : ("publish" as const),
+          // i18n: Why a scheduled release failed: it was going live when the editor's server stopped or restarted. {product} is the app's name. Try again is the button beside it.
+          error: speak(say({ id: "ntzvrgy9", defaultMessage: "{product} stopped while this was going live. Try again." }, { product: PRODUCT.name })),
+        };
       });
 
-      return schedule?.state === "publishing" ? await takeLive(site, schedule, runOptions) : schedule;
-    } finally {
-      if (mine) claimed.delete(key);
+      if (done) settled.push(done);
     }
+    return settled;
   }
 
   /** Takes a claimed release live from its sealed files. One whose deploy failed after its publish is only deployed again. */
@@ -433,7 +441,8 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
     async runDueForSite(site, at = now(), runOptions) {
       const nowMs = at.getTime();
       const isDue = (item: ScheduledRelease) => item.state === "scheduled" && Date.parse(item.scheduledAt) <= nowMs;
-      const results: ScheduledRelease[] = [];
+      // A release a stopped process left publishing is settled on the next tick, not only when a server starts.
+      const results: ScheduledRelease[] = await settleOrphans(site.id, site);
 
       for (const item of (await store.list(site.id)).filter(isDue)) {
         // Checked again as it is claimed: cancelled or rescheduled meanwhile, it is left alone.
@@ -470,30 +479,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
         try {
           const site = (await options.registry?.get(siteId).catch(() => null)) ?? null;
 
-          for (const item of await store.list(siteId)) {
-            if (item.state !== "publishing" || claimed.has(claimKey(siteId, item.id))) continue;
-            // A publish that went through just before the stop, its commit not noted yet.
-            const live = !item.commit && site ? await publishedAlready(site, item.files).catch(() => null) : null;
-            const settled = await change(siteId, item.id, (current) => {
-              // Checked again under the store's lock, where a claim is made.
-              if (current?.state !== "publishing" || claimed.has(claimKey(siteId, current.id))) return null;
-              const found = !current.commit && live ? { commit: live, publishedAt: now().toISOString() } : {};
-
-              if (live && !(current.deployAfterPublish && options.deploySite)) return { ...current, ...found, state: "published" as const, claimedBy: undefined, error: undefined, failedStep: undefined };
-              return {
-                ...current,
-                ...found,
-                state: "failed" as const,
-                claimedBy: undefined,
-                // A release with a commit is published: only its deploy was cut short.
-                failedStep: current.commit || live ? ("deploy" as const) : ("publish" as const),
-                // i18n: Why a scheduled release failed: it was going live when the editor's server stopped or restarted. {product} is the app's name. Try again is the button beside it.
-                error: speak(say({ id: "ntzvrgy9", defaultMessage: "{product} stopped while this was going live. Try again." }, { product: PRODUCT.name })),
-              };
-            });
-
-            if (settled?.state === "failed") failed.push(settled);
-          }
+          failed.push(...(await settleOrphans(siteId, site)).filter((item) => item.state === "failed"));
         } catch (error) {
           log(`scheduled releases of ${siteId} couldn't be checked: ${error instanceof Error ? error.message : String(error)}`);
         }

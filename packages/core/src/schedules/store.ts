@@ -66,7 +66,7 @@ const releaseFields = {
   deployUrl: z.string().optional(),
   error: z.string().optional(),
   detail: z.string().optional(),
-  claimedBy: z.object({ pid: z.number(), hostname: z.string() }).optional(),
+  claimedBy: z.object({ pid: z.number(), hostname: z.string(), instance: z.string() }).optional(),
 } satisfies Record<keyof ScheduledRelease, z.ZodType>;
 const StoredFile = z.object({ version: z.literal(VERSION), schedules: z.array(z.object(releaseFields) satisfies z.ZodType<ScheduledRelease>) });
 const Versioned = z.object({ version: z.number() });
@@ -94,9 +94,18 @@ export interface ScheduleStore {
   holds(siteId: string): Promise<readonly HoldingRelease[]>;
 }
 
+/** This process's own start, so a later process given the same id (a container started again) isn't taken for it. */
+const INSTANCE = randomUUID();
+
+/** This process, as it claims a release to take it live. */
+export function thisProcess(): Claimant {
+  return { pid: process.pid, hostname: hostname(), instance: INSTANCE };
+}
+
 /** Whether the process taking a release live still runs. One on another machine can't be asked, so it counts as running. */
 export function claimantAlive(claimant: Claimant): boolean {
-  return claimant.hostname !== hostname() || alive(claimant.pid);
+  if (claimant.hostname !== hostname()) return true;
+  return claimant.pid === process.pid ? claimant.instance === INSTANCE : alive(claimant.pid);
 }
 
 /** What holds the site's paths now (SiteDeps.held). */
