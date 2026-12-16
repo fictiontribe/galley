@@ -12,6 +12,7 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { creditsFromUsd, readManagedAiConfig } from "../ai/credits";
 import { noKeyError, safeDetail } from "../ai/errors";
+import { labelForKey } from "../content/util/text";
 import { GalleyError } from "../errors";
 import { costFor } from "../ai/models";
 import { contentWriteRefusal } from "../site/content-code";
@@ -404,7 +405,14 @@ async function writeTranslatedEntry(
       }
       if (ops.length > 0) {
         const result = await site.updateEntry(existingPath, ops, { origin: "agent", mode: "content", baseHash: current.hash });
+        const refused = result.refused[0];
 
+        if (refused) {
+          const field = "path" in refused.op ? String(refused.op.path[0]) : "";
+          const label = collection.fields.find((item) => item.key === field)?.label ?? labelForKey(field);
+
+          throw new GalleyError("conflict", say(NOT_SAVED, { place: field === "" ? "body" : "field", field: label, reason: refused.reason }));
+        }
         return result.entry;
       }
       return current;
@@ -433,6 +441,10 @@ export interface TranslationJobs {
 const DONE_OF = message({ id: "w960zif4", defaultMessage: "{count, plural, other {{done} of #}}" });
 // i18n: Languages, why a page's translation failed: its collection is no longer in the site's model.
 const NO_COLLECTION = message({ id: "og0ihtbx", defaultMessage: "Collection not found." });
+/* i18n: Languages, why a page's translation failed: the page refused part of it, so the page still counts as needing translation. {field} is
+   the refused field's label (place "body": the page's main text, below its fields). {reason} is the page's own sentence about why, already in
+   the person's language. */
+const NOT_SAVED = message({ id: "gcs2f3jl", defaultMessage: "{place, select, body {The translation of the main text} other {The translation of “{field}”}} wasn't saved, so this page still needs translating. {reason}" });
 
 export function createTranslationJobs(deps: TranslatorDeps): TranslationJobs {
   const jobs = createJobTracker(deps.events);
@@ -665,7 +677,7 @@ export function createTranslationJobs(deps: TranslatorDeps): TranslationJobs {
             item.jobState = "failed";
             item.reason = controller.signal.aborted
               ? /* i18n: Languages, why a page's translation failed: the translation was stopped. */ speak(say({ id: "bi811cmg", defaultMessage: "Stopped." }))
-              : error instanceof GalleyError && error.says(say(NO_COLLECTION))
+              : error instanceof GalleyError
                 ? speak(error.said)
                 : error instanceof Error && "status" in error
                   ? /* i18n: Languages, why a page's translation failed. */ speak(say({ id: "fsrkn3zj", defaultMessage: "The assistant couldn't be reached." }))

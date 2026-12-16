@@ -5553,6 +5553,13 @@
       "src/site-kit/fields.ts"
     ]
   },
+  "gcs2f3jl": {
+    "message": "{place, select, body {The translation of the main text} other {The translation of “{field}”}} wasn't saved, so this page still needs translating. {reason}",
+    "description": "Languages, why a page's translation failed: the page refused part of it, so the page still counts as needing translation. {field} is the refused field's label (place \"body\": the page's main text, below its fields). {reason} is the page's own sentence about why, already in the person's language.",
+    "files": [
+      "src/i18n/translate.ts"
+    ]
+  },
   "gczo6ku9": {
     "message": "Vercel couldn't finish putting the files up. Nothing on the live site changed. Open the deployment on Vercel to see why.",
     "files": [

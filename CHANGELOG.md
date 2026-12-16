@@ -19,7 +19,8 @@ entry says how.
   own. `_variants` holds other versions of a section that a host can choose
   between, and an edit that would drop them is refused. Search, translation,
   the SEO checks and Proof leave both out of a page's content, and a page where
-  two sections of one list share a `_key` is flagged.
+  two sections of one list share a `_key` is flagged. A translated page keeps
+  its own `_variants`, and a new translation starts without any.
 
 ### Changed
 
@@ -132,6 +133,10 @@ entry says how.
 - **Try again after a failed deploy always deploys.** On a site that deploys
   itself after each publish, or that no longer has a host, it said Published
   without deploying. Now it deploys, or says why it can't.
+- **A translation a page partly refused no longer counts as done.** When a
+  page refused part of a translation, Galley wrote the rest and marked the page
+  current. Now the page's translation fails with a sentence that says what
+  wasn't saved, and the page stays out of date.
 
 ## 0.5.3 — 2026-12-16
 
