@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { byText, renderApp, startServer, until, type MockServer, type Rendered } from "../install/harness";
+import { byText, renderApp, startServer, until, withoutAddress, type MockServer, type Rendered } from "../install/harness";
 
 let page: Rendered | null = null;
 afterEach(async () => {
@@ -49,7 +49,7 @@ describe("site home without the assistant", () => {
 
 describe("site home", () => {
   it("has the ask box, what's waiting with the way to Version history, and what's left to set up", async () => {
-    const server = await startServer({ mode: "local" });
+    const server = await startServer({ mode: "local", handlers: withoutAddress });
     await openHome(server);
     await until(() => expect(page?.text()).toContain("Put it online"));
     const text = page?.text() ?? "";
@@ -58,6 +58,14 @@ describe("site home", () => {
     expect(footer?.querySelector("a")?.textContent).toBe("Version history");
     // The mock site has been published many times: not a new site, so no WordPress step.
     expect(text).not.toContain("Moving from WordPress?");
+  });
+
+  it("doesn't offer to put a site online that already is, at its own address from its code host", async () => {
+    const server = await startServer({ mode: "local" });
+    await openHome(server);
+    await until(() => expect(page?.text()).toContain("Last published"));
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(page?.text()).not.toContain("Put it online");
   });
 
   it("offers bringing a WordPress site to a new site, one with only its first version", async () => {

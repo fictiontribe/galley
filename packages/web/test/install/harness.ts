@@ -261,3 +261,14 @@ export async function submit(element: Element | null): Promise<void> {
     form.requestSubmit();
   });
 }
+
+/** For `handlers`: the mock's sites as ones whose address isn't known yet, so not online. */
+export function withoutAddress(handlers: Record<string, (request: any) => unknown>): Record<string, (request: any) => unknown> {
+  return {
+    ...handlers,
+    "GET /api/sites/:siteId": async (request: unknown) => {
+      const detail = (await handlers["GET /api/sites/:siteId"]!(request)) as { model: object };
+      return { ...detail, model: { ...detail.model, urls: {} } };
+    },
+  };
+}

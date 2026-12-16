@@ -70,6 +70,18 @@ describe("section summaries", () => {
     expect(itemSummary("A plain item", undefined)).toBe("A plain item");
   });
 
+  it("uses the text inside a section that has none of its own", () => {
+    const button = { ...str("button"), type: "object" as const, fields: [str("label"), str("link")] };
+    const buttons = { ...str("buttons"), type: "list" as const, of: button };
+    const images = { ...str("images"), type: "list" as const, of: { ...str("image"), type: "image" as const } };
+
+    expect(itemSummary({ type: "buttons", buttons: [{ label: "" }, { label: "Email us", link: "/contact" }] }, [buttons])).toBe("Email us");
+    expect(itemSummary({ type: "cta", button: { label: "Book a call" } }, [button])).toBe("Book a call");
+    expect(itemSummary({ type: "buttons", buttons: [] }, [buttons])).toBe("");
+    // An image's address says nothing about the section.
+    expect(itemSummary({ type: "gallery", images: ["/media/a.jpg"] }, [images])).toBe("");
+  });
+
   it("makes one plain line", () => {
     expect(plainLine("A [link](/x/) and\n\n**bold**")).toBe("A link and bold");
     expect(plainLine("word ".repeat(40), 20).endsWith("…")).toBe(true);

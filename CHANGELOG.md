@@ -23,6 +23,11 @@ entry says how.
 - Putting an editor online on Fly.io no longer stops at the first step. Galley
   sent the app's name twice, and Fly.io refuses that (“name and app_name params
   conflict”), so nothing was created.
+- Site home no longer offers to put a site online that already is: one that
+  publishes to a code host and whose address is known. The Online screen still
+  has it.
+- A folded section with no text of its own, such as a row of buttons, shows the
+  first text inside it instead of “Empty”.
 
 ## 0.5.3 — 2026-12-16
 
