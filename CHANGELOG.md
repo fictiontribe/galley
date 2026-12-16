@@ -22,27 +22,37 @@ entry says how.
   changes and show under their release, and Publish and Discard leave them
   alone until it goes live. A file edited since is marked “Changed since it
   was scheduled”. The release goes live as it was when it was scheduled, and
-  the later edit waits for the next publish.
+  the later edit waits for the next publish. An assistant's `get_changes`
+  lists these files apart, each with its release's time and whether it
+  changed since.
 - **Put back in Proof is now Unschedule, and it writes no file.** The
   release's changes, with any edits made since, stay waiting in Proof as
   they are.
 - **Plugins judge a scheduled release as it was scheduled.** `beforePublish`
-  gets the release's own files, and `ctx.site` reads them as the release has
-  them, not as they are now. A refusal fails the release with the plugin's
-  sentence.
+  gets the release's own files. There, and in `afterPublish` once the
+  release is live, `ctx.site`'s `readFile`, `readEntry`, `diff`, `changes`
+  and `pendingPaths` answer from the release. Its other reads, such as
+  `validate`, `listEntries` and `readConfig`, read the files as they are now.
+  A refusal fails the release with the plugin's sentence.
 - **On a site that sends changes for review, a scheduled release's pull
   request is made from its files as they were scheduled.** An edit made
-  since stays waiting in Proof.
+  since stays waiting in Proof. An assistant's `list_schedules` shows its
+  pull request and details.
 - **A scheduled release is recorded without the site's own commit hooks or
   commit signing**, since it no longer goes through the site's copy. Pushing
   it still runs the pre-push hook.
 - **Scheduled releases are saved in a new format.** This version upgrades a
   site's releases the first time it starts, runs `galley schedule --run-due`,
-  or changes one of them. Their files come back to Proof, under Scheduled. A
-  release whose files were edited after it was scheduled fails, with the
-  reason, so the edit isn't written over. `galley schedule --list` reads
-  releases as they are and changes nothing. Once upgraded, an earlier version
-  of Galley can't read them.
+  or changes one of them. A release still waiting has its files back in Proof,
+  under Scheduled. It fails instead, with the reason, when a file of it was
+  edited after it was scheduled, so the edit isn't written over, or when a
+  release due before it changes the same file. A failed release that wasn't
+  published, whether it failed before or now, has the files nobody edited back
+  in Proof as pending changes, unless a release still waiting has the same
+  file. A release whose files can't be read fails and can't run, and
+  Unschedule still works on it. `galley schedule --list` reads releases as
+  they are and changes nothing. Once upgraded, an earlier version of Galley
+  can't read them.
 - **Older editors and assistants can still schedule and unschedule.** The
   server and the MCP tools accept `holdOutOfWorkingTree` and `restoreToProof`
   and ignore them.
@@ -65,9 +75,12 @@ entry says how.
   can't be rescheduled or unscheduled.
 - **A scheduled release cut short by a crash or a restart no longer stays
   "publishing" for ever with every action hidden.** When the server starts
-  again it shows as failed, with Try again. One that
-  `galley schedule --run-due` was taking live when it stopped is settled at
-  the running server's next check.
+  again it shows as failed, with Try again. One left going live by a process
+  that stopped, such as `galley schedule --run-due`, is settled at the
+  running server's next check. When that process ran on another machine, or
+  its process id now belongs to another process, the release is settled 15
+  minutes after it started going live. A release whose run fails part way is
+  recorded as failed, not left going live.
 - **Two scheduled releases saved at the same moment are both kept.** One of
   them could vanish when `galley schedule --run-due` and the server, or two
   people, changed a site's releases together.

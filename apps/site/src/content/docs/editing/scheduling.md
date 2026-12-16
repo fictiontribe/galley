@@ -34,7 +34,9 @@ Upcoming scheduled releases appear in a **Scheduled** section on both **Proof** 
 - **Reschedule** opens a dialog to pick a new future date and time.
 - **Unschedule** cancels the release. No file is written: its changes, with any edits you made since, wait in Proof as ordinary changes.
 
-A release that couldn't be published shows **Failed**, with the reason under it, and its first button reads **Try again**. If the changes were published but the deploy after them failed, the release shows **Not live yet**. Its changes are in Version history, but the live site wasn't updated. **Try again** then runs only the deploy, and the release can't be rescheduled or unscheduled. A release that was publishing when the editor stopped or restarted shows as failed too, ready to try again. If its changes had already been published, it shows as published instead, or as **Not live yet** when it was still to be deployed.
+A release that couldn't be published shows **Failed**, with the reason under it, and its first button reads **Try again**. If the changes were published but the deploy after them failed, the release shows **Not live yet**. Its changes are in Version history, but the live site wasn't updated. **Try again** then runs only the deploy, and the release can't be rescheduled or unscheduled.
+
+A release that was going live when the editor stopped shows as failed too, ready to try again. A running editor settles it at its next check, and one that starts again does so as it starts. If its changes had already been published, it shows as published instead, or as **Not live yet** when it was still to be deployed. When it was going live on another computer, the release is settled 15 minutes after it started.
 
 ## How due releases publish
 
