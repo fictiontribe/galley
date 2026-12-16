@@ -5,6 +5,8 @@ import { commitVersion, landVersion, prepareVersion, type CommitVersionInput, ty
 import { git } from "../../src/workspace/git";
 import { createWorkspace } from "../../src/workspace/index";
 import { history, type RepoHost } from "../../src/workspace/publish";
+import { BUILD_MODE_REFUSAL, SITE_SETTINGS_REFUSAL, withCaller } from "../../src/install/caller";
+import { englishOf } from "../../src/messages/said";
 import { addBareRemote, cleanupAll, makeRepo, PUBLISH, sh, tempDir, WRITABLE, writeTree } from "./helpers";
 
 /** Real git processes one after another; see publish.test.ts. */
@@ -477,6 +479,32 @@ describe("Workspace.commitVersion", GIT_HEAVY, () => {
       expect(await ws.commitVersion(version([put(root, "src/content/post.md", "approved\n")]), PUBLISH)).toMatchObject({ ok: true, pushed: true });
       expect(ws.statusOf("src/content/post.md")).toBe("clean");
       expect(events).toEqual([[["src/content/post.md"], "publish"]]);
+    } finally {
+      await ws.dispose();
+    }
+  });
+
+  it("refuses, as a write would, a file the caller may not change, and moves nothing", async () => {
+    const root = makeRepo({ "src/content/post.md": "old\n", ".github/workflows/deploy.yml": "on: push\n", "galley.config.json": "{}\n" });
+    const ws = await createWorkspace(root, { writable: () => WRITABLE, author: () => AUTHOR, watch: false });
+    const head = sh(root, "rev-parse", "HEAD");
+    const noPush = { ...PUBLISH, push: false };
+    const contributor = { accountId: "co", role: "contributor" } as const;
+    const editor = { accountId: "ed", role: "editor" } as const;
+    const workflow = put(root, ".github/workflows/deploy.yml", "on: pull_request\n");
+
+    try {
+      for (const path of [".env.production", "package-lock.json", ".husky/pre-commit"]) {
+        await expect.soft(ws.commitVersion(version([put(root, path, "x\n")]), noPush), path).rejects.toMatchObject({ code: "forbidden" });
+      }
+      await expect.soft(withCaller(contributor, () => ws.commitVersion(version([workflow]), noPush))).rejects.toMatchObject({ code: "forbidden", message: englishOf(BUILD_MODE_REFUSAL) });
+      await expect.soft(withCaller(editor, () => ws.commitVersion(version([put(root, "galley.config.json", "{ \"x\": 1 }\n")]), noPush))).rejects.toMatchObject({
+        code: "forbidden",
+        message: englishOf(SITE_SETTINGS_REFUSAL),
+      });
+      expect(sh(root, "rev-parse", "HEAD")).toBe(head);
+      expect(await withCaller(contributor, () => ws.commitVersion(version([put(root, "src/content/post.md", "approved\n")]), noPush))).toMatchObject({ ok: true });
+      expect(await withCaller(editor, () => ws.commitVersion(version([workflow]), noPush))).toMatchObject({ ok: true });
     } finally {
       await ws.dispose();
     }

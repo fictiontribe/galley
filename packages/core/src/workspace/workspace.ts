@@ -114,7 +114,13 @@ export interface Workspace {
     config: PublishConfig,
     describe?: (files: string[]) => Promise<string> | string
   ): Promise<PublishResult>;
-  /** Put an approved version's bytes live, leaving the working copy as it is (workspace/commit-version.ts). */
+  /**
+   * Put an approved version's bytes live, leaving the working copy as it is
+   * (workspace/commit-version.ts). Throws "forbidden", as a write does, for a
+   * file the caller may not change: the deny-list, the settings file below
+   * the settings level, and below build level a path outside the
+   * content-writable ones.
+   */
   commitVersion(input: versions.CommitVersionInput, config: PublishConfig): Promise<versions.CommitVersionResult>;
   history(limit?: number): Promise<HistoryEntry[]>;
   revert(commit: string, config: PublishConfig): Promise<PublishResult>;
@@ -497,6 +503,28 @@ export async function createWorkspace(rootInput: string, options: WorkspaceOptio
     return resolved;
   }
 
+  /**
+   * Who may put a version's files live, decided as a write and a discard
+   * decide it, before anything is built: never a file on the deny-list, the
+   * settings file only at the settings level, and below build level only the
+   * content-writable paths.
+   */
+  function guardVersion(files: versions.VersionFile[]): void {
+    const paths = files.map((file) => normalizeRepoPath(file.path));
+
+    for (const path of paths) {
+      const denied = deniedReason(path, "build");
+
+      if (denied) throw new GalleyError("forbidden", denied, path);
+    }
+    if (paths.some(isSiteSettingsPath)) requireSiteSettings();
+    if (!callerMay(BUILD_MODE_LEVEL)) {
+      const writable = options.writable();
+
+      if (paths.some((path) => writeRefusal(path, writable, "content") !== null)) requireBuildMode();
+    }
+  }
+
   /** Containment and the hard deny-list only — for `system` writes. */
   function guardSystem(path: string): ResolvedPath {
     const resolved = resolve(path);
@@ -856,7 +884,8 @@ export async function createWorkspace(rootInput: string, options: WorkspaceOptio
       return gitAction(() => lock(() => quietGit(() => publishing.publish(host, request, config, describe))));
     },
 
-    commitVersion(input, config) {
+    async commitVersion(input, config) {
+      guardVersion(input.files);
       return gitAction(() => lock(() => quietGit(() => versions.commitVersion(host, config, input))));
     },
 
