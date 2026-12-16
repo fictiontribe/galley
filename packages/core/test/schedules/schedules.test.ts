@@ -9,7 +9,7 @@ import { GalleyError } from "../../src/errors";
 import { asEngine, SITE_SETTINGS_REFUSAL, withCaller } from "../../src/install/caller";
 import { pidSpace } from "../../src/install/lock";
 import { ROLE_REFUSAL } from "../../src/install/route-access";
-import { createEventBus, createSiteService } from "../../src/site";
+import { createEventBus, createSiteService, type SiteHooks } from "../../src/site";
 import { createScheduleService, createScheduleStore, heldIn, isEntryLiveAt, normalizeFutureSchedule, parsePublishAt, releaseTime, renderScheduleWorkflow, type ScheduledRelease, type ScheduleStore } from "../../src/schedules";
 import { releasesOf, RELEASES } from "../../src/site/releases";
 import { withAccountAuthor } from "../../src/workspace/author";
@@ -23,7 +23,7 @@ afterEach(() => {
 });
 
 /** `sendsForReview`: the site sends its changes for review, to a code host that is a bare repository here, under a GitLab address. */
-async function makeSite(options: { sendsForReview?: boolean } = {}) {
+async function makeSite(options: { sendsForReview?: boolean; hooks?: SiteHooks } = {}) {
   const tmp = realpathSync(mkdtempSync(join(tmpdir(), "galley-sched-core-")));
   dirs.push(tmp);
   const root = join(tmp, "site");
@@ -52,7 +52,7 @@ async function makeSite(options: { sendsForReview?: boolean } = {}) {
   }
 
   const events = createEventBus();
-  const site = await createSiteService(root, { id: "site-sched", events, overlayScript: () => "", author: async () => null, watch: false, held: heldIn(createScheduleStore(home), "site-sched") });
+  const site = await createSiteService(root, { id: "site-sched", events, overlayScript: () => "", author: async () => null, watch: false, held: heldIn(createScheduleStore(home), "site-sched"), ...(options.hooks ? { hooks: options.hooks } : {}) });
 
   return { tmp, root, home, bare, site, events, git };
 }
@@ -560,6 +560,44 @@ describe("ScheduleService", () => {
       expect(readFileSync(join(root, other), "utf8")).toBe(otherOriginal);
       expect(readFileSync(join(root, held), "utf8")).toBe(later);
       expect(after.held).toMatchObject([{ path: held, changed: true }]);
+    } finally {
+      await site.dispose();
+    }
+  });
+
+  it("discard all never shows a held path to discard guards or as discarded", async () => {
+    const held = "src/content/pages/about.md";
+    const other = "src/content/pages/contact.md";
+    const guarded: string[][] = [];
+    const noticed: string[][] = [];
+    const { root, home, site } = await makeSite({
+      hooks: {
+        beforeDiscard: ({ paths }) => {
+          guarded.push(paths);
+          return paths.includes(held) ? "A scheduled file can't be discarded." : null;
+        },
+        onActivity: (notice) => {
+          if (notice.kind === "discard") noticed.push(notice.paths ?? []);
+        },
+      },
+    });
+
+    try {
+      const otherOriginal = readFileSync(join(root, other), "utf8");
+      const later = `${readFileSync(join(root, held), "utf8")}\nA later edit.\n`;
+
+      writeFileSync(join(root, held), `${readFileSync(join(root, held), "utf8")}\nScheduled copy.\n`, "utf8");
+      await createScheduleService({ home, now: () => new Date("2026-12-01T12:00:00.000Z") }).create(site, { paths: [held], scheduledAt: "2026-12-02T12:00:00.000Z" });
+      writeFileSync(join(root, held), later, "utf8");
+      writeFileSync(join(root, other), `${otherOriginal}\nPending.\n`, "utf8");
+      // As Proof has them when the person presses Discard all.
+      expect((await site.changes()).files.map((file) => file.path)).toEqual([other]);
+      await site.discard();
+
+      expect(readFileSync(join(root, other), "utf8")).toBe(otherOriginal);
+      expect(readFileSync(join(root, held), "utf8")).toBe(later);
+      expect(guarded).toEqual([[other]]);
+      expect(noticed).toEqual([[other], [other]]);
     } finally {
       await site.dispose();
     }

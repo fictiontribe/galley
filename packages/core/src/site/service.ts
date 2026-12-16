@@ -1429,7 +1429,9 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
 
     async discard(paths) {
       const actor = actorNow();
-      const targets = paths ? [...new Set(paths.map((p) => normalizeRepoPath(p)))] : workspace.pendingPaths();
+      // Discarding everything leaves held paths alone, so neither a guard nor an observer is told of them.
+      const held = paths || !deps.held ? null : await deps.held();
+      const targets = paths ? [...new Set(paths.map((p) => normalizeRepoPath(p)))] : workspace.pendingPaths().filter((path) => !held?.has(path));
 
       if (deps.hooks?.beforeDiscard && targets.length > 0) {
         const refusal = await deps.hooks.beforeDiscard({ siteId: deps.id, paths: targets, actor });
