@@ -14,7 +14,7 @@ import { english, GalleyError } from "@galley/core";
 import { OFFICE_TYPES } from "@galley/core/office-files";
 import { notReadReason } from "@galley/core/workspace";
 import { buildSiteCard, loadInstructionFiles, READ_ONLY, type ToolEffect } from "@galley/core/ai";
-import type { ScheduledRelease, ScheduleService } from "@galley/core/schedules";
+import { alreadyScheduled, type ScheduledRelease, type ScheduleService } from "@galley/core/schedules";
 import type { AgentMode, ChangeSet, Field, FileChange, JsonValue, PublishResult, SiteModel, SiteService, SourceLocation } from "@galley/core/types";
 
 export interface HarnessContext {
@@ -742,7 +742,10 @@ const schedulePublish: HarnessTool = {
     }
     const changes = await ctx.site.changes();
     const paths = input.paths as string[] | undefined;
+    // In a release already: not listed in `files`, and refused with that release's time.
+    const taken = changes.held?.find((held) => paths?.includes(held.path));
 
+    if (taken) throw new GalleyError("conflict", alreadyScheduled(taken.path, taken));
     if (changes.files.length === 0) return refusal("There's nothing waiting to be published.");
     if (paths) {
       const unknown = paths.filter((path) => !changes.files.some((file) => file.path === path));

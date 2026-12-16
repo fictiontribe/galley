@@ -746,6 +746,10 @@ describe("scheduled publishing over MCP", () => {
     expect(sched.files[0].contentBase64).toBeUndefined();
     // Left in place, held by the release.
     expect(git(root, "status", "--porcelain").trim()).toBe("M src/content/pages/about.md");
+    const again = await callTool(client, "schedule_publish", { scheduledAt: future, paths: ["src/content/pages/about.md"] });
+
+    expect(again.isError).toBe(true);
+    expect(again.text).toMatch(/^about\.md is already in a release scheduled for .+\. Unschedule that release first, or publish it now\.$/);
 
     const listed = (await callTool(client, "list_schedules", { state: "scheduled" })).json();
 

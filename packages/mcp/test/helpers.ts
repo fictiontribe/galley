@@ -14,6 +14,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { createImageService, createSettingsService } from "@galley/core/ai";
 import { PRODUCT } from "@galley/core/brand";
+import { createScheduleStore, heldIn } from "@galley/core/schedules";
 import { createSiteService } from "@galley/core/site";
 import type { EventBus, ServerEvent, SiteService } from "@galley/core/types";
 import { createMcpServer, singleSite, type McpServerOptions } from "../src/index";
@@ -106,6 +107,8 @@ export async function openEngine(root: string, options: { watch?: boolean } = {}
     overlayScript: () => "",
     author: () => ({ name: "Test Editor", email: "editor@example.com" }),
     watch: options.watch ?? false,
+    // What the releases the server keeps in `home` hold, as a real site reads it.
+    held: heldIn(createScheduleStore(home), "test-site"),
   });
 
   return { site, events, home, images, settings };
