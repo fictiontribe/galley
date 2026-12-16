@@ -326,6 +326,23 @@ describe("reconciling a site's workflow", () => {
   });
 });
 
+describe("temp files a write left", () => {
+  it("are removed by reconcile from both folders once an hour old, and kept while fresh", async () => {
+    const { paths, store } = setup();
+
+    await store.putVersion(SITE, files(["a.md", "draft"]));
+    await store.update(SITE, entry("a.md"), () => record("a.md"));
+    const old = [join(paths.dir, "entries.json.left-old.tmp"), join(paths.versions, `${HEX}.json.left-old.tmp`)];
+    const fresh = [join(paths.dir, "entries.json.left-new.tmp"), join(paths.versions, `${HEX}.json.left-new.tmp`)];
+
+    for (const file of [...old, ...fresh]) writeFileSync(file, "{");
+    for (const file of old) age(file, 2);
+    expect(await store.reconcile(SITE)).toEqual({ dropped: [], deleted: [] });
+    expect(old.filter((file) => existsSync(file))).toEqual([]);
+    expect(fresh.filter((file) => existsSync(file))).toEqual(fresh);
+  });
+});
+
 describe("a site's saved versions", () => {
   it("are stored once under their content's id, whatever order the files came in, and read back", async () => {
     const { paths, store } = setup();

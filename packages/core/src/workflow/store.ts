@@ -19,7 +19,9 @@
  * Reconcile runs once a site, the first time a store is asked about it, and
  * whenever it is called. It drops the record of an entry whose file is gone
  * when nothing on it is open, and deletes the version files that no record
- * and no set-aside records file points at. Running it again changes nothing.
+ * and no set-aside records file points at. It also removes the temp files an
+ * hour old that a write left when it stopped half-way. Running it again
+ * changes nothing.
  */
 import { createHash, randomUUID } from "node:crypto";
 import { chmod, mkdir, readdir, readFile, rename, rm, stat, utimes, writeFile } from "node:fs/promises";
@@ -34,7 +36,7 @@ import { readLayout, type Layouts } from "./layout";
 import { workflowPaths, type WorkflowPaths } from "./paths";
 import { parseEntryKey, parseIsoDate, parseIsoTime, parsePersonId, parseReviewLinkId, parseVersionId, type EntryKey, type VersionId, type WorkflowRecord } from "./types";
 
-/** A version this new is kept even with no record pointing at it: putVersion runs before the update that points at it. */
+/** A version this new is kept even with no record pointing at it: putVersion runs before the update that points at it. So is a temp file this new. */
 const FRESH_MS = 60 * 60 * 1000;
 
 function branded<T>(parse: (value: unknown) => T | null) {
@@ -175,8 +177,13 @@ async function folder(dir: string): Promise<void> {
 async function writeWhole(file: string, value: unknown): Promise<void> {
   const temp = `${file}.${randomUUID()}.tmp`;
 
-  await writeFile(temp, `${JSON.stringify(value)}\n`, { mode: 0o600 });
-  await rename(temp, file);
+  try {
+    await writeFile(temp, `${JSON.stringify(value)}\n`, { mode: 0o600 });
+    await rename(temp, file);
+  } catch (error) {
+    await rm(temp, { force: true });
+    throw error;
+  }
 }
 
 async function setAside(file: string, unreadable: (name: string) => Said): Promise<GalleyError> {
@@ -289,6 +296,17 @@ export function createWorkflowStore({ home, entryExists }: WorkflowStoreOptions)
     return deleted;
   }
 
+  /** A write that stopped half-way, as in a crash, leaves its temp file. */
+  async function removeOldTemps(paths: WorkflowPaths): Promise<void> {
+    for (const dir of [paths.dir, paths.versions]) {
+      for (const name of await namesIn(dir)) {
+        const file = join(dir, name);
+
+        if (name.endsWith(".tmp") && Date.now() - (await stat(file)).mtimeMs >= FRESH_MS) await rm(file, { force: true });
+      }
+    }
+  }
+
   async function reconcile(siteId: string): Promise<Reconciled> {
     const paths = workflowPaths(home, siteId);
     const gone = new Set<EntryKey>();
@@ -300,6 +318,7 @@ export function createWorkflowStore({ home, entryExists }: WorkflowStoreOptions)
       }
     }
     return locked(siteId, async () => {
+      await removeOldTemps(paths);
       const records = await readRecords(paths);
 
       // Without entries.json there is no telling which versions a record points at.
