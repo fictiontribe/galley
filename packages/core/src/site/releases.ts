@@ -8,12 +8,15 @@
  * plugin's tool is offered it.
  */
 import { lstat } from "node:fs/promises";
+import { hashContent } from "../content/index";
 import { GalleyError, saidOf } from "../errors";
 import { speak } from "../messages/language";
 import { english, say } from "../messages/said";
 import type { HoldingRelease } from "../schedules/held";
-import type { ChangeSet, HeldChange, SiteService } from "../types";
-import { bytesId, headIds, workingIds } from "../workspace/commit-version";
+import type { ChangeSet, Entry, HeldChange, SiteService, SiteVersionResult, VersionCheck } from "../types";
+import { diffOf, readBaseBlobs, versionChanges, type ChangeEnricher, type VersionChange } from "../workspace/changes";
+import { bytesId, headIds, workingIds, type VersionFile } from "../workspace/commit-version";
+import { isBinary } from "../workspace/files";
 import type { Git } from "../workspace/git";
 import { normalizeRepoPath } from "../workspace/paths";
 import type { Workspace } from "../workspace/workspace";
@@ -106,4 +109,91 @@ export async function withHeld(changes: ChangeSet, held: () => Promise<Map<strin
     totals: { files: files.length, additions: files.reduce((sum, file) => sum + file.additions, 0), deletions: files.reduce((sum, file) => sum + file.deletions, 0) },
     held: listed,
   };
+}
+
+/** What judging a version needs of the site beyond its members: an entry read from text, and how Proof describes a change. */
+export interface VersionReading {
+  repo: Git;
+  /** The entry at `path` as `text` has it. Throws, as readEntry does, for a path that isn't an entry. */
+  entryOf: (path: string, text: string) => Promise<Entry>;
+  enrich: ChangeEnricher;
+}
+
+/**
+ * Hands `check` the site as the version has it and what putting the version
+ * live changes (its paths already live left out), and says what stopped it.
+ * Null when nothing did, or when the version changes nothing.
+ */
+export async function judgeVersion(site: SiteService, files: VersionFile[], check: VersionCheck, reading: VersionReading): Promise<Extract<SiteVersionResult, { reason: "stopped" }> | null> {
+  const { repo } = reading;
+  const info = await repo.info();
+  const paths = files.map((file) => normalizeRepoPath(file.path));
+  const [heads, befores, branch, head] = await Promise.all([headIds(repo, paths), info ? readBaseBlobs(repo, info, paths) : new Map<string, Buffer | null>(), repo.currentBranch(), repo.head()]);
+  const version = new Map<string, VersionChange>();
+  const pending: VersionChange[] = [];
+
+  for (const [at, file] of files.entries()) {
+    const path = paths[at]!;
+    const after = "deleted" in file ? null : file.bytes;
+    const change: VersionChange = { path, before: befores.get(path) ?? null, after };
+
+    version.set(path, change);
+    if ((heads.get(path) ?? null) !== (after ? await bytesId(repo, path, after) : null)) pending.push(change);
+  }
+  if (pending.length === 0) return null;
+  const changes = await versionChanges({ branch: branch ?? "", baseCommit: head }, pending, reading.enrich);
+  const verdict = await check(versionView(site, version, changes, reading.entryOf), changes);
+
+  return verdict ? { ok: false, reason: "stopped", ...verdict } : null;
+}
+
+const NO_FILE = say({ id: "ah1a8dzm", defaultMessage: "That file doesn't exist." });
+
+/** The site, read-only for what the version has: its files, entries, diffs and changes answer from the version; everything else is the site's own. */
+function versionView(site: SiteService, version: ReadonlyMap<string, VersionChange>, changes: ChangeSet, entryOf: VersionReading["entryOf"]): SiteService {
+  const inVersion = (path: string): VersionChange | undefined => {
+    try {
+      return version.get(normalizeRepoPath(path));
+    } catch {
+      return undefined;
+    }
+  };
+  const after = (change: VersionChange): Uint8Array => {
+    if (!change.after) throw new GalleyError("not-found", NO_FILE, change.path);
+    return change.after;
+  };
+  const own: Partial<SiteService> = {
+    async readFile(path) {
+      const change = inVersion(path);
+
+      if (!change) return site.readFile(path);
+      const bytes = after(change);
+
+      if (isBinary(bytes)) {
+        throw new GalleyError("invalid", say({ id: "xdi1d1bl", defaultMessage: "This file isn't text (it may be an image or another kind of file), so it can't be opened here." }), change.path);
+      }
+      return { path: change.path, content: Buffer.from(bytes).toString("utf8"), hash: hashContent(bytes), binary: false };
+    },
+    async readEntry(path) {
+      const change = inVersion(path);
+
+      return change ? entryOf(change.path, Buffer.from(after(change)).toString("utf8")) : site.readEntry(path);
+    },
+    async diff(path) {
+      const change = inVersion(path);
+
+      return change ? diffOf(change.path, change.before, change.after) : site.diff(path);
+    },
+    changes: async () => changes,
+    pendingPaths: () => changes.files.map((file) => file.path),
+  };
+
+  return new Proxy(site, {
+    get(target, property, receiver) {
+      if (typeof property === "string" && Object.hasOwn(own, property)) return own[property as keyof SiteService];
+      const value = Reflect.get(target, property, receiver) as unknown;
+
+      return typeof value === "function" ? (value as (...args: unknown[]) => unknown).bind(target) : value;
+    },
+  });
 }

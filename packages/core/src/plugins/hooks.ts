@@ -4,10 +4,16 @@
  * MCP endpoint — publishes through `beforePublish` / `afterPublish`, and
  * loads the plugins its own config names. Nothing below SiteService changes.
  */
-import type { PublishCheck, PublishRequest, PublishResult, SiteRegistry, SiteService } from "../types";
+import type { PublishCheck, PublishRequest, PublishResult, PublishWarning, SiteRegistry, SiteService, SiteVersionResult } from "../types";
+import { asPublishResult, type VersionRequest } from "../workspace/commit-version";
 import type { PluginRegistry } from "./registry";
 import { ensureSitePlugins } from "./site";
 import { outsideAnyPerson } from "../install/caller";
+
+/** A plugin's refusal as the publish it stopped reports it. */
+function stoppedBy(refusal: PublishWarning): { sentence: string; detail: string } {
+  return { sentence: `${refusal.plugin} stopped this publish: ${refusal.message}`, detail: `beforePublish refused (${refusal.plugin})` };
+}
 
 /** The changes a publish would include: everything pending, or the paths asked for. */
 async function pendingFor(site: SiteService, request: PublishRequest) {
@@ -55,7 +61,9 @@ export function withSiteHooks(site: SiteService, plugins: PluginRegistry, option
           const { refusal, warnings } = await plugins.checkPublish(target, await pendingFor(target, request), { stopAtRefusal: true });
 
           if (refusal) {
-            return { ok: false, files: [], pushed: false, error: `${refusal.plugin} stopped this publish: ${refusal.message}`, detail: `beforePublish refused (${refusal.plugin})` };
+            const { sentence, detail } = stoppedBy(refusal);
+
+            return { ok: false, files: [], pushed: false, error: sentence, detail };
           }
           const result = await target.publish(request);
 
@@ -63,6 +71,21 @@ export function withSiteHooks(site: SiteService, plugins: PluginRegistry, option
           if (result.ok) void plugins.afterPublish(target, result);
           // Warnings never stop a publish; they travel with the result so the person reads them in the outcome too.
           return warnings.length ? { ...result, warnings } : result;
+        };
+      }
+      if (property === "publishVersion") {
+        // A scheduled release: judged as the version it puts live, never the working files. Its warnings have no one to read them.
+        return async (request: VersionRequest): Promise<SiteVersionResult> => {
+          await load();
+          const result = await target.publishVersion(request, async (view, changes) => {
+            const { refusal } = await plugins.checkPublish(view, changes, { stopAtRefusal: true });
+
+            return refusal ? stoppedBy(refusal) : null;
+          });
+
+          // An unchanged version published nothing, so nothing runs after it.
+          if (result.ok && !result.unchanged) void plugins.afterPublish(target, asPublishResult(result));
+          return result;
         };
       }
       if (property === "refresh") {

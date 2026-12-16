@@ -890,6 +890,16 @@ export interface PublishCheck {
   refusal: PublishWarning | null;
 }
 
+/**
+ * What stops a version going live, in words for the person and for
+ * "Technical details"; null when nothing does. `view` is the site as the
+ * version has it, read-only; `changes` what putting it live changes.
+ */
+export type VersionCheck = (view: SiteService, changes: ChangeSet) => Promise<{ sentence: string; detail: string } | null>;
+
+/** A version put live, or why not: `stopped` when a check stopped it, before anything was built. */
+export type SiteVersionResult = import("./workspace/commit-version").CommitVersionResult | { ok: false; reason: "stopped"; sentence: string; detail: string };
+
 export interface HistoryEntry {
   commit: string;
   shortCommit: string;
@@ -2364,9 +2374,10 @@ export interface SiteService {
    * `author` the version names, as Publish records a person. With `follow`,
    * a working file still at the version's base is brought up to it. What runs
    * after a publish (deploying, the media store) runs when it published
-   * something. A scheduled release goes live through here.
+   * something. A scheduled release goes live through here. `check` judges
+   * the version first, with no lock held.
    */
-  publishVersion(request: import("./workspace/commit-version").VersionRequest): Promise<import("./workspace/commit-version").CommitVersionResult>;
+  publishVersion(request: import("./workspace/commit-version").VersionRequest, check?: VersionCheck): Promise<SiteVersionResult>;
   /**
    * Send versions that were published on this computer but have not reached
    * the remote yet (a publish whose push failed). `ok: true, pushed: false`

@@ -442,6 +442,7 @@
     "message": "That file doesn't exist.",
     "files": [
       "../server/src/routes.ts",
+      "src/site/releases.ts",
       "src/workspace/workspace.ts"
     ]
   },
@@ -19121,6 +19122,7 @@
   "xdi1d1bl": {
     "message": "This file isn't text (it may be an image or another kind of file), so it can't be opened here.",
     "files": [
+      "src/site/releases.ts",
       "src/site/service.ts"
     ]
   },

@@ -10,9 +10,9 @@ import { PRODUCT } from "../brand";
 import { GalleyError, saidOf } from "../errors";
 import { currentCaller, isSiteSettingsPath, requireLevel, requireSiteSettings } from "../install/caller";
 import { releasesOf, type SealedFile } from "../site/releases";
-import type { EventBus, SettingsService, SiteRegistry, SiteService } from "../types";
+import type { EventBus, SettingsService, SiteRegistry, SiteService, SiteVersionResult } from "../types";
 import { currentAccountAuthor } from "../workspace/author";
-import type { CommitVersionResult, VersionFile } from "../workspace/commit-version";
+import type { VersionFile } from "../workspace/commit-version";
 import { guardVersionPaths } from "../workspace/policy";
 import { normalizeFutureSchedule } from "./dates";
 import { alreadyScheduled, holdRefusal } from "./held";
@@ -246,7 +246,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
   async function takeLive(site: SiteService, schedule: ScheduledRelease, runOptions?: ScheduleRunOptions): Promise<ScheduledRelease> {
     if (schedule.failedStep === "deploy") return deploy(site, schedule.id, true);
     const guard = runOptions?.canPublish ?? options.canPublishSchedule;
-    let result: CommitVersionResult;
+    let result: SiteVersionResult;
 
     try {
       const verdict = guard ? await guard(schedule) : true;

@@ -267,9 +267,9 @@ export interface ChangeContext {
   head: string | null;
 }
 
-function textOrNull(bytes: Buffer | null): string | null {
+function textOrNull(bytes: Uint8Array | null): string | null {
   if (!bytes || bytes.length > MAX_ENRICH_BYTES || isBinary(bytes)) return null;
-  return bytes.toString("utf8");
+  return Buffer.from(bytes).toString("utf8");
 }
 
 export async function buildChangeSet(
@@ -340,6 +340,44 @@ export async function buildChangeSet(
   };
 }
 
+/** One file of a version not live yet: what the published version has there (`before`) and what the version puts there (`after`), null where there is no file. */
+export interface VersionChange {
+  path: string;
+  before: Uint8Array | null;
+  after: Uint8Array | null;
+}
+
+/** The change set putting these files live makes, described as Proof describes pending files. */
+export async function versionChanges(base: Pick<ChangeSet, "branch" | "baseCommit">, files: VersionChange[], enrich?: ChangeEnricher): Promise<ChangeSet> {
+  const out: FileChange[] = [];
+
+  for (const { path, before, after } of [...files].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))) {
+    const status: PendingStatus = !before ? "added" : !after ? "deleted" : "modified";
+    const binary = (before ? isBinary(before) : false) || (after ? isBinary(after) : false);
+    const lines = binary ? [] : computeHunks(before ? Buffer.from(before).toString("utf8") : "", after ? Buffer.from(after).toString("utf8") : "").flatMap((hunk) => hunk.lines);
+    let change: FileChange = {
+      path,
+      status,
+      kind: classifyKind(path),
+      binary,
+      additions: lines.filter((line) => line.type === "add").length,
+      deletions: lines.filter((line) => line.type === "del").length,
+      summary: defaultSummary(status, path),
+      summaryInline: defaultSummary(status, path, "inline"),
+    };
+    const media = after ? imageFacts(path, after) : null;
+
+    if (media) change.media = media;
+    if (enrich) change = { ...change, ...(await enrich(change, binary ? null : textOrNull(before), binary ? null : textOrNull(after))), path, status };
+    out.push(change);
+  }
+  return {
+    ...base,
+    files: out,
+    totals: { files: out.length, additions: out.reduce((sum, f) => sum + f.additions, 0), deletions: out.reduce((sum, f) => sum + f.deletions, 0) },
+  };
+}
+
 // ─────────────────────────────────────────────────────────────── diff
 
 /**
@@ -385,6 +423,11 @@ export async function buildDiff(context: ChangeContext, path: string): Promise<F
   const before = context.head ? await readBaseBlob(context.repo, context.info, path) : null;
   const after = await readIfExists(join(context.root, ...path.split("/")));
 
+  return diffOf(path, before, after);
+}
+
+/** One file's diff, from what the published version has (`before`) to `after`; null where there is no file. */
+export function diffOf(path: string, before: Uint8Array | null, after: Uint8Array | null): FileDiff {
   if (!before && !after) {
     throw new GalleyError("not-found", say({ id: "iejxr6vo", defaultMessage: "That file doesn't exist, so there's nothing to compare." }), path);
   }
@@ -393,8 +436,8 @@ export async function buildDiff(context: ChangeContext, path: string): Promise<F
   const binary = (before ? isBinary(before) : false) || (after ? isBinary(after) : false);
 
   if (binary || tooLarge) return { path, status, binary: true, before: null, after: null, hunks: [] };
-  const beforeText = before ? before.toString("utf8") : null;
-  const afterText = after ? after.toString("utf8") : null;
+  const beforeText = before ? Buffer.from(before).toString("utf8") : null;
+  const afterText = after ? Buffer.from(after).toString("utf8") : null;
 
   return {
     path,

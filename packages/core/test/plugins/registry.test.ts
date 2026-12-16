@@ -19,6 +19,7 @@ import {
   type GalleyPlugin,
   type PluginRegistry,
 } from "../../src/plugins/index";
+import { createScheduleService } from "../../src/schedules";
 import type { PublishResult } from "../../src/types";
 import { disposeAll, HOME, makeSite, openSite, tempDir } from "../site/helpers";
 
@@ -363,6 +364,86 @@ describe("hooks around a real publish", () => {
 
     expect(log).toContain("beforePublish failed: spell checker offline");
     expect(log).toContain("afterPublish failed: A plugin hook (galley-plugin-flaky) can read the site but not change it.");
+  });
+});
+
+describe("hooks around a scheduled release", () => {
+  async function scheduling(registry: PluginRegistry, onPublished?: (result: PublishResult) => void) {
+    const root = makeSite();
+    const { site } = await openSite(root, onPublished ? { onPublished } : {});
+    const clock = new Date("2026-12-01T12:00:00.000Z");
+    const schedules = createScheduleService({ home: tempDir("plugins-sched-"), now: () => clock });
+    const text = readFileSync(join(root, HOME), "utf8");
+
+    writeFileSync(join(root, HOME), `${text}\nScheduled line.\n`);
+    const hooked = withSiteHooks(site, registry);
+    const release = await schedules.create(hooked, { paths: [HOME], scheduledAt: "2026-12-02T12:00:00.000Z" });
+
+    writeFileSync(join(root, HOME), `${text}\nLater edit.\n`);
+    return { site: hooked, schedules, release };
+  }
+
+  it("beforePublish reads the release's entry, not the later edit", async () => {
+    const { registry } = registryIn();
+    const read: Array<string | null> = [];
+
+    registry.register(
+      definePlugin({
+        name: "galley-plugin-reader",
+        apiVersion: PLUGIN_API_VERSION,
+        hooks: {
+          async beforePublish(ctx, changes) {
+            for (const file of changes.files) read.push((await ctx.site.readEntry(file.path)).body);
+          },
+        },
+      }),
+      { source: "user" }
+    );
+    await registry.start();
+    const { site, schedules, release } = await scheduling(registry);
+
+    expect(await schedules.runNow(site, release.id)).toMatchObject({ state: "published" });
+    expect(read).toHaveLength(1);
+    expect(read[0]).toContain("Scheduled line.");
+    expect(read[0]).not.toContain("Later edit.");
+  });
+
+  it("a refusal fails the release with the plugin's sentence", async () => {
+    const { registry } = registryIn();
+
+    registry.register(
+      definePlugin({ name: "galley-plugin-guard", displayName: "Spelling guard", apiVersion: PLUGIN_API_VERSION, hooks: { beforePublish: () => ({ refuse: "“Teh” is spelled wrong on the home page." }) } }),
+      { source: "user" }
+    );
+    await registry.start();
+    const { site, schedules, release } = await scheduling(registry);
+    const before = (await site.history()).length;
+
+    expect(await schedules.runNow(site, release.id)).toMatchObject({ state: "failed", failedStep: "publish", error: "Spelling guard stopped this publish: “Teh” is spelled wrong on the home page." });
+    expect((await site.history()).length).toBe(before);
+  });
+
+  it("afterPublish and onPublished run once, and never for an unchanged version", async () => {
+    const { registry } = registryIn();
+    const after: PublishResult[] = [];
+    const published: PublishResult[] = [];
+
+    registry.register(definePlugin({ name: "galley-plugin-after", apiVersion: PLUGIN_API_VERSION, hooks: { afterPublish: (_ctx, result) => void after.push(result) } }), { source: "user" });
+    await registry.start();
+    const { site, schedules, release } = await scheduling(registry, (result) => published.push(result));
+    const live = await schedules.runNow(site, release.id);
+
+    await registry.settled();
+    expect(live).toMatchObject({ state: "published" });
+    expect(after).toMatchObject([{ ok: true, commit: live.commit, files: [HOME] }]);
+    expect(published).toMatchObject([{ ok: true, commit: live.commit }]);
+    const [file] = release.files;
+    const again = await site.publishVersion({ files: [{ path: HOME, base: file!.base ?? null, bytes: Buffer.from(file!.contentBase64 ?? "", "base64") }], message: "Again", author: { name: "Ed", email: "ed@example.com" } });
+
+    await registry.settled();
+    expect(again).toMatchObject({ ok: true, unchanged: true });
+    expect(after).toHaveLength(1);
+    expect(published).toHaveLength(1);
   });
 });
 

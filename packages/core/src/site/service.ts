@@ -92,7 +92,7 @@ import { currentScope, isSiteSettingsPath, outsideAnyPerson, requireBuildMode, r
 import type { AccountRole } from "../install/accounts";
 import { levelFor, SITE_METHOD_ACCESS, SITE_SETTINGS_RECORDS, siteMethodLevel, type GuardedSiteMethod } from "../install/route-access";
 import { applyRecord, RECORD_SETTINGS, type SettingsRecord } from "./settings-records";
-import { createReleases, RELEASES, withHeld } from "./releases";
+import { createReleases, judgeVersion, RELEASES, withHeld } from "./releases";
 import type { HoldingRelease } from "../schedules/held";
 import { asPublishResult } from "../workspace/commit-version";
 import { readOnly } from "./read-only";
@@ -101,7 +101,7 @@ import { shapesModel } from "./model-files";
 import { resolvePublishConfig, type PublishFacts } from "./publish-config";
 import { createKeyedLock, folderName, prettifyName } from "./util";
 import { isStoreAddress, type SiteMediaRouter } from "../media-storage/router";
-import { mayBeShown } from "../workspace/policy";
+import { guardVersionPaths, mayBeShown } from "../workspace/policy";
 import { english, say, type Said } from "../messages/said";
 import { inSharedLanguage, speak } from "../messages/language";
 
@@ -631,8 +631,9 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
     return { path: normalized, collection };
   }
 
-  async function entryFromText(path: string, raw: string): Promise<Entry> {
-    const info = await workspace.stat(path);
+  /** `onDisk`: `raw` is the working file's text, so the parse cache may keep it. Otherwise (a version's text) nothing is cached. */
+  async function entryFromText(path: string, raw: string, onDisk = true): Promise<Entry> {
+    const info = onDisk ? await workspace.stat(path) : null;
 
     // The parse cache keys on mtime and size; recording what we just wrote
     // makes the next listing skip a re-parse and never serve the old text.
@@ -1489,7 +1490,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
       }
     },
 
-    async publishVersion(request) {
+    async publishVersion(request, check) {
       const actor = actorNow();
       const paths = request.files.map((file) => file.path);
 
@@ -1502,6 +1503,13 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
         await enqueue(async () => {
           await refreshPublish();
         });
+        if (check) {
+          guardVersionPaths(paths.map((path) => normalizeRepoPath(path)), model.writable);
+          const reading = { repo: git(root), enrich: createEnricher(() => model), entryOf: (path: string, text: string) => entryFromText(requireCollection(path).path, text, false) };
+          const stopped = await judgeVersion(service, request.files, check, reading);
+
+          if (stopped) return (result = stopped);
+        }
         result = await workspace.commitVersion(request, model.publish);
         if (result.ok && !result.unchanged) afterPublish(asPublishResult(result));
         return result;
