@@ -3915,6 +3915,10 @@
     "message": "ИИ выключен для этого сайта.",
     "source": "33042c1f"
   },
+  "e9krrlur": {
+    "message": "Сначала главная",
+    "source": "805740cd"
+  },
   "ea1085z9": {
     "message": "Подключить {provider}?",
     "source": "dae85de7"

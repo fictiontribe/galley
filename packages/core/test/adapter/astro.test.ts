@@ -315,7 +315,7 @@ describe("Starlight", () => {
       ["docs", "src/content/docs", 2, "/{slug}/"],
       ["i18n", "src/content/i18n", 1, null],
     ]);
-    expect(docs.items.map((entry) => entry.url)).toEqual(["/guides/lamps/", "/"]);
+    expect(docs.items.map((entry) => entry.url)).toEqual(["/", "/guides/lamps/"]);
     expect(model.notes.some((note) => note.includes("custom loader"))).toBe(false);
   });
 

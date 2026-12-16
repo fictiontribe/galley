@@ -6873,6 +6873,13 @@
       "src/features/seo/VisibilityScreen.tsx"
     ]
   },
+  "e9krrlur": {
+    "message": "Home first",
+    "description": "Sort choice placing the homepage above the other pages, which follow alphabetically.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
+    ]
+  },
   "e9y05ns0": {
     "message": "Assistant service",
     "description": "Chip on a plugin's card in the Plugins screen's Directory: what it adds (an AI service the assistant can run on). Keep it short.",
