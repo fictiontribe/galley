@@ -1,17 +1,17 @@
 /**
  * First run, step 3: everything else on one screen — the publishing name and
  * email (needed; with accounts, only for what publishes with nobody signed
- * in), the live address and the assistant's key (both can wait).
+ * in), the live address and the assistant's service and key (both can wait).
  * Whatever whoever runs the server set is shown as set there, not editable.
  */
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useIntl } from "react-intl";
 import { api, errorShape } from "@/lib/api";
 import { message } from "@/lib/intl";
-import { useQuery } from "@/lib/query";
+import { setQueryData, useQuery } from "@/lib/query";
 import { keys } from "@/lib/sync";
 import { useAccount } from "@/lib/may";
-import { Badge, Button, Field, Input } from "@/ui";
+import { Badge, Button, Field, Input, SegmentedControl } from "@/ui";
 import { detailsProblems, detailsRequest, isFixed } from "../logic";
 import { Problem } from "../parts";
 import { StepHead, type StepProps } from "./head";
@@ -54,6 +54,10 @@ export const ACCOUNTS_PUBLISHING_LINE = message({
   defaultMessage: "What people publish here carries their own name. This one is for versions published with nobody signed in, by a script or an AI tool using this server’s access key.",
 });
 
+/** The other service the assistant can run on here, through the plugin that comes with the app, and the key it uses. */
+const GEMINI = "gemini";
+const ANTHROPIC = "anthropic";
+
 export function DetailsStep({ status, onStatus, heading }: StepProps) {
   const intl = useIntl();
   const siteId = status.site.id;
@@ -65,12 +69,28 @@ export function DetailsStep({ status, onStatus, heading }: StepProps) {
   const [email, setEmail] = useState(status.author?.email ?? account?.email ?? "");
   const [liveUrl, setLiveUrl] = useState(status.liveUrl ?? "");
   const [liveTouched, setLiveTouched] = useState(false);
-  const [key, setKey] = useState("");
-  const [replacingKey, setReplacingKey] = useState(false);
+  // Until it answers, and where Gemini isn't offered, the step asks for the Anthropic key alone.
+  const settings = useQuery(keys.settings(), () => api("GET /api/settings"));
+  const [chosen, setChosen] = useState<string | null>(null);
+  const [typed, setTyped] = useState<Record<string, string>>({});
+  const [replacing, setReplacing] = useState<string | null>(null);
   const [problems, setProblems] = useState<ReturnType<typeof detailsProblems>>({});
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const fixed = status.fixed;
+  const ai = settings.data?.ai;
+  const gemini = ai?.providers.find((provider) => provider.id === GEMINI);
+  const services = (ai?.providers ?? []).filter((provider) => provider.id === ANTHROPIC || provider.id === GEMINI).map((provider) => ({ value: provider.id, label: provider.label }));
+  // The one picked here, else the one in use; with only Gemini's key there, Gemini.
+  const service = !gemini ? ANTHROPIC : (chosen ?? (ai?.provider === GEMINI || (gemini.configured && !status.assistantKey) ? GEMINI : ANTHROPIC));
+  const onGemini = service === GEMINI;
+  const secret = onGemini ? "google" : "anthropic";
+  const key = (typed[service] ?? "").trim();
+  const keySaved = onGemini ? Boolean(gemini?.configured) : status.assistantKey;
+  const keySetOnServer = onGemini ? settings.data?.secrets.find((item) => item.name === "google")?.source === "env" : isFixed(fixed, "assistantKey");
+  /* i18n: First run's A few details: name of the choice of which AI company's models the assistant runs on, over a row of
+     choices such as Anthropic and Gemini (and their name for screen readers). Keep it short. */
+  const serviceLabel = intl.formatMessage({ id: "b423l5bm", defaultMessage: "Service" });
 
   useEffect(() => {
     const detected = site.data?.model.urls.production;
@@ -88,10 +108,13 @@ export function DetailsStep({ status, onStatus, heading }: StepProps) {
     try {
       const body = detailsRequest(status, form);
       if (Object.keys(body).length > 0) await api("PUT /api/setup/details", { body });
-      if (key.trim() && !isFixed(fixed, "assistantKey")) {
-        await api("PUT /api/secrets/:name", { params: { name: "anthropic" }, body: { value: key.trim() } });
-        setKey("");
+      const saving = key !== "" && !keySetOnServer;
+      if (saving) {
+        await api("PUT /api/secrets/:name", { params: { name: secret }, body: { value: key } });
+        setTyped({});
       }
+      // A service is chosen only once its key is there (the server refuses it before).
+      if (ai && ai.provider !== service && (saving || keySaved)) setQueryData(keys.settings(), await api("PATCH /api/settings", { body: { ai: { provider: service } } }));
       onStatus(await api("POST /api/setup/finish"));
     } catch (caught) {
       setProblem(errorShape(caught).message);
@@ -180,18 +203,37 @@ export function DetailsStep({ status, onStatus, heading }: StepProps) {
       <Part
         // i18n: First run's A few details: heading of the part for the assistant's key. The assistant is the AI you chat with in the editor.
         title={intl.formatMessage({ id: "dxje0w9t", defaultMessage: "Assistant" })}
-        // i18n: Under Assistant in first run. Anthropic is a company name: keep it as it is.
-        why={intl.formatMessage({ id: "rz3eehwn", defaultMessage: "The assistant changes pages when you ask in chat. It works with your own Anthropic API key, stored on the server and never shown again." })}
+        why={
+          gemini
+            ? /* i18n: Under Assistant in first run. Anthropic and Gemini are names of AI services: keep them as they are. */ intl.formatMessage({
+                id: "abxkbqtz",
+                defaultMessage: "The assistant changes pages when you ask in chat. It works with your own API key, from Anthropic or for Google’s Gemini, stored on the server and never shown again.",
+              })
+            : /* i18n: Under Assistant in first run. Anthropic is a company name: keep it as it is. */ intl.formatMessage({
+                id: "rz3eehwn",
+                defaultMessage: "The assistant changes pages when you ask in chat. It works with your own Anthropic API key, stored on the server and never shown again.",
+              })
+        }
       >
-        {isFixed(fixed, "assistantKey") ? (
+        {gemini ? (
+          <Field
+            label={serviceLabel}
+            group
+            // i18n: First run's A few details: hint under the choice of service the assistant runs on. Anthropic is a company name.
+            hint={intl.formatMessage({ id: "nxuhbekr", defaultMessage: "Translation and search descriptions always use Anthropic." })}
+          >
+            <SegmentedControl label={serviceLabel} options={services} value={service} onChange={setChosen} />
+          </Field>
+        ) : null}
+        {keySetOnServer ? (
           <SetOnServer
             value={
-              status.assistantKey
+              keySaved
                 ? /* i18n: First run's A few details, when whoever runs the server set the assistant's key. Short. */ intl.formatMessage({ id: "lxha6rqr", defaultMessage: "A key is set" })
                 : /* i18n: First run's A few details, when whoever runs the server set no key for the assistant. Short. */ intl.formatMessage({ id: "nxow7gpu", defaultMessage: "No key" })
             }
           />
-        ) : status.assistantKey && !replacingKey ? (
+        ) : keySaved && replacing !== service ? (
           <p className="install-note">
             {intl.formatMessage(
               /* i18n: First run's A few details, when the assistant's key is saved already. The text between <button> and
@@ -199,7 +241,7 @@ export function DetailsStep({ status, onStatus, heading }: StepProps) {
               { id: "qdsmyoa6", defaultMessage: "A key is saved. <button>Replace it</button>" },
               {
                 button: (chunks) => (
-                  <button type="button" className="app-link-button" onClick={() => setReplacingKey(true)}>
+                  <button type="button" className="app-link-button" onClick={() => setReplacing(service)}>
                     {chunks}
                   </button>
                 ),
@@ -208,12 +250,16 @@ export function DetailsStep({ status, onStatus, heading }: StepProps) {
           </p>
         ) : (
           <Field
-            // i18n: First run's A few details: label of the field for the assistant's key. Anthropic is a company name: keep it as it is.
-            label={intl.formatMessage({ id: "yo6vrm3d", defaultMessage: "Anthropic API key" })}
-            // i18n: Hint under the Anthropic API key field in first run. App settings is a screen.
+            key={service}
+            label={
+              onGemini
+                ? /* i18n: First run's A few details: label of the field for the assistant's key when it runs on Gemini. Google AI is a service's name: keep it as it is. */ intl.formatMessage({ id: "uffdlf12", defaultMessage: "Google AI API key" })
+                : /* i18n: First run's A few details: label of the field for the assistant's key. Anthropic is a company name: keep it as it is. */ intl.formatMessage({ id: "yo6vrm3d", defaultMessage: "Anthropic API key" })
+            }
+            // i18n: Hint under the assistant's API key field in first run. App settings is a screen.
             hint={intl.formatMessage({ id: "drqbzfu7", defaultMessage: "Optional. You can add it later in App settings" })}
           >
-            <Input type="password" mono autoComplete="off" spellCheck={false} value={key} placeholder={/* i18n-ignore: the start of a sample key */ "sk-ant-…"} onChange={(event) => setKey(event.target.value)} />
+            <Input type="password" mono autoComplete="off" spellCheck={false} value={key} placeholder={onGemini ? /* i18n-ignore: the start of a sample key */ "AIza…" : /* i18n-ignore: the start of a sample key */ "sk-ant-…"} onChange={(event) => setTyped({ ...typed, [service]: event.target.value })} />
           </Field>
         )}
       </Part>

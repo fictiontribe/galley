@@ -5695,6 +5695,13 @@
       "src/install/backup.ts"
     ]
   },
+  "gkmvkevk": {
+    "message": "They are a single word, usually starting with “AIza” or “AQ.”.",
+    "description": "“They” are Google AI's API keys.",
+    "files": [
+      "src/ai/secrets.ts"
+    ]
+  },
   "gl4h6y6t": {
     "message": "Give the store's region name (“us-east-1” if it gives none).",
     "files": [
@@ -6383,13 +6390,6 @@
     "message": "The site's colours file ({file}) can't be read.",
     "files": [
       "src/sitebrand/service.ts"
-    ]
-  },
-  "hj3fexcn": {
-    "message": "They are a single word of letters and numbers, usually starting with “AIza”.",
-    "description": "“They” are Google AI's API keys.",
-    "files": [
-      "src/ai/secrets.ts"
     ]
   },
   "hjbshwcm": {

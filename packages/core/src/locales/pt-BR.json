@@ -3367,6 +3367,11 @@
     "message": "Esse backup foi feito por uma versão mais nova do {product} (versão de dados {schema}; este editor lê até a {installSchemaVersion}). Atualize este editor e depois restaure o backup. {nothingChanged}",
     "source": "410b2fb2"
   },
+  "gkmvkevk": {
+    "message": "São uma única palavra, que geralmente começa com “AIza” ou “AQ.”.",
+    "source": "3511d3a8",
+    "draft": true
+  },
   "gl4h6y6t": {
     "message": "Informe o nome da região do serviço de armazenamento (“us-east-1” se ele não indicar nenhuma).",
     "source": "8f1bc8e6"
@@ -3778,10 +3783,6 @@
   "hipuzbcj": {
     "message": "O arquivo de cores do site ({file}) não pode ser lido.",
     "source": "a1b83dbb"
-  },
-  "hj3fexcn": {
-    "message": "Elas são uma única palavra de letras e números, geralmente começando com “AIza”.",
-    "source": "1bada1a1"
   },
   "hjbshwcm": {
     "message": "Esse nome de modelo de vídeo não parece correto.",
