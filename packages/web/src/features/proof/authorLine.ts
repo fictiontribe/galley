@@ -31,7 +31,7 @@ const SET_NAME_NOTE = message({ id: "bxqcsbph", defaultMessage: "Set your name i
 /** `hosted`: a hosted install has one site, so its author is always changed in App settings › You. */
 export function authorLine(author: NonNullable<GitStatus["author"]>, siteId: string, hosted = false): AuthorLine {
   const intl = currentIntl();
-  const { name, email } = author;
+  const { name, email, person } = author;
   const app = {
     // i18n: Link in the Publish dialog's small print to the You section of App settings, where the publishing name is set. Screen names.
     label: intl.formatMessage({ id: "ipdwaziq", defaultMessage: "App settings › You" }),
@@ -44,6 +44,15 @@ export function authorLine(author: NonNullable<GitStatus["author"]>, siteId: str
         label: intl.formatMessage({ id: "lbdqpvmt", defaultMessage: "Site settings › Connections" }),
         to: `/sites/${siteId}/settings#connections`,
       };
+  // The site's own author stands for everyone here: the person is named in the version instead.
+  if (person) {
+    return {
+      /* i18n: Publish dialog small print on a server install whose owner chose one author for every version. {name} and {email} are that
+         author's; {person} is the name of the signed-in person who is publishing. Version history is a screen name (glossary). */
+      text: intl.formatMessage({ id: "fnynkgza", defaultMessage: "Recorded as {name} ({email}), this site’s own author. Version history shows your name, {person}." }, { name, email, person }),
+      change: null,
+    };
+  }
   if (hosted && (author.from === "site" || author.from === "app")) {
     return {
       // i18n: Publish dialog small print on a server install: who the version is recorded as. {name} and {email} are the publishing name and address; this editor is this Galley app.

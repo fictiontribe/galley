@@ -12,7 +12,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { englishOf } from "@galley/core/messages";
 import type { MailMessage, MailTransport } from "@galley/core/forms";
 import { hashPassword, INSTALL_SCHEMA_VERSION, type AccountSession, type LinkPreview, type People } from "@galley/core/install";
-import type { GitStatus, MetaInfo, PublishResult } from "@galley/core/types";
+import type { GitStatus, HistoryEntry, MetaInfo, PublishResult, SiteConnections } from "@galley/core/types";
 import { signSession } from "../src/auth";
 import { SIGN_IN_REFUSED } from "../src/accounts-routes";
 import { NAME_NEEDED, NAME_NEEDED_REFUSAL } from "@galley/core/install";
@@ -511,6 +511,72 @@ describe("publishes carry the person's name", () => {
       // The committer is the person too, not the server's own git identity.
       expect(git(site, "log", "--format=%cn <%ce>", "-n", "1", "--skip", "2")).toBe("Ed Editor <ed@example.com>");
       expect((await call<GitStatus>(port, "GET", `/api/sites/${siteId}/git`, { bearer: OPERATOR })).body.author).toMatchObject({ name: "Site Publisher", email: "publisher@example.com" });
+    },
+    180_000
+  );
+});
+
+describe("one publishing author for everyone", () => {
+  it(
+    "only someone who may change the site's settings turns it on; a publish, a scheduled one and an undo are then recorded under it and name the person",
+    async () => {
+      const bare = siteRepository(box);
+      const { port, owner, server } = await withOwner({
+        GALLEY_SITE_REPOSITORY: bare,
+        GALLEY_SITE_ACCESS: "token",
+        GALLEY_SITE_TOKEN: "fake-access-key-for-the-repository-0000",
+      });
+
+      await server.install!.idle();
+      const siteId = server.install!.siteId()!;
+      const site = server.install!.siteFolder();
+      const ed = await join_(port, owner, "ed@example.com", "editor", "Ed Editor");
+      const cy = await join_(port, owner, "cy@example.com", "contributor", "Cy Contributor");
+      const author = { name: "Site team", email: "team@example.com", forAccounts: true };
+      const set = (cookie: string, next: typeof author | null) => call<SiteConnections>(port, "PUT", `/api/sites/${siteId}/author`, { cookie, body: { author: next } });
+
+      for (const { cookie } of [ed, cy]) expect((await set(cookie, author)).status).toBe(403);
+      expect((await call<GitStatus>(port, "GET", `/api/sites/${siteId}/git`, { cookie: ed.cookie })).body.author).toEqual({ name: "Ed Editor", email: "ed@example.com", from: "account" });
+      const saved = await set(owner, author);
+
+      expect(saved.status, saved.text).toBe(200);
+      expect(saved.body.author.site).toEqual(author);
+      // The Publish dialog's answer says so at once, without the site being opened again.
+      expect((await call<{ git: GitStatus }>(port, "GET", `/api/sites/${siteId}`, { cookie: ed.cookie })).body.git.author).toMatchObject({ name: "Site team", person: "Ed Editor" });
+      expect((await call<GitStatus>(port, "GET", `/api/sites/${siteId}/git`, { cookie: ed.cookie })).body.author).toEqual({ name: "Site team", email: "team@example.com", from: "site", person: "Ed Editor" });
+      // Neither may they turn it off.
+      expect((await set(ed.cookie, null)).status).toBe(403);
+
+      const write = (file: string) => writeFileSync(join(site, "src/content/pages", file), `---\ntitle: ${file}\n---\nWords\n`);
+
+      write("now.md");
+      const published = await call<PublishResult>(port, "POST", `/api/sites/${siteId}/publish`, { cookie: ed.cookie, body: { message: "Now", paths: ["src/content/pages/now.md"] } });
+
+      expect(published.body.ok, published.text).toBe(true);
+      write("later.md");
+      const scheduled = await call<{ id: string }>(port, "POST", `/api/sites/${siteId}/schedules`, {
+        cookie: ed.cookie,
+        body: { message: "Later", paths: ["src/content/pages/later.md"], scheduledAt: new Date(Date.now() + 3_600_000).toISOString(), deployAfterPublish: false },
+      });
+
+      expect(scheduled.status, scheduled.text).toBe(200);
+      // Someone else starts it: it is still the publish of whoever scheduled it.
+      const ran = await call(port, "POST", `/api/sites/${siteId}/schedules/${scheduled.body.id}/run`, { cookie: owner, body: {} });
+
+      expect(ran.status, ran.text).toBe(200);
+      const undone = await call<PublishResult>(port, "POST", `/api/sites/${siteId}/revert`, { cookie: owner, body: { commit: published.body.commit } });
+
+      expect(undone.body.ok, undone.text).toBe(true);
+      expect(git(site, "log", "-n", "3", "--format=%an <%ae>|%cn <%ce>|%(trailers:key=Galley-Published-By,valueonly,separator=)").split("\n")).toEqual(
+        ["Sam Owner", "Ed Editor", "Ed Editor"].map((person) => `Site team <team@example.com>|Site team <team@example.com>|${person}`)
+      );
+      const history = await call<{ items: HistoryEntry[] }>(port, "GET", `/api/sites/${siteId}/history`, { cookie: ed.cookie });
+
+      expect(history.body.items.slice(0, 3).map((item) => item.author)).toEqual(["Sam Owner", "Ed Editor", "Ed Editor"]);
+
+      // Off again: each person's own name and e-mail.
+      expect((await set(owner, null)).status).toBe(200);
+      expect((await call<GitStatus>(port, "GET", `/api/sites/${siteId}/git`, { cookie: ed.cookie })).body.author).toEqual({ name: "Ed Editor", email: "ed@example.com", from: "account" });
     },
     180_000
   );

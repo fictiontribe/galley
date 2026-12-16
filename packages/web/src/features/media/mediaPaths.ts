@@ -2,6 +2,7 @@
  * Site URLs ⇄ repo paths for media, using the site's media roots
  * ("/images/team/ana.webp" ⇄ "public/images/team/ana.webp").
  */
+import { isOfficeFile } from "@galley/core/office-files";
 import type { MediaConfig, MediaItem } from "@galley/core/types";
 
 /** The repo path behind a site URL, or null for addresses outside the media folders (or other sites). */
@@ -10,7 +11,12 @@ export function mediaPathForUrl(url: string, media: MediaConfig | null | undefin
   const stored = storePathForUrl(url, media);
   if (stored) return stored;
   if (/^[a-z][a-z0-9+.-]*:/i.test(url) || url.startsWith("//")) return null;
-  const clean = decodeURI(url.split(/[?#]/)[0] ?? "");
+  let clean: string;
+  try {
+    clean = decodeURI(url.split(/[?#]/)[0] ?? "");
+  } catch {
+    return null; // A stray "%", as in an address half typed.
+  }
   const roots = [...media.roots].sort((a, b) => b.publicPath.length - a.publicPath.length);
   for (const root of roots) {
     const prefix = root.publicPath.replace(/\/+$/, "");
@@ -71,6 +77,22 @@ export function kindOf(item: Pick<MediaItem, "type">): Exclude<MediaKind, "all">
   if (item.type.startsWith("image/")) return "image";
   if (item.type.startsWith("video/")) return "video";
   return "document";
+}
+
+/** A document's kind as its name says it ("PDF", "XLSX"): its media type is no use to a reader. */
+export function documentType(item: Pick<MediaItem, "name">): string {
+  return (item.name.split(".").pop() ?? "").toUpperCase();
+}
+
+/** Whether a picker of `kind` may choose this file. An Office file is never a picture; other files keep their place in image fields. */
+export function choosable(item: Pick<MediaItem, "name">, kind: MediaKind): boolean {
+  return kind !== "image" || !isOfficeFile(item.name);
+}
+
+/** The document in the site's media folders a link points at, as the app's own address for it; null for a page, another site or any other file. */
+export function documentSource(url: string, media: MediaConfig | null | undefined, raw: (path: string) => string): string | null {
+  const path = mediaPathForUrl(url, media);
+  return path && (isOfficeFile(path) || /\.pdf$/i.test(path)) ? raw(path) : null;
 }
 
 /** Library search: name or path contains every word typed. */

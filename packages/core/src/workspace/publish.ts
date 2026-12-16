@@ -36,12 +36,19 @@ import { deniedReason, isSecretsFile } from "./policy";
 import { cutKeptKeys, cutKeyShapes } from "./key-shapes";
 import { classifyPushError, compareUrl, createPullRequestWithGh, redactRemoteUrl } from "./remote";
 import type { AuthorSource } from "./author";
+import { tidyName } from "../install/names";
 import { english, say, type Said } from "../messages/said";
 import { speak } from "../messages/language";
 
 export interface Identity {
   name: string;
   email: string;
+}
+
+/** Who a version is recorded as; `person`: who published it, when that is someone else (workspace/author.ts). */
+export interface Recorded extends Identity {
+  from?: AuthorSource;
+  person?: Identity;
 }
 
 /** What publish needs from the workspace around it. */
@@ -52,7 +59,7 @@ export interface RepoHost {
   /** Fresh pending statuses (full refresh of the cache). */
   statuses(): Promise<Map<string, PendingStatus>>;
   /** Who a publish is recorded as, and which setting said so (workspace/author.ts). */
-  identity(): Promise<Identity & { from?: AuthorSource }>;
+  identity(): Promise<Recorded>;
   /** Refresh the status cache for these paths and tell listeners. */
   changed(paths: string[], origin: ChangeOrigin): Promise<void>;
   /** Put paths back to their HEAD version (deleting ones HEAD lacks), without emitting. */
@@ -61,6 +68,9 @@ export interface RepoHost {
 
 const TRAILER = `${PRODUCT.commitTrailer}: 1`;
 const TRAILER_LINE = new RegExp(`^${PRODUCT.commitTrailer}:\\s*\\S+\\s*$`, "m");
+const PUBLISHER_LINE = new RegExp(`^${PRODUCT.publisherTrailer}: (.+)$`);
+/** Either trailer, however it is written: git reads their names in any letter case. */
+const OWN_TRAILERS = new RegExp(`^[^\\S\\r\\n]*(?:${PRODUCT.commitTrailer}|${PRODUCT.publisherTrailer})[^\\S\\r\\n]*:.*$`, "gim");
 const HOOK_TIMEOUT_MS = 5 * 60_000;
 /**
  * Bringing fetched versions into the files is local work with no network in
@@ -177,10 +187,58 @@ function authorArg(identity: Identity): string {
   return `--author=${cleanIdentityPart(identity.name)} <${cleanIdentityPart(identity.email)}>`;
 }
 
-export function withTrailer(message: string): string {
-  const body = message.trim();
+/**
+ * A note as it may stand in a version: without lines that read as the
+ * editor's own trailers (those say who published, so only the editor writes
+ * them), and without control characters, which nobody sees.
+ */
+function plainNote(note: string): string {
+  return note
+    .replace(/\r\n?/g, "\n")
+    .replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, "")
+    .replace(OWN_TRAILERS, "")
+    .trim();
+}
 
-  return TRAILER_LINE.test(body) ? body : `${body}\n\n${TRAILER}`;
+/**
+ * The name a version keeps for the person behind it. Only a name: the
+ * repository is copied widely and its history can't be taken back, so an
+ * e-mail address isn't put there for this. Someone with no name yet goes by
+ * their address (withAccountAuthor); the part before the @ stands in here.
+ */
+function publisherName(person: Identity): string {
+  const name = tidyName(person.name);
+
+  return name.toLowerCase() === person.email.trim().toLowerCase() ? (name.split("@")[0] ?? "") : name;
+}
+
+/**
+ * The message as it is committed: the note, then a last paragraph of the
+ * editor's own. The note can't speak for it: any such line in it is left out,
+ * and a name is one line by construction (tidyName).
+ */
+function withTrailer(message: string, identity: Recorded): string {
+  const { person } = identity;
+  const same = person && person.name === identity.name && person.email === identity.email;
+  const publisher = person && !same ? publisherName(person) : "";
+
+  return [plainNote(message), "", TRAILER, ...(publisher ? [`${PRODUCT.publisherTrailer}: ${publisher}`] : [])].join("\n");
+}
+
+/**
+ * Who published a version recorded under the site's own author (null: the
+ * version doesn't say), and the message without that line. Only believed
+ * where `withTrailer` puts it: in the message's last paragraph, right under
+ * the editor's own trailer. (The site's checks may add lines of theirs
+ * around the two.)
+ */
+function readPublisher(body: string): { publisher: string | null; message: string } {
+  const lines = body.trimEnd().split("\n");
+  const own = lines.lastIndexOf(TRAILER);
+  const name = tidyName(PUBLISHER_LINE.exec(lines[own + 1] ?? "")?.[1] ?? "");
+
+  if (own < 0 || !name || lines.slice(own).some((line) => !line.trim())) return { publisher: null, message: body };
+  return { publisher: name, message: lines.filter((_line, at) => at !== own + 1).join("\n") };
 }
 
 function defaultMessage(files: string[]): string {
@@ -197,7 +255,7 @@ async function composeMessage(
   describe: ((files: string[]) => Promise<string> | string) | undefined,
   files: string[]
 ): Promise<string> {
-  const explicit = requested?.trim();
+  const explicit = plainNote(requested ?? "");
 
   if (explicit) return explicit;
   if (describe) {
@@ -439,8 +497,8 @@ export async function publish(
   files = files.filter((p) => !neverPublish(p)).sort();
   if (files.length === 0) return nothingToPublish([], say({ id: "z08yaufl", defaultMessage: "There's nothing to publish." }));
 
-  const message = withTrailer(await composeMessage(request.message, describe, files));
   const identity = await host.identity();
+  const message = withTrailer(await composeMessage(request.message, describe, files), identity);
   const mode = request.mode ?? config.mode;
 
   if (mode === "pull-request") return publishPullRequest(host, info, branch, files, message, identity, config);
@@ -627,14 +685,14 @@ export async function history(host: RepoHost, limit = 50): Promise<HistoryEntry[
     const [commit = "", shortCommit = "", author = "", email = "", date = "", body = ""] = fields;
     const names = fields.slice(6).join("\x1f");
     const viaGalley = TRAILER_LINE.test(body);
-    const message = body.replace(new RegExp(`^(?:${PRODUCT.commitTrailer}|${PRODUCT.entryTrailer}):.*$`, "gm"), "").trim();
+    const { publisher, message: said } = readPublisher(body);
+    const message = said.replace(new RegExp(`^(?:${PRODUCT.commitTrailer}|${PRODUCT.entryTrailer}):.*$`, "gm"), "").trim();
 
     entries.push({
       commit,
       shortCommit,
       message,
-      author,
-      email,
+      ...(publisher ? { author: publisher, email: "", recordedAs: { name: author, email } } : { author, email }),
       date,
       files: splitNul(names.replace(/^[\0\n]+/, ""))
         .map((name) => name.replace(/^\n/, ""))
@@ -716,7 +774,7 @@ export async function revert(host: RepoHost, commit: string, config: PublishConf
     );
   }
   const identity = await host.identity();
-  const message = withTrailer(`Undo “${subject}”\n\nThis reverts commit ${full}.`);
+  const message = withTrailer(`Undo “${subject}”\n\nThis reverts commit ${full}.`, identity);
   const committed = await repo.run(["commit", "--cleanup=whitespace", "-m", message, authorArg(identity)], {
     config: identityConfig(identity),
     allowFailure: true,
@@ -879,10 +937,10 @@ export async function gitStatus(host: RepoHost): Promise<GitStatus> {
   let lastCommit: GitStatus["lastCommit"];
 
   if (head) {
-    const log = await repo.run(["log", "-1", "--format=%H%x1f%s%x1f%aI%x1f%an"], { readOnly: true });
-    const [commit = "", message = "", date = "", author = ""] = log.text.trim().split("\x1f");
+    const log = await repo.run(["log", "-1", "--format=%H%x1f%s%x1f%aI%x1f%an%x1f%B"], { readOnly: true });
+    const [commit = "", message = "", date = "", author = "", body = ""] = log.text.trim().split("\x1f");
 
-    lastCommit = { commit, message, date, author };
+    lastCommit = { commit, message, date, author: readPublisher(body).publisher ?? author };
   }
   return {
     branch: branch ?? (head ? "HEAD" : ""),
@@ -903,7 +961,7 @@ export async function gitStatus(host: RepoHost): Promise<GitStatus> {
 async function authorOf(host: RepoHost): Promise<NonNullable<GitStatus["author"]>> {
   const identity = await host.identity();
 
-  return { name: identity.name, email: identity.email, from: identity.from ?? "default" };
+  return { name: identity.name, email: identity.email, from: identity.from ?? "default", ...(identity.person ? { person: identity.person.name } : {}) };
 }
 
 /** git refused to move the copy forward rather than overwrite something or rewrite anything: a state of the files, not a failure. */

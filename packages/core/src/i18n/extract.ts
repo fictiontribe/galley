@@ -99,7 +99,7 @@ function looksLikeNonTranslatableString(value: string): boolean {
     if (trimmed === trimmed.toLowerCase()) return true;
   }
   if (/^[\d.,%$€£¥+\-:/()\s]+$/.test(trimmed)) return true;
-  if (/\.(png|jpe?g|webp|avif|gif|svg|ico|pdf|mp4|webm|woff2?|css|js|json|md|mdx)$/i.test(trimmed)) return true;
+  if (/\.(png|jpe?g|webp|avif|gif|svg|ico|pdf|docx|xlsx|pptx|mp4|webm|woff2?|css|js|json|md|mdx)$/i.test(trimmed)) return true;
   return false;
 }
 

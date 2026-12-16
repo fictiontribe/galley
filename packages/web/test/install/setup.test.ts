@@ -246,6 +246,41 @@ describe("first run", () => {
     await until(() => expect(window.location.pathname).toBe(`/sites/${server.install?.site.id}`));
   });
 
+  it("can set the assistant up on Gemini instead, with a Google AI key", async () => {
+    const server = await startServer({ mode: "hosted", setup: "details" });
+    server.backend.authenticated = true;
+    server.backend.secrets.google = { name: "google", configured: false, source: null };
+    page = await renderApp(server, "/setup");
+    await until(() => expect(byText(document, '[role="radio"]', "Gemini")).not.toBeNull());
+    expect(byText(document, '[role="radio"]', "Anthropic")?.getAttribute("aria-checked")).toBe("true");
+    await click(byText(document, '[role="radio"]', "Gemini"));
+    expect(field(document, "Anthropic API key")).toBeNull();
+    await type(field(document, "Name"), "Sam");
+    await type(field(document, "Email"), "sam@example.com");
+    await type(field(document, "Google AI API key"), "AQ.fake-google-key-for-tests-only");
+    await submit(field(document, "Name"));
+    await until(() => expect(page?.text()).toContain("The editor is ready."));
+    expect(calls(server, "PUT", "/api/secrets/google")[0]?.body).toEqual({ value: "AQ.fake-google-key-for-tests-only" });
+    expect(calls(server, "PUT", "/api/secrets/anthropic")).toHaveLength(0);
+    expect(calls(server, "PATCH", "/api/settings").map((entry) => entry.body)).toEqual([{ ai: { provider: "gemini" } }]);
+  });
+
+  it("starts on Gemini when only its key is there, and asks for no other", async () => {
+    const server = await startServer({ mode: "hosted", setup: "details" });
+    server.backend.authenticated = true;
+    server.backend.secrets.google = { name: "google", configured: true, source: "env", hint: "t3st" };
+    page = await renderApp(server, "/setup");
+    await until(() => expect(byText(document, '[role="radio"]', "Gemini")?.getAttribute("aria-checked")).toBe("true"));
+    expect(page.text()).toContain("A key is set");
+    expect(field(document, "Anthropic API key")).toBeNull();
+    expect(field(document, "Google AI API key")).toBeNull();
+    await type(field(document, "Name"), "Sam");
+    await type(field(document, "Email"), "sam@example.com");
+    await submit(field(document, "Name"));
+    await until(() => expect(page?.text()).toContain("The editor is ready."));
+    expect(calls(server, "PATCH", "/api/settings").map((entry) => entry.body)).toEqual([{ ai: { provider: "gemini" } }]);
+  });
+
   it("shows what whoever runs the server set as set there, and doesn't send it", async () => {
     const server = await startServer({ mode: "hosted", setup: "details", fixed: ["author", "liveUrl", "assistantKey"] });
     server.backend.authenticated = true;

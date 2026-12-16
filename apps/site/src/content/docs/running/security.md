@@ -19,7 +19,7 @@ Only `GET /api/meta`, `POST /api/auth/login` and `POST /api/auth/logout` answer 
 
 - **Host check** (against DNS rebinding): the `Host` header must name the server — loopback names, the listening address, or the host of `GALLEY_PUBLIC_URL`. Otherwise `403`: *This address isn't one this app answers to.* On a hosted install, requests for the preview's and live comparison's names go to the preview gateway and never reach the app.
 - **Origin check** (against cross-site requests): every state-changing request (anything but `GET`, `HEAD`, `OPTIONS`) must carry an `Origin` equal to the server's own, or `Sec-Fetch-Site: same-origin`, or a valid `Authorization: Bearer` token. Otherwise `403`: *This request came from outside the app, so it was blocked.*
-- **Limits**: JSON bodies up to 40 MB; uploads are `data:` URLs of images, MP4 or PDF up to 25 MB.
+- **Limits**: JSON bodies up to 40 MB; uploads are `data:` URLs of images, MP4, PDF or Office files (`.docx`, `.xlsx`, `.pptx`, without macros) up to 25 MB.
 
 Two addresses outside `/api` have their own rules. **`/mcp`** (the [MCP endpoint](/docs/integrations/mcp/)) takes only a Bearer token from `galley mcp token` — never a cookie — and refuses a foreign `Origin`. **`/f/:siteId`** (form submissions) takes no cookie and reaches nothing but the submission store: only the site's own addresses may post there, or a server with the site's capture key, with rate limits, a 64 KB limit and spam checks ([Forms](/docs/forms/#the-capture-endpoint)).
 

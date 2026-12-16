@@ -7,7 +7,7 @@
 import { URL as NodeURL } from "node:url";
 import { vi } from "vitest";
 import type { InstallFixed, InstallSite } from "@galley/core/install/types";
-import type { ServerEvent } from "@galley/core/types";
+import type { ServerEvent, SecretStatus } from "@galley/core/types";
 
 /**
  * The mock server (mock/server.ts) and the app are loaded by dynamic import:
@@ -51,7 +51,7 @@ export interface MockAccountsState {
 
 export interface MockServer {
   log: MockLogEntry[];
-  backend: { authenticated: boolean; sites: Map<string, { id: string; name: string }> };
+  backend: { authenticated: boolean; sites: Map<string, { id: string; name: string }>; secrets: Record<string, SecretStatus> };
   install: { site: InstallSite; code: string | null; password: string | null; keyAccepted: boolean; lastBackupAt: string | null } | null;
   accounts: MockAccountsState | null;
   handle(request: { method: string; url: string; headers: Record<string, string | undefined>; body?: Buffer }): Promise<{ status: number; headers: Record<string, string>; body: string | Buffer | null; sse?: boolean }>;

@@ -63,7 +63,7 @@ Today the command line prints these with a stack trace underneath; the first lin
 ## What it doesn't change
 
 - **The command line and server output** — `galley`, *Galley is running at …*, `galley doctor` — and the names of the `GALLEY_*` environment variables.
-- **What Galley writes into repositories**: the `galley.config.json` file name, the `Galley-Publish: 1` commit trailer, pull-request branches named `galley/…`, and the `/__galley/` paths the preview proxy reserves.
+- **What Galley writes into repositories**: the `galley.config.json` file name, the `Galley-Publish: 1` and `Galley-Published-By` commit trailers, pull-request branches named `galley/…`, and the `/__galley/` paths the preview proxy reserves.
 - **The assistant's instructions**, which name the product as `Galley`.
 
 These come from one place, `PRODUCT` in [`packages/core/src/brand.ts`]({repository}/blob/main/packages/core/src/brand.ts). Renaming them for a fork means changing that file and rebuilding.

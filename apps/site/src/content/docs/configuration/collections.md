@@ -91,7 +91,7 @@ A field config that names a key detection didn't see adds the field (type `strin
 | `date` | `2026-11-20` | ISO dates; `z.date()`, `z.coerce.date()` |
 | `datetime` | `2026-11-20T09:30` | ISO date-times; `.datetime()` |
 | `image` | a site image path (`/images/x.webp`) or URL | image extensions; `image()` |
-| `url` | a link: `https://…`, `/a/page/`, `#anchor`, `mailto:` | link-shaped strings; `.url()` |
+| `url` | a link: `https://…`, `/a/page/`, `/files/plan.xlsx`, `#anchor`, `mailto:` | link-shaped strings; `.url()` |
 | `color` | a hex colour, `#1f6feb` | hex values |
 | `select` | one of `options` | `z.enum`; strong evidence in the files |
 | `tags` | a list of short strings | lists of short strings; `z.array(z.string())` |
@@ -102,6 +102,20 @@ A field config that names a key detection didn't see adds the field (type `strin
 | `json` | anything else, edited as source | values detection can't classify |
 
 Validation checks the types it can: required fields, numbers, booleans, dates, select values, unknown block types, images that don't exist under a media root, internal links that match no page. A missing required value is an error when the schema or the config says the field is required, and only a warning when inference alone does. Keys a file has that no field describes are warnings, never errors.
+
+## A field that holds a file
+
+A field whose value is a file's public path, such as `/resources/price-list.xlsx`, is a `url` field. The form shows **Choose or upload a file** beside it, which picks any file from [media](/docs/configuration/media/) and writes its path. Detection finds the type when every value in the files is a link; say it when the schema only says text and there are no values yet:
+
+```json galley.config.json
+{
+  "collections": [
+    { "id": "resources", "fields": [{ "key": "file", "label": "File", "type": "url" }] }
+  ]
+}
+```
+
+An `image` field is for pictures: its picker shows only those.
 
 ## Page sections (blocks)
 

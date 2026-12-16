@@ -846,6 +846,7 @@ export interface MessageValues {
   "gk5y9wso": { reason: MessageValue };
   "gkh1mtf4": { kind: string };
   "gkk5za42": { product: MessageValue; schema: MessageValue; installSchemaVersion: MessageValue; nothingChanged: MessageValue };
+  "gkmvkevk": {};
   "gl4h6y6t": {};
   "gl9l21jr": { list: MessageValue; item: MessageValue };
   "glz4p1k7": {};
@@ -882,6 +883,7 @@ export interface MessageValues {
   "gtwpfl57": {};
   "guf1clkf": {};
   "guh90w8o": {};
+  "gulx1nw6": { kind: string };
   "gv562m4b": {};
   "gv5s6y4m": {};
   "gvteebfe": {};
@@ -949,7 +951,6 @@ export interface MessageValues {
   "hieisdpk": {};
   "hinwbj4a": {};
   "hipuzbcj": { file: MessageValue };
-  "hj3fexcn": {};
   "hjbshwcm": {};
   "hjhi3w6q": {};
   "hjwvtgt7": {};
@@ -1039,6 +1040,7 @@ export interface MessageValues {
   "idd1zpw8": {};
   "idjheerg": {};
   "ie1li84d": {};
+  "iecthfgd": {};
   "iejxr6vo": {};
   "iexmj2x4": {};
   "if18wk4x": { host: MessageValue };

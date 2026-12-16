@@ -11,6 +11,7 @@
 import { createHash } from "node:crypto";
 import { lstat, readdir, readFile } from "node:fs/promises";
 import { extname, join, relative, sep } from "node:path";
+import { OFFICE_TYPES } from "../office-files";
 import { isSecretsFile } from "../workspace/policy";
 import { DeployError } from "./errors";
 import { say } from "../messages/said";
@@ -71,6 +72,7 @@ const TYPES: Record<string, string> = {
   ico: "image/x-icon",
   pdf: "application/pdf",
   mp4: "video/mp4",
+  ...OFFICE_TYPES,
   webm: "video/webm",
   mp3: "audio/mpeg",
   woff: "font/woff",

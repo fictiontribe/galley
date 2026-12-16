@@ -110,7 +110,7 @@ const MEDIA_EXTENSIONS = new Set([
   "png", "jpg", "jpeg", "gif", "webp", "avif", "svg", "ico", "bmp", "tif", "tiff", "heic",
   "mp4", "webm", "mov", "m4v", "mp3", "wav", "ogg", "m4a",
   "woff", "woff2", "ttf", "otf", "eot",
-  "pdf",
+  "pdf", "docx", "xlsx", "pptx",
 ]);
 const MARKDOWN_EXTENSIONS = new Set(["md", "mdx", "markdown", "mdoc"]);
 const DATA_EXTENSIONS = new Set(["json", "yaml", "yml", "toml", "csv"]);

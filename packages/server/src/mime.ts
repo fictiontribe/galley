@@ -1,3 +1,5 @@
+import { isOfficeFile, OFFICE_TYPES } from "@galley/core/office-files";
+
 const TYPES: Record<string, string> = {
   html: "text/html; charset=utf-8",
   htm: "text/html; charset=utf-8",
@@ -28,6 +30,7 @@ const TYPES: Record<string, string> = {
   tiff: "image/tiff",
   pdf: "application/pdf",
   mp4: "video/mp4",
+  ...OFFICE_TYPES,
   webm: "video/webm",
   mov: "video/quicktime",
   mp3: "audio/mpeg",
@@ -74,6 +77,19 @@ export function rawContentTypeFor(path: string): string {
   return type;
 }
 
+/**
+ * How a site's file is given out on the app's own origin: an Office file is
+ * only ever saved, never opened in the page. Null for a type that may show.
+ */
+export function rawDispositionFor(path: string): string | null {
+  if (!isOfficeFile(path)) return null;
+  const name = path.slice(path.lastIndexOf("/") + 1);
+  // The plain name is for old readers; filename* carries the real one, in any script (RFC 6266).
+  const encoded = encodeURIComponent(name).replace(/['()*]/g, (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);
+
+  return `attachment; filename="${name.replace(/[^A-Za-z0-9._-]/g, "_")}"; filename*=UTF-8''${encoded}`;
+}
+
 /** Media types a data: URL upload may carry. Mirrors what the media library accepts. */
 export const UPLOAD_TYPES: Record<string, string> = {
   "image/png": "png",
@@ -84,4 +100,5 @@ export const UPLOAD_TYPES: Record<string, string> = {
   "image/svg+xml": "svg",
   "application/pdf": "pdf",
   "video/mp4": "mp4",
+  ...Object.fromEntries(Object.entries(OFFICE_TYPES).map(([extension, type]) => [type, extension])),
 };

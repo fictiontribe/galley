@@ -1,4 +1,5 @@
 import { useState, type DragEvent } from "react";
+import { isOfficeFile } from "@galley/core/office-files";
 import type { Field } from "@galley/core/types";
 import { useIntl } from "react-intl";
 import { errorShape, rawFileUrl } from "@/lib/api";
@@ -39,6 +40,16 @@ export function ImageField({ field, path, showKey, altField }: ImageFieldProps) 
     setOver(false);
     const [file] = mediaFiles(event.dataTransfer.files);
     if (!file) return;
+    if (isOfficeFile(file.name)) {
+      notify({
+        tone: "danger",
+        // i18n: Toast title when a Word, Excel or PowerPoint file is dropped on an image field.
+        title: intl.formatMessage({ id: "ji61ovf9", defaultMessage: "That file isn’t an image" }),
+        // i18n: Toast body under “That file isn’t an image”. Media is the screen of the site's images and files.
+        body: intl.formatMessage({ id: "ksbu7qpk", defaultMessage: "Nothing was changed. Use a picture here, or add the file in Media and link to it." }),
+      });
+      return;
+    }
     setUploading(true);
     try {
       const item = await uploadFile(siteId, file);

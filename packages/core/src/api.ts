@@ -804,8 +804,12 @@ export interface ApiRoutes {
   "GET /api/sites/:siteId/connections": { response: SiteConnections };
   /** This site's own key; `value: null` removes it (the shared key is used again). */
   "PUT /api/sites/:siteId/secrets/:name": { body: { value: string | null }; response: SiteConnections };
-  /** This site's own publishing author; `null` removes it. */
-  "PUT /api/sites/:siteId/author": { body: { author: { name: string; email: string } | null }; response: SiteConnections };
+  /**
+   * This site's own publishing author; `null` removes it. With `forAccounts`
+   * it is also the author of what signed-in people publish on a hosted
+   * install, and each version names the person.
+   */
+  "PUT /api/sites/:siteId/author": { body: { author: { name: string; email: string; forAccounts?: boolean } | null }; response: SiteConnections };
   /** This site's assistant use. */
   "GET /api/sites/:siteId/usage": { response: UsageSummary };
   /** Every site's assistant use: the last 30 days and in all. */

@@ -52,6 +52,7 @@ import { listFileOf } from "../redirects/locate";
 import { isGeneratedRedirectsWrite } from "../redirects/generated";
 import { I18N_GLOSSARY_PATH } from "../i18n/glossary";
 import { DEFAULT_BRAND_DIR } from "../sitebrand/files";
+import { isOfficeFile } from "../office-files";
 import { isMediaFile } from "../workspace/media";
 import { mayBeShown } from "../workspace/policy";
 import { normalizeRepoPath } from "../workspace/paths";
@@ -387,6 +388,20 @@ export function renderedAsPageRefusal(path: string, head: string, model: SiteMod
   return startsLikeFrontMatter(head) ? refusalFor(held, RENDERED_FILE_REFUSAL) : null;
 }
 
+/**
+ * Why a held write of an Office file (`path`) may not go ahead when its bytes
+ * aren't a ZIP's, or null when it may. Vite doesn't know these types as
+ * assets, so an import of one is handed to the JavaScript pipeline
+ * (`runsAsModule`); no script parses when it starts with a ZIP's signature.
+ * An upload is checked in full (workspace/office.ts); this covers a write of
+ * plain text under such a name. `head` is the start of the new bytes.
+ */
+export function officeFileRefusal(path: string, head: string, write: ContentWrite): Said | null {
+  const held = heldBelowBuild(write);
+
+  return held && isOfficeFile(path) && !head.startsWith("PK\x03\x04") ? refusalFor(held, BUILD_MODE_REFUSAL) : null;
+}
+
 /** Whether `path` is a Markdown file — the kind Astro turns `layout` and image paths of into imports. */
 export function isMarkdownPath(path: string): boolean {
   const ext = extensionOf(path);
@@ -498,7 +513,8 @@ function resolvedFrom(from: string, target: string): string | null {
 
 /**
  * Whether an image a held write names is a media file the build may load: a
- * picture, PDF or video by its extension, with nothing that changes what the
+ * picture, PDF or video by its extension (never an Office file, which a build
+ * doesn't know and may run as a module), with nothing that changes what the
  * build loads (`?`, `#`, `\`, `%`), no scheme (`file:`), no alias (`@/`, `~/`,
  * `/@…`), staying inside the repository. `relativeOnly` is the body's rule (a
  * relative image must start `./` or `../`: a bare name is tried as a package
@@ -509,7 +525,7 @@ function resolvedFrom(from: string, target: string): string | null {
  */
 function isMediaTarget(target: string | null, from: string, relativeOnly: boolean, model: Pick<SiteModel, "media">, inSite: (path: string) => boolean): boolean {
   if (target === null || target === "" || /[?#\\%:\s\x00-\x1f\x7f]/.test(target) || /^[@~]/.test(target) || target.includes("/@")) return false;
-  if (!isMediaFile(target)) return false;
+  if (!isMediaFile(target) || isOfficeFile(target)) return false;
   if (target.startsWith("/")) {
     if (relativeOnly || target.split("/").includes("..")) return false;
     return model.media.roots.some((root) => {

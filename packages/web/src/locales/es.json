@@ -171,6 +171,11 @@
     "message": "Tamaño",
     "source": "1af85190"
   },
+  "a786xfr9": {
+    "message": "Descargar",
+    "source": "d6eafe82",
+    "draft": true
+  },
   "a7da4y4r": {
     "message": "{count, plural, one {# archivo espera en Revisión. Publica para conservarlo.} other {# archivos esperan en Revisión. Publica para conservarlos.}}",
     "source": "7ca6c11a"
@@ -266,6 +271,11 @@
   "abs9ukql": {
     "message": "Estados Unidos",
     "source": "49dca65f"
+  },
+  "abxkbqtz": {
+    "message": "El asistente cambia páginas cuando se lo pides en el chat. Funciona con tu propia clave de API, de Anthropic o para Gemini de Google, que se guarda en el servidor y no se vuelve a mostrar.",
+    "source": "e04ba188",
+    "draft": true
   },
   "ac3g4uqc": {
     "message": "No se guarda con el contenido de la página: es parte del diseño del sitio o se calcula a partir de otros datos, así que no se puede editar aquí.",
@@ -634,6 +644,11 @@
   "apz9dohu": {
     "message": "Crear un plugin con IA",
     "source": "4f0e60f6"
+  },
+  "aq17hbpg": {
+    "message": "Cada versión se registra con el nombre y el correo de la persona que la publicó. Algunos servicios de alojamiento solo ponen en línea una versión si su autor tiene una cuenta con ellos. En ese caso, registra todas las versiones a nombre de un solo autor que conozcan. Historial de versiones seguirá mostrando quién publicó.",
+    "source": "6039f6c7",
+    "draft": true
   },
   "aq71jf0u": {
     "message": "Webhook",
@@ -1039,6 +1054,11 @@
     "message": "La app ya no reconoce este video: se reinició o el video caducó. No se usarán más créditos en él.",
     "source": "98237906"
   },
+  "b423l5bm": {
+    "message": "Servicio",
+    "source": "d677190e",
+    "draft": true
+  },
   "b47jyo2t": {
     "message": "La generación de videos no está disponible en este momento.",
     "source": "99adb220"
@@ -1298,6 +1318,11 @@
   "beqjtvsu": {
     "message": "Volver a traerlo",
     "source": "9875eab2"
+  },
+  "bey0w85j": {
+    "message": "Historial de versiones muestra quién publicó cada versión. Su nombre y su correo se registran con ella, salvo que en Configuración del sitio haya un solo autor de publicación para todos.",
+    "source": "85340a88",
+    "draft": true
   },
   "bfktc4hf": {
     "message": "Agregado en la posición {position}",
@@ -2198,6 +2223,11 @@
   "cck3q68y": {
     "message": "Organizar",
     "source": "d557a972"
+  },
+  "cd4i2zb7": {
+    "message": "Usar archivo",
+    "source": "68955704",
+    "draft": true
   },
   "cd5mvec9": {
     "message": "menos de {amount}",
@@ -3127,6 +3157,11 @@
     "message": "Pide a un Propietario que lo conecte.",
     "source": "3229a495"
   },
+  "deyit7jc": {
+    "message": "No se pudo cargar el autor de publicación",
+    "source": "f2070929",
+    "draft": true
+  },
   "df2429ey": {
     "message": "Cada versión publicada desde este sitio se registra a nombre de <strong>{name}</strong>.",
     "source": "bb86441c"
@@ -3354,6 +3389,11 @@
   "dpt5xag9": {
     "message": "Aún no hay sitios aquí. Arrastra uno o usa “Mover a un grupo” en el menú de un sitio.",
     "source": "fca1634b"
+  },
+  "dpuf4ivn": {
+    "message": "Elegir un archivo…",
+    "source": "e56832c9",
+    "draft": true
   },
   "dpvsu3o5": {
     "message": "Iniciar sesión con {provider}",
@@ -5035,6 +5075,11 @@
     "message": "La versión en Markdown de la página: {from}.",
     "source": "ac800c64"
   },
+  "femb6226": {
+    "message": "Autor de publicación",
+    "source": "37e1c7c8",
+    "draft": true
+  },
   "fend4vx7": {
     "message": "Traducida",
     "source": "abbc13c1"
@@ -5062,10 +5107,6 @@
   "ffnlhnnn": {
     "message": "¿Permitir que el asistente cambie el código del sitio?",
     "source": "b688b94a"
-  },
-  "ffuae975": {
-    "message": "Cada versión se registra con el nombre y el correo de la persona que la publicó, y se muestra en Historial de versiones.",
-    "source": "c6eeede7"
   },
   "ffxvxs47": {
     "message": "{count, plural, =1 {Leerlo} one {Leerlo} other {Leerlos}}",
@@ -5311,6 +5352,11 @@
     "message": "El editor usa tres direcciones: la suya, una para la vista previa de tus cambios y otra para comparar con el sitio en línea. Las tres deben estar en un dominio tuyo.",
     "source": "bfe30545"
   },
+  "fnynkgza": {
+    "message": "Se registra a nombre de {name} ({email}), el autor propio de este sitio. Historial de versiones muestra tu nombre, {person}.",
+    "source": "3084eb19",
+    "draft": true
+  },
   "fohr7c9c": {
     "message": "Guardar clave",
     "source": "b6e0aef2"
@@ -5446,6 +5492,11 @@
   "ft0s9mqn": {
     "message": "{builder} · {sections, plural, one {# sección} other {# secciones}}, {matched, plural, one {# con un tipo de sección equivalente} other {# con un tipo de sección equivalente}}{started, select, yes { · iniciada} other {}}",
     "source": "4daf4088"
+  },
+  "ft7y5hxr": {
+    "message": "Servicio",
+    "source": "d677190e",
+    "draft": true
   },
   "ft8pjwqg": {
     "message": "Definido",
@@ -7303,6 +7354,11 @@
     "message": "Ningún plugin coincide con ese filtro.",
     "source": "3e6584a1"
   },
+  "hszn8v2n": {
+    "message": "Aún no hay archivos.",
+    "source": "390ddbd1",
+    "draft": true
+  },
   "ht2lvz8t": {
     "message": "Detener la vista previa",
     "source": "abea4ad0"
@@ -8115,6 +8171,11 @@
     "message": "Escritos",
     "source": "4c6031d1"
   },
+  "ilb5clf4": {
+    "message": "Las versiones vuelven a registrarse a nombre de cada persona",
+    "source": "133c6ea1",
+    "draft": true
+  },
   "ilbvrzje": {
     "message": "{reason} La configuración sigue esperando en Revisión.",
     "source": "e15060a2"
@@ -8414,6 +8475,11 @@
   "izw276e6": {
     "message": "En fila",
     "source": "b67e5d56"
+  },
+  "j02y3q6f": {
+    "message": "Todas las versiones se registran a nombre de <strong>{name}</strong><mono> '<'{email}></mono>.",
+    "source": "258202a8",
+    "draft": true
   },
   "j058ai70": {
     "message": "Seleccionada · {number} de {total}",
@@ -8871,6 +8937,11 @@
     "message": "¿Salir sin guardar tu tema?",
     "source": "76655a83"
   },
+  "ji61ovf9": {
+    "message": "Ese archivo no es una imagen",
+    "source": "b8589f13",
+    "draft": true
+  },
   "jicedii0": {
     "message": "Ilustración editorial plana",
     "source": "b5ae1caa"
@@ -8890,6 +8961,11 @@
   "jj58ic52": {
     "message": "Se subió {name} · {size}",
     "source": "9d37d2f9"
+  },
+  "jjb10x5m": {
+    "message": "Cambiar el autor…",
+    "source": "70fd592a",
+    "draft": true
   },
   "jjr0d59y": {
     "message": "Legibilidad",
@@ -10107,6 +10183,11 @@
     "message": "Se aplican a este editor.",
     "source": "6ff9d599"
   },
+  "ksbu7qpk": {
+    "message": "No se cambió nada. Usa una imagen aquí, o agrega el archivo en Multimedia y enlázalo.",
+    "source": "14d2836b",
+    "draft": true
+  },
   "ksd3cwuk": {
     "message": "“{title}” · {when}",
     "source": "c0239ed0"
@@ -10774,6 +10855,11 @@
   "lg29vfk8": {
     "message": "Se carga aquí: coincide con {pattern}",
     "source": "7bde55a6"
+  },
+  "lg92apwj": {
+    "message": "Abrir el archivo",
+    "source": "bd5f6b1d",
+    "draft": true
   },
   "lgv729z9": {
     "message": "Modelo",
@@ -11522,6 +11608,11 @@
   "m9nwebsm": {
     "message": "Ese archivo está vacío. Vuelve a exportarlo desde WordPress.",
     "source": "b59e1d58"
+  },
+  "m9nz6ai0": {
+    "message": "Usar el nombre de cada persona",
+    "source": "e1f3fb1f",
+    "draft": true
   },
   "m9xccyey": {
     "message": "“{name}” está en Multimedia, listo para usar.",
@@ -13051,6 +13142,11 @@
     "message": "Se cerró la sesión en todos los navegadores donde esa persona la había iniciado. Puede volver a iniciar sesión.",
     "source": "52e31428"
   },
+  "nxuhbekr": {
+    "message": "La traducción y las descripciones para buscadores siempre usan Anthropic.",
+    "source": "42045912",
+    "draft": true
+  },
   "nxvaspje": {
     "message": "Poner los cambios en línea cada vez que publico",
     "source": "8e03271c"
@@ -14294,6 +14390,11 @@
   "p9jmad91": {
     "message": "Envía un resumen con formato (nombre del sitio, autor, mensaje del commit y número de archivos cambiados) a una URL de webhook entrante de Slack o Discord en afterPublish. Declara la URL del webhook como opción secreta obligatoria.",
     "source": "2436dabb"
+  },
+  "p9rem1n5": {
+    "message": "Ahora: el nombre y el correo de cada persona",
+    "source": "a96bc8d8",
+    "draft": true
   },
   "p9rrauti": {
     "message": "Editor",
@@ -17203,6 +17304,11 @@
     "message": "Nota",
     "source": "d8da2c49"
   },
+  "scmkqffr": {
+    "message": "Elegir o subir un archivo",
+    "source": "0eaacf76",
+    "draft": true
+  },
   "scrfnlqd": {
     "message": "{provider} no te pidió que volvieras a iniciar sesión, así que no se conectó nada. Vuelve a intentarlo.",
     "source": "7be95763"
@@ -17666,6 +17772,11 @@
   "stipdwbl": {
     "message": "Etiquetas",
     "source": "934b8899"
+  },
+  "stlkxast": {
+    "message": "Suelta un archivo aquí o súbelo, y quedará en Multimedia.",
+    "source": "c0ef8fc3",
+    "draft": true
   },
   "stnxejpq": {
     "message": "Publica de inmediato: los cambios se ponen en línea en el sitio. Puedes deshacerlo desde Historial de versiones.",
@@ -18803,6 +18914,11 @@
     "message": "Correo",
     "source": "969ccbd3"
   },
+  "twy6pppr": {
+    "message": "Elegir un archivo",
+    "source": "3e10c3cd",
+    "draft": true
+  },
   "twyr00x3": {
     "message": "El aspecto y la voz del sitio. El asistente trabaja dentro de ese marco.",
     "source": "dd9d18fa"
@@ -19348,8 +19464,9 @@
     "source": "1f568bb4"
   },
   "uf29y1ba": {
-    "message": "Las imágenes, los PDF y los videos que subas a partir de ahora van al bucket en lugar del repositorio del sitio, y las páginas usan su dirección pública completa. Los archivos que ya están en el repositorio se quedan ahí.",
-    "source": "f4700b6a"
+    "message": "Las imágenes, los documentos y los videos que subas a partir de ahora van al bucket en lugar del repositorio del sitio, y las páginas usan su dirección pública completa. Los archivos que ya están en el repositorio se quedan ahí.",
+    "source": "8c86afa9",
+    "draft": true
   },
   "uf2cqcvd": {
     "message": "No se envía nada",
@@ -19358,6 +19475,11 @@
   "ufai0wh6": {
     "message": "En una copia de seguridad",
     "source": "69c173bd"
+  },
+  "uffdlf12": {
+    "message": "Clave de API de Google AI",
+    "source": "23b9f1c0",
+    "draft": true
   },
   "ufkdz4wo": {
     "message": "Los navegadores siempre indican en qué sitio están, y solo se aceptan las direcciones de este sitio. Un programa en un servidor no indica nada, así que necesita una clave, enviada como encabezado <code>X-Capture-Key</code>.",
@@ -19875,6 +19997,11 @@
     "message": "Los scripts necesarios siempre se cargan. Deja estas categorías desactivadas donde la ley pida consentimiento previo.",
     "source": "77aad69a"
   },
+  "v0rvqucx": {
+    "message": "Usar un solo autor para todas las versiones…",
+    "source": "3734f6f1",
+    "draft": true
+  },
   "v0rwlhg4": {
     "message": "Subir",
     "source": "865e89de"
@@ -20230,6 +20357,11 @@
   "vdswywk5": {
     "message": "Profundidad",
     "source": "f1dbc339"
+  },
+  "ve1nxv5l": {
+    "message": "Quitando",
+    "source": "06648760",
+    "draft": true
   },
   "vek07xct": {
     "message": "Visto en uso: en las páginas del sitio o en los píxeles de un archivo que agregaste.",

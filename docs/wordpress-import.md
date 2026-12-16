@@ -30,7 +30,7 @@ keeping your search rankings, and a checklist for the day you switch over.
 | SEO titles and descriptions (Yoast, Rank Math, All in One SEO) | SEO fields, when the site has them | The description always comes across when there is a description field. SEO titles are kept only if the site has a field for them. |
 | Canonical addresses, “hide from search engines” | Matching fields, when they exist | Otherwise listed in the report. |
 | Featured images | The site's image field, downloaded | Originals, not thumbnails. If a post has none and the site needs one, the first image in the post is used, or the post waits for you (see `--default`). |
-| Images, PDFs and MP4 videos in the text | The site's media folder, downloaded | Duplicates are saved once. Every address in the text is changed to the new file. |
+| Images, PDFs, MP4 videos and Office files (`.docx`, `.xlsx`, `.pptx`) in the text | The site's media folder, downloaded | Duplicates are saved once. Every address in the text is changed to the new file. |
 | Categories and tags | Tag and category fields | Merged into tags when the site only has tags; “Uncategorized” is dropped. |
 | Authors | The author field | As a name, or matched to a person in the site's team collection when the field points there. |
 | Drafts, scheduled and private posts | Drafts | Only when the collection has a draft setting. Otherwise they are skipped, so nothing private is published by accident. |
@@ -54,7 +54,7 @@ keeping your search rankings, and a checklist for the day you switch over.
 | The theme, menus, widgets, sidebars | The new site has its own design and navigation. | Set up the menu in the site's navigation. |
 | Plugin settings and data | Plugins don't run on a static site. | What plugins showed on pages is flagged where it needs a person. |
 | Custom content types (portfolios, events, courses…) | They are specific to a plugin or theme. | They are **listed and offered** — import any of them by name with `--type`. |
-| Audio files, Word documents, ZIPs and other file types | The site's media library takes images, PDFs and MP4 video. | Listed in the report; links still point at the old site. Move them somewhere permanent before the old site goes away. |
+| Audio files, older Word documents (`.doc`), ZIPs and other file types | The site's media library takes images, PDFs, MP4 video and Word, Excel and PowerPoint files (`.docx`, `.xlsx`, `.pptx`). | Listed in the report; links still point at the old site. Move them somewhere permanent before the old site goes away. |
 | Revisions and trashed items | Only the current version is imported. | |
 
 ---

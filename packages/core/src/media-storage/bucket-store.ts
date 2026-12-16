@@ -13,6 +13,7 @@ import { createS3Client, S3Error, S3NetworkError, type S3Client } from "./s3";
 import type { Credentials } from "./sigv4";
 import { ADDRESS_TAIL, cleanKey, escapePattern, StoreError, StoreNameTaken, storeNameValues, type MediaStore, type StoredItem, type StoreName } from "./store";
 import { PRODUCT } from "../brand";
+import { OFFICE_TYPES } from "../office-files";
 import { english, say, type Said } from "../messages/said";
 
 /** The service a bucket is on, as sentences name it. */
@@ -38,7 +39,11 @@ const EXTENSION_TYPES: Record<string, string> = {
   svg: "image/svg+xml",
   pdf: "application/pdf",
   mp4: "video/mp4",
+  ...OFFICE_TYPES,
 };
+
+/** An SVG can carry script, and an Office file is a download: opened on its own at the bucket's address, each is saved, not shown. In an <img> an SVG shows as usual. */
+const SAVED_TYPES = new Set(["image/svg+xml", ...Object.values(OFFICE_TYPES)]);
 
 export function typeOfKey(key: string): string | null {
   const dot = key.lastIndexOf(".");
@@ -215,8 +220,7 @@ export function createBucketStore(options: BucketStoreOptions): MediaStore & { c
         metadata.height = String(input.height);
       }
       try {
-        // An SVG can carry script: opened on its own at the bucket's address it is saved, not run. In an <img> it shows as usual.
-        await client.putObject(key, input.data, { contentType: input.type, cacheControl: IMMUTABLE, metadata, ifAbsent: true, ...(input.type === "image/svg+xml" ? { contentDisposition: "attachment" } : {}) });
+        await client.putObject(key, input.data, { contentType: input.type, cacheControl: IMMUTABLE, metadata, ifAbsent: true, ...(SAVED_TYPES.has(input.type) ? { contentDisposition: "attachment" } : {}) });
       } catch (error) {
         if (error instanceof S3Error && (error.code === "PreconditionFailed" || error.status === 412)) throw new StoreNameTaken(key);
         throw explain(error, "write");

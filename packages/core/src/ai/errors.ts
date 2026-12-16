@@ -22,6 +22,7 @@ const KEY_PATTERNS: RegExp[] = [
   /sk-ant-[A-Za-z0-9_-]{8,}/g,
   /sk-(?:proj-|svcacct-)?[A-Za-z0-9_-]{16,}/g,
   /AIza[0-9A-Za-z_-]{20,}/g,
+  /\bAQ\.[0-9A-Za-z._-]{20,}/g,
   /\b(?:key|token|secret|authorization)\s*[:=]\s*["']?[A-Za-z0-9._:-]{12,}/gi,
 ];
 

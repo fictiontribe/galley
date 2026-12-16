@@ -85,7 +85,7 @@ import type { AuthorLayers } from "../workspace/author";
 import type { AroundBringIn } from "../workspace/publish";
 import { formCodeRefusal, isScriptsFile, scriptCodeRefusal } from "../site-kit/guard";
 import { brandLocation, DEFAULT_BRAND_DIR } from "../sitebrand/files";
-import { astroMarkdownRefusal, contentWriteRefusal, heldBelowBuild, isAgentInstructionName, isMarkdownPath, renderedAsPageRefusal, showsBuildTool, type ContentWrite, type GuardContext } from "./content-code";
+import { astroMarkdownRefusal, contentWriteRefusal, heldBelowBuild, isAgentInstructionName, isMarkdownPath, officeFileRefusal, renderedAsPageRefusal, showsBuildTool, type ContentWrite, type GuardContext } from "./content-code";
 import { ASSISTANT_INSTRUCTION_FILES } from "../content/detect/detect";
 import { currentScope, isSiteSettingsPath, outsideAnyPerson, requireBuildMode, requireLevel, requireName, requireSiteSettings } from "../install/caller";
 import type { AccountRole } from "../install/accounts";
@@ -825,7 +825,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
     }
     if (input.after === null) return null;
     for (const path of paths) {
-      const refusal = renderedAsPageRefusal(path, input.after.slice(0, 512), model, input.write);
+      const refusal = renderedAsPageRefusal(path, input.after.slice(0, 512), model, input.write) ?? officeFileRefusal(path, input.after, input.write);
 
       if (refusal) return refusal;
     }
@@ -1066,7 +1066,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
     },
 
     async detail(): Promise<SiteDetail> {
-      const [summary, git] = await Promise.all([service.summary(), workspace.gitStatus()]);
+      const [summary, git] = await Promise.all([service.summary(), service.gitStatus()]);
 
       return {
         ...summary,

@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useIntl } from "react-intl";
+import { OFFICE_TYPES } from "@galley/core/office-files";
 import type { MediaItem } from "@galley/core/types";
 import { api } from "@/lib/api";
 import { sentences } from "@/lib/format";
@@ -7,11 +8,15 @@ import { useQuery } from "@/lib/query";
 import { keys } from "@/lib/sync";
 import { Button, EmptyState, ErrorState, Icon, Input, Skeleton, cx } from "@/ui";
 import { MediaGrid } from "./MediaGrid";
-import { filterMedia, sortMedia, type MediaKind } from "./mediaPaths";
+import { choosable, filterMedia, sortMedia, type MediaKind } from "./mediaPaths";
 import { UploadList, useFileDrop } from "./UploadList";
 import { useUploads } from "./useUploads";
 import { isStored } from "./storage/useMediaStorage";
 import { notify } from "@/lib/stores/toasts";
+
+/** What the file chooser offers: an image picker leaves out Office files. Their endings too, for a computer that doesn't know their types. */
+const ACCEPT = "image/*,video/mp4,application/pdf";
+const ACCEPT_ALL = [ACCEPT, ...Object.values(OFFICE_TYPES), ...Object.keys(OFFICE_TYPES).map((extension) => `.${extension}`)].join(",");
 
 export interface MediaLibraryPaneProps {
   siteId: string;
@@ -43,7 +48,7 @@ export function MediaLibraryPane({ siteId, kind, selected, onSelect, onActivate,
 
   const add = async (files: File[]) => {
     const saved = await upload(files);
-    const last = saved[saved.length - 1];
+    const last = saved.filter((item) => choosable(item, kind)).pop();
     if (last) onSelect(last);
     // Say plainly where each file went once any went outside the site, or not where it would have.
     if (saved.some((item) => isStored(item) || item.placement)) {
@@ -82,10 +87,16 @@ export function MediaLibraryPane({ siteId, kind, selected, onSelect, onActivate,
     body = (
       <EmptyState
         compact
-        // i18n: Heading of the media library when the site has no files yet.
-        title={intl.formatMessage({ id: "w9864fjs", defaultMessage: "No images yet." })}
-        // i18n: Under “No images yet.” in the media library.
-        body={intl.formatMessage({ id: "k98qhyhx", defaultMessage: "Drop images here, or describe one and the assistant will make it." })}
+        title={
+          onGenerate
+            ? /* i18n: Heading of the media library when the site has no files yet. */ intl.formatMessage({ id: "w9864fjs", defaultMessage: "No images yet." })
+            : /* i18n: Heading of the file picker of a link field when the site's media has no files yet. */ intl.formatMessage({ id: "hszn8v2n", defaultMessage: "No files yet." })
+        }
+        body={
+          onGenerate
+            ? /* i18n: Under “No images yet.” in the media library. */ intl.formatMessage({ id: "k98qhyhx", defaultMessage: "Drop images here, or describe one and the assistant will make it." })
+            : /* i18n: Under “No files yet.” in the file picker of a link field. */ intl.formatMessage({ id: "stlkxast", defaultMessage: "Drop a file here, or upload one, and it goes in media." })
+        }
         actions={
           <>
             <Button variant="secondary" icon="upload" onClick={() => fileInput.current?.click()}>
@@ -145,7 +156,7 @@ export function MediaLibraryPane({ siteId, kind, selected, onSelect, onActivate,
           ref={fileInput}
           type="file"
           multiple
-          accept="image/*,video/mp4,application/pdf"
+          accept={kind === "image" ? ACCEPT : ACCEPT_ALL}
           className="g-sr"
           tabIndex={-1}
           aria-hidden="true"

@@ -10,6 +10,7 @@
  *   a public address with "private"     → visitors are turned away
  */
 // Only the dependency-free setup data (and types): this file is loaded by Node directly, not bundled.
+import { OFFICE_TYPES } from "@galley/core/office-files";
 import { englishOf } from "@galley/core/messages/said";
 import { BUCKET_CONNECTORS, connectorInfo, isTrialAddress, normalizeStorageConfig, settingsProblems, storeInfoIn } from "@galley/core/media-storage/info";
 import { IMAGES_INFO, imagesSettingsProblems, normalizeImagesConfig } from "@galley/core/media-storage/images-info";
@@ -62,7 +63,7 @@ export interface MockSiteStorage {
   lastMove?: MediaMoveResult;
 }
 
-const TYPES: Record<string, string> = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", avif: "image/avif", gif: "image/gif", svg: "image/svg+xml", pdf: "application/pdf", mp4: "video/mp4" };
+const TYPES: Record<string, string> = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", avif: "image/avif", gif: "image/gif", svg: "image/svg+xml", pdf: "application/pdf", mp4: "video/mp4", ...OFFICE_TYPES };
 
 export function createMockMediaStorage(mock: MockBackend) {
   const sites = new Map<string, MockSiteStorage>();

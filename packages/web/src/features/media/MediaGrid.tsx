@@ -4,7 +4,7 @@ import type { MediaItem } from "@galley/core/types";
 import { rawFileUrl } from "@/lib/api";
 import { bytes } from "@/lib/format";
 import { Badge, Icon, cx } from "@/ui";
-import { kindOf } from "./mediaPaths";
+import { documentType, kindOf } from "./mediaPaths";
 
 export interface MediaGridProps {
   siteId: string;
@@ -29,7 +29,7 @@ function Thumb({ siteId, item }: { siteId: string; item: MediaItem }) {
   return (
     <span className="app-media-tile__file">
       <Icon name={kind === "video" ? "play" : "page"} size={22} />
-      <span className="g-mono">{item.name.split(".").pop()?.toUpperCase()}</span>
+      <span className="g-mono">{documentType(item)}</span>
     </span>
   );
 }

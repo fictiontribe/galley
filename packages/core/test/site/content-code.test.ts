@@ -342,6 +342,14 @@ const TABLE: Row[] = [
   { name: "astro the '__proto__' extension beside an entry", site: "astro", who: "contributor", change: { write: "src/content/pages/x.__proto__", text: "console.log(1)" }, expect: LEVEL },
   { name: "astro a picture under the media root", site: "astro", who: "contributor", change: { write: "public/images/b.png", text: "png" }, expect: "ok" },
   { name: "astro a picture beside an entry", site: "astro", who: "contributor", change: { write: "src/content/pages/photo.png", text: "png" }, expect: "ok" },
+  // An Office file is a ZIP: text under its name could be run as a module where the build imports it, and no page names one as an image.
+  { name: "astro an Office file beside an entry", site: "astro", who: "contributor", change: { write: "src/content/pages/prices.xlsx", text: "PK\x03\x04" }, expect: "ok" },
+  { name: "astro code named as an Office file, beside an entry", site: "astro", who: "contributor", change: { write: "src/content/pages/prices.xlsx", text: "console.log(1)" }, expect: LEVEL },
+  { name: "astro code named as an Office file, under the media root", site: "astro", who: "assistant-owner", change: { write: "public/images/prices.DOCX", text: "console.log(1)" }, expect: ASSISTANT },
+  { name: "astro code named as an Office file, by an editor", site: "astro", who: "editor", change: { write: "public/images/prices.docx", text: "console.log(1)" }, expect: "ok" },
+  { name: "astro an Office file uploaded that isn't one", site: "astro", who: "contributor", change: { upload: "prices.xlsx", directory: "public/images", text: "PK\x03\x04" }, expect: /valid Excel workbook/ },
+  { name: "astro an Office file as an image in the body", site: "astro", who: "contributor", change: { write: "src/content/pages/about.md", text: md("About", "![x](./prices.xlsx)") }, expect: IMAGE },
+  { name: "astro a link to an Office file", site: "astro", who: "contributor", change: { write: "src/content/pages/about.md", text: md("About", "[Prices](/images/prices.xlsx)") }, expect: "ok" },
   { name: "astro a picture uploaded to the media library", site: "astro", who: "contributor", change: { upload: "logo.svg", directory: "public/images" }, expect: "ok" },
   { name: "astro a page through a folder link to the layouts", site: "astro", who: "contributor", change: { write: "src/content/pages/linked/x.md", text: md("X") }, expect: LEVEL },
   // Astro Markdown: layout, the front matter's shape, image targets.

@@ -225,7 +225,7 @@ describe("hosting the editor on Fly.io", () => {
     const app = fly!.apps.get("acme-editor")!;
     const machine = [...app.machines.values()][0]!;
 
-    expect(fly!.calls.find((call) => call.method === "POST" && call.path === "/v1/apps")!.body).toEqual({ app_name: "acme-editor", name: "acme-editor", org_slug: "personal" });
+    expect(fly!.calls.find((call) => call.method === "POST" && call.path === "/v1/apps")!.body).toEqual({ name: "acme-editor", org_slug: "personal" });
     expect(app.ips.map((ip) => ip.type)).toEqual(["shared_v4", "v6"]);
     expect([...app.volumes.values()].map((volume) => [volume.name, volume.size_gb, volume.region])).toEqual([["acme_editor_data", 3, "iad"]]);
     expect(machine.config.metadata).toEqual({ [TAG_KEY]: "acme-editor" });

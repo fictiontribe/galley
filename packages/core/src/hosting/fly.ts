@@ -3,8 +3,8 @@
  * 2026-11-23 at docs.fly.io/machines/api/ and docs.fly.io/api/machines/openapi.json).
  *
  * `create`, in order, recording each thing the moment it exists:
- *   1. POST /v1/apps { app_name, name, org_slug } — the docs' example says
- *      `app_name`, the OpenAPI schema says `name`; both are sent
+ *   1. POST /v1/apps { name, org_slug } — the docs' example says `app_name`,
+ *      but Fly.io refuses a request with both (400, 2026-12-16)
  *   2. POST /v1/apps/:app/ip_assignments { type: "shared_v4" }, then { type: "v6" }
  *      (a new app has no public address until it has these)
  *   3. POST /v1/apps/:app/volumes — the install's disk
@@ -492,7 +492,7 @@ export function createFlyHost(): EditorHost {
       const sleeps = sleepsOf(request.options);
 
       input.onProgress({ detail: speak(/* i18n: A job's progress line while the hosted editor is put online on Fly.io. */ say({ id: "k5ecfrfk", defaultMessage: "Creating the app on Fly.io…" })), progress: 0.05 });
-      const created = await flyOk<{ id?: string }>(ctx, key, "POST", "v1/apps", /* i18n: A step, after “Fly.io couldn't”: lower case, in the infinitive. */ say({ id: "bm1t0wgi", defaultMessage: "create the app" }), { json: { app_name: name, name, org_slug: request.account }, name });
+      const created = await flyOk<{ id?: string }>(ctx, key, "POST", "v1/apps", /* i18n: A step, after “Fly.io couldn't”: lower case, in the infinitive. */ say({ id: "bm1t0wgi", defaultMessage: "create the app" }), { json: { name, org_slug: request.account }, name });
 
       await input.onResource({ kind: "app", id: created.id ?? name, name, detail: /* i18n: What was created on Fly.io, as the removal lists it later: the app. {organization} is the Fly.io organization's short name. */ say({ id: "e1ghz3h6", defaultMessage: "In the organization {organization}" }, { organization: request.account }), organization: request.account });
       input.onProgress({ detail: speak(/* i18n: A job's progress line while the hosted editor is put online on Fly.io: its app gets its internet addresses. */ say({ id: "kou2ziob", defaultMessage: "Giving it its public addresses…" })), progress: 0.15 });

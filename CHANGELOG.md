@@ -5,6 +5,25 @@ All notable changes to Galley, newest first. Versions follow
 may change the configuration file, the HTTP API or the adapter API, and the
 entry says how.
 
+## Unreleased
+
+### Added
+
+- Word, Excel and PowerPoint files (`.docx`, `.xlsx`, `.pptx`) can go in media,
+  as downloads, and a link field can pick or upload a file. Files with macros
+  or a password, and the older formats, are refused.
+- The last step of setting up a hosted editor can connect the assistant to
+  Gemini with a Google AI API key, not only to Anthropic.
+
+### Fixed
+
+- Google's newer API keys, which start with “AQ.”, can be saved. Galley took
+  the dot for a mistake and refused them. They are also cut from error details,
+  like the older ones.
+- Putting an editor online on Fly.io no longer stops at the first step. Galley
+  sent the app's name twice, and Fly.io refuses that (“name and app_name params
+  conflict”), so nothing was created.
+
 ## 0.5.3 — 2026-12-16
 
 **A security fix for installs that run plugins other than the built-in

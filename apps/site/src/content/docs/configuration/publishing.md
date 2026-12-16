@@ -41,6 +41,27 @@ In pull-request mode, step 2 commits onto a new branch named from the message an
 
 **Undo this publish** is `git revert --no-edit` on that commit, committed as *Undo “…”* with the trailer, and pushed the same way.
 
+## Who a version is recorded as
+
+On your own computer it is the author above. On a [hosted editor](/docs/running/hosted/) where people sign in, author and committer are the signed-in person, by name and e-mail.
+
+Some hosts refuse a commit whose author they don't know. Vercel, for one, can refuse to deploy a commit to a private repository when its author isn't a GitHub account in the Vercel team. The publish then succeeds and is pushed, and the live site doesn't change. For such a host, an owner of the hosted editor opens **Site settings › Advanced › Publishing author**, presses **Use one author for every version…** and gives the name and e-mail of an account the host accepts. It is off until then. With it on:
+
+- Every publish, scheduled publish, version sent for review and undo has that author and committer.
+- The person is named in a second trailer, under the first. Version history reads it back and shows them, not the shared author:
+
+```text
+Reword the home page heading
+
+Galley-Publish: 1
+Galley-Published-By: Robin Park
+```
+
+- Only the name is written, not the e-mail. Commits travel with every copy of the repository and can't be taken back.
+- Lines that look like either trailer are taken out of the note a person writes, so a note can't name someone else. Someone who can push to the repository directly can write any trailer, as they can any author.
+
+Versions published before it was turned on keep the author they had. The setting is kept by the editor, not in `galley.config.json`, and does nothing on your own computer.
+
 ## When it doesn't work
 
 A failed publish never loses work: either nothing was committed and the files are as they were, or the commit was made and only the push failed (`pushError`). The messages, as the person sees them:
