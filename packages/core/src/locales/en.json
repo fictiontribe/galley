@@ -20856,6 +20856,13 @@
       "src/kit-words.ts"
     ]
   },
+  "zne7p3f5": {
+    "message": "{count, plural, =1 {{files} has other changes waiting in Proof, so this release's copy of it can't be put back there. Publish or discard those changes, then unschedule again.} other {{files} have other changes waiting in Proof, so this release's copies of them can't be put back there. Publish or discard those changes, then unschedule again.}}",
+    "description": "Refusal to unschedule a scheduled release saved by an earlier version of the app: its copy of some files isn't in Proof, and can't be put back there, as other changes to those files wait there. {files} is up to three file names, comma-separated. Proof is the screen of changes waiting to be published. Unschedule is the button that was pressed.",
+    "files": [
+      "src/schedules/runner.ts"
+    ]
+  },
   "znralur8": {
     "message": "must be a domain name, like “www.example.com”.",
     "description": "What is wrong with a domain setting for Cloudflare redirects, shown after the setting's name and a colon. “www.example.com” is an example: keep it as written.",

@@ -14,7 +14,7 @@ import type { VersionFile } from "../workspace/commit-version";
 import { guardVersionPaths } from "../workspace/policy";
 import { fileList } from "../workspace/publish";
 import { normalizeFutureSchedule } from "./dates";
-import { alreadyScheduled, heldPaths, holdRefusal } from "./held";
+import { alreadyScheduled, holdRefusal } from "./held";
 import { claimStands, stoppedGoingLive, takingLive, underClaim, type Claimant } from "./claims";
 import { createScheduleStore, type ScheduleStore } from "./store";
 import type {
@@ -45,9 +45,9 @@ export interface ScheduleService {
   create(site: SiteService, input: CreateScheduleInput): Promise<ScheduledRelease>;
   update(site: SiteService, scheduleId: string, input: UpdateScheduleInput): Promise<ScheduledRelease>;
   /**
-   * Unschedule: lets the release's paths go. A waiting release writes no
-   * file. A failed one puts back each of its files nothing has changed
-   * since, so they wait in Proof (putBackFailed).
+   * Unschedule: lets the release's paths go, and writes no file but those
+   * an upgrade left out of the working copy (outOfProof), which it puts back
+   * in Proof. Refused, changing nothing, when another change waits in one.
    */
   cancel(site: SiteService, scheduleId: string): Promise<ScheduledRelease>;
   /** Publish now, and Try again: a release whose deploy failed after it was published is only deployed again. */
@@ -157,6 +157,19 @@ function notScheduledOn(paths: string[]): Said {
   );
 }
 
+/** Why Unschedule was refused: other changes wait in the files at `paths`, where the release's own copy would be put back. */
+function otherChangesWaiting(paths: string[]): Said {
+  // i18n: Refusal to unschedule a scheduled release saved by an earlier version of the app: its copy of some files isn't in Proof, and can't be put back there, as other changes to those files wait there. {files} is up to three file names, comma-separated. Proof is the screen of changes waiting to be published. Unschedule is the button that was pressed.
+  return say(
+    {
+      id: "zne7p3f5",
+      defaultMessage:
+        "{count, plural, =1 {{files} has other changes waiting in Proof, so this release's copy of it can't be put back there. Publish or discard those changes, then unschedule again.} other {{files} have other changes waiting in Proof, so this release's copies of them can't be put back there. Publish or discard those changes, then unschedule again.}}",
+    },
+    { count: paths.length, files: fileList(paths) }
+  );
+}
+
 /** The release's files as a version to put live, or null for one saved without the file ids that check it. */
 function versionOf(release: ScheduledRelease): VersionFile[] | null {
   const files: VersionFile[] = [];
@@ -241,26 +254,21 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
   }
 
   /**
-   * Puts back in the working copy each file of failed `release` that nothing
-   * has changed since, so unscheduling it loses none: no other change waits
-   * at the path, the published file is still the one the release was made
-   * on (its base, or the one published when it was made, for a release
-   * chained on one that never went live), and no other release holds it.
+   * Puts back in the working copy each file of `release` an upgrade left out
+   * of it (outOfProof) and not there yet, so unscheduling it loses none. The
+   * working file must still be what the release was made on (its base: for
+   * one chained on a release unscheduled since, that one's copy) or the
+   * published one. Throws, writing nothing, when another change waits in one.
    */
-  async function putBackFailed(siteId: string, release: ScheduledRelease, files: ReleaseFiles): Promise<void> {
-    const others = heldPaths((await store.list(siteId)).filter((other) => other.id !== release.id), claimStands);
-    const candidates = release.files.filter((file) => file.sealed !== undefined && !others.has(file.path));
-    const paths = candidates.map((file) => file.path);
+  async function putBackLeftOut(release: ScheduledRelease, files: ReleaseFiles): Promise<void> {
+    const left = release.files.filter((file) => file.outOfProof);
+    const { head, working } = await files.ids(left.map((file) => file.path));
+    const now = (file: ScheduledFileSnapshot) => working.get(file.path) ?? null;
+    const owed = left.filter((file) => now(file) !== file.sealed);
+    const blocked = owed.filter((file) => now(file) !== file.base && now(file) !== (head.get(file.path) ?? null));
 
-    if (paths.length === 0) return;
-    const [{ head, working }, then] = await Promise.all([files.ids(paths), files.idsWhen(paths, release.createdAt)]);
-
-    for (const file of candidates) {
-      const published = head.get(file.path) ?? null;
-
-      if (working.get(file.path) !== published || published === file.sealed || (published !== file.base && published !== (then.get(file.path) ?? null))) continue;
-      await files.putBack(file.path, bytesOf(file));
-    }
+    if (blocked.length > 0) throw new GalleyError("conflict", otherChangesWaiting(blocked.map((file) => file.path)));
+    for (const file of owed) await files.putBack(file.path, bytesOf(file));
   }
 
   /** Deploys a release whose changes are published. They stay published whatever the deploy does. */
@@ -520,14 +528,12 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
           return { ...current, state: "cancelled" as const };
         });
 
-      if (existing.state !== "failed" || existing.failedStep === "deploy") return unschedule();
+      if (existing.failedStep === "deploy" || !existing.files.some((file) => file.outOfProof)) return unschedule();
       // Put back first, then unscheduled: a stop between the two leaves a release that, unscheduled again, finds its files there.
       return releasesOf(site).files(async (files) => {
         const current = await store.get(site.id, scheduleId);
 
-        if (current?.state === "failed" && current.failedStep !== "deploy") {
-          await putBackFailed(site.id, current, files).catch((error: unknown) => log(`${scheduleId}'s files couldn't be put back in the working copy: ${error instanceof Error ? error.message : String(error)}`));
-        }
+        if ((current?.state === "scheduled" || current?.state === "failed") && current.failedStep !== "deploy") await putBackLeftOut(current, files);
         return unschedule();
       });
     },

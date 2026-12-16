@@ -25,10 +25,11 @@ entry says how.
   the later edit waits for the next publish. An assistant's `get_changes`
   lists these files apart, each with its release's time and whether it
   changed since.
-- **Put back in Proof is now Unschedule.** For a release still waiting it
-  writes no file: its changes, with any edits made since, stay waiting in
-  Proof as they are. A failed release's files that nothing changed since are
-  put back in Proof.
+- **Put back in Proof is now Unschedule, and it writes no file.** The
+  release's changes, with any edits made since, stay waiting in Proof as
+  they are. The one exception is a file of a release saved by an earlier
+  version that the upgrade couldn't put back in Proof: Unschedule puts it
+  back there, and is refused, naming the file, when other changes wait in it.
 - **Plugins judge a scheduled release as it was scheduled.** `beforePublish`
   gets the release's own files. There, and in `afterPublish` once the
   release is live, `ctx.site`'s `readFile`, `readEntry`, `diff`, `changes`
@@ -51,7 +52,8 @@ entry says how.
   release due before it changes the same file. A failed release that wasn't
   published, whether it failed before or now, has the files nobody edited or
   published since back in Proof as pending changes, unless a release still
-  waiting has the same file. A release that was published and still
+  waiting has the same file. Such a file is put back when its release is
+  unscheduled. A release that was published and still
   deploying fails at its deploy, so Try again deploys it. A release whose
   files can't be read fails and can't run, and Unschedule still works on it. `galley schedule --list` reads releases as
   they are and changes nothing. Once upgraded, an earlier version of Galley

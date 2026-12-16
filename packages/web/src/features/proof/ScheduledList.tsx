@@ -98,7 +98,7 @@ function ScheduleRow({
         title: intl.formatMessage({ id: "dxah1lys", defaultMessage: "Unscheduled" }),
         body:
           item.state === "failed"
-            ? /* i18n: Toast body under “Unscheduled”, for a release that had failed. {note} is the release's note, as written. Its files that no one changed since were put back in Proof, the screen of changes waiting to be published. */ intl.formatMessage({ id: "w39zitba", defaultMessage: "“{note}” won’t go live. Its changes wait in Proof, except in files changed since." }, { note: item.message })
+            ? /* i18n: Toast body under “Unscheduled”, for a release that had failed. {note} is the release's note, as written. Its changes are still in Proof, the screen of changes waiting to be published, except in files edited or discarded since. */ intl.formatMessage({ id: "w39zitba", defaultMessage: "“{note}” won’t go live. Its changes wait in Proof, except in files changed since." }, { note: item.message })
             : /* i18n: Toast body under “Unscheduled”. {note} is the release's note, as written. Unscheduling a release that is waiting changes no file. Proof is the screen of changes waiting to be published. */ intl.formatMessage({ id: "pp7m8186", defaultMessage: "“{note}” won’t go live at its time. Its files stay in Proof as they are now." }, { note: item.message }),
       });
     } catch (error) {

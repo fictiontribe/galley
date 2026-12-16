@@ -18,6 +18,13 @@ export interface ScheduledFileSnapshot {
   base?: string | null;
   /** The id of the file as scheduled (as git would store it, so the site's line-ending rules apply); null for a deletion. */
   sealed?: string | null;
+  /**
+   * Set only by upgrading a release an earlier version saved: that version
+   * took the file out of the working copy, and the upgrade couldn't put it
+   * back (a release before it has the path, or writing it failed), while no
+   * later edit or publish took its place. Unschedule puts it back in Proof.
+   */
+  outOfProof?: true;
 }
 
 export interface ScheduledRelease {

@@ -3099,6 +3099,7 @@ export interface MessageValues {
   "zlnh8qpv": { megabytes: number };
   "zlvucydx": { count: number };
   "zn8fchx0": {};
+  "zne7p3f5": { count: number; files: MessageValue };
   "znralur8": {};
   "znz231tf": { max: number };
   "zo1b31nw": { editor: MessageValue };

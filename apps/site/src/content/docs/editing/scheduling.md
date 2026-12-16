@@ -32,7 +32,7 @@ Upcoming scheduled releases appear in a **Scheduled** section on both **Proof** 
 
 - **Publish now** puts the release live straight away, as it was when you scheduled it.
 - **Reschedule** opens a dialog to pick a new future date and time.
-- **Unschedule** cancels the release. Its changes, with any edits you made since, wait in Proof as ordinary changes. For a release that failed, its files that nothing changed since are put back in Proof as it had them.
+- **Unschedule** cancels the release. Its changes, with any edits you made since, wait in Proof as ordinary changes. A release saved by an earlier version of Galley may have a file that isn't in Proof. Unschedule puts it back there, and if other changes wait in that file, it says so and changes nothing.
 
 A release that couldn't be published shows **Failed**, with the reason under it, and its first button reads **Try again**. If the changes were published but the deploy after them failed, the release shows **Not live yet**. Its changes are in Version history, but the live site wasn't updated. **Try again** then runs only the deploy, and the release can't be rescheduled or unscheduled.
 

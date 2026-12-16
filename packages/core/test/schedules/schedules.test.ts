@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { hostname, tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -553,6 +553,29 @@ describe("ScheduleService", () => {
       expect(updates).toEqual([]);
       expect((await site.changes()).files.map((file) => file.path)).toEqual([target]);
       expect(git("rev-parse", "HEAD").trim()).toBe(head);
+    } finally {
+      await site.dispose();
+    }
+  });
+
+  it("Unschedule of a failed release leaves a change discarded since out of Proof", async () => {
+    const { root, home, site, events } = await makeSite();
+
+    try {
+      const target = "src/content/pages/about.md";
+      const original = readFileSync(join(root, target), "utf8");
+      let clock = new Date("2026-12-01T12:00:00.000Z");
+      const schedules = createScheduleService({ home, events, now: () => clock, canPublishSchedule: () => "The account that scheduled this release is no longer active." });
+
+      writeFileSync(join(root, target), `${original}\nScheduled copy.\n`, "utf8");
+      const created = await schedules.create(site, { paths: [target], scheduledAt: "2026-12-01T13:00:00.000Z" });
+
+      clock = new Date("2026-12-01T13:05:00.000Z");
+      expect(await schedules.runDueForSite(site)).toMatchObject([{ id: created.id, state: "failed", failedStep: "publish" }]);
+      await site.discard([target]);
+      expect(await schedules.cancel(site, created.id)).toMatchObject({ state: "cancelled" });
+      expect(readFileSync(join(root, target), "utf8")).toBe(original);
+      expect((await site.changes()).files).toEqual([]);
     } finally {
       await site.dispose();
     }
@@ -1811,8 +1834,8 @@ describe("releases an earlier version saved", () => {
     }
   });
 
-  it("Unschedule puts a failed release's files back in Proof, never over a later publish", async () => {
-    const { root, home, site: open, events, git, original, publishAt } = await site();
+  it("Unschedule puts back a release chained on one unscheduled before it, never over a later publish", async () => {
+    const { root, home, site: open, events, git, id, original, publishAt } = await site();
 
     try {
       const first = `${original(about)}\nFirst copy.\n`;
@@ -1820,7 +1843,7 @@ describe("releases an earlier version saved", () => {
       const fix = `${original(contact)}\nA fix published after it was scheduled.\n`;
 
       publishAt(contact, fix, "2026-12-01T11:30:00Z");
-      saveEarlier(home, [
+      const file = saveEarlier(home, [
         earlier("sched-a", "2026-12-01T13:00:00.000Z", [[about, first]]),
         earlier("sched-b", "2026-12-01T14:00:00.000Z", [[about, second]]),
         earlier("sched-c", "2026-12-01T15:00:00.000Z", [[contact, `${original(contact)}\nScheduled copy.\n`]], { state: "failed", failedStep: "publish", error: "The code host refused it." }),
@@ -1832,13 +1855,59 @@ describe("releases an earlier version saved", () => {
       expect(readFileSync(join(root, about), "utf8")).toBe(first);
       expect(await schedules.runNow(open, "sched-b")).toMatchObject({ state: "failed", failedStep: "publish", error: notScheduledOn("about.md") });
       expect(git("rev-parse", "HEAD").trim()).toBe(head);
-      await open.discard([about]);
       expect(await schedules.cancel(open, "sched-b")).toMatchObject({ state: "cancelled" });
       expect(readFileSync(join(root, about), "utf8")).toBe(second);
       expect(await schedules.cancel(open, "sched-c")).toMatchObject({ state: "cancelled" });
       expect(readFileSync(join(root, contact), "utf8")).toBe(fix);
       expect((await open.changes()).files.map((change) => change.path)).toEqual([about]);
+      expect(storedIn(file).schedules).toMatchObject([{ id: "sched-a" }, { id: "sched-b", files: [{ path: about, base: id(about, first), sealed: id(about, second), outOfProof: true }] }, { id: "sched-c" }]);
+      expect(storedIn(file).schedules[2]!.files[0]!.outOfProof).toBeUndefined();
     } finally {
+      await open.dispose();
+    }
+  });
+
+  it("refuses to unschedule a release whose file has another change in Proof, and changes nothing", async () => {
+    const { root, home, site: open, events, original } = await site();
+
+    try {
+      const edit = `${original(about)}\nAn edit made since.\n`;
+      const file = saveEarlier(home, [earlier("sched-a", "2026-12-01T13:00:00.000Z", [[about, `${original(about)}\nFirst copy.\n`]]), earlier("sched-b", "2026-12-01T14:00:00.000Z", [[about, `${original(about)}\nSecond copy.\n`]])]);
+      const schedules = createScheduleService({ home, events, now: () => new Date("2026-12-01T12:00:00.000Z") });
+
+      await schedules.runDueForSite(open);
+      writeFileSync(join(root, about), edit, "utf8");
+      const before = storedIn(file).schedules;
+
+      await expect(schedules.cancel(open, "sched-b")).rejects.toMatchObject({
+        code: "conflict",
+        message: "about.md has other changes waiting in Proof, so this release's copy of it can't be put back there. Publish or discard those changes, then unschedule again.",
+      });
+      expect(readFileSync(join(root, about), "utf8")).toBe(edit);
+      expect(storedIn(file).schedules).toEqual(before);
+    } finally {
+      await open.dispose();
+    }
+  });
+
+  it("marks a file the upgrade couldn't put back, and Unschedule puts it back", async () => {
+    const { root, home, site: open, events, original } = await site();
+    const folder = join(root, "src/content/pages");
+
+    try {
+      const scheduled = `${original(about)}\nScheduled copy.\n`;
+      const file = saveEarlier(home, [earlier("sched-f", "2026-12-01T13:00:00.000Z", [[about, scheduled]], { state: "failed", failedStep: "publish", error: "The code host refused it." })]);
+      const schedules = createScheduleService({ home, events, now: () => new Date("2026-12-01T12:00:00.000Z"), logger: () => undefined });
+
+      chmodSync(folder, 0o555);
+      await schedules.runDueForSite(open);
+      chmodSync(folder, 0o755);
+      expect(readFileSync(join(root, about), "utf8")).toBe(original(about));
+      expect(storedIn(file).schedules).toMatchObject([{ id: "sched-f", state: "failed", files: [{ path: about, outOfProof: true }] }]);
+      expect(await schedules.cancel(open, "sched-f")).toMatchObject({ state: "cancelled" });
+      expect(readFileSync(join(root, about), "utf8")).toBe(scheduled);
+    } finally {
+      chmodSync(folder, 0o755);
       await open.dispose();
     }
   });

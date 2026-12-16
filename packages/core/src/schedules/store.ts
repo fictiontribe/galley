@@ -61,6 +61,7 @@ const releaseFields = {
       contentBase64: z.string().optional(),
       base: z.string().nullable().optional(),
       sealed: z.string().nullable().optional(),
+      outOfProof: z.literal(true).optional(),
     })
   ),
   publishedAt: z.string().optional(),

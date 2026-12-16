@@ -802,7 +802,7 @@ Schedule pending changes (or specific pending files) to publish automatically at
 
 *destructive, idempotent* · not listed with publishing turned off
 
-Cancel a pending scheduled publish by its id (from list_schedules). For a waiting release no file is written: Proof keeps its files as they are now. A failed release's files that nothing changed since are put back in Proof.
+Cancel a pending scheduled publish by its id (from list_schedules). No file is written: Proof keeps its files as they are now. The one exception is a file of a release saved by an earlier version of the app that isn't in Proof: it is put back there, and cancelling is refused, naming the file, when other changes wait in it.
 
 | Argument | Type | Required | Meaning |
 | --- | --- | --- | --- |

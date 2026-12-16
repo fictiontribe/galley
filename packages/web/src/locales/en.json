@@ -36754,7 +36754,7 @@
   },
   "w39zitba": {
     "message": "“{note}” won’t go live. Its changes wait in Proof, except in files changed since.",
-    "description": "Toast body under “Unscheduled”, for a release that had failed. {note} is the release's note, as written. Its files that no one changed since were put back in Proof, the screen of changes waiting to be published.",
+    "description": "Toast body under “Unscheduled”, for a release that had failed. {note} is the release's note, as written. Its changes are still in Proof, the screen of changes waiting to be published, except in files edited or discarded since.",
     "files": [
       "src/features/proof/ScheduledList.tsx"
     ]

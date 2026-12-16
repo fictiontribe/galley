@@ -17,8 +17,11 @@
  * - A failed release, failed already or here, holds nothing and gets its
  *   ids, for Try again. Its files still at the published one, where that is
  *   its base, are put back, earliest release first, where no kept release
- *   has the path: they wait in Proof as pending changes. One failed at its
- *   deploy is published, so it has none.
+ *   has the path: they wait in Proof as pending changes. One a kept release
+ *   or an earlier put-back has the path of, or whose write fails, is marked
+ *   outOfProof, so Unschedule puts it back; one a later edit or publish
+ *   took the place of isn't. One failed at its deploy is published, so it
+ *   has none.
  * - A release whose ids can't be read gets none, so it can't run, and
  *   Unschedule still works. One waiting or going live fails, saying why.
  * - One going live that was published already was cut short at its deploy:
@@ -53,8 +56,8 @@ export interface UpgradeIds {
 export interface Upgrade {
   /** Every release, as this version keeps it. */
   releases: ScheduledRelease[];
-  /** The files the earlier version had taken out of the working copy, to be written back (null: deleted). */
-  putBack: Array<{ path: string; bytes: Uint8Array | null }>;
+  /** The files the earlier version had taken out of the working copy, to be written back (null: deleted), by the release that has them. */
+  putBack: Array<{ releaseId: string; path: string; bytes: Uint8Array | null }>;
 }
 
 // i18n: Why a scheduled release saved by an earlier version of the app failed when the app was updated: one of its files was edited after it was scheduled.
@@ -74,9 +77,9 @@ export function bytesOf(file: ScheduledFileSnapshot): Uint8Array | null {
  * reads their ids, decides each, puts back what was taken out of the working
  * copy, and saves them, all in one hold of the site's save lock. A release
  * whose ids can't be read fails without them, and a file that can't be put
- * back is logged and left: neither stops the rest. Returns the releases whose
- * state it changed. Throws only when the list can't be read or saved, which
- * leaves it as it was, for the next touch to try again.
+ * back is logged and marked outOfProof: neither stops the rest. Returns the
+ * releases whose state it changed. Throws only when the list can't be read
+ * or saved, which leaves it as it was, for the next touch to try again.
  */
 export async function upgradeReleases(site: SiteService, store: Pick<ScheduleStore, "stored" | "upgrade">, log: (line: string) => void): Promise<ScheduledRelease[]> {
   if ((await store.stored(site.id)).upgraded) return [];
@@ -87,11 +90,15 @@ export async function upgradeReleases(site: SiteService, store: Pick<ScheduleSto
     if (upgraded) return [];
     const plan = planUpgrade(releases, await readIds(releases, files));
     const seen = new Map(releases.map((release) => [release.id, release.state]));
-    const decided = new Map(plan.releases.map((release) => [release.id, release]));
+    const unwritten = new Map<string, Set<string>>();
 
     for (const file of plan.putBack) {
-      await files.putBack(file.path, file.bytes).catch((error: unknown) => log(`${file.path} couldn't be put back in the working copy: ${error instanceof Error ? error.message : String(error)}`));
+      await files.putBack(file.path, file.bytes).catch((error: unknown) => {
+        log(`${file.path} couldn't be put back in the working copy: ${error instanceof Error ? error.message : String(error)}`);
+        unwritten.set(file.releaseId, (unwritten.get(file.releaseId) ?? new Set()).add(file.path));
+      });
     }
+    const decided = new Map(plan.releases.map((release) => [release.id, outOfProof(release, unwritten.get(release.id))]));
     let written: ScheduledRelease[] = [];
 
     // Checked again under the store's lock: a release no longer as it was seen is left as found, without ids, so it can't run.
@@ -128,6 +135,11 @@ async function readIds(releases: readonly ScheduledRelease[], files: ReleaseFile
     }
   }
   return { head, working, sealed, base, unreadable };
+}
+
+/** `release` with its files at `paths` marked as left out of the working copy. */
+function outOfProof(release: ScheduledRelease, paths: ReadonlySet<string> = new Set()): ScheduledRelease {
+  return paths.size ? { ...release, files: release.files.map((file) => (paths.has(file.path) ? { ...file, outOfProof: true } : file)) } : release;
 }
 
 export function planUpgrade(releases: readonly ScheduledRelease[], ids: UpgradeIds): Upgrade {
@@ -179,20 +191,32 @@ export function planUpgrade(releases: readonly ScheduledRelease[], ids: UpgradeI
     }
     decided.set(release.id, { ...release, files });
     for (const file of files) claimed.set(file.path, file.sealed ?? null);
-    for (const file of put) putBack.push({ path: file.path, bytes: bytesOf(file) });
+    for (const file of put) putBack.push({ releaseId: release.id, path: file.path, bytes: bytesOf(file) });
   }
   for (const release of releases) if (release.state === "failed" && !ids.unreadable.has(release.id)) decided.set(release.id, { ...release, files: withIds(release) });
   const putting = new Set(putBack.map((file) => file.path));
 
   for (const release of [...decided.values()].filter((release) => release.state === "failed" && release.failedStep !== "deploy" && !ids.unreadable.has(release.id)).sort(earliestFirst)) {
+    const left = new Set<string>();
+
     for (const file of release.files) {
       const working = ids.working.get(file.path);
 
-      // Published again since the release was made, the file isn't put back over that publish.
-      if (working !== headOf(file.path) || headOf(file.path) !== file.base || working === file.sealed || claimed.has(file.path) || putting.has(file.path)) continue;
+      // Chained on a kept release, whose own copy the working file will be: its base.
+      if (claimed.has(file.path)) {
+        if (file.sealed !== file.base) left.add(file.path);
+        continue;
+      }
+      // There already, or a later edit or a publish since the release was made took its place.
+      if (working === file.sealed || working !== headOf(file.path) || headOf(file.path) !== file.base) continue;
+      if (putting.has(file.path)) {
+        left.add(file.path);
+        continue;
+      }
       putting.add(file.path);
-      putBack.push({ path: file.path, bytes: bytesOf(file) });
+      putBack.push({ releaseId: release.id, path: file.path, bytes: bytesOf(file) });
     }
+    decided.set(release.id, outOfProof(release, left));
   }
   return { releases: releases.map((release) => decided.get(release.id) ?? release), putBack };
 }
