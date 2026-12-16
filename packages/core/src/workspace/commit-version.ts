@@ -3,15 +3,16 @@
  * next version on the site's branch, and the working copy is never written,
  * so edits made after the approval stay pending.
  *
- * `prepareVersion` builds the version and moves no ref. `landVersion` moves
- * the branch only if it is still where the version was built (or finds it
- * already moved there by a run that stopped), points the real index at the
- * version for those paths alone, and pushes. Each file names the published
+ * `prepareVersion` builds the version and moves no ref. `landVersion` sends
+ * it to the code host first, then moves the branch only if it is still where
+ * the version was built, then points the real index at the version for those
+ * paths alone. A push that fails moves nothing. Each file names the published
  * file it was made against (`base`): a path published again since then is
- * refused, never overwritten, and a path that already has the version's
- * file is left as it is. So running the same version again converges: once
- * its bytes are live the build changes nothing, and landing finishes
- * whatever a failed or interrupted run left (the index, the push).
+ * refused, never overwritten, and a path that already has the version's file
+ * is left as it is. So running the same version again converges: once its
+ * bytes are live the build changes nothing, a version the code host already
+ * took from a run that stopped is landed here as it is, and landing finishes
+ * whatever else a run left (the push, the branch, the index).
  */
 import { existsSync } from "node:fs";
 import { chmod, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
@@ -24,6 +25,7 @@ import { say, type Said } from "../messages/said";
 import type { PublishConfig } from "../types";
 import { git, INDEX_LOCKED, splitNul, type Git, type RepoInfo } from "./git";
 import { normalizeRepoPath } from "./paths";
+import { classifyPushError } from "./remote";
 import {
   BEHIND,
   behindRemote,
@@ -31,6 +33,7 @@ import {
   changedThereToo,
   commitTree,
   DETACHED,
+  fileList,
   IN_PROGRESS,
   neverPublish,
   NO_HOOKS,
@@ -40,8 +43,8 @@ import {
   push,
   remoteFor,
   runChunked,
+  SEPARATE_WAYS,
   treeFrom,
-  fileList,
   WRONG_LINE,
   wrongLineDetail,
   type Identity,
@@ -68,22 +71,30 @@ export interface CommitVersionInput {
 }
 
 /**
- * `unchanged` when every path already had the version's bytes. `index` is
- * "stale" when the real index couldn't take the version's paths: running the
- * same version again sets it.
+ * Put live: `unchanged` when every path already had the version's bytes;
+ * `pushed` when the code host has it (false when the site has no remote or
+ * pushing is off). `index` is "stale" when this copy couldn't take the
+ * version (its index, or its branch after the code host took it): running
+ * the same version again finishes it. `detail` says why.
  *
- * Refused: "behind" when the code host has newer versions; "moved" when the
- * branch moved while publishing, or when files of the version were published
- * again after it was made (`inTheWay` names them); "refused" for a version
- * that can't be published as given.
+ * Not put live, nothing changed: "behind" when the code host has versions
+ * this copy lacks (said as separate ways when this copy has some the code
+ * host lacks too); "moved" when the branch moved while publishing, or when
+ * files of the version were published again after it was made (`inTheWay`
+ * names them); "refused" for a version that can't be published as given;
+ * "unsent" when the push failed, in the push's own words.
  */
 export type CommitVersionResult =
-  | { ok: true; commit: string; branch: string; files: string[]; unchanged: boolean; index: "set" | "stale"; pushed: boolean; pushError?: string; detail?: string }
-  | { ok: false; reason: "behind" | "moved" | "refused"; sentence: string; detail?: string; inTheWay?: string[] };
+  | { ok: true; commit: string; branch: string; files: string[]; unchanged: boolean; index: "set" | "stale"; pushed: boolean; detail?: string }
+  | { ok: false; reason: "behind" | "moved" | "refused" | "unsent"; sentence: string; detail?: string; inTheWay?: string[] };
 
 type Refusal = Extract<CommitVersionResult, { ok: false }>;
 
-/** A version built on `parent` and not yet live. `commit` is `parent` when the version changes nothing. */
+/**
+ * A version built on `parent` and not yet live here. `commit` is `parent`
+ * when the version changes nothing, and the code host's tip when a run that
+ * stopped had already sent it there.
+ */
 export interface PreparedVersion {
   ok: true;
   branch: string;
@@ -291,12 +302,10 @@ export async function prepareVersion(host: RepoHost, config: PublishConfig, inpu
   if (!words) return refusal("refused", CANT_PUBLISH, "the version has no message");
   if (existsSync(join(info.gitDir, "index.lock"))) return refusal("refused", INDEX_LOCKED, join(info.gitDir, "index.lock"));
   const sendTo = config.push ? await remoteFor(repo, config) : null;
+  // What was last seen of the code host's branch, when it has versions this copy lacks (the look just made says so).
+  const newer = sendTo && (await behindRemote(repo, sendTo, branch)) > 0 ? `refs/remotes/${sendTo}/${branch}` : null;
 
-  if (sendTo && (await behindRemote(repo, sendTo, branch)) > 0) {
-    const inTheWay = await changedThereToo(repo, info, `refs/remotes/${sendTo}/${branch}`, new Set(files.map((file) => file.path)));
-
-    return inTheWay.length > 0 ? { ...refusal("behind", behindWithChangesInTheWay(inTheWay)), inTheWay } : refusal("behind", BEHIND);
-  }
+  if (newer && (await repo.run(["rev-list", "--count", `${newer}..${parent}`], { readOnly: true })).text.trim() !== "0") return refusal("behind", SEPARATE_WAYS);
   const head = await entriesAt(repo, parent, files.map((file) => file.top));
   const linked = files.find((file) => head.get(file.top)?.mode === "120000" || head.get(file.top)?.mode === "160000");
 
@@ -342,6 +351,14 @@ export async function prepareVersion(host: RepoHost, config: PublishConfig, inpu
     if (publishedSince.length > 0) return { ...refusal("moved", publishedAgain(publishedSince)), inTheWay: publishedSince };
     const paths = files.map((file) => file.path);
 
+    if (newer) {
+      const sent = tree === parentTree ? null : await sentAlready(repo, newer, parent, tree);
+
+      if (sent) return { ok: true, branch, parent, commit: sent, files: paths };
+      const inTheWay = await changedThereToo(repo, info, newer, new Set(paths));
+
+      return inTheWay.length > 0 ? { ...refusal("behind", behindWithChangesInTheWay(inTheWay)), inTheWay } : refusal("behind", BEHIND);
+    }
     if (tree === parentTree) return { ok: true, branch, parent, commit: parent, files: paths };
     const message = [words, "", `${PRODUCT.commitTrailer}: 1`, ...(entry ? [`${PRODUCT.entryTrailer}: ${entry}`] : [])].join("\n");
 
@@ -354,6 +371,21 @@ export async function prepareVersion(host: RepoHost, config: PublishConfig, inpu
   }
 }
 
+/**
+ * The code host's tip at `newer` when it is this version already: one version
+ * on top of `parent` with the version's tree, sent by a run that stopped
+ * before it moved the branch here.
+ */
+async function sentAlready(repo: Git, newer: string, parent: string, tree: string): Promise<string | null> {
+  const listed = await repo.run(["rev-list", "--parents", "-n", "1", newer], { allowFailure: true, readOnly: true });
+  const [tip, ...parents] = listed.text.trim().split(" ");
+
+  if (listed.code !== 0 || !tip || parents.length !== 1 || parents[0] !== parent) return null;
+  const its = await repo.run(["rev-parse", "--verify", `${tip}^{tree}`], { allowFailure: true, readOnly: true });
+
+  return its.code === 0 && its.text.trim() === tree ? tip : null;
+}
+
 async function tipOf(repo: Git, ref: string): Promise<string | null> {
   const resolved = await repo.run(["rev-parse", "-q", "--verify", `${ref}^{commit}`], { allowFailure: true, readOnly: true });
 
@@ -361,11 +393,13 @@ async function tipOf(repo: Git, ref: string): Promise<string | null> {
 }
 
 /**
- * Makes a prepared version live: the branch moves only from the tip it was
- * built on, the real index takes the version for its paths alone, and the
- * version is pushed. Also finishes a version that is already live, because
- * it changed nothing (`commit` is `parent`) or because a run moved the branch
- * to it and stopped: the index is set and a push the remote lacks is sent.
+ * Makes a prepared version live: the code host takes it first, then the
+ * branch moves, only from the tip it was built on, and the real index takes
+ * the version for its paths alone. A push that fails (the site's pre-push
+ * hook included) moves nothing here. Also finishes a version that is already
+ * live, because it changed nothing (`commit` is `parent`) or because a run
+ * stopped part way: a push the code host lacks is sent, the branch is moved,
+ * the index is set.
  */
 export async function landVersion(host: RepoHost, config: PublishConfig, version: PreparedVersion): Promise<CommitVersionResult> {
   const { repo } = host;
@@ -378,21 +412,34 @@ export async function landVersion(host: RepoHost, config: PublishConfig, version
   const on = await repo.run(["symbolic-ref", "-q", "HEAD"], { allowFailure: true, readOnly: true });
 
   if (on.code !== 0 || on.text.trim() !== ref) return refusal("moved", MOVED, `the checkout is no longer on ${branch}`);
-  if (unchanged) {
-    const tip = await tipOf(repo, ref);
+  const tip = await tipOf(repo, ref);
 
-    if (tip !== commit) return refusal("moved", MOVED, `${branch} moved from ${commit} to ${tip ?? "nothing"}`);
-  } else {
-    const updated = await repo.run(["update-ref", "-m", `${PRODUCT.slug}: publish a version`, ref, commit, parent], { config: NO_HOOKS, allowFailure: true });
+  if (tip !== parent && tip !== commit) return refusal("moved", MOVED, `${branch} moved from ${parent} to ${tip ?? "nothing"}`);
+  const sendTo = config.push ? await remoteFor(repo, config) : null;
 
-    if (updated.code !== 0) {
-      const tip = await tipOf(repo, ref);
+  if (sendTo) {
+    const there = await repo.run(["merge-base", "--is-ancestor", commit, `refs/remotes/${sendTo}/${branch}`], { allowFailure: true, readOnly: true });
 
-      if (tip === parent) return refusal("refused", CANT_PUBLISH, updated.stderr.trim());
-      if (tip !== commit) return refusal("moved", MOVED, `${branch} moved from ${parent} to ${tip ?? "nothing"}`);
+    if (there.code !== 0) {
+      // The version itself, by its id: the branch here hasn't moved, so the site's pre-push hook is told what is sent.
+      const sent = await push(repo, sendTo, commit, branch);
+
+      if (!sent.pushed) return { ok: false, reason: "unsent", sentence: sent.pushError ?? speak(classifyPushError("", false)), ...(sent.detail ? { detail: sent.detail } : {}) };
     }
   }
-  // The version is live from here on: a problem with the index is reported, never thrown.
+  // The version is live from here on: a problem in this copy is reported, never thrown.
+  if (tip !== commit) {
+    const updated = await repo.run(["update-ref", "-m", `${PRODUCT.slug}: publish a version`, ref, commit, parent], { config: NO_HOOKS, allowFailure: true });
+    const now = updated.code === 0 ? commit : await tipOf(repo, ref);
+
+    if (now !== commit) {
+      const why = now === parent ? updated.stderr.trim() : `${branch} moved from ${parent} to ${now ?? "nothing"}`;
+
+      if (!sendTo) return now === parent ? refusal("refused", CANT_PUBLISH, why) : refusal("moved", MOVED, why);
+      // The code host has it: running the same version again brings the branch here up to it.
+      return { ok: true, commit, branch, files, unchanged, index: "stale", pushed: true, detail: why };
+    }
+  }
   // Exactly the version's entries, from the commit itself (the zero id with mode 0 takes one out): a pathspec would reach under a folder of the same name.
   const tops = files.map((file) => `${info.prefix}${file}`);
   const inCommit = await entriesAt(repo, commit, tops);
@@ -403,22 +450,10 @@ export async function landVersion(host: RepoHost, config: PublishConfig, version
   });
   const set = await repo.run(["update-index", "-z", "--index-info"], { input: `${entries.join("\0")}\0`, config: NO_HOOKS, allowFailure: true });
   const index: "set" | "stale" = set.code === 0 ? "set" : "stale";
-  const resetProblem = set.code === 0 ? "" : set.stderr.trim();
+  const problem = set.code === 0 ? "" : set.stderr.trim();
 
   await host.changed(files, "publish");
-  const landed = { ok: true as const, commit, branch, files, unchanged, index, ...(resetProblem ? { detail: resetProblem } : {}) };
-  const sendTo = config.push ? await remoteFor(repo, config) : null;
-
-  if (!sendTo) return { ...landed, pushed: false };
-  if (unchanged) {
-    const there = await repo.run(["merge-base", "--is-ancestor", commit, `refs/remotes/${sendTo}/${branch}`], { allowFailure: true, readOnly: true });
-
-    if (there.code === 0) return { ...landed, pushed: true };
-  }
-  const pushed = await push(repo, sendTo, commit, branch, { localRef: ref });
-  const detail = [resetProblem, pushed.detail].filter(Boolean).join("\n");
-
-  return { ...landed, ...pushed, ...(detail ? { detail } : {}) };
+  return { ok: true, commit, branch, files, unchanged, index, pushed: sendTo !== null, ...(problem ? { detail: problem } : {}) };
 }
 
 /** Builds the version and makes it live. */

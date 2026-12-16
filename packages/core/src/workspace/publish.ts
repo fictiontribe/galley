@@ -795,7 +795,7 @@ async function compareRef(repo: Git, branch: string | null, upstream: { ref: str
   return known.code === 0 ? source.ref : null;
 }
 
-const SEPARATE_WAYS = say({
+export const SEPARATE_WAYS = say({
   id: "gwuvozb7",
   defaultMessage:
     "This copy and the repository have gone separate ways: each has published versions the other doesn't, so newer versions can't come in by themselves. Your edits are safe. Someone who knows the repository needs to bring the two together.",

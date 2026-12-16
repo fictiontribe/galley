@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, statSync, utimesSync, writ
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { commitVersion, landVersion, prepareVersion, type CommitVersionInput, type PreparedVersion, type VersionFile } from "../../src/workspace/commit-version";
-import { git, type Git } from "../../src/workspace/git";
+import { git, registerSiteRemote, type Git } from "../../src/workspace/git";
 import { createWorkspace } from "../../src/workspace/index";
 import { history, type RepoHost } from "../../src/workspace/publish";
 import { BUILD_MODE_REFUSAL, SITE_SETTINGS_REFUSAL, withCaller } from "../../src/install/caller";
@@ -392,34 +392,147 @@ describe("commitVersion", GIT_HEAVY, () => {
     expect(sh(root, "show", "--name-only", "--format=", "HEAD").split("\n")).toEqual(["src/content/excluded.md", "src/content/ignored.md"]);
   });
 
-  it("converges when run again after a failed push and a stale index: no second version, and both are finished", async () => {
+  it("converges when run again after a stale index: no second version, and the index is set", async () => {
     const root = makeRepo({ "src/content/post.md": "old\n" });
     const bare = addBareRemote(root);
-    const address = sh(root, "remote", "get-url", "origin");
     const host = hostFor(root);
     const input = version([put(root, "src/content/post.md", "approved\n")]);
     const lock = join(root, ".git/index.lock");
 
     writeFileSync(join(root, "src/content/post.md"), "approved\nlater edit\n");
-    sh(root, "remote", "set-url", "origin", join(tempDir("ws-gone-"), "missing.git"));
     const built = await prepared(host, input);
 
     writeFileSync(lock, "");
     const first = await landVersion(host, PUBLISH, built);
 
     rmSync(lock);
-    expect(first).toMatchObject({ ok: true, unchanged: false, index: "stale", detail: expect.stringContaining("index.lock"), pushed: false, pushError: expect.any(String) });
+    expect(first).toMatchObject({ ok: true, unchanged: false, index: "stale", detail: expect.stringContaining("index.lock"), pushed: true });
     expect(status(root)).toEqual(["MM src/content/post.md"]);
-    sh(root, "remote", "set-url", "origin", address);
     const second = await commitVersion(host, PUBLISH, input);
 
-    expect(second).toMatchObject({ ok: true, unchanged: true, index: "set", pushed: true });
-    if (!first.ok || !second.ok) return;
-    expect(second.commit).toBe(first.commit);
+    expect(second).toMatchObject({ ok: true, unchanged: true, index: "set", pushed: true, commit: built.commit });
     expect(sh(root, "rev-list", "--count", "HEAD")).toBe("2");
-    expect(sh(bare, "rev-parse", "main")).toBe(first.commit);
+    expect(sh(bare, "rev-parse", "main")).toBe(built.commit);
     expect(status(root)).toEqual([" M src/content/post.md"]);
-    expect(await commitVersion(host, PUBLISH, input)).toMatchObject({ ok: true, unchanged: true, pushed: true, commit: first.commit });
+  });
+
+  it("moves nothing when the code host refuses the version, and lands it once it takes it", async () => {
+    const root = makeRepo({ "src/content/post.md": "old\n" });
+    const bare = addBareRemote(root);
+    const host = hostFor(root);
+    const input = version([put(root, "src/content/post.md", "approved\n")]);
+    const head = sh(root, "rev-parse", "HEAD");
+    const refuse = join(bare, "hooks/pre-receive");
+
+    writeFileSync(join(root, "src/content/post.md"), "approved\nlater edit\n");
+    mkdirSync(join(bare, "hooks"), { recursive: true });
+    writeFileSync(refuse, "#!/bin/sh\necho 'not today' >&2\nexit 1\n", { mode: 0o755 });
+    const entry = sh(root, "ls-files", "-s", "src/content/post.md");
+    const refused = await commitVersion(host, PUBLISH, input);
+
+    expect(refused).toMatchObject({ ok: false, reason: "unsent", sentence: expect.any(String), detail: expect.stringContaining("not today") });
+    expect(sh(root, "rev-parse", "HEAD")).toBe(head);
+    expect(sh(bare, "rev-parse", "main")).toBe(head);
+    expect(sh(root, "ls-files", "-s", "src/content/post.md")).toBe(entry);
+    expect(status(root)).toEqual([" M src/content/post.md"]);
+    expect(host.told).toEqual([]);
+    rmSync(refuse);
+    const landed = await commitVersion(host, PUBLISH, input);
+
+    expect(landed).toMatchObject({ ok: true, unchanged: false, index: "set", pushed: true });
+    if (!landed.ok) return;
+    expect(sh(root, "rev-parse", "HEAD")).toBe(landed.commit);
+    expect(sh(bare, "rev-parse", "main")).toBe(landed.commit);
+  });
+
+  it("runs the site's pre-push hook before the branch moves, telling it the version itself", async () => {
+    const root = makeRepo({ "src/content/post.md": "old\n" });
+    const log = join(tempDir("ws-hooks-"), "pre-push.log");
+    const head = sh(root, "rev-parse", "HEAD");
+
+    addBareRemote(root);
+    mkdirSync(join(root, ".git/hooks"), { recursive: true });
+    writeFileSync(join(root, ".git/hooks/pre-push"), `#!/bin/sh\ngit rev-parse refs/heads/main >> "${log}"\ncat >> "${log}"\n`, { mode: 0o755 });
+    const result = await commitVersion(hostFor(root), PUBLISH, version([put(root, "src/content/post.md", "approved\n")]));
+
+    expect(result).toMatchObject({ ok: true, pushed: true });
+    if (!result.ok) return;
+    expect(readFileSync(log, "utf8").trim().split("\n")).toEqual([head, `${result.commit} ${result.commit} refs/heads/main ${head}`]);
+  });
+
+  it("tells a hosted install's push the version itself, before the branch moves", async () => {
+    const root = makeRepo({ "src/content/post.md": "old\n" });
+    const head = sh(root, "rev-parse", "HEAD");
+    const asked: Array<{ localRef: string; commit: string; branchThen: string }> = [];
+
+    addBareRemote(root);
+    const unregister = registerSiteRemote(root, {
+      address: () => null,
+      look: async () => ({ ok: false, stderr: "", timedOut: false }),
+      push: async (input) => {
+        asked.push({ localRef: input.localRef, commit: input.commit, branchThen: sh(root, "rev-parse", "refs/heads/main") });
+        return { pushed: true };
+      },
+    });
+
+    try {
+      const result = await commitVersion(hostFor(root), PUBLISH, version([put(root, "src/content/post.md", "approved\n")]));
+
+      expect(result).toMatchObject({ ok: true, pushed: true });
+      if (!result.ok) return;
+      expect(asked).toEqual([{ localRef: result.commit, commit: result.commit, branchThen: head }]);
+      expect(sh(root, "rev-parse", "HEAD")).toBe(result.commit);
+    } finally {
+      unregister();
+    }
+  });
+
+  it("finishes a version the code host took from a run that stopped before moving the branch", async () => {
+    const root = makeRepo({ "src/content/post.md": "old\n" });
+    const bare = addBareRemote(root);
+    const host = hostFor(root);
+    const input = version([put(root, "src/content/post.md", "approved\n")]);
+    const built = await prepared(host, input);
+
+    sh(root, "push", "-q", "origin", `${built.commit}:refs/heads/main`);
+    expect(sh(root, "rev-parse", "HEAD")).toBe(built.parent);
+    expect(await commitVersion(host, PUBLISH, input)).toMatchObject({ ok: true, commit: built.commit, unchanged: false, index: "set", pushed: true });
+    expect(sh(root, "rev-parse", "HEAD")).toBe(built.commit);
+    expect(sh(bare, "rev-parse", "main")).toBe(built.commit);
+    expect(status(root)).toEqual([" M src/content/post.md"]);
+  });
+
+  it("refuses with separate ways when this copy and the code host each have versions the other lacks", async () => {
+    const root = makeRepo({ "src/content/post.md": "old\n", "src/content/other.md": "o\n", "src/content/third.md": "t\n" });
+    const bare = addBareRemote(root);
+    const theirs = tempDir("ws-theirs-");
+    const input = version([put(root, "src/content/post.md", "approved\n")]);
+
+    sh(theirs, "clone", "-q", bare, ".");
+    writeFileSync(join(theirs, "src/content/third.md"), "theirs\n");
+    sh(theirs, "commit", "-q", "-am", "Theirs");
+    sh(theirs, "push", "-q", "origin", "main");
+    writeFileSync(join(root, "src/content/other.md"), "never sent\n");
+    sh(root, "commit", "-q", "-am", "Never sent");
+    const head = sh(root, "rev-parse", "HEAD");
+
+    expect(await commitVersion(hostFor(root), PUBLISH, input)).toMatchObject({ ok: false, reason: "behind", sentence: expect.stringContaining("gone separate ways") });
+    expect(sh(root, "rev-parse", "HEAD")).toBe(head);
+  });
+
+  it("sends earlier versions that never reached the code host along with the version", async () => {
+    const root = makeRepo({ "src/content/post.md": "old\n", "src/content/other.md": "o\n" });
+    const bare = addBareRemote(root);
+
+    writeFileSync(join(root, "src/content/other.md"), "never sent\n");
+    sh(root, "commit", "-q", "-am", "Never sent");
+    const unsent = sh(root, "rev-parse", "HEAD");
+    const result = await commitVersion(hostFor(root), PUBLISH, version([put(root, "src/content/post.md", "approved\n")]));
+
+    expect(result).toMatchObject({ ok: true, pushed: true });
+    if (!result.ok) return;
+    expect(sh(bare, "rev-parse", "main")).toBe(result.commit);
+    expect(sh(bare, "rev-parse", "main^")).toBe(unsent);
   });
 
   it("reports the index stale when setting it fails without a word, and the next run sets it", async () => {
