@@ -1,4 +1,4 @@
-import { chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { hostname, tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -14,12 +14,14 @@ afterEach(() => {
   }
 });
 
-function home(): { home: string; dir: string } {
+/** A home with site-a's state folder, where its releases are kept, and the folder earlier versions kept them in. */
+function home(): { home: string; dir: string; old: string } {
   const root = realpathSync(mkdtempSync(join(tmpdir(), "galley-sched-store-")));
 
   dirs.push(root);
+  mkdirSync(join(root, "state", "site-a"), { recursive: true });
   mkdirSync(join(root, "schedules"), { recursive: true });
-  return { home: root, dir: join(root, "schedules") };
+  return { home: root, dir: join(root, "state", "site-a"), old: join(root, "schedules") };
 }
 
 function release(id: string): ScheduledRelease {
@@ -39,7 +41,7 @@ function release(id: string): ScheduledRelease {
 describe("the schedule store's lock", () => {
   it.skipIf(process.getuid?.() === 0)("takes over an old lock it can't read", { timeout: 10_000 }, async () => {
     const { home: root, dir } = home();
-    const lock = join(dir, "site-a.lock");
+    const lock = join(dir, "releases.lock");
     const old = new Date(Date.now() - 60_000);
 
     writeFileSync(lock, `${JSON.stringify({ pid: process.pid, hostname: hostname(), id: "left-behind" })}\n`);
@@ -54,7 +56,7 @@ describe("the schedule store's lock", () => {
   it("gives up on a lock someone holds after its wait, and says the releases are busy", { timeout: 5_000 }, async () => {
     const { home: root, dir } = home();
 
-    writeFileSync(join(dir, "site-a.lock"), `${JSON.stringify({ pid: process.pid, hostname: hostname(), id: "held" })}\n`);
+    writeFileSync(join(dir, "releases.lock"), `${JSON.stringify({ pid: process.pid, hostname: hostname(), id: "held" })}\n`);
     const store = createScheduleStore(root, { waitMs: 200 });
     const started = Date.now();
 
@@ -70,22 +72,22 @@ describe("the schedule store's file", () => {
   it("refuses a file it can't open and leaves it where it is", async () => {
     const { home: root, dir } = home();
 
-    mkdirSync(join(dir, "site-a.json"));
+    mkdirSync(join(dir, "releases.json"));
     const store = createScheduleStore(root);
 
     await expect(store.list("site-a")).rejects.toMatchObject({
       code: "internal",
       message: "This site's list of scheduled releases couldn't be opened, so nothing in it was published or changed.",
     });
-    expect(statSync(join(dir, "site-a.json")).isDirectory()).toBe(true);
+    expect(statSync(join(dir, "releases.json")).isDirectory()).toBe(true);
     expect(readdirSync(dir).filter((name) => name.includes(".unreadable-"))).toEqual([]);
   });
 });
 
-describe("an earlier version's file", () => {
-  it("reads a version-1 file as it is and refuses to write over it", async () => {
-    const { home: root, dir } = home();
-    const file = join(dir, "site-a.json");
+describe("a list an earlier version left in the old place", () => {
+  it("is shown by list and get, held by nothing, and left as it was", async () => {
+    const { home: root, dir, old } = home();
+    const file = join(old, "site-a.json");
     const text = `${JSON.stringify({ version: 1, schedules: [release("sched-1")] }, null, 2)}\n`;
 
     writeFileSync(file, text);
@@ -93,33 +95,40 @@ describe("an earlier version's file", () => {
 
     expect(await store.list("site-a")).toMatchObject([{ id: "sched-1", state: "scheduled" }]);
     expect(await store.get("site-a", "sched-1")).toMatchObject({ id: "sched-1" });
-    expect((await store.holds("site-a")).map((item) => item.id)).toEqual(["sched-1"]);
-    await expect(store.update("site-a", "sched-2", () => release("sched-2"))).rejects.toMatchObject({ code: "internal" });
-    await expect(store.update("site-a", "sched-1", (current) => current && { ...current, state: "cancelled" })).rejects.toMatchObject({ code: "internal" });
+    // Version 1 took a scheduled file out of the working copy, so there is nothing in Proof for it to hold.
+    expect(await store.holds("site-a")).toEqual([]);
     expect(readFileSync(file, "utf8")).toBe(text);
+    expect(readdirSync(old)).toEqual(["site-a.json"]);
+    expect(readdirSync(dir)).toEqual([]);
   });
 
-  it("upgrades once", async () => {
-    const { home: root, dir } = home();
-    const file = join(dir, "site-a.json");
-
-    writeFileSync(file, JSON.stringify({ version: 1, schedules: [release("sched-1")] }));
+  it("is shown beside this version's list, which wins for a release in both", async () => {
+    const { home: root, old } = home();
     const store = createScheduleStore(root);
 
-    expect(await store.stored("site-a")).toMatchObject({ upgraded: false, releases: [{ id: "sched-1" }] });
-    expect(await store.upgrade("site-a", (releases) => releases.map((item) => ({ ...item, message: "Upgraded" })))).toBe(true);
-    const upgraded = readFileSync(file, "utf8");
+    await store.update("site-a", "sched-1", () => ({ ...release("sched-1"), message: "Kept" }));
+    writeFileSync(join(old, "site-a.json"), JSON.stringify({ version: 1, schedules: [{ ...release("sched-1"), message: "Stale" }, release("sched-2")] }));
+    expect((await store.list("site-a")).map((item) => [item.id, item.message])).toEqual([
+      ["sched-1", "Kept"],
+      ["sched-2", "Launch"],
+    ]);
+    expect(await store.get("site-a", "sched-1")).toMatchObject({ message: "Kept" });
+  });
+});
 
-    expect(JSON.parse(upgraded)).toMatchObject({ version: 2, schedules: [{ id: "sched-1", message: "Upgraded" }] });
-    expect(
-      await store.upgrade("site-a", () => {
-        throw new Error("an upgraded file is never migrated again");
-      })
-    ).toBe(false);
-    expect(readFileSync(file, "utf8")).toBe(upgraded);
-    expect(await store.stored("site-a")).toMatchObject({ upgraded: true });
-    expect(await store.update("site-a", "sched-2", () => release("sched-2"))).toMatchObject({ id: "sched-2" });
-    expect(await createScheduleStore(join(root, "elsewhere")).stored("site-a")).toEqual({ upgraded: true, releases: [] });
+describe("the sites with releases", () => {
+  it("are found in either place, and a folder where an earlier version's list was is passed over", async () => {
+    const { home: root, dir, old } = home();
+
+    writeFileSync(join(dir, "releases.json"), JSON.stringify({ version: 2, schedules: [release("sched-1")] }));
+    writeFileSync(join(old, "site-b.json"), JSON.stringify({ version: 1, schedules: [{ ...release("sched-2"), siteId: "site-b" }] }));
+    mkdirSync(join(old, "site-c.json"));
+    writeFileSync(join(old, "site-c.json", "README.txt"), "Moved.\n");
+    mkdirSync(join(root, "state", "site-d"));
+    writeFileSync(join(old, `.site-e-${"0".repeat(8)}-0000-0000-0000-${"0".repeat(12)}.tmp`), "{}");
+
+    expect((await createScheduleStore(root).listAllSiteIds()).sort()).toEqual(["site-a", "site-b"]);
+    expect(existsSync(join(old, "site-c.json", "README.txt"))).toBe(true);
   });
 });
 
@@ -127,7 +136,7 @@ describe("the schedule store's holds", () => {
   it("reads holds without the lock and again only after the file changes", { timeout: 10_000 }, async () => {
     const { home: root, dir } = home();
     const store = createScheduleStore(root, { waitMs: 200 });
-    const lock = join(dir, "site-a.lock");
+    const lock = join(dir, "releases.lock");
 
     await store.update("site-a", "sched-1", () => ({ ...release("sched-1"), files: [{ path: "src/content/pages/about.md", status: "modified", contentBase64: "c2NoZWR1bGVk", base: null, sealed: "b".repeat(40) }] }));
     await store.update("site-a", "sched-old", () => ({ ...release("sched-old"), state: "published" }));
@@ -145,7 +154,7 @@ describe("the schedule store's holds", () => {
   it("reads holds again after a change that keeps the file's size and modified time", async () => {
     const { home: root, dir } = home();
     const store = createScheduleStore(root);
-    const file = join(dir, "site-a.json");
+    const file = join(dir, "releases.json");
     const when = new Date("2026-12-01T12:00:00.000Z");
 
     await store.update("site-a", "sched-1", () => release("sched-1"));
