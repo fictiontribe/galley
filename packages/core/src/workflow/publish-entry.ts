@@ -16,14 +16,14 @@
 import { createHash } from "node:crypto";
 import { formatForPath, parseDocument } from "../content/document/parse";
 import { applyEdits } from "../content/edit/apply";
-import { collectionForPath } from "../content/entries/paths";
+import { collectionForPath, slugForPath } from "../content/entries/paths";
 import { GalleyError } from "../errors";
 import { requireLevel, currentCaller } from "../install/caller";
 import { inSharedLanguage, speak } from "../messages/language";
 import { say } from "../messages/said";
 import type { EntryOfRelease } from "../schedules/types";
 import { releasesOf, type SealedFile } from "../site/releases";
-import type { Collection, Field, JsonValue, SettingsService, SiteModel, SiteService, SiteVersionResult } from "../types";
+import type { ChangeSet, Collection, Field, JsonValue, SettingsService, SiteModel, SiteService, SiteVersionResult } from "../types";
 import { versionAuthor } from "../workspace/author";
 import type { VersionFile } from "../workspace/commit-version";
 import { refersTo, splitPending } from "./split";
@@ -77,6 +77,11 @@ function usesDeleted(file: string): GalleyError {
 function linksToUnpublished(title: string, collection: string): GalleyError {
   // i18n: Publishing one post was refused because a field links to an entry that isn't live. {title} is that entry's title, {collection} its collection's name, such as Authors.
   return new GalleyError("invalid", say({ id: "g8e5qx59", defaultMessage: "It links to “{title}” in {collection}, which isn't published yet. Publish that first." }, { title, collection }));
+}
+
+function stillLinked(titles: readonly string[]): GalleyError {
+  // i18n: Publishing the deletion of an entry was refused because entries on the live site still link to it. {titles} lists their titles, each in quotes, joined by commas.
+  return new GalleyError("invalid", say({ id: "tw3r9u6i", defaultMessage: "It can't be deleted yet: {titles} still link to it on the live site. Publish them without the link first." }, { titles: titles.join(", ") }));
 }
 
 function markedOff(field: string): GalleyError {
@@ -227,18 +232,72 @@ function withoutDraft(collection: Collection, field: string | null, path: string
   return result.content;
 }
 
+/** Whether any reference field among `fields`, at any depth, points into the collection `id`. */
+function refersInto(fields: readonly Field[], id: string): boolean {
+  return fields.some(
+    (field) =>
+      (field.type === "reference" && field.collection === id) ||
+      (field.of !== undefined && refersInto([field.of], id)) ||
+      refersInto(field.fields ?? [], id) ||
+      (field.blocks ?? []).some((block) => refersInto(block.fields, id))
+  );
+}
+
+/** The slugs a reference to the entry at `path` can hold: the one its path gives, and a front-matter `slug`, lowercased. */
+function slugsOf(collection: Collection, path: string, data: { [key: string]: JsonValue } | null): Set<string> {
+  const slugs = new Set([slugForPath(collection, path).toLowerCase()]);
+  const own = data?.slug;
+
+  if (typeof own === "string" && own.trim() !== "") slugs.add(own.trim().toLowerCase());
+  return slugs;
+}
+
+/** The parsed data of the entry at `path` in the last commit; null when it isn't there. */
+async function dataAtHead(site: SiteService, collection: Collection, path: string): Promise<{ [key: string]: JsonValue } | null> {
+  const head = await site.readBase(path);
+
+  return head === null ? null : parseDocument(Buffer.from(head).toString("utf8"), formatForPath(path) ?? collection.format).data;
+}
+
+/** Refuses the deletion of an entry while an entry live on the site links to it, naming those entries. */
+async function refuseLinkedDeletion(site: SiteService, model: SiteModel, changes: ChangeSet, target: Collection, path: string): Promise<void> {
+  const slugs = slugsOf(target, path, await dataAtHead(site, target, path));
+  const titles: string[] = [];
+
+  for (const collection of model.collections) {
+    if (collection.kind !== "entries" || !refersInto(collection.fields, target.id)) continue;
+    const listed = (await site.listEntries(collection.id)).items.map((item) => ({ path: item.path, title: item.title }));
+    // An entry deleted here is still live until its deletion is published.
+    const gone = changes.files.filter((change) => change.status === "deleted" && collectionForPath(model, change.path)?.id === collection.id);
+    const draft = await draftFieldOf(site, collection);
+
+    for (const entry of [...listed, ...gone.map((change) => ({ path: change.path, title: change.title ?? change.path }))]) {
+      if (entry.path === path) continue;
+      const data = await dataAtHead(site, collection, entry.path);
+
+      if (data === null || (draft !== null && data[draft] === true)) continue;
+      if (referencesIn(collection.fields, data).some((ref) => ref.collection === target.id && slugs.has(ref.slug.toLowerCase()))) titles.push(`“${entry.title}”`);
+    }
+  }
+  if (titles.length > 0) throw stillLinked(titles);
+}
+
 /**
  * The post's file as it goes live: its draft field off. Refused with a
  * sentence when it links to an entry that isn't live, uses a media file
  * deleted here, or is marked with a field that keeps it off the site and
- * may not mean draft, such as `private`. A deletion goes as it is.
+ * may not mean draft, such as `private`. A deletion goes as it is, refused
+ * while an entry live on the site links to it.
  */
 export async function goingLive(site: SiteService, post: VersionFile): Promise<VersionFile> {
-  if ("deleted" in post) return post;
   const [model, changes] = await Promise.all([site.model(), site.changes()]);
   const collection = collectionForPath(model, post.path);
 
   if (!collection || collection.kind !== "entries") throw notWaiting();
+  if ("deleted" in post) {
+    await refuseLinkedDeletion(site, model, changes, collection, post.path);
+    return post;
+  }
   const text = Buffer.from(post.bytes).toString("utf8");
 
   for (const change of changes.files) {
@@ -298,7 +357,8 @@ export async function publishEntry(site: SiteService, input: PublishEntryInput, 
   const person = parsePersonId(currentCaller()?.accountId);
   const at = parseIsoTime((deps.now?.() ?? new Date()).toISOString());
 
-  if (result.ok && !result.unchanged && !result.sentForReview && deps.workflow && person !== null && at !== null) {
+  // A deletion takes the post off the site: there is no version of it to have published.
+  if (result.ok && !result.unchanged && !result.sentForReview && !("deleted" in post) && deps.workflow && person !== null && at !== null) {
     // The post is live already: a record that can't be written is not a failed publish.
     await deps.workflow
       .update(site.id, input.entry, (current) => ({

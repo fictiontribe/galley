@@ -2,7 +2,9 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { PRODUCT } from "../../src/brand";
+import { withCaller } from "../../src/install/caller";
 import { publishEntry, readEntryVersion } from "../../src/workflow/publish-entry";
+import type { WorkflowStore } from "../../src/workflow/store";
 import { parseEntryKey, type EntryKey } from "../../src/workflow/types";
 import { cleanupAll, disposeAll, makeSite, openSite, pngHeader, POST, sh } from "../site/helpers";
 
@@ -185,6 +187,34 @@ describe("publishing one post", () => {
     write(configured, ANA, `${readFileSync(join(configured, ANA), "utf8")}\nAna joined in 2024.\n`);
     await publishEntry(other, { entry: key(ANA), expect: (await readEntryVersion(other, key(ANA))).id });
     expect(sh(configured, "show", `HEAD:${ANA}`)).toContain("hidden: false");
+  });
+
+  it("refuses to delete an author live posts link to, naming them, and records no publish for a deletion", async () => {
+    const root = makeSite();
+    const { site } = await openSite(root);
+    const head = sh(root, "rev-parse", "HEAD");
+    const tomas = "src/content/authors/tomas-reyes.md";
+    const nell = "src/content/authors/nell-okafor.md";
+    const updates: unknown[] = [];
+    const workflow = { update: async (...args: unknown[]) => (updates.push(args), null) } as unknown as WorkflowStore;
+    const editor = { accountId: "ed-1", role: "editor" } as const;
+
+    rmSync(join(root, tomas));
+    await expect(withCaller(editor, async () => publishEntry(site, { entry: key(tomas), expect: (await readEntryVersion(site, key(tomas))).id }, { workflow }))).rejects.toMatchObject({
+      code: "invalid",
+      message: expect.stringMatching(/^It can't be deleted yet: “.+”, “.+” still link to it on the live site\. Publish them without the link first\.$/),
+    });
+    expect(sh(root, "rev-parse", "HEAD")).toBe(head);
+
+    // Its one post no longer names Nell, so her deletion goes live.
+    write(root, "src/content/blog/kitchen-extension-questions.md", readFileSync(join(root, "src/content/blog/kitchen-extension-questions.md"), "utf8").replace("author: nell-okafor", "author: tomas-reyes"));
+    sh(root, "commit", "-q", "-am", "Tomas writes it");
+    rmSync(join(root, nell));
+    const result = await withCaller(editor, async () => publishEntry(site, { entry: key(nell), expect: (await readEntryVersion(site, key(nell))).id }, { workflow }));
+
+    expect(result).toMatchObject({ ok: true });
+    expect(committed(root)).toEqual([nell]);
+    expect(updates).toEqual([]);
   });
 
   it("refuses a post with nothing waiting", async () => {

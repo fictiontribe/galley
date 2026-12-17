@@ -16794,6 +16794,13 @@
       "src/sitebrand/service.ts"
     ]
   },
+  "tw3r9u6i": {
+    "message": "It can't be deleted yet: {titles} still link to it on the live site. Publish them without the link first.",
+    "description": "Publishing the deletion of an entry was refused because entries on the live site still link to it. {titles} lists their titles, each in quotes, joined by commas.",
+    "files": [
+      "src/workflow/publish-entry.ts"
+    ]
+  },
   "twa8lnq5": {
     "message": "Only images, videos, PDFs, and Word, Excel, or PowerPoint files can be removed from media.",
     "files": [
