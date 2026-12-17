@@ -24,13 +24,9 @@ const SECTIONS: Field = {
   discriminator: "type",
   blocks: [{ type: "hero", label: "Hero", count: 1, fields: [{ key: "heading", label: "Heading", type: "string", required: true, source: "inferred" }] }],
 };
-const NAMED: Field = {
-  ...SECTIONS,
-  blocks: [{ ...SECTIONS.blocks![0]!, fields: [...SECTIONS.blocks![0]!.fields, { key: "_key", label: "Key", type: "string", required: true, source: "schema" }, { key: "_variants", label: "Variants", type: "list", required: false, source: "schema", of: { key: "item", label: "Item", type: "object", required: false, source: "schema", fields: [{ key: "heading", label: "Heading", type: "string", required: false, source: "schema" }] } }] }],
-};
 const HERO = { type: "hero", _key: "about-hero", heading: "Welcome", _variants: [{ when: "returning", heading: "Welcome back" }] };
 
-async function blocksField(field: Field) {
+async function blocksField() {
   const [{ createElement, act }, { createRoot }, { RawIntlProvider }, { currentIntl }, { BlocksField }, { FormContext }, { createFormStore }] = await Promise.all([
     import("react"),
     import("react-dom/client"),
@@ -44,11 +40,11 @@ async function blocksField(field: Field) {
   const root = createRoot(container);
   const none = () => undefined;
   const entryPath = "src/content/pages/about.md";
-  const store = createFormStore({ path: entryPath, data: { sections: [HERO] }, body: null, hash: "h1", issues: [], fields: [field] } as never, { send: () => new Promise(none) } as never);
+  const store = createFormStore({ path: entryPath, data: { sections: [HERO] }, body: null, hash: "h1", issues: [], fields: [SECTIONS] } as never, { send: () => new Promise(none) } as never);
   const context = { store, siteId: "site-1", entryPath, select: none, pickImage: async () => null, preview: none };
 
   document.body.replaceChildren(container);
-  await act(async () => root.render(createElement(RawIntlProvider, { value: currentIntl() }, createElement(FormContext.Provider, { value: context as never }, createElement(BlocksField, { field, path: ["sections"] })))));
+  await act(async () => root.render(createElement(RawIntlProvider, { value: currentIntl() }, createElement(FormContext.Provider, { value: context as never }, createElement(BlocksField, { field: SECTIONS, path: ["sections"] })))));
   unmount = async () => act(async () => root.unmount());
   const card = container.querySelector('[aria-expanded="false"]');
   expect(card).toBeTruthy();
@@ -60,15 +56,10 @@ async function blocksField(field: Field) {
 
 describe("a section's card in the form", () => {
   it("has no control for _key or _variants, and no Other fields for them", async () => {
-    for (const field of [SECTIONS, NAMED]) {
-      const { text, values } = await blocksField(field);
+    const { text, values } = await blocksField();
 
-      expect(text).toContain("Heading");
-      expect(text).not.toContain("Other fields");
-      expect(text).not.toContain("Variants");
-      expect(values).toEqual(["Welcome"]);
-      await unmount?.();
-      unmount = null;
-    }
+    expect(text).toContain("Heading");
+    expect(text).not.toContain("Other fields");
+    expect(values).toEqual(["Welcome"]);
   });
 });

@@ -575,7 +575,7 @@ export interface Entry extends EntrySummary {
   raw: string;
   /** Content hash of `raw` — send back as `baseHash` to detect concurrent edits. */
   hash: string;
-  /** The collection's fields, plus any keys this entry carries that the schema lacks. */
+  /** The collection's fields as the editor shows them (no sections' `_key` or `_variants`), plus any keys this entry carries that the schema lacks. */
   fields: Field[];
   issues: ValidationIssue[];
 }
@@ -1608,6 +1608,7 @@ export interface SiteSummary {
 }
 
 export interface SiteDetail extends SiteSummary {
+  /** The model as the editor shows it: section types without the `_key` and `_variants` a site may declare on them. */
   model: SiteModel;
   git: GitStatus;
   /** Whether a galley.config.json exists in the repo. */
