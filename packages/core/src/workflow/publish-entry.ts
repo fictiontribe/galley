@@ -167,6 +167,12 @@ function draftStuck(field: string): GalleyError {
   return new GalleyError("invalid", say({ id: "ripjsfg0", defaultMessage: "This post is marked as a draft in its {field} field, and that couldn't be turned off for publishing. Turn it off, then publish." }, { field }));
 }
 
+/** Refused: only the posts a post links to that aren't live can go live with it. Any other publishes on its own. */
+export function onlyLinkedTogether(): GalleyError {
+  // i18n: Publishing or scheduling posts together was refused because one of them isn't a post this one links to that isn't live yet.
+  return new GalleyError("invalid", say({ id: "0m3h6f2g", defaultMessage: "Only posts this one links to that aren't live yet can go live with it." }));
+}
+
 export function needsDirectPublish(): GalleyError {
   // i18n: Scheduling one post was refused on a site whose changes go to the code host for review as pull requests.
   return new GalleyError("invalid", say({ id: "9dtcyb5f", defaultMessage: "Scheduling needs Publish to go live directly. This site sends changes for review on the code host." }));
@@ -326,13 +332,15 @@ async function liveAtHead(site: SiteService, collection: Collection, path: strin
   return value === undefined || value === null || value === false;
 }
 
-async function refuseUnpublishedLinks(site: SiteService, model: SiteModel, collection: Collection, data: { [key: string]: JsonValue }): Promise<void> {
-  const listed = new Map<string, Awaited<ReturnType<SiteService["listEntries"]>>["items"]>();
+type Listed = Map<string, Awaited<ReturnType<SiteService["listEntries"]>>["items"]>;
+
+/** Each entry a reference field links to, with its collection: `found` unset when no entry has that slug. A data collection is one file of the site's, published with the site, so it is left out. */
+async function linksIn(site: SiteService, model: SiteModel, collection: Collection, data: { [key: string]: JsonValue }, listed: Listed) {
+  const links: Array<{ target: Collection; slug: string; found?: { path: string; title: string } }> = [];
 
   for (const { collection: id, slug } of referencesIn(collection.fields, data)) {
     const target = model.collections.find((candidate) => candidate.id === id);
 
-    // A data collection is one file of the site's, published with the site.
     if (!target || target.kind !== "entries") continue;
     if (!listed.has(id)) listed.set(id, (await site.listEntries(id)).items);
     const items = listed.get(id) ?? [];
@@ -346,8 +354,49 @@ async function refuseUnpublishedLinks(site: SiteService, model: SiteModel, colle
         break;
       }
     }
+    links.push({ target, slug, ...(found ? { found: { path: found.path, title: found.title } } : {}) });
+  }
+  return links;
+}
+
+/** Refused while a reference field links to an entry that isn't live. One of `together`, the posts going live in the same version, counts as live. */
+async function refuseUnpublishedLinks(site: SiteService, model: SiteModel, collection: Collection, data: { [key: string]: JsonValue }, together: ReadonlySet<string>): Promise<void> {
+  for (const { target, slug, found } of await linksIn(site, model, collection, data, new Map())) {
+    if (found !== undefined && together.has(found.path)) continue;
     if (found === undefined || !(await liveAtHead(site, target, found.path))) throw linksToUnpublished(found?.title ?? slug, target.label);
   }
+}
+
+/**
+ * The entries that can go live with the post: those it links to that aren't
+ * live, then those they link to that aren't, read from the working copy.
+ * Whether each can go live is for publishing it to say.
+ */
+export async function linkedNotLive(site: SiteService, entry: EntryKey): Promise<EntryKey[]> {
+  const model = await site.model();
+  const listed: Listed = new Map();
+  const seen = new Set<string>([entry]);
+  const next: EntryKey[] = [entry];
+  const found: EntryKey[] = [];
+
+  for (let path = next.shift(); path !== undefined; path = next.shift()) {
+    const collection = collectionForPath(model, path);
+    const text = await textOf(site, path);
+
+    if (!collection || collection.kind !== "entries" || text === null) continue;
+    const data = parseDocument(text, formatForPath(path) ?? collection.format).data;
+
+    for (const link of await linksIn(site, model, collection, data, listed)) {
+      const key = link.found ? parseEntryKey(link.found.path) : null;
+
+      if (key === null || seen.has(key)) continue;
+      seen.add(key);
+      if (await liveAtHead(site, link.target, key)) continue;
+      found.push(key);
+      next.push(key);
+    }
+  }
+  return found;
 }
 
 /** The post's text with its draft field turned off, when it has one that means draft (`draftFieldOf`) and it is on. */
@@ -445,7 +494,7 @@ async function refuseLinkedDeletion(site: SiteService, model: SiteModel, changes
  * may not mean draft, such as `private`. A deletion goes as it is, refused
  * while an entry live on the site links to it.
  */
-export async function goingLive(site: SiteService, post: VersionFile): Promise<VersionFile> {
+export async function goingLive(site: SiteService, post: VersionFile, together: ReadonlySet<string> = new Set()): Promise<VersionFile> {
   const [model, changes] = await Promise.all([site.model(), site.changes()]);
   const collection = collectionForPath(model, post.path);
 
@@ -463,7 +512,7 @@ export async function goingLive(site: SiteService, post: VersionFile): Promise<V
   const draft = await draftFieldOf(site, collection);
 
   if (collection.draftField && draft === null && onOrOff(collection.draftField, data[collection.draftField])) throw markedOff(collection.draftField);
-  await refuseUnpublishedLinks(site, model, collection, data);
+  await refuseUnpublishedLinks(site, model, collection, data, together);
   return { path: post.path, base: post.base, bytes: Buffer.from(withoutDraft(collection, draft, post.path, text)) };
 }
 
@@ -492,30 +541,40 @@ export async function asWentLive<File extends { path: string; status: string; co
 }
 
 /**
- * What an entry release puts live when it fires: the post as `goingLive`
- * makes it, and each media file it was scheduled with, read from the working
- * copy now. Refused in a sentence when one changed or is gone. One already
- * live is left out.
+ * What an entry release puts live when it fires: each of its posts as
+ * `goingLive` makes it, the posts going `together` counting as live for each
+ * other's links, and each media file they were scheduled with, read from the
+ * working copy now. Refused in a sentence when one changed or is gone. One
+ * already live is left out.
  */
-export async function entryReleaseFiles(site: SiteService, entry: EntryOfRelease, files: readonly VersionFile[]): Promise<VersionFile[]> {
-  const [post, ...rest] = files;
+export async function entryReleaseFiles(site: SiteService, entry: EntryOfRelease, files: readonly VersionFile[], together: readonly EntryOfRelease[] = []): Promise<VersionFile[]> {
+  const posts = [entry, ...together];
+  const group = new Set(posts.map((post) => post.path));
+  const going: VersionFile[] = [];
 
-  if (post === undefined) throw notWaiting();
-  const going = await goingLive(site, post);
+  for (const post of posts) {
+    const file = files.find((candidate) => candidate.path === post.path);
+
+    if (file === undefined) throw notWaiting();
+    going.push(await goingLive(site, file, group));
+  }
+  const rest = files.filter((file) => !group.has(file.path));
+  // Two posts may use one new file: it goes once.
+  const wanted = [...new Map(posts.flatMap((post) => post.media).map((file) => [file.path, file])).values()];
   const now = await releasesOf(site).seal(
-    entry.media.map((file) => file.path),
+    wanted.map((file) => file.path),
     async (sealed) => sealed
   );
   const media: VersionFile[] = [];
 
-  for (const wanted of entry.media) {
-    const found = now.find((file) => file.path === wanted.path);
+  for (const file of wanted) {
+    const found = now.find((candidate) => candidate.path === file.path);
 
-    if (!found?.bytes || sha256Of(found.bytes) !== wanted.sha256) throw mediaChanged(wanted.path);
+    if (!found?.bytes || sha256Of(found.bytes) !== file.sha256) throw mediaChanged(file.path);
     // A new file: anything published at its path since is in the way, unless it is this file.
     if (found.base !== found.sealed) media.push({ path: found.path, base: null, bytes: found.bytes });
   }
-  return [going, ...rest, ...media];
+  return [...going, ...rest, ...media];
 }
 
 /**

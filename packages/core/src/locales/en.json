@@ -1,4 +1,11 @@
 {
+  "0m3h6f2g": {
+    "message": "Only posts this one links to that aren't live yet can go live with it.",
+    "description": "Publishing or scheduling posts together was refused because one of them isn't a post this one links to that isn't live yet.",
+    "files": [
+      "src/workflow/publish-entry.ts"
+    ]
+  },
   "1kj9k5xa": {
     "message": "Nothing but posts is waiting. Posts publish from their own page.",
     "description": "Publishing from Proof was refused because everything waiting is posts, which are published from their own page.",

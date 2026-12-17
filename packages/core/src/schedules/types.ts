@@ -68,6 +68,13 @@ export interface ScheduledRelease {
   files: ScheduledFileSnapshot[];
   /** Set for a release of one post. */
   entry?: EntryOfRelease;
+  /**
+   * Posts that go live in the same version as `entry`: ones it links to, or
+   * that those link to, that weren't live when it was scheduled. Each post's
+   * own file is in `files` after `entry`'s, and each goes live through the
+   * same checks, its links to the others counting as live.
+   */
+  together?: EntryOfRelease[];
   publishedAt?: string;
   commit?: string;
   /** On a site that sends its changes for review: the pull request it opened, when there is an address for it. */
@@ -105,6 +112,8 @@ export interface CreateEntryScheduleInput {
   entry: string;
   /** The version of the post the person was looking at. */
   expect: string;
+  /** Posts it links to that aren't live, to go live with it in the same version: each post's file and the version the person was looking at. */
+  together?: Array<{ entry: string; expect: string }>;
   /** Target publish time (ISO-8601 date-time string, must be in the future). */
   scheduledAt: string;
   timezone?: string;
