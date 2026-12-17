@@ -4,14 +4,19 @@
  * the exact request, reading the stream, replaying a conversation, and how
  * failures are put into words. Nothing here reaches the network.
  */
-import { mkdtempSync, rmSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { createServer, type IncomingMessage } from "node:http";
+import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { checkPlugin, fakeFetch, formatPluginReport, json, providerContext, type AssistantMessage, type AssistantRequest, type FakeRoute } from "@galleycms/plugin-kit";
-import { createFileSecretStore, createSettingsService } from "@galley/core/ai";
+import { createAgentRuntime, createFileSecretStore, createImageService, createSettingsService } from "@galley/core/ai";
 import { builtinPlugin, createPluginRegistry, createPluginSettingsStore, type PluginRegistry } from "@galley/core/plugins";
-import { classify, createGeminiPlugin, GEMINI_MODELS, requestBody, stepsFrom, thinkingLevel } from "../src/index";
+import { createEventBus, createSiteRegistry } from "@galley/core/site";
+import type { ChatMessage, ServerEvent } from "@galley/core/types";
+import { classify, createGeminiPlugin, GEMINI_MODELS, interactionsUrl, requestBody, stepsFrom, thinkingLevel } from "../src/index";
 
 const BASE = "https://gemini.test";
 const KEY = "AIzaSyTESTtestTESTtestTESTtestTESTtest00";
@@ -302,5 +307,337 @@ describe("the Gemini plugin", () => {
 
     await settings.setSecret("google", null);
     expect((await settings.get()).ai.provider).toBe("anthropic");
+  });
+
+  it("validates baseUrl (https or loopback http without credentials) and disables redirects", async () => {
+    expect(interactionsUrl("https://gateway.example/google/")).toBe("https://gateway.example/google/v1beta/interactions?alt=sse");
+    expect(interactionsUrl("https://gateway.example/google/v1beta/interactions")).toBe("https://gateway.example/google/v1beta/interactions?alt=sse");
+    expect(interactionsUrl("http://127.0.0.1:8787")).toBe("http://127.0.0.1:8787/v1beta/interactions?alt=sse");
+    expect(interactionsUrl("http://localhost:8787/proxy")).toBe("http://localhost:8787/proxy/v1beta/interactions?alt=sse");
+    expect(interactionsUrl("http://[::1]:8787")).toBe("http://[::1]:8787/v1beta/interactions?alt=sse");
+
+    for (const bad of [
+      "http://gateway.example/google",
+      "http://127.0.0.2:8787",
+      "https://user:secret@gateway.example/google",
+      "ftp://gateway.example/google",
+      "javascript:alert(1)",
+      "not a url",
+    ]) {
+      expect(() => interactionsUrl(bad), bad).toThrow(/https:\/\//);
+
+      let called = false;
+      const badProvider = createGeminiPlugin({ baseUrl: bad }).assistantProviders![0]!;
+      const fetchSpy = (async () => {
+        called = true;
+        return sse(TOOL_REPLY);
+      }) as unknown as typeof fetch;
+
+      await expect(badProvider.reply(request(), providerContext({ key: KEY, fetch: fetchSpy }))).rejects.toMatchObject({
+        kind: "invalid",
+        detail: "invalid baseUrl",
+      });
+      expect(called).toBe(false);
+    }
+
+    let seenInit: RequestInit | undefined;
+    const captureFetch = (async (_input: string | URL | Request, init?: RequestInit) => {
+      seenInit = init;
+      return sse(TOOL_REPLY);
+    }) as unknown as typeof fetch;
+
+    await provider.reply(request(), providerContext({ key: KEY, fetch: captureFetch }));
+    expect(seenInit?.redirect).toBe("error");
+  });
+
+  it("surfaces operator gateway proxy error codes with the API key scrubbed", () => {
+    const cases: Array<{ label: string; status: number; body: unknown; kind: "quota" | "auth"; expectedPlain: string }> = [
+      {
+        label: "details array reason (allowance used)",
+        status: 402,
+        body: { error: { message: `Monthly credits exhausted for ${KEY}`, details: [{ reason: "galley_ai_allowance_used" }] } },
+        kind: "quota",
+        expectedPlain: "Monthly credits exhausted for [key]",
+      },
+      {
+        label: "details array error_code (paused unpaid)",
+        status: 402,
+        body: { error: { message: "Billing is overdue; AI is paused.", details: [{ error_code: "galley_ai_paused_unpaid" }] } },
+        kind: "quota",
+        expectedPlain: "Billing is overdue; AI is paused.",
+      },
+      {
+        label: "details object error_code (switched off)",
+        status: 403,
+        body: { error: { message: `AI is switched off (${KEY}).`, details: { error_code: "galley_ai_switched_off" } } },
+        kind: "auth",
+        expectedPlain: "AI is switched off ([key]).",
+      },
+      {
+        label: "error.code (allowance used)",
+        status: 402,
+        body: { error: { code: "galley_ai_allowance_used", message: "Out of credits." } },
+        kind: "quota",
+        expectedPlain: "Out of credits.",
+      },
+      {
+        label: "error.status (switched off)",
+        status: 403,
+        body: { error: { status: "galley_ai_switched_off", message: "Assistant disabled for this site." } },
+        kind: "auth",
+        expectedPlain: "Assistant disabled for this site.",
+      },
+    ];
+
+    for (const item of cases) {
+      const err = classify(item.status, item.body, "gemini-4-hydrogen", KEY);
+
+      expect(err.kind, item.label).toBe(item.kind);
+      expect(err.plain, item.label).toBe(item.expectedPlain);
+      expect(err.plain, item.label).not.toContain(KEY);
+      expect(err.detail, item.label).not.toContain(KEY);
+    }
+  });
+
+  it("runs an end-to-end managed-mode turn against a local HTTP Interactions SSE server", async () => {
+    const scratch = realpathSync(mkdtempSync(join(tmpdir(), "gemini-managed-e2e-")));
+
+    homes.push(scratch);
+    const home = join(scratch, "home");
+    const siteRoot = join(scratch, "site");
+    const gitConfig = join(scratch, "gitconfig");
+
+    writeFileSync(gitConfig, "[user]\n\tname = Test Editor\n\temail = editor@example.com\n");
+    mkdirSync(join(siteRoot, "src/content/pages"), { recursive: true });
+    writeFileSync(join(siteRoot, "package.json"), JSON.stringify({ name: "bakery", dependencies: { astro: "^5.0.0" } }, null, 2));
+    writeFileSync(join(siteRoot, "astro.config.mjs"), "export default {};\n");
+    writeFileSync(
+      join(siteRoot, "src/content.config.ts"),
+      [
+        'import { defineCollection } from "astro:content";',
+        'import { glob } from "astro/loaders";',
+        'import { z } from "astro/zod";',
+        "export const collections = {",
+        '  pages: defineCollection({ loader: glob({ pattern: "**/*.md", base: "./src/content/pages" }), schema: z.object({ title: z.string(), description: z.string().optional() }) }),',
+        "};",
+      ].join("\n") + "\n"
+    );
+    writeFileSync(
+      join(siteRoot, "src/content/pages/index.md"),
+      "---\ntitle: Harbour Bakery\ndescription: Bread baked on the quay.\n---\n\nFresh loaves daily.\n"
+    );
+    const git = (...args: string[]) =>
+      execFileSync("git", ["-c", "user.name=Test Editor", "-c", "user.email=editor@example.com", ...args], {
+        cwd: siteRoot,
+        encoding: "utf8",
+      });
+
+    git("init", "-q", "-b", "main");
+    git("add", "-A");
+    git("commit", "-q", "-m", "Initial site");
+
+    const received: Array<{ method: string | undefined; url: string | undefined; headers: IncomingMessage["headers"]; body: Record<string, unknown> }> = [];
+    const sseText = (items: Array<Record<string, unknown>>) =>
+      items.map((event) => `event: ${String(event.event_type)}\ndata: ${JSON.stringify(event)}\n\n`).join("") + "event: done\ndata: [DONE]\n\n";
+
+    const server = createServer((req, res) => {
+      const chunks: Buffer[] = [];
+
+      req.on("data", (chunk: Buffer) => chunks.push(chunk));
+      req.on("end", () => {
+        const parsed = JSON.parse(Buffer.concat(chunks).toString("utf8")) as Record<string, unknown>;
+
+        received.push({ method: req.method, url: req.url, headers: req.headers, body: parsed });
+        const step = received.length;
+
+        res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache" });
+        if (step === 1) {
+          res.end(
+            sseText([
+              { event_type: "step.start", index: 0, step: { type: "thought" } },
+              { event_type: "step.delta", index: 0, delta: { type: "thought_signature", signature: "SIG-E2E-1" } },
+              { event_type: "step.stop", index: 0 },
+              { event_type: "step.start", index: 1, step: { type: "model_output" } },
+              { event_type: "step.delta", index: 1, delta: { type: "text", text: "Let me read the home page." } },
+              { event_type: "step.stop", index: 1 },
+              { event_type: "step.start", index: 2, step: { type: "function_call", id: "call_e2e_1", name: "read_entry", arguments: {} } },
+              { event_type: "step.delta", index: 2, delta: { type: "arguments_delta", arguments: '{"path":"src/content/pages/index.md"}' } },
+              { event_type: "step.stop", index: 2 },
+              {
+                event_type: "interaction.completed",
+                interaction: {
+                  status: "requires_action",
+                  usage: { total_input_tokens: 1_000, total_cached_tokens: 400, total_output_tokens: 30, total_thought_tokens: 20 },
+                },
+              },
+            ])
+          );
+          return;
+        }
+        res.end(
+          sseText([
+            { event_type: "step.start", index: 0, step: { type: "model_output" } },
+            { event_type: "step.delta", index: 0, delta: { type: "text", text: "The home page is titled Harbour Bakery." } },
+            { event_type: "step.stop", index: 0 },
+            {
+              event_type: "interaction.completed",
+              interaction: {
+                status: "completed",
+                usage: { total_input_tokens: 1_200, total_cached_tokens: 600, total_output_tokens: 18, total_thought_tokens: 10 },
+              },
+            },
+          ])
+        );
+      });
+    });
+
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", () => resolve()));
+    const address = server.address() as AddressInfo;
+    const baseUrl = `http://127.0.0.1:${address.port}`;
+    const envGoogleKey = "AIzaSyEnvManagedGeminiKey0000000000000001";
+    const storedGoogleKey = "AIzaSyStoredIgnoredGeminiKey0000000000002";
+
+    const env: NodeJS.ProcessEnv = {
+      GALLEY_AI_MANAGED: "1",
+      GALLEY_AI_MANAGED_PROVIDERS: "gemini",
+      GEMINI_API_KEY: envGoogleKey,
+      GIT_CONFIG_GLOBAL: gitConfig,
+      GIT_CONFIG_NOSYSTEM: "1",
+    };
+
+    const events = createEventBus();
+    const secrets = createFileSecretStore(home);
+
+    // Pre-seed secrets.json to verify managed mode ignores stored secrets in favor of env.
+    await secrets.set("google", storedGoogleKey);
+
+    let registry: PluginRegistry | null = null;
+    const settings = createSettingsService({
+      home,
+      env,
+      secretStore: secrets,
+      assistantProviders: () => registry?.assistantProviders() ?? [],
+    });
+    const plugins = createPluginRegistry({
+      home,
+      settings: createPluginSettingsStore({
+        home,
+        env,
+        secrets,
+        setBuiltinSecret: (name, value) => settings.setSecret(name, value),
+      }),
+    });
+
+    registry = plugins;
+    plugins.register(builtinPlugin, { source: "builtin", required: true });
+    plugins.register(createGeminiPlugin({ baseUrl }), { source: "builtin" });
+    await plugins.start();
+
+    const siteRegistry = await createSiteRegistry({
+      home,
+      sitesDir: join(scratch, "sites"),
+      startersDir: join(scratch, "starters"),
+      events,
+      overlayScript: () => "",
+      settings,
+      install: async () => undefined,
+    });
+
+    try {
+      const updated = await settings.update({ ai: { provider: "gemini", model: "gemini-4-neon" } });
+
+      expect(updated.ai).toMatchObject({ provider: "gemini", model: "gemini-4-neon" });
+
+      const site = await siteRegistry.open({ path: siteRoot });
+      const runtime = createAgentRuntime({
+        home,
+        registry: siteRegistry,
+        settings,
+        images: createImageService({ home, settings }),
+        events,
+        maxTokens: 8_000,
+        env,
+        assistantProviders: () => plugins.assistantProviders(),
+        logger: () => undefined,
+      });
+
+      const recorded: ServerEvent[] = [];
+      const deltas: string[] = [];
+      const unsubscribe = events.subscribe((event) => {
+        recorded.push(event);
+        if (event.type === "chat.delta") deltas.push(event.text);
+      });
+
+      const thread = await runtime.createThread(site.id);
+      const { turnId } = await runtime.send(site.id, thread.id, { text: "What is the title of the home page?" });
+
+      await new Promise<void>((resolve, reject) => {
+        const done = () => recorded.some((event) => event.type === "chat.done" && event.turnId === turnId);
+
+        if (done()) return resolve();
+        const timer = setTimeout(() => reject(new Error("timed out waiting for managed Gemini turn")), 15_000);
+        const off = events.subscribe((event) => {
+          if (event.type === "chat.done" && event.turnId === turnId) {
+            clearTimeout(timer);
+            off();
+            resolve();
+          }
+        });
+      });
+      unsubscribe();
+
+      const reply = recorded
+        .filter((event): event is Extract<ServerEvent, { type: "chat.message" }> => event.type === "chat.message")
+        .map((event) => event.message)
+        .filter((message): message is ChatMessage => message.role === "assistant" && !message.pending)
+        .pop();
+
+      expect(reply?.error).toBeUndefined();
+      expect(reply?.text).toContain("The home page is titled Harbour Bakery.");
+      expect(deltas.join("")).toContain("Let me read the home page.");
+      expect(deltas.join("")).toContain("The home page is titled Harbour Bakery.");
+      expect(reply?.tools?.map((tool) => [tool.name, tool.status])).toEqual([["read_entry", "done"]]);
+      expect(reply?.usage).toMatchObject({
+        model: "gemini-4-neon",
+        requests: 2,
+        inputTokens: 1_200,
+        cacheReadTokens: 1_000,
+        outputTokens: 78,
+      });
+
+      expect(received).toHaveLength(2);
+      for (const req of received) {
+        expect(req.method).toBe("POST");
+        expect(req.url).toBe("/v1beta/interactions?alt=sse");
+        expect(req.headers["x-goog-api-key"]).toBe(envGoogleKey);
+        expect(req.headers["api-revision"]).toBe("2026-05-20");
+        expect(req.body.model).toBe("gemini-4-neon");
+      }
+      // Second request replays the tool result back to the server.
+      expect(JSON.stringify(received[1]!.body.input)).toContain("function_result");
+      expect(JSON.stringify(received[1]!.body.input)).toContain("Harbour Bakery");
+    } finally {
+      await siteRegistry.dispose();
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  });
+
+  it("uses managed-safe 401, 404, and 429 messages in managed AI mode", () => {
+    const authErr = classify(401, { error: { status: "UNAUTHENTICATED", message: "bad token" } }, "gemini-4-hydrogen", "secret-tok", { managed: true });
+
+    expect(authErr.kind).toBe("auth");
+    expect(authErr.message).not.toMatch(/aistudio|Settings/i);
+    expect(authErr.message).toMatch(/gateway/i);
+
+    const rateErr = classify(429, { error: { status: "RESOURCE_EXHAUSTED", message: "too many" } }, "gemini-4-hydrogen", "secret-tok", { managed: true });
+
+    expect(rateErr.kind).toBe("rate");
+    expect(rateErr.message).not.toMatch(/free tier|this key/i);
+    expect(rateErr.message).toMatch(/too many requests/i);
+
+    const notFoundErr = classify(404, { error: { code: "not_found", message: "missing" } }, "gemini-4-hydrogen", "secret-tok", { managed: true });
+
+    expect(notFoundErr.kind).toBe("invalid");
+    expect(notFoundErr.message).not.toMatch(/this key/i);
   });
 });

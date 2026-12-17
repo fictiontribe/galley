@@ -23062,7 +23062,8 @@
     "message": "Translation and search descriptions always use Anthropic.",
     "description": "First run's A few details: hint under the choice of service the assistant runs on. Anthropic is a company name.",
     "files": [
-      "src/features/install/setup/DetailsStep.tsx"
+      "src/features/install/setup/DetailsStep.tsx",
+      "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
   "nxvaspje": {

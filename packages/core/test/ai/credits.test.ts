@@ -11,6 +11,7 @@ import {
   googleInteractionsUrl,
   OPENAI_BASE,
   openaiBaseUrl,
+  parseManagedProviders,
   readManagedAiConfig,
   fetchManagedAiCredits,
   safeAiUrl,
@@ -44,6 +45,7 @@ describe("managed AI credits helpers", () => {
       disabled: false,
       creditsUrl: null,
       manageUrl: null,
+      providers: [],
     });
     expect(aiMetaFromEnv(env)).toBeUndefined();
 
@@ -71,6 +73,25 @@ describe("managed AI credits helpers", () => {
       managed: true,
       creditMillicents: DEFAULT_AI_CREDIT_MILLICENTS,
       manageUrl: "https://cloud.galleycms.com/sites/s1",
+    });
+  });
+
+  it("parses GALLEY_AI_MANAGED_PROVIDERS by trimming, lowercasing, and deduplicating in order", () => {
+    expect(parseManagedProviders(undefined)).toEqual([]);
+    expect(parseManagedProviders("")).toEqual([]);
+    expect(parseManagedProviders(" , ,  ")).toEqual([]);
+    expect(parseManagedProviders(" Gemini , , openrouter, GEMINI , Custom-One ")).toEqual(["gemini", "openrouter", "custom-one"]);
+
+    const env: NodeJS.ProcessEnv = {
+      GALLEY_AI_MANAGED: "1",
+      GALLEY_AI_MANAGED_PROVIDERS: " Gemini, openrouter , gemini ",
+    };
+
+    expect(readManagedAiConfig(env).providers).toEqual(["gemini", "openrouter"]);
+    // Public meta shape stays unchanged; provider allowlist is not leaked there.
+    expect(aiMetaFromEnv(env)).toEqual({
+      managed: true,
+      creditMillicents: DEFAULT_AI_CREDIT_MILLICENTS,
     });
   });
 });
@@ -167,6 +188,25 @@ describe("image provider base URL overrides and proxy errors", () => {
     expect(googleInteractionsUrl({ GALLEY_GOOGLE_BASE_URL: "https://proxy.example/google/v1beta/interactions/" })).toBe(
       "https://proxy.example/google/v1beta/interactions"
     );
+    expect(googleInteractionsUrl({ GALLEY_GOOGLE_BASE_URL: "http://127.0.0.1:8787/google" })).toBe(
+      "http://127.0.0.1:8787/google/v1beta/interactions"
+    );
+    expect(googleInteractionsUrl({ GALLEY_GOOGLE_BASE_URL: "http://localhost:8787" })).toBe(
+      "http://localhost:8787/v1beta/interactions"
+    );
+    expect(googleInteractionsUrl({ GALLEY_GOOGLE_BASE_URL: "http://[::1]:8787" })).toBe(
+      "http://[::1]:8787/v1beta/interactions"
+    );
+    for (const bad of [
+      "http://proxy.example/google",
+      "http://127.0.0.2:8787/google",
+      "https://user:secret@proxy.example/google",
+      "ftp://proxy.example/google",
+      "javascript:alert(1)",
+      "not a url",
+    ]) {
+      expect(() => googleInteractionsUrl({ GALLEY_GOOGLE_BASE_URL: bad }), bad).toThrow(/GALLEY_GOOGLE_BASE_URL must use https:\/\//);
+    }
 
     const script = scriptedFetch([
       () => jsonResponse(200, { steps: [{ type: "model_output", content: [{ type: "image", mime_type: "image/png", data: PNG }] }] }),

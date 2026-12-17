@@ -4,8 +4,11 @@
 // parallel, so a counter bumped while components run counts in whatever
 // order their data arrives. Astro writes the page in document order,
 // though, and turns a plain object in a template into text (its toString)
-// at that moment. So the number is decided then: in page order, and the
-// same on every build.
+// at that moment. So the number is decided then. A form written straight
+// to the page is numbered in page order, the same on every build. A form
+// that a component renders to a string first (Astro.slots.render, or a
+// framework or custom-element slot) becomes text when that slot renders,
+// so it is numbered then, which can be before a form above it.
 //
 // The other versions of a section (Variants.astro) sit in an inert
 // template after it. <Variants> renders the section and each version
@@ -17,9 +20,12 @@
 // section then keeps the page's ids as they were. A form in a version with
 // no such match takes the next free number, so ids stay unique whichever
 // version a host shows. The tag comes from the render a form is part of,
-// not from what the page is writing when the form becomes text, so a form
-// another component renders to a string first (Astro.slots.render) is only
-// in a version when it sits in one.
+// not from what the page is writing when the form becomes text. A form
+// another component renders to a string first (Astro.slots.render) becomes
+// text inside that slot, out of any scope's sight, so it is never tagged:
+// it is never taken for a form in a version, and it draws no number for its
+// section. A version's form whose default form was made text that way takes
+// the next free number.
 
 const FORM = Symbol.for("galley.form-number");
 

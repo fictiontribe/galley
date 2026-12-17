@@ -13,7 +13,7 @@ import type { GeneratedImage, ProviderRequest } from "./provider";
 /** Where a provider's key comes from: one of the app's own keys, a plugin's secret setting, or none. */
 export type ProviderKey =
   | { kind: "builtin"; secret: SecretName; label: string | null }
-  | { kind: "plugin"; label: string | null; configured(): Promise<boolean>; read(): Promise<string | null> }
+  | { kind: "plugin"; label: string | null; configured(): Promise<boolean>; read(): Promise<string | null>; readEnv?: () => Promise<string | null> }
   | null;
 
 export interface ImageProviderHandle {

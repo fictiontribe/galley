@@ -81,6 +81,64 @@ describe("App settings", () => {
     expect(assistantConnected({ ...noAnthropic, ai: { ...noAnthropic.ai, provider: "anthropic" } })).toBe(false);
   });
 
+  it("in managed AI mode with only Anthropic configured, hides the service switcher and key inputs", async () => {
+    await openSettings({
+      mode: "hosted",
+      role: "owner",
+      setup: "done",
+      handlers: (handlers) => ({
+        ...handlers,
+        "GET /api/meta": async (request) => ({ ...((await handlers["GET /api/meta"]!(request)) as object), ai: { managed: true, creditMillicents: 250 } }),
+        "GET /api/settings": async (request) => {
+          const settings = (await handlers["GET /api/settings"]!(request)) as { ai: { providers: Array<{ id: string }> } };
+          return { ...settings, ai: { ...settings.ai, providers: settings.ai.providers.filter((provider) => provider.id === "anthropic") } };
+        },
+      }),
+    });
+
+    const assistant = document.querySelector("#assistant")!;
+    expect(byText(assistant, '[role="radio"]', "Anthropic")).toBeNull();
+    expect(byText(assistant, '[role="radio"]', "Gemini")).toBeNull();
+    expect(assistant.querySelectorAll('input[type="password"]')).toHaveLength(0);
+    expect(byText(assistant, "button", /Add…|Replace…/)).toBeNull();
+    expect(assistant.textContent).toContain("Included with your Galley AI credits");
+  });
+
+  it("in managed AI mode with Gemini configured, lets the assistant switch to Gemini and pick a Gemini model with credit pricing", async () => {
+    const server = await startServer({
+      mode: "hosted",
+      role: "owner",
+      setup: "done",
+      handlers: (handlers) => ({
+        ...handlers,
+        "GET /api/meta": async (request) => ({ ...((await handlers["GET /api/meta"]!(request)) as object), ai: { managed: true, creditMillicents: 250 } }),
+      }),
+    });
+    server.backend.secrets.google = { name: "google", configured: true, source: "env" };
+    page = await renderApp(server, "/settings");
+    await until(() => expect(document.querySelector("#assistant")).not.toBeNull());
+    await settle();
+
+    const assistant = document.querySelector("#assistant")!;
+    expect(byText(assistant, '[role="radio"]', "Anthropic")?.getAttribute("aria-checked")).toBe("true");
+    expect(byText(assistant, '[role="radio"]', "Gemini")).not.toBeNull();
+    expect(assistant.querySelectorAll('input[type="password"]')).toHaveLength(0);
+    expect(byText(assistant, "button", /Add…|Replace…/)).toBeNull();
+    expect(assistant.textContent).toContain("Translation and search descriptions always use Anthropic.");
+    expect(assistant.textContent).not.toContain("billed to that service’s key");
+
+    await click(byText(assistant, '[role="radio"]', "Gemini"));
+    await until(() => expect(patches(server)).toContainEqual({ ai: { provider: "gemini" } }));
+    await until(() => expect(byText(assistant, ".app-model__name", "Gemini 4 Hydrogen")).not.toBeNull());
+    expect(assistant.textContent).toContain("600 credits to read · 3,000 credits to write");
+    expect(assistant.textContent).not.toContain("$1.50");
+
+    const neonRadio = byText(assistant, ".app-model__name", "Gemini 4 Neon")?.closest("label")?.querySelector<HTMLInputElement>('input[name="model"]') ?? null;
+    await click(neonRadio);
+    await until(() => expect(patches(server)).toContainEqual({ ai: { model: "gemini-4-neon" } }));
+    await until(() => expect(document.querySelector<HTMLInputElement>('input[name="model"]:checked')?.closest("label")?.textContent).toContain("Gemini 4 Neon"));
+  });
+
   it("says Saved beside the effort for a moment once it has saved, and nothing at rest", async () => {
     const server = await openSettings();
     expect(savedBeside("Effort").textContent).toBe("");

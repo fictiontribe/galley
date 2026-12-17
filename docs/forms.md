@@ -190,10 +190,14 @@ own button — keep `type="submit"`), `success` (your own thank-you; elements
 with `data-galley-value="fieldId"` are filled with the answer).
 
 When one form appears more than once on a page, the second one's ids end in
-`-2`, the third's in `-3`, in page order, the same on every build. A form in
-another version of a section reuses only the numbers its own section drew,
-matched in order for each form. A form there with no such match takes the
-next free number, so ids stay unique whichever version a host shows.
+`-2`, the third's in `-3`, in page order, the same on every build. A form
+that a component renders to a string first (`Astro.slots.render`, or a
+framework or custom-element slot) is numbered when that slot renders, which
+can be before a form above it. A form in another version of a section
+reuses only the numbers its own section drew, matched in order for each
+form. A form there with no such match takes the next free number, so ids
+stay unique whichever version a host shows. So does a form in a version
+when the section's component renders its form to a string first.
 
 A host that swaps a version in the browser after the page has loaded calls
 `window.galleyForms?.init()` next, which starts the forms in that version. A

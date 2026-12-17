@@ -15,9 +15,9 @@ import type { AssistantProviderInfo, Effort, SecretName, SecretStatus, Settings,
 import { rememberSecret } from "./errors";
 import { builtinImageHandles } from "../plugins/defaults";
 import { keyCode, keyConfigured, providerInfo, type ImageProviderSource } from "./images/providers";
-import { readManagedAiConfig } from "./credits";
+import { MANAGED_AI_SECRETS, readManagedAiConfig } from "./credits";
 import { DEFAULT_MODEL, MODELS, isKnownModel } from "./models";
-import { BUILTIN_ASSISTANT_LABEL, BUILTIN_ASSISTANT_PROVIDER, type AssistantProviderHandle, type AssistantProviderSource } from "./providers";
+import { BUILTIN_ASSISTANT_LABEL, BUILTIN_ASSISTANT_PROVIDER, managedKeyConfigured, type AssistantProviderHandle, type AssistantProviderSource } from "./providers";
 import { createFileSecretStore, envSecret, normalizeSecret, SECRET_ENV, statusFor, type SecretStore } from "./secrets";
 import { appendUsage, readUsage, summarizeUsage, type UsageLine } from "./usage";
 import type { PreviewPolicySettings, SiteUsageTotals } from "../types";
@@ -27,7 +27,7 @@ import { DEFAULT_PREVIEW_POLICY, PREVIEW_LIMITS } from "../site/preview-policy";
 import { isThemeId } from "../themes/contract";
 import { isAppLanguage, type AppLanguage } from "../app-language";
 import { runGit } from "../workspace/git";
-import { say } from "../messages/said";
+import { english, say } from "../messages/said";
 
 const SECRET_NAMES: SecretName[] = ["anthropic", "openai", "google", "cloudflare", "vercel", "fly", "gcp", "search_data"];
 const EFFORTS: Effort[] = ["low", "medium", "high", "xhigh"];
@@ -152,7 +152,14 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
   };
 
   // Site's own key → environment → shared stored key (ai/site-settings.ts says why).
+  // In managed AI mode, managed AI secrets come strictly from the deployment environment.
   async function secretValue(name: SecretName, siteId: string | null = null): Promise<{ value: string | null; source: SecretStatus["source"] }> {
+    if (readManagedAiConfig(env).managed && MANAGED_AI_SECRETS.has(name)) {
+      const fromEnv = envSecret(env, name);
+
+      if (fromEnv) rememberSecret(fromEnv);
+      return { value: fromEnv, source: fromEnv ? "env" : null };
+    }
     const resolved = await resolveSecret(name, siteId, { env, shared: store, sites: siteSettings });
 
     return { value: resolved.value, source: resolved.source === "env" ? "env" : resolved.value ? "stored" : null };
@@ -215,9 +222,10 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
       models: MODELS,
       defaultModel: DEFAULT_MODEL,
     };
-    // On a plan whose AI is paid for in credits, every request goes through the plan's gateway to the built-in
-    // service, which is what it meters: no other service is offered there.
-    const offered = readManagedAiConfig(env).managed ? [] : assistantProviders();
+    const managedConfig = readManagedAiConfig(env);
+    // In managed AI mode, only providers explicitly allowlisted in GALLEY_AI_MANAGED_PROVIDERS are offered.
+    const allowed = managedConfig.managed ? new Set(managedConfig.providers) : null;
+    const offered = allowed ? assistantProviders().filter((handle) => allowed.has(handle.id.toLowerCase())) : assistantProviders();
     const others = await Promise.all(
       offered.map(async (handle): Promise<AssistantProviderInfo> => {
         const models = await handle.models();
@@ -225,7 +233,7 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
         return {
           id: handle.id,
           label: handle.label,
-          configured: await keyConfigured(handle, builtin),
+          configured: managedConfig.managed ? await managedKeyConfigured(handle, env) : await keyConfigured(handle, builtin),
           models: models.map((model) => ({ id: model.id, label: model.label, blurb: model.blurb, inputPrice: model.inputPrice, outputPrice: model.outputPrice })),
           defaultModel: handle.defaultModel,
         };
@@ -275,6 +283,9 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
       // Choosing a service before its key is there would show it as selected while every message is refused.
       // The built-in one is never refused here: it is what the assistant falls back to, and its own message says how to add the key.
       if (patch.ai.provider !== undefined && assistant.id !== BUILTIN_ASSISTANT_PROVIDER && !assistant.configured) {
+        if (readManagedAiConfig(env).managed) {
+          throw new GalleyError("invalid", english(`${assistant.label} isn't configured in this deployment.`), assistant.id);
+        }
         const key = assistantKeyHandle(assistant.id)?.key ?? null;
 
         /* i18n: Said when a service for the assistant is chosen in Settings before its key is added. {key} picks the key: openai and
@@ -412,6 +423,9 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
 
     async setSecret(name, value) {
       if (!SECRET_NAMES.includes(name)) throw new GalleyError("invalid", say({ id: "jjl5b70q", defaultMessage: "That isn't a key this app uses." }));
+      if (readManagedAiConfig(env).managed && MANAGED_AI_SECRETS.has(name)) {
+        throw new GalleyError("invalid", english("This key is managed by the deployment and can't be changed here."));
+      }
       if (envSecret(env, name)) {
         throw new GalleyError(
           "invalid",
@@ -473,6 +487,9 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
 
     async setSiteSecret(siteId, name, value) {
       if (!SECRET_NAMES.includes(name)) throw new GalleyError("invalid", say({ id: "jjl5b70q", defaultMessage: "That isn't a key this app uses." }));
+      if (readManagedAiConfig(env).managed && MANAGED_AI_SECRETS.has(name)) {
+        throw new GalleyError("invalid", english("This key is managed by the deployment and can't be changed here."));
+      }
       if (!isSiteId(siteId)) throw new GalleyError("not-found", say({ id: "a2vnymyq", defaultMessage: "That site isn't in the list." }), siteId);
       // Unlike the shared key, a site's own key may be set while the environment
       // has one: the site's own wins (site-settings.ts says why).

@@ -1,0 +1,13 @@
+{
+  "title": "A section whose form is made text first",
+  "sections": [
+    { "type": "form", "heading": "Before", "wait": 50 },
+    {
+      "type": "slotform",
+      "_key": "made",
+      "heading": "Made text",
+      "_variants": [{ "audience": "returning", "fields": { "heading": "Made text again" }, "writtenAgainst": "0000000000000019" }]
+    },
+    { "type": "hero", "heading": "After" }
+  ]
+}

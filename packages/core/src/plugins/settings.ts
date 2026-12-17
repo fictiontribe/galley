@@ -9,14 +9,19 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { GalleyError } from "../errors";
+import { MANAGED_AI_SECRETS, readManagedAiConfig } from "../ai/credits";
 import { rememberSecret, scrubSecrets } from "../ai/errors";
 import { SECRET_ENV, type SecretStore } from "../ai/secrets";
 import type { PluginSettingInfo, SecretName } from "../types";
 import type { PluginLogger, PluginSettingField } from "./types";
-import { say } from "../messages/said";
+import { english, say } from "../messages/said";
 
 const BUILTIN_SECRETS = Object.keys(SECRET_ENV) as SecretName[];
 const ENGINE_ENV = new Set(Object.values(SECRET_ENV).flat());
+
+function isBuiltinSecretName(name: string): name is SecretName {
+  return Object.hasOwn(SECRET_ENV, name);
+}
 
 /** One setting as the app may see it (types.ts `PluginSettingInfo`). */
 export type PluginSettingStatus = PluginSettingInfo;
@@ -26,11 +31,14 @@ export interface SettingsOwner {
   name: string;
   fields: readonly PluginSettingField[];
   trusted: boolean;
+  assistantProviders?: ReadonlyArray<{ id: string; keySetting?: string }>;
 }
 
 export interface PluginSettingsStore {
   /** Every setting resolved, secrets included — for the plugin itself only. */
   values(owner: SettingsOwner): Promise<Record<string, string | undefined>>;
+  /** Reads a setting strictly from the deployment environment, never stored secrets. */
+  envValue(owner: SettingsOwner, key: string): string | null;
   status(owner: SettingsOwner): Promise<PluginSettingStatus[]>;
   /** `null` removes a value. Refuses unknown keys, values that don't match `pattern`, and anything the environment sets. */
   save(owner: SettingsOwner, patch: Record<string, string | null>): Promise<PluginSettingStatus[]>;
@@ -92,6 +100,17 @@ export function secretEnvNamesOf(plugin: unknown): string[] {
   });
 }
 
+function isManagedSecret(owner: SettingsOwner, field: PluginSettingField, env: NodeJS.ProcessEnv): boolean {
+  if (!field.secret) return false;
+  const config = readManagedAiConfig(env);
+
+  if (!config.managed) return false;
+  if (owner.trusted && field.secretName !== undefined && isBuiltinSecretName(field.secretName) && MANAGED_AI_SECRETS.has(field.secretName)) {
+    return true;
+  }
+  return Boolean(owner.assistantProviders?.some((provider) => provider.keySetting === field.key && config.providers.includes(provider.id.toLowerCase())));
+}
+
 type Stored = Record<string, Record<string, string>>;
 
 export function createPluginSettingsStore(options: PluginSettingsOptions): PluginSettingsStore {
@@ -132,6 +151,9 @@ export function createPluginSettingsStore(options: PluginSettingsOptions): Plugi
     if (env) {
       if (field.secret) rememberSecret(env);
       return { value: env, source: "env" };
+    }
+    if (isManagedSecret(owner, field, options.env)) {
+      return { value: null, source: null };
     }
     const stored = field.secret ? await options.secrets.get(secretNameFor(owner, field)) : (data[owner.name]?.[field.key] ?? null);
 
@@ -185,6 +207,16 @@ export function createPluginSettingsStore(options: PluginSettingsOptions): Plugi
       return out;
     },
 
+    envValue(owner, key) {
+      const field = owner.fields.find((item) => item.key === key);
+
+      if (!field) return null;
+      const value = fromEnv(owner, field);
+
+      if (field.secret && value) rememberSecret(value);
+      return value;
+    },
+
     status,
 
     save(owner, patch) {
@@ -195,6 +227,9 @@ export function createPluginSettingsStore(options: PluginSettingsOptions): Plugi
           const field = byKey.get(key);
 
           if (!field) throw new GalleyError("invalid", say({ id: "r2r6q49m", defaultMessage: "“{key}” isn't one of this plugin's settings." }, { key: key.slice(0, 40) }));
+          if (isManagedSecret(owner, field, options.env)) {
+            throw new GalleyError("invalid", english("This key is managed by the deployment and can't be changed here."));
+          }
           if (fromEnv(owner, field)) {
             throw new GalleyError("invalid", say({ id: "itxes20a", defaultMessage: "{label} is set by the environment the app was started from, so it can't be changed here. Change it there and restart the app." }, { label: field.label }));
           }

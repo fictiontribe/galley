@@ -1887,6 +1887,7 @@ export interface MessageValues {
   "os254hxq": {};
   "os2sklcn": {};
   "os7ivavi": {};
+  "osa5gbaj": {};
   "oszeoarm": {};
   "otdugym4": {};
   "otrri3y0": {};
@@ -2805,6 +2806,7 @@ export interface MessageValues {
   "wrsy16vd": {};
   "wrx52jmg": {};
   "ws2d8wkz": {};
+  "ws7ekzhp": { total: number };
   "wtl1uxmo": { count: number };
   "wtrllrkg": {};
   "wv9lzb7k": { count: number };

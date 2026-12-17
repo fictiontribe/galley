@@ -157,7 +157,7 @@ beforeAll(() => {
     const path = join(root, "src/components", name);
     const loop = readFileSync(path, "utf8");
     const IMPORT = 'import { Variants } from "../galley/components/variants.js";\n';
-    const plain = loop.replace('return <Variants section={section} component={Component} forms={section.type === "signup"} block={block} />;', "return <Component {...section} block={block} />;").replace(IMPORT, "");
+    const plain = loop.replace(/return <Variants section=\{section\} component=\{Component\} forms=\{[^}]*\} block=\{block\} \/>;/, "return <Component {...section} block={block} />;").replace(IMPORT, "");
 
     if (/<Variants |\{ Variants \}/.test(plain)) throw new Error(`${name} still has a <Variants> import or loop to take out`);
     writeFileSync(path, plain);
@@ -212,7 +212,7 @@ describe("a section's other versions in a real build", () => {
     for (const text of [read("dist", "index.md"), read("dist", "llms-full.txt")]) {
       expect(text).toContain("Welcome");
       expect(text).toContain("After the box's template: Box.");
-      for (const version of ["Welcome back", "Hello, partners", "Box version", "Twice, first version", "Inside the box's own template", "Outer, for partners", "Inner form again", "Write to us again", "First again", "Sign up again", "Still no form", "Sign up for more news", "Both forms here", "The first of two"]) expect(text).not.toContain(version);
+      for (const version of ["Welcome back", "Hello, partners", "Box version", "Twice, first version", "Inside the box's own template", "Outer, for partners", "Inner form again", "Write to us again", "First again", "Sign up again", "Still no form", "Sign up for more news", "Both forms here", "The first of two", "Made text again"]) expect(text).not.toContain(version);
     }
   });
 
@@ -233,6 +233,7 @@ describe("a section's other versions in a real build", () => {
         ],
         "/site/slot-race/": [{ section: "a", audiences: ["returning"] }],
         "/site/string/": [{ section: "first", audiences: ["returning"] }],
+        "/site/string-default/": [{ section: "made", audiences: ["returning"] }],
         "/site/two-in-version/": [{ section: "pair", audiences: ["returning"] }],
         "/site/unrelated-form/": [{ section: "later", audiences: ["returning"] }],
         "/site/unused-form/": [{ section: "unused", audiences: ["returning"] }],
@@ -240,7 +241,7 @@ describe("a section's other versions in a real build", () => {
       },
     });
     expect(log).toContain("/site/: the versions of section “twice” were left out of _galley/variants.json. More than one section on the page has that key.");
-    expect(log).toContain("variants: 13 sections with other versions on 11 pages · _galley/variants.json");
+    expect(log).toContain("variants: 14 sections with other versions on 12 pages · _galley/variants.json");
   });
 
   it("numbers forms in page order, the same on every build, and gives a form in a version the number of the form it replaces", () => {
@@ -264,6 +265,19 @@ describe("a section's other versions in a real build", () => {
     expect(formIds(later)).toEqual(["galley-contact-2"]);
     expect(formIds(pair)).toEqual(["galley-contact", "galley-contact-3"]);
     expect(formIds(two)).toEqual(["galley-contact", "galley-contact-2"]);
+  });
+
+  it("gives a version's form the next free number when the section's component renders its form to a string first, as the guide says", () => {
+    const guide = readFileSync(join(KIT, "../../apps/site/src/content/docs/astro/personalized-sections.md"), "utf8");
+
+    expect(guide).toMatch(/renders its form to a string first \(.*?\), a form in a version doesn't keep the id it replaces/);
+    for (const dir of ["dist", "dist-again"]) {
+      const page = parseHtml(read(dir, "string-default/index.html"));
+      const version = elements(find(page, (el) => el.attrs["data-galley-variants-of"] === "made")!)[0]!;
+
+      expect(formIds(page), dir).toEqual(["galley-contact"]);
+      expect(formIds(version), dir).toEqual(["galley-contact-2"]);
+    }
   });
 
   it("numbers a form made text while the page waits on a version before it as a form on the page, not one in a version", () => {
@@ -315,6 +329,16 @@ describe("a section's other versions in a real build", () => {
       expect(after, file).toBe(next);
       expect(formsScripts("dist", page), file).toHaveLength(2);
     }
+  });
+
+  it("keeps a forms script outside a section whose component renders its form to a string first, after a section that waits", () => {
+    const page = parseHtml(read("dist", "string-default/index.html"));
+    const section = find(page, (el) => el.attrs["data-galley-section"] === "made")!;
+    const outside = formsScripts("dist", page).filter((script) => !within(script, section));
+
+    expect(find(section, isForm)).not.toBeNull();
+    expect(outside, "a forms script outside the section a host swaps").toHaveLength(1);
+    expect(outside[0]).toBe(afterVersions(page, "made"));
   });
 
   it("writes one forms script, after the outer section's versions, when only a section nested in it holds a form", () => {

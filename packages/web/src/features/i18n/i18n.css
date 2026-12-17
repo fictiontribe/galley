@@ -354,6 +354,10 @@
   block-size: 8px;
 }
 
+.i18n-progress--error progress {
+  accent-color: var(--danger);
+}
+
 .i18n-progress__meta {
   display: flex;
   flex-wrap: wrap;
@@ -362,6 +366,11 @@
   font-size: var(--text-xs);
   color: var(--ink-secondary);
   font-variant-numeric: tabular-nums;
+}
+
+.i18n-progress__detail--error {
+  color: var(--danger-ink);
+  font-weight: var(--weight-medium, 500);
 }
 
 .i18n-job-items {

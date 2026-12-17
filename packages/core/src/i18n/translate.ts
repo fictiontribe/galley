@@ -15,7 +15,7 @@ import { noKeyError, safeDetail } from "../ai/errors";
 import { labelForKey } from "../content/util/text";
 import { GalleyError } from "../errors";
 import { costFor } from "../ai/models";
-import { contentWriteRefusal } from "../site/content-code";
+import { assertCanCreateEntry, assertCanUpdateEntry } from "../site/service";
 import { createJobTracker } from "../site/jobs";
 import type { Collection, Entry, EntrySummary, EventBus, JsonValue, SiteModel, SiteService } from "../types";
 import { applyTranslatedSegments, countWords, estimateSegmentTokens, extractTranslatableSegments } from "./extract";
@@ -533,19 +533,33 @@ export function createTranslationJobs(deps: TranslatorDeps): TranslationJobs {
             const collection = discovered.collectionsById.get(item.collection);
 
             if (!collection) throw new GalleyError("not-found", say(NO_COLLECTION));
-            const held = contentWriteRefusal(item.sourcePath, model, { origin: "agent" });
-
-            if (held) {
-              item.jobState = "skipped";
-              item.reason = speak(held);
-              done += 1;
-              status.completed = done;
-              job.update({ progress: done / Math.max(1, items.length), detail: speak(say(DONE_OF, { done, count: items.length })) });
-              status.job = { ...job.snapshot(), siteId: site.id };
-              continue;
-            }
 
             const sourceEntry = await site.readEntry(item.sourcePath);
+            const existingVariant = discovered.variantsBySource.get(item.sourcePath)?.get(item.targetLocale.toLowerCase()) ?? null;
+            const existingEntry = existingVariant ? await site.readEntry(existingVariant.path).catch(() => null) : null;
+            const askForSlug =
+              plan.translateSlugs &&
+              item.sourceSlug.split("/").pop()?.toLowerCase() !== "index" &&
+              item.state === "missing";
+
+            if (existingEntry) {
+              await assertCanUpdateEntry(site, model, existingEntry.path, { origin: "agent", mode: "content" });
+            } else {
+              const previewEntrySlug = targetEntrySlug(item.localizedSlug, item.targetLocale, config);
+
+              await assertCanCreateEntry(
+                site,
+                model,
+                {
+                  collection: collection.id,
+                  slug: previewEntrySlug,
+                  data: sourceEntry.data,
+                  ...(sourceEntry.body !== null ? { body: sourceEntry.body } : {}),
+                },
+                { origin: "agent", mode: "content", checkExists: !askForSlug }
+              );
+            }
+
             const { segments } = extractTranslatableSegments(sourceEntry);
             const translatedMap = new Map<string, string>();
             const missingSegments: Array<{ id: string; text: string }> = [];
@@ -568,10 +582,6 @@ export function createTranslationJobs(deps: TranslatorDeps): TranslationJobs {
             if (missingSegments.length > 0 && client) {
               const haystack = missingSegments.map((s) => s.text).join("\n");
               const glossaryBlock = formatGlossaryPrompt(glossary, item.targetLocale, haystack);
-              const askForSlug =
-                plan.translateSlugs &&
-                item.sourceSlug.split("/").pop()?.toLowerCase() !== "index" &&
-                item.state === "missing";
 
               const promptLines = [
                 `Translate the following website content segments from ${config.defaultLocale} into ${item.targetLabel} (${item.targetLocale}).`,
@@ -645,7 +655,6 @@ export function createTranslationJobs(deps: TranslatorDeps): TranslationJobs {
               }
             }
 
-            const existingVariant = discovered.variantsBySource.get(item.sourcePath)?.get(item.targetLocale.toLowerCase()) ?? null;
             const entrySlug = targetEntrySlug(localizedSlug, item.targetLocale, config);
             const urlMap = getUrlMap(item.targetLocale);
 
@@ -705,15 +714,21 @@ export function createTranslationJobs(deps: TranslatorDeps): TranslationJobs {
         if (memoryChanged) await writeMemory(site, memory).catch(() => undefined);
 
         const okCount = items.filter((item) => item.jobState === "translated" || item.jobState === "reused_tm").length;
+        const failedCount = items.filter((item) => item.jobState === "failed").length;
+        const aborted = controller.signal.aborted;
+        const finalState = aborted || (okCount === 0 && failedCount > 0) ? "error" : "done";
+        const detail = aborted
+          ? okCount > 0
+            ? /* i18n: Languages, translating pages after it was stopped. {count} is how many pages were translated. Proof is a product term (where changes wait to be published). */ say({ id: "yb7hbeo9", defaultMessage: "{count, plural, other {Stopped. # translated; waiting in Proof.}}" }, { count: okCount })
+            : /* i18n: Languages, translating pages after it was stopped before any page finished. Proof is a product term (where changes wait to be published). */ say({ id: "osa5gbaj", defaultMessage: "Stopped. Nothing was added to Proof." })
+          : okCount === 0 && items.length > 0
+            ? /* i18n: Languages, translating pages when none of the requested pages succeeded. {total} is how many pages were asked for. Proof is a product term (where changes wait to be published). */ say({ id: "ws7ekzhp", defaultMessage: "{total, plural, other {0 of # translated. Nothing was added to Proof.}}" }, { total: items.length })
+            : /* i18n: Languages, translating pages when it is done. {count} is how many pages were translated, {total} how many were asked for. Proof is a product term (where changes wait to be published). */ say({ id: "c93wabu7", defaultMessage: "{total, plural, other {{count} of # translated. Ready to review in Proof.}}" }, { count: okCount, total: items.length });
 
-        job.finish(controller.signal.aborted ? "error" : "done", {
+        job.finish(finalState, {
           progress: 1,
           siteId: site.id,
-          detail: speak(
-            controller.signal.aborted
-              ? /* i18n: Languages, translating pages after it was stopped. {count} is how many pages were translated. Proof is a product term (where changes wait to be published). */ say({ id: "yb7hbeo9", defaultMessage: "{count, plural, other {Stopped. # translated; waiting in Proof.}}" }, { count: okCount })
-              : /* i18n: Languages, translating pages when it is done. {count} is how many pages were translated, {total} how many were asked for. Proof is a product term (where changes wait to be published). */ say({ id: "c93wabu7", defaultMessage: "{total, plural, other {{count} of # translated. Ready to review in Proof.}}" }, { count: okCount, total: items.length }),
-          ),
+          detail: speak(detail),
         });
         status.job = { ...job.snapshot(), siteId: site.id };
       })();
