@@ -61,7 +61,8 @@ export function mirrorPersonalization(markup, merge) {
   if (typeof strip !== "function") throw new Error("Generating src/personalization.js needs Node 22.13 or later, for stripTypeScriptTypes.");
   const body = `${strip(markup)}\n${strip(merge)}`
     .replace(/[ \t]+$/gm, "")
-    .replace(/ +(?=[),])/g, "")
+    // Spaces a stripped type left before `)` or `,`, never a line's indentation.
+    .replace(/(?<=\S) +(?=[),])/g, "")
     .replace(/\) +\{/g, ") {")
     .replace(/\n{3,}/g, "\n\n");
 
