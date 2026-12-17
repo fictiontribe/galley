@@ -47,7 +47,7 @@ async function chooseInMenu(name: string): Promise<void> {
 
 async function customize(): Promise<void> {
   await chooseInMenu("Customize sidebar");
-  await until(() => expect(document.querySelector("nav.app-sidebar [data-row]")).not.toBeNull());
+  await until(() => expect(document.querySelector("nav.app-sidebar .app-nav__row")).not.toBeNull());
 }
 
 function button(label: string): HTMLButtonElement | null {
@@ -124,7 +124,7 @@ describe("customizing the sidebar", () => {
     await customize();
     await press("Hide Brand");
     await click(byText(document, "nav.app-sidebar button", "Done"));
-    expect(document.querySelector("nav.app-sidebar [data-row]")).toBeNull();
+    expect(document.querySelector("nav.app-sidebar .app-nav__row")).toBeNull();
     expect(document.activeElement).toBe(viewsButton());
     expect(document.querySelector("nav.app-sidebar a[title='Redirects']")).not.toBeNull();
     expect(document.querySelector("nav.app-sidebar a[title='Brand']")).toBeNull();
@@ -134,7 +134,7 @@ describe("customizing the sidebar", () => {
     await act(async () => {
       button("Hide Redirects")?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     });
-    expect(document.querySelector("nav.app-sidebar [data-row]")).toBeNull();
+    expect(document.querySelector("nav.app-sidebar .app-nav__row")).toBeNull();
   });
 
   it("is kept in this browser where there is no account", async () => {

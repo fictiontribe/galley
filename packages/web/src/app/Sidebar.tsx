@@ -1,5 +1,5 @@
 import { Link, NavLink, useLocation, useSearchParams } from "react-router-dom";
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { useIntl } from "react-intl";
 import type { Collection } from "@galley/core/types";
 import { collectionForPath, collectionIcon, visibleCollections } from "@/lib/collections";
@@ -10,7 +10,7 @@ import { useSites } from "@/lib/stores/sites";
 import { useIconsOnly, useSidebarRail } from "./rail";
 import { collectionNouns, count } from "@/lib/format";
 import { message } from "@/lib/intl";
-import { Icon, IconButton, Kbd, Logo, Skeleton, type IconName } from "@/ui";
+import { Icon, IconButton, Kbd, Logo, Skeleton, cx, type IconName } from "@/ui";
 import { isKitFile } from "@/features/forms/logic/locate";
 import { InboxNavBadge } from "@/features/inbox/InboxNavBadge";
 import { SiteSwitcherButton } from "@/features/sites/SiteSwitcherButton";
@@ -21,7 +21,17 @@ import { useHasHost } from "@/features/deploy/useDeploy";
 import { serverPageName } from "@/features/install/logic";
 import { useChrome } from "./chrome";
 import { screenHref, siteScreens, type SiteScreen } from "./nav";
-import { CustomizeRow, DoneButton, HiddenTray, ViewMenu, useCustomize } from "./SidebarViews";
+import {
+  CustomizeRow,
+  DoneButton,
+  HiddenTray,
+  SaveViewDialog,
+  SidebarContextMenu,
+  ViewMenu,
+  useCustomize,
+  type SidebarContextState,
+  type SidebarContextTarget,
+} from "./SidebarViews";
 import { ThemeSwitch } from "./ThemeSwitch";
 import { arrange, layoutOf, sidebarRows, useSidebarPreference, type SidebarRow } from "./views";
 
@@ -42,9 +52,15 @@ interface NavItemProps {
   /** Force the current-page state (e.g. the collection of the entry being edited). */
   current?: boolean;
   trailing?: ReactNode;
+  row?: SidebarRow;
+  dragging?: boolean;
+  drop?: "before" | "after";
+  onPointerDown?: (event: ReactPointerEvent<HTMLAnchorElement>) => void;
+  onClick?: (event: ReactMouseEvent<HTMLAnchorElement>) => void;
+  onContextMenu?: (event: ReactMouseEvent<HTMLAnchorElement>) => void;
 }
 
-function NavItem({ to, icon, label, end, current, trailing }: NavItemProps) {
+function NavItem({ to, icon, label, end, current, trailing, row, dragging, drop, onPointerDown, onClick, onContextMenu }: NavItemProps) {
   const content = (
     <>
       <Icon name={icon} />
@@ -52,14 +68,26 @@ function NavItem({ to, icon, label, end, current, trailing }: NavItemProps) {
       {trailing}
     </>
   );
+  const className = cx("g-nav__item app-nav__item", dragging && "app-nav__row--dragging");
+  const rowAttrs = row
+    ? {
+        draggable: false,
+        "data-row": row.key,
+        "data-group": row.group,
+        "data-drop": drop,
+        onPointerDown,
+        onClick,
+        onContextMenu,
+      }
+    : { onContextMenu };
   // NavLink only marks itself current on a URL match; the editor marks its
   // entry's collection current from the ?path= instead.
   return current ? (
-    <Link to={to} className="g-nav__item app-nav__item" aria-current="page" title={label}>
+    <Link to={to} className={className} aria-current="page" title={label} {...rowAttrs}>
       {content}
     </Link>
   ) : (
-    <NavLink to={to} end={end} className="g-nav__item app-nav__item" title={label}>
+    <NavLink to={to} end={end} className={className} title={label} {...rowAttrs}>
       {content}
     </NavLink>
   );
@@ -291,8 +319,25 @@ export function SiteSidebar({ siteId }: { siteId: string }) {
   const [preference, save] = useSidebarPreference();
   const { shown, hidden } = arrange(rows, layoutOf(preference));
   const customize = useCustomize(rows, preference, save, !iconsOnly);
+  const [contextMenu, setContextMenu] = useState<SidebarContextState | null>(null);
+  const [savingView, setSavingView] = useState(false);
 
-  const screenItem = (screen: SiteScreen) => (
+  const openContextMenu = (event: ReactMouseEvent<HTMLElement>, target: SidebarContextTarget, returnFocus: HTMLElement | null) => {
+    event.preventDefault();
+    event.stopPropagation();
+    setContextMenu({ x: event.clientX, y: event.clientY, target, returnFocus });
+  };
+
+  const navRowProps = (row: SidebarRow, first: boolean, last: boolean) => ({
+    row,
+    dragging: customize.dragging?.key === row.key,
+    drop: customize.dropAt?.key === row.key ? (customize.dropAt.after ? ("after" as const) : ("before" as const)) : undefined,
+    onPointerDown: (event: ReactPointerEvent<HTMLAnchorElement>) => customize.pointerDown(event, row),
+    onClick: customize.suppressClick,
+    onContextMenu: (event: ReactMouseEvent<HTMLAnchorElement>) => openContextMenu(event, { kind: "row", row, first, last }, event.currentTarget),
+  });
+
+  const screenItem = (row: SidebarRow, screen: SiteScreen, first: boolean, last: boolean) => (
     <NavItem
       key={screen.id}
       to={screenHref(screen, siteId)}
@@ -301,9 +346,10 @@ export function SiteSidebar({ siteId }: { siteId: string }) {
       // Forms holds the inbox: its unread count (not loaded at all for someone who may not read it), and it is where you are in a form's submissions.
       current={screen.id === "forms" && location.pathname === `${base}/inbox` ? true : undefined}
       trailing={screen.id === "forms" && may("GET /api/sites/:siteId/inbox") ? <InboxNavBadge siteId={siteId} /> : undefined}
+      {...navRowProps(row, first, last)}
     />
   );
-  const collectionItem = (collection: Collection) => (
+  const collectionItem = (row: SidebarRow, collection: Collection, first: boolean, last: boolean) => (
     <NavItem
       key={collection.id}
       to={`${base}/c/${encodeURIComponent(collection.id)}`}
@@ -317,17 +363,37 @@ export function SiteSidebar({ siteId }: { siteId: string }) {
           </span>
         ) : null
       }
+      {...navRowProps(row, first, last)}
     />
   );
   const rowItem = (row: SidebarRow, index: number, group: readonly SidebarRow[]) => {
-    if (customize.on) return <CustomizeRow key={row.key} row={row} first={index === 0} last={index === group.length - 1} customize={customize} />;
-    return row.screen ? screenItem(row.screen) : collectionItem(row.collection);
+    const first = index === 0;
+    const last = index === group.length - 1;
+    if (customize.on) {
+      return (
+        <CustomizeRow
+          key={row.key}
+          row={row}
+          first={first}
+          last={last}
+          customize={customize}
+          onContextMenu={(event) => openContextMenu(event, { kind: "row", row, first, last }, event.currentTarget)}
+        />
+      );
+    }
+    return row.screen ? screenItem(row, row.screen, first, last) : collectionItem(row, row.collection, first, last);
   };
 
   return (
     <nav ref={customize.root} className="g-sidebar app-sidebar" aria-label={/* i18n: Screen reader name of the sidebar inside a site. */ intl.formatMessage({ id: "p8qyxjb7", defaultMessage: "Site" })} onKeyDown={customize.onKeyDown}>
       <SiteSwitcher siteId={siteId} />
-      <div className="g-nav">
+      <div
+        className="g-nav"
+        onContextMenu={(event) => {
+          const focusBack = event.target instanceof HTMLElement ? event.target.closest<HTMLElement>("a, button") : null;
+          openContextMenu(event, { kind: "sidebar" }, focusBack);
+        }}
+      >
         <SearchButton />
         <NavItem to={base} end icon="home" label={/* i18n: Sidebar item for Site home, the site's start screen. Glossary term. */ intl.formatMessage({ id: "au77akqv", defaultMessage: "Site home" })} />
         <NavItem
@@ -361,7 +427,13 @@ export function SiteSidebar({ siteId }: { siteId: string }) {
         <SettingsGroup siteId={siteId} screens={shown.settings.flatMap((row) => (row.screen ? [row.screen] : []))} forceOpen={customize.on}>
           {shown.settings.map(rowItem)}
         </SettingsGroup>
-        {customize.on ? <HiddenTray rows={hidden} customize={customize} /> : null}
+        {customize.on ? (
+          <HiddenTray
+            rows={hidden}
+            customize={customize}
+            onContextMenu={(event, row) => openContextMenu(event, { kind: "hidden", row }, event.currentTarget)}
+          />
+        ) : null}
         {/* With accounts the editor's own pages are in the avatar menu; an install from before accounts has no menu, so they stay here. */}
         {hosted && !account ? (
           <>
@@ -376,8 +448,27 @@ export function SiteSidebar({ siteId }: { siteId: string }) {
       </div>
       <div className="app-sidebar__foot">
         {customize.on ? <DoneButton customize={customize} /> : null}
-        <SidebarTools>{customize.on ? null : <ViewMenu preference={preference} save={save} onCustomize={iconsOnly ? null : customize.start} />}</SidebarTools>
+        <SidebarTools>
+          {customize.on ? null : (
+            <ViewMenu
+              preference={preference}
+              save={save}
+              onCustomize={iconsOnly ? null : customize.start}
+              onSaveView={() => setSavingView(true)}
+            />
+          )}
+        </SidebarTools>
       </div>
+      <SidebarContextMenu
+        state={contextMenu}
+        onClose={() => setContextMenu(null)}
+        preference={preference}
+        save={save}
+        customize={customize}
+        canCustomize={!iconsOnly}
+        onSaveView={() => setSavingView(true)}
+      />
+      <SaveViewDialog open={savingView} onClose={() => setSavingView(false)} preference={preference} save={save} />
     </nav>
   );
 }
