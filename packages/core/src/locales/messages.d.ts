@@ -2,6 +2,7 @@
 import type { MessageValue } from "../messages/said";
 
 export interface MessageValues {
+  "7evkkn2a": {};
   "a00f6dgy": {};
   "a0i28qo7": {};
   "a0o2uslc": {};
@@ -361,6 +362,7 @@ export interface MessageValues {
   "crcaqsxp": { file: MessageValue };
   "crim21e6": {};
   "cs6yn27x": {};
+  "csnrntv2": { product: MessageValue };
   "cttaiv37": { what: string; protocol: MessageValue };
   "ctzme9um": { what: string };
   "cu6u3yy4": { name: MessageValue };
@@ -685,6 +687,7 @@ export interface MessageValues {
   "f7m1508i": { invitedBy: MessageValue; host: MessageValue; product: MessageValue; role: string };
   "f816xfry": { path: MessageValue };
   "f86od5t2": {};
+  "f8989s4u": {};
   "f8acc640": { pkg: MessageValue };
   "f9bhhzao": {};
   "f9g7hb6x": {};
@@ -784,6 +787,7 @@ export interface MessageValues {
   "g16c21ke": {};
   "g1d4blya": { editor: MessageValue; preview: MessageValue; live: MessageValue };
   "g1igfnz2": { key: MessageValue };
+  "g1kcrpc1": { product: MessageValue };
   "g1p8hyyj": {};
   "g22ugfx0": { adapter: MessageValue };
   "g23na428": { file: MessageValue };
@@ -1127,6 +1131,7 @@ export interface MessageValues {
   "iw5gm3ae": {};
   "iw9smt2q": {};
   "iwem0xj2": {};
+  "iwr5wnab": {};
   "ix3ai200": { count: number };
   "ix6pzdgc": {};
   "ixa5cquv": {};
@@ -1210,6 +1215,7 @@ export interface MessageValues {
   "jjl5b70q": {};
   "jkf6i6ak": { count: number; max: number; dynamicMax: number; fixRedirects: MessageValue };
   "jkgv3kkv": {};
+  "jl2o0276": { product: MessageValue; version: MessageValue; path: MessageValue };
   "jm4kuyql": { region: MessageValue };
   "jm6ogry3": {};
   "jmwodi8w": {};
@@ -1390,6 +1396,7 @@ export interface MessageValues {
   "l3fdng53": {};
   "l4ax6ywm": { id: MessageValue; type: MessageValue };
   "l4fbwmbo": {};
+  "l4gmt6pu": { file: MessageValue };
   "l4kk0d4j": {};
   "l4nu5ma9": {};
   "l538ladd": {};
@@ -1561,7 +1568,6 @@ export interface MessageValues {
   "mazdywbb": {};
   "mbgnnnnf": {};
   "mbhwut7v": { label: MessageValue; singular: MessageValue };
-  "mbk35bof": {};
   "mblmotgn": {};
   "mbqk0n16": { kind: string; text: MessageValue };
   "mbz69g4s": {};
@@ -2126,6 +2132,7 @@ export interface MessageValues {
   "qtd3th5g": {};
   "qtfsj6of": { editor: MessageValue };
   "quponng3": { type: MessageValue };
+  "qusqymkf": { file: MessageValue };
   "quy05pdm": {};
   "qv2n4huh": {};
   "qvbdbaum": {};
