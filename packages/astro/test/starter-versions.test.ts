@@ -79,6 +79,17 @@ const CASES: Starter[] = [
     form: "newsletter",
     entries: [{ what: "a lookbook", file: "src/content/lookbooks/versions.md", data: lookbook("/images/lookbooks/aw26/cover.webp"), url: "/collections/versions/", key: "lookbook-note" }],
   },
+  {
+    name: "astro-storefront",
+    opening: "campaign-hero",
+    openingFields: HARBOUR,
+    form: "contact",
+    entries: [
+      { what: "a lookbook", file: "src/content/lookbooks/versions.md", data: lookbook("/images/lookbooks/aw26/cover.webp"), url: "/lookbook/versions/", key: "lookbook-note" },
+      // A product the shop has, without a story of its own.
+      { what: "a product story", file: "src/content/products/overcoat.md", data: { product: "overcoat" }, url: "/products/overcoat/", key: "story-note" },
+    ],
+  },
 ];
 
 const returning = (heading: string) => [{ audience: "returning", fields: { heading }, writtenAgainst: "0000000000000000" }];
