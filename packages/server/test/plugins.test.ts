@@ -10,6 +10,7 @@ import { createFileSecretStore, createSettingsService } from "@galley/core/ai";
 import { builtinPlugin, createPluginRegistry, createPluginSettingsStore, definePlugin, PLUGIN_API_VERSION } from "@galley/core/plugins";
 import type { Job, MediaItem, VideoService } from "@galley/core/types";
 import { fake, fakeSite, json, SITE_ID, testApp } from "./helpers";
+import { managedProviderNotices } from "../src/plugins";
 
 const homes: string[] = [];
 const SECRET = "sk-hook-secret-0123456789abcdefQRST";
@@ -160,5 +161,25 @@ describe("video routes", () => {
 
     expect(response.status).toBe(404);
     expect((await json(response)).error.message).toBe("Video generation isn't available on this server.");
+  });
+});
+
+describe("GALLEY_AI_MANAGED_PROVIDERS at start-up", () => {
+  const plugins = (...ids: string[]) => ({ assistantProviders: () => ids.map((id) => ({ id })) });
+
+  it("names an id no enabled plugin offers, and the ids it can name", () => {
+    expect(managedProviderNotices({ GALLEY_AI_MANAGED: "1", GALLEY_AI_MANAGED_PROVIDERS: "gemni" }, plugins("gemini"))).toEqual([
+      'GALLEY_AI_MANAGED_PROVIDERS names "gemni", which no plugin enabled now offers as an assistant service, so it does nothing. The ids it can name: gemini.',
+    ]);
+    expect(managedProviderNotices({ GALLEY_AI_MANAGED: "1", GALLEY_AI_MANAGED_PROVIDERS: "gemni, quil" }, plugins())).toEqual([
+      'GALLEY_AI_MANAGED_PROVIDERS names "gemni", "quil", which no plugin enabled now offers as an assistant service, so they do nothing. The ids it can name: none (no assistant service plugin is enabled).',
+    ]);
+  });
+
+  it("says nothing when every id is offered, or outside managed AI mode", () => {
+    expect(managedProviderNotices({ GALLEY_AI_MANAGED: "1", GALLEY_AI_MANAGED_PROVIDERS: "Gemini" }, plugins("gemini"))).toEqual([]);
+    expect(managedProviderNotices({ GALLEY_AI_MANAGED: "1" }, plugins("gemini"))).toEqual([]);
+    expect(managedProviderNotices({ GALLEY_AI_MANAGED_PROVIDERS: "gemni" }, plugins("gemini"))).toEqual([]);
+    expect(managedProviderNotices({ GALLEY_AI_MANAGED: "1", GALLEY_AI_MANAGED_PROVIDERS: "gemni" }, undefined)).toEqual([]);
   });
 });

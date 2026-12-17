@@ -24,6 +24,10 @@ entry says how.
   `_variants`, and a new translation starts without any. In the editor,
   Duplicate gives the copy its own `_key`, a new section never copies either
   key, and the form doesn't list them as fields.
+- In managed AI mode (`GALLEY_AI_MANAGED`), `GALLEY_AI_MANAGED_PROVIDERS`
+  offers more assistant services alongside the built-in one, by provider id
+  (`gemini`). Their keys come from the environment only. The start-up log
+  names an id that no enabled plugin offers.
 - A section's other versions have a documented format: up to five, each for
   an audience a host names, with the fields it changes laid over the section.
   Galley checks them and warns when the section changes under one. A `_key`
@@ -63,9 +67,14 @@ entry says how.
   landing as the first start wrote it.
 - The starters keep a single gap between two sections of the same tone when
   the first has other versions, or a script follows it.
-
-### Changed
-
+- **`GALLEY_GOOGLE_BASE_URL` takes an `https://` address, or `http://` on
+  this machine only, and its requests no longer follow a redirect.** The
+  address can't hold a user name or password either. Image and assistant
+  requests through any other address fail and say why. A gateway reached
+  over plain `http://` on another host, such as a name on a Docker network,
+  now needs `https://` in front of it or has to run on the same machine. A
+  gateway that answers with a redirect has to be given the address it
+  redirects to.
 - **The list of scheduled releases is saved in a new format again.** Galley
   reads a list 0.5.4 saved as it is, and saves it in the new format the next
   time one of the site's releases changes. Galley 0.5.4 refuses a list in the
@@ -83,6 +92,14 @@ entry says how.
 - A `<template>` inside another one no longer lets the text after it into
   the site kit's markdown versions of pages, `llms-full.txt` or Galley's SEO
   checks.
+- In managed AI mode, Settings, a site's connections and the plugin settings
+  no longer carry any part of a key the deployment supplies, OpenRouter's
+  included, and that key can't be replaced in the app. A plugin whose service
+  isn't offered there says "Not included with your Galley AI credits"
+  instead of "Included". The refusals there are said in the person's
+  language.
+- Google image requests refuse a redirect instead of following it with the
+  key.
 
 ## 0.5.4 — 2026-12-17
 

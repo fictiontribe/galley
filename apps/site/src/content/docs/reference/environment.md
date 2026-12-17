@@ -126,10 +126,10 @@ Keys are looked for in this order: the site's own key (Site settings › Connect
 | `GOOGLE_API_KEY` | — | Google image generation, when `GEMINI_API_KEY` isn't set. |
 | `OPENROUTER_API_KEY` | — | The OpenRouter plugin's key (images and videos), when it isn't saved in Plugins. |
 | `GALLEY_OPENAI_BASE_URL` | `https://api.openai.com/v1` | Send OpenAI image generation requests to this address instead, e.g. a gateway. |
-| `GALLEY_GOOGLE_BASE_URL` | `https://generativelanguage.googleapis.com` | Send Google image generation requests, and the assistant's requests when it runs on Gemini, to this address instead, e.g. a gateway. |
+| `GALLEY_GOOGLE_BASE_URL` | `https://generativelanguage.googleapis.com` | Send Google image generation requests, and the assistant's requests when it runs on Gemini, to this address instead, e.g. a gateway. An `https://` address, or `http://` on this machine only (`localhost`, `127.0.0.1`, `[::1]`), with no user name or password in it; requests to it never follow a redirect. |
 | `GALLEY_OPENROUTER_BASE_URL` | `https://openrouter.ai/api/v1` | Send OpenRouter image and video requests to this address instead, e.g. a gateway. |
 | `GALLEY_AI_MANAGED` | off | `1`: switch the editor UI into managed AI credits mode (hiding BYOK API key forms and showing AI credits instead of US dollars). |
-| `GALLEY_AI_MANAGED_PROVIDERS` | — | Comma-separated allowlist of installed assistant provider plugin IDs (such as `gemini`) offered alongside Anthropic in managed AI mode. Keys for allowlisted providers are read only from the environment. |
+| `GALLEY_AI_MANAGED_PROVIDERS` | — | In managed AI mode, the assistant services offered alongside Anthropic: their provider ids, comma-separated (`gemini`, or a plugin's own), not plugin package names. Their keys are read only from the environment. An id no enabled plugin offers does nothing, and the start-up log names it. |
 | `GALLEY_AI_CREDIT_MILLICENTS` | `250` | Value of one managed AI credit in millicents (`250` = $0.0025; 400 credits per US dollar). |
 | `GALLEY_AI_OFF` | off | `1`: indicate that managed AI is switched off for this site. |
 | `GALLEY_AI_CREDITS_URL` | — | Endpoint polled by `GET /api/ai/credits` (authenticated with the assistant key) to display the workspace's live credit balance. |
