@@ -11,8 +11,9 @@ entry says how.
 after scheduling is kept.** Before, scheduling took the release's files out
 of the site's copy and wrote them back at its time, over any later edit.
 Scheduled releases are also no longer lost or stuck, and a failed deploy
-shows on its release. They are saved in a new format that an earlier version
-mishandles, so read the upgrade note under Changed before you update.
+shows on its release. They move to a new place, where an earlier version of
+Galley sees none of them, so read the upgrade note under Changed before you
+update.
 `galley-cms` and `create-galley` are on npm as before. The kits
 (`@galleycms/astro`, `@galleycms/adapter-kit` and `@galleycms/plugin-kit`)
 and the `galleycms` alias aren't on npm yet.
@@ -54,13 +55,22 @@ and the `galleycms` alias aren't on npm yet.
 - **Put back in Proof is now Unschedule.** The release's changes stay in
   Proof as they are, with any edits made since. It writes no file, except
   for a release saved by an earlier version, as below.
-- **Scheduled releases are saved in a new format.** Galley upgrades a site's
-  releases the first time it starts, runs `galley schedule --run-due`, or
-  changes one of them. `galley schedule --list` changes nothing. An earlier
-  version doesn't refuse the new format. It puts a release live the old way,
-  over any edit made since, and saves the list in the old format. So update
-  every copy of Galley that works on a site's schedule together, a
-  `galley schedule --run-due` job included. What the upgrade does:
+- **Scheduled releases move to a new place, in a new format.** A site's list
+  moves from `schedules/<site>.json` to `state/<site>/releases.json` in the
+  data folder the first time Galley starts, runs
+  `galley schedule --run-due`, or changes one of the site's releases.
+  `galley schedule --list` changes nothing. Where the old list was, Galley
+  leaves a folder with a short note. Leave it there. An earlier version of
+  Galley then finds no scheduled releases for the site and can't schedule
+  one, so it can't put a release live over an edit made since. Nothing is
+  lost. The releases wait in the new list for Galley 0.5.4 or later, and a
+  `galley schedule --run-due` job on an earlier version publishes none of
+  them. So update every copy of Galley that works on a site's schedule
+  together. If the folder is removed and an earlier version saves a list
+  there again, Galley takes that list's releases in at its next check, which
+  a running Galley makes every 15 seconds, and puts the folder back. A
+  release on both lists keeps the new list's record. What the move does to
+  each release:
   - A release still waiting keeps waiting, with its files back in Proof,
     under Scheduled.
   - It fails instead, with the reason, when going live would write over
@@ -130,10 +140,10 @@ and the `galleycms` alias aren't on npm yet.
   message and changes nothing.
 - **A list of scheduled releases that can't be read is no longer emptied.**
   A damaged list was read as empty and written over at the next change. Now
-  it is kept beside the list as `<site>.json.unreadable-<time>`, and nothing
-  in it is published. A list that can't be opened, for a permission or disk
-  problem, stays where it is, and the app says so. A list saved by a newer
-  version is left alone.
+  it is kept beside the list, renamed with `.unreadable-` and the time, and
+  nothing in it is published. A list that can't be opened, for a permission
+  or disk problem, stays where it is, and the app says so. A list saved by a
+  newer version is left alone.
 - **`galley schedule --run-due` refuses a release whose account may no longer
   publish, as the server already did.**
 - The preview opens at a site's home page when the site is served under a
