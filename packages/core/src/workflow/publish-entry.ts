@@ -79,6 +79,11 @@ function linksToUnpublished(title: string, collection: string): GalleyError {
   return new GalleyError("invalid", say({ id: "g8e5qx59", defaultMessage: "It links to “{title}” in {collection}, which isn't published yet. Publish that first." }, { title, collection }));
 }
 
+function markedOff(field: string): GalleyError {
+  // i18n: Publishing one post was refused because a field that keeps it off the site is on, and that field may not mean draft. {field} is the field's name in the post, such as private or hidden.
+  return new GalleyError("invalid", say({ id: "8xsa1tz2", defaultMessage: "This post is marked {field}. Turn that off first, then publish." }, { field }));
+}
+
 function draftStuck(field: string): GalleyError {
   // i18n: Publishing one post was refused because its draft field couldn't be turned off in what goes live. {field} is the field's name in the post, such as draft.
   return new GalleyError("invalid", say({ id: "ripjsfg0", defaultMessage: "This post is marked as a draft in its {field} field, and that couldn't be turned off for publishing. Turn it off, then publish." }, { field }));
@@ -166,13 +171,34 @@ function referencesIn(fields: readonly Field[], data: { [key: string]: JsonValue
   return found;
 }
 
+/** Names a draft field is guessed from that may mean something else: an owner can keep a post hidden or private on purpose. */
+const GUESSED = new Set(["unpublished", "hidden", "private"]);
+
+/**
+ * The collection's draft field when it means draft: one called `draft`, one
+ * the site's settings name, or one the site's framework declares under a
+ * name that isn't guessed. Null for a field only guessed from a name like
+ * `hidden`, which publishing never turns off.
+ */
+async function draftFieldOf(site: SiteService, collection: Collection): Promise<string | null> {
+  const field = collection.draftField;
+
+  if (!field) return null;
+  if (field === "draft" || !GUESSED.has(field)) return field;
+  const config = await site.readConfig().catch(() => null);
+
+  return config?.collections?.some((item) => item.id === collection.id && item.draftField === field) ? field : null;
+}
+
 /** Whether the entry at `path` is live: in the last commit, and not marked draft there. */
 async function liveAtHead(site: SiteService, collection: Collection, path: string): Promise<boolean> {
   const head = await site.readBase(path);
 
   if (head === null) return false;
-  if (!collection.draftField) return true;
-  return parseDocument(Buffer.from(head).toString("utf8"), formatForPath(path) ?? collection.format).data[collection.draftField] !== true;
+  const field = await draftFieldOf(site, collection);
+
+  if (field === null) return true;
+  return parseDocument(Buffer.from(head).toString("utf8"), formatForPath(path) ?? collection.format).data[field] !== true;
 }
 
 async function refuseUnpublishedLinks(site: SiteService, model: SiteModel, collection: Collection, data: { [key: string]: JsonValue }): Promise<void> {
@@ -190,9 +216,8 @@ async function refuseUnpublishedLinks(site: SiteService, model: SiteModel, colle
   }
 }
 
-/** The post's text with its draft field turned off, when its collection has one and it is on. */
-function withoutDraft(collection: Collection, path: string, text: string): string {
-  const field = collection.draftField;
+/** The post's text with its draft field turned off, when it has one that means draft (`draftFieldOf`) and it is on. */
+function withoutDraft(collection: Collection, field: string | null, path: string, text: string): string {
   const format = formatForPath(path) ?? collection.format;
 
   if (!field || parseDocument(text, format).data[field] !== true) return text;
@@ -204,8 +229,9 @@ function withoutDraft(collection: Collection, path: string, text: string): strin
 
 /**
  * The post's file as it goes live: its draft field off. Refused with a
- * sentence when it links to an entry that isn't live, or uses a media file
- * deleted here. A deletion goes as it is.
+ * sentence when it links to an entry that isn't live, uses a media file
+ * deleted here, or is marked with a field that keeps it off the site and
+ * may not mean draft, such as `private`. A deletion goes as it is.
  */
 export async function goingLive(site: SiteService, post: VersionFile): Promise<VersionFile> {
   if ("deleted" in post) return post;
@@ -218,8 +244,12 @@ export async function goingLive(site: SiteService, post: VersionFile): Promise<V
   for (const change of changes.files) {
     if (change.status === "deleted" && change.kind === "media" && refersTo(model, post.path, text, change.path)) throw usesDeleted(change.path);
   }
-  await refuseUnpublishedLinks(site, model, collection, parseDocument(text, formatForPath(post.path) ?? collection.format).data);
-  return { path: post.path, base: post.base, bytes: Buffer.from(withoutDraft(collection, post.path, text)) };
+  const data = parseDocument(text, formatForPath(post.path) ?? collection.format).data;
+  const draft = await draftFieldOf(site, collection);
+
+  if (collection.draftField && draft === null && data[collection.draftField] === true) throw markedOff(collection.draftField);
+  await refuseUnpublishedLinks(site, model, collection, data);
+  return { path: post.path, base: post.base, bytes: Buffer.from(withoutDraft(collection, draft, post.path, text)) };
 }
 
 /**

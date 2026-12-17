@@ -39,6 +39,29 @@ function post(more: { author?: string; image?: string; draft?: boolean; body?: s
   ].join("\n");
 }
 
+const ANA = "src/content/authors/ana-ruiz.md";
+
+/**
+ * The starter with a `hidden` field on every author, which Galley guesses is
+ * the authors' draft field, and a live author, Ana, marked hidden. `config`
+ * is added to the authors' settings in galley.config.json.
+ */
+function withHiddenAuthors(root: string, config: Record<string, string> = {}): string {
+  for (const name of ["ines-ferreira", "nell-okafor", "tomas-reyes"]) {
+    const path = join(root, `src/content/authors/${name}.md`);
+
+    writeFileSync(path, readFileSync(path, "utf8").replace(/^---\n/, "---\nhidden: false\n"));
+  }
+  write(root, ANA, "---\nname: Ana Ruiz\nrole: Site lead\nbio: Ana runs the site visits.\nhidden: true\n---\n");
+  const settings = JSON.parse(readFileSync(join(root, "galley.config.json"), "utf8")) as { collections: Array<Record<string, unknown>> };
+
+  settings.collections = settings.collections.map((collection) => (collection.id === "authors" ? { ...collection, ...config } : collection));
+  writeFileSync(join(root, "galley.config.json"), `${JSON.stringify(settings, null, 2)}\n`);
+  sh(root, "add", "-A");
+  sh(root, "commit", "-q", "-m", "Authors");
+  return root;
+}
+
 const committed = (root: string) => sh(root, "show", "--name-only", "--format=", "HEAD").split("\n").filter(Boolean).sort();
 const pending = (root: string) => sh(root, "status", "--porcelain", "--untracked-files=all").split("\n").map((line) => line.trim()).filter(Boolean).sort();
 
@@ -128,6 +151,40 @@ describe("publishing one post", () => {
     write(root, ROOF, post({ body: "Changed while you read it." }));
     await expect(publishEntry(site, { entry: key(ROOF), expect: version.id })).rejects.toMatchObject({ code: "conflict", status: 409 });
     expect(sh(root, "rev-parse", "HEAD")).toBe(head);
+  });
+
+  it("doesn't count an author marked hidden as unpublished, since hidden may not mean draft", async () => {
+    const root = withHiddenAuthors(makeSite());
+    const { site } = await openSite(root);
+
+    expect((await site.model()).collections.find((collection) => collection.id === "authors")?.draftField).toBe("hidden");
+    write(root, ROOF, post({ author: "ana-ruiz" }));
+    const version = await readEntryVersion(site, key(ROOF));
+
+    expect(await publishEntry(site, { entry: key(ROOF), expect: version.id })).toMatchObject({ ok: true });
+    expect(committed(root)).toEqual([ROOF]);
+  });
+
+  it("refuses an entry marked hidden, naming the field, unless the site's settings make it the draft field", async () => {
+    const root = withHiddenAuthors(makeSite());
+    const { site } = await openSite(root);
+    const head = sh(root, "rev-parse", "HEAD");
+
+    write(root, ANA, `${readFileSync(join(root, ANA), "utf8")}\nAna joined in 2024.\n`);
+    const version = await readEntryVersion(site, key(ANA));
+
+    await expect(publishEntry(site, { entry: key(ANA), expect: version.id })).rejects.toMatchObject({
+      code: "invalid",
+      message: "This post is marked hidden. Turn that off first, then publish.",
+    });
+    expect(sh(root, "rev-parse", "HEAD")).toBe(head);
+
+    const configured = withHiddenAuthors(makeSite(), { draftField: "hidden" });
+    const other = (await openSite(configured)).site;
+
+    write(configured, ANA, `${readFileSync(join(configured, ANA), "utf8")}\nAna joined in 2024.\n`);
+    await publishEntry(other, { entry: key(ANA), expect: (await readEntryVersion(other, key(ANA))).id });
+    expect(sh(configured, "show", `HEAD:${ANA}`)).toContain("hidden: false");
   });
 
   it("refuses a post with nothing waiting", async () => {

@@ -6,6 +6,13 @@
       "src/workflow/store.ts"
     ]
   },
+  "8xsa1tz2": {
+    "message": "This post is marked {field}. Turn that off first, then publish.",
+    "description": "Publishing one post was refused because a field that keeps it off the site is on, and that field may not mean draft. {field} is the field's name in the post, such as private or hidden.",
+    "files": [
+      "src/workflow/publish-entry.ts"
+    ]
+  },
   "9dtcyb5f": {
     "message": "Scheduling needs Publish to go live directly. This site sends changes for review on the code host.",
     "description": "Scheduling one post was refused on a site whose changes go to the code host for review as pull requests.",
