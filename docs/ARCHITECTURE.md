@@ -216,9 +216,9 @@ text) and return data. Deterministic and unit-testable.
   `_key`s first. Validation flags a `_key` that is empty, not text, or
   repeated in the entry, and checks each section's versions
   (`content/validate/variants.ts`): their shape, at most five, one per
-  audience, only the section's own fields and never a number or a price at
-  any depth, no hidden first section, and a warning once the section changed
-  under one.
+  audience, only the section's own fields and never a changed number or
+  price at any depth, no hidden first section, and a warning once the
+  section changed under one.
 - **Config** — load, validate (zod) and merge `galley.config.json` over
   detection; produce `SiteModel`. Emit a JSON Schema for the config file.
 - **Documents** — split/join front matter (YAML `---`, TOML `+++`, JSON

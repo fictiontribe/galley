@@ -11,7 +11,7 @@ import { message, say, type Said } from "../../messages/said";
 import { isIgnoredField, isStale, MAX_VARIANTS } from "../../personalization";
 import { isReservedSectionKey, SECTION_VARIANTS } from "../../sections";
 import type { BlockType, Field, FieldPath, JsonValue, ValidationIssue } from "../../types";
-import { isObject, type JsonObject } from "../util/json";
+import { deepEqual, isObject, type JsonObject } from "../util/json";
 
 /* i18n: A problem with an entry, shown in the editor and in Proof. {field} names one item of a list of sections: the list's name, ›, and the item's
    position, such as “Sections › 2”. _variants is the name of a line in the page's file, kept as written: the other versions of the section a site
@@ -81,47 +81,59 @@ export interface VariantsCheck {
   checkValue: (field: Field, value: JsonValue, at: FieldPath, label: string) => void;
 }
 
-/** A number or a price inside a value a version changes: its place, and its name in messages, “tiers › 1 › price”. */
+/** A number or a price a version changes: its place, and its name in messages, “tiers › 1 › price”. */
 interface Price {
   at: FieldPath;
   name: string;
 }
 
+/** The section's own value at `key` of `own`, or undefined where it has none. */
+function ownAt(own: JsonValue | undefined, key: string | number): JsonValue | undefined {
+  if (Array.isArray(own)) return typeof key === "number" ? own[key] : undefined;
+  return isObject(own) && Object.hasOwn(own, key) ? own[key] : undefined;
+}
+
 /**
- * The prices in a group of lines, `fields` defining them where the site
- * does: a line named for a price, or one found inside a line. A `_key` or
+ * The prices a version changes in a group of lines, `fields` defining them
+ * where the site does: a line named for a price, or one found inside a line.
+ * `own` is the section's own value at the same place. A `_key` or
  * `_variants` here is left out, as a merge drops it.
  */
-function pricesAmong(fields: Field[] | undefined, value: JsonObject, at: FieldPath, name: string): Price[] {
+function pricesAmong(fields: Field[] | undefined, value: JsonObject, own: JsonValue | undefined, at: FieldPath, name: string): Price[] {
   return Object.entries(value).flatMap(([key, inner]) => {
     if (isReservedSectionKey(key)) return [];
     const where = [...at, key];
     const named = `${name} › ${key}`;
 
-    return /price/i.test(key) ? [{ at: where, name: named }] : pricesIn(fields?.find((field) => field.key === key), inner, where, named);
+    if (/price/i.test(key)) return deepEqual(inner, ownAt(own, key)) ? [] : [{ at: where, name: named }];
+    return pricesIn(fields?.find((field) => field.key === key), inner, ownAt(own, key), where, named);
   });
 }
 
 /**
- * The numbers and prices in `value`, at any depth: a value whose field is a
- * number, and a line named for a price. `field` defines `value` where the
- * site does; its `fields`, `of` and `blocks` define what is inside.
+ * The numbers and prices a version changes in `value`, at any depth: a value
+ * whose field is a number, and a line named for a price, where either differs
+ * from `own`, the section's own value at the same place. A version replaces
+ * a list whole, so one that renames a tier carries the tier's price as it
+ * is, and that is no change. A place the section doesn't have is a change.
+ * `field` defines `value` where the site does; its `fields`, `of` and
+ * `blocks` define what is inside.
  */
-function pricesIn(field: Field | undefined, value: JsonValue, at: FieldPath, name: string): Price[] {
-  if (field?.type === "number") return [{ at, name }];
+function pricesIn(field: Field | undefined, value: JsonValue, own: JsonValue | undefined, at: FieldPath, name: string): Price[] {
+  if (field?.type === "number") return deepEqual(value, own) ? [] : [{ at, name }];
   if (Array.isArray(value)) {
     return value.flatMap((item, index) => {
       const where = [...at, index];
       const named = `${name} › ${index + 1}`;
 
-      if (field?.type !== "blocks") return pricesIn(field?.of, item, where, named);
+      if (field?.type !== "blocks") return pricesIn(field?.of, item, ownAt(own, index), where, named);
       if (!isObject(item)) return [];
       const type = item[field.discriminator ?? "type"];
 
-      return pricesAmong(field.blocks?.find((block) => block.type === type)?.fields, item, where, named);
+      return pricesAmong(field.blocks?.find((block) => block.type === type)?.fields, item, ownAt(own, index), where, named);
     });
   }
-  return isObject(value) ? pricesAmong(field?.fields, value, at, name) : [];
+  return isObject(value) ? pricesAmong(field?.fields, value, own, at, name) : [];
 }
 
 /** A version as kit.ts types it, or null when one of its lines has the wrong kind of value. */
@@ -169,9 +181,9 @@ export function checkVariants({ section, block, discriminator, at, name, first, 
 
       if (isIgnoredField(key, discriminator)) report({ severity: "warning", code: "variant-field", message: speak(say(IGNORED, { field: name, number, key })), field: where });
       else if (!field) error("variant-field", say(NOT_A_FIELD, { field: name, number, key }), where);
-      else if (field.type === "number" || /price/i.test(key)) error("variant-price", say(PRICE, { field: name, number, key }), where);
+      else if ((field.type === "number" || /price/i.test(key)) && !deepEqual(value, ownAt(section, key))) error("variant-price", say(PRICE, { field: name, number, key }), where);
       else {
-        for (const price of pricesIn(field, value, where, key)) error("variant-price", say(PRICE, { field: name, number, key: price.name }), price.at);
+        for (const price of pricesIn(field, value, ownAt(section, key), where, key)) error("variant-price", say(PRICE, { field: name, number, key: price.name }), price.at);
         checkValue(field, value, where, `${name} (${block.label}) › ${speak(say(VERSION_STEP, { number }))} › ${field.label}`);
       }
     }

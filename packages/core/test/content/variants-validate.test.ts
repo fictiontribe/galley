@@ -63,6 +63,15 @@ const ctx: ValidationContext = { mediaExists: (url) => url === "/images/hero.png
 
 const HERO: Json = { type: "hero", _key: "kherokey", heading: "Welcome", image: "/images/hero.png", cta: { label: "Start", href: "/start/" } };
 const PLAN: Json = { type: "plan", _key: "kplankey", name: "Team", monthlyPrice: "$10", seats: 5 };
+const TIERED: Json = {
+  ...PLAN,
+  _key: "ktiered1",
+  tiers: [
+    { name: "Team", price: "$10", seats: 5 },
+    { name: "Solo", price: "$5", seats: 1 },
+  ],
+  offer: { label: "Launch", price: "$0", amount: 3 },
+};
 const GRID: Json = { type: "grid", _key: "kgridkey", heading: "Our work", items: [{ type: "card", _key: "kcardone", title: "One" }, { type: "card", _key: "kcardtwo", title: "Two" }] };
 
 /** A version of `section` for `audience`, written against the section as it is. */
@@ -176,6 +185,41 @@ describe("validating a section's other versions", () => {
       ["error", "variant-price", at(0, "fields", "meta", "listPrice")],
     ]);
     expect(issues[2]?.message).toBe("Version 1 of Sections › 2 changes “tiers › 1 › price”, but versions never change numbers or prices. Remove it from the version.");
+  });
+
+  it("lets a version keep a price or a number as the section has it, at the top or deeper, as when it renames a tier", () => {
+    const fields: Json = {
+      name: "Teams",
+      monthlyPrice: "$10",
+      seats: 5,
+      tiers: [
+        { name: "Squad", price: "$10", seats: 5 },
+        { name: "Solo", price: "$5", seats: 1 },
+      ],
+      offer: { label: "Launch, again", price: "$0", amount: 3 },
+    };
+    const issues = issuesOf({ sections: [HERO, { ...TIERED, _variants: [version(TIERED, "teams", fields)] }] });
+
+    expect(issues).toEqual([]);
+  });
+
+  it("flags a price or a number that differs from the section's own at the same place, or that the section doesn't have", () => {
+    const fields: Json = {
+      tiers: [
+        { name: "Squad", price: "$8", seats: 5 },
+        { name: "Solo", price: "$5", seats: 1 },
+        { name: "Club", price: "$20" },
+      ],
+      offer: { label: "Launch", price: "$0", amount: 4 },
+    };
+    const issues = issuesOf({ sections: [HERO, { ...TIERED, _variants: [version(TIERED, "teams", fields)] }] });
+
+    expect(rows(issues)).toEqual([
+      ["error", "variant-price", at(0, "fields", "tiers", 0, "price")],
+      ["error", "variant-price", at(0, "fields", "tiers", 2, "price")],
+      ["error", "variant-price", at(0, "fields", "offer", "amount")],
+    ]);
+    expect(issues[0]?.message).toBe("Version 1 of Sections › 2 changes “tiers › 1 › price”, but versions never change numbers or prices. Remove it from the version.");
   });
 
   it("checks each other field of a version as the section's own, at its place in the version", () => {
