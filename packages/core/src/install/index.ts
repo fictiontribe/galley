@@ -35,5 +35,28 @@ export { createKeyFolder, type KeyFolder, type KeyFolderResult } from "./key-fol
 export { createTokenSource, readTokenCommand, checkProgram, parseCommandOutput, stderrTail, commandEnvironment, KEY_UNAVAILABLE, RepositoryKeyError, TOKEN_COMMAND, TOKEN_COMMAND_ENV, TOKEN_COMMAND_HOME, type TokenCommandSettings, type TokenSource, type KeySource, type RepositoryKey } from "./token-command";
 export { createEditorCopy, copyEnvironment, fixedConfig, isObjectId, listenToCopy, pinDiffers, readRecordAddress, CopyRefusal, COPY_REFUSED, KEY_REFUSED, NO_KEY, NOWHERE_FOR_COPY, MIRROR_DIR, type EditorCopy, type Pin, type CopyEvent } from "./copy";
 export { hookRoute, setHookRoute, runPrePush, type HookRoute } from "./prepush";
+export {
+  DEFAULT_UPDATE_FEED_URL,
+  UPDATE_FETCH_TIMEOUT_MS,
+  UPDATE_MANUAL_COOLDOWN_MS,
+  UPDATE_MAX_BYTES,
+  UPDATE_POLL_INTERVAL_MS,
+  UPDATE_POLL_JITTER,
+  UPDATE_USER_AGENT,
+  compareSemver,
+  createUpdateChecker,
+  isCustomImagePinned,
+  isNewerVersion,
+  isUpdateCheckDisabled,
+  parseReleaseFeed,
+  parseSemver,
+  releaseImageRef,
+  validateFeedUrl,
+  type ParsedFeed,
+  type ReleaseManifest,
+  type Semver,
+  type UpdateChecker,
+  type UpdateCheckerOptions,
+} from "./updates";
 /** The install's own jobs (a restore) are tracked like every other job. */
 export { createJobTracker } from "../site/jobs";
