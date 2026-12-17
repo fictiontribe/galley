@@ -3,7 +3,10 @@
 // block markers the visual page builder maps the page by. Sections.astro
 // hands every section a `block` ({ key: "sections.3", type: "hero" }); each
 // section component passes it straight through to here, and this is the one
-// place the data-galley-block attributes are written.
+// place the data-galley-block attributes are written. Each root with a block
+// marker also gets data-galley-section: the section's `_key`, or empty when it
+// has none, which says the site renders a section's other versions next to it
+// (Sections.astro).
 import type { BlockMarker, Tone } from "../lib/site";
 
 interface Props {
@@ -30,6 +33,7 @@ const { type, id, tone = "default", block, labelledby, label, width = "normal", 
   aria-label={labelledby ? undefined : label}
   data-galley-block={block?.key}
   data-galley-block-type={block?.type}
+  data-galley-section={block ? (block.section ?? "") : undefined}
 >
   {
     width === "full" ? (

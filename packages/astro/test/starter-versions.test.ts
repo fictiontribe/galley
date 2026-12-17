@@ -1,0 +1,229 @@
+// The starters whose pages render a section's other versions: each is
+// copied to a temp folder with its own node_modules linked in, given one page
+// whose sections have versions, and built once for real. The page shows each
+// section as it is, with its versions in one inert template right after it;
+// every section root the loop renders carries the section's key, or an empty
+// one; a form section whose form field is left empty keeps a forms script
+// outside what a host swaps; and the build lists the page's keyed sections in
+// _galley/variants.json. The build takes in the section gallery that
+// `npm run thumbnails` photographs, which parses the page schema itself. Each
+// loop also names every section type whose component draws a form, so
+// <Variants> hears of a form the data doesn't name.
+import { spawnSync } from "node:child_process";
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, posix, relative, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { find, findAll, parseHtml, textOf } from "../src/visibility/html.js";
+import type { Element } from "../src/visibility/html.js";
+
+const STARTERS = fileURLToPath(new URL("../../../starters", import.meta.url));
+/** What installing or building a starter makes: never copied. */
+const LEFT_OUT = new Set(["node_modules", "dist", ".astro", ".cache"]);
+/** Only what a plain local run needs: never the caller's agent or CI variables. */
+const cleanEnv = { PATH: process.env.PATH ?? "", HOME: process.env.HOME ?? "", ASTRO_TELEMETRY_DISABLED: "1" };
+/** The starter's own config, with Astro's and Vite's caches in the copy, not in the starter's linked node_modules. */
+const CONFIG = `import config from "./astro.config.ts";
+
+export default { ...config, cacheDir: "./.cache/astro", vite: { ...config.vite, cacheDir: "./.cache/vite" } };
+`;
+
+interface Starter {
+  name: string;
+  /** The section type that opens a page. */
+  opening: string;
+  /** A section type whose component draws a form, here left to show its default form. */
+  form: string;
+}
+
+const CASES: Starter[] = [{ name: "astro-starter", opening: "hero", form: "contact" }];
+
+const returning = (heading: string) => [{ audience: "returning", fields: { heading }, writtenAgainst: "0000000000000000" }];
+
+/** The page: a keyed section with a version, a section without a key, and a keyed form section whose form field is empty. */
+const versionsPage = ({ opening, form }: Starter) => ({
+  title: "Versions",
+  description: "A page whose sections have other versions for audiences.",
+  sections: [
+    { type: opening, _key: "welcome", heading: "Welcome", _variants: returning("Welcome back") },
+    { type: "cta", heading: "Talk to us", cta: { label: "Contact", href: "/contact/" } },
+    { type: form, _key: "signup", heading: "Stay in touch", _variants: returning("Still with us?") },
+  ],
+});
+
+/** The starter, copied into `root` with the page added, and built. */
+function build(starter: Starter, root: string): void {
+  const source = join(STARTERS, starter.name);
+
+  cpSync(source, root, { recursive: true, filter: (path) => !LEFT_OUT.has(relative(source, path).split(sep)[0] ?? "") });
+  symlinkSync(join(source, "node_modules"), join(root, "node_modules"));
+  writeFileSync(join(root, "astro.versions.config.mjs"), CONFIG);
+  // Front matter is YAML, and JSON is YAML.
+  writeFileSync(join(root, "src/content/pages/versions.md"), `---\n${JSON.stringify(versionsPage(starter))}\n---\n`);
+  const env = { ...cleanEnv, SECTION_GALLERY: "1" };
+  const run = spawnSync(join(root, "node_modules/.bin/astro"), ["build", "--config", "astro.versions.config.mjs"], { cwd: root, env, encoding: "utf8", timeout: 240_000 });
+
+  if (run.status !== 0) throw new Error(`astro build of ${starter.name} failed:\n${run.stdout ?? ""}${run.stderr ?? ""}${run.error ? String(run.error) : ""}`);
+}
+
+const elements = (el: Element) => el.children.filter((child): child is Element => child.type === "element");
+/** The element right after `el`. */
+const next = (el: Element) => {
+  const siblings = elements(el.parent!);
+
+  return siblings[siblings.indexOf(el) + 1];
+};
+const headingOf = (el: Element) => textOf(find(el, (child) => /^h[1-6]$/.test(child.name))!);
+/** The attributes a section's root and each version's root share. */
+const marks = (el: Element) => ({ name: el.name, block: el.attrs["data-galley-block"], type: el.attrs["data-galley-block-type"], section: el.attrs["data-galley-section"] });
+const isForm = (el: Element) => el.attrs.class?.split(" ").includes("galley-form") ?? false;
+/** Whether `node` is `ancestor` or inside it. */
+const within = (node: Element, ancestor: Element) => {
+  for (let at: Element | null = node; at; at = at.parent) if (at === ancestor) return true;
+  return false;
+};
+const rawText = (el: Element) => el.children.map((child) => (child.type === "text" ? child.value : "")).join("");
+
+/** Each JavaScript file a script loads, itself first: what it imports now or later. */
+function scriptFiles(dist: string, script: Element): string[] {
+  const files: string[] = [];
+  const queue: string[] = [];
+  const follow = (text: string, from: string) => {
+    for (const [, path] of text.matchAll(/["'`]((?:\.\.?\/|\/?_astro\/)[^"'`\s]+?\.js)["'`]/g)) {
+      queue.push(/^\/?_astro\//.test(path!) ? path!.replace(/^\//, "") : posix.join(posix.dirname(from), path!));
+    }
+  };
+
+  if (script.attrs.src) queue.push(script.attrs.src.replace(/^\//, ""));
+  else follow(rawText(script), "_astro/inline.js");
+  for (let file = queue.shift(); file !== undefined; file = queue.shift()) {
+    if (files.includes(file) || !existsSync(join(dist, file))) continue;
+    files.push(file);
+    follow(readFileSync(join(dist, file), "utf8"), file);
+  }
+  return files;
+}
+
+/** The scripts on a page, outside templates, that load the forms runtime. */
+const formsScripts = (dist: string, page: Element) =>
+  findAll(page, (el) => el.name === "script" && scriptFiles(dist, el).some((file) => readFileSync(join(dist, file), "utf8").includes("data-galley-ready")));
+
+describe.each(CASES)("$name: a section's other versions in a real build", (starter) => {
+  let root = "";
+  let page: Element;
+  const dist = () => join(root, "dist");
+  const sectionWithKey = (key: string) => find(page, (el) => el.attrs["data-galley-section"] === key);
+
+  beforeAll(() => {
+    root = mkdtempSync(join(tmpdir(), `galley-${starter.name}-`));
+    build(starter, root);
+    page = parseHtml(readFileSync(join(dist(), "versions/index.html"), "utf8"));
+  }, 300_000);
+
+  afterAll(() => {
+    if (root) rmSync(root, { recursive: true, force: true });
+  });
+
+  it("shows the section, and its version in one inert template right after it, built on the same root", () => {
+    const section = sectionWithKey("welcome");
+
+    expect(section, "the root with data-galley-section=welcome").not.toBeNull();
+    expect(headingOf(section!)).toBe("Welcome");
+    const set = next(section!);
+
+    expect(set && { name: set.name, of: set.attrs["data-galley-variants-of"] }).toEqual({ name: "template", of: "welcome" });
+    const versions = elements(set!);
+
+    expect(versions.map((version) => [version.name, version.attrs["data-galley-variant"]])).toEqual([["template", "returning"]]);
+    const [copy] = elements(versions[0]!);
+
+    expect(marks(copy!)).toEqual(marks(section!));
+    expect(headingOf(copy!)).toBe("Welcome back");
+  });
+
+  it("marks every section root the loop renders with the section's key, and with an empty one when it has none", () => {
+    const roots = findAll(page, (el) => "data-galley-block" in el.attrs);
+
+    expect(roots.map((el) => [el.attrs["data-galley-block"], el.attrs["data-galley-section"]])).toEqual([
+      ["sections.0", "welcome"],
+      ["sections.1", ""],
+      ["sections.2", "signup"],
+    ]);
+  });
+
+  it("keeps a forms script outside the section and its versions when the form field is left to its default", () => {
+    const section = sectionWithKey("signup");
+
+    expect(section, "the root with data-galley-section=signup").not.toBeNull();
+    const set = next(section!)!;
+
+    expect(find(section!, isForm), "the section's default form").not.toBeNull();
+    const outside = formsScripts(dist(), page).filter((script) => !within(script, section!) && !within(script, set));
+
+    expect(outside, "forms scripts outside the section and its template").not.toEqual([]);
+  });
+
+  it("builds the section gallery, every section type with no key", () => {
+    const gallery = parseHtml(readFileSync(join(dist(), "__gallery/index.html"), "utf8"));
+    const roots = findAll(gallery, (el) => "data-galley-block" in el.attrs);
+
+    expect(roots.length).toBeGreaterThan(0);
+    expect(roots.filter((el) => el.attrs["data-galley-section"] !== "").map((el) => el.attrs["data-galley-block"])).toEqual([]);
+  });
+
+  it("lists the page's keyed sections in _galley/variants.json", () => {
+    const index = JSON.parse(readFileSync(join(dist(), "_galley/variants.json"), "utf8"));
+
+    expect(index.pages).toEqual({
+      "/versions/": [
+        { section: "welcome", audiences: ["returning"] },
+        { section: "signup", audiences: ["returning"] },
+      ],
+    });
+  });
+});
+
+/** A file's imports: what each binds, and where from. */
+function importsOf(file: string): Array<{ bindings: string; from: string }> {
+  const source = readFileSync(file, "utf8");
+
+  return [...source.matchAll(/^import\s+([^;"']+?)\s+from\s+["']([^"']+)["']/gm)].map(([, bindings, from]) => ({ bindings: bindings!, from: from! }));
+}
+
+/** Whether a component draws a form: it imports the kit's <Form>, or a component of the site's that does. */
+function drawsForm(file: string, seen = new Set<string>()): boolean {
+  if (seen.has(file)) return false;
+  seen.add(file);
+  return importsOf(file).some(
+    ({ bindings, from }) =>
+      (/(^|\/)galley\/components(\/index\.js)?$|^@galleycms\/astro\/components$/.test(from) && /\{[^}]*\bForm\b[^}]*\}/.test(bindings)) ||
+      (from.startsWith(".") && from.endsWith(".astro") && drawsForm(join(dirname(file), from), seen))
+  );
+}
+
+describe.each(CASES)("$name: the section loop names the section types that draw a form", ({ name }) => {
+  const loop = join(STARTERS, name, "src/components/Sections.astro");
+  const source = readFileSync(loop, "utf8");
+
+  it("has FORM_TYPES hold each type whose component draws a form, and no other", () => {
+    const files = new Map(importsOf(loop).flatMap(({ bindings, from }) => (from.endsWith(".astro") ? [[bindings, join(dirname(loop), from)] as const] : [])));
+    const map = /^const components\b[^\n]*\{\n([\s\S]*?)\n\};$/m.exec(source)?.[1];
+
+    expect(map, "the loop's components map").toBeDefined();
+    const drawing = [...map!.matchAll(/^\s*"?([\w-]+)"?:\s*(\w+),?$/gm)]
+      .filter(([, type, component]) => {
+        const file = files.get(component!);
+
+        if (!file) throw new Error(`${name}: the component for “${type}” isn't imported from an .astro file`);
+        return drawsForm(file);
+      })
+      .map(([, type]) => type!);
+    const declared = /^const FORM_TYPES\b[^=]*=\s*new Set\(\[([^\]]*)\]\);$/m.exec(source)?.[1];
+
+    expect(declared, "FORM_TYPES in the loop").toBeDefined();
+    expect([...declared!.matchAll(/"([^"]+)"/g)].map(([, type]) => type).sort()).toEqual(drawing.sort());
+    // The set reaches <Variants>.
+    expect(source).toContain("forms={FORM_TYPES.has(section.type)}");
+  });
+});
