@@ -41,6 +41,10 @@ describe("overriddenPaths", () => {
     expect(overriddenPaths(version({ type: "banner", id: "x", _key: "kzzzzzzz", _variants: [], heading: "Hi" }))).toEqual([["heading"]]);
     expect(overriddenPaths(version({ _component: "banner", type: "wide" }), "_component")).toEqual([["type"]]);
   });
+
+  it("leaves out _key and _variants at any depth, as a merge drops them there too", () => {
+    expect(overriddenPaths(version({ cta: { _key: "kzzzzzzz", label: "Go", style: { tone: "dark", _variants: [] } } }))).toEqual([["cta", "label"], ["cta", "style", "tone"]]);
+  });
 });
 
 describe("sectionHash", () => {
@@ -68,6 +72,15 @@ describe("sectionHash", () => {
     expect(sectionHash({ ...HERO, cta: { label: "Start", href: "/elsewhere" }, tags: [] }, paths)).toBe(sectionHash(HERO, paths));
   });
 
+  it("leaves out _key and _variants at any depth of a value, as they show nothing", () => {
+    const grid: Json = { type: "grid", items: [{ type: "card", _key: "kcardone", title: "One" }] };
+    const rekeyed: Json = { type: "grid", items: [{ type: "card", _key: "knewkey1", title: "One", _variants: [{ audience: "a", writtenAgainst: "" }] }] };
+
+    expect(sectionHash(rekeyed, [["items"]])).toBe(sectionHash(grid, [["items"]]));
+    expect(sectionHash({ type: "grid", items: [{ type: "card", title: "One" }] }, [["items"]])).toBe(sectionHash(grid, [["items"]]));
+    expect(sectionHash({ type: "grid", items: [{ type: "card", _key: "kcardone", title: "Two" }] }, [["items"]])).not.toBe(sectionHash(grid, [["items"]]));
+  });
+
   it("tells a missing value from null and from an empty text", () => {
     const missing = sectionHash({ type: "hero" }, [["heading"]]);
 
@@ -84,6 +97,14 @@ describe("isStale", () => {
     expect(isStale(HERO, variant)).toBe(false);
     expect(isStale({ ...HERO, heading: "Changed", cta: { label: "Start", href: "/new" } }, variant)).toBe(false);
     expect(isStale({ ...HERO, cta: { label: "Begin", href: "/start" } }, variant)).toBe(true);
+  });
+
+  it("stays false when only the _key of a nested section the version replaces changes", () => {
+    const grid: Json = { type: "grid", _key: "kgridkey", items: [{ type: "card", _key: "kcardone", title: "One" }] };
+    const variant = written(grid, { items: [{ type: "card", _key: "kcardone", title: "One, again" }] });
+
+    expect(isStale({ ...grid, items: [{ type: "card", _key: "knewkey1", title: "One" }] }, variant)).toBe(false);
+    expect(isStale({ ...grid, items: [{ type: "card", _key: "kcardone", title: "Uno" }] }, variant)).toBe(true);
   });
 
   it("is never true for a hidden version, or one that changes nothing", () => {

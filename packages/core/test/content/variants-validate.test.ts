@@ -46,6 +46,7 @@ const BLOCKS: BlockType[] = [
       object("meta", "Details"),
     ],
   },
+  { type: "grid", label: "Grid", count: 1, fields: [text("heading", "Heading"), { key: "items", label: "Items", type: "blocks", required: false, source: "schema", discriminator: "type", blocks: [CARD] }] },
 ];
 const blocks = (key: string, label: string): Field => ({ key, label, type: "blocks", required: false, source: "schema", discriminator: "type", blocks: BLOCKS });
 
@@ -62,6 +63,7 @@ const ctx: ValidationContext = { mediaExists: (url) => url === "/images/hero.png
 
 const HERO: Json = { type: "hero", _key: "kherokey", heading: "Welcome", image: "/images/hero.png", cta: { label: "Start", href: "/start/" } };
 const PLAN: Json = { type: "plan", _key: "kplankey", name: "Team", monthlyPrice: "$10", seats: 5 };
+const GRID: Json = { type: "grid", _key: "kgridkey", heading: "Our work", items: [{ type: "card", _key: "kcardone", title: "One" }, { type: "card", _key: "kcardtwo", title: "Two" }] };
 
 /** A version of `section` for `audience`, written against the section as it is. */
 function version(section: Json, audience: string, fields?: Json, extra: Partial<SectionVariant> = {}): Json {
@@ -176,6 +178,27 @@ describe("validating a section's other versions", () => {
       ["error", "required", at(0, "fields", "heading")],
     ]);
     expect(issues[0]?.message).toBe("“Sections › 2 (Hero) › Version 1 › Image” uses /images/missing.png, which isn't in the site's media folders.");
+  });
+
+  it("takes nothing a version holds for a section, so a version that copies the section's own nested sections clashes with nothing", () => {
+    const items = [{ type: "card", _key: "kcardone", title: "One, again" }, { type: "card", _key: "kcardtwo", title: "Two" }];
+    const issues = issuesOf({ sections: [HERO, { ...GRID, _variants: [version(GRID, "returning", { items })] }] });
+
+    expect(issues).toEqual([]);
+  });
+
+  it("applies no _key or _variants rule inside a version, and still checks its nested sections as content", () => {
+    const items = [
+      { type: "card", _key: "", title: "An empty _key" },
+      { type: "card", title: "Versions and no _key", _variants: [{ audience: "a", fields: { title: "A" }, writtenAgainst: "" }] },
+      { type: "card", _key: "kcardthr", title: "Versions that aren't a list", _variants: "teams" },
+      { type: "card", _key: "kherokey", title: "The hero's _key" },
+      { type: "card", _key: "kcardfiv", title: "A price in its versions", _variants: [{ audience: "a", fields: { price: "$1" }, writtenAgainst: "" }] },
+      { type: "banner", title: "A type the site doesn't define" },
+    ];
+    const issues = issuesOf({ sections: [HERO, { ...GRID, _variants: [version(GRID, "returning", { items })] }, { ...PLAN, _key: "kcardthr" }] });
+
+    expect(rows(issues)).toEqual([["error", "unknown-block", at(0, "fields", "items", 5)]]);
   });
 
   it("flags a hidden version of the first section of a top-level list, and of no other", () => {

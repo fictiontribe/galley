@@ -5,9 +5,10 @@
  * sectionHash writes one entry per path: `[path, value]`, or `[path]` where
  * the section has no value there. It sorts the entries by the JSON text of
  * their path and writes the list as JSON with every object's keys sorted and
- * no spaces. The hash is FNV-1a 64 of that text's UTF-8 bytes, as 16
- * lowercase hex digits. The browser computes it too, so nothing here needs
- * Node.
+ * no spaces, leaving out `_key` and `_variants` at any depth: they show
+ * nothing, so a nested section given a new `_key` changes no hash. The hash
+ * is FNV-1a 64 of that text's UTF-8 bytes, as 16 lowercase hex digits. The
+ * browser computes it too, so nothing here needs Node.
  */
 import type { SectionVariant } from "../kit";
 import type { JsonValue } from "../types";
@@ -25,10 +26,17 @@ function isPlainObject(value: JsonValue | undefined): value is JsonObject {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+/** A section's own keys, which a merge drops at any depth inside a version (merge.ts), and which show nothing. */
+function isSectionKey(key: string): boolean {
+  return key === "_key" || key === "_variants";
+}
+
 function stableJson(value: JsonValue): string {
   if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
   if (!isPlainObject(value)) return JSON.stringify(value);
-  const entries = Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1));
+  const entries = Object.entries(value)
+    .filter(([key]) => !isSectionKey(key))
+    .sort(([a], [b]) => (a < b ? -1 : 1));
 
   return `{${entries.map(([key, item]) => `${JSON.stringify(key)}:${stableJson(item)}`).join(",")}}`;
 }
@@ -40,10 +48,12 @@ function fnv1a64(text: string): string {
   return hash.toString(16).padStart(16, "0");
 }
 
-/** The paths to `value`'s leaves, from `at`. A list, a scalar and an empty object are leaves. */
+/** The paths to `value`'s leaves, from `at`, leaving out `_key` and `_variants`. A list, a scalar and an empty object are leaves. */
 function leavesOf(value: JsonValue, at: string[]): string[][] {
-  if (!isPlainObject(value) || Object.keys(value).length === 0) return [at];
-  return Object.entries(value).flatMap(([key, item]) => leavesOf(item, [...at, key]));
+  const entries = isPlainObject(value) ? Object.entries(value).filter(([key]) => !isSectionKey(key)) : [];
+
+  if (entries.length === 0) return [at];
+  return entries.flatMap(([key, item]) => leavesOf(item, [...at, key]));
 }
 
 function valueAt(section: JsonObject, path: readonly string[]): JsonValue | undefined {
@@ -56,8 +66,9 @@ function valueAt(section: JsonObject, path: readonly string[]): JsonValue | unde
 /**
  * The paths of the section's values `variant` overrides: each leaf of a
  * plain object in its `fields`, and each list or other value as one path.
- * The keys mergeVariant ignores override nothing, and nor does a hidden
- * version or one with no `fields`.
+ * The keys mergeVariant ignores override nothing, at the top of `fields` or,
+ * for `_key` and `_variants`, at any depth. Nor does a hidden version or one
+ * with no `fields`.
  */
 export function overriddenPaths(variant: SectionVariant, discriminator = "type"): string[][] {
   if (variant.hidden) return [];

@@ -9,7 +9,7 @@ import type { SectionVariant } from "../../kit";
 import { speak } from "../../messages/language";
 import { message, say, type Said } from "../../messages/said";
 import { isIgnoredField, isStale, MAX_VARIANTS } from "../../personalization";
-import { SECTION_VARIANTS } from "../../sections";
+import { isReservedSectionKey, SECTION_VARIANTS } from "../../sections";
 import type { BlockType, Field, FieldPath, JsonValue, ValidationIssue } from "../../types";
 import { isObject, type JsonObject } from "../util/json";
 
@@ -81,9 +81,14 @@ interface Price {
   name: string;
 }
 
-/** The prices in a group of lines, `fields` defining them where the site does: a line named for a price, or one found inside a line. */
+/**
+ * The prices in a group of lines, `fields` defining them where the site
+ * does: a line named for a price, or one found inside a line. A `_key` or
+ * `_variants` here is left out, as a merge drops it.
+ */
 function pricesAmong(fields: Field[] | undefined, value: JsonObject, at: FieldPath, name: string): Price[] {
   return Object.entries(value).flatMap(([key, inner]) => {
+    if (isReservedSectionKey(key)) return [];
     const where = [...at, key];
     const named = `${name} › ${key}`;
 

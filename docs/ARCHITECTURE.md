@@ -198,6 +198,9 @@ text) and return data. Deterministic and unit-testable.
   and the site kit: the markup names, `mergeVariant` (plain objects merge
   deeply, anything else replaces) and `sectionHash` (FNV-1a 64 of the
   section's values at the paths a version overrides, its `writtenAgainst`).
+  Nothing inside a version is a section: the merge drops `_key` and
+  `_variants` at any depth of its `fields`, the hash leaves them out, and
+  validation applies no section rule there.
   `updateEntry`
   applies its ops with `applyEditsKeepingSectionKeys`
   (`content/edit/section-keys.ts`). Each op is judged on the file as it
