@@ -1077,8 +1077,9 @@
     "source": "ecc80ea0"
   },
   "c50u3m1y": {
-    "message": "没有可写入的集合可用于起草新页面。",
-    "source": "0fffd4cb"
+    "message": "没有可写入的集合可用于撰写新页面。",
+    "source": "61b8c216",
+    "draft": true
   },
   "c53wa8s6": {
     "message": "OpenAI 暂时限制了请求频率。请过一分钟再试。",
@@ -6037,8 +6038,9 @@
     "source": "d0db8b5e"
   },
   "m5h1gbm5": {
-    "message": "请说明你想为哪个话题或关键词起草页面。",
-    "source": "2b67ad12"
+    "message": "请说明你想为哪个话题或关键词撰写页面。",
+    "source": "9a9fb0d4",
+    "draft": true
   },
   "m63mapei": {
     "message": "必须是域名，例如“www.example.com”。",

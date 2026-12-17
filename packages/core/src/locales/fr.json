@@ -1078,7 +1078,7 @@
   },
   "c50u3m1y": {
     "message": "Aucune collection modifiable n’est disponible pour y rédiger une nouvelle page.",
-    "source": "0fffd4cb"
+    "source": "61b8c216"
   },
   "c53wa8s6": {
     "message": "OpenAI limite les requêtes pour le moment. Patientez une minute, puis réessayez.",
@@ -6038,7 +6038,7 @@
   },
   "m5h1gbm5": {
     "message": "Indiquez le sujet ou le mot-clé pour lequel vous voulez rédiger une page.",
-    "source": "2b67ad12"
+    "source": "9a9fb0d4"
   },
   "m63mapei": {
     "message": "doit être un nom d’hôte comme « www.example.com ».",

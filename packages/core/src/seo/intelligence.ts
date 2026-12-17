@@ -1295,7 +1295,7 @@ export function createSearchIntelligence(deps: SearchIntelligenceDeps): SearchIn
     async draftGapPage(site, request) {
       const keyword = request.keyword.trim();
 
-      if (!keyword) throw new GalleyError("invalid", say({ id: "m5h1gbm5", defaultMessage: "Name the topic or keyword you want to draft a page for." }));
+      if (!keyword) throw new GalleyError("invalid", say({ id: "m5h1gbm5", defaultMessage: "Name the topic or keyword you want to write a page for." }));
       const client = await deps.writer.client();
 
       if (!client) throw noKeyError();
@@ -1304,7 +1304,7 @@ export function createSearchIntelligence(deps: SearchIntelligenceDeps): SearchIn
       const collectionId = request.collection ?? suggested.collection;
       const collection = model.collections.find((c) => c.id === collectionId && c.kind === "entries" && c.create);
 
-      if (!collection) throw new GalleyError("invalid", say({ id: "c50u3m1y", defaultMessage: "No writable collection is available to draft a new page in." }));
+      if (!collection) throw new GalleyError("invalid", say({ id: "c50u3m1y", defaultMessage: "No writable collection is available to write a new page in." }));
       const { config } = await loadConfig(site, model);
       const locationCode = request.locationCode ?? config.locationCode ?? DEFAULT_LOCATION_CODE;
       const [serpTop, brandVoice, existingList] = await Promise.all([

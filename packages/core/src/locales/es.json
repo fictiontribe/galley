@@ -1077,8 +1077,9 @@
     "source": "ecc80ea0"
   },
   "c50u3m1y": {
-    "message": "No hay ninguna colección en la que se pueda escribir para crear el borrador de una página nueva.",
-    "source": "0fffd4cb"
+    "message": "No hay ninguna colección en la que se pueda escribir una página nueva.",
+    "source": "61b8c216",
+    "draft": true
   },
   "c53wa8s6": {
     "message": "OpenAI está limitando las solicitudes en este momento. Espera un minuto e inténtalo de nuevo.",
@@ -6037,8 +6038,9 @@
     "source": "d0db8b5e"
   },
   "m5h1gbm5": {
-    "message": "Indica la temática o la palabra clave para la que quieres crear el borrador de una página.",
-    "source": "2b67ad12"
+    "message": "Indica la temática o la palabra clave para la que quieres escribir una página.",
+    "source": "9a9fb0d4",
+    "draft": true
   },
   "m63mapei": {
     "message": "debe ser un nombre de host, como “www.example.com”.",

@@ -1077,8 +1077,9 @@
     "source": "ecc80ea0"
   },
   "c50u3m1y": {
-    "message": "Não há nenhuma coleção que o app possa alterar para criar o rascunho de uma nova página.",
-    "source": "0fffd4cb"
+    "message": "Não há nenhuma coleção que o app possa alterar para escrever uma nova página.",
+    "source": "61b8c216",
+    "draft": true
   },
   "c53wa8s6": {
     "message": "A OpenAI está limitando as requisições agora. Aguarde um minuto e tente novamente.",
@@ -6037,8 +6038,9 @@
     "source": "d0db8b5e"
   },
   "m5h1gbm5": {
-    "message": "Informe o assunto ou a palavra-chave para criar o rascunho de uma página.",
-    "source": "2b67ad12"
+    "message": "Informe o assunto ou a palavra-chave para escrever uma página.",
+    "source": "9a9fb0d4",
+    "draft": true
   },
   "m63mapei": {
     "message": "deve ser um nome de host, como “www.example.com”.",

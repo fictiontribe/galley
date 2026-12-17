@@ -1900,7 +1900,7 @@
     ]
   },
   "c50u3m1y": {
-    "message": "No writable collection is available to draft a new page in.",
+    "message": "No writable collection is available to write a new page in.",
     "files": [
       "src/seo/intelligence.ts"
     ]
@@ -10443,7 +10443,7 @@
     ]
   },
   "m5h1gbm5": {
-    "message": "Name the topic or keyword you want to draft a page for.",
+    "message": "Name the topic or keyword you want to write a page for.",
     "files": [
       "src/seo/intelligence.ts"
     ]
