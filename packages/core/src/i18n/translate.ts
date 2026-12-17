@@ -450,10 +450,10 @@ const NO_COLLECTION = message({ id: "og0ihtbx", defaultMessage: "Collection not 
    needing translation. {field} is the refused field's label (place "body": the page's main text, below its fields). {reason} is the page's own
    sentence about why, already in the person's language. */
 const NOT_SAVED = message({ id: "gcs2f3jl", defaultMessage: "{place, select, body {The translation of the main text} other {The translation of “{field}”}} wasn't saved, so nothing on this page was changed and it still needs translating. {reason}" });
-/* i18n: Languages, why a page's translation failed: some of the page's sections have other versions (shown to some visitors instead) that
-   the same page in the source language doesn't have, and translating it again would drop them. {language} is the source language's name, as
-   the site's settings write it. */
-const DROPS_OWN_VERSIONS = message({ id: "e7z33kdy", defaultMessage: "This page has other versions of sections that the {language} page doesn't, so translating it again would drop them. Nothing was changed." });
+/* i18n: Languages, why a page's translation failed, and what to do: some of the page's sections have other versions (shown to some
+   visitors instead) that the same page in the source language doesn't have, and translating it again would drop them. "Here" is this
+   translated page. {language} is the source language's name, as the site's settings write it. */
+const DROPS_OWN_VERSIONS = message({ id: "e7z33kdy", defaultMessage: "This page has other versions of sections that the {language} page doesn't, so translating it again would drop them. Nothing was changed. Remove those versions here, or add the sections to the {language} page first." });
 
 export function createTranslationJobs(deps: TranslatorDeps): TranslationJobs {
   const jobs = createJobTracker(deps.events);
