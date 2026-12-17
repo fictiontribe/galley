@@ -11,18 +11,25 @@
 // The other versions of a section (Variants.astro) sit in an inert
 // template after it. <Variants> renders the section and each version
 // through a scope (inScope below). A scope sees every part of a form that
-// its render writes, on the way to the page, and tags it. A form tagged by
-// a version doesn't count: it takes the number of the last form with its
-// id before it, which is the form it replaces when the section has one. A
-// host that shows the version in place of the section then keeps the
-// page's ids as they were. The tag comes from the render a form is part
-// of, not from what the page is writing when the form becomes text, so a
-// form another component renders to a string first (Astro.slots.render)
-// is only in a version when it sits in one.
+// its render writes, on the way to the page, and tags it. A form in a
+// version takes a number its own section drew, matched in order for each
+// id: the version's first "contact" form gets the number of the section's
+// first "contact" form. A host that shows the version in place of the
+// section then keeps the page's ids as they were. A form in a version with
+// no such match takes the next free number, so ids stay unique whichever
+// version a host shows. The tag comes from the render a form is part of,
+// not from what the page is writing when the form becomes text, so a form
+// another component renders to a string first (Astro.slots.render) is only
+// in a version when it sits in one.
 
 const FORM = Symbol.for("galley.form-number");
 
-/** @typedef {{ version: boolean }} Scope */
+/**
+ * A section's own render, which draws numbers, or one of its versions,
+ * which reuses them in order.
+ *
+ * @typedef {{ version: false; drew(id: string, number: number): void } | { version: true; reuse(id: string): number | undefined }} Scope
+ */
 /** @typedef {{ id: string; scopes: Scope[]; number?: number }} Holder */
 /** @typedef {(() => number) & { holder: Holder }} FormNumber */
 /** @typedef {{ write(chunk: unknown): void }} Destination */
@@ -46,10 +53,16 @@ export function formNumber(locals, id) {
   const number = () => {
     if (holder.number !== undefined) return holder.number;
     const page = numbers(locals);
-    const last = page.counts.get(id) ?? 0;
+    // Scopes are innermost first: the nearest version is the one a host
+    // swaps this form in with.
+    const at = holder.scopes.findIndex((scope) => scope.version);
+    const nearest = holder.scopes[at];
+    const reused = nearest?.version ? nearest.reuse(id) : undefined;
 
-    if (holder.scopes.some((scope) => scope.version)) holder.number = Math.max(last, 1);
-    else page.counts.set(id, (holder.number = last + 1));
+    if (reused !== undefined) holder.number = reused;
+    else page.counts.set(id, (holder.number = (page.counts.get(id) ?? 0) + 1));
+    // The sections it sits in, inside that version, drew it.
+    for (const scope of at === -1 ? holder.scopes : holder.scopes.slice(0, at)) if (!scope.version) scope.drew(id, holder.number);
     return holder.number;
   };
 
@@ -67,10 +80,39 @@ export function formPart(number, text) {
   return { [FORM]: number.holder, toString: text };
 }
 
-/** A section's own render: forms in it count. */
-export const sectionScope = () => /** @type {Scope} */ ({ version: false });
-/** One version's render: forms in it don't count. */
-export const versionScope = () => /** @type {Scope} */ ({ version: true });
+/**
+ * The scopes of one section with versions: `section` for its own render,
+ * and a new `version()` for each version's.
+ */
+export function sectionScopes() {
+  /** @type {Map<string, number[]>} */
+  const drawn = new Map();
+
+  return {
+    /** @type {Scope} */
+    section: {
+      version: false,
+      drew(id, number) {
+        drawn.set(id, [...(drawn.get(id) ?? []), number]);
+      },
+    },
+    /** @returns {Scope} */
+    version() {
+      /** @type {Map<string, number>} */
+      const taken = new Map();
+
+      return {
+        version: true,
+        reuse(id) {
+          const at = taken.get(id) ?? 0;
+
+          taken.set(id, at + 1);
+          return drawn.get(id)?.[at];
+        },
+      };
+    },
+  };
+}
 
 /**
  * Renders `inner`, a component in a template, through `scope`: each form

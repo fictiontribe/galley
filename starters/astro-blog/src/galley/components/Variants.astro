@@ -14,15 +14,15 @@
 // to the first form, which may be inside it. The data says so: a reference
 // into the forms collection, as `reference("forms")` gives, or `forms` for a
 // component that draws a form on its own. The section and each version
-// render through a scope (forms/numbering.js), so a form knows whether it
-// is in a version from the render it is part of.
+// render through a scope (forms/numbering.js): a form in a version takes a
+// number the section drew, matched in order, or the next free one.
 //
 // Props: section, component, forms, and every prop the loop gives the section
 // (index, level, block), handed to the section and each version unchanged so
 // a version's root is the same element as the section's, block markers
 // included.
 import { HIDDEN_ATTRIBUTE, VARIANT_ATTRIBUTE, VARIANTS_ATTRIBUTE, mergeVariant } from "../personalization.js";
-import { inScope, sectionScope, versionScope } from "../forms/numbering.js";
+import { inScope, sectionScopes } from "../forms/numbering.js";
 import { options } from "../runtime/site-config.js";
 import FormsScript from "./FormsScript.astro";
 import type { SectionVariant } from "../kit";
@@ -78,19 +78,20 @@ const nested = typeof key === "string" && inside.has(key);
 if (show) for (const value of [section, ...shown.values()]) keysWithin(value, inside);
 // The section's own versions count only when shown: a hidden one draws nothing.
 const { _variants, ...own } = section ?? {};
+const scopes = sectionScopes();
 const formsScript = show && !nested && (forms || holdsForm(own) || [...shown.values()].some(holdsForm));
 ---
 
 {show ? (
   <>
-    {inScope(sectionScope(), <Component {...section} {...rest} />)}
+    {inScope(scopes.section, <Component {...section} {...rest} />)}
     <template {...{ [VARIANTS_ATTRIBUTE]: key }} data-pagefind-ignore="all">
       {versions.map((version) =>
         version.hidden ? (
           <template {...{ [VARIANT_ATTRIBUTE]: version.audience, [HIDDEN_ATTRIBUTE]: "" }}></template>
         ) : (
           <template {...{ [VARIANT_ATTRIBUTE]: version.audience }}>
-            {inScope(versionScope(), <Component {...shown.get(version)} {...rest} />)}
+            {inScope(scopes.version(), <Component {...shown.get(version)} {...rest} />)}
           </template>
         ),
       )}

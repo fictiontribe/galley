@@ -191,7 +191,9 @@ with `data-galley-value="fieldId"` are filled with the answer).
 
 When one form appears more than once on a page, the second one's ids end in
 `-2`, the third's in `-3`, in page order, the same on every build. A form in
-another version of a section keeps the ids of the form it would replace.
+another version of a section reuses only the numbers its own section drew,
+matched in order for each form. A form there with no such match takes the
+next free number, so ids stay unique whichever version a host shows.
 
 ## The file, annotated
 

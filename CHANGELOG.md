@@ -43,8 +43,9 @@ entry says how.
   Now each styled form has the form CSS in a `<style>` right before it, and
   a page without a form has none. None of it applies to `<Form unstyled />`.
   A form that appears more than once on a page is numbered in page order,
-  the same on every build, and a form in another version of a section keeps
-  the number of the form it replaces. When a section or one of its versions
+  the same on every build. A form in another version of a section reuses
+  only the numbers its own section drew, matched in order, and otherwise
+  takes the next free number. When a section or one of its versions
   names a form, the forms script also follows the section's versions, so the
   forms on the page still start whichever version a host picks. A component
   that draws a form its data doesn't name gets the same with

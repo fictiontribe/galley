@@ -206,7 +206,7 @@ describe("a section's other versions in a real build", () => {
     for (const text of [read("dist", "index.md"), read("dist", "llms-full.txt")]) {
       expect(text).toContain("Welcome");
       expect(text).toContain("After the box's template: Box.");
-      for (const version of ["Welcome back", "Hello, partners", "Box version", "Twice, first version", "Inside the box's own template", "Outer, for partners", "Inner form again", "Write to us again", "First again", "Sign up again", "Still no form", "Sign up for more news"]) expect(text).not.toContain(version);
+      for (const version of ["Welcome back", "Hello, partners", "Box version", "Twice, first version", "Inside the box's own template", "Outer, for partners", "Inner form again", "Write to us again", "First again", "Sign up again", "Still no form", "Sign up for more news", "Both forms here", "The first of two"]) expect(text).not.toContain(version);
     }
   });
 
@@ -227,12 +227,14 @@ describe("a section's other versions in a real build", () => {
         ],
         "/site/slot-race/": [{ section: "a", audiences: ["returning"] }],
         "/site/string/": [{ section: "first", audiences: ["returning"] }],
+        "/site/two-in-version/": [{ section: "pair", audiences: ["returning"] }],
+        "/site/unrelated-form/": [{ section: "later", audiences: ["returning"] }],
         "/site/unused-form/": [{ section: "unused", audiences: ["returning"] }],
         "/site/version-form/": [{ section: "later", audiences: ["returning"] }],
       },
     });
     expect(log).toContain("/site/: the versions of section “twice” were left out of _galley/variants.json. More than one section on the page has that key.");
-    expect(log).toContain("variants: 11 sections with other versions on 9 pages · _galley/variants.json");
+    expect(log).toContain("variants: 13 sections with other versions on 11 pages · _galley/variants.json");
   });
 
   it("numbers forms in page order, the same on every build, and gives a form in a version the number of the form it replaces", () => {
@@ -244,6 +246,18 @@ describe("a section's other versions in a real build", () => {
       expect(formIds(version)).toEqual(["galley-contact"]);
     }
     expect(read("dist-again", "forms/index.html")).toBe(read("dist", "forms/index.html"));
+  });
+
+  it("gives a form in a version only the numbers its own section drew, matched in order, and the next free number past them", () => {
+    const unrelated = parseHtml(read("dist", "unrelated-form/index.html"));
+    const later = elements(find(unrelated, (el) => el.attrs["data-galley-variants-of"] === "later")!)[0]!;
+    const pair = parseHtml(read("dist", "two-in-version/index.html"));
+    const two = elements(find(pair, (el) => el.attrs["data-galley-variants-of"] === "pair")!)[0]!;
+
+    expect(formIds(unrelated)).toEqual(["galley-contact", "galley-contact-3"]);
+    expect(formIds(later)).toEqual(["galley-contact-2"]);
+    expect(formIds(pair)).toEqual(["galley-contact", "galley-contact-3"]);
+    expect(formIds(two)).toEqual(["galley-contact", "galley-contact-2"]);
   });
 
   it("numbers a form made text while the page waits on a version before it as a form on the page, not one in a version", () => {
