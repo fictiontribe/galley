@@ -6,6 +6,14 @@
 // script per page (bundled by Astro) runs every form on it. See
 // docs/forms.md.
 //
+// That script is Form's own, apart from FormsScript.astro, which <Variants>
+// writes after a section's versions. Astro writes each component's script
+// once per page, in the order the page's parts become text, and a slot
+// rendered to a string first becomes text early. If Form rendered
+// <FormsScript />, a form drawn that way could take the page's one copy
+// inside a section a host swaps, and the copy after the versions would be
+// left out (test/variants.test.ts checks it on the string-default page).
+//
 // Props: id, definition, collection, endpoint, class, submitClass,
 // backClass, headingLevel, unstyled. Slots: before, after, submit, success.
 import { getEntry } from "astro:content";
