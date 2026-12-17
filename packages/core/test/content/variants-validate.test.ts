@@ -159,7 +159,7 @@ describe("validating a section's other versions", () => {
   });
 
   it("flags a number field, or a line named for a price, at any depth of a field a version changes, at its own place", () => {
-    const fields = {
+    const fields: Json = {
       offer: { label: "First month free", price: "$0", amount: 0 },
       tiers: [{ name: "Team", price: "Free" }, { name: "Solo", seats: 1 }],
       cards: [{ type: "card", title: "Rated", rating: 5 }],
@@ -198,7 +198,7 @@ describe("validating a section's other versions", () => {
   });
 
   it("applies no _key or _variants rule inside a version, and still checks its nested sections as content", () => {
-    const items = [
+    const items: Json[] = [
       { type: "card", _key: "", title: "An empty _key" },
       { type: "card", title: "Versions and no _key", _variants: [{ audience: "a", fields: { title: "A" }, writtenAgainst: "" }] },
       { type: "card", _key: "kcardthr", title: "Versions that aren't a list", _variants: "teams" },
