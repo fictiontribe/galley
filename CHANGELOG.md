@@ -28,9 +28,9 @@ entry says how.
 - The site kit renders the other versions of a section. A site renders each
   section through `<Variants>` in its loop, which renders the section and
   builds each version with the section's own component, inside an inert
-  template next to it. A browser shows only the section. The build writes `_galley/variants.json`, which
-  lists the pages and sections that have versions and their audiences, so a
-  host can choose between them. In the content schema, `personalized()` reads
+  template next to it. A browser shows only the section. The build writes
+  `_galley/variants.json`, which lists the pages and sections that have
+  versions and their audiences, so a host can choose between them. In the content schema, `personalized()` reads
   a section's `_key` and `_variants` and parses each version with the
   section's own schema, and `personalizable` only accepts them. The guide is
   "Personalized sections" in the docs.
