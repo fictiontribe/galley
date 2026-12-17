@@ -9,10 +9,16 @@ entry says how.
 
 ### Added
 
-- The API can publish or schedule one post on its own, with the new images
-  it uses and nothing else that waits. It publishes the version the caller
-  read, so a post that changed since is refused. Nothing in the app uses it
-  yet.
+- **A page or post publishes from its own page.** Its top bar has
+  **Publish** and **Schedule…**, which put it live with the new images it uses
+  and nothing else that waits. It publishes the version the window read, so a
+  post that changed since is refused. A draft field that is on is turned off,
+  in what goes live and in the page. When the post links to new posts that
+  aren't live yet, such as a new author, the window offers to publish or
+  schedule them together, in one version. The API does the same with
+  `POST /entries/publish` and `POST /entries/schedule`, and the assistant with
+  `publish_post` and `schedule_post`. Proof names a post's scheduled release
+  by its title, with a link to it.
 - Sections can carry two reserved keys. `_key` is a stable id that Galley
   keeps when a section is moved or rewritten, and a copy of a section gets its
   own. `_variants` holds other versions of a section that a host can choose
@@ -27,6 +33,12 @@ entry says how.
 
 ### Changed
 
+- **Proof holds what isn't a page or a post.** Its list, its counts and its
+  Publish cover data files, settings, code and new images no waiting page or
+  post uses. `POST /publish` and `POST /schedules` refuse a page's or post's
+  own file, and with no paths they leave pages and posts out. So do the
+  assistant's `publish` and `schedule_publish`. Releases scheduled before
+  still go live as they were saved.
 - **The list of scheduled releases is saved in a new format again.** Galley
   reads a list 0.5.4 saved as it is, and saves it in the new format the next
   time one of the site's releases changes. Galley 0.5.4 refuses a list in the
