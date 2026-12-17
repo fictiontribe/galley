@@ -69,7 +69,7 @@ describe("splitting pending work", () => {
     const split = await splitPending(changes([post, ...site]), MODEL, texts({}));
 
     expect([...split.posts.keys()]).toEqual(["src/content/blog/loft.md"]);
-    expect(postAt(split, post.path)).toEqual({ entry: post.path, file: { kind: "waiting", change: post }, media: [] });
+    expect(postAt(split, post.path)).toEqual({ entry: post.path, file: { kind: "waiting", change: post }, media: [], uses: [] });
     expect(paths(split.site.files)).toEqual(paths(site));
     expect(split.site.totals).toEqual({ files: 4, additions: 8, deletions: 4 });
   });
@@ -79,7 +79,7 @@ describe("splitting pending work", () => {
     const heldImage = held("public/images/mill.png", "rel-2");
     const split = await splitPending(changes([], [heldPost, heldImage]), MODEL, texts({ "src/content/cases/mill.md": "![](/images/mill.png)" }));
 
-    expect(postAt(split, heldPost.path)).toEqual({ entry: heldPost.path, file: { kind: "held", held: heldPost }, media: [] });
+    expect(postAt(split, heldPost.path)).toEqual({ entry: heldPost.path, file: { kind: "held", held: heldPost }, media: [], uses: [] });
     expect(split.site.held).toEqual([heldImage]);
     expect(split.site.files).toEqual([]);
   });
@@ -99,6 +99,25 @@ describe("splitting pending work", () => {
     expect([...split.posts.keys()]).toEqual(["src/content/blog/a.md", "src/content/blog/b.md"]);
     expect(postAt(split, "src/content/blog/a.md")?.media).toEqual([shared]);
     expect(postAt(split, "src/content/blog/b.md")?.media).toEqual([cover]);
+    expect(split.site.files).toEqual([]);
+  });
+
+  it("lists every new media file a post uses in its uses, and counts media a waiting post shares with a scheduled one with the waiting post", async () => {
+    const cover = change("public/images/cover.png", "added");
+    const shared = change("public/images/shared.png", "added");
+    const split = await splitPending(
+      changes([change("src/content/blog/b.md"), change("src/content/blog/c.md"), cover, shared], [held("src/content/blog/a.md")]),
+      MODEL,
+      texts({
+        "src/content/blog/a.md": "![](/images/shared.png)",
+        "src/content/blog/b.md": "---\nimage: /images/cover.png\n---\n![](/images/shared.png)\n",
+        "src/content/blog/c.md": "![](/images/shared.png)",
+      })
+    );
+
+    expect(postAt(split, "src/content/blog/a.md")).toMatchObject({ media: [], uses: [shared] });
+    expect(postAt(split, "src/content/blog/b.md")).toMatchObject({ media: [cover, shared], uses: [cover, shared] });
+    expect(postAt(split, "src/content/blog/c.md")).toMatchObject({ media: [], uses: [shared] });
     expect(split.site.files).toEqual([]);
   });
 
@@ -141,7 +160,7 @@ describe("splitting pending work", () => {
     const read = texts({});
     const split = await splitPending(changes([gone, change("src/content/blog/a.md")]), MODEL, read);
 
-    expect(postAt(split, gone.path)).toEqual({ entry: gone.path, file: { kind: "waiting", change: gone }, media: [] });
+    expect(postAt(split, gone.path)).toEqual({ entry: gone.path, file: { kind: "waiting", change: gone }, media: [], uses: [] });
     expect(read).not.toHaveBeenCalled();
   });
 

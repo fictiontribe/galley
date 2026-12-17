@@ -31,7 +31,7 @@ function heldFile(path: string, releaseId: string, changed = false): PendingFile
 }
 
 function pending(path: string, file: (path: string) => PendingFile): PostPending {
-  return { entry: key(path), file: file(path), media: [] };
+  return { entry: key(path), file: file(path), media: [], uses: [] };
 }
 
 function release(id: string, state: ReleaseFact["state"], more: Partial<ReleaseFact> = {}): ReleaseFact {

@@ -10,6 +10,11 @@
  * and files held by a release that aren't a post's own. A held file says
  * nothing about whether it is new, and its release puts it live anyway.
  *
+ * New media is counted in one place, but a post's `uses` lists every new
+ * media file its text uses, wherever that file is counted: publishing the
+ * post ships them all. Media a waiting post and a scheduled post both use is
+ * counted with the waiting post, the one whose publish ships it.
+ *
  * Whether a post uses a new media file is plain text matching: its text must
  * hold one of the file's addresses, or a path to it from the post's folder,
  * as a whole reference. That reads every entry format alike, Markdown, MDX,
@@ -28,8 +33,10 @@ export type PendingFile = { kind: "waiting"; change: FileChange } | { kind: "hel
 export interface PostPending {
   entry: EntryKey;
   file: PendingFile;
-  /** New media this post's text uses, waiting in Proof. Publishing the post ships them. */
+  /** The new media counted with this post, so each pending path is in one place. Not what publishing the post ships: that is `uses`. */
   media: readonly FileChange[];
+  /** Every new media file waiting in Proof that the post's text uses, wherever it is counted. Publishing the post ships them. */
+  uses: readonly FileChange[];
 }
 
 export interface SitePending {
@@ -91,18 +98,22 @@ export async function splitPending(changes: ChangeSet, model: SplitModel, readTe
   }
   found.sort((a, b) => (a.entry < b.entry ? -1 : a.entry > b.entry ? 1 : 0));
 
-  const media = new Map<EntryKey, FileChange[]>();
+  const counted = new Map<EntryKey, FileChange[]>();
+  const used = new Map<EntryKey, FileChange[]>();
   const withPost = new Set<string>(found.map((post) => (post.file.kind === "waiting" ? post.file.change.path : post.file.held.path)));
+  const add = (into: Map<EntryKey, FileChange[]>, entry: EntryKey, file: FileChange) => into.set(entry, [...(into.get(entry) ?? []), file]);
 
   if (newMedia.length > 0) {
     const readable = found.filter((post) => post.file.kind === "held" || post.file.change.status !== "deleted");
-    const texts = await Promise.all(readable.map(async (post) => ({ entry: post.entry, text: await readText(post.entry) })));
+    const texts = await Promise.all(readable.map(async (post) => ({ entry: post.entry, waiting: post.file.kind === "waiting", text: await readText(post.entry) })));
 
     for (const file of newMedia) {
-      const user = texts.find(({ entry, text }) => text !== null && uses(text, referencesTo(model.media, entry, file.path)));
+      const users = texts.filter(({ entry, text }) => text !== null && uses(text, referencesTo(model.media, entry, file.path)));
+      const owner = users.find((user) => user.waiting) ?? users[0];
 
-      if (user === undefined) continue;
-      media.set(user.entry, [...(media.get(user.entry) ?? []), file]);
+      for (const user of users) add(used, user.entry, file);
+      if (owner === undefined) continue;
+      add(counted, owner.entry, file);
       withPost.add(file.path);
     }
   }
@@ -112,5 +123,5 @@ export async function splitPending(changes: ChangeSet, model: SplitModel, readTe
 
   if (siteHeld.length > 0) site.held = siteHeld;
   else delete site.held;
-  return { posts: new Map(found.map(({ entry, file }) => [entry, { entry, file, media: media.get(entry) ?? [] }])), site };
+  return { posts: new Map(found.map(({ entry, file }) => [entry, { entry, file, media: counted.get(entry) ?? [], uses: used.get(entry) ?? [] }])), site };
 }
