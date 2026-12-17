@@ -2,7 +2,7 @@
  * Publishing and scheduling one post over HTTP, on a real repository.
  */
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -145,6 +145,39 @@ describe("one post at a time over HTTP", () => {
     expect(made).toMatchObject({ status: 200 });
     expect(made.body.files.map((file) => file.path)).toEqual(["public/later.txt"]);
     expect(await api("POST", schedules, { scheduledAt })).toMatchObject({ status: 409, body: { error: { message: "Nothing but posts is waiting. Posts are scheduled from their own page." } } });
+  });
+
+  it("treats a page written on disk a moment ago as a page, in Proof's publish and in what waits", async () => {
+    // A site whose folders each hold one page: a second page makes a folder a collection, which the app learns a moment after the file lands.
+    const harbour = join(tmp, "harbour");
+    const inHarbour = (...args: string[]) => execFileSync("git", args, { cwd: harbour, encoding: "utf8" }).trim();
+
+    for (const folder of ["pages", "notes"]) {
+      mkdirSync(join(harbour, "src/content", folder), { recursive: true });
+      writeFileSync(join(harbour, "src/content", folder, "index.md"), `---\ntitle: ${folder}\n---\nHello\n`);
+    }
+    writeFileSync(join(harbour, "galley.config.json"), `${JSON.stringify({ name: "Harbour Notes" })}\n`);
+    inHarbour("init", "-q");
+    inHarbour("symbolic-ref", "HEAD", "refs/heads/main");
+    inHarbour("add", "-A");
+    inHarbour("-c", "user.name=Harbour", "-c", "user.email=harbour@example.invalid", "commit", "-q", "-m", "Initial");
+    const id = (await api<SiteDetail>("POST", "/api/sites/open", { path: harbour })).body.id;
+    const head = inHarbour("rev-parse", "HEAD");
+
+    writeFileSync(join(harbour, "src/content/pages/sams.md"), "---\ntitle: Sam's page\ndraft: true\n---\nNot yet.\n");
+    const published = await api<{ error?: { message: string } }>("POST", `/api/sites/${id}/publish`, {});
+
+    expect(published).toMatchObject({ status: 409, body: { error: { message: "Nothing but posts is waiting. Posts publish from their own page." } } });
+    expect(inHarbour("rev-parse", "HEAD")).toBe(head);
+    writeFileSync(join(harbour, "src/content/notes/tides.md"), "---\ntitle: Tides\n---\nTwice a day.\n");
+    const pending = await api<PendingResponse>("GET", `/api/sites/${id}/pending`);
+
+    // Each is described as a page of its collection, with its title.
+    expect(pending.body.posts.map((item) => [item.entry, item.title])).toEqual([
+      ["src/content/notes/tides.md", "Tides"],
+      ["src/content/pages/sams.md", "Sam's page"],
+    ]);
+    expect(pending.body.site.files).toEqual([]);
   });
 
   it("refuses an entry outside the site", async () => {

@@ -2299,6 +2299,14 @@ export interface SiteService {
   detail(): Promise<SiteDetail>;
   /** The cached site model. */
   model(): Promise<SiteModel>;
+  /**
+   * The site model as it stands for `changes`, a change set just read. When
+   * one of them can reshape it (a file where a new collection may begin, or a
+   * config file) and changed on disk after detection last started, detection
+   * runs again first: a file written outside the app is on disk a moment
+   * before the app hears of it.
+   */
+  modelFor(changes: ChangeSet): Promise<SiteModel>;
   /** Re-run detection (after config or structure changes). */
   refresh(): Promise<SiteModel>;
   /**

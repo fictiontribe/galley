@@ -8,7 +8,7 @@ import { GalleyError } from "../errors";
 import { say } from "../messages/said";
 import type { SiteService } from "../types";
 import { normalizeRepoPath } from "../workspace/paths";
-import { textOf } from "./publish-entry";
+import { readPending, textOf } from "./publish-entry";
 import { splitPending } from "./split";
 import { parseEntryKey, type PendingResponse, type SitePending } from "./types";
 
@@ -42,7 +42,7 @@ function normalizedOrSame(path: string): string {
 }
 
 export async function splitOf(site: SiteService): Promise<SitePending> {
-  const [changes, model] = await Promise.all([site.changes(), site.model()]);
+  const { changes, model } = await readPending(site);
 
   return splitPending(changes, model, (path) => textOf(site, path));
 }

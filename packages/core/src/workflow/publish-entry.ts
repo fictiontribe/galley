@@ -221,9 +221,23 @@ export interface PendingPost {
   held: HeldChange[];
 }
 
+/**
+ * What waits, and the model that says which of it is a post's. A file just
+ * written outside the app may change the model, so the model is read for
+ * these changes, and the changes again when it moved, so each is described
+ * by the model it is split by.
+ */
+export async function readPending(site: SiteService): Promise<{ changes: ChangeSet; model: SiteModel }> {
+  const before = await site.model();
+  const read = await site.changes();
+  const model = await site.modelFor(read);
+
+  return { changes: model === before ? read : await site.changes(), model };
+}
+
 /** The post waiting in Proof. Refused when nothing in it waits, or when a release holds it. */
 export async function pendingPost(site: SiteService, entry: EntryKey): Promise<PendingPost> {
-  const [changes, model] = await Promise.all([site.changes(), site.model()]);
+  const { changes, model } = await readPending(site);
   const post = (await splitPending(changes, model, (path) => textOf(site, path))).posts.get(entry);
 
   if (post === undefined) throw notWaiting();

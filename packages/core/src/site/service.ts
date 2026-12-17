@@ -12,6 +12,7 @@
  */
 import { AsyncLocalStorage } from "node:async_hooks";
 import { existsSync, lstatSync, readFileSync, statSync } from "node:fs";
+import { stat } from "node:fs/promises";
 import { join } from "node:path";
 import { PRODUCT } from "../brand";
 import {
@@ -425,6 +426,9 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
     return readOnly({ ...detected, urls, name: siteName(root, detected, config), publish: facts.config });
   }
 
+  /** When detection last started, by the clock files are stamped with: a file that shapes the model and changed since may not be in it. */
+  let modelStarted = Date.now();
+
   try {
     [model] = await Promise.all([loadModel(), refreshAuthor()]);
   } catch (error) {
@@ -496,10 +500,28 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
   const settled = () => queue;
 
   async function remodel(): Promise<void> {
+    modelStarted = Date.now();
     model = await loadModel();
     modelVersion += 1;
     index = null;
     changedDuringBuild.clear();
+  }
+
+  /**
+   * Whether a waiting file that can reshape the model changed on disk after
+   * detection last started, before the watcher reported it. Its status
+   * change time is read, which copying a file's times can't set back. A
+   * deletion is left to the watcher: a model that still counts the file
+   * only takes its file for a post's, never a post's for the site's.
+   */
+  async function outdatedBy(changes: ChangeSet): Promise<boolean> {
+    for (const file of changes.files) {
+      if (file.status === "deleted" || !shapesModel(model, file.path, true)) continue;
+      const changed = await stat(join(root, ...file.path.split("/"))).then((info) => info.ctimeMs, () => Number.POSITIVE_INFINITY);
+
+      if (changed >= modelStarted) return true;
+    }
+    return false;
   }
 
   async function processChange(paths: string[], origin: ChangeOrigin): Promise<void> {
@@ -1106,6 +1128,13 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
 
     async model() {
       await settled();
+      return model;
+    },
+
+    async modelFor(changes) {
+      await settled();
+      // The watcher reports the file a moment later, and tells the app then.
+      if (await outdatedBy(changes)) await enqueue(remodel);
       return model;
     },
 
