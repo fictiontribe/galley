@@ -212,6 +212,14 @@ Addresses outside `/api` have their own rules: `/mcp` (the [MCP endpoint](/docs/
 | `POST /api/sites/:siteId/publish/message` | Suggest a one-line note for Version history. Uses the assistant (one request) when a key is set. | `{ paths? }` | `{ message }` | Editors and owners |
 | `POST /api/sites/:siteId/publish/check` | What the plugins' publish checks say about publishing these changes (all pending when `paths` is absent): warnings to show first, and whether one would stop the publish. | `{ paths? }` | `PublishCheck` | Any signed-in person |
 
+## One post at a time
+
+| Route | Does | Takes | Returns | Who |
+| --- | --- | --- | --- | --- |
+| `GET /api/sites/:siteId/entries/version` | The version of one post waiting in Proof: its own file and the new media its text uses, and their id. | `?entry` | `{ entry, version, title, files }` | Any signed-in person |
+| `POST /api/sites/:siteId/entries/publish` | Put one post live now, as `expect` names its version, and nothing else that waits. | `{ entry, expect, message? }` | `SiteVersionResult` | Editors and owners |
+| `POST /api/sites/:siteId/entries/schedule` | Schedule one post, as `expect` names its version. | `CreateEntryScheduleInput` | `ScheduledReleaseResponse` | Editors and owners |
+
 ## Scheduled publishing
 
 | Route | Does | Takes | Returns | Who |

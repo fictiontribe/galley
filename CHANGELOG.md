@@ -14,6 +14,10 @@ entry says how.
   or a password, and the older formats, are refused.
 - The last step of setting up a hosted editor can connect the assistant to
   Gemini with a Google AI API key, not only to Anthropic.
+- The API can publish or schedule one post on its own, with the new images
+  it uses and nothing else that waits. It publishes the version the caller
+  read, so a post that changed since is refused. Nothing in the app uses it
+  yet.
 
 ### Changed
 
