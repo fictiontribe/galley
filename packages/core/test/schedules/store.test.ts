@@ -77,7 +77,7 @@ describe("the schedule store's file", () => {
     const post: ScheduledRelease = {
       ...release("sched-post"),
       files: [{ path: "src/content/blog/a.md", status: "modified", contentBase64: "" }],
-      entry: { path: "src/content/blog/a.md", version: "v1", media: [{ path: "public/images/a.png", sha256: "0".repeat(64) }] },
+      entry: { path: "src/content/blog/a.md", title: "A", version: "v1", media: [{ path: "public/images/a.png", sha256: "0".repeat(64) }] },
     };
 
     writeFileSync(list, JSON.stringify({ version: 2, schedules: [release("sched-1")] }));
@@ -90,6 +90,7 @@ describe("the schedule store's file", () => {
     // 0.5.4 reads a list only when its version is 2 or less. It would drop `entry` and put the post live as a plain release.
     expect(saved.version).toBeGreaterThan(2);
     expect(saved).toEqual({ version: 3, schedules: expect.arrayContaining([release("sched-1"), post]) });
+    expect(await store.get("site-a", "sched-post")).toEqual(post);
   });
 
   it("refuses a file it can't open and leaves it where it is", async () => {

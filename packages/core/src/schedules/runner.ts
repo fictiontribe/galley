@@ -539,7 +539,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
           const entryOf = (post: (typeof posts)[number], index: number) => {
             const [, ...media] = filesOf(post);
 
-            return { path: post.paths[0]!, version: wanted[index]!.expect, media: media.flatMap((item) => (item.bytes ? [{ path: item.path, sha256: sha256Of(item.bytes) }] : [])) };
+            return { path: post.paths[0]!, title: post.title, version: wanted[index]!.expect, media: media.flatMap((item) => (item.bytes ? [{ path: item.path, sha256: sha256Of(item.bytes) }] : [])) };
           };
           const release: ScheduledRelease = {
             id,

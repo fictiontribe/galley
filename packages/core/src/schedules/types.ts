@@ -43,6 +43,8 @@ export interface EntryReleaseMedia {
  */
 export interface EntryOfRelease {
   path: string;
+  /** The post's title in that version: what the release is named by. */
+  title: string;
   version: string;
   media: EntryReleaseMedia[];
 }
