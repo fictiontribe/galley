@@ -232,6 +232,34 @@ async function frameShows(page, types, what) {
   check(ok, `${what}: the preview shows ${seen.join(", ") || "no sections"}, expected ${types.join(", ")}${failed ? ` (the last read failed: ${failed})` : ""}`);
 }
 
+/**
+ * The proposed frame, once Arrange takes a click there: its layer is on, it
+ * has marked `count` sections, and it isn't updating the page. After a save
+ * the reloaded page shows the change before Arrange is ready on it. Until the
+ * overlay's script has run there is no layer to take a click, and then the
+ * overlay ignores a click until it has matched the new page to the entry
+ * (arrange.ts, usable()). Waiting for the sections alone loses the click.
+ */
+async function arrangeTakesClicks(page, count, what) {
+  const { seen, ok, failed } = await settles(
+    () =>
+      page
+        .frameLocator('iframe[name="galley-preview"]')
+        .locator("html")
+        .evaluate((root) => {
+          const layer = root.querySelector(":scope > [data-galley-arrange]");
+
+          // The note says "Updating the page…" (arrange.ts, paint()).
+          return { on: Boolean(layer && !layer.hidden), updating: Boolean(layer?.shadowRoot?.querySelector(".note:not([hidden])")), marked: root.querySelectorAll("[data-galley-arrange-root]").length };
+        }),
+    (state) => state.on && !state.updating && state.marked === count,
+    what,
+    30_000
+  );
+
+  check(ok, `${what}: Arrange is ${seen?.on ? "on" : "off"}, ${seen?.updating ? "updating the page" : "not updating"}, with ${seen?.marked ?? 0} of ${count} sections marked${failed ? ` (the last read failed: ${failed})` : ""}`);
+}
+
 /** The form's section cards, as their keys name them: each one's type, in order. */
 async function formTypes(page) {
   const keys = await page.getByRole("region", { name: "Form" }).locator('[data-path="sections"] .app-card__key').allTextContents();
@@ -414,6 +442,7 @@ const STEPS = [
       const frame = ben.frameLocator('iframe[name="galley-preview"]');
       const panel = ben.locator('aside[aria-label="Arrange"]');
 
+      await arrangeTakesClicks(ben, before.length, "the page before the click");
       await frame.locator("[data-galley-block]").first().click();
       await panel.getByText(`Selected · 1 of ${before.length}`).waitFor({ timeout: 10_000 });
       await frame.locator("[data-galley-arrange]").getByRole("button", { name: "Move down" }).click();
@@ -537,6 +566,7 @@ const STEPS = [
       const types = once.map((section) => section.type);
 
       await frameShows(ben, types, "the preview with the copy");
+      await arrangeTakesClicks(ben, types.length, "the preview with the copy");
       await frame.locator("[data-galley-block]").nth(at).click();
       await panel.getByText(`Selected · ${at + 1} of ${types.length}`).waitFor({ timeout: 10_000 });
       await frame.locator("[data-galley-arrange]").getByRole("button", { name: "Duplicate" }).click();
