@@ -1,9 +1,9 @@
 {
   "what": "The Galley demo: the web app built with packages/web/vite.demo.config.ts, and the sample site (starters/astro-editorial) it previews. Generated; don't edit by hand.",
-  "builtAt": "2026-12-16T23:59:04.029Z",
-  "commit": "f13096b37470",
+  "builtAt": "2026-12-17T02:13:17.486Z",
+  "commit": "7400128bbb6e",
   "inputs": {
-    "sha256": "6e2e4b65975a766ba0252dca3a991fdeef7240d948e4c15510a24c48f5db8d56",
+    "sha256": "30a59e4dd6f8a7535753a980124f0a5604ccc7001a60fb74db135b9608704696",
     "files": 1223,
     "paths": [
       "packages/web/src",

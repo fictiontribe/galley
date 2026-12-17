@@ -66,11 +66,17 @@ and the `galleycms` alias aren't on npm yet.
   lost. The releases wait in the new list for Galley 0.5.4 or later, and a
   `galley schedule --run-due` job on an earlier version publishes none of
   them. So update every copy of Galley that works on a site's schedule
-  together. If the folder is removed and an earlier version saves a list
-  there again, Galley takes that list's releases in at its next check, which
-  a running Galley makes every 15 seconds, and puts the folder back. A
-  release on both lists keeps the new list's record. What the move does to
-  each release:
+  together. While an earlier version is still putting one of the site's
+  releases live, the list stays where it is until that is done, or for 15
+  minutes after that version last saved it. Meanwhile due releases wait, and
+  a change to the site's scheduled releases is refused, saying to try again
+  in a few minutes. If the folder is removed and an earlier version saves a
+  list there again, Galley takes that list's releases in at its next check,
+  which a running Galley makes every 15 seconds, and puts the folder back.
+  For a release on both lists, Galley keeps the new list's record, unless
+  that one is still waiting and the earlier version put the release live,
+  was putting it live, or published it and couldn't deploy it. What the move
+  does to each release:
   - A release still waiting keeps waiting, with its files back in Proof,
     under Scheduled.
   - It fails instead, with the reason, when going live would write over
