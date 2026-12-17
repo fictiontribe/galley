@@ -2190,6 +2190,7 @@ export interface MessageValues {
   "rhdg8vrv": { title: MessageValue };
   "rhilm8qr": {};
   "rhjkd1za": { role: string };
+  "rhs7s3gt": {};
   "riexnafa": { number: MessageValue };
   "rigd469s": {};
   "rillrn10": {};
