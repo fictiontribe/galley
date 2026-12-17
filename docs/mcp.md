@@ -758,11 +758,12 @@ Publish pending changes that aren't a page's or a post's: data files, settings, 
 
 *destructive* · not listed with publishing turned off
 
-Publish one page or post on its own: its waiting change and every new image or file its text uses, and nothing else that waits. Call this only when the person has asked to publish it, after they have seen what will change (get_changes). A draft field that is on is turned off in what goes live. Refused, with nothing published, when it links to something that isn't live yet, or uses a file that was deleted or is in a scheduled release. Returns the new version and whether it was sent.
+Publish one page or post on its own: its waiting change and every new image or file its text uses, and nothing else that waits. Call this only when the person has asked to publish it, after they have seen what will change (get_changes). A draft field that is on is turned off in what goes live. Refused, with nothing published, when it links to something that isn't live yet, or uses a file that was deleted or is in a scheduled release. When what it links to is a new page or post waiting too, name it in together, and both go live in the same version. Returns the new version and whether it was sent.
 
 | Argument | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `path` | string | yes | The page's or post's file, as get_changes lists it. |
+| `together` | list of string | no | New pages or posts it links to that aren't live yet, as get_changes lists them, to go live with it in the same version. Only those it links to can go with it. |
 | `message` | string | no | One plain sentence saying what changed. Written for you when left out. |
 
 #### `get_history` — Show version history
@@ -814,11 +815,12 @@ Schedule pending changes that aren't a page's or a post's (or specific pending f
 
 *writes* · not listed with publishing turned off
 
-Schedule one page or post to go live on its own at a future ISO-8601 date-time: its waiting change as it is now, and every new image or file its text uses, read when it goes live. Nothing else that waits goes with it, and later edits to it wait for the next publish. Call this only when the person has asked to schedule it. When it goes live, a draft field that is on is turned off. Refused when it links to something that isn't live yet, or uses a file another release holds or deletes.
+Schedule one page or post to go live on its own at a future ISO-8601 date-time: its waiting change as it is now, and every new image or file its text uses, read when it goes live. Nothing else that waits goes with it, and later edits to it wait for the next publish. Call this only when the person has asked to schedule it. When it goes live, a draft field that is on is turned off. It fails then when it links to something that isn't live, and is refused now when it uses a file another release holds or deletes. When what it links to is a new page or post waiting too, name it in together, and both go live at that time in the same version.
 
 | Argument | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `path` | string | yes | The page's or post's file, as get_changes lists it. |
+| `together` | list of string | no | New pages or posts it links to that aren't live yet, as get_changes lists them, to go live with it in the same version. Only those it links to can go with it. |
 | `scheduledAt` | string | yes | Future ISO-8601 date-time when it should go live, e.g. "2026-12-15T09:00:00Z" or "2026-12-15T09:00:00-08:00". |
 | `message` | string | no | One plain sentence saying what changes. Written for you when left out. |
 | `timezone` | string | no | Optional IANA timezone for display, e.g. "America/Los_Angeles". |

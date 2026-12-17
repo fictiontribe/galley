@@ -374,6 +374,37 @@ describe("prompt → proof → publish, end to end", () => {
     }
   });
 
+  it("publish_post and schedule_post take along the new author a post names, in together", async () => {
+    const root = makeSite("together");
+    const author = (name: string) => `---\nname: ${name}\nrole: Guest writer\nbio: ${name} writes about barns.\n---\n`;
+    const post = (title: string, slug: string) => `---\ntitle: ${title}\ndescription: A short one.\ndate: 2026-12-10\nauthor: ${slug}\nimage: /images/blog/planning.webp\n---\n\nOak.\n`;
+    const [barn, ana, kiln, lena] = ["src/content/blog/new-barn.md", "src/content/authors/ana-ruiz.md", "src/content/blog/new-kiln.md", "src/content/authors/lena-park.md"];
+
+    writeFileSync(join(root, ana), author("Ana Ruiz"));
+    writeFileSync(join(root, barn), post("A new barn", "ana-ruiz"));
+    writeFileSync(join(root, lena), author("Lena Park"));
+    writeFileSync(join(root, kiln), post("A new kiln", "lena-park"));
+    const opened = await openEngine(root);
+
+    try {
+      const { client, close } = await connect(opened);
+      const alone = await callTool(client, "publish_post", { path: barn });
+
+      expect(alone.isError).toBe(true);
+      expect(alone.text).toContain("It links to “Ana Ruiz” in Authors, which isn't published yet.");
+      expect((await callTool(client, "publish_post", { path: barn, together: ["public/robots.txt"] })).text).toBe("public/robots.txt isn't a page or post with a change waiting, so nothing was published.");
+      expect((await callTool(client, "publish_post", { path: barn, together: [ana] })).isError).toBe(false);
+      expect(git(root, "show", "--name-only", "--format=", "HEAD").trim().split("\n").sort()).toEqual([ana, barn]);
+      const scheduled = await callTool(client, "schedule_post", { path: kiln, together: [lena], scheduledAt: new Date(Date.now() + 86_400_000).toISOString() });
+
+      expect(scheduled.isError).toBe(false);
+      expect(scheduled.json().schedule).toMatchObject({ files: [{ path: kiln }, { path: lena }], entry: { path: kiln }, together: [{ path: lena }] });
+      await close();
+    } finally {
+      await opened.site.dispose();
+    }
+  });
+
   it("discard_changes needs paths or all, and puts files back", async () => {
     const { client, close } = await connect(engine);
     const entry = (await callTool(client, "read_entry", { path: "src/content/pages/about.md" })).json();

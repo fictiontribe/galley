@@ -16,7 +16,7 @@ import { OFFICE_TYPES } from "@galley/core/office-files";
 import { notReadReason } from "@galley/core/workspace";
 import { buildSiteCard, loadInstructionFiles, READ_ONLY, type ToolEffect } from "@galley/core/ai";
 import { alreadyScheduled, releaseTime, type ScheduledRelease, type ScheduleService } from "@galley/core/schedules";
-import { parseEntryKey, publishEntry, readEntryVersion, splitOf, type SitePending } from "@galley/core/workflow";
+import { parseEntryKey, publishEntry, readEntryVersion, splitOf, type EntryKey, type SitePending } from "@galley/core/workflow";
 import type { AgentMode, ChangeSet, Field, FileChange, HeldChange, JsonValue, PublishResult, SiteModel, SiteService, SourceLocation } from "@galley/core/types";
 
 export interface HarnessContext {
@@ -633,14 +633,41 @@ function isPost(split: SitePending, path: string): boolean {
   return key !== null && split.posts.has(key);
 }
 
+/** The pages or posts a page or post links to that aren't live, named to go live with it. */
+const TOGETHER = z
+  .array(z.string().min(1))
+  .max(50)
+  .optional()
+  .describe("New pages or posts it links to that aren't live yet, as get_changes lists them, to go live with it in the same version. Only those it links to can go with it.");
+
+/**
+ * The versions of a page or post and of those named to go with it, as they
+ * are now, and the changes they hold, for a message. A sentence when one of
+ * those named isn't a page or post with a change waiting.
+ */
+async function versionsOf(ctx: HarnessContext, entry: EntryKey, named: unknown) {
+  const paths = (named as string[] | undefined) ?? [];
+  const keys = paths.map((path) => parseEntryKey(path));
+  const split = await splitOf(ctx.site);
+  const stray = paths.find((path, index) => keys[index] === null || !isPost(split, path));
+
+  if (stray !== undefined) return `${stray} isn't a page or post with a change waiting`;
+  const [version, ...others] = await Promise.all([entry, ...keys].map((key) => readEntryVersion(ctx.site, key!)));
+  const changes = await ctx.site.changes();
+  const going = new Set([version!, ...others].flatMap((item) => item.files.map((file) => file.path)));
+
+  return { version: version!, together: others.map((item) => ({ entry: item.entry, expect: item.id })), changes: { ...changes, files: changes.files.filter((file) => going.has(file.path)) } };
+}
+
 const publishPost: HarnessTool = {
   name: "publish_post",
   title: "Publish one page or post",
   group: "publish",
   description:
-    "Publish one page or post on its own: its waiting change and every new image or file its text uses, and nothing else that waits. Call this only when the person has asked to publish it, after they have seen what will change (get_changes). A draft field that is on is turned off in what goes live. Refused, with nothing published, when it links to something that isn't live yet, or uses a file that was deleted or is in a scheduled release. Returns the new version and whether it was sent.",
+    "Publish one page or post on its own: its waiting change and every new image or file its text uses, and nothing else that waits. Call this only when the person has asked to publish it, after they have seen what will change (get_changes). A draft field that is on is turned off in what goes live. Refused, with nothing published, when it links to something that isn't live yet, or uses a file that was deleted or is in a scheduled release. When what it links to is a new page or post waiting too, name it in together, and both go live in the same version. Returns the new version and whether it was sent.",
   input: z.object({
     path: z.string().min(1).describe("The page's or post's file, as get_changes lists it."),
+    together: TOGETHER,
     message: z.string().max(200).optional().describe("One plain sentence saying what changed. Written for you when left out."),
   }),
   effect: { readOnly: false, destructive: true, idempotent: false, openWorld: false },
@@ -650,11 +677,11 @@ const publishPost: HarnessTool = {
     const entry = parseEntryKey(path);
 
     if (entry === null || !isPost(await splitOf(ctx.site), path)) return refusal(`${path} isn't a page or post with a change waiting, so nothing was published. get_changes lists what is waiting, and publish puts live what isn't a page or post.`);
-    const [version, changes] = await Promise.all([readEntryVersion(ctx.site, entry), ctx.site.changes()]);
-    const going = new Set(version.files.map((file) => file.path));
-    const files = changes.files.filter((file) => going.has(file.path));
-    const message = (input.message as string | undefined)?.trim() || (await ctx.describeChanges(ctx.site.id, { ...changes, files }));
-    const result = await publishEntry(ctx.site, { entry, expect: version.id, message });
+    const group = await versionsOf(ctx, entry, input.together);
+
+    if (typeof group === "string") return refusal(`${group}, so nothing was published.`);
+    const message = (input.message as string | undefined)?.trim() || (await ctx.describeChanges(ctx.site.id, group.changes));
+    const result = await publishEntry(ctx.site, { entry, expect: group.version.id, together: group.together, message });
 
     if (!result.ok) return { text: `${result.sentence}${result.detail ? `\n\nDetails: ${clip(result.detail, 1500)}` : ""}`, isError: true, structured: { ok: false } };
     return explainPublish(
@@ -752,8 +779,9 @@ function redactSchedule(release: ScheduledRelease) {
     createdAt: release.createdAt,
     deployAfterPublish: release.deployAfterPublish,
     files: release.files.map(({ contentBase64: _contentBase64, ...meta }) => meta),
-    // One page's or post's release: its file, its version, and the new media it takes along.
+    // One page's or post's release: its file, its version, and the new media it takes along, with the new pages or posts it links to.
     ...(release.entry ? { entry: release.entry } : {}),
+    ...(release.together ? { together: release.together } : {}),
     ...(release.publishedAt ? { publishedAt: release.publishedAt } : {}),
     ...(release.commit ? { commit: release.commit } : {}),
     ...(release.deployUrl ? { deployUrl: release.deployUrl } : {}),
@@ -854,9 +882,10 @@ const schedulePost: HarnessTool = {
   title: "Schedule one page or post",
   group: "publish",
   description:
-    "Schedule one page or post to go live on its own at a future ISO-8601 date-time: its waiting change as it is now, and every new image or file its text uses, read when it goes live. Nothing else that waits goes with it, and later edits to it wait for the next publish. Call this only when the person has asked to schedule it. When it goes live, a draft field that is on is turned off. Refused when it links to something that isn't live yet, or uses a file another release holds or deletes.",
+    "Schedule one page or post to go live on its own at a future ISO-8601 date-time: its waiting change as it is now, and every new image or file its text uses, read when it goes live. Nothing else that waits goes with it, and later edits to it wait for the next publish. Call this only when the person has asked to schedule it. When it goes live, a draft field that is on is turned off. It fails then when it links to something that isn't live, and is refused now when it uses a file another release holds or deletes. When what it links to is a new page or post waiting too, name it in together, and both go live at that time in the same version.",
   input: z.object({
     path: z.string().min(1).describe("The page's or post's file, as get_changes lists it."),
+    together: TOGETHER,
     scheduledAt: z
       .string()
       .trim()
@@ -877,13 +906,14 @@ const schedulePost: HarnessTool = {
     const entry = parseEntryKey(path);
 
     if (entry === null || !isPost(await splitOf(ctx.site), path)) return refusal(`${path} isn't a page or post with a change waiting, so nothing was scheduled. get_changes lists what is waiting, and schedule_publish schedules what isn't a page or post.`);
-    const [version, changes] = await Promise.all([readEntryVersion(ctx.site, entry), ctx.site.changes()]);
-    const going = new Set(version.files.map((file) => file.path));
-    const files = changes.files.filter((file) => going.has(file.path));
-    const message = (input.message as string | undefined)?.trim() || (await ctx.describeChanges(ctx.site.id, { ...changes, files }));
+    const group = await versionsOf(ctx, entry, input.together);
+
+    if (typeof group === "string") return refusal(`${group}, so nothing was scheduled.`);
+    const message = (input.message as string | undefined)?.trim() || (await ctx.describeChanges(ctx.site.id, group.changes));
     const created = await ctx.schedules.createEntry(ctx.site, {
       entry,
-      expect: version.id,
+      expect: group.version.id,
+      ...(group.together.length > 0 ? { together: group.together } : {}),
       scheduledAt: String(input.scheduledAt),
       message,
       ...(input.timezone ? { timezone: String(input.timezone) } : {}),
