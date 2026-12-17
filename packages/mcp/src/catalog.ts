@@ -94,6 +94,7 @@ const NAME_ORDER = [
   "undo_publish",
   "list_schedules",
   "schedule_publish",
+  "schedule_post",
   "cancel_schedule",
   "start_preview",
   "stop_preview",

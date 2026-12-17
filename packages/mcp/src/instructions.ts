@@ -38,7 +38,7 @@ export function serverInstructions(options: InstructionOptions): string {
     );
     lines.push(
       options.allowPublish
-        ? "- Publish only when the person has asked you to publish, after they have seen what will go live. publish_post puts one page or post live with the new images it uses, and publish puts live everything else that waits. Both make changes live for everyone."
+        ? "- Publish only when the person has asked you to publish, after they have seen what will go live. publish_post puts one page or post live with the new images it uses, and publish puts live everything else that waits. Both make changes live for everyone. schedule_post and schedule_publish do the same at a time the person picks."
         : `- Publishing is turned off for this connection: the person publishes from ${name} itself. Tell them their changes are waiting there.`
     );
   }

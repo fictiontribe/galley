@@ -8,6 +8,7 @@ import type { SiteService } from "@galley/core/types";
 import { notFound } from "./errors";
 import type { RouteContext, RouteTable } from "./routes";
 import * as v from "./validate";
+import { proofPaths } from "@galley/core/workflow";
 import { GalleyError, say } from "@galley/core";
 
 type ScheduleRouteKey =
@@ -84,7 +85,8 @@ export const scheduleRoutes: Pick<RouteTable, ScheduleRouteKey> = {
     const site = await siteOf(c, ctx);
     const body = await v.body(c, createScheduleBody);
 
-    return redactSchedule(await schedulesOf(ctx).create(site, body));
+    // Posts are scheduled from their own page (POST /entries/schedule). Releases saved before that still go live as saved.
+    return redactSchedule(await schedulesOf(ctx).create(site, { ...body, paths: await proofPaths(site, body.paths, "schedule") }));
   },
   "PATCH /api/sites/:siteId/schedules/:scheduleId": async (c, ctx) => {
     const site = await siteOf(c, ctx);

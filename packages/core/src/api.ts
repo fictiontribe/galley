@@ -688,6 +688,8 @@ export interface ApiRoutes {
   /**
    * Seal selected pending changes into a release that goes live at `scheduledAt`, as they are now. The files stay
    * where they are, listed under Scheduled in Proof, and nothing else publishes or discards them until it goes live.
+   * With no `paths`, every pending file that isn't a page's or a post's. A page's or post's own file is refused (400):
+   * posts are scheduled from their own page (`POST /entries/schedule`). Releases saved before still go live as saved.
    */
   "POST /api/sites/:siteId/schedules": {
     body: import("./schedules/types").CreateScheduleInput;

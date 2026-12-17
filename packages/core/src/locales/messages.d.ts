@@ -168,6 +168,7 @@ export interface MessageValues {
   "b6lld2d9": { doing: MessageValue };
   "b6u75z01": {};
   "b6vl6plm": {};
+  "b6xxxcxo": {};
   "b700qhkm": {};
   "b7b1vgeq": { label: MessageValue };
   "b7exwwa7": {};
@@ -712,6 +713,7 @@ export interface MessageValues {
   "ff0tp4y7": {};
   "ff296z2y": {};
   "ffing9wt": {};
+  "fg2a2qqt": {};
   "fg38qwl4": {};
   "fg4ictw0": { framework: MessageValue };
   "fgsvcre1": { host: MessageValue };

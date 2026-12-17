@@ -799,16 +799,30 @@ List scheduled publishes for the site (upcoming, publishing, published, failed o
 
 *writes* · not listed with publishing turned off
 
-Schedule pending changes (or specific pending files) to publish automatically at a future ISO-8601 date-time. The files stay as they are, and the release goes live as they were when it was scheduled. Later edits to them wait for the next publish, and other changes can still be published now. Call this only when the person has asked to schedule a publish.
+Schedule pending changes that aren't a page's or a post's (or specific pending files) to publish automatically at a future ISO-8601 date-time. The files stay as they are, and the release goes live as they were when it was scheduled. Later edits to them wait for the next publish, and other changes can still be published now. Pages and posts are scheduled one at a time with schedule_post. Call this only when the person has asked to schedule a publish.
 
 | Argument | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `scheduledAt` | string | yes | Future ISO-8601 date-time when the changes should publish, e.g. "2026-12-15T09:00:00Z" or "2026-12-15T09:00:00-08:00". |
 | `message` | string | no | One plain sentence saying what changes. Generated from the pending changes when left out. |
-| `paths` | list of string | no | Schedule only these pending files (as get_changes lists them). Leave out to schedule every pending change. |
+| `paths` | list of string | no | Schedule only these pending files (as get_changes lists them). Leave out to schedule every pending change that isn't a page's or a post's. A page's or post's own file is refused: use schedule_post. |
 | `timezone` | string | no | Optional IANA timezone for display, e.g. "America/Los_Angeles". |
 | `deployAfterPublish` | boolean | no | Also trigger a deploy after publishing when hosting is configured. |
 | `holdOutOfWorkingTree` | boolean | no | Ignored. Kept so older clients still work: scheduling never changes a file. |
+
+#### `schedule_post` — Schedule one page or post
+
+*writes* · not listed with publishing turned off
+
+Schedule one page or post to go live on its own at a future ISO-8601 date-time: its waiting change as it is now, and every new image or file its text uses, read when it goes live. Nothing else that waits goes with it, and later edits to it wait for the next publish. Call this only when the person has asked to schedule it. When it goes live, a draft field that is on is turned off. Refused when it links to something that isn't live yet, or uses a file another release holds or deletes.
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `path` | string | yes | The page's or post's file, as get_changes lists it. |
+| `scheduledAt` | string | yes | Future ISO-8601 date-time when it should go live, e.g. "2026-12-15T09:00:00Z" or "2026-12-15T09:00:00-08:00". |
+| `message` | string | no | One plain sentence saying what changes. Written for you when left out. |
+| `timezone` | string | no | Optional IANA timezone for display, e.g. "America/Los_Angeles". |
+| `deployAfterPublish` | boolean | no | Also trigger a deploy after it goes live when hosting is configured. |
 
 #### `cancel_schedule` — Cancel a scheduled publish
 

@@ -64,6 +64,7 @@ const LINES = {
   "GET /api/sites/:siteId/diff": "One file's before and after, with hunks.",
   "POST /api/sites/:siteId/discard": "Discard these files' changes, or everything pending.",
   "POST /api/sites/:siteId/publish": "Publish: commit (and push), or a branch and pull request ([Publishing](/docs/configuration/publishing/)). With no `paths` it puts live everything pending that isn't a post's; a post's own file is refused, since posts publish from their own page.",
+  "POST /api/sites/:siteId/schedules": "Seal selected pending changes into a release that goes live at `scheduledAt`, as they are now. With no `paths` it takes everything pending that isn't a post's; a post's own file is refused, since posts are scheduled from their own page. Releases saved before still go live as saved.",
   "POST /api/sites/:siteId/publish/message": "Suggest a one-line note for Version history. Uses the assistant (one request) when a key is set.",
   "GET /api/sites/:siteId/history": "Published versions, newest first.",
   "POST /api/sites/:siteId/revert": "Undo a publish with a new version that reverses it.",

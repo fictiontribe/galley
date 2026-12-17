@@ -86,13 +86,14 @@ describe("which tools a connection offers", () => {
     );
   });
 
-  it("with publishing off, publish, publish_post, undo_publish, schedule_publish and cancel_schedule are not listed (history, git_status and list_schedules are)", async () => {
+  it("with publishing off, publish, publish_post, undo_publish, schedule_publish, schedule_post and cancel_schedule are not listed (history, git_status and list_schedules are)", async () => {
     const list = await names(engine, { allowPublish: false });
 
     expect(list).not.toContain("publish");
     expect(list).not.toContain("publish_post");
     expect(list).not.toContain("undo_publish");
     expect(list).not.toContain("schedule_publish");
+    expect(list).not.toContain("schedule_post");
     expect(list).not.toContain("cancel_schedule");
     expect(list).toContain("get_history");
     expect(list).toContain("git_status");
@@ -335,6 +336,38 @@ describe("prompt → proof → publish, end to end", () => {
       expect((await callTool(client, "publish_post", { path: "public/robots.txt" })).text).toContain("isn't a page or post with a change waiting");
       expect((await callTool(client, "publish_post", { path: about })).isError).toBe(false);
       expect(committed()).toEqual(["public/images/new-roof.png", about]);
+      await close();
+    } finally {
+      await split.site.dispose();
+    }
+  });
+
+  it("schedule_publish leaves pages and posts waiting, and schedule_post schedules one with the new image it uses", async () => {
+    const root = makeSite("split-schedule");
+    const about = "src/content/pages/about.md";
+    const scheduledAt = new Date(Date.now() + 86_400_000).toISOString();
+
+    writeFileSync(join(root, "public/robots.txt"), "User-agent: *\n");
+    writeFileSync(join(root, "public/images/new-roof.png"), "png");
+    writeFileSync(join(root, about), `${readFileSync(join(root, about), "utf8")}\n![The new roof](/images/new-roof.png)\n`);
+    const split = await openEngine(root);
+
+    try {
+      const { client, close } = await connect(split);
+      const refused = await callTool(client, "schedule_publish", { scheduledAt, paths: [about] });
+
+      expect(refused.isError).toBe(true);
+      expect(refused.text).toBe(`Pages and posts are scheduled one at a time with schedule_post, so nothing was scheduled: ${about}.`);
+      const site = (await callTool(client, "schedule_publish", { scheduledAt })).json().schedule;
+
+      expect(site.files.map((file: { path: string }) => file.path)).toEqual(["public/robots.txt"]);
+      expect((await callTool(client, "schedule_publish", { scheduledAt })).text).toBe("Only pages and posts are waiting. Schedule each with schedule_post.");
+      expect((await callTool(client, "schedule_post", { path: "public/robots.txt", scheduledAt })).text).toContain("isn't a page or post with a change waiting");
+      const post = await callTool(client, "schedule_post", { path: about, scheduledAt, timezone: "UTC" });
+
+      expect(post.isError).toBe(false);
+      expect(post.json().schedule).toMatchObject({ state: "scheduled", timezone: "UTC", files: [{ path: about }], entry: { path: about, media: [{ path: "public/images/new-roof.png" }] } });
+      expect(git(root, "status", "--porcelain", "--", about).trim()).toBe(`M ${about}`);
       await close();
     } finally {
       await split.site.dispose();
@@ -742,7 +775,7 @@ describe("content, media & git utilities", () => {
 });
 
 describe("scheduled publishing over MCP", () => {
-  it("schedule_publish, list_schedules, and cancel_schedule leave the files as they are", async () => {
+  it("schedule_post, list_schedules, and cancel_schedule leave the files as they are", async () => {
     const root = makeSite();
     const engine = await openEngine(root);
     const { client, close } = await connect(engine);
@@ -758,7 +791,8 @@ describe("scheduled publishing over MCP", () => {
     });
 
     const future = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
-    const scheduled = await callTool(client, "schedule_publish", {
+    const scheduled = await callTool(client, "schedule_post", {
+      path: about.path,
       scheduledAt: future,
       message: "Launch updated About page",
       timezone: "UTC",
@@ -804,7 +838,7 @@ describe("scheduled publishing over MCP", () => {
 
     await callTool(client, "update_entry", { path, baseHash: about.hash, ops: [{ op: "set", path: "title", value: "Scheduled About Title" }] });
     const scheduledAt = new Date(Date.now() + 86_400_000).toISOString();
-    const sched = (await callTool(client, "schedule_publish", { scheduledAt, message: "Launch updated About page", timezone: "UTC" })).json().schedule;
+    const sched = (await callTool(client, "schedule_post", { path, scheduledAt, message: "Launch updated About page", timezone: "UTC" })).json().schedule;
     const waiting = await callTool(client, "get_changes");
 
     expect(waiting.result.structuredContent).toMatchObject({ files: [], held: [{ path, releaseId: sched.id, scheduledAt, timezone: "UTC", changed: false }] });
@@ -836,7 +870,7 @@ describe("scheduled publishing over MCP", () => {
     const about = (await callTool(client, "read_entry", { path: "src/content/pages/about.md" })).json();
 
     await callTool(client, "update_entry", { path: about.path, baseHash: about.hash, ops: [{ op: "set", path: "title", value: "Sent for review" }] });
-    const sched = (await callTool(client, "schedule_publish", { scheduledAt: new Date(Date.now() + 86_400_000).toISOString(), message: "Sent for review" })).json().schedule;
+    const sched = (await callTool(client, "schedule_post", { path: about.path, scheduledAt: new Date(Date.now() + 86_400_000).toISOString(), message: "Sent for review" })).json().schedule;
     const file = join(engine.home, "state", "test-site", "releases.json");
     const stored = JSON.parse(readFileSync(file, "utf8")) as { schedules: Array<Record<string, unknown>> };
     const sent = { pullRequestUrl: "https://code.example.com/site/pull/7", detail: "The code host answered slowly." };
@@ -859,7 +893,7 @@ describe("scheduled publishing over MCP", () => {
     const about = (await callTool(client, "read_entry", { path: "src/content/pages/about.md" })).json();
 
     await callTool(client, "update_entry", { path: about.path, baseHash: about.hash, ops: [{ op: "set", path: "title", value: "Going live elsewhere" }] });
-    const sched = (await callTool(client, "schedule_publish", { scheduledAt: new Date(Date.now() + 86_400_000).toISOString(), message: "Going live elsewhere" })).json().schedule;
+    const sched = (await callTool(client, "schedule_post", { path: about.path, scheduledAt: new Date(Date.now() + 86_400_000).toISOString(), message: "Going live elsewhere" })).json().schedule;
     const file = join(engine.home, "state", "test-site", "releases.json");
     const stored = JSON.parse(readFileSync(file, "utf8")) as { schedules: Array<Record<string, unknown>> };
 

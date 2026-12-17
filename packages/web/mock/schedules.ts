@@ -84,7 +84,7 @@ export function createMockSchedules(mock: MockBackend): {
         if (seen.has(file.path)) continue;
         const now = site.read(file.path);
         const changed = file.status === "deleted" ? now !== null : !now?.equals(Buffer.from(file.contentBase64 ?? "", "base64"));
-        seen.set(file.path, { path: file.path, releaseId: release.id, scheduledAt: release.scheduledAt, ...(release.timezone ? { timezone: release.timezone } : {}), changed });
+        seen.set(file.path, { path: file.path, releaseId: release.id, scheduledAt: release.scheduledAt, ...(release.timezone ? { timezone: release.timezone } : {}), changed, ...(file.status === "deleted" ? { deleted: true as const } : {}) });
       }
     }
     return [...seen.values()];

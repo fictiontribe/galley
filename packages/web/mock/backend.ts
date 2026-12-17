@@ -419,12 +419,13 @@ export function createHandlers(mock: MockBackend): Handlers {
     return splitPending(site, withUploads(siteId, pendingOf(siteId)));
   };
   /** As the engine's Proof publishes: the files named, or every pending file that isn't a post's. */
-  const proofPathsOf = async (siteId: string, paths?: string[]) => {
+  const proofPathsOf = async (siteId: string, paths?: string[], action: "publish" | "schedule" = "publish") => {
     const split = await splitOf(siteId);
+    const ownPage = action === "publish" ? "Posts publish from their own page." : "Posts are scheduled from their own page.";
 
-    if (paths?.some((path) => split.posts.has(path as EntryKey))) throw new MockError("invalid", "Posts publish from their own page.");
+    if (paths?.some((path) => split.posts.has(path as EntryKey))) throw new MockError("invalid", ownPage);
     if (paths && paths.length > 0) return paths;
-    if (split.site.files.length === 0) throw new MockError("conflict", "Nothing but posts is waiting. Posts publish from their own page.");
+    if (split.site.files.length === 0) throw new MockError("conflict", `Nothing but posts is waiting. ${ownPage}`);
     return split.site.files.map((file) => file.path);
   };
   /** A waiting post's version: its file and the new media its text uses, named by their bytes now. */
@@ -458,6 +459,8 @@ export function createHandlers(mock: MockBackend): Handlers {
     ...visibility.handlers,
     ...i18n.handlers,
     ...schedules.handlers,
+    // As the engine's: posts are scheduled from their own page.
+    "POST /api/sites/:siteId/schedules": async (request) => schedules.handlers["POST /api/sites/:siteId/schedules"]({ ...request, body: { ...request.body, paths: await proofPathsOf(request.params.siteId, request.body.paths, "schedule") } }),
     // One post at a time, as the engine does it, without the engine's link checks.
     "GET /api/sites/:siteId/entries/version": async ({ params, query }) => {
       const version = await entryVersionOf(params.siteId, query.entry ?? "");

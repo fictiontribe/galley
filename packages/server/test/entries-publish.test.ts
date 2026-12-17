@@ -133,6 +133,20 @@ describe("one post at a time over HTTP", () => {
     expect(await api("POST", publish, {})).toMatchObject({ status: 409, body: { error: { message: "Nothing but posts is waiting. Posts publish from their own page." } } });
   });
 
+  it("schedules from Proof only what isn't a post, and refuses a post's path", async () => {
+    const schedules = `/api/sites/${siteId}/schedules`;
+    const scheduledAt = new Date(Date.now() + 2 * 86_400_000).toISOString();
+
+    writeFileSync(join(root, "public/later.txt"), "Later.\n");
+    expect(git("status", "--porcelain", "--", ROOF)).toBe(`M ${ROOF}`);
+    expect(await api("POST", schedules, { paths: [ROOF], scheduledAt })).toMatchObject({ status: 400, body: { error: { message: "Posts are scheduled from their own page." } } });
+    const made = await api<ScheduledReleaseResponse>("POST", schedules, { scheduledAt, message: "Later" });
+
+    expect(made).toMatchObject({ status: 200 });
+    expect(made.body.files.map((file) => file.path)).toEqual(["public/later.txt"]);
+    expect(await api("POST", schedules, { scheduledAt })).toMatchObject({ status: 409, body: { error: { message: "Nothing but posts is waiting. Posts are scheduled from their own page." } } });
+  });
+
   it("refuses an entry outside the site", async () => {
     expect(await api("POST", `/api/sites/${siteId}/entries/publish`, { entry: "../outside.md", expect: "ab".repeat(32) })).toMatchObject({ status: 400 });
   });

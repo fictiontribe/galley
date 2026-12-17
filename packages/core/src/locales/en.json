@@ -1127,6 +1127,13 @@
       "src/seo/content-checks.ts"
     ]
   },
+  "b6xxxcxo": {
+    "message": "Nothing but posts is waiting. Posts are scheduled from their own page.",
+    "description": "Scheduling from Proof was refused because everything waiting is posts, which are scheduled from their own page.",
+    "files": [
+      "src/workflow/proof.ts"
+    ]
+  },
   "b700qhkm": {
     "message": "(untitled)",
     "description": "The WordPress import: the name shown for a WordPress item that has no title.",
@@ -4800,6 +4807,13 @@
     "description": "The hint under the box for the address visitors load the files from, in the media storage setup (a bucket on Cloudflare R2, Amazon S3 or another S3-compatible store). Names in quotes are the provider's own: keep them as it shows them.",
     "files": [
       "src/media-storage/info.ts"
+    ]
+  },
+  "fg2a2qqt": {
+    "message": "Posts are scheduled from their own page.",
+    "description": "Scheduling from Proof was refused because one of the files named is a post. Posts are scheduled from their own page.",
+    "files": [
+      "src/workflow/proof.ts"
     ]
   },
   "fg38qwl4": {

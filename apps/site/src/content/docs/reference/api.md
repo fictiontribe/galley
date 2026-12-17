@@ -234,7 +234,7 @@ Read the post's version first, and send its `version` back as `expect`. The vers
 | Route | Does | Takes | Returns | Who |
 | --- | --- | --- | --- | --- |
 | `GET /api/sites/:siteId/schedules` | Scheduled releases for this site, newest scheduled time first. | — | `{ items }` | Any signed-in person |
-| `POST /api/sites/:siteId/schedules` | Seal selected pending changes into a release that goes live at `scheduledAt`, as they are now. | `CreateScheduleInput` | `ScheduledReleaseResponse` | Editors and owners |
+| `POST /api/sites/:siteId/schedules` | Seal selected pending changes into a release that goes live at `scheduledAt`, as they are now. With no `paths` it takes everything pending that isn't a post's; a post's own file is refused, since posts are scheduled from their own page. Releases saved before still go live as saved. | `CreateScheduleInput` | `ScheduledReleaseResponse` | Editors and owners |
 | `PATCH /api/sites/:siteId/schedules/:scheduleId` | Reschedule an upcoming or failed release, or update its note and deploy setting. | `UpdateScheduleInput` | `ScheduledReleaseResponse` | Editors and owners |
 | `POST /api/sites/:siteId/schedules/:scheduleId/run` | Publish a scheduled release immediately instead of waiting for its scheduled time. | — | `ScheduledReleaseResponse` | Editors and owners |
 | `POST /api/sites/:siteId/schedules/:scheduleId/cancel` | Unschedule a release. | `CancelScheduleInput` | `ScheduledReleaseResponse` | Editors and owners |

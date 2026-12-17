@@ -45,10 +45,12 @@ const NEEDS: Record<string, AccessLevel> = {
   discard_changes: "edit",
   git_status: "edit",
   publish: "publish",
+  publish_post: "publish",
   get_history: "edit",
   undo_publish: "publish",
   list_schedules: "edit",
   schedule_publish: "publish",
+  schedule_post: "publish",
   cancel_schedule: "publish",
   start_preview: "edit",
   stop_preview: "edit",
@@ -132,10 +134,12 @@ function inputFor(entry: CatalogEntry, who: Who, config: GalleyConfig, commit: s
     discard_changes: { paths: ["src/content/pages/services.md"] },
     git_status: {},
     publish: { message: `Published by ${tag}`, paths: ["src/content/pages/about.md"] },
+    publish_post: { path: "src/content/pages/about.md", message: `Published by ${tag}` },
     get_history: {},
     undo_publish: { commit },
     list_schedules: {},
     schedule_publish: { scheduledAt: future, message: `Scheduled by ${tag}`, paths: ["src/content/pages/privacy.md"] },
+    schedule_post: { path: "src/content/pages/privacy.md", scheduledAt: future, message: `Scheduled by ${tag}` },
     cancel_schedule: { id: scheduleId },
     start_preview: {},
     stop_preview: {},
@@ -247,7 +251,7 @@ describe("every MCP tool, by role", () => {
         expect(input, `a sample call for ${entry.name}`).toBeDefined();
         const result = await as(who, () => callTool(entry, input!, site, mode, schedules));
 
-        if (entry.name === "schedule_publish" && !result.isError) {
+        if ((entry.name === "schedule_publish" || entry.name === "schedule_post") && !result.isError) {
           const parsed = JSON.parse(result.text) as { schedule?: { id?: string } };
 
           if (parsed.schedule?.id) lastScheduleId = parsed.schedule.id;

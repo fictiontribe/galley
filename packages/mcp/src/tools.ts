@@ -11,6 +11,7 @@ import { lstat, readFile, realpath } from "node:fs/promises";
 import { basename, extname, isAbsolute, sep } from "node:path";
 import { z } from "zod";
 import { english, GalleyError } from "@galley/core";
+import { requireLevel } from "@galley/core/install";
 import { OFFICE_TYPES } from "@galley/core/office-files";
 import { notReadReason } from "@galley/core/workspace";
 import { buildSiteCard, loadInstructionFiles, READ_ONLY, type ToolEffect } from "@galley/core/ai";
@@ -599,6 +600,8 @@ const publish: HarnessTool = {
   }),
   effect: { readOnly: false, destructive: true, idempotent: false, openWorld: false },
   async run(input, ctx) {
+    // Before saying which paths are pages or posts: someone who may not publish hears that first.
+    requireLevel("publish");
     const changes = await ctx.site.changes();
     const paths = input.paths as string[] | undefined;
 
@@ -642,6 +645,7 @@ const publishPost: HarnessTool = {
   }),
   effect: { readOnly: false, destructive: true, idempotent: false, openWorld: false },
   async run(input, ctx) {
+    requireLevel("publish");
     const path = input.path as string;
     const entry = parseEntryKey(path);
 
@@ -748,6 +752,8 @@ function redactSchedule(release: ScheduledRelease) {
     createdAt: release.createdAt,
     deployAfterPublish: release.deployAfterPublish,
     files: release.files.map(({ contentBase64: _contentBase64, ...meta }) => meta),
+    // One page's or post's release: its file, its version, and the new media it takes along.
+    ...(release.entry ? { entry: release.entry } : {}),
     ...(release.publishedAt ? { publishedAt: release.publishedAt } : {}),
     ...(release.commit ? { commit: release.commit } : {}),
     ...(release.deployUrl ? { deployUrl: release.deployUrl } : {}),
@@ -785,7 +791,7 @@ const schedulePublish: HarnessTool = {
   title: "Schedule a publish",
   group: "publish",
   description:
-    "Schedule pending changes (or specific pending files) to publish automatically at a future ISO-8601 date-time. The files stay as they are, and the release goes live as they were when it was scheduled. Later edits to them wait for the next publish, and other changes can still be published now. Call this only when the person has asked to schedule a publish.",
+    "Schedule pending changes that aren't a page's or a post's (or specific pending files) to publish automatically at a future ISO-8601 date-time. The files stay as they are, and the release goes live as they were when it was scheduled. Later edits to them wait for the next publish, and other changes can still be published now. Pages and posts are scheduled one at a time with schedule_post. Call this only when the person has asked to schedule a publish.",
   input: z.object({
     scheduledAt: z
       .string()
@@ -799,7 +805,7 @@ const schedulePublish: HarnessTool = {
       .min(1)
       .max(500)
       .optional()
-      .describe("Schedule only these pending files (as get_changes lists them). Leave out to schedule every pending change."),
+      .describe("Schedule only these pending files (as get_changes lists them). Leave out to schedule every pending change that isn't a page's or a post's. A page's or post's own file is refused: use schedule_post."),
     timezone: z.string().trim().max(100).optional().describe('Optional IANA timezone for display, e.g. "America/Los_Angeles".'),
     deployAfterPublish: z.boolean().optional().describe("Also trigger a deploy after publishing when hosting is configured."),
     holdOutOfWorkingTree: z.boolean().optional().describe("Ignored. Kept so older clients still work: scheduling never changes a file."),
@@ -809,6 +815,7 @@ const schedulePublish: HarnessTool = {
     if (ctx.readOnly || !ctx.allowPublish) {
       return refusal("Scheduling a publish isn't allowed on this connection.");
     }
+    requireLevel("publish");
     const changes = await ctx.site.changes();
     const paths = input.paths as string[] | undefined;
     // In a release already: not listed in `files`, and refused with that release's time.
@@ -821,12 +828,64 @@ const schedulePublish: HarnessTool = {
 
       if (unknown.length) return refusal(`These have no pending changes, so nothing was scheduled: ${unknown.join(", ")}.`);
     }
-    const selected = paths ? changes.files.filter((file) => paths.includes(file.path)) : changes.files;
+    const split = await splitOf(ctx.site);
+    const posts = (paths ?? []).filter((path) => isPost(split, path));
+
+    if (posts.length) return refusal(`Pages and posts are scheduled one at a time with schedule_post, so nothing was scheduled: ${posts.join(", ")}.`);
+    const chosen = paths ?? split.site.files.map((file) => file.path);
+
+    if (chosen.length === 0) return refusal("Only pages and posts are waiting. Schedule each with schedule_post.");
+    const selected = changes.files.filter((file) => chosen.includes(file.path));
     const message = (input.message as string | undefined)?.trim() || (await ctx.describeChanges(ctx.site.id, { ...changes, files: selected }));
     const created = await ctx.schedules.create(ctx.site, {
       scheduledAt: String(input.scheduledAt),
       message,
-      ...(paths ? { paths } : {}),
+      paths: chosen,
+      ...(input.timezone ? { timezone: String(input.timezone) } : {}),
+      ...(input.deployAfterPublish !== undefined ? { deployAfterPublish: Boolean(input.deployAfterPublish) } : {}),
+    });
+
+    return { text: JSON.stringify({ scheduled: true, schedule: redactSchedule(created) }) };
+  },
+};
+
+const schedulePost: HarnessTool = {
+  name: "schedule_post",
+  title: "Schedule one page or post",
+  group: "publish",
+  description:
+    "Schedule one page or post to go live on its own at a future ISO-8601 date-time: its waiting change as it is now, and every new image or file its text uses, read when it goes live. Nothing else that waits goes with it, and later edits to it wait for the next publish. Call this only when the person has asked to schedule it. When it goes live, a draft field that is on is turned off. Refused when it links to something that isn't live yet, or uses a file another release holds or deletes.",
+  input: z.object({
+    path: z.string().min(1).describe("The page's or post's file, as get_changes lists it."),
+    scheduledAt: z
+      .string()
+      .trim()
+      .min(1)
+      .max(64)
+      .describe('Future ISO-8601 date-time when it should go live, e.g. "2026-12-15T09:00:00Z" or "2026-12-15T09:00:00-08:00".'),
+    message: z.string().trim().max(500).optional().describe("One plain sentence saying what changes. Written for you when left out."),
+    timezone: z.string().trim().max(100).optional().describe('Optional IANA timezone for display, e.g. "America/Los_Angeles".'),
+    deployAfterPublish: z.boolean().optional().describe("Also trigger a deploy after it goes live when hosting is configured."),
+  }),
+  effect: { readOnly: false, destructive: false, idempotent: false, openWorld: false },
+  async run(input, ctx) {
+    if (ctx.readOnly || !ctx.allowPublish) {
+      return refusal("Scheduling a publish isn't allowed on this connection.");
+    }
+    requireLevel("publish");
+    const path = input.path as string;
+    const entry = parseEntryKey(path);
+
+    if (entry === null || !isPost(await splitOf(ctx.site), path)) return refusal(`${path} isn't a page or post with a change waiting, so nothing was scheduled. get_changes lists what is waiting, and schedule_publish schedules what isn't a page or post.`);
+    const [version, changes] = await Promise.all([readEntryVersion(ctx.site, entry), ctx.site.changes()]);
+    const going = new Set(version.files.map((file) => file.path));
+    const files = changes.files.filter((file) => going.has(file.path));
+    const message = (input.message as string | undefined)?.trim() || (await ctx.describeChanges(ctx.site.id, { ...changes, files }));
+    const created = await ctx.schedules.createEntry(ctx.site, {
+      entry,
+      expect: version.id,
+      scheduledAt: String(input.scheduledAt),
+      message,
       ...(input.timezone ? { timezone: String(input.timezone) } : {}),
       ...(input.deployAfterPublish !== undefined ? { deployAfterPublish: Boolean(input.deployAfterPublish) } : {}),
     });
@@ -911,6 +970,7 @@ export function harnessTools(transport: "stdio" | "http"): HarnessTool[] {
     undoPublish,
     listSchedules,
     schedulePublish,
+    schedulePost,
     cancelSchedule,
     startPreview,
     stopPreview,
