@@ -18,7 +18,7 @@
 /** @typedef {Element | Text} Node */
 
 const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"]);
-const RAW = new Set(["script", "style", "textarea", "title", "xmp", "noscript", "template", "iframe", "noembed", "noframes"]);
+const RAW = new Set(["script", "style", "textarea", "title", "xmp", "noscript", "iframe", "noembed", "noframes"]);
 /** Opening one of these closes an open <p> (HTML's "close a p element"). */
 const CLOSES_P = new Set([
   "address", "article", "aside", "blockquote", "details", "dialog", "div", "dl", "fieldset", "figcaption", "figure", "footer", "form",
@@ -113,23 +113,29 @@ export function parseHtml(html) {
     if (last && last.type === "text") last.value += value;
     else parent.children.push({ type: "text", value, parent });
   };
-  /** Closes the innermost open `name`, and everything opened inside it. */
+  /**
+   * Closes the innermost open `name`, and everything opened inside it. As in
+   * HTML, a tag inside a template never closes an element outside it.
+   */
   const close = (/** @type {string} */ name) => {
     for (let index = stack.length - 1; index > 0; index -= 1) {
-      if (stack[index]?.name === name) {
+      const open = stack[index]?.name;
+
+      if (open === name) {
         stack.length = index;
         return true;
       }
+      if (open === "template") return false;
     }
     return false;
   };
-  /** Whether `name` is open, without crossing one of `scope`. */
+  /** Whether `name` is open, without crossing one of `scope` or a template. */
   const openWithin = (/** @type {string} */ name, /** @type {Set<string>} */ scope) => {
     for (let index = stack.length - 1; index > 0; index -= 1) {
       const open = stack[index]?.name ?? "";
 
       if (open === name) return true;
-      if (scope.has(open)) return false;
+      if (open === "template" || scope.has(open)) return false;
     }
     return false;
   };
@@ -224,7 +230,7 @@ export function parseHtml(html) {
 
 /**
  * Every element under `node` (depth first, document order) for which `test`
- * is true. `skip` prunes a subtree.
+ * is true. `skip` prunes a subtree. A template's content is never visited.
  *
  * @param {Element} node
  * @param {(el: Element) => boolean} test
@@ -240,7 +246,7 @@ export function findAll(node, test, skip) {
       if (child.type !== "element") continue;
       if (skip && skip(child)) continue;
       if (test(child)) out.push(child);
-      walk(child);
+      if (child.name !== "template") walk(child);
     }
   };
 
@@ -249,7 +255,8 @@ export function findAll(node, test, skip) {
 }
 
 /**
- * The first element under `node` for which `test` is true.
+ * The first element under `node` for which `test` is true. A template's
+ * content is never visited.
  *
  * @param {Element} node
  * @param {(el: Element) => boolean} test
@@ -259,6 +266,7 @@ export function find(node, test) {
   for (const child of node.children) {
     if (child.type !== "element") continue;
     if (test(child)) return child;
+    if (child.name === "template") continue;
     const inner = find(child, test);
 
     if (inner) return inner;
