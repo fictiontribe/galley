@@ -198,6 +198,9 @@ text) and return data. Deterministic and unit-testable.
   and the site kit: the markup names, `mergeVariant` (plain objects merge
   deeply, anything else replaces) and `sectionHash` (FNV-1a 64 of the
   section's values at the paths a version overrides, its `writtenAgainst`).
+  Nothing inside a version is a section: the merge drops `_key` and
+  `_variants` at any depth of its `fields`, the hash leaves them out, and
+  validation applies no section rule there.
   `updateEntry`
   applies its ops with `applyEditsKeepingSectionKeys`
   (`content/edit/section-keys.ts`). Each op is judged on the file as it
@@ -213,8 +216,9 @@ text) and return data. Deterministic and unit-testable.
   `_key`s first. Validation flags a `_key` that is empty, not text, or
   repeated in the entry, and checks each section's versions
   (`content/validate/variants.ts`): their shape, at most five, one per
-  audience, only the section's own fields and never a number or a price, no
-  hidden first section, and a warning once the section changed under one.
+  audience, only the section's own fields and never a number or a price at
+  any depth, no hidden first section, and a warning once the section changed
+  under one.
 - **Config** — load, validate (zod) and merge `galley.config.json` over
   detection; produce `SiteModel`. Emit a JSON Schema for the config file.
 - **Documents** — split/join front matter (YAML `---`, TOML `+++`, JSON

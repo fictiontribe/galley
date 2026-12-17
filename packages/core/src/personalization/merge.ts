@@ -13,6 +13,18 @@ export function isIgnoredField(key: string, discriminator = "type"): boolean {
   return key === discriminator || key === "id" || key === "_key" || key === "_variants";
 }
 
+/** `value` without `_key` and `_variants` at any depth: nothing in a version is a section. */
+function withoutSectionKeys(value: JsonValue): JsonValue {
+  if (Array.isArray(value)) return value.map(withoutSectionKeys);
+  if (!isPlainObject(value)) return value;
+  // fromEntries defines each key, so a key named __proto__ stays a key.
+  return Object.fromEntries(
+    Object.entries(value)
+      .filter(([key]) => key !== "_key" && key !== "_variants")
+      .map(([key, item]) => [key, withoutSectionKeys(item)] as const),
+  );
+}
+
 /** `over` laid on `base`: where both hold a plain object they merge the same way; anything else in `over` replaces. */
 function laidOver(base: JsonObject, over: JsonObject): JsonObject {
   // A Map and fromEntries, so a key named __proto__ stays a key.
@@ -29,14 +41,18 @@ function laidOver(base: JsonObject, over: JsonObject): JsonObject {
 /**
  * The section as `variant`'s audience sees it. A version that changes only
  * `cta.label` still follows a later edit to the section's `cta.href`. The
- * discriminator, `id`, `_key` and `_variants` in `fields` are ignored; the
+ * discriminator, `id`, `_key` and `_variants` in `fields` are ignored, and
+ * so are `_key` and `_variants` at any depth inside it: nothing in a version
+ * is a section, so the sections nested in it have no keys of their own. The
  * result keeps the section's `_key` and never has `_variants`, so a
  * component that renders versions can't render them again. Neither input
  * is changed.
  */
 export function mergeVariant(section: JsonObject, variant: SectionVariant, discriminator = "type"): JsonObject {
   const own = Object.entries(section).filter(([key]) => key !== "_variants");
-  const changes = Object.entries(variant.fields ?? {}).filter(([key]) => !isIgnoredField(key, discriminator));
+  const changes = Object.entries(variant.fields ?? {})
+    .filter(([key]) => !isIgnoredField(key, discriminator))
+    .map(([key, value]) => [key, withoutSectionKeys(value)] as const);
 
   return laidOver(Object.fromEntries(own), Object.fromEntries(changes));
 }
