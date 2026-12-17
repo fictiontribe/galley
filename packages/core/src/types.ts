@@ -575,7 +575,7 @@ export interface Entry extends EntrySummary {
   raw: string;
   /** Content hash of `raw` — send back as `baseHash` to detect concurrent edits. */
   hash: string;
-  /** The collection's fields, plus any keys this entry carries that the schema lacks. */
+  /** The collection's fields as the editor shows them (no sections' `_key` or `_variants`), plus any keys this entry carries that the schema lacks. */
   fields: Field[];
   issues: ValidationIssue[];
 }
@@ -614,10 +614,14 @@ export type EditOp =
   /** Replace the whole file (source view). */
   | { op: "raw"; value: string };
 
+/** What a refusal was for, when code acts on it: "drops-variants", the edit would drop a section's other versions (its `_variants`). */
+export type EditRefusalKind = "drops-variants";
+
 export interface EditRefusal {
   index: number;
   op: EditOp;
   reason: string;
+  kind?: EditRefusalKind;
 }
 
 export interface EditResult {
@@ -1608,6 +1612,7 @@ export interface SiteSummary {
 }
 
 export interface SiteDetail extends SiteSummary {
+  /** The model as the editor shows it: section types without the `_key` and `_variants` a site may declare on them. */
   model: SiteModel;
   git: GitStatus;
   /** Whether a galley.config.json exists in the repo. */
@@ -2312,10 +2317,11 @@ export interface SiteService {
   // content
   listEntries(collectionId: string, query?: EntryQuery): Promise<EntryList>;
   readEntry(path: string): Promise<Entry>;
+  /** `allOrNothing`: when any op is refused, none is written. */
   updateEntry(
     path: string,
     ops: EditOp[],
-    options?: { baseHash?: string; origin?: ChangeOrigin; mode?: AgentMode }
+    options?: { baseHash?: string; origin?: ChangeOrigin; mode?: AgentMode; allOrNothing?: boolean }
   ): Promise<EditResult>;
   /**
    * `mode` is the assistant's or an AI tool's mode. Without one, a change by

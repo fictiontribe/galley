@@ -7,6 +7,7 @@
  * raw URLs, dates, numbers, booleans, enums, fenced code blocks) strictly
  * intact so Astro Zod schemas always validate.
  */
+import { isReservedSectionKey, SECTION_VARIANTS } from "../sections";
 import type { Entry, Field, FieldPath, JsonValue } from "../types";
 import { rewriteMarkdownLinks, rewriteUrlValue } from "./slugs";
 
@@ -146,7 +147,7 @@ function walkData(
           const blockDef = field.blocks?.find((b) => b.type === blockType);
 
           for (const [k, v] of Object.entries(item)) {
-            if (k === disc) continue;
+            if (k === disc || isReservedSectionKey(k)) continue;
             walkData(v, [...path, index, k], findFieldDef(blockDef?.fields, k), out, disc);
           }
         }
@@ -162,7 +163,7 @@ function walkData(
   }
 
   for (const [k, v] of Object.entries(value)) {
-    if (discriminatorKey && k === discriminatorKey) continue;
+    if ((discriminatorKey && k === discriminatorKey) || isReservedSectionKey(k)) continue;
     walkData(v, [...path, k], findFieldDef(field?.fields, k), out);
   }
 }
@@ -260,8 +261,9 @@ export function extractTranslatableSegments(entry: Pick<Entry, "data" | "body" |
   return { segments, bodyParts };
 }
 
-function cloneJson<T extends JsonValue>(value: T): T {
-  return JSON.parse(JSON.stringify(value)) as T;
+/** A copy of `data` without `_variants`: a page's versions are its own, never translated from another page's. */
+function withoutVersions(data: Record<string, JsonValue>): Record<string, JsonValue> {
+  return JSON.parse(JSON.stringify(data), (key, value: JsonValue) => (key === SECTION_VARIANTS ? undefined : value)) as Record<string, JsonValue>;
 }
 
 function setAtPath(root: Record<string, JsonValue>, path: FieldPath, value: JsonValue): void {
@@ -326,8 +328,9 @@ function rewriteDataUrls(value: JsonValue, keyName: string, field: Field | undef
 }
 
 /**
- * Applies translated segment strings onto a deep clone of the source entry's
- * data & body and rewrites internal links using the locale counterpart URL map.
+ * Applies translated segment strings onto a copy of the source entry's data
+ * (less its sections' versions, see withoutVersions) & body and rewrites
+ * internal links using the locale counterpart URL map.
  */
 export function applyTranslatedSegments(
   sourceEntry: Pick<Entry, "data" | "body" | "fields">,
@@ -336,7 +339,7 @@ export function applyTranslatedSegments(
   localizedSlug?: string
 ): { data: Record<string, JsonValue>; body: string | null } {
   const { segments, bodyParts } = extractTranslatableSegments(sourceEntry);
-  const nextData = cloneJson(sourceEntry.data as JsonValue) as Record<string, JsonValue>;
+  const nextData = withoutVersions(sourceEntry.data);
 
   for (const segment of segments) {
     if (segment.kind !== "field" || !segment.fieldPath) continue;

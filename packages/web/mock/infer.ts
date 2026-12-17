@@ -4,6 +4,7 @@
  * (including page-section `blocks` with real examples). Not the engine's
  * algorithm — just close enough for the UI to be built against.
  */
+import { withoutSectionKeys } from "@galley/core/sections";
 import type { BlockType, Field, FieldType, JsonValue } from "@galley/core/types";
 
 type Record_ = { [key: string]: JsonValue };
@@ -92,7 +93,9 @@ export function inferFields(records: Record_[]): Field[] {
   return order.map((key) => inferOne(key, values.get(key) ?? [], values.get(key)?.length ?? 0, records.length));
 }
 
-function inferBlocks(items: Record_[], discriminator: string): BlockType[] {
+/** A section's `_key` and `_variants` are Galley's own, never fields, as in the engine's inference. */
+function inferBlocks(sections: Record_[], discriminator: string): BlockType[] {
+  const items = sections.map((section) => withoutSectionKeys(section));
   const groups = new Map<string, Record_[]>();
   for (const item of items) {
     const type = item[discriminator] as string;

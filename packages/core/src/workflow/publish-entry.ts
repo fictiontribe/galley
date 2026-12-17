@@ -16,14 +16,15 @@
 import { createHash } from "node:crypto";
 import { formatForPath, parseDocument } from "../content/document/parse";
 import { applyEdits } from "../content/edit/apply";
-import { collectionForPath } from "../content/entries/paths";
+import { collectionForPath, slugForPath } from "../content/entries/paths";
 import { GalleyError } from "../errors";
 import { requireLevel, currentCaller } from "../install/caller";
 import { inSharedLanguage, speak } from "../messages/language";
 import { say } from "../messages/said";
+import { heldInTheWay } from "../schedules/held";
 import type { EntryOfRelease } from "../schedules/types";
 import { releasesOf, type SealedFile } from "../site/releases";
-import type { Collection, Field, JsonValue, SettingsService, SiteModel, SiteService, SiteVersionResult } from "../types";
+import type { ChangeSet, Collection, Field, HeldChange, JsonValue, SettingsService, SiteModel, SiteService, SiteVersionResult } from "../types";
 import { versionAuthor } from "../workspace/author";
 import type { VersionFile } from "../workspace/commit-version";
 import { refersTo, splitPending } from "./split";
@@ -64,7 +65,40 @@ function scheduled(): GalleyError {
   return new GalleyError("conflict", say({ id: "hvs1mi2e", defaultMessage: "This post is scheduled already. Publish it from its release, or unschedule it first." }));
 }
 
-export function changedSince(): GalleyError {
+/** What each version read lately held, file id by path, per open site: the last 100, so a refusal can say which file changed. */
+const lately = new WeakMap<SiteService, Map<string, Map<string, string | null>>>();
+const LATELY = 100;
+
+function remember(site: SiteService, id: VersionId, files: readonly SealedFile[]): void {
+  const seen = lately.get(site) ?? new Map<string, Map<string, string | null>>();
+
+  seen.delete(id);
+  seen.set(id, new Map(files.map((file) => [file.path, file.sealed])));
+  for (const old of seen.keys()) {
+    if (seen.size <= LATELY) break;
+    seen.delete(old);
+  }
+  lately.set(site, seen);
+}
+
+/**
+ * Refused because the post's version isn't `expect`, the one the person
+ * read. When that version was read here lately and only a media file the
+ * post uses differs, the sentence names that file; otherwise it says the
+ * post changed.
+ */
+export function changedSince(site: SiteService, expect: string, files: readonly SealedFile[]): GalleyError {
+  const before = lately.get(site)?.get(expect);
+  const [post, ...media] = files;
+
+  if (before && post && before.get(post.path) === post.sealed) {
+    const changed = media.find((file) => before.get(file.path) !== file.sealed)?.path ?? [...before.keys()].find((path) => !files.some((file) => file.path === path));
+
+    if (changed !== undefined) {
+      // i18n: Publishing or scheduling one post was refused because a media file it uses changed after the person opened the post. {name} is the file's name, such as roof.png.
+      return new GalleyError("conflict", say({ id: "lhj3t4fx", defaultMessage: "{name}, which this post uses, changed while you were looking at it. Look at the post again, then publish." }, { name: changed.slice(changed.lastIndexOf("/") + 1) }));
+    }
+  }
   // i18n: Publishing or scheduling one post was refused because it changed after the person opened it.
   return new GalleyError("conflict", say({ id: "xflxcrsh", defaultMessage: "This post changed while you were looking at it. Look at it again, then publish." }));
 }
@@ -77,6 +111,22 @@ function usesDeleted(file: string): GalleyError {
 function linksToUnpublished(title: string, collection: string): GalleyError {
   // i18n: Publishing one post was refused because a field links to an entry that isn't live. {title} is that entry's title, {collection} its collection's name, such as Authors.
   return new GalleyError("invalid", say({ id: "g8e5qx59", defaultMessage: "It links to “{title}” in {collection}, which isn't published yet. Publish that first." }, { title, collection }));
+}
+
+function stillLinked(titles: readonly string[]): GalleyError {
+  // i18n: Publishing the deletion of an entry was refused because entries on the live site still link to it. {titles} lists their titles, each in quotes, joined by commas; {count} is how many.
+  return new GalleyError(
+    "invalid",
+    say(
+      { id: "tw3r9u6i", defaultMessage: "It can't be deleted yet: {titles} {count, plural, =1 {still links} other {still link}} to it on the live site. Publish {count, plural, =1 {it} other {them}} without the link first." },
+      { titles: titles.join(", "), count: titles.length }
+    )
+  );
+}
+
+function markedOff(field: string): GalleyError {
+  // i18n: Publishing one post was refused because a field that keeps it off the site is on, and that field may not mean draft. {field} is the field's name in the post, such as private or hidden.
+  return new GalleyError("invalid", say({ id: "8xsa1tz2", defaultMessage: "This post is marked {field}. Turn that off first, then publish." }, { field }));
 }
 
 function draftStuck(field: string): GalleyError {
@@ -122,26 +172,60 @@ export function idOf(files: readonly SealedFile[]): VersionId {
   return versionIdOf(bytes);
 }
 
-/** The post waiting in Proof: its title and the paths of its version, its own file first. Refused when nothing in it waits, or when a release holds it. */
-export async function pendingPost(site: SiteService, entry: EntryKey): Promise<{ title: string; summary: string; paths: string[] }> {
+/** A post waiting in Proof, as publishing or scheduling it reads it. */
+export interface PendingPost {
+  title: string;
+  summary: string;
+  /** The paths of its version, its own file first. */
+  paths: string[];
+  /** Files its text uses that a scheduled release holds, so they aren't in its version. */
+  held: HeldChange[];
+}
+
+/** The post waiting in Proof. Refused when nothing in it waits, or when a release holds it. */
+export async function pendingPost(site: SiteService, entry: EntryKey): Promise<PendingPost> {
   const [changes, model] = await Promise.all([site.changes(), site.model()]);
   const post = (await splitPending(changes, model, (path) => textOf(site, path))).posts.get(entry);
 
   if (post === undefined) throw notWaiting();
   if (post.file.kind === "held") throw scheduled();
-  return { title: post.file.change.title ?? entry, summary: post.file.change.summary, paths: [entry, ...post.uses.map((file) => file.path)] };
+  const text = post.file.change.status === "deleted" ? null : await textOf(site, entry);
+  const held = text === null ? [] : (changes.held ?? []).filter((file) => collectionForPath(model, file.path)?.kind !== "entries" && refersTo(model, entry, text, file.path));
+
+  return { title: post.file.change.title ?? entry, summary: post.file.change.summary, paths: [entry, ...post.uses.map((file) => file.path)], held };
+}
+
+async function versionOfPost(site: SiteService, entry: EntryKey, post: PendingPost): Promise<EntryVersion> {
+  const files = await releasesOf(site).seal(post.paths, async (sealed) => sealed);
+  const id = idOf(files);
+
+  remember(site, id, files);
+  return { entry, id, title: post.title, files };
 }
 
 /** The post's version as it is now. Refused when nothing in it waits, or when a release holds it. */
 export async function readEntryVersion(site: SiteService, entry: EntryKey): Promise<EntryVersion> {
-  const post = await pendingPost(site, entry);
-  const files = await releasesOf(site).seal(post.paths, async (sealed) => sealed);
+  return versionOfPost(site, entry, await pendingPost(site, entry));
+}
 
-  return { entry, id: idOf(files), title: post.title, files };
+/** Refused, naming when the release goes live, as publishing any file a release holds is: the post would go live without that file. */
+function usesHeld(held: readonly HeldChange[]): GalleyError {
+  const holders = new Map(held.map((file) => [file.path, { id: file.releaseId, state: "scheduled" as const, scheduledAt: file.scheduledAt, ...(file.timezone ? { timezone: file.timezone } : {}), files: [] }]));
+
+  return new GalleyError("conflict", heldInTheWay("publish", held.map((file) => file.path), holders));
 }
 
 export function sha256Of(bytes: Uint8Array): string {
   return createHash("sha256").update(bytes).digest("hex");
+}
+
+/** The slug a reference holds: a string, or an object with an `id` or a `slug`. */
+function slugIn(value: JsonValue): string | null {
+  if (typeof value === "string") return value;
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+  const named = value.id ?? value.slug;
+
+  return typeof named === "string" ? named : null;
 }
 
 /** Each slug a reference field holds, with the collection it points into, read through lists, objects and blocks. */
@@ -149,7 +233,9 @@ function referencesIn(fields: readonly Field[], data: { [key: string]: JsonValue
   const found: Array<{ collection: string; slug: string }> = [];
   const visit = (field: Field, value: JsonValue | undefined): void => {
     if (value === undefined || value === null) return;
-    if (field.type === "reference" && field.collection && typeof value === "string") found.push({ collection: field.collection, slug: value });
+    const slug = field.type === "reference" ? slugIn(value) : null;
+
+    if (field.type === "reference" && field.collection && slug !== null) found.push({ collection: field.collection, slug });
     else if (field.type === "list" && field.of && Array.isArray(value)) for (const item of value) visit(field.of, item);
     else if (field.type === "object" && field.fields && typeof value === "object" && !Array.isArray(value)) for (const inner of field.fields) visit(inner, value[inner.key]);
     else if (field.type === "blocks" && Array.isArray(value)) {
@@ -166,13 +252,34 @@ function referencesIn(fields: readonly Field[], data: { [key: string]: JsonValue
   return found;
 }
 
+/** Names a draft field is guessed from that may mean something else: an owner can keep a post hidden or private on purpose. */
+const GUESSED = new Set(["unpublished", "hidden", "private"]);
+
+/**
+ * The collection's draft field when it means draft: one called `draft`, one
+ * the site's settings name, or one the site's framework declares under a
+ * name that isn't guessed. Null for a field only guessed from a name like
+ * `hidden`, which publishing never turns off.
+ */
+async function draftFieldOf(site: SiteService, collection: Collection): Promise<string | null> {
+  const field = collection.draftField;
+
+  if (!field) return null;
+  if (field === "draft" || !GUESSED.has(field)) return field;
+  const config = await site.readConfig().catch(() => null);
+
+  return config?.collections?.some((item) => item.id === collection.id && item.draftField === field) ? field : null;
+}
+
 /** Whether the entry at `path` is live: in the last commit, and not marked draft there. */
 async function liveAtHead(site: SiteService, collection: Collection, path: string): Promise<boolean> {
   const head = await site.readBase(path);
 
   if (head === null) return false;
-  if (!collection.draftField) return true;
-  return parseDocument(Buffer.from(head).toString("utf8"), formatForPath(path) ?? collection.format).data[collection.draftField] !== true;
+  const field = await draftFieldOf(site, collection);
+
+  if (field === null) return true;
+  return parseDocument(Buffer.from(head).toString("utf8"), formatForPath(path) ?? collection.format).data[field] !== true;
 }
 
 async function refuseUnpublishedLinks(site: SiteService, model: SiteModel, collection: Collection, data: { [key: string]: JsonValue }): Promise<void> {
@@ -184,15 +291,23 @@ async function refuseUnpublishedLinks(site: SiteService, model: SiteModel, colle
     // A data collection is one file of the site's, published with the site.
     if (!target || target.kind !== "entries") continue;
     if (!listed.has(id)) listed.set(id, (await site.listEntries(id)).items);
-    const found = listed.get(id)?.find((item) => item.slug === slug);
+    const items = listed.get(id) ?? [];
+    const wanted = slug.toLowerCase();
+    let found = items.find((item) => item.slug.toLowerCase() === wanted);
 
+    // A front-matter `slug` names the entry too, as the site's framework reads it.
+    for (const item of found === undefined ? items : []) {
+      if (slugsOf(target, item.path, await dataAtHead(site, target, item.path)).has(wanted)) {
+        found = item;
+        break;
+      }
+    }
     if (found === undefined || !(await liveAtHead(site, target, found.path))) throw linksToUnpublished(found?.title ?? slug, target.label);
   }
 }
 
-/** The post's text with its draft field turned off, when its collection has one and it is on. */
-function withoutDraft(collection: Collection, path: string, text: string): string {
-  const field = collection.draftField;
+/** The post's text with its draft field turned off, when it has one that means draft (`draftFieldOf`) and it is on. */
+function withoutDraft(collection: Collection, field: string | null, path: string, text: string): string {
   const format = formatForPath(path) ?? collection.format;
 
   if (!field || parseDocument(text, format).data[field] !== true) return text;
@@ -202,24 +317,107 @@ function withoutDraft(collection: Collection, path: string, text: string): strin
   return result.content;
 }
 
+/** Whether any reference field among `fields`, at any depth, points into the collection `id`. */
+function refersInto(fields: readonly Field[], id: string): boolean {
+  return fields.some(
+    (field) =>
+      (field.type === "reference" && field.collection === id) ||
+      (field.of !== undefined && refersInto([field.of], id)) ||
+      refersInto(field.fields ?? [], id) ||
+      (field.blocks ?? []).some((block) => refersInto(block.fields, id))
+  );
+}
+
+/** The slugs a reference to the entry at `path` can hold: the one its path gives, and a front-matter `slug`, lowercased. */
+function slugsOf(collection: Collection, path: string, data: { [key: string]: JsonValue } | null): Set<string> {
+  const slugs = new Set([slugForPath(collection, path).toLowerCase()]);
+  const own = data?.slug;
+
+  if (typeof own === "string" && own.trim() !== "") slugs.add(own.trim().toLowerCase());
+  return slugs;
+}
+
+/** The parsed data of the entry at `path` in the last commit; null when it isn't there. */
+async function dataAtHead(site: SiteService, collection: Collection, path: string): Promise<{ [key: string]: JsonValue } | null> {
+  const head = await site.readBase(path);
+
+  return head === null ? null : parseDocument(Buffer.from(head).toString("utf8"), formatForPath(path) ?? collection.format).data;
+}
+
+/** Refuses the deletion of an entry while an entry live on the site links to it, naming those entries. */
+async function refuseLinkedDeletion(site: SiteService, model: SiteModel, changes: ChangeSet, target: Collection, path: string): Promise<void> {
+  const slugs = slugsOf(target, path, await dataAtHead(site, target, path));
+  const titles: string[] = [];
+
+  for (const collection of model.collections) {
+    if (collection.kind !== "entries" || !refersInto(collection.fields, target.id)) continue;
+    const listed = (await site.listEntries(collection.id)).items.map((item) => ({ path: item.path, title: item.title }));
+    // An entry deleted here is still live until its deletion is published.
+    const gone = changes.files.filter((change) => change.status === "deleted" && collectionForPath(model, change.path)?.id === collection.id);
+    const draft = await draftFieldOf(site, collection);
+
+    for (const entry of [...listed, ...gone.map((change) => ({ path: change.path, title: change.title ?? change.path }))]) {
+      if (entry.path === path) continue;
+      const data = await dataAtHead(site, collection, entry.path);
+
+      if (data === null || (draft !== null && data[draft] === true)) continue;
+      if (referencesIn(collection.fields, data).some((ref) => ref.collection === target.id && slugs.has(ref.slug.toLowerCase()))) titles.push(`“${entry.title}”`);
+    }
+  }
+  if (titles.length > 0) throw stillLinked(titles);
+}
+
 /**
  * The post's file as it goes live: its draft field off. Refused with a
- * sentence when it links to an entry that isn't live, or uses a media file
- * deleted here. A deletion goes as it is.
+ * sentence when it links to an entry that isn't live, uses a media file
+ * deleted here, or is marked with a field that keeps it off the site and
+ * may not mean draft, such as `private`. A deletion goes as it is, refused
+ * while an entry live on the site links to it.
  */
 export async function goingLive(site: SiteService, post: VersionFile): Promise<VersionFile> {
-  if ("deleted" in post) return post;
   const [model, changes] = await Promise.all([site.model(), site.changes()]);
   const collection = collectionForPath(model, post.path);
 
   if (!collection || collection.kind !== "entries") throw notWaiting();
+  if ("deleted" in post) {
+    await refuseLinkedDeletion(site, model, changes, collection, post.path);
+    return post;
+  }
   const text = Buffer.from(post.bytes).toString("utf8");
 
   for (const change of changes.files) {
     if (change.status === "deleted" && change.kind === "media" && refersTo(model, post.path, text, change.path)) throw usesDeleted(change.path);
   }
-  await refuseUnpublishedLinks(site, model, collection, parseDocument(text, formatForPath(post.path) ?? collection.format).data);
-  return { path: post.path, base: post.base, bytes: Buffer.from(withoutDraft(collection, post.path, text)) };
+  const data = parseDocument(text, formatForPath(post.path) ?? collection.format).data;
+  const draft = await draftFieldOf(site, collection);
+
+  if (collection.draftField && draft === null && data[collection.draftField] === true) throw markedOff(collection.draftField);
+  await refuseUnpublishedLinks(site, model, collection, data);
+  return { path: post.path, base: post.base, bytes: Buffer.from(withoutDraft(collection, draft, post.path, text)) };
+}
+
+/**
+ * An entry release's own file as it went live, its draft field off, for
+ * telling whether a release a stop cut short is live: `sealed` is that
+ * file's id. The file as it was scheduled when nothing in it changes.
+ */
+export async function asWentLive<File extends { path: string; status: string; contentBase64?: string; sealed?: string | null }>(site: SiteService, file: File): Promise<File> {
+  if (file.status === "deleted" || file.contentBase64 === undefined) return file;
+  const collection = collectionForPath(await site.model(), file.path);
+
+  if (!collection || collection.kind !== "entries") return file;
+  const text = Buffer.from(file.contentBase64, "base64").toString("utf8");
+  let live: string;
+
+  try {
+    live = withoutDraft(collection, await draftFieldOf(site, collection), file.path, text);
+  } catch {
+    return file;
+  }
+  if (live === text) return file;
+  const sealed = await releasesOf(site).files((files) => files.idOf(file.path, Buffer.from(live)));
+
+  return { ...file, sealed };
 }
 
 /**
@@ -259,13 +457,16 @@ export async function entryReleaseFiles(site: SiteService, entry: EntryOfRelease
 export async function draftOffInWorkingCopy(site: SiteService, path: string): Promise<void> {
   const collection = collectionForPath(await site.model(), path);
 
-  if (!collection?.draftField || collection.kind !== "entries") return;
+  if (!collection || collection.kind !== "entries") return;
+  const field = await draftFieldOf(site, collection);
+
+  if (field === null) return;
   await releasesOf(site).files(async (files) => {
     const bytes = await files.read(path);
 
     if (bytes === null) return;
     const text = Buffer.from(bytes).toString("utf8");
-    const next = withoutDraft(collection, path, text);
+    const next = withoutDraft(collection, field, path, text);
 
     if (next !== text) await files.putBack(path, Buffer.from(next));
   });
@@ -278,9 +479,12 @@ export function versionFileOf(file: SealedFile): VersionFile {
 /** Puts the post live as `expect` names it. Refused, changing nothing, when it changed since or can't go live as it is. */
 export async function publishEntry(site: SiteService, input: PublishEntryInput, deps: PublishEntryDeps = {}): Promise<SiteVersionResult> {
   requireLevel("publish");
-  const version = await readEntryVersion(site, input.entry);
+  const pending = await pendingPost(site, input.entry);
 
-  if (version.id !== input.expect) throw changedSince();
+  if (pending.held.length > 0) throw usesHeld(pending.held);
+  const version = await versionOfPost(site, input.entry, pending);
+
+  if (version.id !== input.expect) throw changedSince(site, input.expect, version.files);
   const [post, ...media] = version.files.map(versionFileOf);
 
   if (post === undefined) throw notWaiting();
@@ -291,8 +495,9 @@ export async function publishEntry(site: SiteService, input: PublishEntryInput, 
   const at = parseIsoTime((deps.now?.() ?? new Date()).toISOString());
 
   // The post is live already: what follows can't fail the publish.
-  if (result.ok && !result.sentForReview) await draftOffInWorkingCopy(site, input.entry).catch(() => undefined);
-  if (result.ok && !result.unchanged && !result.sentForReview && deps.workflow && person !== null && at !== null) {
+  if (result.ok && !result.sentForReview && !("deleted" in post)) await draftOffInWorkingCopy(site, input.entry).catch(() => undefined);
+  // A deletion takes the post off the site: there is no version of it to have published.
+  if (result.ok && !result.unchanged && !result.sentForReview && !("deleted" in post) && deps.workflow && person !== null && at !== null) {
     await deps.workflow
       .update(site.id, input.entry, (current) => ({
         ...(current ?? { entry: input.entry, clientApprovals: [], pendingAuthors: [] }),

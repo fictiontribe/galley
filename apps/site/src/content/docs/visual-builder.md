@@ -67,6 +67,15 @@ A selected section's **options** are its short, closed choices: `select` fields 
 
 How it works underneath — the overlay protocol, the drag, the edit queue: [`docs/visual-builder.md`]({repository}/blob/main/docs/visual-builder.md).
 
+## Two keys are reserved on a section
+
+On any site, `_key` and `_variants` on a section belong to Galley. Don't use them as field names.
+
+- `_key` is a stable id for the section, unique within its list. Galley writes one only when a section needs it, so many sections have none. It keeps the `_key` when the section is moved or rewritten, and gives a copy its own.
+- `_variants` holds other versions of the section, which a host can choose between. Its format will be documented when Galley writes it.
+
+The form, search, translation and the SEO checks never take either for the page's content. The SEO checks still look at the images and links in a section's other versions, since a visitor may see them. A page where two sections of one list share a `_key`, or where a section has `_variants` and no `_key`, is flagged, so you can fix it in the file.
+
 ## Every section must draw when it is new
 
 People add sections on the page, so each section's component must draw with its fields empty — a blank heading, no picture, no video. A new section's words start blank; a required picture, video or file starts with the one a section of the same type already uses (or the `examples` your config or zod's `.meta({ examples })` declares), and stays blank when there is none. If the component throws, the whole page stops drawing: Galley says **This page couldn't be drawn**, names the change it began with and offers **Undo**, with the framework's first line under **Technical details** — but the person can't see their page until they take the section back out.

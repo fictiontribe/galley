@@ -27,6 +27,15 @@ describe("what the overlay is told about the page's sections", () => {
     expect(evidence.images).toEqual(["/images/a.png"]);
   });
 
+  it("takes no evidence from a section's _key or its other versions", () => {
+    const evidence = sectionEvidence(
+      { type: "hero", _key: "about-hero", heading: "Hello there", _variants: [{ when: "returning", heading: "Welcome back", image: "/images/b.png" }] },
+      HERO,
+      "type",
+    );
+    expect(evidence).toEqual({ texts: ["Hello there"], images: [] });
+  });
+
   it("keeps evidence distinct: strings two sections share can't tell them apart", () => {
     const lists = sectionLists([SECTIONS], {
       sections: [

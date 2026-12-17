@@ -2,7 +2,9 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { PRODUCT } from "../../src/brand";
+import { withCaller } from "../../src/install/caller";
 import { publishEntry, readEntryVersion } from "../../src/workflow/publish-entry";
+import type { WorkflowStore } from "../../src/workflow/store";
 import { parseEntryKey, type EntryKey } from "../../src/workflow/types";
 import { cleanupAll, disposeAll, makeSite, openSite, pngHeader, POST, sh } from "../site/helpers";
 
@@ -37,6 +39,29 @@ function post(more: { author?: string; image?: string; draft?: boolean; body?: s
     more.body ?? "The slates came off in a day.",
     "",
   ].join("\n");
+}
+
+const ANA = "src/content/authors/ana-ruiz.md";
+
+/**
+ * The starter with a `hidden` field on every author, which Galley guesses is
+ * the authors' draft field, and a live author, Ana, marked hidden. `config`
+ * is added to the authors' settings in galley.config.json.
+ */
+function withHiddenAuthors(root: string, config: Record<string, string> = {}): string {
+  for (const name of ["ines-ferreira", "nell-okafor", "tomas-reyes"]) {
+    const path = join(root, `src/content/authors/${name}.md`);
+
+    writeFileSync(path, readFileSync(path, "utf8").replace(/^---\n/, "---\nhidden: false\n"));
+  }
+  write(root, ANA, "---\nname: Ana Ruiz\nrole: Site lead\nbio: Ana runs the site visits.\nhidden: true\n---\n");
+  const settings = JSON.parse(readFileSync(join(root, "galley.config.json"), "utf8")) as { collections: Array<Record<string, unknown>> };
+
+  settings.collections = settings.collections.map((collection) => (collection.id === "authors" ? { ...collection, ...config } : collection));
+  writeFileSync(join(root, "galley.config.json"), `${JSON.stringify(settings, null, 2)}\n`);
+  sh(root, "add", "-A");
+  sh(root, "commit", "-q", "-m", "Authors");
+  return root;
 }
 
 const committed = (root: string) => sh(root, "show", "--name-only", "--format=", "HEAD").split("\n").filter(Boolean).sort();
@@ -104,6 +129,35 @@ describe("publishing one post", () => {
     expect(sh(root, "rev-parse", "HEAD")).toBe(head);
   });
 
+  it("finds a linked author whatever the case of the link, and by the slug in its front matter", async () => {
+    const root = makeSite();
+
+    write(root, "src/content/authors/ana.md", "---\nname: Ana Ruiz\nrole: Site lead\nbio: Ana runs the site visits.\nslug: ana-ruiz\n---\n");
+    sh(root, "add", "-A");
+    sh(root, "commit", "-q", "-m", "Ana");
+    const { site } = await openSite(root);
+
+    for (const author of ["Tomas-Reyes", "ana-ruiz"]) {
+      write(root, ROOF, post({ author, body: `By ${author}.` }));
+      const version = await readEntryVersion(site, key(ROOF));
+
+      expect(await publishEntry(site, { entry: key(ROOF), expect: version.id }), author).toMatchObject({ ok: true });
+    }
+  });
+
+  it("refuses a post whose link to an unpublished author is written as an object", async () => {
+    const root = makeSite();
+    const { site } = await openSite(root);
+
+    write(root, "src/content/authors/ana-ruiz.md", "---\nname: Ana Ruiz\nbio: Ana runs the site visits.\n---\n");
+    write(root, ROOF, post({ author: "{ id: ana-ruiz }" }));
+    const version = await readEntryVersion(site, key(ROOF));
+
+    await expect(publishEntry(site, { entry: key(ROOF), expect: version.id })).rejects.toMatchObject({
+      message: "It links to “Ana Ruiz” in Authors, which isn't published yet. Publish that first.",
+    });
+  });
+
   it("refuses a post that uses an image deleted here", async () => {
     const root = makeSite();
     const { site } = await openSite(root);
@@ -127,8 +181,89 @@ describe("publishing one post", () => {
     const version = await readEntryVersion(site, key(ROOF));
 
     write(root, ROOF, post({ body: "Changed while you read it." }));
-    await expect(publishEntry(site, { entry: key(ROOF), expect: version.id })).rejects.toMatchObject({ code: "conflict", status: 409 });
+    await expect(publishEntry(site, { entry: key(ROOF), expect: version.id })).rejects.toMatchObject({
+      code: "conflict",
+      status: 409,
+      message: "This post changed while you were looking at it. Look at it again, then publish.",
+    });
     expect(sh(root, "rev-parse", "HEAD")).toBe(head);
+  });
+
+  it("names the image when only an image the post uses changed since the person looked", async () => {
+    const root = makeSite();
+    const { site } = await openSite(root);
+
+    write(root, ROOF, post({ image: "/images/blog/new-roof.png" }));
+    write(root, "public/images/blog/new-roof.png", pngHeader(4, 3));
+    const version = await readEntryVersion(site, key(ROOF));
+
+    write(root, "public/images/blog/new-roof.png", pngHeader(8, 6));
+    await expect(publishEntry(site, { entry: key(ROOF), expect: version.id })).rejects.toMatchObject({
+      code: "conflict",
+      message: "new-roof.png, which this post uses, changed while you were looking at it. Look at the post again, then publish.",
+    });
+  });
+
+  it("doesn't count an author marked hidden as unpublished, since hidden may not mean draft", async () => {
+    const root = withHiddenAuthors(makeSite());
+    const { site } = await openSite(root);
+
+    expect((await site.model()).collections.find((collection) => collection.id === "authors")?.draftField).toBe("hidden");
+    write(root, ROOF, post({ author: "ana-ruiz" }));
+    const version = await readEntryVersion(site, key(ROOF));
+
+    expect(await publishEntry(site, { entry: key(ROOF), expect: version.id })).toMatchObject({ ok: true });
+    expect(committed(root)).toEqual([ROOF]);
+  });
+
+  it("refuses an entry marked hidden, naming the field, unless the site's settings make it the draft field", async () => {
+    const root = withHiddenAuthors(makeSite());
+    const { site } = await openSite(root);
+    const head = sh(root, "rev-parse", "HEAD");
+
+    write(root, ANA, `${readFileSync(join(root, ANA), "utf8")}\nAna joined in 2024.\n`);
+    const version = await readEntryVersion(site, key(ANA));
+
+    await expect(publishEntry(site, { entry: key(ANA), expect: version.id })).rejects.toMatchObject({
+      code: "invalid",
+      message: "This post is marked hidden. Turn that off first, then publish.",
+    });
+    expect(sh(root, "rev-parse", "HEAD")).toBe(head);
+
+    const configured = withHiddenAuthors(makeSite(), { draftField: "hidden" });
+    const other = (await openSite(configured)).site;
+
+    write(configured, ANA, `${readFileSync(join(configured, ANA), "utf8")}\nAna joined in 2024.\n`);
+    await publishEntry(other, { entry: key(ANA), expect: (await readEntryVersion(other, key(ANA))).id });
+    expect(sh(configured, "show", `HEAD:${ANA}`)).toContain("hidden: false");
+  });
+
+  it("refuses to delete an author live posts link to, naming them, and records no publish for a deletion", async () => {
+    const root = makeSite();
+    const { site } = await openSite(root);
+    const head = sh(root, "rev-parse", "HEAD");
+    const tomas = "src/content/authors/tomas-reyes.md";
+    const nell = "src/content/authors/nell-okafor.md";
+    const updates: unknown[] = [];
+    const workflow = { update: async (...args: unknown[]) => (updates.push(args), null) } as unknown as WorkflowStore;
+    const editor = { accountId: "ed-1", role: "editor" } as const;
+
+    rmSync(join(root, tomas));
+    await expect(withCaller(editor, async () => publishEntry(site, { entry: key(tomas), expect: (await readEntryVersion(site, key(tomas))).id }, { workflow }))).rejects.toMatchObject({
+      code: "invalid",
+      message: expect.stringMatching(/^It can't be deleted yet: “.+”, “.+” still link to it on the live site\. Publish them without the link first\.$/),
+    });
+    expect(sh(root, "rev-parse", "HEAD")).toBe(head);
+
+    // Its one post no longer names Nell, so her deletion goes live.
+    write(root, "src/content/blog/kitchen-extension-questions.md", readFileSync(join(root, "src/content/blog/kitchen-extension-questions.md"), "utf8").replace("author: nell-okafor", "author: tomas-reyes"));
+    sh(root, "commit", "-q", "-am", "Tomas writes it");
+    rmSync(join(root, nell));
+    const result = await withCaller(editor, async () => publishEntry(site, { entry: key(nell), expect: (await readEntryVersion(site, key(nell))).id }, { workflow }));
+
+    expect(result).toMatchObject({ ok: true });
+    expect(committed(root)).toEqual([nell]);
+    expect(updates).toEqual([]);
   });
 
   it("refuses a post with nothing waiting", async () => {

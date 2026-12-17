@@ -132,6 +132,7 @@ class Index implements ContentIndex {
 
     for (const record of this.files.values()) {
       for (const string of record.strings) {
+        if (string.variant) continue;
         const key = folded ? string.key.toLowerCase() : string.key;
         const list = map.get(key);
 

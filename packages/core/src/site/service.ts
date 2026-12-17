@@ -34,7 +34,9 @@ import {
   updateConfigText,
   validateConfig,
 } from "../content/index";
+import { applyEditsKeepingSectionKeys, unrepeated } from "../content/edit/section-keys";
 import { listCollectionFiles } from "../content/entries/files";
+import { modelForEditor } from "../content/schema/editor";
 import type { ContentIndex, ValidationContext } from "../content/index";
 import { GalleyError, saidOf } from "../errors";
 import type {
@@ -1095,7 +1097,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
         ...summary,
         // gitStatus refreshed the status cache; count from it.
         pendingChanges: waiting(),
-        model,
+        model: modelForEditor(model),
         git,
         hasConfig,
         preview: preview?.status() ?? { state: "idle", url: null, baselineUrl: null, baselineSource: null, log: [] },
@@ -1188,11 +1190,11 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
           if (reason) refused.push({ index, op, reason });
           else kept.push({ index, op });
         });
-        const result = applyEdits(raw, format, kept.map((item) => item.op));
+        const result = applyEditsKeepingSectionKeys(raw, format, kept.map((item) => item.op));
 
         for (const refusal of result.refused) refused.push({ ...refusal, index: kept[refusal.index]!.index });
         refused.sort((a, b) => a.index - b.index);
-        if (result.applied === 0 || result.content === raw) {
+        if (result.applied === 0 || result.content === raw || (options.allOrNothing && refused.length > 0)) {
           return { entry: await entryFromText(target.path, raw), applied: 0, refused };
         }
         // Every rule a write answers to when it is held below build level, on the name and the real path (heldWriteRefusal).
@@ -1239,7 +1241,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
       if (collectionForPath(model, path)?.id !== collection.id) {
         throw new GalleyError("invalid", say({ id: "lcckr4ir", defaultMessage: "That address can't be used for a {singular}. Use plain words without slashes." }, { singular: collection.singular }), path);
       }
-      const text = input.template !== undefined ? await fromTemplate(collection, path, input) : serializeEntry(collection, input.data ?? {}, input.body);
+      const text = input.template !== undefined ? await fromTemplate(collection, path, input) : serializeEntry(collection, unrepeated(input.data ?? {}), input.body);
       const codeRefusal = heldWriteRefusal({ path, collection, before: null, after: text, write: { origin: options.origin ?? "user", ...(options.mode ? { mode: options.mode } : {}) } });
 
       if (codeRefusal) throw new GalleyError("forbidden", codeRefusal, path);

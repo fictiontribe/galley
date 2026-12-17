@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createScheduleService, createScheduleStore, heldIn } from "../../src/schedules";
 import { createEventBus } from "../../src/site";
 import { openSiteService } from "../../src/site/service";
-import { readEntryVersion } from "../../src/workflow/publish-entry";
+import { publishEntry, readEntryVersion } from "../../src/workflow/publish-entry";
 import { parseEntryKey, type EntryKey } from "../../src/workflow/types";
 
 const starter = fileURLToPath(new URL("../../../../starters/astro-starter", import.meta.url));
@@ -104,6 +104,31 @@ describe("scheduling one post", () => {
     expect(readFileSync(join(root, ROOF), "utf8")).toBe(later);
   });
 
+  it("settles a release a stop cut short as published when its post went live with the draft field off", async () => {
+    const { home, site, write } = await makeSite();
+
+    write(ROOF, post("As scheduled."));
+    write(IMAGE, Buffer.from("a png, more or less"));
+    const schedules = createScheduleService({ home, now: () => new Date(DAY) });
+    const release = await schedules.createEntry(site, { entry: ROOF, expect: (await readEntryVersion(site, key(ROOF))).id, scheduledAt: LATER });
+
+    await schedules.runDueForSite(site, new Date("2026-12-02T09:01:00.000Z"));
+    // As a stop right after the version went live leaves it: still publishing, its version not noted, and no process holding it.
+    const list = join(home, "state", "site-entry", "releases.json");
+    const stored = JSON.parse(readFileSync(list, "utf8")) as { schedules: Array<Record<string, unknown>> };
+
+    for (const item of stored.schedules) {
+      item.state = "publishing";
+      delete item.commit;
+      delete item.publishedAt;
+      delete item.claimedBy;
+    }
+    writeFileSync(list, JSON.stringify(stored));
+    await createScheduleService({ home, now: () => new Date("2026-12-02T09:02:00.000Z") }).runDueForSite(site);
+
+    expect(await schedules.list(site)).toMatchObject([{ id: release.id, state: "published", commit: expect.stringMatching(/^[0-9a-f]{40}$/) }]);
+  });
+
   it("fails the release in a sentence when its image changed after it was scheduled, and publishes nothing", async () => {
     const { home, site, git, write } = await makeSite();
 
@@ -124,6 +149,29 @@ describe("scheduling one post", () => {
       error: `${IMAGE} changed or was removed after this post was scheduled, so the post wasn't published. Put the file back as it was, or unschedule the post and schedule it again.`,
     });
     expect(git("rev-parse", "HEAD")).toBe(head);
+  });
+
+  it("refuses to publish or schedule a post whose new image another release holds, saying when that release goes live", async () => {
+    const { home, site, git, write } = await makeSite();
+
+    write(ROOF, post("Uses the scheduled image."));
+    write(IMAGE, Buffer.from("a png, more or less"));
+    const schedules = createScheduleService({ home, now: () => new Date(DAY) });
+
+    await schedules.create(site, { paths: [IMAGE], scheduledAt: LATER, timezone: "Europe/London" });
+    const head = git("rev-parse", "HEAD");
+    const version = await readEntryVersion(site, key(ROOF));
+
+    await expect(publishEntry(site, { entry: key(ROOF), expect: version.id })).rejects.toMatchObject({
+      code: "conflict",
+      message: expect.stringMatching(/^new-roof\.png is scheduled to go live .+, so nothing was published\. Use Publish now on the scheduled release, or unschedule it first\.$/),
+    });
+    await expect(schedules.createEntry(site, { entry: ROOF, expect: version.id, scheduledAt: LATER })).rejects.toMatchObject({
+      code: "conflict",
+      message: expect.stringMatching(/^new-roof\.png is already in a release scheduled for .+\. Unschedule that release first, or publish it now\.$/),
+    });
+    expect(git("rev-parse", "HEAD")).toBe(head);
+    expect((await schedules.list(site)).length).toBe(1);
   });
 
   it("refuses a version the person wasn't looking at, and saves nothing", async () => {

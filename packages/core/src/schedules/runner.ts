@@ -30,7 +30,7 @@ import { adoptReleases, bytesOf } from "./upgrade";
 import { setupScheduleWorkflow } from "./workflow";
 import { english, say, type Said } from "../messages/said";
 import { inSharedLanguage, speak } from "../messages/language";
-import { changedSince, draftOffInWorkingCopy, entryReleaseFiles, idOf, needsDirectPublish, pendingPost, publishMessage, sha256Of } from "../workflow/publish-entry";
+import { asWentLive, changedSince, draftOffInWorkingCopy, entryReleaseFiles, idOf, needsDirectPublish, pendingPost, publishMessage, sha256Of } from "../workflow/publish-entry";
 import { parseEntryKey } from "../workflow/types";
 
 /**
@@ -342,8 +342,9 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
     const settled: ScheduledRelease[] = [];
 
     for (const item of (await store.list(siteId)).filter(orphaned)) {
-      // A publish that went through just before the stop, its version not noted yet.
-      const live = !item.commit && site ? await releasesOf(site).live(item.files).catch(() => null) : null;
+      // A publish that went through just before the stop, its version not noted yet. A post went live with its draft field off.
+      const going = item.entry && site ? await Promise.all(item.files.map((file) => asWentLive(site, file))).catch(() => item.files) : item.files;
+      const live = !item.commit && site ? await releasesOf(site).live(going).catch(() => null) : null;
 
       // A stop after the branch moved may have left the index behind. Set before it is recorded, so a stop here leaves it to the next tick.
       if (live && site) {
@@ -501,6 +502,9 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       if (model.publish.mode === "pull-request") throw needsDirectPublish();
       const post = await inSharedLanguage(() => pendingPost(site, entry));
 
+      // Its release would go live without a file another release holds.
+      if (post.held[0]) throw new GalleyError("conflict", alreadyScheduled(post.held[0].path, post.held[0]));
+
       guardVersionPaths(post.paths, model.writable);
       const author = await versionAuthor(site, options.settings);
       const caller = currentCaller();
@@ -510,7 +514,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
         change(site.id, id, (_, all) => {
           const [file, ...media] = sealed;
 
-          if (idOf(sealed) !== input.expect) throw changedSince();
+          if (idOf(sealed) !== input.expect) throw changedSince(site, input.expect, sealed);
           if (!file || file.sealed === file.base) throw nothingSelected();
           const release: ScheduledRelease = {
             id,

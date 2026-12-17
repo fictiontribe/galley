@@ -19,7 +19,10 @@
  *    — the same shape in the same place (between the same unmoved
  *    neighbours) with a single value different. Among candidates the most
  *    similar pair wins, never the nearest position. Anything left is removed
- *    or added.
+ *    or added. A section's `_key` (sections.ts) says outright: the same
+ *    `_key` and type pair before anything else, two different `_key`s never
+ *    pair, and neither `_key` nor `_variants` counts toward likeness, so a
+ *    section's first version reads as an edit to it.
  * 3. Moves are read with as few moved items as possible: the paired items
  *    that keep their relative order form the longest increasing run; every
  *    other pair moved. When several readings move equally few items, the one
@@ -33,6 +36,7 @@
  *
  * Everything here works on positions only; labels are fields.ts's job.
  */
+import { isReservedSectionKey, SECTION_KEY } from "../../sections";
 import type { Field, JsonValue } from "../../types";
 import { DISCRIMINATORS } from "../schema/infer";
 import { deepEqual, isObject } from "../util/json";
@@ -92,7 +96,7 @@ function typeKey(item: JsonObject, field: Field | undefined): { key: string; tag
 function leavesOf(value: JsonValue, prefix: string, out: Map<string, JsonValue>, skip: string | null): Map<string, JsonValue> {
   if (isObject(value)) {
     for (const key of Object.keys(value)) {
-      if (prefix === "" && key === skip) continue;
+      if ((prefix === "" && key === skip) || isReservedSectionKey(key)) continue;
       leavesOf(value[key]!, prefix === "" ? key : `${prefix}.${key}`, out, null);
     }
   } else if (Array.isArray(value) && value.some((item) => isObject(item) || Array.isArray(item))) {
@@ -169,6 +173,13 @@ function oneLeafApart(a: Map<string, JsonValue>, b: Map<string, JsonValue>): boo
     if (!deepEqual(value, b.get(path))) different += 1;
   }
   return different <= 1;
+}
+
+/** A section's `_key`, when it has one. */
+function sectionKeyOf(item: JsonValue | undefined): string | null {
+  const key = isObject(item) ? item[SECTION_KEY] : undefined;
+
+  return typeof key === "string" && key !== "" ? key : null;
 }
 
 function sharesIdentity(a: JsonObject, b: JsonObject): boolean {
@@ -373,11 +384,28 @@ export function planList(before: JsonValue[], after: JsonValue[], field: Field |
     gapA[j] = seen;
     seen += anchorA[j]!;
   }
+  // The same `_key` and type: the same section, however much it changed.
+  const sameType = (x: JsonValue, y: JsonValue) => isObject(x) && isObject(y) && typeKey(x, field)?.tag === typeKey(y, field)?.tag;
+  const keyed = new Map<string, number[]>();
+
+  for (let j = 0; j < m; j += 1) {
+    const key = fromOf[j]! < 0 && !unsure.has(`a${j}`) ? sectionKeyOf(after[j]) : null;
+
+    if (key !== null) keyed.set(key, [...(keyed.get(key) ?? []), j]);
+  }
+  // A repeated `_key` pairs in order: the first free before with the first free after.
+  for (let i = 0; i < n; i += 1) {
+    const key = toOf[i]! < 0 && !unsure.has(`b${i}`) ? sectionKeyOf(before[i]) : null;
+    const j = key === null ? undefined : keyed.get(key)?.find((index) => fromOf[index]! < 0 && sameType(before[i]!, after[index]!));
+
+    if (j !== undefined) link(i, j, false, false);
+  }
   const describe = (item: JsonValue): Candidate | null => {
     if (!isObject(item)) return null;
     const type = typeKey(item, field);
+    const keys = Object.keys(item).filter((key) => !isReservedSectionKey(key));
 
-    return { item, type: type?.tag ?? null, leaves: leavesOf(item, "", new Map(), type?.key ?? null), keys: Object.keys(item).sort().join("\u0000") };
+    return { item, type: type?.tag ?? null, leaves: leavesOf(item, "", new Map(), type?.key ?? null), keys: keys.sort().join("\u0000") };
   };
   const removedLeft: Array<[number, Candidate]> = [];
   const addedLeft: Array<[number, Candidate]> = [];
@@ -397,6 +425,10 @@ export function planList(before: JsonValue[], after: JsonValue[], field: Field |
     const options: Array<{ i: number; j: number; strong: boolean; score: number; same: boolean }> = [];
     const consider = (i: number, r: Candidate, j: number, c: Candidate) => {
       if (r.type !== c.type) return;
+      const was = sectionKeyOf(r.item);
+      const is = sectionKeyOf(c.item);
+
+      if (was !== null && is !== null && was !== is) return;
       const strong = sharesIdentity(r.item, c.item);
       const score = similarity.of(r.leaves, c.leaves);
       const same = gapB[i] === gapA[j];

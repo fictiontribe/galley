@@ -13,6 +13,34 @@ entry says how.
   it uses and nothing else that waits. It publishes the version the caller
   read, so a post that changed since is refused. Nothing in the app uses it
   yet.
+- Sections can carry two reserved keys. `_key` is a stable id that Galley
+  keeps when a section is moved or rewritten, and a copy of a section gets its
+  own. `_variants` holds other versions of a section that a host can choose
+  between, and an edit that would drop them is refused. Search, translation,
+  the SEO checks and Proof leave both out of a page's content, though the SEO
+  checks still look at the images and links in a section's other versions. A
+  page where two sections of one list share a `_key`, or where a section has
+  `_variants` and no `_key`, is flagged. A translated page keeps its own
+  `_variants`, and a new translation starts without any. In the editor,
+  Duplicate gives the copy its own `_key`, a new section never copies either
+  key, and the form doesn't list them as fields.
+
+### Changed
+
+- **The list of scheduled releases is saved in a new format again.** Galley
+  reads a list 0.5.4 saved as it is, and saves it in the new format the next
+  time one of the site's releases changes. Galley 0.5.4 refuses a list in the
+  new format and publishes none of its releases, since it would put a post
+  scheduled on its own live still marked as a draft and without its new
+  images. So update every copy of Galley that works on a site's schedule
+  together again.
+
+### Fixed
+
+- **A translation a page partly refused no longer counts as done.** When a
+  page refused part of a translation, Galley wrote the rest and marked the page
+  current. Now nothing on the page changes, the translation fails with a
+  sentence that says why, and the page stays out of date.
 
 ## 0.5.4 — 2026-12-17
 
