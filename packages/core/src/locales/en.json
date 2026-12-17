@@ -3751,8 +3751,8 @@
     ]
   },
   "e7z33kdy": {
-    "message": "This page has other versions of sections that the {language} page doesn't, so translating it again would drop them. Nothing was changed.",
-    "description": "Languages, why a page's translation failed: some of the page's sections have other versions (shown to some visitors instead) that the same page in the source language doesn't have, and translating it again would drop them. {language} is the source language's name, as the site's settings write it.",
+    "message": "This page has other versions of sections that the {language} page doesn't, so translating it again would drop them. Nothing was changed. Remove those versions here.",
+    "description": "Languages, why a page's translation failed, and what to do: some of the page's sections have other versions (shown to some visitors instead) that the same page in the source language doesn't have, and translating it again would drop them. \"Here\" is this translated page. {language} is the source language's name, as the site's settings write it.",
     "files": [
       "src/i18n/translate.ts"
     ]
