@@ -42,6 +42,18 @@ export function daysFrom(now: Date, timeZone: string, count: number): string[] {
   return Array.from({ length: count }, (_, index) => new Date(Date.UTC(year, month - 1, day + index)).toISOString().slice(0, 10));
 }
 
+/**
+ * The day kept when the time zone changes: `day` while it is one of the
+ * `count` days from today in `timeZone`, else the nearest of them. A day
+ * that is already over there would leave no time to pick.
+ */
+export function dayInZone(now: Date, timeZone: string, day: string, count: number): string {
+  const days = daysFrom(now, timeZone, count);
+
+  if (days.includes(day)) return day;
+  return day < days[0]! ? days[0]! : days[days.length - 1]!;
+}
+
 /** Every time of day in steps of 15 minutes, as HH:MM. */
 export const QUARTER_HOURS: readonly string[] = Array.from({ length: 96 }, (_, index) => `${String(Math.floor(index / 4)).padStart(2, "0")}:${String((index % 4) * 15).padStart(2, "0")}`);
 

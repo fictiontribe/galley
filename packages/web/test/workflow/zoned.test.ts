@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { daysFrom, nextQuarterHour, offsetLabel, QUARTER_HOURS, zonedToIso } from "../../src/features/workflow/zoned";
+import { dayInZone, daysFrom, nextQuarterHour, offsetLabel, QUARTER_HOURS, zonedToIso } from "../../src/features/workflow/zoned";
 
 describe("days and times in a chosen zone", () => {
   it("turns a wall clock in a zone into the moment, across a change of the clocks", () => {
@@ -21,5 +21,15 @@ describe("days and times in a chosen zone", () => {
     expect(offsetLabel(late, "Europe/Berlin")).toBe("UTC+1");
     expect(offsetLabel(late, "Asia/Kolkata")).toBe("UTC+5:30");
     expect(offsetLabel(late, "UTC")).toBe("UTC");
+  });
+
+  it("keeps the day when the zone changes while it can still be picked there, else the nearest day that can", () => {
+    // 22:00 on 17 Dec in Los Angeles is 15:00 on 18 Dec in Tokyo.
+    const evening = new Date("2026-12-18T06:00:00.000Z");
+
+    expect(dayInZone(evening, "Asia/Tokyo", "2026-12-17", 120)).toBe("2026-12-18");
+    expect(dayInZone(evening, "Asia/Tokyo", "2026-12-19", 120)).toBe("2026-12-19");
+    expect(dayInZone(evening, "America/Los_Angeles", "2026-12-17", 120)).toBe("2026-12-17");
+    expect(dayInZone(evening, "America/Los_Angeles", "2027-06-01", 3)).toBe("2026-12-19");
   });
 });

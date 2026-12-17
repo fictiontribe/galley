@@ -9,7 +9,7 @@ import { useSite } from "@/lib/stores/site";
 import { notify } from "@/lib/stores/toasts";
 import { Button, Dialog, Field, Input, Select } from "@/ui";
 import { invalidateSchedules, localTimeZone } from "@/features/proof/useSchedules";
-import { daysFrom, nextQuarterHour, offsetLabel, QUARTER_HOURS, timeZones, zonedToIso } from "./zoned";
+import { dayInZone, daysFrom, nextQuarterHour, offsetLabel, QUARTER_HOURS, timeZones, zonedToIso } from "./zoned";
 import "./workflow.css";
 
 export type PublishPostMode = "now" | "schedule";
@@ -116,6 +116,20 @@ export function PublishPostDialog({ siteId, path, url, mode, open, onClose }: Pu
   const [day, setDay] = useState(first.day);
   const [time, setTime] = useState(first.time);
   const zones = useMemo(() => timeZones(browserZone), [browserZone]);
+  /** A new zone keeps the day while it can still be picked there, else the nearest that can, at a time still to come. */
+  const changeZone = (next: string) => {
+    const now = new Date();
+    const kept = dayInZone(now, next, day, DAYS_AHEAD);
+    const at = zonedToIso(kept, time, next);
+
+    setZone(next);
+    setDay(kept);
+    if (at === null || Date.parse(at) < now.getTime() + LEAD_MS) {
+      const soonest = nextQuarterHour(now, next);
+
+      if (soonest.day === kept) setTime(soonest.time);
+    }
+  };
 
   // What the person reads is what goes: its version, and a note for version history.
   useEffect(() => {
@@ -345,7 +359,7 @@ export function PublishPostDialog({ siteId, path, url, mode, open, onClose }: Pu
               <Select value={time} onChange={setTime} options={timeOptions} />
             </Field>
             <Field label={/* i18n: Label of the time zone select when scheduling a post. */ intl.formatMessage({ id: "n2wtpeez", defaultMessage: "Time zone" })}>
-              <Select value={zone} onChange={setZone} options={zones.map((value) => ({ value, label: value }))} />
+              <Select value={zone} onChange={changeZone} options={zones.map((value) => ({ value, label: value }))} />
             </Field>
             {past ? (
               <p className="publish-post__warning" role="status">
