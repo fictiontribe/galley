@@ -346,7 +346,9 @@ describe("steps 2–4: plan, bring it over, report", () => {
     const written = before.entries.filter((entry) => entry.action !== "unchanged").map((entry) => entry.path);
 
     expect(before.standing).toEqual({ pending: written.length, published: 0, discarded: 0 });
-    const published = await api<{ ok: boolean }>("POST", `/api/sites/${site.id}/publish`, { message: "One post", paths: [written[0]] });
+    // A post publishes from its own page: the version read, then that version.
+    const version = await api<{ version: string }>("GET", `/api/sites/${site.id}/entries/version?entry=${encodeURIComponent(written[0]!)}`);
+    const published = await api<{ ok: boolean }>("POST", `/api/sites/${site.id}/entries/publish`, { entry: written[0], expect: version.body.version, message: "One post" });
 
     expect(published.body.ok).toBe(true);
     await api("POST", `/api/sites/${site.id}/discard`, {});

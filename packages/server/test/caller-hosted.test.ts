@@ -45,7 +45,10 @@ describe("guarded work on a started hosted install", () => {
     const page = (name: string) => writeFileSync(join(folder, "src/content/pages", `${name}.md`), `---\ntitle: ${name}\n---\n${name}\n`);
 
     page("by-the-api");
-    const api = await call<PublishResult>(port, "POST", `/api/sites/${siteId}/publish`, { bearer: OPERATOR, body: { message: "Over the API", paths: ["src/content/pages/by-the-api.md"] } });
+    // A page publishes from its own page: the version read, then that version.
+    const entry = "src/content/pages/by-the-api.md";
+    const read = await call<{ version: string }>(port, "GET", `/api/sites/${siteId}/entries/version?entry=${encodeURIComponent(entry)}`, { bearer: OPERATOR });
+    const api = await call<PublishResult>(port, "POST", `/api/sites/${siteId}/entries/publish`, { bearer: OPERATOR, body: { entry, expect: read.body.version, message: "Over the API" } });
 
     expect(api.status, api.text).toBe(200);
     expect(api.body.ok, api.text).toBe(true);
@@ -54,7 +57,7 @@ describe("guarded work on a started hosted install", () => {
 
     try {
       await client.connect(new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${port}/mcp`), { requestInit: { headers: { authorization: `Bearer ${OPERATOR}`, host: "cms.localhost" } } }));
-      const published = (await client.callTool({ name: "publish", arguments: { message: "Over MCP", paths: ["src/content/pages/over-mcp.md"] } })) as CallToolResult;
+      const published = (await client.callTool({ name: "publish_post", arguments: { message: "Over MCP", path: "src/content/pages/over-mcp.md" } })) as CallToolResult;
 
       expect(published.isError, JSON.stringify(published)).toBeFalsy();
     } finally {

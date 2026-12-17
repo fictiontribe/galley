@@ -481,9 +481,16 @@ describe("publishes carry the person's name", () => {
       const site = server.install!.siteFolder();
       const ed = await join_(port, owner, "ed@example.com", "editor", "Ed Editor");
       const cy = await join_(port, owner, "cy@example.com", "contributor", "Cy Contributor");
+      // A page publishes from its own page: the version the person read, then that version.
       const publish = async (cookie: string | null, file: string, message: string) => {
-        writeFileSync(join(site, "src/content/pages", file), `---\ntitle: ${message}\n---\n${message}\n`);
-        const answer = await call<PublishResult>(port, "POST", `/api/sites/${siteId}/publish`, { ...(cookie ? { cookie } : { bearer: OPERATOR }), body: { message, paths: [`src/content/pages/${file}`] } });
+        const entry = `src/content/pages/${file}`;
+        const who = cookie ? { cookie } : { bearer: OPERATOR };
+
+        writeFileSync(join(site, entry), `---\ntitle: ${message}\n---\n${message}\n`);
+        const read = await call<{ version: string }>(port, "GET", `/api/sites/${siteId}/entries/version?entry=${encodeURIComponent(entry)}`, who);
+
+        expect(read.status, read.text).toBe(200);
+        const answer = await call<PublishResult>(port, "POST", `/api/sites/${siteId}/entries/publish`, { ...who, body: { entry, expect: read.body.version, message } });
 
         expect(answer.status, answer.text).toBe(200);
         expect(answer.body.ok, answer.text).toBe(true);
@@ -495,8 +502,9 @@ describe("publishes carry the person's name", () => {
       await publish(owner, "sams.md", "Sam's page");
       const edsVersion = await publish(ed.cookie, "eds.md", "Ed's page");
 
-      // A contributor can't publish or undo a publish.
+      // A contributor can't publish, a page or Proof's changes, or undo a publish.
       expect((await call(port, "POST", `/api/sites/${siteId}/publish`, { cookie: cy.cookie, body: {} })).status).toBe(403);
+      expect((await call(port, "POST", `/api/sites/${siteId}/entries/publish`, { cookie: cy.cookie, body: { entry: "src/content/pages/eds.md", expect: "ab".repeat(32) } })).status).toBe(403);
       expect((await call(port, "POST", `/api/sites/${siteId}/revert`, { cookie: cy.cookie, body: { commit: edsVersion } })).status).toBe(403);
       const undone = await call<PublishResult>(port, "POST", `/api/sites/${siteId}/revert`, { cookie: owner, body: { commit: edsVersion } });
 

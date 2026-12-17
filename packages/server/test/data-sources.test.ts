@@ -111,7 +111,9 @@ describe("GET /api/sites/:siteId/data-sources/:sourceId", () => {
 });
 
 describe("POST /api/sites/:siteId/publish/check", () => {
-  const changes = { files: [{ path: "src/content/pages/index.md", status: "modified", kind: "content", binary: false, additions: 1, deletions: 1, title: "Home" }], totals: { files: 1, additions: 1, deletions: 1 } };
+  // A data file: with no paths, Proof checks what it publishes, which never includes a page or post.
+  const changes = { files: [{ path: "src/data/products.json", status: "modified", kind: "content", binary: false, additions: 1, deletions: 1, title: "Products" }], totals: { files: 1, additions: 1, deletions: 1 } };
+  const model = { collections: [{ id: "products", kind: "data", path: "src/data/products.json", format: "json", label: "Products", fields: [] }], templates: [], media: { dir: "public/images", publicPath: "/images", roots: [{ dir: "public/images", publicPath: "/images" }] }, urls: {} };
 
   async function withCheck(warn: boolean) {
     const home = mkdtempSync(join(tmpdir(), "server-check-"));
@@ -129,7 +131,7 @@ describe("POST /api/sites/:siteId/publish/check", () => {
       { source: "user", location: "test" }
     );
     await plugins.start();
-    const app = testApp({ site: fakeSite({ readConfig: async () => null, changes: async () => changes as never }), images: { providers: async () => [] } });
+    const app = testApp({ site: fakeSite({ readConfig: async () => null, changes: async () => changes as never, model: async () => model as never }), images: { providers: async () => [] } });
 
     app.services.plugins = plugins;
     return app;
@@ -139,7 +141,7 @@ describe("POST /api/sites/:siteId/publish/check", () => {
     const { call } = await withCheck(true);
 
     expect(await json(await call("POST", `/api/sites/${SITE_ID}/publish/check`, {}))).toEqual({
-      warnings: [{ plugin: "Shop check", message: "“Home” shows a product the shop no longer has." }],
+      warnings: [{ plugin: "Shop check", message: "“Products” shows a product the shop no longer has." }],
       refusal: null,
     });
     // Only some paths: none of the pending ones, so nothing is asked.
