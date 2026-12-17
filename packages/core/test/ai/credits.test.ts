@@ -225,4 +225,20 @@ describe("image provider base URL overrides and proxy errors", () => {
     ).rejects.toMatchObject({ kind: "auth", plain: "AI is switched off for this site in Galley Cloud." });
     expect(script.requests[1]!.url).toBe("https://proxy-2.example/google/v1beta/interactions");
   });
+
+  it("sends the Google image key to its own address alone: a redirect is refused, never followed", async () => {
+    let seen: RequestInit | undefined;
+    const fetchImpl = (async (_input: string | URL | Request, init?: RequestInit) => {
+      seen = init;
+      return jsonResponse(200, { steps: [{ type: "model_output", content: [{ type: "image", mime_type: "image/png", data: PNG }] }] });
+    }) as typeof fetch;
+
+    await createGoogleProvider({ GALLEY_GOOGLE_BASE_URL: "https://proxy.example/google" }).generate(
+      { prompt: "A loaf", aspect: "1:1", count: 1, model: "gemini-image", transparent: false, references: [] },
+      "tok-1",
+      fetchImpl
+    );
+    expect(seen?.headers).toMatchObject({ "x-goog-api-key": "tok-1" });
+    expect(seen?.redirect).toBe("error");
+  });
 });
