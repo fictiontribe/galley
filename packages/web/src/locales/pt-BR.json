@@ -1,7 +1,8 @@
 {
   "a08v5y9g": {
-    "message": "Rascunho da página → Revisão",
-    "source": "7ba7183d"
+    "message": "Escrever uma página",
+    "source": "e4b6f1b0",
+    "draft": true
   },
   "a0qwuox5": {
     "message": "Spam",
@@ -1236,8 +1237,9 @@
     "source": "1131eebc"
   },
   "bbsh4yye": {
-    "message": "Rascunho criado em {path} para “{keyword}”. Confira e publique na Revisão.",
-    "source": "b5cc8e35"
+    "message": "{path} foi escrita para “{keyword}”. Revise e depois publique na própria página.",
+    "source": "ff283ef6",
+    "draft": true
   },
   "bbx10kxv": {
     "message": "Ao mesmo tempo",
@@ -5366,8 +5368,9 @@
     "source": "b879e5a4"
   },
   "fok4ieg2": {
-    "message": "Criando rascunho…",
-    "source": "bafe3bfa"
+    "message": "Escrevendo…",
+    "source": "e52fe93b",
+    "draft": true
   },
   "fowfc3zs": {
     "message": "Campo armadilha oculto",
@@ -13264,8 +13267,9 @@
     "source": "f56b8d11"
   },
   "o160agol": {
-    "message": "Rascunho de página aguardando na Revisão",
-    "source": "7bd49e85"
+    "message": "Nova página escrita",
+    "source": "00f81333",
+    "draft": true
   },
   "o1co7qkn": {
     "message": "Gere imagens com FLUX, Gemini, GPT Image ou Recraft e clipes de vídeo com Veo ou Kling usando uma só chave de API do OpenRouter.",
@@ -14196,8 +14200,9 @@
     "source": "2ec19081"
   },
   "p14elfi1": {
-    "message": "Não foi possível criar o rascunho da página",
-    "source": "0500e8da"
+    "message": "Não foi possível escrever a página",
+    "source": "e559ccad",
+    "draft": true
   },
   "p1j5ruhv": {
     "message": "Não foi possível carregar as conexões deste site",
@@ -16525,8 +16530,9 @@
     "source": "c4fc0197"
   },
   "rg1emi41": {
-    "message": "Criar na Revisão um rascunho compatível com a estrutura de conteúdo do site",
-    "source": "165ef17c"
+    "message": "Escrever uma nova página compatível com a estrutura de conteúdo do site, para revisar e publicar na própria página",
+    "source": "0d8d8be3",
+    "draft": true
   },
   "rgvbaw7b": {
     "message": "Código",
@@ -17077,8 +17083,9 @@
     "source": "117adf01"
   },
   "s2xtvwts": {
-    "message": "Criar rascunho em {language}",
-    "source": "448d4f19"
+    "message": "Criar a versão em {language}",
+    "source": "be90aa0d",
+    "draft": true
   },
   "s3150fgy": {
     "message": "Este app cria uma lista de redirecionamentos e uma regra, com o nome deste site, e não altera mais nada na Cloudflare.",
@@ -20460,8 +20467,9 @@
     "source": "54df8b3d"
   },
   "vk1bmjww": {
-    "message": "Conecte o assistente em Configurações do app para criar rascunhos de páginas",
-    "source": "ead07eb9"
+    "message": "Conecte o assistente em Configurações do app para escrever páginas",
+    "source": "6d3ff8ca",
+    "draft": true
   },
   "vk44z2t0": {
     "message": "Falhou",

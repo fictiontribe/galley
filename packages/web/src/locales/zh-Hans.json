@@ -1,7 +1,8 @@
 {
   "a08v5y9g": {
-    "message": "起草页面 → 校对",
-    "source": "7ba7183d"
+    "message": "撰写页面",
+    "source": "e4b6f1b0",
+    "draft": true
   },
   "a0qwuox5": {
     "message": "垃圾信息",
@@ -1236,8 +1237,9 @@
     "source": "1131eebc"
   },
   "bbsh4yye": {
-    "message": "已为“{keyword}”起草 {path}。在“校对”中查看并发布。",
-    "source": "b5cc8e35"
+    "message": "已为“{keyword}”撰写 {path}。请先审阅，再在其自己的页面上发布。",
+    "source": "ff283ef6",
+    "draft": true
   },
   "bbx10kxv": {
     "message": "同时运行",
@@ -5366,8 +5368,9 @@
     "source": "b879e5a4"
   },
   "fok4ieg2": {
-    "message": "正在起草…",
-    "source": "bafe3bfa"
+    "message": "正在撰写…",
+    "source": "e52fe93b",
+    "draft": true
   },
   "fowfc3zs": {
     "message": "隐藏陷阱字段",
@@ -13264,8 +13267,9 @@
     "source": "f56b8d11"
   },
   "o160agol": {
-    "message": "起草的页面已放入“校对”",
-    "source": "7bd49e85"
+    "message": "新页面已撰写",
+    "source": "00f81333",
+    "draft": true
   },
   "o1co7qkn": {
     "message": "只需一个 OpenRouter API 密钥，即可用 FLUX、Gemini、GPT Image 或 Recraft 生成图片，用 Veo 或 Kling 生成视频片段。",
@@ -14196,8 +14200,9 @@
     "source": "2ec19081"
   },
   "p14elfi1": {
-    "message": "无法起草页面",
-    "source": "0500e8da"
+    "message": "无法撰写页面",
+    "source": "e559ccad",
+    "draft": true
   },
   "p1j5ruhv": {
     "message": "无法加载此站点的关联服务",
@@ -16525,8 +16530,9 @@
     "source": "c4fc0197"
   },
   "rg1emi41": {
-    "message": "在“校对”中创建符合内容结构的草稿",
-    "source": "165ef17c"
+    "message": "撰写符合网站内容结构的新页面，审阅后在其自己的页面上发布",
+    "source": "0d8d8be3",
+    "draft": true
   },
   "rgvbaw7b": {
     "message": "代码",
@@ -17077,8 +17083,9 @@
     "source": "117adf01"
   },
   "s2xtvwts": {
-    "message": "创建 {language} 草稿",
-    "source": "448d4f19"
+    "message": "创建 {language} 版本",
+    "source": "be90aa0d",
+    "draft": true
   },
   "s3150fgy": {
     "message": "此应用只会创建一个以此站点命名的重定向列表和一条规则，不会更改 Cloudflare 上的其他任何内容。",
@@ -20460,8 +20467,9 @@
     "source": "54df8b3d"
   },
   "vk1bmjww": {
-    "message": "在“应用设置”中连接助手后即可起草页面",
-    "source": "ead07eb9"
+    "message": "在“应用设置”中连接助手后即可撰写页面",
+    "source": "6d3ff8ca",
+    "draft": true
   },
   "vk44z2t0": {
     "message": "失败",

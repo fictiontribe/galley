@@ -1012,8 +1012,9 @@
     "source": "baaddf70"
   },
   "bzjnyv0m": {
-    "message": "Чернетку {path} створено у Вичитці.",
-    "source": "386e59cb"
+    "message": "Сторінку {path} написано. Перевірте її, а потім опублікуйте з її власної сторінки.",
+    "source": "59ff5609",
+    "draft": true
   },
   "c02c89uz": {
     "message": "Варіант {number}",

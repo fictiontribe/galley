@@ -1012,8 +1012,9 @@
     "source": "baaddf70"
   },
   "bzjnyv0m": {
-    "message": "Brouillon créé dans Relecture : {path}.",
-    "source": "386e59cb"
+    "message": "Page rédigée : {path}. Relisez-la, puis publiez-la depuis sa propre page.",
+    "source": "59ff5609",
+    "draft": true
   },
   "c02c89uz": {
     "message": "Option {number}",

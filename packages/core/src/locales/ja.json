@@ -1012,8 +1012,9 @@
     "source": "baaddf70"
   },
   "bzjnyv0m": {
-    "message": "「校正」に {path} の下書きを作成しました。",
-    "source": "386e59cb"
+    "message": "{path} を作成しました。確認してから、そのページで公開してください。",
+    "source": "59ff5609",
+    "draft": true
   },
   "c02c89uz": {
     "message": "選択肢 {number}",

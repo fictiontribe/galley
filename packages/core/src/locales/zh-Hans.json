@@ -1012,8 +1012,9 @@
     "source": "baaddf70"
   },
   "bzjnyv0m": {
-    "message": "已在“校对”中起草 {path}。",
-    "source": "386e59cb"
+    "message": "已撰写 {path}。请先审阅，再在其自己的页面上发布。",
+    "source": "59ff5609",
+    "draft": true
   },
   "c02c89uz": {
     "message": "选项 {number}",

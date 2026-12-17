@@ -1,7 +1,8 @@
 {
   "a08v5y9g": {
-    "message": "ページの下書き → 校正",
-    "source": "7ba7183d"
+    "message": "ページを作成",
+    "source": "e4b6f1b0",
+    "draft": true
   },
   "a0qwuox5": {
     "message": "スパム",
@@ -1236,8 +1237,9 @@
     "source": "1131eebc"
   },
   "bbsh4yye": {
-    "message": "キーワード「{keyword}」向けに {path} の下書きを作成しました。「校正」で確認して公開してください。",
-    "source": "b5cc8e35"
+    "message": "キーワード「{keyword}」向けに {path} を作成しました。確認してから、そのページで公開してください。",
+    "source": "ff283ef6",
+    "draft": true
   },
   "bbx10kxv": {
     "message": "同時実行数",
@@ -5366,8 +5368,9 @@
     "source": "b879e5a4"
   },
   "fok4ieg2": {
-    "message": "下書き中…",
-    "source": "bafe3bfa"
+    "message": "作成中…",
+    "source": "e52fe93b",
+    "draft": true
   },
   "fowfc3zs": {
     "message": "隠しトラップフィールド",
@@ -13264,8 +13267,9 @@
     "source": "f56b8d11"
   },
   "o160agol": {
-    "message": "ページの下書きを校正待ちにしました",
-    "source": "7bd49e85"
+    "message": "新しいページを作成しました",
+    "source": "00f81333",
+    "draft": true
   },
   "o1co7qkn": {
     "message": "1 つの OpenRouter API キーで、FLUX、Gemini、GPT Image、Recraft による画像と、Veo や Kling による動画クリップを生成します。",
@@ -14196,8 +14200,9 @@
     "source": "2ec19081"
   },
   "p14elfi1": {
-    "message": "ページの下書きを作成できませんでした",
-    "source": "0500e8da"
+    "message": "ページを作成できませんでした",
+    "source": "e559ccad",
+    "draft": true
   },
   "p1j5ruhv": {
     "message": "このサイトの連携情報を読み込めませんでした",
@@ -16525,8 +16530,9 @@
     "source": "c4fc0197"
   },
   "rg1emi41": {
-    "message": "サイトのコンテンツ構成に合った下書きを作成し、校正待ちにします",
-    "source": "165ef17c"
+    "message": "サイトのコンテンツ構成に合った新しいページを作成します。確認してから、そのページで公開します",
+    "source": "0d8d8be3",
+    "draft": true
   },
   "rgvbaw7b": {
     "message": "コード",
@@ -17077,8 +17083,9 @@
     "source": "117adf01"
   },
   "s2xtvwts": {
-    "message": "{language}の下書きを作成",
-    "source": "448d4f19"
+    "message": "{language}版を作成",
+    "source": "be90aa0d",
+    "draft": true
   },
   "s3150fgy": {
     "message": "このアプリは、このサイトの名前を付けたリダイレクトのリストとルールを 1 つずつ作成します。Cloudflare 上のほかのものは変更しません。",
@@ -20460,8 +20467,9 @@
     "source": "54df8b3d"
   },
   "vk1bmjww": {
-    "message": "ページの下書きを作成するには、「アプリ設定」でアシスタントを接続してください",
-    "source": "ead07eb9"
+    "message": "ページを作成するには、「アプリ設定」でアシスタントを接続してください",
+    "source": "6d3ff8ca",
+    "draft": true
   },
   "vk44z2t0": {
     "message": "失敗",

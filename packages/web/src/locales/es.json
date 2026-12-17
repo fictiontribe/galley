@@ -1,7 +1,8 @@
 {
   "a08v5y9g": {
-    "message": "Crear borrador → Revisión",
-    "source": "7ba7183d"
+    "message": "Escribir una página",
+    "source": "e4b6f1b0",
+    "draft": true
   },
   "a0qwuox5": {
     "message": "Spam",
@@ -1236,8 +1237,9 @@
     "source": "1131eebc"
   },
   "bbsh4yye": {
-    "message": "Se creó el borrador {path} para “{keyword}”. Repasa y publica desde Revisión.",
-    "source": "b5cc8e35"
+    "message": "Se escribió {path} para “{keyword}”. Revísala y luego publícala desde su propia página.",
+    "source": "ff283ef6",
+    "draft": true
   },
   "bbx10kxv": {
     "message": "Activas a la vez",
@@ -5366,8 +5368,9 @@
     "source": "b879e5a4"
   },
   "fok4ieg2": {
-    "message": "Creando borrador…",
-    "source": "bafe3bfa"
+    "message": "Escribiendo…",
+    "source": "e52fe93b",
+    "draft": true
   },
   "fowfc3zs": {
     "message": "Campo trampa oculto",
@@ -13264,8 +13267,9 @@
     "source": "f56b8d11"
   },
   "o160agol": {
-    "message": "Borrador de página en Revisión",
-    "source": "7bd49e85"
+    "message": "Página nueva escrita",
+    "source": "00f81333",
+    "draft": true
   },
   "o1co7qkn": {
     "message": "Genera imágenes con FLUX, Gemini, GPT Image o Recraft y clips de video con Veo o Kling con una sola clave de API de OpenRouter.",
@@ -14196,8 +14200,9 @@
     "source": "2ec19081"
   },
   "p14elfi1": {
-    "message": "No se pudo crear el borrador de la página",
-    "source": "0500e8da"
+    "message": "No se pudo escribir la página",
+    "source": "e559ccad",
+    "draft": true
   },
   "p1j5ruhv": {
     "message": "No se pudieron cargar las conexiones de este sitio",
@@ -16525,8 +16530,9 @@
     "source": "c4fc0197"
   },
   "rg1emi41": {
-    "message": "Crear en Revisión un borrador acorde al modelo de contenido",
-    "source": "165ef17c"
+    "message": "Escribe una página nueva acorde al modelo de contenido del sitio, para revisarla y publicarla desde su propia página",
+    "source": "0d8d8be3",
+    "draft": true
   },
   "rgvbaw7b": {
     "message": "Código",
@@ -17077,8 +17083,9 @@
     "source": "117adf01"
   },
   "s2xtvwts": {
-    "message": "Crear borrador en {language}",
-    "source": "448d4f19"
+    "message": "Crear la versión en {language}",
+    "source": "be90aa0d",
+    "draft": true
   },
   "s3150fgy": {
     "message": "Esta app crea una lista de redirecciones y una regla, con el nombre de este sitio, y no cambia nada más en Cloudflare.",
@@ -20460,8 +20467,9 @@
     "source": "54df8b3d"
   },
   "vk1bmjww": {
-    "message": "Conecta el asistente en Configuración de la app para crear borradores de páginas",
-    "source": "ead07eb9"
+    "message": "Conecta el asistente en Configuración de la app para escribir páginas",
+    "source": "6d3ff8ca",
+    "draft": true
   },
   "vk44z2t0": {
     "message": "Falló",

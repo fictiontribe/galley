@@ -1,7 +1,8 @@
 {
   "a08v5y9g": {
-    "message": "Brouillon de page → Relecture",
-    "source": "7ba7183d"
+    "message": "Rédiger une page",
+    "source": "e4b6f1b0",
+    "draft": true
   },
   "a0qwuox5": {
     "message": "Spam",
@@ -1236,8 +1237,9 @@
     "source": "1131eebc"
   },
   "bbsh4yye": {
-    "message": "Brouillon créé pour « {keyword} » : {path}. Vérifiez-le et publiez-le depuis Relecture.",
-    "source": "b5cc8e35"
+    "message": "{path} a été rédigée pour « {keyword} ». Relisez-la, puis publiez-la depuis sa propre page.",
+    "source": "ff283ef6",
+    "draft": true
   },
   "bbx10kxv": {
     "message": "Actifs en même temps",
@@ -5367,7 +5369,8 @@
   },
   "fok4ieg2": {
     "message": "Rédaction…",
-    "source": "bafe3bfa"
+    "source": "e52fe93b",
+    "draft": true
   },
   "fowfc3zs": {
     "message": "Champ piège caché",
@@ -13264,8 +13267,9 @@
     "source": "f56b8d11"
   },
   "o160agol": {
-    "message": "Brouillon de page en attente dans Relecture",
-    "source": "7bd49e85"
+    "message": "Nouvelle page rédigée",
+    "source": "00f81333",
+    "draft": true
   },
   "o1co7qkn": {
     "message": "Générez des images avec FLUX, Gemini, GPT Image ou Recraft et des clips vidéo avec Veo ou Kling, avec une seule clé API OpenRouter.",
@@ -14197,7 +14201,8 @@
   },
   "p14elfi1": {
     "message": "Impossible de rédiger la page",
-    "source": "0500e8da"
+    "source": "e559ccad",
+    "draft": true
   },
   "p1j5ruhv": {
     "message": "Impossible de charger les services connectés de ce site",
@@ -16525,8 +16530,9 @@
     "source": "c4fc0197"
   },
   "rg1emi41": {
-    "message": "Créer dans Relecture un brouillon conforme à la structure du site",
-    "source": "165ef17c"
+    "message": "Rédiger une nouvelle page conforme à la structure du site, à relire et à publier depuis sa propre page",
+    "source": "0d8d8be3",
+    "draft": true
   },
   "rgvbaw7b": {
     "message": "Code",
@@ -17077,8 +17083,9 @@
     "source": "117adf01"
   },
   "s2xtvwts": {
-    "message": "Créer un brouillon ({language})",
-    "source": "448d4f19"
+    "message": "Créer la version en {language}",
+    "source": "be90aa0d",
+    "draft": true
   },
   "s3150fgy": {
     "message": "Cette application crée une liste de redirections et une règle, nommées d’après ce site, et ne change rien d’autre chez Cloudflare.",
@@ -20461,7 +20468,8 @@
   },
   "vk1bmjww": {
     "message": "Connectez l’assistant dans Paramètres de l’application pour rédiger des pages",
-    "source": "ead07eb9"
+    "source": "6d3ff8ca",
+    "draft": true
   },
   "vk44z2t0": {
     "message": "Échec",

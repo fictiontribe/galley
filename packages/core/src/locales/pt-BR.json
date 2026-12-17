@@ -1012,8 +1012,9 @@
     "source": "baaddf70"
   },
   "bzjnyv0m": {
-    "message": "Rascunho de {path} criado na Revisão.",
-    "source": "386e59cb"
+    "message": "{path} foi escrita. Revise e depois publique na própria página.",
+    "source": "59ff5609",
+    "draft": true
   },
   "c02c89uz": {
     "message": "Opção {number}",

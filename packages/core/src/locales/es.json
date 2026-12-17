@@ -1012,8 +1012,9 @@
     "source": "baaddf70"
   },
   "bzjnyv0m": {
-    "message": "Se creó el borrador {path} en Revisión.",
-    "source": "386e59cb"
+    "message": "Se escribió {path}. Revísala y luego publícala desde su propia página.",
+    "source": "59ff5609",
+    "draft": true
   },
   "c02c89uz": {
     "message": "Opción {number}",
