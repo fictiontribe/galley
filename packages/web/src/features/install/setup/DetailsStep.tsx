@@ -7,6 +7,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useIntl } from "react-intl";
 import { api, errorShape } from "@/lib/api";
+import { useManagedAi } from "@/lib/credits";
 import { message } from "@/lib/intl";
 import { setQueryData, useQuery } from "@/lib/query";
 import { keys } from "@/lib/sync";
@@ -60,6 +61,7 @@ const ANTHROPIC = "anthropic";
 
 export function DetailsStep({ status, onStatus, heading }: StepProps) {
   const intl = useIntl();
+  const { managed } = useManagedAi();
   const siteId = status.site.id;
   // The site's own settings may already name its live address: offer it.
   const site = useQuery(siteId ? keys.site(siteId) : ["site", "none"], () => api("GET /api/sites/:siteId", { params: { siteId: siteId ?? "" } }), { enabled: Boolean(siteId) && !status.liveUrl });
@@ -87,7 +89,7 @@ export function DetailsStep({ status, onStatus, heading }: StepProps) {
   const secret = onGemini ? "google" : "anthropic";
   const key = (typed[service] ?? "").trim();
   const keySaved = onGemini ? Boolean(gemini?.configured) : status.assistantKey;
-  const keySetOnServer = onGemini ? settings.data?.secrets.find((item) => item.name === "google")?.source === "env" : isFixed(fixed, "assistantKey");
+  const keySetOnServer = managed || (onGemini ? settings.data?.secrets.find((item) => item.name === "google")?.source === "env" : isFixed(fixed, "assistantKey"));
   /* i18n: First run's A few details: name of the choice of which AI company's models the assistant runs on, over a row of
      choices such as Anthropic and Gemini (and their name for screen readers). Keep it short. */
   const serviceLabel = intl.formatMessage({ id: "b423l5bm", defaultMessage: "Service" });
