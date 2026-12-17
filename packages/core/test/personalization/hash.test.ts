@@ -29,7 +29,11 @@ function written(section: Json, fields: Json, extra: Partial<SectionVariant> = {
 
 describe("overriddenPaths", () => {
   it("takes the leaves of a plain object, and a list or a scalar as one path", () => {
-    expect(overriddenPaths(version({ heading: "Hi", cta: { label: "Go", style: { tone: "dark" } }, tags: ["x"], extra: {} }))).toEqual([["heading"], ["cta", "label"], ["cta", "style", "tone"], ["tags"], ["extra"]]);
+    expect(overriddenPaths(version({ heading: "Hi", cta: { label: "Go", style: { tone: "dark" } }, tags: ["x"] }))).toEqual([["heading"], ["cta", "label"], ["cta", "style", "tone"], ["tags"]]);
+  });
+
+  it("takes no path from an empty object, or one with only _key or _variants, as it overrides nothing", () => {
+    expect(overriddenPaths(version({ heading: "Hi", cta: {}, style: { tone: {} }, badge: { _key: "kzzzzzzz" } }))).toEqual([["heading"]]);
   });
 
   it("is empty for a hidden version and for one with no fields", () => {
@@ -113,5 +117,6 @@ describe("isStale", () => {
     expect(isStale(HERO, hidden)).toBe(false);
     expect(isStale({ ...HERO, heading: "Changed" }, hidden)).toBe(false);
     expect(isStale(HERO, { audience: "returning", writtenAgainst: "anything" })).toBe(false);
+    expect(isStale({ ...HERO, cta: { label: "Begin", href: "/new" } }, written(HERO, { cta: {} }))).toBe(false);
   });
 });

@@ -48,12 +48,16 @@ function fnv1a64(text: string): string {
   return hash.toString(16).padStart(16, "0");
 }
 
-/** The paths to `value`'s leaves, from `at`, leaving out `_key` and `_variants`. A list, a scalar and an empty object are leaves. */
+/**
+ * The paths to `value`'s leaves, from `at`, leaving out `_key` and
+ * `_variants`. A list and a scalar are leaves. An empty object has none: laid
+ * over the section's own object, it changes nothing.
+ */
 function leavesOf(value: JsonValue, at: string[]): string[][] {
-  const entries = isPlainObject(value) ? Object.entries(value).filter(([key]) => !isSectionKey(key)) : [];
-
-  if (entries.length === 0) return [at];
-  return entries.flatMap(([key, item]) => leavesOf(item, [...at, key]));
+  if (!isPlainObject(value)) return [at];
+  return Object.entries(value)
+    .filter(([key]) => !isSectionKey(key))
+    .flatMap(([key, item]) => leavesOf(item, [...at, key]));
 }
 
 function valueAt(section: JsonObject, path: readonly string[]): JsonValue | undefined {
@@ -67,8 +71,8 @@ function valueAt(section: JsonObject, path: readonly string[]): JsonValue | unde
  * The paths of the section's values `variant` overrides: each leaf of a
  * plain object in its `fields`, and each list or other value as one path.
  * The keys mergeVariant ignores override nothing, at the top of `fields` or,
- * for `_key` and `_variants`, at any depth. Nor does a hidden version or one
- * with no `fields`.
+ * for `_key` and `_variants`, at any depth. Nor does an empty object, a
+ * hidden version or one with no `fields`.
  */
 export function overriddenPaths(variant: SectionVariant, discriminator = "type"): string[][] {
   if (variant.hidden) return [];
