@@ -203,6 +203,21 @@ describe("publishing one post", () => {
     });
   });
 
+  it("says the image went live, not that it changed, when the site's Publish put it live while the person looked", async () => {
+    const root = makeSite();
+    const { site } = await openSite(root);
+
+    write(root, ROOF, post({ image: "/images/blog/new-roof.png" }));
+    write(root, "public/images/blog/new-roof.png", pngHeader(4, 3));
+    const version = await readEntryVersion(site, key(ROOF));
+
+    expect(await site.publish({ paths: ["public/images/blog/new-roof.png"], message: "Add the roof photo" })).toMatchObject({ ok: true });
+    await expect(publishEntry(site, { entry: key(ROOF), expect: version.id })).rejects.toMatchObject({
+      code: "conflict",
+      message: "new-roof.png, which this post uses, went live while you were looking at it. Look at the post again, then publish.",
+    });
+  });
+
   it("doesn't count an author marked hidden as unpublished, since hidden may not mean draft", async () => {
     const root = withHiddenAuthors(makeSite());
     const { site } = await openSite(root);

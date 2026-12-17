@@ -87,19 +87,26 @@ function remember(site: SiteService, id: VersionId, files: readonly SealedFile[]
 /**
  * Refused because the post's version isn't `expect`, the one the person
  * read. When that version was read here lately and only a media file the
- * post uses differs, the sentence names that file; otherwise it says the
- * post changed.
+ * post uses differs, the sentence names that file, and says it went live
+ * when it has left the version because the last commit has it now.
+ * Otherwise it says the post changed.
  */
-export function changedSince(site: SiteService, expect: string, files: readonly SealedFile[]): GalleyError {
+export async function changedSince(site: SiteService, expect: string, files: readonly SealedFile[]): Promise<GalleyError> {
   const before = lately.get(site)?.get(expect);
   const [post, ...media] = files;
 
   if (before && post && before.get(post.path) === post.sealed) {
-    const changed = media.find((file) => before.get(file.path) !== file.sealed)?.path ?? [...before.keys()].find((path) => !files.some((file) => file.path === path));
+    const changed = media.find((file) => before.get(file.path) !== file.sealed)?.path;
+    const left = changed === undefined ? [...before.keys()].find((path) => !files.some((file) => file.path === path)) : undefined;
+    const name = (path: string) => path.slice(path.lastIndexOf("/") + 1);
 
-    if (changed !== undefined) {
+    if (left !== undefined && (await site.readBase(left).catch(() => null)) !== null) {
+      // i18n: Publishing or scheduling one post was refused because a new media file it uses was published while the person had the post open. {name} is the file's name, such as roof.png.
+      return new GalleyError("conflict", say({ id: "qjmkstsv", defaultMessage: "{name}, which this post uses, went live while you were looking at it. Look at the post again, then publish." }, { name: name(left) }));
+    }
+    if ((changed ?? left) !== undefined) {
       // i18n: Publishing or scheduling one post was refused because a media file it uses changed after the person opened the post. {name} is the file's name, such as roof.png.
-      return new GalleyError("conflict", say({ id: "lhj3t4fx", defaultMessage: "{name}, which this post uses, changed while you were looking at it. Look at the post again, then publish." }, { name: changed.slice(changed.lastIndexOf("/") + 1) }));
+      return new GalleyError("conflict", say({ id: "lhj3t4fx", defaultMessage: "{name}, which this post uses, changed while you were looking at it. Look at the post again, then publish." }, { name: name((changed ?? left)!) }));
     }
   }
   // i18n: Publishing or scheduling one post was refused because it changed after the person opened it.
@@ -514,7 +521,7 @@ export async function publishEntry(site: SiteService, input: PublishEntryInput, 
   if (pending.held.length > 0) throw usesHeld(pending.held);
   const version = await versionOfPost(site, input.entry, pending);
 
-  if (version.id !== input.expect) throw changedSince(site, input.expect, version.files);
+  if (version.id !== input.expect) throw await changedSince(site, input.expect, version.files);
   const [post, ...media] = version.files.map(versionFileOf);
 
   if (post === undefined) throw notWaiting();

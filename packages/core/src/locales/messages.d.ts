@@ -2099,6 +2099,7 @@ export interface MessageValues {
   "qj427mep": { number: MessageValue };
   "qjea0ckk": { section: MessageValue; file: MessageValue };
   "qjf64aee": {};
+  "qjmkstsv": { name: MessageValue };
   "qk8enbx3": { titles: MessageValue; count: number; time: MessageValue };
   "qk8tcwnq": { nothingChanged: MessageValue };
   "qkx9qefc": {};

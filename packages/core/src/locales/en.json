@@ -14151,6 +14151,13 @@
       "src/site/registry.ts"
     ]
   },
+  "qjmkstsv": {
+    "message": "{name}, which this post uses, went live while you were looking at it. Look at the post again, then publish.",
+    "description": "Publishing or scheduling one post was refused because a new media file it uses was published while the person had the post open. {name} is the file's name, such as roof.png.",
+    "files": [
+      "src/workflow/publish-entry.ts"
+    ]
+  },
   "qk8enbx3": {
     "message": "It can't be deleted yet: {titles} {count, plural, =1 {links} other {link}} to it on the live site until {time}, when a scheduled release takes the link away. Schedule this deletion for then or later.",
     "description": "Publishing the deletion of an entry was refused because entries on the live site link to it until scheduled releases take those links away. {titles} lists their titles, each in quotes, joined by commas; {count} is how many; {time} is when the last of those releases goes live (a weekday, date and time with its zone).",

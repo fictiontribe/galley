@@ -508,11 +508,11 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       const caller = currentCaller();
       const id = `sched-${randomUUID().slice(0, 8)}`;
 
-      return releasesOf(site).seal(post.paths, (sealed) =>
-        change(site.id, id, (_, all) => {
+      return releasesOf(site).seal(post.paths, async (sealed) => {
+        if (idOf(sealed) !== input.expect) throw await changedSince(site, input.expect, sealed);
+        return change(site.id, id, (_, all) => {
           const [file, ...media] = sealed;
 
-          if (idOf(sealed) !== input.expect) throw changedSince(site, input.expect, sealed);
           if (!file || file.sealed === file.base) throw nothingSelected();
           const release: ScheduledRelease = {
             id,
@@ -532,8 +532,8 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
 
           if (refusal) throw new GalleyError("conflict", refusal);
           return release;
-        })
-      );
+        });
+      });
     },
 
     async update(site, scheduleId, input) {
