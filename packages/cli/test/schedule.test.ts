@@ -142,7 +142,7 @@ describe("galley schedule", () => {
 
     expect(await main(["schedule", root, "--run-due", "--json"], runIo)).toBe(0);
     expect(JSON.parse(runIo.stdout.join("\n"))).toMatchObject({ ran: [{ id: "sched-earlier", state: "published" }] });
-    expect(JSON.parse(readFileSync(join(home, "state", siteId, "releases.json"), "utf8"))).toMatchObject({ version: 2 });
+    expect(JSON.parse(readFileSync(join(home, "state", siteId, "releases.json"), "utf8"))).toMatchObject({ version: 3 });
     expect(readdirSync(file)).toEqual(["README.txt"]);
     expect(git("show", `HEAD:${target}`)).toBe(scheduled);
     expect(readFileSync(join(root, target), "utf8")).toBe(scheduled);

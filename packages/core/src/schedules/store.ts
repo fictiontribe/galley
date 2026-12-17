@@ -61,8 +61,16 @@ import type { ScheduledRelease } from "./types";
 
 /** Site ids are hex digests (siteIdFor). Anything else can't name a folder here, and is kept in memory. */
 const SAFE_SITE_ID = /^[A-Za-z0-9_-]{1,128}$/;
-/** Version 1 kept no file ids, and took a scheduled file out of the working copy until its time. */
-const VERSION = 2;
+/**
+ * Version 1 kept no file ids, and took a scheduled file out of the working
+ * copy until its time. Version 2 had no release of one post (`entry`). An
+ * app that reads version 2 drops that field, and would put such a release
+ * live as a plain one, so lists are saved as version 3, which it refuses. A
+ * version 2 list is read as it is, and saved as version 3 at its next change.
+ */
+const VERSION = 3;
+/** The version before this one, whose releases are this version's without `entry`. */
+const PLAIN = 2;
 /** The version that moved the list out of the old place, named in the note left there. */
 const MOVED_IN = "0.5.4";
 /** How many times a list an earlier version saves again is moved aside before the folder is in its place, before the change is refused. */
@@ -105,13 +113,18 @@ const releaseFields = {
   detail: z.string().optional(),
   claimedBy: z.object({ id: z.string(), pid: z.number(), hostname: z.string(), space: z.string().nullable(), claimedAt: z.iso.datetime() }).optional(),
 } satisfies Record<keyof ScheduledRelease, z.ZodType>;
-const StoredFile = z.object({ version: z.union([z.literal(1), z.literal(VERSION)]), schedules: z.array(z.object(releaseFields) satisfies z.ZodType<ScheduledRelease>) });
+const StoredFile = z.object({ version: z.union([z.literal(1), z.literal(PLAIN), z.literal(VERSION)]), schedules: z.array(z.object(releaseFields) satisfies z.ZodType<ScheduledRelease>) });
 const Versioned = z.object({ version: z.number() });
 
 /** A list as read: the version that saved it, and its releases. */
 interface Stored {
-  version: 1 | typeof VERSION;
+  version: 1 | typeof PLAIN | typeof VERSION;
   releases: ScheduledRelease[];
+}
+
+/** Whether a list is in this version's shape: one this version or the one before saved. */
+function thisShape(stored: Stored | null): stored is Stored & { version: typeof PLAIN | typeof VERSION } {
+  return stored !== null && stored.version !== 1;
 }
 
 /** Every name the store keeps a site's releases under. */
@@ -361,7 +374,7 @@ export function createScheduleStore(home?: string, options: ScheduleStoreOptions
     }
     const stored = parse(text, paths.list);
 
-    if (stored?.version !== VERSION) throw await setAside(paths, paths.list, paths.list);
+    if (!thisShape(stored)) throw await setAside(paths, paths.list, paths.list);
     return stored.releases;
   }
 
@@ -547,7 +560,7 @@ export function createScheduleStore(home?: string, options: ScheduleStoreOptions
       });
       const stored = parse(text, paths.list);
 
-      if (stored?.version !== VERSION) {
+      if (!thisShape(stored)) {
         // i18n: When the saved list of a site's scheduled releases is damaged, said where scheduled changes are listed. It is set aside the next time the list is opened.
         throw new GalleyError("internal", say({ id: "ehssgg6e", defaultMessage: "This site's list of scheduled releases couldn't be read, so nothing in it was published or changed." }), paths.list);
       }
@@ -610,7 +623,7 @@ export function createScheduleStore(home?: string, options: ScheduleStoreOptions
       if (moved.length === 0) return { added: [], kept: [], replaced: [] };
       const theirs = new Map<string, { release: ScheduledRelease; upgraded: boolean }>();
 
-      for (const { stored } of moved) for (const release of stored.releases) theirs.set(release.id, { release, upgraded: stored.version === VERSION });
+      for (const { stored } of moved) for (const release of stored.releases) theirs.set(release.id, { release, upgraded: thisShape(stored) });
       const have = new Map(current.map((release) => [release.id, release]));
       const waiting = [...theirs.values()].filter(({ release }) => further(release, have.get(release.id)));
       const earlier = waiting.filter((item) => !item.upgraded).map((item) => item.release);

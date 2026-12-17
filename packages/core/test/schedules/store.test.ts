@@ -70,6 +70,28 @@ describe("the schedule store's lock", () => {
 });
 
 describe("the schedule store's file", () => {
+  it("saves a list that 0.5.4 refuses, and reads one 0.5.4 saved", async () => {
+    const { home: root, dir } = home();
+    const list = join(dir, "releases.json");
+    const store = createScheduleStore(root);
+    const post: ScheduledRelease = {
+      ...release("sched-post"),
+      files: [{ path: "src/content/blog/a.md", status: "modified", contentBase64: "" }],
+      entry: { path: "src/content/blog/a.md", version: "v1", media: [{ path: "public/images/a.png", sha256: "0".repeat(64) }] },
+    };
+
+    writeFileSync(list, JSON.stringify({ version: 2, schedules: [release("sched-1")] }));
+    expect((await store.list("site-a")).map((item) => item.id)).toEqual(["sched-1"]);
+    expect((await store.holds("site-a")).map((item) => item.id)).toEqual(["sched-1"]);
+    await store.update("site-a", "sched-post", () => post);
+
+    const saved = JSON.parse(readFileSync(list, "utf8")) as { version: number; schedules: ScheduledRelease[] };
+
+    // 0.5.4 reads a list only when its version is 2 or less. It would drop `entry` and put the post live as a plain release.
+    expect(saved.version).toBeGreaterThan(2);
+    expect(saved).toEqual({ version: 3, schedules: expect.arrayContaining([release("sched-1"), post]) });
+  });
+
   it("refuses a file it can't open and leaves it where it is", async () => {
     const { home: root, dir } = home();
 
@@ -149,7 +171,7 @@ describe("taking up what an earlier version left", () => {
     expect(await store.listAllSiteIds()).toEqual(["site-a"]);
     expect(await store.adopted("site-a")).toBe(false);
     expect(await store.adopt("site-a", decide)).toMatchObject({ added: [{ id: "sched-1", message: "Decided" }], kept: [] });
-    expect(JSON.parse(readFileSync(join(dir, "releases.json"), "utf8"))).toMatchObject({ version: 2, schedules: [{ id: "sched-1", message: "Decided" }] });
+    expect(JSON.parse(readFileSync(join(dir, "releases.json"), "utf8"))).toMatchObject({ version: 3, schedules: [{ id: "sched-1", message: "Decided" }] });
     expect(readdirSync(old)).toEqual(["site-a.json"]);
     expect(readdirSync(join(old, "site-a.json"))).toEqual(["README.txt"]);
     expect(await store.adopted("site-a")).toBe(true);

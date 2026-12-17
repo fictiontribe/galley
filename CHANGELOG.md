@@ -25,6 +25,16 @@ entry says how.
   Duplicate gives the copy its own `_key`, a new section never copies either
   key, and the form doesn't list them as fields.
 
+### Changed
+
+- **The list of scheduled releases is saved in a new format again.** Galley
+  reads a list 0.5.4 saved as it is, and saves it in the new format the next
+  time one of the site's releases changes. Galley 0.5.4 refuses a list in the
+  new format and publishes none of its releases, since it would put a post
+  scheduled on its own live still marked as a draft and without its new
+  images. So update every copy of Galley that works on a site's schedule
+  together again.
+
 ### Fixed
 
 - **A translation a page partly refused no longer counts as done.** When a
