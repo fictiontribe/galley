@@ -1,0 +1,15 @@
+---
+// `wait` holds this section back, so sections finish rendering out of page
+// order, as they do when their data arrives at different times.
+import Section from "./Section.astro";
+import { Form } from "../galley/components/index.js";
+
+const { heading, form, wait = 0, block } = Astro.props;
+
+await new Promise((done) => setTimeout(done, wait));
+---
+
+<Section type="form" block={block}>
+  <h2>{heading}</h2>
+  <Form id={form} />
+</Section>

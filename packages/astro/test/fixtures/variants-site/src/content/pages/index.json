@@ -1,0 +1,40 @@
+{
+  "title": "Home",
+  "sections": [
+    {
+      "type": "hero",
+      "_key": "hero",
+      "heading": "Welcome",
+      "cta": { "label": "Start", "href": "/start/" },
+      "tone": "muted",
+      "_variants": [
+        { "audience": "returning", "fields": { "heading": "Welcome back", "cta": { "label": "Pick up where you left off" } }, "writtenAgainst": "0000000000000001" },
+        { "audience": "partners", "fields": { "heading": "Hello, partners" }, "writtenAgainst": "0000000000000002" },
+        { "audience": "subscribers", "hidden": true, "writtenAgainst": "0000000000000003" }
+      ]
+    },
+    {
+      "type": "hero",
+      "heading": "No key",
+      "_variants": [{ "audience": "returning", "fields": { "heading": "A version without a key" }, "writtenAgainst": "0000000000000004" }]
+    },
+    {
+      "type": "box",
+      "_key": "box",
+      "heading": "Box",
+      "_variants": [{ "audience": "returning", "fields": { "heading": "Box version" }, "writtenAgainst": "0000000000000005" }]
+    },
+    {
+      "type": "hero",
+      "_key": "twice",
+      "heading": "Twice, first",
+      "_variants": [{ "audience": "returning", "fields": { "heading": "Twice, first version" }, "writtenAgainst": "0000000000000006" }]
+    },
+    {
+      "type": "hero",
+      "_key": "twice",
+      "heading": "Twice, second",
+      "_variants": [{ "audience": "returning", "fields": { "heading": "Twice, second version" }, "writtenAgainst": "0000000000000007" }]
+    }
+  ]
+}

@@ -21,6 +21,10 @@
 //            agent.md, structured data, and robots.txt / sitemap.xml when the
 //            site has none of its own — from src/data/visibility.json, after
 //            the build and live in `astro dev`. Adds no JavaScript.
+//   variants After the build, when a page has sections with other versions
+//            (<Variants>), _galley/variants.json lists them for a host
+//            (src/variants-index.js). Not switchable: with no versions it
+//            writes nothing.
 //
 // A site that uses no forms, no scripts file, `mailto: false` and
 // `visibility: false` gets byte-identical build output with or without the
@@ -33,6 +37,7 @@ import { resolveMailto } from "./mailto/config.js";
 import { summarize, manifest } from "./scripts/plan.js";
 import { formsUseUtm, hasForms, readScripts } from "./site-files.js";
 import { createStatusMiddleware } from "./status.js";
+import { variantsHooks } from "./variants-index.js";
 import { visibilityHooks } from "./visibility/integration.js";
 
 export { APP_ID, DEFAULT_URL, INTEGRATION_NAME, PRODUCT_NAME, SCRIPTS_MANIFEST_PATH, STATUS_PATH, URL_ENV } from "./constants.js";
@@ -126,6 +131,7 @@ export default function galley(options = {}) {
   let root = "";
   let base = "/";
   const visibility = /** @type {Record<string, (options: any) => any>} */ (visibilityHooks(options.visibility));
+  const variants = variantsHooks();
 
   return {
     name: INTEGRATION_NAME,
@@ -175,6 +181,7 @@ export default function galley(options = {}) {
         root = fileURLToPath(config.root).replace(/[\\/]+$/, "");
         base = config.base || "/";
         visibility["astro:config:done"]?.(done);
+        variants["astro:config:done"]?.(done);
       },
       // Only `astro dev` runs this hook.
       "astro:server:setup": (serverSetup) => {
@@ -202,7 +209,10 @@ export default function galley(options = {}) {
         visibility["astro:server:setup"]?.(serverSetup);
       },
       ...(visibility["astro:routes:resolved"] ? { "astro:routes:resolved": visibility["astro:routes:resolved"] } : {}),
-      ...(visibility["astro:build:done"] ? { "astro:build:done": visibility["astro:build:done"] } : {}),
+      "astro:build:done": async (done) => {
+        await visibility["astro:build:done"]?.(done);
+        variants["astro:build:done"]?.(done);
+      },
     },
   };
 }
