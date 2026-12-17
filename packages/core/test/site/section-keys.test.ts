@@ -36,6 +36,10 @@ const pageOf = (sections: Json[]) => `---\n${stringify({ title: "Home", sections
 const CARD_ONE = { type: "card", _key: "kchild01", label: "One", _variants: VARIANTS };
 const CARD_TWO = { type: "card", _key: "kchild01", label: "Two", _variants: FEATURE_VARIANTS };
 const COLUMNS = pageOf([{ type: "columns", items: [CARD_ONE] }, { type: "columns", items: [CARD_TWO] }]);
+/** Two columns without a _key, each with a card keyed the same: one with versions, one without. */
+const ALPHA = { type: "card", _key: "kchild01", label: "Alpha", _variants: [{ audience: "returning", fields: { label: "Alpha for returning" }, writtenAgainst: "abc123" }] };
+const BETA = { type: "card", _key: "kchild01", label: "Beta" };
+const SHARED = pageOf([{ type: "columns", items: [ALPHA] }, { type: "columns", items: [BETA] }]);
 
 const PAGE = [
   "---",
@@ -296,25 +300,23 @@ describe("updateEntry and section keys", () => {
     expect(inserted.sections.slice(1)).toEqual([{ type: "columns", items: [CARD_ONE] }, { type: "columns", items: [CARD_TWO] }]);
   });
 
-  it("carries a card's versions onto its list rewritten without them, though another card shares its _key", async () => {
-    const { edit } = await siteWith(COLUMNS);
-    const result = await edit([{ op: "set", path: ["sections", 1, "items"], value: [{ type: "card", _key: "kchild01", label: "Deux" }] }]);
+  it("refuses a list rewritten without its card's versions when another card shares the card's _key", async () => {
+    const { edit, text } = await siteWith(COLUMNS);
+    const rewritten: EditOp = { op: "set", path: ["sections", 1, "items"], value: [{ type: "card", _key: "kchild01", label: "Deux" }] };
 
-    expect(result.refused).toEqual([]);
-    expect(result.sections).toEqual([{ type: "columns", items: [CARD_ONE] }, { type: "columns", items: [{ ...CARD_TWO, label: "Deux" }] }]);
+    expect((await edit([rewritten])).refused).toEqual([{ index: 0, op: rewritten, ...DROPPED }]);
+    expect(text()).toBe(COLUMNS);
   });
 
-  it("keeps a card's versions under a shared _key when the batch also edits the other card's versions", async () => {
+  it("refuses that rewrite, and applies an edit of the other card's versions in the same batch", async () => {
     const { edit } = await siteWith(COLUMNS);
-    const result = await edit([
-      { op: "set", path: ["sections", 1, "items"], value: [{ type: "card", _key: "kchild01", label: "Deux" }] },
-      { op: "set", path: ["sections", 0, "items", 0, "_variants", 0, "fields", "heading"], value: "Good to see you" },
-    ]);
+    const rewritten: EditOp = { op: "set", path: ["sections", 1, "items"], value: [{ type: "card", _key: "kchild01", label: "Deux" }] };
+    const result = await edit([rewritten, { op: "set", path: ["sections", 0, "items", 0, "_variants", 0, "fields", "heading"], value: "Good to see you" }]);
 
-    expect(result.refused).toEqual([]);
+    expect(result.refused).toEqual([{ index: 0, op: rewritten, ...DROPPED }]);
     expect(result.sections).toEqual([
       { type: "columns", items: [{ ...CARD_ONE, _variants: [{ ...VARIANTS[0]!, fields: { heading: "Good to see you" } }] }] },
-      { type: "columns", items: [{ ...CARD_TWO, label: "Deux" }] },
+      { type: "columns", items: [CARD_TWO] },
     ]);
   });
 
@@ -328,14 +330,30 @@ describe("updateEntry and section keys", () => {
   });
 
   it("refuses a set that removes a card with versions when another card shares its _key but has none", async () => {
-    const alpha = { type: "card", _key: "kchild01", label: "Alpha", _variants: [{ audience: "returning", fields: { label: "Alpha for returning" }, writtenAgainst: "abc123" }] };
-    const beta = { type: "card", _key: "kchild01", label: "Beta" };
-    const page = pageOf([{ type: "columns", items: [alpha] }, { type: "columns", items: [beta] }]);
-    const { edit, text } = await siteWith(page);
+    const { edit, text } = await siteWith(SHARED);
     const emptied: EditOp = { op: "set", path: ["sections", 0, "items"], value: [] };
 
     expect((await edit([emptied])).refused).toEqual([{ index: 0, op: emptied, ...DROPPED }]);
-    expect(text()).toBe(page);
+    expect(text()).toBe(SHARED);
+  });
+
+  it("refuses a list rewritten with a copy of the card that shares its _key, when the batch then edits that card", async () => {
+    const { edit } = await siteWith(SHARED);
+    const copied: EditOp = { op: "set", path: ["sections", 0, "items"], value: [BETA] };
+    const result = await edit([copied, { op: "set", path: ["sections", 1, "items", 0, "heading"], value: "Beta edited" }]);
+
+    expect(result.refused).toEqual([{ index: 0, op: copied, ...DROPPED }]);
+    expect(result.sections).toEqual([{ type: "columns", items: [ALPHA] }, { type: "columns", items: [{ ...BETA, heading: "Beta edited" }] }]);
+  });
+
+  it("refuses a list rewritten with a copy of the card that shares its _key, when the batch gives that card versions of its own", async () => {
+    const { edit } = await siteWith(SHARED);
+    const own: EditOp = { op: "set", path: ["sections", 1, "items", 0], value: { ...BETA, _variants: FEATURE_VARIANTS } };
+    const copied: EditOp = { op: "set", path: ["sections", 0, "items"], value: [BETA] };
+    const result = await edit([own, copied]);
+
+    expect(result.refused).toEqual([{ index: 1, op: copied, ...DROPPED }]);
+    expect(result.sections).toEqual([{ type: "columns", items: [ALPHA] }, { type: "columns", items: [{ ...BETA, _variants: FEATURE_VARIANTS }] }]);
   });
 
   it("refuses a set that removes a card with versions when a card that has none would take its place in the count", async () => {
@@ -348,13 +366,12 @@ describe("updateEntry and section keys", () => {
     expect(text()).toBe(page);
   });
 
-  it("carries a card's versions back onto its list rewritten without them, though a card without versions shares its _key", async () => {
-    const beta = { type: "card", _key: "kchild01", label: "Beta" };
-    const { edit } = await siteWith(pageOf([{ type: "columns", items: [CARD_ONE] }, { type: "columns", items: [beta] }]));
-    const result = await edit([{ op: "set", path: ["sections", 0, "items"], value: [{ type: "card", _key: "kchild01", label: "Uno" }] }]);
+  it("refuses a list rewritten without its card's versions when a card without versions shares the card's _key", async () => {
+    const { edit, text } = await siteWith(SHARED);
+    const rewritten: EditOp = { op: "set", path: ["sections", 0, "items"], value: [{ type: "card", _key: "kchild01", label: "Uno" }] };
 
-    expect(result.refused).toEqual([]);
-    expect(result.sections).toEqual([{ type: "columns", items: [{ ...CARD_ONE, label: "Uno" }] }, { type: "columns", items: [beta] }]);
+    expect((await edit([rewritten])).refused).toEqual([{ index: 0, op: rewritten, ...DROPPED }]);
+    expect(text()).toBe(SHARED);
   });
 
   it("lets a batch drop versions it removes or unsets on purpose", async () => {
