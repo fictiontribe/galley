@@ -145,6 +145,14 @@ describe("splitting pending work", () => {
     expect(read).not.toHaveBeenCalled();
   });
 
+  it("leaves a new file whose name can't be a path here with the site, and still splits the rest", async () => {
+    const odd = change("public/images/a\\b.png", "added");
+    const split = await splitPending(changes([change("src/content/blog/a.md"), odd]), MODEL, texts({ "src/content/blog/a.md": "![](/images/a\\b.png)" }));
+
+    expect(postAt(split, "src/content/blog/a.md")?.media).toEqual([]);
+    expect(paths(split.site.files)).toEqual([odd.path]);
+  });
+
   it("carries over the branch, the base, the store uploads and both problems", async () => {
     const set: ChangeSet = { ...changes([change("src/data/nav.json")]), storeUploadsProblem: "The bucket didn't answer.", heldProblem: "The releases couldn't be read." };
     const split = await splitPending(set, MODEL, texts({}));

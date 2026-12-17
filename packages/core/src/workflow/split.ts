@@ -80,7 +80,8 @@ export async function splitPending(changes: ChangeSet, model: SplitModel, readTe
     const entry = entryOf(model, change.path);
 
     if (entry !== null) found.push({ entry, file: { kind: "waiting", change } });
-    else if (change.status === "added" && change.kind === "media") newMedia.push(change);
+    // A name that can't be a path here (a backslash, say) has no address to look for.
+    else if (change.status === "added" && change.kind === "media" && parseEntryKey(change.path) === change.path) newMedia.push(change);
   }
   for (const held of changes.held ?? []) {
     const entry = entryOf(model, held.path);
