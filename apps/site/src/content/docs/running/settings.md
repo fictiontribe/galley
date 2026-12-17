@@ -18,7 +18,8 @@ This page is for developers and operators. Galley keeps no database. Per-compute
 | `secrets.json` | shared keys saved from App settings — readable by you only (0600) | from App settings |
 | `usage.jsonl` | one line per assistant or image request: model, token counts, estimated cost | after each request |
 | `sites.json` | the sites list: id, name, folder, group, pin, note, last opened | when a site is added, filed or opened |
-| `state/<site id>/` | per site: assistant conversations (`threads/`), form submissions (`submissions/`), deployments, the redirects record, large brand material (`brand/`), the last import, and the site's own keys and author (`secrets.json`, 0600) | as you work |
+| `state/<site id>/` | per site: assistant conversations (`threads/`), form submissions (`submissions/`), deployments, the redirects record, large brand material (`brand/`), the last import, review requests, send-backs and approvals (`workflow/`), scheduled releases (`releases.json`), and the site's own keys and author (`secrets.json`, 0600) | as you work |
+| `schedules/` | where Galley 0.5.3 and earlier kept each site's scheduled releases. Galley 0.5.4 moves a site's list to `state/<site id>/releases.json` and leaves a folder with a note (`README.txt`) in its place | the first time a site's scheduled releases change or run |
 | `sites/<repository name>/` | sites cloned or created here, unless `GALLEY_SITES_DIR` points elsewhere | clone, create |
 | `plugins/` | plugins added with `galley plugin add` | `galley plugin` |
 | `tmp/candidates/` | generated images not saved to a site yet | image generation |
@@ -26,6 +27,8 @@ This page is for developers and operators. Galley keeps no database. Per-compute
 | `install.json`, `keys/`, `site/` | a hosted install only: its state (the accounts, with their passwords' hashes), its own deploy key, the site's copy | first run |
 
 Removing a site from the list (`DELETE /api/sites/<id>`) forgets its entry, its own keys and author; its folder stays on disk.
+
+Every copy of Galley that shares a home must be 0.5.4 or later once one of them is: the desktop app, the CLI, a server, and any job that runs `galley schedule --run-due`. An earlier copy finds no scheduled releases in the folder left in their old place, so it publishes nothing from there, and it can't schedule new ones. Leave that folder where it is.
 
 ## Secrets
 

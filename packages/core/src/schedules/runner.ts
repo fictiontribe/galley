@@ -16,7 +16,7 @@ import { fileList } from "../workspace/publish";
 import { normalizeFutureSchedule, releaseTime } from "./dates";
 import { alreadyScheduled, heldPaths, holdRefusal } from "./held";
 import { claimStands, stoppedGoingLive, takingLive, underClaim, type Claimant } from "./claims";
-import { createScheduleStore, type ScheduleStore } from "./store";
+import { createScheduleStore, EARLIER_PUBLISHING, type ScheduleStore } from "./store";
 import type {
   CreateScheduleInput,
   ScheduledFileSnapshot,
@@ -25,7 +25,7 @@ import type {
   ScheduleWorkflowResult,
   UpdateScheduleInput,
 } from "./types";
-import { bytesOf, upgradeReleases } from "./upgrade";
+import { adoptReleases, bytesOf } from "./upgrade";
 import { setupScheduleWorkflow } from "./workflow";
 import { english, say, type Said } from "../messages/said";
 import { inSharedLanguage, speak } from "../messages/language";
@@ -207,30 +207,16 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
   const now = options.now ?? (() => new Date());
   const log = options.logger ?? ((line: string) => process.stderr.write(`[schedules] ${line}\n`));
 
-  /** By site: its releases upgraded by this process, or being upgraded. One that failed is forgotten, so the next touch tries again. */
-  const upgrades = new Map<string, Promise<void>>();
-
   /**
-   * Upgrades the site's releases once, should an earlier version have saved
-   * them (schedules/upgrade.ts), before anything that writes to them. Read
-   * only, they are used as they are.
+   * Takes up what earlier versions left for the site (schedules/upgrade.ts),
+   * before anything that writes to its releases: on every touch, as an
+   * earlier version running beside this one may save a list again. One that
+   * finds the old place closed costs one look at the disk; `everything`
+   * looks over it anyway, as a server's start does. Read only, releases are
+   * used as they are.
    */
-  function ready(site: SiteService): Promise<void> {
-    let upgrading = upgrades.get(site.id);
-
-    if (!upgrading) {
-      upgrading = upgradeReleases(site, store, log).then(
-        (changed) => {
-          for (const release of changed) options.events?.emit({ type: "schedules.updated", siteId: site.id, releaseId: release.id, state: release.state });
-        },
-        (error: unknown) => {
-          upgrades.delete(site.id);
-          throw error;
-        }
-      );
-      upgrades.set(site.id, upgrading);
-    }
-    return upgrading;
+  async function ready(site: SiteService, everything = false): Promise<void> {
+    for (const release of await adoptReleases(site, store, log, everything)) options.events?.emit({ type: "schedules.updated", siteId: site.id, releaseId: release.id, state: release.state });
   }
 
   /** Writes a release's change under the store's lock and announces its state. Every change of state goes through here. */
@@ -605,7 +591,14 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       const nowMs = at.getTime();
       const isDue = (item: ScheduledRelease) => item.state === "scheduled" && Date.parse(item.scheduledAt) <= nowMs;
 
-      await ready(site);
+      try {
+        await ready(site);
+      } catch (error) {
+        // Left to an earlier version still taking a release live here, until it is done or 15 minutes after its last save (store.ts).
+        if (!(error instanceof GalleyError && error.says(EARLIER_PUBLISHING))) throw error;
+        log(`${site.id}'s scheduled releases wait: an earlier version is still publishing one of them`);
+        return [];
+      }
       // A release a stopped process left publishing is settled on the next tick, not only when a server starts.
       const results: ScheduledRelease[] = await settleOrphans(site.id, site);
 
@@ -644,7 +637,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
         try {
           const site = (await options.registry?.get(siteId).catch(() => null)) ?? null;
 
-          if (site) await ready(site);
+          if (site) await ready(site, true);
           failed.push(...(await settleOrphans(siteId, site)).filter((item) => item.state === "failed"));
         } catch (error) {
           log(`scheduled releases of ${siteId} couldn't be checked: ${error instanceof Error ? error.message : String(error)}`);

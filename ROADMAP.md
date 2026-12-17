@@ -109,6 +109,10 @@ what is built; when something here ships, it moves to the
   Gemini models through a first-party plugin, and a plugin contribution for
   other services; publishing a Next.js site built with Turbopack fixed.
 - **0.5.3**: a security fix for plugins that aren't built in.
+- **0.5.4**: scheduled releases that go live as they were scheduled, keep
+  the edits made since, and are no longer lost or stuck; Word, Excel and
+  PowerPoint files in media; one author for every version on a hosted
+  editor; Gemini in a hosted editor's set-up.
 - **On the website**: [a tour of the app](https://galley.fictiontribe.com/tour/)
   and [fourteen how-to guides](https://galley.fictiontribe.com/how-to/), with
   pictures.
