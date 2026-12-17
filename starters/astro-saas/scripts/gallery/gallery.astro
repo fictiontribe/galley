@@ -5,7 +5,8 @@
 //   /__gallery/templates/<id>/        one page template, as a full page
 // Sections come from ./sections.md; templates from galley.config.json
 // `templates`. Both are validated against src/content.config.ts, so a
-// template that would not build as a page fails here too.
+// template that would not build as a page fails here too. The page schema
+// parses asynchronously: personalized() reads each section's versions.
 import Base from "../../src/layouts/Base.astro";
 import Sections from "../../src/components/Sections.astro";
 import CustomerStory from "../../src/components/CustomerStory.astro";
@@ -47,9 +48,9 @@ const { kind, sections = [], collection, frontmatter = {}, Content } = Astro.pro
 const blocks = new Map(
   (config.collections.find((entry) => entry.id === "pages")?.fields?.find((field) => field.key === "sections")?.blocks ?? []).map((block) => [block.type, block]),
 );
-const page = kind === "template" && collection === "pages" ? pageSchema.parse(frontmatter) : undefined;
+const page = kind === "template" && collection === "pages" ? await pageSchema.parseAsync(frontmatter) : undefined;
 const story = kind === "template" && collection === "customers" ? customerSchema.parse(frontmatter) : undefined;
-const shown = kind === "template" ? [] : (pageSchema.parse({ title: "gallery", description: "gallery", sections }).sections as Array<{ type: string }>);
+const shown = kind === "template" ? [] : ((await pageSchema.parseAsync({ title: "gallery", description: "gallery", sections })).sections as Array<{ type: string }>);
 ---
 
 {

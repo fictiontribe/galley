@@ -21,13 +21,16 @@ export interface Link {
 
 /**
  * Where a rendered section sits in its entry, for the visual page builder:
- * `key` is "<blocks field>.<index>" (e.g. "sections.3"), `type` its type.
- * Sections.astro makes one per section; Section.astro writes it onto the
- * section's root element as data-galley-block / data-galley-block-type.
+ * `key` is "<blocks field>.<index>" (e.g. "sections.3"), `type` its type,
+ * `section` its `_key` when it has one. Sections.astro makes one per section;
+ * Section.astro writes it onto the section's root element as
+ * data-galley-block / data-galley-block-type / data-galley-section.
  */
 export interface BlockMarker {
   key: string;
   type: string;
+  /** The section's `_key`, when it has one. */
+  section?: string;
 }
 
 /** A slim, dismissible bar above the header. */
