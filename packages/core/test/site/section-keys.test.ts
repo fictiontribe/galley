@@ -327,6 +327,36 @@ describe("updateEntry and section keys", () => {
     expect(result.sections).toEqual([{ type: "columns", items: [CARD_ONE] }, { type: "columns", items: [CARD_TWO] }, { type: "columns", items: [CARD_ONE] }]);
   });
 
+  it("refuses a set that removes a card with versions when another card shares its _key but has none", async () => {
+    const alpha = { type: "card", _key: "kchild01", label: "Alpha", _variants: [{ audience: "returning", fields: { label: "Alpha for returning" }, writtenAgainst: "abc123" }] };
+    const beta = { type: "card", _key: "kchild01", label: "Beta" };
+    const page = pageOf([{ type: "columns", items: [alpha] }, { type: "columns", items: [beta] }]);
+    const { edit, text } = await siteWith(page);
+    const emptied: EditOp = { op: "set", path: ["sections", 0, "items"], value: [] };
+
+    expect((await edit([emptied])).refused).toEqual([{ index: 0, op: emptied, ...DROPPED }]);
+    expect(text()).toBe(page);
+  });
+
+  it("refuses a set that removes a card with versions when a card that has none would take its place in the count", async () => {
+    const gamma = { type: "card", _key: "kchild01", label: "Gamma" };
+    const page = pageOf([{ type: "columns", items: [CARD_ONE] }, { type: "columns", items: [CARD_TWO] }, { type: "columns", items: [gamma] }]);
+    const { edit, text } = await siteWith(page);
+    const emptied: EditOp = { op: "set", path: ["sections", 0, "items"], value: [] };
+
+    expect((await edit([emptied])).refused).toEqual([{ index: 0, op: emptied, ...DROPPED }]);
+    expect(text()).toBe(page);
+  });
+
+  it("carries a card's versions back onto its list rewritten without them, though a card without versions shares its _key", async () => {
+    const beta = { type: "card", _key: "kchild01", label: "Beta" };
+    const { edit } = await siteWith(pageOf([{ type: "columns", items: [CARD_ONE] }, { type: "columns", items: [beta] }]));
+    const result = await edit([{ op: "set", path: ["sections", 0, "items"], value: [{ type: "card", _key: "kchild01", label: "Uno" }] }]);
+
+    expect(result.refused).toEqual([]);
+    expect(result.sections).toEqual([{ type: "columns", items: [{ ...CARD_ONE, label: "Uno" }] }, { type: "columns", items: [beta] }]);
+  });
+
   it("lets a batch drop versions it removes or unsets on purpose", async () => {
     const first = await siteWith(PAGE);
     const removed = await first.edit([{ op: "remove", path: ["sections"], index: 0 }]);
