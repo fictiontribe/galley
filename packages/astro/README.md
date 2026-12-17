@@ -23,7 +23,7 @@ content files into working site features:
   JSON-LD where the page's own facts allow it, and `robots.txt` (with a
   per-crawler AI policy) and `sitemap.xml` when the site has none of its own.
   No JavaScript; the same addresses answer in `astro dev`.
-- **Other versions of a section** — a section's `_key` and `_variants`, with
+- **Other versions of a section**: a section's `_key` and `_variants`, with
   each section rendered through `<Variants />` in the loop: each version is
   built with the section's own component into an inert template next to it,
   and the build lists them in `_galley/variants.json` for a host to choose

@@ -195,6 +195,10 @@ another version of a section reuses only the numbers its own section drew,
 matched in order for each form. A form there with no such match takes the
 next free number, so ids stay unique whichever version a host shows.
 
+A host that swaps a version in the browser after the page has loaded calls
+`window.galleyForms?.init()` next, which starts the forms in that version. A
+page without forms has no `window.galleyForms`.
+
 ## The file, annotated
 
 Comments are not allowed in JSON; they are here to explain.
