@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useIntl } from "react-intl";
+import { Link } from "react-router-dom";
 import type { ScheduledReleaseResponse } from "@galley/core/schedules/types";
 import { api, errorShape } from "@/lib/api";
 import { fileName } from "@/lib/format";
@@ -40,6 +41,8 @@ function ScheduleRow({
   const [expanded, setExpanded] = useState(false);
   const [busyAction, setBusyAction] = useState<"run" | "cancel" | null>(null);
   const tz = item.timezone || localTimeZone();
+  // A post's release, with the new posts that go live with it: named by their titles, not its note.
+  const posts = item.entry ? [item.entry, ...(item.together ?? [])] : [];
 
   const runNow = async () => {
     setBusyAction("run");
@@ -97,9 +100,14 @@ function ScheduleRow({
         // i18n: Toast title after a scheduled release was unscheduled: it won't go live.
         title: intl.formatMessage({ id: "dxah1lys", defaultMessage: "Unscheduled" }),
         body:
-          item.state === "failed"
-            ? /* i18n: Toast body under “Unscheduled”, for a release that had failed. {note} is the release's note, as written. Its changes are still in Proof, the screen of changes waiting to be published, except in files edited or discarded since. */ intl.formatMessage({ id: "w39zitba", defaultMessage: "“{note}” won’t go live. Its changes wait in Proof, except in files changed since." }, { note: item.message })
-            : /* i18n: Toast body under “Unscheduled”. {note} is the release's note, as written. Unscheduling a release that is waiting changes no file. Proof is the screen of changes waiting to be published. */ intl.formatMessage({ id: "pp7m8186", defaultMessage: "“{note}” won’t go live at its time. Its files stay in Proof as they are now." }, { note: item.message }),
+          posts.length > 0
+            ? /* i18n: Toast body under “Unscheduled”, for the release of a page or post (with the new posts it links to, when there are some). {titles} names them, such as “Notes from Mill Lane” and “Ana Ruiz”; {count} is how many. Each is published from its own page. */ intl.formatMessage(
+                { id: "4lbub9l0", defaultMessage: "{count, plural, =1 {{titles} won’t go live. It waits to be published from its own page.} other {{titles} won’t go live. They wait to be published from their own pages.}}" },
+                { titles: intl.formatList(posts.map((post) => `“${post.title}”`), { type: "conjunction" }), count: posts.length },
+              )
+            : item.state === "failed"
+              ? /* i18n: Toast body under “Unscheduled”, for a release that had failed. {note} is the release's note, as written. Its changes are still in Proof, the screen of changes waiting to be published, except in files edited or discarded since. */ intl.formatMessage({ id: "w39zitba", defaultMessage: "“{note}” won’t go live. Its changes wait in Proof, except in files changed since." }, { note: item.message })
+              : /* i18n: Toast body under “Unscheduled”. {note} is the release's note, as written. Unscheduling a release that is waiting changes no file. Proof is the screen of changes waiting to be published. */ intl.formatMessage({ id: "pp7m8186", defaultMessage: "“{note}” won’t go live at its time. Its files stay in Proof as they are now." }, { note: item.message }),
       });
     } catch (error) {
       const shape = errorShape(error);
@@ -124,11 +132,23 @@ function ScheduleRow({
     <li className="scheduled-item">
       <div className="scheduled-item__main">
         <div className="scheduled-item__head">
-          <strong className="scheduled-item__title">{item.message}</strong>
+          <strong className="scheduled-item__title">
+            {posts.length > 0
+              ? intl.formatList(
+                  posts.map((post) => (
+                    <Link key={post.path} className="g-link" to={`/sites/${siteId}/edit?path=${encodeURIComponent(post.path)}`}>
+                      {post.title}
+                    </Link>
+                  )),
+                  { type: "conjunction" },
+                )
+              : item.message}
+          </strong>
           <Badge tone={badgeTone} mark={null}>
             {badgeLabel}
           </Badge>
         </div>
+        {posts.length > 0 ? <p className="scheduled-item__note">{item.message}</p> : null}
         <p className="scheduled-item__meta">
           <time dateTime={item.scheduledAt}>{formatScheduledTime(item.scheduledAt, tz)}</time>
           <span className="g-faint"> ({tz})</span>

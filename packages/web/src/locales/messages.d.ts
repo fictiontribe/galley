@@ -8,6 +8,7 @@ declare global {
       "3478br9z": { count: number };
       "43zem7jf": {};
       "4hvpaldn": {};
+      "4lbub9l0": { count: number; titles: MessageValue };
       "4mioz1l1": {};
       "4vphio41": {};
       "8x79jtj1": { when: MessageValue; zone: MessageValue };

@@ -27,6 +27,13 @@
       "src/features/workflow/PublishPostDialog.tsx"
     ]
   },
+  "4lbub9l0": {
+    "message": "{count, plural, =1 {{titles} won’t go live. It waits to be published from its own page.} other {{titles} won’t go live. They wait to be published from their own pages.}}",
+    "description": "Toast body under “Unscheduled”, for the release of a page or post (with the new posts it links to, when there are some). {titles} names them, such as “Notes from Mill Lane” and “Ana Ruiz”; {count} is how many. Each is published from its own page.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
+    ]
+  },
   "4mioz1l1": {
     "message": "Publish",
     "description": "Button that publishes one post now.",

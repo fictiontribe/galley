@@ -27,10 +27,11 @@ function tomorrowMorningIso(daysAhead = 2): string {
 /** One post's release, as the post's own Schedule… makes it: the post's file, sealed as it is now, and the new media its text uses. */
 export interface MockEntrySchedule {
   entry: string;
+  title: string;
   version: string;
   media: string[];
   /** New posts it links to that go live with it. */
-  together?: Array<{ entry: string; version: string; media: string[] }>;
+  together?: Array<{ entry: string; title: string; version: string; media: string[] }>;
   scheduledAt: string;
   timezone?: string;
   message: string;
@@ -114,7 +115,7 @@ export function createMockSchedules(mock: MockBackend): {
         ? { path: entry, status: "deleted", summary: change.summary }
         : { path: entry, status: change.status === "added" ? "added" : "modified", summary: change.summary, contentBase64: bytes.toString("base64") };
     };
-    const ofRelease = (item: { entry: string; version: string; media: string[] }) => ({ path: item.entry, version: item.version, media: item.media.map((path) => ({ path, sha256: "" })) });
+    const ofRelease = (item: { entry: string; title: string; version: string; media: string[] }) => ({ path: item.entry, title: item.title, version: item.version, media: item.media.map((path) => ({ path, sha256: "" })) });
     return upsert(site.id, {
       id: `sched-${Math.random().toString(36).slice(2, 10)}`,
       siteId: site.id,

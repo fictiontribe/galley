@@ -534,7 +534,7 @@ export function createHandlers(mock: MockBackend): Handlers {
     },
     "POST /api/sites/:siteId/entries/schedule": async ({ params, body }) => {
       const [version, ...together] = await groupVersions(params.siteId, body);
-      const ofRelease = (item: { entry: string; version: string; files: string[] }) => ({ entry: item.entry, version: item.version, media: item.files.filter((path) => path !== item.entry) });
+      const ofRelease = (item: { entry: string; title: string; version: string; files: string[] }) => ({ entry: item.entry, title: item.title, version: item.version, media: item.files.filter((path) => path !== item.entry) });
       return schedules.scheduleEntry(params.siteId, {
         ...ofRelease(version!),
         ...(together.length > 0 ? { together: together.map(ofRelease) } : {}),
