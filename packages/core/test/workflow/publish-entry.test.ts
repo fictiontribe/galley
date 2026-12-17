@@ -4,6 +4,7 @@ import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { PRODUCT } from "../../src/brand";
 import { withCaller } from "../../src/install/caller";
 import { groupOf, publishEntry, readEntryVersion } from "../../src/workflow/publish-entry";
+import { splitOf } from "../../src/workflow/proof";
 import type { WorkflowStore } from "../../src/workflow/store";
 import { parseEntryKey, type EntryKey } from "../../src/workflow/types";
 import { cleanupAll, disposeAll, makeSite, openSite, pngHeader, POST, sh } from "../site/helpers";
@@ -66,6 +67,46 @@ function withHiddenAuthors(root: string, config: Record<string, string> = {}): s
 
 const committed = (root: string) => sh(root, "show", "--name-only", "--format=", "HEAD").split("\n").filter(Boolean).sort();
 const pending = (root: string) => sh(root, "status", "--porcelain", "--untracked-files=all").split("\n").map((line) => line.trim()).filter(Boolean).sort();
+
+describe("publishing a page that uses one of the site kit's forms", () => {
+  const PRICING = "src/content/pages/pricing.md";
+  const CONTACT = "src/content/forms/contact.json";
+
+  it("refuses while the form is new, says to publish it from Proof, and doesn't offer it as a post that goes with it", async () => {
+    const root = makeSite();
+    const { site } = await openSite(root);
+    const head = sh(root, "rev-parse", "HEAD");
+    const quote = JSON.parse(readFileSync(join(root, CONTACT), "utf8")) as Record<string, unknown>;
+
+    write(root, "src/content/forms/quote.json", `${JSON.stringify({ ...quote, name: "Get a quote" }, null, 2)}\n`);
+    write(root, PRICING, readFileSync(join(root, PRICING), "utf8").replace("form: contact", "form: quote"));
+    const version = await readEntryVersion(site, key(PRICING));
+
+    expect((await groupOf(site, version)).together).toEqual([]);
+    await expect(publishEntry(site, { entry: key(PRICING), expect: version.id })).rejects.toMatchObject({
+      message: "This post uses the form “Get a quote”, which isn't published yet. Publish it from Proof first.",
+    });
+    expect(sh(root, "rev-parse", "HEAD")).toBe(head);
+  });
+
+  it("leaves an edit to a live form waiting in Proof when the page that uses it goes live", async () => {
+    const root = makeSite();
+    const { site } = await openSite(root);
+
+    write(root, CONTACT, readFileSync(join(root, CONTACT), "utf8").replace("Send message", "Send it"));
+    write(root, PRICING, readFileSync(join(root, PRICING), "utf8").replace(/^title: .*$/m, "title: Prices for 2027"));
+    const version = await readEntryVersion(site, key(PRICING));
+
+    expect(version.files.map((file) => file.path)).toEqual([PRICING]);
+    await publishEntry(site, { entry: key(PRICING), expect: version.id });
+    expect(committed(root)).toEqual([PRICING]);
+    expect(pending(root)).toEqual([`M ${CONTACT}`]);
+    // It waits with the site's files, where Proof's Publish takes it.
+    const after = await splitOf(site);
+    expect([...after.posts.keys()]).toEqual([]);
+    expect(after.site.files.map((file) => file.path)).toEqual([CONTACT]);
+  });
+});
 
 describe("publishing one post", () => {
   it("commits the post and the new image it uses, and leaves the other post, an unused upload and the working copy as they were", async () => {

@@ -230,6 +230,31 @@ describe("splitting pending work", () => {
   });
 });
 
+describe("the site kit's forms", () => {
+  const WITH_FORMS: SplitModel = {
+    ...MODEL,
+    collections: [
+      ...MODEL.collections,
+      collection({ id: "enquiries", kind: "entries", path: "src/content/enquiries", pattern: "*.json", format: "json", body: false, kit: "forms" }),
+      // Named "forms", but not the kit's: an entries collection like any other.
+      collection({ id: "forms", kind: "entries", path: "src/content/forms", pattern: "*.json", format: "json", body: false }),
+    ],
+  };
+
+  it("wait in Proof with the site's files, new or edited, held or not, by the kit's mark and not by the folder's name", async () => {
+    const split = await splitPending(
+      changes([change("src/content/enquiries/contact.json", "added"), change("src/content/enquiries/newsletter.json"), change("src/content/forms/survey.json", "added")], [held("src/content/enquiries/quote.json")]),
+      WITH_FORMS,
+      texts({}),
+    );
+
+    expect([...split.posts.keys()]).toEqual(["src/content/forms/survey.json"]);
+    expect(paths(split.site.files)).toEqual(["src/content/enquiries/contact.json", "src/content/enquiries/newsletter.json"]);
+    expect(split.site.held?.map((item) => item.path)).toEqual(["src/content/enquiries/quote.json"]);
+    expect(split.site.totals.files).toBe(2);
+  });
+});
+
 describe("the split of generated change sets", () => {
   it("puts every pending path in exactly one place", async () => {
     let seed = 7;

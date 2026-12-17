@@ -106,7 +106,7 @@ function useEntryHeader(): void {
               }
             : undefined,
     // A post publishes from here, on its own: an entry of a collection of entries, as the server splits pending work.
-    ...(entry && collection?.kind === "entries" ? { entry: { path: entry.path, url: entry.url ?? null } } : {}),
+    ...(entry && collection?.kind === "entries" && collection.kit !== "forms" ? { entry: { path: entry.path, url: entry.url ?? null } } : {}),
   };
   useTopBar(config);
 }

@@ -19,7 +19,7 @@ It goes live as it is now, with the new images it uses, read at that time. When 
 
 ## Schedule the rest from Publish
 
-Proof's Schedule covers what isn't a page's or a post's own file: data files, settings, code and new images no waiting page or post uses.
+Proof's Schedule covers what isn't a page's or a post's own file: data files, forms, settings, code and new images no waiting page or post uses.
 
 1. Make your edits as usual. Each change that isn't a page or post lands in **Proof**.
 2. Press **Publish** in the top bar, on any screen but a page's or a post's.

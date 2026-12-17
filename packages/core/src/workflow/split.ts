@@ -5,9 +5,9 @@
  *
  * A post is an entry of an entries collection. It gets its own file, waiting
  * in Proof or held by a scheduled release, and the new media its text uses.
- * Everything else belongs to the site: data collection files, settings and
- * code, media changed in place or deleted, new media no pending post uses,
- * and files held by a release that aren't a post's own. A held file says
+ * Everything else belongs to the site: data collection files, the site kit's
+ * forms, settings and code, media changed in place or deleted, new media no
+ * pending post uses, and files held by a release that aren't a post's own. A held file says
  * nothing about whether it is new, and its release puts it live anyway.
  *
  * New media is counted in one place, but a post's `uses` lists every new
@@ -43,7 +43,10 @@ const BEFORE = "(?<![A-Za-z0-9._~%/+-])";
 const AFTER = "(?![A-Za-z0-9_~%/+-]|\\.[A-Za-z0-9_~%/+-])";
 
 function entryOf(model: SplitModel, path: string): EntryKey | null {
-  return collectionForPath(model, path)?.kind === "entries" && formatForPath(path) !== null ? parseEntryKey(path) : null;
+  const collection = collectionForPath(model, path);
+
+  // The site kit's forms are the site's, as its settings are: they publish from Proof. The kit marks its collection.
+  return collection?.kind === "entries" && collection.kit !== "forms" && formatForPath(path) !== null ? parseEntryKey(path) : null;
 }
 
 /** The site's own hosts, from its production and staging addresses, each as `//host`, the part every absolute address on it holds. */

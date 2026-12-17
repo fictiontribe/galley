@@ -5,7 +5,7 @@ group: editing
 order: 7
 ---
 
-For people who edit a site. A page or post goes live from its own page, on its own: **Publish** or **Schedule…** in its top bar. Every other change, yours, a colleague's or the assistant's, waits in **Proof** until someone presses **Publish** there. That covers data files, settings, code and new images no waiting page or post uses.
+For people who edit a site. A page or post goes live from its own page, on its own: **Publish** or **Schedule…** in its top bar. Every other change, yours, a colleague's or the assistant's, waits in **Proof** until someone presses **Publish** there. That covers data files, forms, settings, code and new images no waiting page or post uses.
 
 ## Publish a page or post
 
@@ -16,6 +16,8 @@ A page or post goes live with the new images it uses and nothing else that waits
 3. Press **Publish**. A draft field that is on is turned off, both in what goes live and in the page itself.
 
 When it links to new posts that aren't live yet, such as an author you have just added, it can't go live alone. The window names them and offers **Publish both**, or **Publish all 3** when there are more. They go live together, in one version. When one of them can't go yet, the window says why and links to it.
+
+Forms publish from Proof, with the site's other files. A page that shows a new form can't go live before it: publish the form from Proof first. An edit to a form that is live already stays in Proof when a page that shows it goes live.
 
 If the post changed while the window was open, or another release holds an image it uses, nothing goes live and the window says why. Only editors and owners publish: a contributor sees **Only editors publish posts.** where the buttons would be. [Schedule a publish](/docs/editing/scheduling/) covers **Schedule…**.
 

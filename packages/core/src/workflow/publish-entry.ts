@@ -133,6 +133,11 @@ function linksToUnpublished(title: string, collection: string): GalleyError {
   return new GalleyError("invalid", say({ id: "g8e5qx59", defaultMessage: "It links to “{title}” in {collection}, which isn't published yet. Publish that first." }, { title, collection }));
 }
 
+function usesUnpublishedForm(name: string): GalleyError {
+  // i18n: Publishing one post was refused because it shows a form of the site's that isn't live yet. {name} is the form's name. Proof is the screen where the site's own changes, forms among them, are published.
+  return new GalleyError("invalid", say({ id: "4kxf1gqt", defaultMessage: "This post uses the form “{name}”, which isn't published yet. Publish it from Proof first." }, { name }));
+}
+
 function stillLinked(titles: readonly string[]): GalleyError {
   // i18n: Publishing the deletion of an entry was refused because entries on the live site still link to it. {titles} lists their titles, each in quotes, joined by commas; {count} is how many.
   return new GalleyError(
@@ -387,7 +392,10 @@ async function linksIn(site: SiteService, model: SiteModel, collection: Collecti
 async function refuseUnpublishedLinks(site: SiteService, model: SiteModel, collection: Collection, data: { [key: string]: JsonValue }, together: ReadonlySet<string>): Promise<void> {
   for (const { target, slug, found } of await linksIn(site, model, collection, data, new Map())) {
     if (found !== undefined && together.has(found.path)) continue;
-    if (found === undefined || !(await liveAtHead(site, target, found.path))) throw linksToUnpublished(found?.title ?? slug, target.label);
+    if (found !== undefined && (await liveAtHead(site, target, found.path))) continue;
+    // The site kit's forms publish from Proof, with the site's files, never with a post.
+    if (target.kit === "forms") throw usesUnpublishedForm(found?.title ?? slug);
+    throw linksToUnpublished(found?.title ?? slug, target.label);
   }
 }
 
@@ -420,7 +428,8 @@ export async function linkedNotLive(site: SiteService, entry: EntryKey): Promise
     for (const link of await linksIn(site, model, collection, data, listed)) {
       const key = link.found ? parseEntryKey(link.found.path) : null;
 
-      if (key === null || seen.has(key)) continue;
+      // A form of the site kit's goes live from Proof, never with a post.
+      if (key === null || seen.has(key) || link.target.kit === "forms") continue;
       seen.add(key);
       if (await liveAtHead(site, link.target, key)) continue;
       found.push({ entry: key, title: link.found!.title, collection: link.target.label });

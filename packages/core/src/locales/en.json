@@ -27,6 +27,13 @@
       "src/workflow/publish-entry.ts"
     ]
   },
+  "4kxf1gqt": {
+    "message": "This post uses the form “{name}”, which isn't published yet. Publish it from Proof first.",
+    "description": "Publishing one post was refused because it shows a form of the site's that isn't live yet. {name} is the form's name. Proof is the screen where the site's own changes, forms among them, are published.",
+    "files": [
+      "src/workflow/publish-entry.ts"
+    ]
+  },
   "7evkkn2a": {
     "message": "A saved version this change needs is gone, so nothing was changed. Try again.",
     "description": "When a review request, send-back or approval points at a saved copy of a post that is no longer there. Nothing was saved.",

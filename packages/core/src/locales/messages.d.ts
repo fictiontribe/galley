@@ -6,6 +6,7 @@ export interface MessageValues {
   "1kj9k5xa": {};
   "1rd5bzqa": { field: MessageValue; value: MessageValue };
   "32cq7wy0": { file: MessageValue; time: MessageValue };
+  "4kxf1gqt": { name: MessageValue };
   "7evkkn2a": {};
   "8nbh8yjw": {};
   "8xsa1tz2": { field: MessageValue };

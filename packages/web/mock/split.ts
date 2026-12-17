@@ -4,7 +4,8 @@
  * outside Vite's transform, and the demo runs it in the browser, so it may only
  * import core's types and modules without imports of their own.
  *
- * A post is a pending entry of an entries collection. New media is a post's
+ * A post is a pending entry of an entries collection, but not the site kit's
+ * forms, which are the site's. New media is a post's
  * when its text names the media's address or its path in the repository, and
  * the site's when no post uses it or a waiting site file uses it too. The
  * engine also reads relative paths, the site's own domain and escapes.
@@ -26,7 +27,11 @@ function totalsOf(files: readonly FileChange[]): ChangeSet["totals"] {
 }
 
 export function splitPending(site: MockSite, changes: ChangeSet): SitePending {
-  const isPost = (path: string) => site.collectionOf(path)?.kind === "entries";
+  // The site kit's forms are the site's, as in the engine: the kit marks its collection.
+  const isPost = (path: string) => {
+    const collection = site.collectionOf(path);
+    return collection?.kind === "entries" && collection.kit !== "forms";
+  };
   const textOf = (path: string) => site.read(path)?.toString("utf8") ?? null;
   const found: Array<{ entry: EntryKey; file: PendingFile }> = [];
   const siteHeld: HeldChange[] = [];
