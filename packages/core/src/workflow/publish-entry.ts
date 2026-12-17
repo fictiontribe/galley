@@ -14,6 +14,7 @@
  * first. Entry releases go live through the same checks when they fire.
  */
 import { createHash } from "node:crypto";
+import { slug as githubSlug } from "github-slugger";
 import { formatForPath, parseDocument } from "../content/document/parse";
 import { applyEdits } from "../content/edit/apply";
 import { entryTitle } from "../content/schema/samples";
@@ -341,9 +342,15 @@ function refersInto(fields: readonly Field[], id: string): boolean {
   );
 }
 
-/** The slugs a reference to the entry at `path` can hold: the one its path gives, and a front-matter `slug`, lowercased. */
+/**
+ * The slugs a reference to the entry at `path` can hold, lowercased: the one
+ * its path gives, that path as Astro slugs it, and a front-matter `slug`.
+ * Astro runs each folder and file name through github-slugger, the package
+ * it uses, so `Ana Ruiz.md` is `ana-ruiz`.
+ */
 function slugsOf(collection: Collection, path: string, data: { [key: string]: JsonValue } | null): Set<string> {
-  const slugs = new Set([slugForPath(collection, path).toLowerCase()]);
+  const fromPath = slugForPath(collection, path);
+  const slugs = new Set([fromPath.toLowerCase(), fromPath.split("/").map((segment) => githubSlug(segment)).join("/")]);
   const own = data?.slug;
 
   if (typeof own === "string" && own.trim() !== "") slugs.add(own.trim().toLowerCase());

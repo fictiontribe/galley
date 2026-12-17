@@ -265,6 +265,28 @@ describe("publishing one post", () => {
     expect(updates).toEqual([]);
   });
 
+  it("reads a linked entry's slug from its file name as Astro does, each folder and name slugged, spaces and accents too", async () => {
+    const root = makeSite();
+    const ana = "src/content/authors/Ana Ruiz.md";
+    const jose = "src/content/authors/José Núñez.md";
+
+    write(root, ana, "---\nname: Ana Ruiz\nrole: Site lead\nbio: Ana runs the site visits.\n---\n");
+    write(root, jose, "---\nname: José Núñez\nrole: Joiner\nbio: José makes the windows.\n---\n");
+    write(root, "src/content/blog/site-visits.md", post({ author: "ana-ruiz" }).replace("A new roof for an old barn", "How a site visit goes"));
+    sh(root, "add", "-A");
+    sh(root, "commit", "-q", "-m", "Ana and José");
+    const { site } = await openSite(root);
+
+    write(root, ROOF, post({ author: "josé-núñez" }));
+    expect(await publishEntry(site, { entry: key(ROOF), expect: (await readEntryVersion(site, key(ROOF))).id })).toMatchObject({ ok: true });
+
+    rmSync(join(root, ana));
+    await expect(publishEntry(site, { entry: key(ana), expect: (await readEntryVersion(site, key(ana))).id })).rejects.toMatchObject({
+      code: "invalid",
+      message: "It can't be deleted yet: “How a site visit goes” still links to it on the live site. Publish it without the link first.",
+    });
+  });
+
   it("refuses a post with nothing waiting", async () => {
     const root = makeSite();
     const { site } = await openSite(root);
