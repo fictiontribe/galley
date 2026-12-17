@@ -24,6 +24,45 @@ entry says how.
   `_variants`, and a new translation starts without any. In the editor,
   Duplicate gives the copy its own `_key`, a new section never copies either
   key, and the form doesn't list them as fields.
+- A section's other versions have a documented format: up to five, each for
+  an audience a host names, with the fields it changes laid over the section.
+  Galley checks them and warns when the section changes under one. A `_key`
+  is now unique on the whole page, not just in its list, and the form shows
+  a problem with a whole section on its card.
+- The site kit renders the other versions of a section. A site renders each
+  section through `<Variants>` (from `@galleycms/astro/variants`, or
+  `src/galley/components/variants.js` in a vendored kit) in its loop, which
+  renders the section and builds each version with the section's own
+  component, inside an inert template next to it. A browser shows only the
+  section. The build writes `_galley/variants.json`, which lists the pages
+  and sections that have versions and their audiences, so a host can choose
+  between them. In the content schema, `personalized()` reads a section's
+  `_key` and `_variants` and parses each version with the section's own
+  schema, and `personalizable` only accepts them. The guide is
+  "Personalized sections" in the docs.
+
+### Changed
+
+- **Each form carries its own CSS, and form numbers stay put.** The site kit
+  wrote the form CSS inside the first form on a page only, so a host that
+  took that form's section out of the page left the other forms unstyled.
+  Now each styled form has the form CSS in a `<style>` right before it, and
+  a page without a form has none. None of it applies to `<Form unstyled />`.
+  A form that appears more than once on a page is numbered in page order,
+  the same on every build. A form in another version of a section reuses
+  only the numbers its own section drew, matched in order, and otherwise
+  takes the next free number. When a section or one of its versions
+  names a form, the forms script also follows the section's versions, so the
+  forms on the page still start whichever version a host picks. A component
+  that draws a form its data doesn't name gets the same with
+  `<Variants forms />`. Sites gain this once they update or re-vendor the
+  kit. A site that used `<Form unstyled />` with its own import of
+  `@galleycms/astro/forms.css` now gets no form styles: take `unstyled` off
+  and drop the import.
+- Starting the forms a second time leaves a visitor's remembered campaign
+  landing as the first start wrote it.
+- The starters keep a single gap between two sections of the same tone when
+  the first has other versions, or a script follows it.
 
 ### Changed
 
@@ -41,6 +80,9 @@ entry says how.
   page refused part of a translation, Galley wrote the rest and marked the page
   current. Now nothing on the page changes, the translation fails with a
   sentence that says why, and the page stays out of date.
+- A `<template>` inside another one no longer lets the text after it into
+  the site kit's markdown versions of pages, `llms-full.txt` or Galley's SEO
+  checks.
 
 ## 0.5.4 — 2026-12-17
 

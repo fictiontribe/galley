@@ -435,7 +435,7 @@ function codeBlock(el) {
   const className = `${code?.attrs.class ?? ""} ${el.attrs.class ?? ""}`;
   const language = el.attrs["data-language"] ?? /(?:^|\s)(?:language|lang)-([\w+#.-]+)/.exec(className)?.[1] ?? "";
   /** @param {import("./html.js").Node} node @returns {string} */
-  const raw = (node) => (node.type === "text" ? node.value : node.name === "br" ? "\n" : node.children.map(raw).join(""));
+  const raw = (node) => (node.type === "text" ? node.value : node.name === "br" ? "\n" : node.name === "template" ? "" : node.children.map(raw).join(""));
   const text = raw(code ?? el).replace(/^\n/, "").replace(/\s+$/, "");
 
   if (!text) return [];

@@ -16,6 +16,7 @@
  */
 import type { MeasureSummary } from "@galley/core/sitebrand/types";
 import { composite, contrastRatio, parseColor, toHex, type Rgba } from "@galley/core/sitebrand/color";
+import { OVERLAY_ATTR, TAG_ACTION_ATTR, TAG_ATTR } from "./styles";
 
 export const MEASURE_LIMIT_BYTES = 60_000;
 const MAX_ELEMENTS = 5000;
@@ -25,10 +26,11 @@ const WORDS = /[\p{L}\p{N}]/u;
 
 type Role = MeasureSummary["type"][number]["role"];
 
-/** The overlay's own chrome (the tag, Arrange's shadow host) is never measured. */
+/** The overlay's own chrome (the tag, Arrange's shadow host, the marks layer) is never measured. */
+const OURS = [OVERLAY_ATTR, TAG_ATTR, TAG_ACTION_ATTR, "data-galley-arrange", "data-galley-marks", "data-galley-mark"];
+
 function ours(element: Element): boolean {
-  for (const name of element.getAttributeNames()) if (name.startsWith("data-galley-") && name !== "data-galley-block" && name !== "data-galley-block-type") return true;
-  return false;
+  return OURS.some((name) => element.hasAttribute(name));
 }
 
 function ownText(element: Element): string {

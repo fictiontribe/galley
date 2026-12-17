@@ -5,7 +5,7 @@
  * plugins join per site, when it is opened (see @galley/core/plugins site.ts).
  */
 import { PRODUCT, SITE_URL, VERSION } from "@galley/core/brand";
-import type { GalleySettingsService, SecretStore } from "@galley/core/ai";
+import { readManagedAiConfig, type GalleySettingsService, type SecretStore } from "@galley/core/ai";
 import {
   createBuiltinPlugin,
   createPluginRegistry,
@@ -29,6 +29,7 @@ export function firstPartyPlugins(env?: NodeJS.ProcessEnv): GalleyPlugin[] {
   // The same override the built-in Google image provider reads, so one gateway setting covers both.
   const gemini = createGeminiPlugin({
     baseUrl: () => env?.GALLEY_GOOGLE_BASE_URL?.trim() || process.env.GALLEY_GOOGLE_BASE_URL?.trim() || GEMINI_API,
+    managed: () => readManagedAiConfig(env ?? process.env).managed,
   });
 
   return [openrouter, gemini, shopifyPlugin];

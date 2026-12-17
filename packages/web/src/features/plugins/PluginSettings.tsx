@@ -7,7 +7,7 @@ import { message } from "@/lib/intl";
 import { useMeta } from "@/lib/stores/meta";
 import { notify } from "@/lib/stores/toasts";
 import { Badge, Button, Field, Input, ProofMark, Select, Toggle } from "@/ui";
-import { secretLine, settingProblem } from "./words";
+import { MANAGED_KEY_PLUGINS, secretLine, settingProblem } from "./words";
 import { applyPluginInfo } from "./usePlugins";
 
 interface SettingProps {
@@ -414,8 +414,6 @@ function SelectSetting({ plugin, setting, siteId }: SettingProps) {
   );
 }
 
-const OPENROUTER_PLUGIN = "@galley/plugin-openrouter";
-
 function ManagedKeySetting({ setting, disabled }: { setting: PluginSettingInfo; disabled: boolean }) {
   const intl = useIntl();
   return (
@@ -443,7 +441,7 @@ export function PluginSettings({ plugin, siteId }: { plugin: PluginInfo; siteId?
   const { managed, disabled: aiDisabled } = useManagedAi();
 
   if (plugin.settings.length === 0) return null;
-  const managedOpenRouter = managed && plugin.name === OPENROUTER_PLUGIN;
+  const managedKeyPlugin = managed && MANAGED_KEY_PLUGINS.has(plugin.name);
 
   return (
     <div
@@ -453,7 +451,7 @@ export function PluginSettings({ plugin, siteId }: { plugin: PluginInfo; siteId?
       aria-label={intl.formatMessage({ id: "fyows41t", defaultMessage: "{plugin} settings" }, { plugin: plugin.displayName })}
     >
       {plugin.settings.map((setting) =>
-        managedOpenRouter && setting.secret && setting.key === "apiKey" ? (
+        managedKeyPlugin && setting.secret && setting.key === "apiKey" ? (
           <ManagedKeySetting key={setting.key} setting={setting} disabled={aiDisabled} />
         ) : setting.source === "env" ? (
           <EnvSetting key={setting.key} setting={setting} />

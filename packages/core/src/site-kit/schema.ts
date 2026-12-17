@@ -1,6 +1,7 @@
 /**
  * The site kit's two file formats as zod schemas, in the engine: a form
- * (`src/content/forms/<id>.json`) and the scripts setup (`src/data/scripts.json`).
+ * (`src/content/forms/<id>.json`) and the scripts setup (`src/data/scripts.json`),
+ * with the schemas a site declares a section's key and other versions with.
  *
  * These are the kit's own schemas (`packages/astro/src/schema.js`, which a
  * site's build validates its files with) written against the engine's zod,
@@ -12,6 +13,7 @@
 import { z } from "zod";
 import { FORM_PROVIDERS, SCRIPT_INTEGRATIONS } from "../kit-catalog";
 import type { FormDefinition, ScriptsConfig } from "../kit";
+import { MAX_VARIANTS } from "../personalization/markup";
 import type { JsonValue } from "../types";
 
 const json: z.ZodType<JsonValue> = z.lazy(() => z.union([z.string(), z.number(), z.boolean(), z.null(), z.array(json), z.record(z.string(), json)]));
@@ -331,3 +333,19 @@ export const scriptsShape = z.object({
 
 /** The scripts setup: src/data/scripts.json. */
 export const scriptsSchema = scriptsShape.superRefine((config, ctx) => checkScripts(config as ScriptsConfig, ctx));
+
+// ─────────────────────────────────────────────────────────────── sections
+
+/** One other version of a section, for an audience a host names. */
+export const sectionVariantSchema = z.object({
+  audience: z.string().min(1),
+  fields: z.record(z.string(), json).optional(),
+  hidden: z.literal(true).optional(),
+  writtenAgainst: z.string(),
+});
+
+/** A section's key and its other versions, to spread into a section's object schema. */
+export const personalizable = {
+  _key: z.string().min(1).optional(),
+  _variants: z.array(sectionVariantSchema).max(MAX_VARIANTS).optional(),
+};

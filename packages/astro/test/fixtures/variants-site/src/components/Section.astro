@@ -1,0 +1,7 @@
+---
+const { type, tone = "default", block } = Astro.props;
+---
+
+<section class:list={["section", `section--${type}`, `tone-${tone}`]} data-galley-block={block?.key} data-galley-block-type={block?.type} data-galley-section={block?.section}>
+  <slot />
+</section>

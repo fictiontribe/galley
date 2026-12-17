@@ -1,0 +1,26 @@
+---
+import { getCollection } from "astro:content";
+import AsString from "../components/AsString.astro";
+import Layout from "../components/Layout.astro";
+import Sections from "../components/Sections.astro";
+
+export async function getStaticPaths() {
+  const pages = await getCollection("pages");
+
+  return pages.map((page) => ({ params: { slug: page.id === "index" ? undefined : page.id }, props: { page } }));
+}
+
+const { page } = Astro.props;
+---
+
+<Layout title={page.data.title}>
+  {
+    page.data.wrap === "string" ? (
+      <AsString>
+        <Sections sections={page.data.sections} />
+      </AsString>
+    ) : (
+      <Sections sections={page.data.sections} />
+    )
+  }
+</Layout>

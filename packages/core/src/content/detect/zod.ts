@@ -20,6 +20,25 @@ const HELPERS = new Set(["image", "reference"]);
 
 type Scope = Map<string, Expr>;
 
+/** Where the site kit's schema module is imported from: the package, or the kit's files vendored into the site. */
+const KIT_SCHEMA = /^(@galleycms\/astro\/schema|\.{1,2}\/(?:[^"']*\/)?galley\/schema(\.m?js)?)$/;
+/** The kit's `personalized(item)` as the reader sees it: the item schema it wraps. */
+const SEE_THROUGH: Expr = { kind: "arrow", params: ["item"], body: { kind: "ident", name: "item" } };
+
+/**
+ * A module's top-level bindings for the reader. The kit's `personalized` is
+ * bound to the item it wraps, so `z.array(personalized(section))` reads as
+ * `z.array(section)`; only its import from the kit counts, never its name.
+ */
+export function zodScope(module: { scope: ReadonlyMap<string, Expr>; imports: ReadonlyMap<string, { from: string; imported: string }> }): Scope {
+  const scope = new Map(module.scope);
+
+  for (const [local, { from, imported }] of module.imports) {
+    if (imported === "personalized" && KIT_SCHEMA.test(from)) scope.set(local, SEE_THROUGH);
+  }
+  return scope;
+}
+
 function literal(expr: Expr | undefined): JsonValue | undefined {
   if (!expr) return undefined;
   switch (expr.kind) {

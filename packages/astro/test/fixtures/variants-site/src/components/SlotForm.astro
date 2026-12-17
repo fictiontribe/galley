@@ -1,0 +1,17 @@
+---
+// After `wait`, renders its form to a string first (AsString): a section
+// whose form becomes text while the page may still be writing the versions
+// of a section before it.
+import Section from "./Section.astro";
+import AsString from "./AsString.astro";
+import { Form } from "../galley/components/index.js";
+
+const { heading, wait = 0, block } = Astro.props;
+
+await new Promise((done) => setTimeout(done, wait));
+---
+
+<Section type="slotform" block={block}>
+  <h2>{heading}</h2>
+  <AsString><Form id="contact" /></AsString>
+</Section>

@@ -1,0 +1,12 @@
+{
+  "title": "A form by default",
+  "sections": [
+    {
+      "type": "newsletter",
+      "_key": "default",
+      "heading": "Sign up for news",
+      "_variants": [{ "audience": "returning", "fields": { "heading": "Sign up for more news" }, "writtenAgainst": "0000000000000015" }]
+    },
+    { "type": "hero", "heading": "After" }
+  ]
+}

@@ -1,9 +1,10 @@
 /**
  * The keys a section (an item of a `blocks` list) may carry beside its own
- * fields. `_key` is a stable id, unique within its list: written when a
+ * fields. `_key` is a stable id, unique in the whole entry, since a page can
+ * show several lists and a host finds a section by its `_key`: written when a
  * section first needs one, and kept when the section is moved, duplicated or
  * rewritten. `_variants` holds versions of the section a host can choose
- * between. Neither is a field a person edits.
+ * between (kit.ts SectionVariant). Neither is a field a person edits.
  *
  * Pure, with no imports and no catalogs: the server and the web both use it.
  */

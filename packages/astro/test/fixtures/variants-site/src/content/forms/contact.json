@@ -1,0 +1,7 @@
+{
+  "name": "Contact",
+  "submitLabel": "Send",
+  "fields": [{ "id": "email", "type": "email", "label": "Email", "required": true }],
+  "destinations": [{ "provider": "webhook", "settings": { "url": "https://hooks.example.test/contact" } }],
+  "afterSubmit": []
+}

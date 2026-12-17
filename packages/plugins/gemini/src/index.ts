@@ -14,6 +14,8 @@ import { DEFAULT_GEMINI_MODEL, listedModels } from "./models";
 export interface GeminiOptions {
   /** API origin or dynamic getter; tests point it at a fake, and an operator's gateway may stand in for Google. */
   baseUrl?: BaseUrlOption;
+  /** True when the server runs in managed AI mode so error sentences never tell users to edit API keys in Settings. */
+  managed?: boolean | (() => boolean);
 }
 
 export const GEMINI_PLUGIN_NAME = "@galley/plugin-gemini";
@@ -49,7 +51,7 @@ export function createGeminiPlugin(options: GeminiOptions = {}): GalleyPlugin {
         keySetting: "apiKey",
         defaultModel: DEFAULT_GEMINI_MODEL,
         models: () => listedModels(),
-        reply: (request, ctx) => reply(request, ctx, options.baseUrl),
+        reply: (request, ctx) => reply(request, ctx, options.baseUrl, options.managed),
       },
     ],
   });

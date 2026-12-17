@@ -90,6 +90,9 @@ describe("settings", () => {
 
   it("lists what an enabled plugin still needs", () => {
     expect(missingSettings(plugin({ settings: [setting(), setting({ key: "b", required: false })] })).map((item) => item.key)).toEqual(["apiKey"]);
+    expect(missingSettings(plugin({ name: "@galley/plugin-gemini", settings: [setting()] }), true)).toEqual([]);
+    expect(missingSettings(plugin({ name: "@galley/plugin-openrouter", settings: [setting()] }), true)).toEqual([]);
+    expect(missingSettings(plugin({ name: "galley-plugin-other", settings: [setting()] }), true).map((item) => item.key)).toEqual(["apiKey"]);
   });
 });
 

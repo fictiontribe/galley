@@ -8,7 +8,11 @@
 // command line can't. Cleo Martin (owner) signs in and runs first run over
 // raw HTTP. The starter's installed packages are linked into the site, so the
 // preview starts without installing. The page's hero is seeded with a `_key`
-// and one other version of the section (`_variants`), written by hand.
+// and one other version of the section (`_variants`), written by hand, with
+// the `writtenAgainst` packages/core computes for it. The seeded site renders
+// versions the way docs "Personalized sections" says: personalized() in its
+// content config, each section rendered through <Variants>, and the section
+// key on each section's root.
 //
 //   GALLEY_PLAYWRIGHT_CORE=<a playwright-core package folder> npx tsx scripts/rehearse-personalization.mjs [--step <name>] [--keep]
 //
@@ -26,6 +30,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
+import { tsImport } from "tsx/esm/api";
 import { embed, linkStarterModules, staleWebApp } from "./rehearse/embedded.mjs";
 import { Failed, ROOT, check, createHarness, expectStatus, freePort, waitFor } from "./rehearse/hosted.mjs";
 
@@ -53,20 +58,136 @@ const PREVIEW_MS = 180_000;
 /** The page's hero, written by hand with a `_key` and one other version of the section. */
 const HERO_KEY = "about-hero";
 const VERSION_HEADING = "Welcome back to the studio.";
-const KEYED_HERO = [
-  "  - type: hero",
-  `    _key: ${HERO_KEY}`,
-  "    _variants:",
-  "      - audience: returning",
-  "        fields:",
-  `          heading: ${VERSION_HEADING}`,
-  '        writtenAgainst: "0000000000000000"',
-].join("\n");
+/** What the form says on a section's card once it has one version too many. */
+const TOO_MANY = "has 6 other versions. A section can have at most 5.";
+/** How the warning for a version whose section changed under it starts. */
+const STALE = "Original changed, check this.";
 
-/** The seeded page with KEYED_HERO in place of its hero's first line. */
+/** @type {typeof import("../packages/core/src/personalization/hash.ts")} */
+const { overriddenPaths, sectionHash } = await tsImport("../packages/core/src/personalization/hash.ts", import.meta.url);
+/** @type {typeof import("../packages/core/src/content/document/parse.ts")} */
+const { parseDocument } = await tsImport("../packages/core/src/content/document/parse.ts", import.meta.url);
+
+/** A version of `section` for `audience` that changes `fields`, written against the section as it is. */
+function versionOf(section, audience, fields) {
+  const version = { audience, fields, writtenAgainst: "" };
+
+  return { ...version, writtenAgainst: sectionHash(section, overriddenPaths(version)) };
+}
+
+/** The seeded page, its hero given a `_key` and a version written against the hero as the starter has it. */
 function withKeyedHero(text) {
   check(text.includes("\n  - type: hero\n"), `${PAGE.file} in ${STARTER} has no hero section to give a _key`);
-  return text.replace("\n  - type: hero\n", `\n${KEYED_HERO}\n`);
+  const hero = parseDocument(text, "markdown").data.sections.find((section) => section.type === "hero");
+  const { writtenAgainst } = versionOf(hero, "returning", { heading: VERSION_HEADING });
+  const keyed = [
+    "  - type: hero",
+    `    _key: ${HERO_KEY}`,
+    "    _variants:",
+    "      - audience: returning",
+    "        fields:",
+    `          heading: ${VERSION_HEADING}`,
+    // Quoted, so a hash of only digits stays text.
+    `        writtenAgainst: "${writtenAgainst}"`,
+  ].join("\n");
+
+  return text.replace("\n  - type: hero\n", `\n${keyed}\n`);
+}
+
+/** `text` with `from` replaced by `to`; the setup stops if `from` isn't there. */
+function patched(text, from, to, file) {
+  check(text.includes(from), `${STARTER}/${file} has changed: the rehearsal can't make it render other versions`);
+  return text.replace(from, to);
+}
+
+/** The starter's files changed to render each section's other versions. */
+function rendersVersions(files) {
+  const edit = (file, from, to) => (files[file] = Buffer.from(patched(String(files[file]), from, to, file)));
+
+  edit("src/content.config.ts", 'import { formSchema } from "./galley/schema.js";', 'import { formSchema, personalized } from "./galley/schema.js";');
+  edit("src/content.config.ts", "sections: z.array(z.union([section, unknownSection])).default([]),", "sections: z.array(personalized(z.union([section, unknownSection]))).default([]),");
+  edit("src/components/Sections.astro", 'import { plain } from "../lib/site";', 'import { plain } from "../lib/site";\nimport { Variants } from "../galley/components/variants.js";');
+  edit("src/components/Sections.astro", "const block = { key: `${field}.${index}`, type: section.type };", "const block = { key: `${field}.${index}`, type: section.type, section: section._key as string | undefined };");
+  edit(
+    "src/components/Sections.astro",
+    "<Component {...section} index={index} level={level(index)} block={block} />",
+    "<Variants section={section} component={Component} index={index} level={level(index)} block={block} />",
+  );
+  edit("src/components/Section.astro", "data-galley-block-type={block?.type}", "data-galley-block-type={block?.type}\n  data-galley-section={(block as { section?: string } | undefined)?.section}");
+}
+
+/** Where each section of the preview's page is, in the page's own coordinates, once fonts and pictures stop moving them. */
+async function sectionBoxes(page) {
+  const frame = page.frameLocator('iframe[name="galley-preview"]');
+  const measure = () =>
+    frame.locator("[data-galley-block]").evaluateAll(async (elements) => {
+      await document.fonts.ready;
+      return elements.map((element) => {
+        const box = element.getBoundingClientRect();
+
+        return `${element.getAttribute("data-galley-block")} ${Math.round(box.left)},${Math.round(box.top + window.scrollY)} ${Math.round(box.width)}x${Math.round(box.height)}`;
+      });
+    });
+  let last = [];
+  let boxes = await measure();
+
+  await waitFor(
+    async () => {
+      [last, boxes] = [boxes, await new Promise((later) => setTimeout(later, 500)).then(measure)];
+      return boxes.join() === last.join();
+    },
+    15_000,
+    "the sections settling",
+  );
+  return boxes;
+}
+
+/** How many sets of other versions the preview's page holds, once it holds `count`. */
+async function versionSets(page, count, what) {
+  const sets = page.frameLocator('iframe[name="galley-preview"]').locator("template[data-galley-variants-of]");
+  let found = -1;
+
+  await waitFor(async () => (found = await sets.count()) === count, 30_000, what).catch(() => undefined);
+  check(found === count, `${what}: the page has ${found} sets of other versions, expected ${count}`);
+}
+
+/** The keyed hero in the file's sections, and its place. */
+async function keyedHero(sections) {
+  const all = await sections();
+  const index = all.findIndex((section) => section._key === HERO_KEY);
+
+  check(index !== -1, `no section of ${PAGE.file} has the _key ${HERO_KEY}: ${all.map((section) => section.type).join(", ")}`);
+  return { all, index, hero: all[index] };
+}
+
+/** A section's card in Ben's form, folded. */
+async function foldedCard(page, index) {
+  const card = page.locator(`.app-form .app-card[data-path="sections.${index}"]`);
+  const toggle = card.locator(".app-card__toggle");
+
+  if ((await toggle.getAttribute("aria-expanded", { timeout: 10_000 })) === "true") await toggle.click();
+  check((await toggle.getAttribute("aria-expanded")) === "false", `the card of section ${index + 1} in the form didn't fold`);
+  return card;
+}
+
+/** The first line of `locator`'s text that has `words` in it, once there is one; a failure says what it shows instead. */
+async function lineWith(locator, words, what) {
+  let text = "";
+
+  await waitFor(async () => (text = await locator.innerText().catch(() => "")).includes(words), 20_000, what).catch(() => undefined);
+  const line = text.split("\n").find((candidate) => candidate.includes(words));
+  const shown = text.replace(/\s+/g, " ").trim();
+
+  check(line !== undefined, `${what}: it shows "${shown.length > 300 ? `${shown.slice(0, 300)}…` : shown}"`);
+  return line.trim();
+}
+
+/** Until `locator`'s text no longer has `words` in it; a failure says what it still shows. */
+async function goneFrom(locator, words, what) {
+  let text = "";
+
+  await waitFor(async () => !(text = await locator.innerText().catch(() => words)).includes(words), 20_000, what).catch(() => undefined);
+  check(!text.includes(words), `${what}: it still shows "${text.split("\n").find((line) => line.includes(words))?.trim()}"`);
 }
 
 /** The proposed frame's sections, as the page marks them: each one's type, in order. */
@@ -109,6 +230,34 @@ async function frameShows(page, types, what) {
   const { seen = [], ok, failed } = await settles(() => frameTypes(page), (shown) => shown.join() === types.join(), what, 30_000);
 
   check(ok, `${what}: the preview shows ${seen.join(", ") || "no sections"}, expected ${types.join(", ")}${failed ? ` (the last read failed: ${failed})` : ""}`);
+}
+
+/**
+ * The proposed frame, once Arrange takes a click there: its layer is on, it
+ * has marked `count` sections, and it isn't updating the page. After a save
+ * the reloaded page shows the change before Arrange is ready on it. Until the
+ * overlay's script has run there is no layer to take a click, and then the
+ * overlay ignores a click until it has matched the new page to the entry
+ * (arrange.ts, usable()). Waiting for the sections alone loses the click.
+ */
+async function arrangeTakesClicks(page, count, what) {
+  const { seen, ok, failed } = await settles(
+    () =>
+      page
+        .frameLocator('iframe[name="galley-preview"]')
+        .locator("html")
+        .evaluate((root) => {
+          const layer = root.querySelector(":scope > [data-galley-arrange]");
+
+          // The note says "Updating the page…" (arrange.ts, paint()).
+          return { on: Boolean(layer && !layer.hidden), updating: Boolean(layer?.shadowRoot?.querySelector(".note:not([hidden])")), marked: root.querySelectorAll("[data-galley-arrange-root]").length };
+        }),
+    (state) => state.on && !state.updating && state.marked === count,
+    what,
+    30_000
+  );
+
+  check(ok, `${what}: Arrange is ${seen?.on ? "on" : "off"}, ${seen?.updating ? "updating the page" : "not updating"}, with ${seen?.marked ?? 0} of ${count} sections marked${failed ? ` (the last read failed: ${failed})` : ""}`);
 }
 
 /** The form's section cards, as their keys name them: each one's type, in order. */
@@ -156,6 +305,20 @@ const STEPS = [
     },
   },
   {
+    name: "seeded-version-is-current",
+    async run({ siteId, owner, page, sections }) {
+      const { index, hero } = await keyedHero(sections);
+      const entry = expectStatus(await owner.call("GET", `/api/sites/${siteId}/entry?path=${encodeURIComponent(PAGE.file)}`), 200, `reading ${PAGE.file}`).body;
+      const found = entry.issues.filter((issue) => issue.code.startsWith("variant-"));
+      const [version] = hero._variants;
+
+      check(found.length === 0, `the seeded page has ${found.map((issue) => `${issue.code}: ${issue.message}`).join("; ")}`);
+      await goneFrom(page("ben").locator(".app-form"), STALE, "the form at the start");
+      await goneFrom(await foldedCard(page("ben"), index), "other versions", "the hero's card at the start");
+      return `the "${version.audience}" version was written against ${version.writtenAgainst}, and nothing about it is flagged`;
+    },
+  },
+  {
     name: "section-keys-stay-out",
     async run({ siteId, owner, page, sections }) {
       const entry = `/api/sites/${siteId}/entry?path=${encodeURIComponent(PAGE.file)}`;
@@ -193,6 +356,67 @@ const STEPS = [
     },
   },
   {
+    name: "only-the-default-shows",
+    async run({ page }) {
+      const frame = page("ben").frameLocator('iframe[name="galley-preview"]');
+
+      await versionSets(page("ben"), 1, "the preview of the page");
+      const shown = await frame.locator("body").innerText();
+
+      check(!shown.includes(VERSION_HEADING), `the preview shows the "returning" version's heading "${VERSION_HEADING}"`);
+      return `the hero's version is in the page, and the preview shows only the hero`;
+    },
+  },
+  {
+    name: "section-root-is-the-default",
+    async run({ page }) {
+      const frame = page("ben").frame({ name: "galley-preview" });
+      const roots = await frame.evaluate(() => [...document.querySelectorAll("[data-galley-section]")].map((element) => `${element.getAttribute("data-galley-section")} ${element.getAttribute("data-galley-block")}`));
+
+      check(roots.join() === `${HERO_KEY} sections.0`, `document.querySelectorAll('[data-galley-section]') finds ${roots.length ? roots.join(", ") : "nothing"}, expected the hero at sections.0`);
+      return `document.querySelectorAll('[data-galley-section]') finds ${roots[0]}`;
+    },
+  },
+  {
+    name: "version-root-matches",
+    async run({ page }) {
+      const frame = page("ben").frame({ name: "galley-preview" });
+      const found = await frame.evaluate((key) => {
+        const root = document.querySelector(`[data-galley-section="${key}"]`);
+        const set = document.querySelector(`template[data-galley-variants-of="${key}"]`);
+        const inner = set?.content.querySelector('template[data-galley-variant="returning"]');
+        const first = inner?.content.firstElementChild;
+        const marks = (element) => ["data-galley-block", "data-galley-block-type", "data-galley-section"].map((name) => element?.getAttribute(name)).join(" ");
+
+        return { root: marks(root), version: marks(first), tag: first?.tagName ?? "nothing", next: root?.nextElementSibling === set, text: first?.textContent ?? "" };
+      }, HERO_KEY);
+
+      check(found.next, "the hero's versions aren't directly after the hero");
+      check(found.tag === "SECTION" && found.version === found.root, `the "returning" version's first element is ${found.tag} with ${found.version}, expected a SECTION with the hero's ${found.root}`);
+      check(found.text.includes(VERSION_HEADING), `the "returning" version doesn't hold its heading "${VERSION_HEADING}"`);
+      return `the "returning" version's root is a section with ${found.root}`;
+    },
+  },
+  {
+    name: "boxes-match-without-versions",
+    async run({ siteId, owner, page, sections }) {
+      const ben = page("ben");
+      const entry = `/api/sites/${siteId}/entry?path=${encodeURIComponent(PAGE.file)}`;
+      const { index, hero } = await keyedHero(sections);
+      const withVersions = await sectionBoxes(ben);
+
+      expectStatus(await owner.call("PATCH", entry, { ops: [{ op: "unset", path: ["sections", index, "_variants"] }] }), 200, "taking the hero's versions off");
+      await versionSets(ben, 0, "the preview without the hero's versions");
+      const without = await sectionBoxes(ben);
+      const moved = withVersions.filter((box, at) => box !== without[at]);
+
+      check(withVersions.length === without.length && moved.length === 0, `the sections moved when the hero's versions went: with them ${moved.join("; ")}, without them ${without.filter((box) => !withVersions.includes(box)).join("; ")}`);
+      expectStatus(await owner.call("PATCH", entry, { ops: [{ op: "set", path: ["sections", index, "_variants"], value: hero._variants }] }), 200, "putting the hero's versions back");
+      await versionSets(ben, 1, "the preview with the hero's versions back");
+      return `${withVersions.length} sections in the same place with and without the hero's versions`;
+    },
+  },
+  {
     name: "arrange-maps-every-section",
     async run({ page, sections }) {
       const ben = page("ben");
@@ -218,6 +442,7 @@ const STEPS = [
       const frame = ben.frameLocator('iframe[name="galley-preview"]');
       const panel = ben.locator('aside[aria-label="Arrange"]');
 
+      await arrangeTakesClicks(ben, before.length, "the page before the click");
       await frame.locator("[data-galley-block]").first().click();
       await panel.getByText(`Selected · 1 of ${before.length}`).waitFor({ timeout: 10_000 });
       await frame.locator("[data-galley-arrange]").getByRole("button", { name: "Move down" }).click();
@@ -230,6 +455,62 @@ const STEPS = [
       await ben.reload();
       await frameShows(ben, swapped.map((section) => section.type), "the reloaded page");
       return `${before[0].type} below ${before[1].type}, in the file, the live preview and the reloaded page`;
+    },
+  },
+  {
+    name: "sixth-version-on-folded-card",
+    async run({ siteId, owner, page, sections }) {
+      const ben = page("ben");
+      const entry = `/api/sites/${siteId}/entry?path=${encodeURIComponent(PAGE.file)}`;
+      const { all, index, hero } = await keyedHero(sections);
+      const types = all.map((section) => section.type);
+      const more = ["partners", "press", "students", "neighbours", "builders"].map((audience) => versionOf(hero, audience, { heading: `${hero.heading} For ${audience}.` }));
+      const card = await foldedCard(ben, index);
+
+      // Five more versions, each valid on its own: only the count is wrong.
+      expectStatus(await owner.call("PATCH", entry, { ops: [{ op: "set", path: ["sections", index, "_variants"], value: [...hero._variants, ...more] }] }), 200, "giving the hero a sixth version");
+      const said = await lineWith(card, TOO_MANY, "the hero's folded card with six versions");
+
+      check((await card.locator(".app-card__toggle").getAttribute("aria-expanded")) === "false", "the hero's card opened by itself");
+      expectStatus(await owner.call("PATCH", entry, { ops: [{ op: "set", path: ["sections", index, "_variants"], value: hero._variants }] }), 200, "taking the five versions off again");
+      await goneFrom(card, TOO_MANY, "the hero's folded card with one version");
+      await frameShows(ben, types, "the preview with the hero's one version");
+      return `the folded card said "${said}", and nothing once the hero was back to one version`;
+    },
+  },
+  {
+    name: "edited-heading-marks-its-version",
+    async run({ siteId, owner, page, sections }) {
+      const ben = page("ben");
+      const { all, index, hero } = await keyedHero(sections);
+      const [version] = hero._variants;
+      const form = ben.locator(".app-form");
+      const card = await foldedCard(ben, index);
+      // Its name is "Heading (required)".
+      const heading = card.getByLabel(/^Heading\b/);
+      const edited = `${hero.heading} Since 2013.`;
+      // What Proof lists: the issues of the files waiting to publish.
+      const proof = async () => expectStatus(await owner.call("POST", `/api/sites/${siteId}/validate`, {}), 200, "Proof's checks").body.issues.filter((issue) => issue.code === "variant-stale");
+      const headingIs = (text) => waitFor(async () => (await keyedHero(sections)).hero.heading === text, 15_000, `the hero's heading reaching the file as "${text}"`);
+
+      check(version?.fields?.heading !== undefined, `the hero's first version doesn't change its heading: ${JSON.stringify(version)}`);
+      await card.locator(".app-card__toggle").click();
+      await heading.fill(edited);
+      await headingIs(edited);
+      const said = await lineWith(form, STALE, "the form after Ben changed the hero's heading");
+      const listed = await proof();
+
+      check(said.includes(`“${version.audience}”`), `the warning doesn't name the "${version.audience}" version: "${said}"`);
+      check(listed.length === 1 && listed[0].message.startsWith(STALE), `Proof lists ${listed.length ? listed.map((issue) => `"${issue.message}"`).join(", ") : "no such warning"}`);
+      await heading.fill(hero.heading);
+      await headingIs(hero.heading);
+      await goneFrom(form, STALE, "the form with the heading put back");
+      const left = await proof();
+
+      check(left.length === 0, `Proof still lists "${left[0]?.message}"`);
+      await card.locator(".app-card__toggle").click();
+      await frameShows(ben, all.map((section) => section.type), "the preview with the heading put back");
+      return `the form and Proof said "${said}", and neither once the heading was put back`;
     },
   },
   {
@@ -285,6 +566,7 @@ const STEPS = [
       const types = once.map((section) => section.type);
 
       await frameShows(ben, types, "the preview with the copy");
+      await arrangeTakesClicks(ben, types.length, "the preview with the copy");
       await frame.locator("[data-galley-block]").nth(at).click();
       await panel.getByText(`Selected · ${at + 1} of ${types.length}`).waitFor({ timeout: 10_000 });
       await frame.locator("[data-galley-arrange]").getByRole("button", { name: "Duplicate" }).click();
@@ -384,6 +666,7 @@ async function setup() {
   const files = Object.fromEntries(tracked.map((path) => [path.slice(STARTER.length + 1), readFileSync(join(ROOT, path))]));
 
   files[PAGE.file] = withKeyedHero(String(files[PAGE.file]));
+  rendersVersions(files);
   const bare = harness.siteRepository(files);
   const home = join(harness.scratch, "install");
   const port = await freePort();

@@ -38,14 +38,20 @@ const KITS = [
       "src/index.js",
       "src/index.d.ts",
       "src/schema.js",
+      "src/personalization.js",
+      "src/variants-index.js",
       "types/schema.d.ts",
       "src/catalog.js",
       "types/catalog.d.ts",
       "src/components/index.js",
       "src/components/index.d.ts",
+      "src/components/variants.js",
+      "src/components/variants.d.ts",
       "src/components/Form.astro",
+      "src/components/FormsScript.astro",
       "src/components/Scripts.astro",
       "src/components/ConsentBanner.astro",
+      "src/components/Variants.astro",
       "src/forms/forms.css",
       "src/client/forms.js",
       "types/client.d.ts",
@@ -384,8 +390,10 @@ assert.ok(Array.isArray(aiCrawlers) && aiCrawlers.length > 0, "aiCrawlers empty"
 
 const req = createRequire(import.meta.url);
 const componentsPath = fileURLToPath(import.meta.resolve("@galleycms/astro/components"));
+const variantsPath = fileURLToPath(import.meta.resolve("@galleycms/astro/variants"));
 const formsCssPath = req.resolve("@galleycms/astro/forms.css");
 assert.ok(existsSync(componentsPath) && componentsPath.includes("node_modules"), "components subpath did not resolve to installed package: " + componentsPath);
+assert.ok(existsSync(variantsPath) && variantsPath.includes("node_modules"), "variants subpath did not resolve to installed package: " + variantsPath);
 assert.ok(existsSync(formsCssPath) && formsCssPath.includes("node_modules"), "forms.css subpath did not resolve to installed package: " + formsCssPath);
 assert.ok(readFileSync(formsCssPath, "utf8").includes(".galley-form"), "forms.css missing expected styles");
 
@@ -459,6 +467,7 @@ import galley, { resolveGalleyUrl, type GalleyOptions } from "@galleycms/astro";
 import { describeIssues, formSchema, scriptsSchema } from "@galleycms/astro/schema";
 import { aiCrawlers, formProviders, scriptIntegrations, type AiCrawler } from "@galleycms/astro/catalog";
 import { ConsentBanner, Form, Scripts, type FormProps } from "@galleycms/astro/components";
+import { Variants, type VariantsProps } from "@galleycms/astro/variants";
 import { initForms, registerFormProvider, type Submitter } from "@galleycms/astro/client";
 import type { FormDefinition, ScriptsConfig } from "@galleycms/astro/kit";
 
@@ -486,8 +495,9 @@ export const catalog: { crawlers: readonly AiCrawler[]; providers: typeof formPr
   providers: formProviders,
   scripts: scriptIntegrations,
 };
-export const components = { Form, Scripts, ConsentBanner };
+export const components = { Form, Scripts, ConsentBanner, Variants };
 export type CheckedFormProps = FormProps;
+export type CheckedVariantsProps = VariantsProps;
 export type CheckedFormDefinition = FormDefinition;
 export type CheckedScriptsConfig = ScriptsConfig;
 export const client = { initForms, registerFormProvider };

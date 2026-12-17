@@ -11,7 +11,7 @@
  */
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
-import type { z } from "zod";
+import { z } from "zod";
 import type * as Kit from "../../src/kit";
 import * as engine from "../../src/site-kit/schema";
 
@@ -32,10 +32,12 @@ assert<Same<z.infer<typeof engine.scriptEntrySchema>, Kit.ScriptEntry>>();
 assert<Keys<z.infer<typeof engine.scriptEntrySchema>, Kit.ScriptEntry>>();
 assert<Same<z.infer<typeof engine.consentSettingsSchema>, Kit.ConsentSettings>>();
 assert<Keys<z.infer<typeof engine.consentSettingsSchema>, Kit.ConsentSettings>>();
+assert<Same<z.infer<typeof engine.sectionVariantSchema>, Kit.SectionVariant>>();
+assert<Keys<z.infer<typeof engine.sectionVariantSchema>, Kit.SectionVariant>>();
 
 const KIT_SCHEMA = fileURLToPath(new URL("../../../astro/src/schema.js", import.meta.url));
 // Loaded by address: the kit is plain JavaScript on Astro's zod, outside this package's types.
-const kit = (await import(pathToFileURL(KIT_SCHEMA).href)) as Record<string, z.ZodType & { _zod: { def: Def } }> & { FIELD_TYPES: readonly string[] };
+const kit = (await import(pathToFileURL(KIT_SCHEMA).href)) as Record<string, z.ZodType & { _zod: { def: Def } }> & { FIELD_TYPES: readonly string[]; personalizable: z.ZodRawShape };
 
 interface Def {
   type: string;
@@ -48,9 +50,9 @@ type Schema = { _zod: { def: Def } };
 function describeSchema(schema: Schema, depth = 0): unknown {
   const def = schema._zod.def;
   const checks = ((def.checks as Schema[] | undefined) ?? []).map((check) => {
-    const inner = check._zod.def as Def & { check?: string; format?: string; pattern?: RegExp; value?: unknown; minimum?: unknown; inclusive?: boolean };
+    const inner = check._zod.def as Def & { check?: string; format?: string; pattern?: RegExp; value?: unknown; minimum?: unknown; maximum?: unknown; inclusive?: boolean };
 
-    return { check: inner.check, format: inner.format, pattern: inner.pattern?.source, value: inner.value ?? inner.minimum, inclusive: inner.inclusive, fn: typeof inner.fn === "function" ? "refine" : undefined };
+    return { check: inner.check, format: inner.format, pattern: inner.pattern?.source, value: inner.value ?? inner.minimum ?? inner.maximum, inclusive: inner.inclusive, fn: typeof inner.fn === "function" ? "refine" : undefined };
   });
   const base = { type: def.type, ...(checks.length ? { checks } : {}) };
 
@@ -81,7 +83,7 @@ function describeSchema(schema: Schema, depth = 0): unknown {
   }
 }
 
-const EXPORTS = ["formFieldSchema", "formDestinationSchema", "formActionSchema", "formSchema", "scriptEntrySchema", "consentSettingsSchema", "scriptsSchema"] as const;
+const EXPORTS = ["formFieldSchema", "formDestinationSchema", "formActionSchema", "formSchema", "scriptEntrySchema", "consentSettingsSchema", "scriptsSchema", "sectionVariantSchema"] as const;
 
 describe("the engine's kit schema is the site kit's schema", () => {
   it("has the same field types", () => {
@@ -93,6 +95,10 @@ describe("the engine's kit schema is the site kit's schema", () => {
       expect(describeSchema(engine[name] as unknown as Schema)).toEqual(describeSchema(kit[name]!));
     });
   }
+
+  it("personalizable: the same structure", () => {
+    expect(describeSchema(z.object(engine.personalizable) as unknown as Schema)).toEqual(describeSchema(z.object(kit.personalizable) as unknown as Schema));
+  });
 
   const contact = {
     name: "Contact",

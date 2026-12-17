@@ -1,5 +1,5 @@
 /**
- * Reserved section keys: `_key`, a stable id unique within its list, and
+ * Reserved section keys: `_key`, a stable id unique in the entry, and
  * `_variants`, versions of a section a host can choose between.
  */
 import { readFileSync } from "node:fs";

@@ -1,0 +1,25 @@
+{
+  "title": "Two forms in a version",
+  "sections": [
+    {
+      "type": "group",
+      "_key": "pair",
+      "heading": "One form",
+      "sections": [{ "type": "form", "heading": "The one", "form": "contact" }],
+      "_variants": [
+        {
+          "audience": "returning",
+          "fields": {
+            "heading": "Both forms here",
+            "sections": [
+              { "type": "form", "heading": "The first of two", "form": "contact" },
+              { "type": "form", "heading": "The second of two", "form": "contact" }
+            ]
+          },
+          "writtenAgainst": "0000000000000018"
+        }
+      ]
+    },
+    { "type": "form", "heading": "After", "form": "contact" }
+  ]
+}
