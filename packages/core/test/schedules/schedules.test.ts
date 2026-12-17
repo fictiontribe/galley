@@ -1536,7 +1536,7 @@ describe("ScheduleService", () => {
         expect(await schedules.list(site)).toEqual([]);
       }
 
-      const newer = JSON.stringify({ version: 3, schedules: [] });
+      const newer = JSON.stringify({ version: 4, schedules: [] });
 
       writeFileSync(file, newer, "utf8");
       await expect(schedules.list(site)).rejects.toMatchObject({ code: "conflict" });
@@ -1708,7 +1708,7 @@ describe("releases an earlier version saved", () => {
       expect(await schedules.runDueForSite(open)).toEqual([]);
       for (const path of [about, contact]) expect(readFileSync(join(root, path), "utf8")).toBe(texts.get(path));
       expect(storedIn(file)).toMatchObject({
-        version: 2,
+        version: 3,
         schedules: [{ id: "sched-a", state: "scheduled", files: [about, contact].map((path) => ({ path, base: head(path), sealed: id(path, texts.get(path)!) })) }],
       });
       expect((await open.changes()).held).toMatchObject([
@@ -1739,7 +1739,7 @@ describe("releases an earlier version saved", () => {
       await schedules.runDueForSite(open);
       expect(readFileSync(join(root, about), "utf8")).toBe(later);
       expect(readFileSync(join(root, contact), "utf8")).toBe(scheduledContact);
-      expect(storedIn(file)).toMatchObject({ version: 2, schedules: [{ id: "sched-a", state: "failed", failedStep: "publish", error: changedSince, files: [{ path: about, base: head(about), sealed: id(about, scheduled) }, { path: contact, base: head(contact), sealed: id(contact, scheduledContact) }] }] });
+      expect(storedIn(file)).toMatchObject({ version: 3, schedules: [{ id: "sched-a", state: "failed", failedStep: "publish", error: changedSince, files: [{ path: about, base: head(about), sealed: id(about, scheduled) }, { path: contact, base: head(contact), sealed: id(contact, scheduledContact) }] }] });
       const changes = await open.changes();
 
       expect(changes.files.map((change) => change.path)).toEqual([about, contact]);
@@ -2191,7 +2191,7 @@ describe("releases an earlier version saved", () => {
       await schedules.runDueForSite(open);
       expect(readFileSync(join(root, about), "utf8")).toBe(scheduled);
       expect(storedIn(file)).toMatchObject({
-        version: 2,
+        version: 3,
         schedules: [
           { id: "sched-a", state: "scheduled", files: [{ path: about, base: head(about), sealed: id(about, scheduled) }] },
           { id: "sched-b", state: "failed", failedStep: "publish", error: "The site's version history couldn't do that (hash-object). The technical details say why." },
@@ -2318,7 +2318,7 @@ describe("releases an earlier version saved", () => {
         writeFileSync(join(root, about), `${original(about)}\nScheduled copy.\n`, "utf8");
         const created = await createScheduleService({ home, events, now: clock }).create(open, { paths: [about], scheduledAt: "2026-12-02T12:00:00.000Z" });
 
-        expect(storedIn(listIn(home))).toMatchObject({ version: 2, schedules: [{ id: created.id, state: "scheduled" }] });
+        expect(storedIn(listIn(home))).toMatchObject({ version: 3, schedules: [{ id: created.id, state: "scheduled" }] });
         expect(statSync(oldIn(home)).isDirectory()).toBe(true);
         expect(readdirSync(oldIn(home))).toEqual(["README.txt"]);
         expect(readme(home)).toContain(`${PRODUCT.name} 0.5.4`);
@@ -2340,7 +2340,7 @@ describe("releases an earlier version saved", () => {
         expect(await createScheduleService({ home, events, now: clock }).runDueForSite(watching)).toEqual([]);
         expect(putBacks).toEqual([{ path: about, old: "folder" }]);
         expect(readFileSync(join(root, about), "utf8")).toBe(scheduled);
-        expect(storedIn(listIn(home))).toMatchObject({ version: 2, schedules: [{ id: "sched-a", state: "scheduled" }] });
+        expect(storedIn(listIn(home))).toMatchObject({ version: 3, schedules: [{ id: "sched-a", state: "scheduled" }] });
         expect((await open.changes()).held).toMatchObject([{ path: about, releaseId: "sched-a", changed: false }]);
         expect(moving(home)).toEqual([]);
         expect(readdirSync(oldIn(home))).toEqual(["README.txt"]);

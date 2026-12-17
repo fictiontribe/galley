@@ -1,0 +1,60 @@
+/**
+ * One post at a time over HTTP: the version a person is looking at, and
+ * putting exactly that live, now or at a time (workflow/publish-entry.ts).
+ */
+import { z } from "zod";
+import { parseEntryKey, parseVersionId, publishEntry, readEntryVersion, type EntryKey, type VersionId } from "@galley/core/workflow";
+import type { RouteTable } from "./routes";
+import { redactSchedule, schedulesOf, siteOf } from "./schedules";
+import * as v from "./validate";
+
+type EntryRouteKey = "GET /api/sites/:siteId/entries/version" | "POST /api/sites/:siteId/entries/publish" | "POST /api/sites/:siteId/entries/schedule";
+
+function branded<T>(parse: (value: unknown) => T | null, problem: string) {
+  return z.string().transform((value, ctx) => {
+    const parsed = parse(value);
+
+    if (parsed === null) {
+      ctx.addIssue({ code: "custom", message: problem });
+      return z.NEVER;
+    }
+    return parsed;
+  });
+}
+
+const entry = branded<EntryKey>(parseEntryKey, "it isn't a path inside the site");
+const version = branded<VersionId>(parseVersionId, "it isn't a version id");
+
+export const entryVersionQuery = z.object({ entry }).strict();
+export const publishEntryBody = z.object({ entry, expect: version, message: z.string().trim().max(10_000).optional() }).strict();
+export const scheduleEntryBody = z
+  .object({
+    entry,
+    expect: version,
+    scheduledAt: z.string().trim().min(1).max(64),
+    timezone: z.string().trim().max(100).optional(),
+    message: z.string().trim().max(500).optional(),
+    deployAfterPublish: z.boolean().optional(),
+  })
+  .strict();
+
+export const entryRoutes: Pick<RouteTable, EntryRouteKey> = {
+  "GET /api/sites/:siteId/entries/version": async (c, ctx) => {
+    const site = await siteOf(c, ctx);
+    const read = await readEntryVersion(site, v.query(c, entryVersionQuery).entry);
+
+    return { entry: read.entry, version: read.id, title: read.title, files: read.files.map((file) => file.path) };
+  },
+  "POST /api/sites/:siteId/entries/publish": async (c, ctx) => {
+    const site = await siteOf(c, ctx);
+    const body = await v.body(c, publishEntryBody);
+
+    return publishEntry(site, body, { settings: ctx.services.settings, ...(ctx.services.workflow ? { workflow: ctx.services.workflow } : {}) });
+  },
+  "POST /api/sites/:siteId/entries/schedule": async (c, ctx) => {
+    const site = await siteOf(c, ctx);
+    const body = await v.body(c, scheduleEntryBody);
+
+    return redactSchedule(await schedulesOf(ctx).createEntry(site, body));
+  },
+};

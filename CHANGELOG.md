@@ -9,6 +9,10 @@ entry says how.
 
 ### Added
 
+- The API can publish or schedule one post on its own, with the new images
+  it uses and nothing else that waits. It publishes the version the caller
+  read, so a post that changed since is refused. Nothing in the app uses it
+  yet.
 - Sections can carry two reserved keys. `_key` is a stable id that Galley
   keeps when a section is moved or rewritten, and a copy of a section gets its
   own. `_variants` holds other versions of a section that a host can choose
@@ -69,6 +73,16 @@ entry says how.
   landing as the first start wrote it.
 - The starters keep a single gap between two sections of the same tone when
   the first has other versions, or a script follows it.
+
+### Changed
+
+- **The list of scheduled releases is saved in a new format again.** Galley
+  reads a list 0.5.4 saved as it is, and saves it in the new format the next
+  time one of the site's releases changes. Galley 0.5.4 refuses a list in the
+  new format and publishes none of its releases, since it would put a post
+  scheduled on its own live still marked as a draft and without its new
+  images. So update every copy of Galley that works on a site's schedule
+  together again.
 
 ### Fixed
 

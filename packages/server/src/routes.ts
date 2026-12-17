@@ -34,6 +34,7 @@ import { multiSiteRoutes } from "./multisite";
 import { visibilityRoutes } from "./visibility";
 import { i18nRoutes } from "./i18n";
 import { scheduleRoutes } from "./schedules";
+import { entryRoutes } from "./entries";
 import { importRoutes, importsOf } from "./import";
 import { siteBrandRoutes } from "./sitebrand";
 import { installRoutes } from "./install-routes";
@@ -197,6 +198,9 @@ export const routes: RouteTable = {
   ...visibilityRoutes,
   ...i18nRoutes,
   ...scheduleRoutes,
+
+  // ── one post at a time (entries.ts) ──────────────────────────────────
+  ...entryRoutes,
 
   // ── bringing a WordPress site over (import.ts) ────────────────────────
   ...importRoutes,

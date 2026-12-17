@@ -53,13 +53,13 @@ export const scheduleWorkflowBody = z
   .strict();
 
 /** The server's scheduler. Never one of the routes' own: its releases would be kept apart from the ones the sites hold. */
-function schedulesOf(ctx: RouteContext): ScheduleService {
+export function schedulesOf(ctx: RouteContext): ScheduleService {
   // i18n: When this server was started without scheduled publishing.
   if (!ctx.services.schedules) throw new GalleyError("unconfigured", say({ id: "wma3c3m5", defaultMessage: "Scheduled publishing isn't available on this server." }));
   return ctx.services.schedules;
 }
 
-async function siteOf(c: Parameters<RouteTable["GET /api/sites/:siteId"]>[0], ctx: RouteContext): Promise<SiteService> {
+export async function siteOf(c: Parameters<RouteTable["GET /api/sites/:siteId"]>[0], ctx: RouteContext): Promise<SiteService> {
   const site = await ctx.services.registry.get(c.req.param("siteId") ?? "");
 
   if (!site) throw notFound(say({ id: "cc8ldvtk", defaultMessage: "That site isn't open here. Open it again from the Sites screen." }));
@@ -67,7 +67,7 @@ async function siteOf(c: Parameters<RouteTable["GET /api/sites/:siteId"]>[0], ct
 }
 
 /** Never expose raw file snapshot bytes (`contentBase64`), or the process taking a release live (`claimedBy`), over HTTP responses. */
-function redactSchedule({ claimedBy: _claimedBy, ...release }: ScheduledRelease): ScheduledReleaseResponse {
+export function redactSchedule({ claimedBy: _claimedBy, ...release }: ScheduledRelease): ScheduledReleaseResponse {
   return {
     ...release,
     files: release.files.map(({ contentBase64: _contentBase64, ...meta }) => meta),

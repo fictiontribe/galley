@@ -812,6 +812,8 @@ export interface HeldChange {
   /** The zone the release was scheduled in, for saying its time. */
   timezone?: string;
   changed: boolean;
+  /** The release deletes the file. */
+  deleted?: true;
 }
 
 export interface DiffLine {

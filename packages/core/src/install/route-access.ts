@@ -214,6 +214,9 @@ export const ROUTE_ACCESS: Record<ApiRouteKey, RouteAccess> = {
 
   // ── scheduled publishing ───────────────────────────────────────────────
   "GET /api/sites/:siteId/schedules": "edit",
+  "GET /api/sites/:siteId/entries/version": "edit",
+  "POST /api/sites/:siteId/entries/publish": "publish",
+  "POST /api/sites/:siteId/entries/schedule": "publish",
   "POST /api/sites/:siteId/schedules": "publish",
   "PATCH /api/sites/:siteId/schedules/:scheduleId": "publish",
   "POST /api/sites/:siteId/schedules/:scheduleId/run": "publish",

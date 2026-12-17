@@ -795,6 +795,31 @@ describe("Workspace.commitVersion", GIT_HEAVY, () => {
     }
   });
 
+  it("sends one entry for review and puts back only its own file, leaving the image it sent for other posts", async () => {
+    const root = makeRepo({ "src/content/a.md": "old\n" });
+    const bare = addBareRemote(root);
+    const image = "public/images/shared.png";
+    const files = [put(root, "src/content/a.md", "approved\n"), put(root, image, "png\n")];
+
+    writeFileSync(join(root, "src/content/a.md"), "approved\n");
+    mkdirSync(join(root, "public/images"), { recursive: true });
+    writeFileSync(join(root, image), "png\n");
+    writeFileSync(join(root, "src/content/b.md"), "![](/images/shared.png)\n");
+    const ws = await createWorkspace(root, { writable: () => WRITABLE, author: () => AUTHOR, watch: false });
+
+    try {
+      const result = await ws.commitVersion(version(files, { message: "Propose post A", entry: "src/content/a.md" }), { ...PUBLISH, mode: "pull-request" });
+
+      expect(result).toMatchObject({ ok: true, sentForReview: true });
+      expect(sh(bare, "show", `${result.ok ? result.branch : ""}:${image}`)).toBe("png");
+      expect(readFileSync(join(root, "src/content/a.md"), "utf8")).toBe("old\n");
+      expect(readFileSync(join(root, image), "utf8")).toBe("png\n");
+      expect(ws.pendingPaths()).toEqual([image, "src/content/b.md"]);
+    } finally {
+      await ws.dispose();
+    }
+  });
+
   it("records a version through the workspace under the site's own author for everyone, as Publish does", async () => {
     const root = makeRepo({ "src/content/post.md": "old\n" });
     const site = { name: "Site Author", email: "site@example.com", forAccounts: true };
