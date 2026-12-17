@@ -4,7 +4,7 @@
  * of which item is which). The form's section cards and the page builder
  * both act through these, so the two can never produce different edits.
  */
-import { newSectionKey, SECTION_KEY } from "@galley/core/sections";
+import { newSectionKey, SECTION_KEY, SECTION_VARIANTS } from "@galley/core/sections";
 import type { FieldPath, JsonValue } from "@galley/core/types";
 import { insertOp, moveOp, removeOp, type DataOp } from "../../form/ops";
 import { isObject } from "../../form/paths";
@@ -33,12 +33,15 @@ export function planStep(path: FieldPath, length: number, index: number, delta: 
   return planMove(path, length, index, index + delta);
 }
 
-/** A copy right below the original. An item with a `_key` gives its copy one of its own. */
+/**
+ * A copy right below the original. The copy, and every section inside it,
+ * gets a `_key` that no key anywhere in the list has, when it has one.
+ */
 export function planDuplicate(path: FieldPath, list: readonly JsonValue[], index: number): ListPlan | null {
   const item = list[index];
   if (item === undefined) return null;
   const copy = structuredClone(item);
-  if (isObject(copy) && typeof copy[SECTION_KEY] === "string") copy[SECTION_KEY] = newSectionKey(keysOf(list));
+  rekey(copy, keysIn(list), true);
   return {
     kind: "duplicate",
     ops: [insertOp(path, index + 1, copy)],
@@ -49,10 +52,31 @@ export function planDuplicate(path: FieldPath, list: readonly JsonValue[], index
   };
 }
 
-function keysOf(list: readonly JsonValue[]): Set<string> {
-  const keys = new Set<string>();
-  for (const item of list) if (isObject(item) && typeof item[SECTION_KEY] === "string") keys.add(item[SECTION_KEY]);
+/** Every `_key` in `values`, at any depth. */
+function keysIn(values: readonly JsonValue[], keys = new Set<string>()): Set<string> {
+  for (const value of values) {
+    if (Array.isArray(value)) keysIn(value, keys);
+    else if (isObject(value)) {
+      if (typeof value[SECTION_KEY] === "string") keys.add(value[SECTION_KEY]);
+      keysIn(Object.values(value), keys);
+    }
+  }
   return keys;
+}
+
+/** Gives `value` (when it is an item of a list) and each list item inside it a fresh `_key` where it has one. `_variants` stay as they are. */
+function rekey(value: JsonValue, taken: Set<string>, listed: boolean): void {
+  if (Array.isArray(value)) {
+    for (const item of value) rekey(item, taken, true);
+    return;
+  }
+  if (!isObject(value)) return;
+  if (listed && typeof value[SECTION_KEY] === "string") {
+    const fresh = newSectionKey(taken);
+    taken.add(fresh);
+    value[SECTION_KEY] = fresh;
+  }
+  for (const [key, child] of Object.entries(value)) if (key !== SECTION_VARIANTS) rekey(child, taken, false);
 }
 
 export function planRemove(path: FieldPath, list: readonly JsonValue[], index: number): ListPlan | null {
