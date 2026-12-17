@@ -30,7 +30,7 @@ import { adoptReleases, bytesOf } from "./upgrade";
 import { setupScheduleWorkflow } from "./workflow";
 import { english, say, type Said } from "../messages/said";
 import { inSharedLanguage, speak } from "../messages/language";
-import { asWentLive, changedSince, entryReleaseFiles, idOf, needsDirectPublish, pendingPost, publishMessage, sha256Of } from "../workflow/publish-entry";
+import { asWentLive, changedSince, entryReleaseFiles, idOf, needsDirectPublish, pendingPost, publishMessage, sha256Of, usesScheduledDeletion } from "../workflow/publish-entry";
 import { parseEntryKey } from "../workflow/types";
 
 /**
@@ -501,6 +501,9 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       const post = await inSharedLanguage(() => pendingPost(site, entry));
 
       // Its release would go live without a file another release holds.
+      const deletion = post.held.find((file) => file.deleted);
+
+      if (deletion) throw usesScheduledDeletion(deletion);
       if (post.held[0]) throw new GalleyError("conflict", alreadyScheduled(post.held[0].path, post.held[0]));
 
       guardVersionPaths(post.paths, model.writable);

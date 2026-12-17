@@ -157,6 +157,24 @@ describe("scheduling one post", () => {
     expect((await schedules.list(site)).length).toBe(1);
   });
 
+  it("says a live image the post uses is scheduled to be deleted, not to go live, when a release holds its deletion", async () => {
+    const { root, home, site, git, write } = await makeSite();
+    const planning = "public/images/blog/planning.webp";
+
+    rmSync(join(root, planning));
+    const schedules = createScheduleService({ home, now: () => new Date(DAY) });
+
+    await schedules.create(site, { paths: [planning], scheduledAt: LATER, timezone: "Europe/London" });
+    write(ROOF, post("Uses the photo that goes.", false).replace("/images/blog/new-roof.png", "/images/blog/planning.webp"));
+    const head = git("rev-parse", "HEAD");
+    const version = await readEntryVersion(site, key(ROOF));
+    const sentence = /^It uses planning\.webp, which is scheduled to be deleted Wednesday, December 2 at 9:00\sAM GMT\. Take it out of the post, or unschedule that deletion first\.$/;
+
+    await expect(publishEntry(site, { entry: key(ROOF), expect: version.id })).rejects.toMatchObject({ code: "conflict", message: expect.stringMatching(sentence) });
+    await expect(schedules.createEntry(site, { entry: ROOF, expect: version.id, scheduledAt: LATER })).rejects.toMatchObject({ code: "conflict", message: expect.stringMatching(sentence) });
+    expect(git("rev-parse", "HEAD")).toBe(head);
+  });
+
   it("refuses a version the person wasn't looking at, and saves nothing", async () => {
     const { home, site, write } = await makeSite();
 

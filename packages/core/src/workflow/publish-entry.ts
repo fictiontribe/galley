@@ -241,8 +241,17 @@ export async function readEntryVersion(site: SiteService, entry: EntryKey): Prom
   return versionOfPost(site, entry, await pendingPost(site, entry));
 }
 
+/** Why a post can't go live with a file a release deletes, naming when. Publishing or scheduling it now would leave it with a missing file then. */
+export function usesScheduledDeletion(file: HeldChange): GalleyError {
+  // i18n: Publishing or scheduling one post was refused because it uses a file a scheduled release deletes. {file} is the file's name, such as roof.png; {time} when that release goes live (a weekday, date and time with its zone).
+  return new GalleyError("conflict", say({ id: "32cq7wy0", defaultMessage: "It uses {file}, which is scheduled to be deleted {time}. Take it out of the post, or unschedule that deletion first." }, { file: file.path.slice(file.path.lastIndexOf("/") + 1), time: releaseTime(file) }));
+}
+
 /** Refused, naming when the release goes live, as publishing any file a release holds is: the post would go live without that file. */
 function usesHeld(held: readonly HeldChange[]): GalleyError {
+  const deletion = held.find((file) => file.deleted);
+
+  if (deletion) return usesScheduledDeletion(deletion);
   const holders = new Map(held.map((file) => [file.path, { id: file.releaseId, state: "scheduled" as const, scheduledAt: file.scheduledAt, ...(file.timezone ? { timezone: file.timezone } : {}), files: [] }]));
 
   return new GalleyError("conflict", heldInTheWay("publish", held.map((file) => file.path), holders));

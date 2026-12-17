@@ -6,6 +6,13 @@
       "src/workflow/publish-entry.ts"
     ]
   },
+  "32cq7wy0": {
+    "message": "It uses {file}, which is scheduled to be deleted {time}. Take it out of the post, or unschedule that deletion first.",
+    "description": "Publishing or scheduling one post was refused because it uses a file a scheduled release deletes. {file} is the file's name, such as roof.png; {time} when that release goes live (a weekday, date and time with its zone).",
+    "files": [
+      "src/workflow/publish-entry.ts"
+    ]
+  },
   "7evkkn2a": {
     "message": "A saved version this change needs is gone, so nothing was changed. Try again.",
     "description": "When a review request, send-back or approval points at a saved copy of a post that is no longer there. Nothing was saved.",
