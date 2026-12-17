@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from "react";
+import { SECTION_KEY, SECTION_VARIANTS } from "@galley/core/sections";
 import type { BlockType, Field, FieldPath, JsonValue } from "@galley/core/types";
 import { useIntl } from "react-intl";
 import { Button, EditMark } from "@/ui";
@@ -22,7 +23,7 @@ export function BlocksField({ field, path, showKey }: FieldProps) {
   const items = Array.isArray(value) ? value : [];
   const edits = useEditCount(path);
   const discriminator = field.discriminator ?? "type";
-  const skip = useMemo(() => [discriminator], [discriminator]);
+  const skip = useMemo(() => [discriminator, SECTION_KEY, SECTION_VARIANTS], [discriminator]);
   const blocks = field.blocks ?? NO_BLOCKS;
   const [palette, setPalette] = useState<number | null>(null);
   const [added, setAdded] = useState<{ index: number; token: number } | null>(null);

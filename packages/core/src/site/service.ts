@@ -36,6 +36,7 @@ import {
 } from "../content/index";
 import { applyEditsKeepingSectionKeys, unrepeated } from "../content/edit/section-keys";
 import { listCollectionFiles } from "../content/entries/files";
+import { modelForEditor } from "../content/schema/editor";
 import type { ContentIndex, ValidationContext } from "../content/index";
 import { GalleyError, saidOf } from "../errors";
 import type {
@@ -1096,7 +1097,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
         ...summary,
         // gitStatus refreshed the status cache; count from it.
         pendingChanges: waiting(),
-        model,
+        model: modelForEditor(model),
         git,
         hasConfig,
         preview: preview?.status() ?? { state: "idle", url: null, baselineUrl: null, baselineSource: null, log: [] },

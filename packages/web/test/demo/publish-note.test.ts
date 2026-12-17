@@ -63,4 +63,25 @@ describe("the stand-in's words match the engine's", () => {
     expect(planList([one, two], [{ ...two, text: "Two, edited" }, { ...one, text: "One, edited" }]).pairs.map((pair) => [pair.from, pair.to])).toEqual([[0, 1], [1, 0]]);
     expect(planList([one], [{ ...one, _key: "kzzzzzzz", text: "One, edited" }])).toMatchObject({ pairs: [], removed: [0], added: [0] });
   });
+
+  it("gives an inserted copy of a section its own _key, and shows no change for a section's first _key", async () => {
+    const server = createMockServer({ mode: "local" });
+    const siteId = [...server.backend.sites.keys()][0]!;
+    const base = `/api/sites/${siteId}`;
+    const entryUrl = `${base}/entry?path=${encodeURIComponent(HOME)}`;
+    await call(server, "POST", `${base}/discard`, {});
+    const entry = await call<{ hash: string; data: { sections: Array<{ [key: string]: unknown }> } }>(server, "GET", entryUrl);
+    const keyed = await call<{ entry: typeof entry }>(server, "PATCH", entryUrl, { baseHash: entry.hash, ops: [{ op: "set", path: ["sections", 0, "_key"], value: "home-hero" }] });
+    const changes = await call<ChangeSet>(server, "GET", `${base}/changes`);
+
+    expect(changes.files.find((file) => file.path === HOME)?.fieldChanges).toEqual([]);
+    const copy = { ...keyed.entry.data.sections[0], _variants: [{ heading: "Welcome back" }] };
+    const copied = await call<{ entry: typeof entry }>(server, "PATCH", entryUrl, { baseHash: keyed.entry.hash, ops: [{ op: "insert", path: ["sections"], index: 1, value: copy }] });
+    const [first, second] = copied.entry.data.sections;
+
+    expect(first?._key).toBe("home-hero");
+    expect(second?._key).toEqual(expect.any(String));
+    expect(second?._key).not.toBe("home-hero");
+    expect(second).toEqual({ ...copy, _key: second?._key });
+  });
 });

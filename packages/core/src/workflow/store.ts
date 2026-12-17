@@ -22,6 +22,10 @@
  * and no set-aside records file points at. It also removes the temp files an
  * hour old that a write left when it stopped half-way. Running it again
  * changes nothing.
+ *
+ * An owner who accepts what a set-aside file held is lost dismisses it: it is
+ * kept as `entries.json.dismissed-<time>-<random>` for support, and what it
+ * points at is no longer in use.
  */
 import { createHash, randomUUID } from "node:crypto";
 import { chmod, mkdir, readdir, readFile, rename, rm, stat, utimes, writeFile } from "node:fs/promises";
@@ -123,6 +127,14 @@ export interface WorkflowStore {
    * when the records can't be read.
    */
   setAside(siteId: string): Promise<string[]>;
+  /**
+   * Accepts that what a set-aside records file held is lost: it leaves
+   * `setAside`, and the versions only it pointed at may be deleted by the
+   * next reconcile after the usual hour. The file is kept under a dismissed
+   * name. Takes only a name `setAside` returned. It is an owner's action:
+   * whatever offers it checks the role.
+   */
+  dismissSetAside(siteId: string, name: string): Promise<void>;
 }
 
 /** The SHA-256 of one line per file, `<path>:<SHA-256 of its bytes>\n`, with the lines sorted as JavaScript sorts strings. Stored ids depend on this never changing. */
@@ -162,9 +174,12 @@ async function namesIn(dir: string): Promise<string[]> {
   });
 }
 
+const UNREADABLE = ".unreadable-";
+const DISMISSED = ".dismissed-";
+
 /** The names of the records files that were set aside, oldest first. Each name has the time it was set aside before its random part. */
 async function recordsSetAside(paths: WorkflowPaths): Promise<string[]> {
-  const prefix = `${basename(paths.entries)}.unreadable-`;
+  const prefix = `${basename(paths.entries)}${UNREADABLE}`;
 
   return (await namesIn(paths.dir)).filter((name) => name.startsWith(prefix)).sort();
 }
@@ -188,7 +203,7 @@ async function writeWhole(file: string, value: unknown, held: Hold): Promise<voi
 }
 
 async function setAside(file: string, unreadable: (name: string) => Said, held: Hold): Promise<GalleyError> {
-  const aside = `${file}.unreadable-${new Date().toISOString().replace(/[:.]/g, "-")}-${randomUUID().slice(0, 8)}`;
+  const aside = `${file}${UNREADABLE}${new Date().toISOString().replace(/[:.]/g, "-")}-${randomUUID().slice(0, 8)}`;
 
   await held.check();
   await rename(file, aside);
@@ -427,5 +442,19 @@ export function createWorkflowStore({ home, entryExists }: WorkflowStoreOptions)
     },
     reconcile,
     setAside: (siteId) => recordsSetAside(workflowPaths(home, siteId)),
+    async dismissSetAside(siteId, name) {
+      const paths = await ready(siteId);
+
+      await locked(siteId, async (held) => {
+        if (!(await recordsSetAside(paths)).includes(name)) {
+          // i18n: When an owner dismisses the note about a site's set-aside review records, and the file it named was already dismissed or removed.
+          throw new GalleyError("not-found", say({ id: "rhs7s3gt", defaultMessage: "That set-aside file of review records isn't there any more, so nothing was changed." }));
+        }
+        // With no records file, reconcile can't tell which versions are in use, so it deletes none. After a dismissal there are no records but those written since.
+        if ((await readRecords(paths, held)) === null) await writeRecords(paths, [], held);
+        await held.check();
+        await rename(join(paths.dir, name), join(paths.dir, name.replace(UNREADABLE, DISMISSED)));
+      });
+    },
   };
 }

@@ -259,6 +259,56 @@ describe("the records files that were set aside", () => {
   });
 });
 
+describe("dismissing a records file that was set aside", () => {
+  it("keeps it under a dismissed name, lets reconcile delete the versions only it pointed at after the hour, and a second run changes nothing", async () => {
+    const { home, paths, store } = setup();
+    const version = await store.putVersion(SITE, files(["a.md", "draft"]));
+
+    await store.update(SITE, entry("a.md"), () => record("a.md", { review: { kind: "in_review", by: MAYA, to: { kind: "editors" }, at: AT, version } }));
+    age(versionFile(paths, version), 2);
+    writeFileSync(paths.entries, `{${readFileSync(paths.entries, "utf8")}`);
+    const fresh = createWorkflowStore({ home });
+
+    await expect(fresh.list(SITE)).rejects.toMatchObject({ code: "internal" });
+    const name = must((await fresh.setAside(SITE))[0] ?? null);
+    const text = readFileSync(join(paths.dir, name), "utf8");
+
+    expect(await fresh.reconcile(SITE)).toEqual({ dropped: [], deleted: [] });
+    await fresh.dismissSetAside(SITE, name);
+    expect(await fresh.setAside(SITE)).toEqual([]);
+    expect(await fresh.list(SITE)).toEqual([]);
+    expect(await fresh.reconcile(SITE)).toEqual({ dropped: [], deleted: [version] });
+    expect(await fresh.reconcile(SITE)).toEqual({ dropped: [], deleted: [] });
+    expect(existsSync(versionFile(paths, version))).toBe(false);
+    expect(readdirSync(paths.dir).filter((file) => file.includes(".dismissed-"))).toEqual([name.replace(".unreadable-", ".dismissed-")]);
+    expect(readFileSync(join(paths.dir, name.replace(".unreadable-", ".dismissed-")), "utf8")).toBe(text);
+  });
+
+  it("keeps the records written since it was set aside", async () => {
+    const { paths, store } = setup();
+
+    await store.update(SITE, entry("a.md"), () => record("a.md"));
+    writeFileSync(paths.entries, "{");
+    await expect(store.list(SITE)).rejects.toMatchObject({ code: "internal" });
+    await store.update(SITE, entry("b.md"), () => record("b.md", { pendingAuthors: [MAYA] }));
+    await store.dismissSetAside(SITE, must((await store.setAside(SITE))[0] ?? null));
+    expect(await store.list(SITE)).toEqual([record("b.md", { pendingAuthors: [MAYA] })]);
+  });
+
+  it.each([["the records file", "entries.json"], ["a path out of the folder", "../entries.json.unreadable-x"], ["a name never set aside", "entries.json.unreadable-2026-12-17T09-30-00-000Z-0123abcd"]])(
+    "refuses %s and changes nothing",
+    async (_what, name) => {
+      const { paths, store } = setup();
+
+      await store.update(SITE, entry("a.md"), () => record("a.md"));
+      const before = readdirSync(paths.dir).sort();
+
+      await expect(store.dismissSetAside(SITE, name)).rejects.toMatchObject({ code: "not-found", message: "That set-aside file of review records isn't there any more, so nothing was changed." });
+      expect(readdirSync(paths.dir).sort()).toEqual(before);
+    }
+  );
+});
+
 describe("reconciling a site's workflow", () => {
   it("drops the record of a gone entry with nothing open, keeps one with an open request or a file, and a second run changes nothing", async () => {
     const { home, paths, store } = setup();

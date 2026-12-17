@@ -138,12 +138,58 @@ function frameTypes(page) {
     .evaluateAll((elements) => elements.map((element) => element.getAttribute("data-galley-block-type")));
 }
 
+/**
+ * What `read` gives once `done` says so, read again until it does. A read that
+ * fails is only not yet: the preview reloads itself after each save, and a
+ * read of a page that is navigating fails ("Execution context was destroyed").
+ * A failure says what was read last, and why the last read failed if it did.
+ */
+async function settles(read, done, what, ms) {
+  let seen;
+  let failed = null;
+
+  await waitFor(
+    async () => {
+      try {
+        seen = await read();
+        failed = null;
+      } catch (error) {
+        failed = String(error?.message ?? error).split("\n")[0];
+        return false;
+      }
+      return done(seen);
+    },
+    ms,
+    what
+  ).catch(() => undefined);
+  return { seen, ok: failed === null && seen !== undefined && done(seen), failed };
+}
+
 /** The proposed frame, once it shows `types` in order; a failure says what it shows instead. */
 async function frameShows(page, types, what) {
-  let shown = [];
+  const { seen = [], ok, failed } = await settles(() => frameTypes(page), (shown) => shown.join() === types.join(), what, 30_000);
 
-  await waitFor(async () => (shown = await frameTypes(page)).join() === types.join(), 30_000, what).catch(() => undefined);
-  check(shown.join() === types.join(), `${what}: the preview shows ${shown.join(", ") || "no sections"}, expected ${types.join(", ")}`);
+  check(ok, `${what}: the preview shows ${seen.join(", ") || "no sections"}, expected ${types.join(", ")}${failed ? ` (the last read failed: ${failed})` : ""}`);
+}
+
+/** The form's section cards, as their keys name them: each one's type, in order. */
+async function formTypes(page) {
+  const keys = await page.getByRole("region", { name: "Form" }).locator('[data-path="sections"] .app-card__key').allTextContents();
+
+  return keys.map((key) => key.split(" · ").pop());
+}
+
+/** The form's card for the section at `index`. */
+function formCard(page, index) {
+  return page.getByRole("region", { name: "Form" }).locator(`[data-path="sections.${index}"]`);
+}
+
+/** The file's sections, once `done` says so; a failure says what they are instead. */
+async function sectionsOnceThey(sections, done, what) {
+  const { seen = [], ok, failed } = await settles(sections, done, what, 15_000);
+
+  check(ok, `${what}: the file's sections are ${JSON.stringify(seen.map((section) => [section.type, section._key ?? null]))}${failed ? ` (the last read failed: ${failed})` : ""}`);
+  return seen;
 }
 
 /** @type {Step[]} */
@@ -315,6 +361,100 @@ const STEPS = [
       await card.locator(".app-card__toggle").click();
       await frameShows(ben, all.map((section) => section.type), "the preview with the heading put back");
       return `the form and Proof said "${said}", and neither once the heading was put back`;
+    },
+  },
+  {
+    name: "form-hides-section-keys",
+    async run({ page, sections }) {
+      const ben = page("ben");
+      const at = (await sections()).findIndex((section) => section._key === HERO_KEY);
+      const card = formCard(ben, at);
+
+      await card.getByRole("button", { name: /, section \d+ of \d+\./, expanded: false }).click();
+      await card.locator(`[data-path="sections.${at}.heading"]`).waitFor({ timeout: 10_000 });
+      const others = await card.getByRole("button", { name: /^Other fields/ }).allInnerTexts();
+      const keyed = await card.locator(`[data-path="sections.${at}._key"], [data-path="sections.${at}._variants"]`).count();
+      const values = await card.locator("input, textarea").evaluateAll((controls) => controls.map((control) => control.value));
+
+      check(others.length === 0, `the hero's card has a row "${others.join(" ").replace(/\s+/g, " ")}"`);
+      check(keyed === 0, `the hero's card has ${keyed} controls for _key or _variants`);
+      check(!values.includes(HERO_KEY) && !values.includes(VERSION_HEADING), `the hero's card has a control holding ${values.includes(HERO_KEY) ? HERO_KEY : VERSION_HEADING}`);
+      return `the hero's card shows ${values.length} controls, none for _key or _variants, and no Other fields`;
+    },
+  },
+  {
+    name: "duplicate-gives-own-key",
+    async run({ siteId, page, sections }) {
+      const ben = page("ben");
+      const before = await sections();
+      const at = before.findIndex((section) => section._key === HERO_KEY);
+      const hero = before[at];
+      const panel = ben.locator('aside[aria-label="Arrange"]');
+      const frame = ben.frameLocator('iframe[name="galley-preview"]');
+      const duplicateInForm = async () => {
+        await formCard(ben, at).getByRole("button", { name: "More for Hero" }).click();
+        await ben.getByRole("menu", { name: "Hero options" }).getByRole("menuitem", { name: "Duplicate" }).click();
+      };
+
+      // The engine re-keys a copy that repeats a _key. Only what the editor sends shows that it gave the copy its own.
+      const edit = ben.waitForRequest((request) => request.method() === "PATCH" && new URL(request.url()).pathname === `/api/sites/${siteId}/entry`, { timeout: 10_000 });
+
+      await duplicateInForm();
+      const sent = (await edit).postDataJSON().ops.find((op) => op.op === "insert")?.value;
+
+      check(typeof sent?._key === "string" && sent._key !== HERO_KEY, `the editor sent the copy with _key ${JSON.stringify(sent?._key)}`);
+      const copied = await sectionsOnceThey(sections, (now) => now.length === before.length + 1, "the form's copy reaching the file");
+
+      check(copied[at]._key === HERO_KEY && typeof copied[at + 1]._key === "string" && copied[at + 1]._key !== HERO_KEY, `after Duplicate the hero's _key is ${copied[at]._key} and the copy's is ${copied[at + 1]._key}`);
+      await ben.getByRole("region", { name: "Notifications" }).getByRole("button", { name: "Undo" }).click();
+      const undone = await sectionsOnceThey(sections, (now) => JSON.stringify(now) === JSON.stringify(before), "Undo putting the file back");
+
+      check(undone[at]._key === HERO_KEY, `after Undo the hero's _key is ${undone[at]._key}`);
+      await frameShows(ben, before.map((section) => section.type), "the preview after Undo");
+      await duplicateInForm();
+      const once = await sectionsOnceThey(sections, (now) => now.length === before.length + 1, "the second copy reaching the file");
+      const types = once.map((section) => section.type);
+
+      await frameShows(ben, types, "the preview with the copy");
+      await frame.locator("[data-galley-block]").nth(at).click();
+      await panel.getByText(`Selected · ${at + 1} of ${types.length}`).waitFor({ timeout: 10_000 });
+      await frame.locator("[data-galley-arrange]").getByRole("button", { name: "Duplicate" }).click();
+      const twice = await sectionsOnceThey(sections, (now) => now.length === before.length + 2, "Arrange's copy reaching the file");
+
+      // The preview reloads itself after the save. Reloading Ben's page before it settles would cancel that load.
+      await frameShows(ben, twice.map((section) => section.type), "the preview with both copies");
+      await ben.reload();
+      const after = await sections();
+      const heroes = after.filter((section) => section.type === hero.type);
+      const keys = heroes.map((section) => section._key);
+      const copies = heroes.filter((section) => section._key !== HERO_KEY);
+
+      check(heroes.length === 3 && new Set(keys).size === 3 && keys.includes(HERO_KEY), `the file holds ${heroes.length} hero sections with _keys ${keys.join(", ")}`);
+      check(copies.every((copy) => JSON.stringify(copy._variants) === JSON.stringify(hero._variants)), `the copies have _variants ${copies.map((copy) => JSON.stringify(copy._variants)).join(" and ")}`);
+      await frameShows(ben, after.map((section) => section.type), "the reloaded preview");
+      const form = await settles(() => formTypes(ben), (shown) => shown.join() === after.map((section) => section.type).join(), "the reloaded form", 10_000);
+
+      check(form.ok, `the form shows ${form.seen?.join(", ") ?? "no sections"}, and the file holds ${after.map((section) => section.type).join(", ")}${form.failed ? ` (the last read failed: ${form.failed})` : ""}`);
+      return `Undo took the first copy away, the hero kept ${HERO_KEY}, and the copies got ${copies.map((copy) => copy._key).join(" and ")}`;
+    },
+  },
+  {
+    name: "add-section-has-no-keys",
+    async run({ page, sections }) {
+      const ben = page("ben");
+      const before = await sections();
+      const form = ben.getByRole("region", { name: "Form" });
+
+      await form.getByRole("button", { name: "Add section", exact: true }).click();
+      await ben.getByRole("dialog", { name: "Add a section" }).locator('[role="option"][data-block-type="hero"]').click();
+      await sectionsOnceThey(sections, (now) => now.length === before.length + 1, "the new section reaching the file");
+      await frameShows(ben, [...before.map((section) => section.type), "hero"], "the preview with the new section");
+      await ben.reload();
+      const added = (await sections()).at(-1);
+
+      check(added.type === "hero" && !("_key" in added) && !("_variants" in added), `the new section reads back as ${JSON.stringify(added)}`);
+      await frameShows(ben, [...before.map((section) => section.type), "hero"], "the reloaded preview");
+      return `the new hero, added beside three with a _key, holds only ${Object.keys(added).join(" and ")}`;
     },
   },
 ];
