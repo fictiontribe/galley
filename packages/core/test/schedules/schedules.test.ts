@@ -1,6 +1,6 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { chmodSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { hostname, tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,7 +13,7 @@ import { ROLE_REFUSAL } from "../../src/install/route-access";
 import { createEventBus, readSiteFacts, type SiteHooks } from "../../src/site";
 import type { SiteService } from "../../src/types";
 import { openSiteService } from "../../src/site/service";
-import { createScheduleService, createScheduleStore, heldIn, isEntryLiveAt, normalizeFutureSchedule, parsePublishAt, releaseTime, renderScheduleWorkflow, type ScheduledRelease, type ScheduleStore } from "../../src/schedules";
+import { createScheduleService, createScheduleStore, EARLIER_PUBLISHING, heldIn, isEntryLiveAt, normalizeFutureSchedule, parsePublishAt, releaseTime, renderScheduleWorkflow, type ScheduledRelease, type ScheduleStore } from "../../src/schedules";
 import { releasesOf, RELEASES, type ReleaseFiles } from "../../src/site/releases";
 import { withAccountAuthor } from "../../src/workspace/author";
 import { english, englishOf } from "../../src/messages/said";
@@ -1901,6 +1901,10 @@ describe("releases an earlier version saved", () => {
 
       writeFileSync(join(root, about), later, "utf8");
       const file = saveEarlier(home, [earlier("sched-p", "2026-12-01T13:00:00.000Z", [[about, scheduled]], { state: "publishing", commit, publishedAt: "2026-12-01T13:00:10.000Z", deployAfterPublish: true })]);
+      // Saved by an earlier version that stopped an hour ago, not one still taking it live.
+      const stopped = new Date(Date.now() - 60 * 60_000);
+
+      utimesSync(oldIn(home), stopped, stopped);
       const deploys: boolean[] = [];
       const schedules = createScheduleService({ home, events, now: () => new Date("2026-12-01T13:30:00.000Z"), deploySite: async (_, run) => void deploys.push(run.retry) });
 
@@ -2368,6 +2372,36 @@ describe("releases an earlier version saved", () => {
         expect(await publishing).toMatchObject({ ok: true, files: [contact] });
         expect(git("show", `HEAD:${about}`)).toBe(original(about));
         expect(readFileSync(join(root, about), "utf8")).toBe(scheduled);
+      } finally {
+        await open.dispose();
+      }
+    });
+
+    it("leaves the site to an earlier version still publishing from the old place: due releases wait, changes are refused, nothing is put back", async () => {
+      const { root, home, site: open, events, original } = await site();
+
+      try {
+        const logged: string[] = [];
+        const schedules = createScheduleService({ home, events, now: clock, logger: (line) => logged.push(line) });
+        const going = `${original(about)}\nGoing live with an earlier version.\n`;
+        const due = `${original(contact)}\nDue now.\n`;
+
+        // An earlier version has claimed sched-a and is taking it live: its copy is in the working copy, and its last save is to come.
+        writeFileSync(join(root, about), going, "utf8");
+        saveEarlier(home, [earlier("sched-a", "2026-12-01T11:30:00.000Z", [[about, going]], { state: "publishing" }), earlier("sched-b", "2026-12-01T11:45:00.000Z", [[contact, due]])]);
+        const saved = readFileSync(oldIn(home), "utf8");
+
+        expect(await schedules.runDueForSite(open)).toEqual([]);
+        expect(logged).toEqual([expect.stringContaining("an earlier version")]);
+        writeFileSync(join(root, services), `${original(services)}\nScheduled later.\n`, "utf8");
+        const refused = await schedules.create(open, { paths: [services], scheduledAt: "2026-12-03T12:00:00.000Z" }).catch((error: unknown) => error);
+
+        expect(refused).toMatchObject({ code: "busy" });
+        expect(refused instanceof GalleyError && refused.says(EARLIER_PUBLISHING)).toBe(true);
+        expect(readFileSync(oldIn(home), "utf8")).toBe(saved);
+        expect(existsSync(listIn(home))).toBe(false);
+        expect(readFileSync(join(root, about), "utf8")).toBe(going);
+        expect(readFileSync(join(root, contact), "utf8")).toBe(original(contact));
       } finally {
         await open.dispose();
       }

@@ -2,7 +2,8 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSyn
 import { hostname, tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
-import { createScheduleStore } from "../../src/schedules";
+import { GalleyError } from "../../src/errors";
+import { createScheduleStore, EARLIER_PUBLISHING } from "../../src/schedules";
 import type { Adopted, ScheduledRelease } from "../../src/schedules";
 
 const dirs: string[] = [];
@@ -152,6 +153,28 @@ describe("taking up what an earlier version left", () => {
     expect(readdirSync(old)).toEqual(["site-a.json"]);
     expect(readdirSync(join(old, "site-a.json"))).toEqual(["README.txt"]);
     expect(await store.adopted("site-a")).toBe(true);
+  });
+
+  it("leaves a list in the old place while an earlier version may still be publishing from it, and takes it up 15 minutes after its last save", async () => {
+    const { home: root, dir, old } = home();
+    const file = join(old, "site-a.json");
+    const text = JSON.stringify({ version: 1, schedules: [{ ...release("sched-1"), state: "publishing" }] });
+
+    writeFileSync(file, text);
+    const store = createScheduleStore(root);
+    const refused = await store.adopt("site-a", decide).catch((error: unknown) => error);
+
+    expect(refused).toMatchObject({ code: "busy" });
+    expect(refused instanceof GalleyError && refused.says(EARLIER_PUBLISHING)).toBe(true);
+    expect(readFileSync(file, "utf8")).toBe(text);
+    expect(readdirSync(old)).toEqual(["site-a.json"]);
+    expect(existsSync(join(dir, "releases.json"))).toBe(false);
+
+    const then = new Date(Date.now() - 15 * 60_000 - 1_000);
+
+    utimesSync(file, then, then);
+    expect(await store.adopt("site-a", decide)).toMatchObject({ added: [{ id: "sched-1", state: "publishing" }] });
+    expect(readdirSync(join(old, "site-a.json"))).toEqual(["README.txt"]);
   });
 
   it("sets a list moved aside that isn't one aside for good, refuses once, then goes on", async () => {

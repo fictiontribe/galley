@@ -27,7 +27,11 @@
  * keeping this list's record of a release in both, and deletes the moved
  * copies, which hold the releases' files. Each step can run again, so a stop
  * part way is picked up by the next `adopt`. The note is written last:
- * finding it is all a touch costs (`adopted`).
+ * finding it is all a touch costs (`adopted`). A list in the old place with
+ * a release going live, saved in the last 15 minutes, is left there and the
+ * change refused: the earlier version may still be taking it live, and its
+ * last save, refused, would put its copies of the files from before the
+ * release back in the working copy.
  *
  * Reads take up nothing and leave what earlier versions left as it is (the
  * lock makes the site's state folder, and a damaged list is set aside, as on
@@ -58,6 +62,8 @@ const VERSION = 2;
 const MOVED_IN = "0.5.4";
 /** How many times a list an earlier version saves again is moved aside before the folder is in its place, before the change is refused. */
 const MOVE_TRIES = 5;
+/** How long after an earlier version saved a list with a release going live that list is left in the old place: it may still be taking the release live. */
+const EARLIER_PUBLISH_MS = 15 * 60_000;
 /** What an earlier version names the temp file it saves a site's list through: `.<siteId>-<uuid>.tmp`. */
 const EARLIER_TEMP = /^\.(.+)-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.tmp$/;
 
@@ -218,6 +224,10 @@ function merged(current: readonly ScheduledRelease[], earlier: readonly Stored[]
   for (const release of current) theirs.delete(release.id);
   return ordered([...current, ...theirs.values()]);
 }
+
+/** Said when an earlier version may still be taking a release live from the list in the old place. */
+// i18n: Refusal to change a site's scheduled releases while an earlier version of the app, running on the same computer or server, is still putting one of them live. {product} is the app's name.
+export const EARLIER_PUBLISHING = say({ id: "csnrntv2", defaultMessage: "An earlier version of {product} is still publishing a scheduled release on this site. Try again in a few minutes." }, { product: PRODUCT.name });
 
 function busy(): Said {
   // i18n: When a site's scheduled releases are being read or changed by another part of the app for too long.
@@ -404,6 +414,7 @@ export function createScheduleStore(home?: string, options: ScheduleStoreOptions
       if (old?.isDirectory()) break;
       // The try in the name keeps one saved in between after the first in the same millisecond, so it wins as the later.
       if (old) {
+        await leftWhileEarlierPublishes(paths.old, old.mtimeMs);
         await paths.hold.check();
         await rename(paths.old, `${paths.old}.moving-${stamp()}-${tries}-${randomBytes(4).toString("hex")}`).catch(unlessGone);
       }
@@ -433,6 +444,15 @@ export function createScheduleStore(home?: string, options: ScheduleStoreOptions
     }
     if (moved.length === 0) await closeOldPlace(paths, siteId);
     return { moved, current: await readList(paths) };
+  }
+
+  /** Refuses, leaving it where it is, a list in the old place saved in the last 15 minutes with a release going live. */
+  async function leftWhileEarlierPublishes(file: string, savedAtMs: number): Promise<void> {
+    if (Date.now() - savedAtMs >= EARLIER_PUBLISH_MS) return;
+    const text = await textOf(file);
+    const stored = text === null ? null : parse(text, file);
+
+    if (stored?.releases.some((release) => release.state === "publishing")) throw new GalleyError("busy", EARLIER_PUBLISHING);
   }
 
   /** Writes the note once no list of the site is moved aside: what `adopted` looks for. */
