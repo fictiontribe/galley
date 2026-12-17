@@ -5450,6 +5450,13 @@
       "src/redirects/file.ts"
     ]
   },
+  "g8e5qx59": {
+    "message": "It links to “{title}” in {collection}, which isn't published yet. Publish that first.",
+    "description": "Publishing one post was refused because a field links to an entry that isn't live. {title} is that entry's title, {collection} its collection's name, such as Authors.",
+    "files": [
+      "src/workflow/publish-entry.ts"
+    ]
+  },
   "g8s98l5m": {
     "message": "Cloudflare calls it an API token. It lets this app upload the site to your Cloudflare account. It's kept on this computer only.",
     "description": "Under the box for Cloudflare's access key. “API token” is Cloudflare's own name for it.",
@@ -6688,6 +6695,13 @@
     "message": "That person isn't on the list of removed people any more. Reload the list.",
     "files": [
       "../server/src/accounts-routes.ts"
+    ]
+  },
+  "hvs1mi2e": {
+    "message": "This post is scheduled already. Publish it from its release, or unschedule it first.",
+    "description": "Publishing or scheduling one post was refused because a scheduled release already holds it.",
+    "files": [
+      "src/workflow/publish-entry.ts"
     ]
   },
   "hws586t3": {
@@ -11928,6 +11942,13 @@
       "src/kit-words.ts"
     ]
   },
+  "o0cw68s2": {
+    "message": "Nothing in this post is waiting to be published.",
+    "description": "Publishing or scheduling one post was refused because nothing in it differs from the live site.",
+    "files": [
+      "src/workflow/publish-entry.ts"
+    ]
+  },
   "o0htpsou": {
     "message": "The home page is kept out of search",
     "description": "Search & AI, Site checks: the title of the finding that the home page asks search engines not to show it.",
@@ -14786,6 +14807,13 @@
     "description": "The note under the answer “Stay awake”.",
     "files": [
       "src/hosting/fly.ts"
+    ]
+  },
+  "ripjsfg0": {
+    "message": "This post is marked as a draft in its {field} field, and that couldn't be turned off for publishing. Turn it off, then publish.",
+    "description": "Publishing one post was refused because its draft field couldn't be turned off in what goes live. {field} is the field's name in the post, such as draft.",
+    "files": [
+      "src/workflow/publish-entry.ts"
     ]
   },
   "rj47pn51": {
@@ -19273,6 +19301,13 @@
       "src/hosting/gcp.ts"
     ]
   },
+  "xflxcrsh": {
+    "message": "This post changed while you were looking at it. Look at it again, then publish.",
+    "description": "Publishing or scheduling one post was refused because it changed after the person opened it.",
+    "files": [
+      "src/workflow/publish-entry.ts"
+    ]
+  },
   "xfzprto3": {
     "message": "Fly.io needs a card on the account; it covers {free, number, ::currency/USD precision-integer} of use a month on its free plan. The disk grows by itself up to 10 GB, at {disk, number, ::currency/USD} a month for each further GB.",
     "description": "Part of the note under the hosted editor's cost on Fly.io: its free plan and how its disk grows. {free} is the use a month the free plan covers, in whole dollars; {disk} a month's price for each GB more.",
@@ -19360,6 +19395,13 @@
     "description": "A problem with an entry, shown in the editor and in Proof. {field} names one item of a list of sections: the list's name, ›, and the item's position, such as “Sections › 2”.",
     "files": [
       "src/content/validate/validate.ts"
+    ]
+  },
+  "xie9x2uw": {
+    "message": "It uses {file}, which was deleted. Put the file back or take it out of the post, then publish.",
+    "description": "Publishing one post was refused because its text uses a media file that was deleted. {file} is the file's path in the site.",
+    "files": [
+      "src/workflow/publish-entry.ts"
     ]
   },
   "xieu7kgo": {
@@ -19966,6 +20008,13 @@
     "description": "Why an adapter's step failed, in brackets inside a note in Site settings: it ran too long. {seconds} is a number of seconds.",
     "files": [
       "src/content/detect/detect.ts"
+    ]
+  },
+  "ycpdvb6n": {
+    "message": "Publish “{title}”",
+    "description": "The commit message when one post is published and no note was written. {title} is the post's title.",
+    "files": [
+      "src/workflow/publish-entry.ts"
     ]
   },
   "ycup0cls": {

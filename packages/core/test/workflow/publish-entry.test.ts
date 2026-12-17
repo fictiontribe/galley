@@ -1,0 +1,139 @@
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { afterAll, afterEach, describe, expect, it } from "vitest";
+import { PRODUCT } from "../../src/brand";
+import { publishEntry, readEntryVersion } from "../../src/workflow/publish-entry";
+import { parseEntryKey, type EntryKey } from "../../src/workflow/types";
+import { cleanupAll, disposeAll, makeSite, openSite, pngHeader, POST, sh } from "../site/helpers";
+
+afterEach(() => disposeAll());
+afterAll(() => cleanupAll());
+
+function key(path: string): EntryKey {
+  const parsed = parseEntryKey(path);
+
+  if (parsed === null) throw new Error("a fixture the parse function refuses");
+  return parsed;
+}
+
+function write(root: string, path: string, content: string | Uint8Array): void {
+  mkdirSync(dirname(join(root, path)), { recursive: true });
+  writeFileSync(join(root, path), content);
+}
+
+const ROOF = "src/content/blog/new-roof.md";
+
+function post(more: { author?: string; image?: string; draft?: boolean; body?: string } = {}): string {
+  return [
+    "---",
+    "title: A new roof for an old barn",
+    "description: What we learned taking the slates off.",
+    "date: 2026-12-10",
+    `author: ${more.author ?? "tomas-reyes"}`,
+    `image: ${more.image ?? "/images/blog/planning.webp"}`,
+    ...(more.draft === undefined ? [] : [`draft: ${more.draft}`]),
+    "---",
+    "",
+    more.body ?? "The slates came off in a day.",
+    "",
+  ].join("\n");
+}
+
+const committed = (root: string) => sh(root, "show", "--name-only", "--format=", "HEAD").split("\n").filter(Boolean).sort();
+const pending = (root: string) => sh(root, "status", "--porcelain", "--untracked-files=all").split("\n").map((line) => line.trim()).filter(Boolean).sort();
+
+describe("publishing one post", () => {
+  it("commits the post and the new image it uses, and leaves the other post, an unused upload and the working copy as they were", async () => {
+    const root = makeSite();
+    const { site } = await openSite(root);
+
+    write(root, ROOF, post({ image: "/images/blog/new-roof.png" }));
+    write(root, "public/images/blog/new-roof.png", pngHeader(4, 3));
+    write(root, "public/images/blog/unused.png", pngHeader(2, 2));
+    write(root, POST, `${readFileSync(join(root, POST), "utf8")}\nOne more line.\n`);
+    const before = readFileSync(join(root, ROOF));
+    const version = await readEntryVersion(site, key(ROOF));
+    const result = await publishEntry(site, { entry: key(ROOF), expect: version.id });
+
+    expect(result).toMatchObject({ ok: true, unchanged: false });
+    expect(committed(root)).toEqual(["public/images/blog/new-roof.png", ROOF]);
+    expect(sh(root, "log", "-1", "--format=%s")).toBe("Publish “A new roof for an old barn”");
+    expect(sh(root, "log", "-1", "--format=%b")).toContain(`${PRODUCT.entryTrailer}: ${ROOF}`);
+    expect(pending(root)).toEqual(["?? public/images/blog/unused.png", `M ${POST}`]);
+    expect(readFileSync(join(root, ROOF))).toEqual(before);
+  });
+
+  it("ships a new file next to the post that its text names by its bare name", async () => {
+    const root = makeSite();
+    const { site } = await openSite(root);
+
+    write(root, ROOF, post({ body: "The plan is in new-roof-plan.png, drawn before we started." }));
+    write(root, "src/content/blog/new-roof-plan.png", pngHeader(4, 3));
+    const version = await readEntryVersion(site, key(ROOF));
+
+    await publishEntry(site, { entry: key(ROOF), expect: version.id });
+    expect(committed(root)).toEqual([ROOF, "src/content/blog/new-roof-plan.png"].sort());
+  });
+
+  it("turns the draft field off in what goes live and leaves it on in the working copy", async () => {
+    const root = makeSite();
+    const { site } = await openSite(root);
+
+    write(root, ROOF, post({ draft: true }));
+    const version = await readEntryVersion(site, key(ROOF));
+
+    await publishEntry(site, { entry: key(ROOF), expect: version.id });
+    expect(sh(root, "show", `HEAD:${ROOF}`)).toContain("draft: false");
+    expect(readFileSync(join(root, ROOF), "utf8")).toContain("draft: true");
+  });
+
+  it("refuses a post that links to an author who isn't published yet, and commits nothing", async () => {
+    const root = makeSite();
+    const { site } = await openSite(root);
+    const head = sh(root, "rev-parse", "HEAD");
+
+    write(root, "src/content/authors/ana-ruiz.md", "---\nname: Ana Ruiz\nbio: Ana runs the site visits.\n---\n");
+    write(root, ROOF, post({ author: "ana-ruiz" }));
+    const version = await readEntryVersion(site, key(ROOF));
+
+    await expect(publishEntry(site, { entry: key(ROOF), expect: version.id })).rejects.toMatchObject({
+      code: "invalid",
+      message: "It links to “Ana Ruiz” in Authors, which isn't published yet. Publish that first.",
+    });
+    expect(sh(root, "rev-parse", "HEAD")).toBe(head);
+  });
+
+  it("refuses a post that uses an image deleted here", async () => {
+    const root = makeSite();
+    const { site } = await openSite(root);
+
+    rmSync(join(root, "public/images/blog/planning.webp"));
+    write(root, ROOF, post());
+    const version = await readEntryVersion(site, key(ROOF));
+
+    await expect(publishEntry(site, { entry: key(ROOF), expect: version.id })).rejects.toMatchObject({
+      code: "invalid",
+      message: "It uses public/images/blog/planning.webp, which was deleted. Put the file back or take it out of the post, then publish.",
+    });
+  });
+
+  it("refuses a post that changed since the version the person looked at, and commits nothing", async () => {
+    const root = makeSite();
+    const { site } = await openSite(root);
+    const head = sh(root, "rev-parse", "HEAD");
+
+    write(root, ROOF, post());
+    const version = await readEntryVersion(site, key(ROOF));
+
+    write(root, ROOF, post({ body: "Changed while you read it." }));
+    await expect(publishEntry(site, { entry: key(ROOF), expect: version.id })).rejects.toMatchObject({ code: "conflict", status: 409 });
+    expect(sh(root, "rev-parse", "HEAD")).toBe(head);
+  });
+
+  it("refuses a post with nothing waiting", async () => {
+    const root = makeSite();
+    const { site } = await openSite(root);
+
+    await expect(readEntryVersion(site, key(POST))).rejects.toMatchObject({ code: "conflict", message: "Nothing in this post is waiting to be published." });
+  });
+});

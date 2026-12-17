@@ -9,7 +9,7 @@ import { GalleyError, saidOf } from "../errors";
 import { currentCaller, isSiteSettingsPath, requireLevel, requireSiteSettings } from "../install/caller";
 import { releasesOf, type ReleaseFiles, type SealedFile } from "../site/releases";
 import type { EventBus, SettingsService, SiteRegistry, SiteService, SiteVersionResult } from "../types";
-import { currentAccountAuthor } from "../workspace/author";
+import { versionAuthor } from "../workspace/author";
 import type { VersionFile } from "../workspace/commit-version";
 import { guardVersionPaths } from "../workspace/policy";
 import { fileList } from "../workspace/publish";
@@ -82,19 +82,6 @@ export interface ScheduleServiceOptions {
   canPublishSchedule?: SchedulePublishGuard;
   now?: () => Date;
   logger?: (line: string) => void;
-}
-
-async function resolveAuthor(site: SiteService, settings?: Pick<SettingsService, "get">): Promise<{ name: string; email: string }> {
-  const account = currentAccountAuthor();
-
-  if (account?.name && account.email) return { name: account.name, email: account.email };
-  const git = await site.gitStatus().catch(() => null);
-
-  if (git?.author?.name && git.author.email) return { name: git.author.name, email: git.author.email };
-  const saved = await settings?.get().catch(() => null);
-
-  if (saved?.author?.name && saved.author.email) return { name: saved.author.name, email: saved.author.email };
-  return { name: "Galley", email: "galley@localhost" };
 }
 
 /** The commit message of a scheduled release of one file that has no summary of its own. */
@@ -460,7 +447,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
 
       // Who may change these files is asked before anything is sealed or saved.
       guardVersionPaths(paths, model.writable);
-      const author = await resolveAuthor(site, options.settings);
+      const author = await versionAuthor(site, options.settings);
       const caller = currentCaller();
       const id = `sched-${randomUUID().slice(0, 8)}`;
       const summaries = new Map(selected.map((file) => [file.path, file.summary]));
