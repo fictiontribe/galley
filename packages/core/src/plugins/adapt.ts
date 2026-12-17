@@ -17,7 +17,7 @@ export interface ContributionOwner {
   fields: readonly PluginSettingField[];
   context(): Promise<PluginContext>;
   /** Whether a secret setting has a value, and the value — for the provider's key only. */
-  secret(key: string): { configured(): Promise<boolean>; read(): Promise<string | null> };
+  secret(key: string): { configured(): Promise<boolean>; read(): Promise<string | null>; readEnv?: () => Promise<string | null> };
 }
 
 const BUILTIN_SECRETS = Object.keys(SECRET_ENV) as SecretName[];
@@ -33,8 +33,15 @@ function keyFor(owner: ContributionOwner, keySetting: string | undefined): Provi
     return { kind: "builtin", secret: field.secretName as SecretName, label };
   }
   const secret = owner.secret(keySetting);
+  const { readEnv } = secret;
 
-  return { kind: "plugin", label, configured: () => secret.configured(), read: () => secret.read() };
+  return {
+    kind: "plugin",
+    label,
+    configured: () => secret.configured(),
+    read: () => secret.read(),
+    ...(readEnv ? { readEnv: () => readEnv() } : {}),
+  };
 }
 
 async function callContext(owner: ContributionOwner, key: string | null, fetchImpl: typeof fetch | undefined, signal: AbortSignal | undefined): Promise<ProviderCallContext> {

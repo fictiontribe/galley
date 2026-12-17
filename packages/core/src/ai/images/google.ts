@@ -12,6 +12,8 @@
  * per the docs listed in catalog.ts (verified 2026-11-23); not exercised
  * against the live service.
  */
+import { GalleyError } from "../../errors";
+import { safeAiUrl } from "../credits";
 import { extractProxyError, scrubSecrets } from "../errors";
 import { english, say } from "../../messages/said";
 import { GOOGLE_ASPECTS } from "./catalog";
@@ -35,7 +37,12 @@ export function googleInteractionsUrl(env?: NodeJS.ProcessEnv): string {
   const raw = env?.GALLEY_GOOGLE_BASE_URL?.trim() || process.env.GALLEY_GOOGLE_BASE_URL?.trim();
 
   if (!raw) return GOOGLE_INTERACTIONS_URL;
-  const clean = raw.replace(/\/+$/, "");
+  const safe = safeAiUrl(raw);
+
+  if (!safe) {
+    throw new GalleyError("invalid", english("GALLEY_GOOGLE_BASE_URL must use https:// (or loopback http://) without embedded credentials."));
+  }
+  const clean = safe.replace(/\/+$/, "");
 
   return clean.endsWith(GOOGLE_INTERACTIONS_PATH) ? clean : `${clean}${GOOGLE_INTERACTIONS_PATH}`;
 }
@@ -104,10 +111,11 @@ export function createGoogleProvider(env?: NodeJS.ProcessEnv): ImageProvider {
       const images: GeneratedImage[] = [];
 
       for (let i = 0; i < request.count; i += 1) {
+        const url = googleInteractionsUrl(env);
         let response: Response;
 
         try {
-          response = await fetchImpl(googleInteractionsUrl(env), {
+          response = await fetchImpl(url, {
             method: "POST",
             headers: { "x-goog-api-key": key, "content-type": "application/json", "api-revision": GOOGLE_API_REVISION },
             body,

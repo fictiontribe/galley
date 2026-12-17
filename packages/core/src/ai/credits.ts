@@ -5,12 +5,15 @@
  * All env lookups are dynamic (read on call) so a host platform can toggle
  * `GALLEY_AI_OFF` or proxy URLs at runtime without restarting the server.
  */
-import type { AiCreditsBalance, AiCreditsInfo, AiMetaInfo } from "../types";
+import type { AiCreditsBalance, AiCreditsInfo, AiMetaInfo, SecretName } from "../types";
 import type { GalleySettingsService } from "./settings";
 
 /** Default value of one AI credit in millicents (250 = $0.0025; 400 credits = $1). */
 export const DEFAULT_AI_CREDIT_MILLICENTS = 250;
 const AI_CREDITS_TIMEOUT_MS = 5000;
+
+/** Built-in AI provider secrets controlled by the deployment in managed AI mode. */
+export const MANAGED_AI_SECRETS: ReadonlySet<SecretName> = new Set<SecretName>(["anthropic", "openai", "google"]);
 
 export interface ManagedAiConfig {
   managed: boolean;
@@ -18,6 +21,7 @@ export interface ManagedAiConfig {
   disabled: boolean;
   creditsUrl: string | null;
   manageUrl: string | null;
+  providers: readonly string[];
 }
 
 function truthy(value: string | undefined): boolean {
@@ -32,6 +36,22 @@ function parseCreditMillicents(value: string | undefined): number {
   const parsed = Number(value.trim());
 
   return Number.isInteger(parsed) && parsed > 0 ? parsed : DEFAULT_AI_CREDIT_MILLICENTS;
+}
+
+export function parseManagedProviders(value: string | undefined): readonly string[] {
+  if (!value) return [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+
+  for (const part of value.split(",")) {
+    const id = part.trim().toLowerCase();
+
+    if (id && !seen.has(id)) {
+      seen.add(id);
+      out.push(id);
+    }
+  }
+  return out;
 }
 
 /**
@@ -81,8 +101,9 @@ export function readManagedAiConfig(env: NodeJS.ProcessEnv = process.env): Manag
   const disabled = truthy(env.GALLEY_AI_OFF);
   const creditsUrl = safeAiUrl(env.GALLEY_AI_CREDITS_URL);
   const manageUrl = safeAiUrl(env.GALLEY_AI_MANAGE_URL);
+  const providers = parseManagedProviders(env.GALLEY_AI_MANAGED_PROVIDERS);
 
-  return { managed, creditMillicents, disabled, creditsUrl, manageUrl };
+  return { managed, creditMillicents, disabled, creditsUrl, manageUrl, providers };
 }
 
 /** Public metadata exposed on `GET /api/meta`. Undefined when managed mode is off. */

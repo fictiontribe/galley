@@ -21,7 +21,7 @@ import type {
   ToolActivity,
 } from "../types";
 import { briefToPrompt } from "./brief";
-import { safeAiUrl } from "./credits";
+import { readManagedAiConfig, safeAiUrl } from "./credits";
 import { describeChangeSet } from "./describe";
 import { DEFAULT_API_BASE_URL, noKeyError, safeDetail, scrubSecrets } from "./errors";
 import { PLACEHOLDER_PROVIDER } from "./images/catalog";
@@ -30,7 +30,7 @@ import type { GalleyImageService } from "./images/service";
 import { AGENT_MAX_TOKENS, MAX_STEPS, emptyUsage, runLoop, type LoopResult } from "./loop";
 import { pinnedProfile, type RequestProfile } from "./profiles";
 import { runProviderLoop } from "./provider-loop";
-import { BUILTIN_ASSISTANT_PROVIDER, type AssistantProviderSource } from "./providers";
+import { BUILTIN_ASSISTANT_PROVIDER, readManagedKey, type AssistantProviderSource } from "./providers";
 import { currentLanguage } from "../messages/language";
 import { contextText, modeChangeNote, siteChangedNote, SYSTEM_PROMPT, undoNote } from "./prompt";
 import { buildSiteCard, loadInstructionFiles } from "./site-card";
@@ -391,14 +391,24 @@ export function createAgentRuntime(options: AgentRuntimeOptions): GalleyAgentRun
       active.set(threadKey, { turnId, controller, done });
       try {
         const settings = await options.settings.get();
-        // The service this turn runs on: a plugin's when Settings says so, else the built-in one, exactly as before.
-        const assistant = settings.ai.provider === BUILTIN_ASSISTANT_PROVIDER ? null : (options.assistantProviders?.().find((handle) => handle.id === settings.ai.provider) ?? null);
+        const managedConfig = readManagedAiConfig(env);
+        // The service this turn runs on: a plugin's when Settings says so (and allowlisted in managed AI mode), else the built-in one.
+        const assistant =
+          settings.ai.provider === BUILTIN_ASSISTANT_PROVIDER
+            ? null
+            : !managedConfig.managed || managedConfig.providers.includes(settings.ai.provider.toLowerCase())
+              ? (options.assistantProviders?.().find((handle) => handle.id === settings.ai.provider) ?? null)
+              : null;
 
         if (settings.ai.provider !== BUILTIN_ASSISTANT_PROVIDER && !assistant) {
           throw new GalleyError("unconfigured", say({ id: "x0ujkb0k", defaultMessage: "The service chosen for the assistant isn't available any more. Choose one in Settings." }), settings.ai.provider);
         }
         const client = assistant ? null : await clientFor();
-        const assistantKey = assistant ? await readKey(assistant, (secret) => options.settings.readSecret(secret)) : null;
+        const assistantKey = assistant
+          ? managedConfig.managed
+            ? await readManagedKey(assistant, env)
+            : await readKey(assistant, (secret) => options.settings.readSecret(secret))
+          : null;
 
         if (assistant?.key && !assistantKey) {
           // i18n: {service} is the name of the service the assistant runs on, such as Gemini; its key was removed after it was chosen.
