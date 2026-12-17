@@ -99,15 +99,17 @@ function totalsOf(files: readonly FileChange[]): ChangeSet["totals"] {
  * Splits the pending changes. `readText` gives a file's text as it is now, or
  * null when the file is gone or isn't text. It is asked about posts and the
  * site's waiting text files, and only while there is new media they might use.
+ * `live` is the model as the site is live: a deleted file is what it was
+ * there, so a post stays a post when its collection's folder moves.
  */
-export async function splitPending(changes: ChangeSet, model: SplitModel, readText: (path: string) => Promise<string | null>): Promise<SitePending> {
+export async function splitPending(changes: ChangeSet, model: SplitModel, readText: (path: string) => Promise<string | null>, live: SplitModel = model): Promise<SitePending> {
   const found: Array<{ entry: EntryKey; file: PendingFile }> = [];
   const siteHeld: HeldChange[] = [];
   const newMedia: FileChange[] = [];
   const siteTexts: string[] = [];
 
   for (const change of changes.files) {
-    const entry = entryOf(model, change.path);
+    const entry = entryOf(change.status === "deleted" ? live : model, change.path);
 
     if (entry !== null) found.push({ entry, file: { kind: "waiting", change } });
     // A name that can't be a path here (a backslash, say) has no address to look for.

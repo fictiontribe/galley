@@ -101,7 +101,7 @@ import { heldInTheWay, type HoldingRelease } from "../schedules/held";
 import { asPublishResult } from "../workspace/commit-version";
 import { readOnly } from "./read-only";
 import { createEnricher, describeChanges, sortChanges } from "./enrich";
-import { changedSince, shapesModel } from "./model-files";
+import { changedSince, readsDifferently, shapesModel } from "./model-files";
 import { resolvePublishConfig, type PublishFacts } from "./publish-config";
 import { createKeyedLock, folderName, prettifyName } from "./util";
 import { isStoreAddress, type SiteMediaRouter } from "../media-storage/router";
@@ -512,6 +512,8 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
 
   /** When detection last started, by the clock files are stamped with: a file that shapes the model and changed since may not be in it. */
   let modelStarted = Date.now();
+  /** The model as read when nothing waiting could make it differ from its commit's, and that commit: the site as it is live (`liveModelFor`). */
+  let liveRead: { commit: string; model: SiteModel } | null = null;
 
   try {
     [model] = await Promise.all([loadModel(), refreshAuthor()]);
@@ -753,8 +755,8 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
     return { path: normalized, collection };
   }
 
-  /** `onDisk`: `raw` is the working file's text, so the parse cache may keep it. Otherwise (a version's text) nothing is cached. */
-  async function entryFromText(path: string, raw: string, onDisk = true): Promise<Entry> {
+  /** `onDisk`: `raw` is the working file's text, so the parse cache may keep it. Otherwise (a version's text) nothing is cached. `read`: the model it is read with, the site's as it is now unless said. */
+  async function entryFromText(path: string, raw: string, onDisk = true, read: SiteModel = model): Promise<Entry> {
     const info = onDisk ? await workspace.stat(path) : null;
 
     // The parse cache keys on mtime and size; recording what we just wrote
@@ -767,7 +769,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
     const context = await validationContext();
     const live = await ensureIndex();
 
-    return buildEntry(model, path, raw, info ?? { mtimeMs: Date.now() }, statusOf(path), context, (id, slug) => live.titleOf(id, slug));
+    return buildEntry(read, path, raw, info ?? { mtimeMs: Date.now() }, statusOf(path), context, (id, slug) => live.titleOf(id, slug));
   }
 
   async function readEntryBytes(path: string): Promise<Uint8Array> {
@@ -1261,6 +1263,17 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
       return model;
     },
 
+    async liveModelFor(changes) {
+      const current = await service.modelFor(changes);
+
+      if (changes.baseCommit === null) return current;
+      if (!changes.files.some((file) => readsDifferently(current, file))) {
+        liveRead = { commit: changes.baseCommit, model: current };
+        return current;
+      }
+      return liveRead?.commit === changes.baseCommit ? liveRead.model : current;
+    },
+
     async refresh() {
       await enqueue(async () => {
         await remodel();
@@ -1319,12 +1332,20 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
     },
 
     async readEntry(path, options = {}) {
+      const normalized = normalizeRepoPath(path);
+      // Asked for its own screen, a deletion waiting to be published reads as what is live, marked deleted, to publish or discard there. Its collection is the one it was in when live, wherever that collection is now.
+      const wasIn = options.deleted && statusOf(normalized) === "deleted" && !collectionForPath(model, normalized) && liveRead && collectionForPath(liveRead.model, normalized) ? liveRead.model : null;
+
+      if (wasIn && formatForPath(normalized) !== null) {
+        const live = await workspace.readBase(normalized);
+
+        if (live) return entryFromText(normalized, Buffer.from(live).toString("utf8"), false, wasIn);
+      }
       const target = requireCollection(path);
 
       try {
         return await entryFromText(target.path, await readEntryText(target.path));
       } catch (error) {
-        // Asked for its own screen, a deletion waiting to be published reads as what is live, marked deleted, to publish or discard there.
         if (!options.deleted || !(error instanceof GalleyError && error.code === "not-found") || statusOf(target.path) !== "deleted") throw error;
         const live = await workspace.readBase(target.path);
 

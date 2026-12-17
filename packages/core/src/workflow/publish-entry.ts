@@ -242,18 +242,20 @@ export interface PendingPost {
  * these changes, and the changes again when it moved, so each is described
  * by the model it is split by.
  */
-export async function readPending(site: SiteService): Promise<{ changes: ChangeSet; model: SiteModel }> {
+export async function readPending(site: SiteService): Promise<{ changes: ChangeSet; model: SiteModel; live: SiteModel }> {
   const before = await site.model();
   const read = await site.changes();
   const model = await site.modelFor(read);
+  const changes = model === before ? read : await site.changes();
 
-  return { changes: model === before ? read : await site.changes(), model };
+  // What a deleted file was when live: a post stays a post when its collection's folder moves.
+  return { changes, model, live: site.liveModelFor ? await site.liveModelFor(changes) : model };
 }
 
 /** The post waiting in Proof. Refused when nothing in it waits, or when a release holds it. */
 export async function pendingPost(site: SiteService, entry: EntryKey): Promise<PendingPost> {
-  const { changes, model } = await readPending(site);
-  const post = (await splitPending(changes, model, (path) => textOf(site, path))).posts.get(entry);
+  const { changes, model, live } = await readPending(site);
+  const post = (await splitPending(changes, model, (path) => textOf(site, path), live)).posts.get(entry);
 
   if (post === undefined) throw notWaiting();
   if (post.file.kind === "held") throw scheduled();

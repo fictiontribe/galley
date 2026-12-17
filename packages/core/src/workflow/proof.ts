@@ -42,9 +42,9 @@ function normalizedOrSame(path: string): string {
 }
 
 export async function splitOf(site: SiteService): Promise<SitePending> {
-  const { changes, model } = await readPending(site);
+  const { changes, model, live } = await readPending(site);
 
-  return splitPending(changes, model, (path) => textOf(site, path));
+  return splitPending(changes, model, (path) => textOf(site, path), live);
 }
 
 /** Pending work split by post, each post with its title. */

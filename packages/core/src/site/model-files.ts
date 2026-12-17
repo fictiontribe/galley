@@ -5,7 +5,7 @@
 import { PRODUCT } from "../brand";
 import { scanReaches } from "../content/detect/generic";
 import { collectionForPath, formatForPath } from "../content/index";
-import type { SiteModel } from "../types";
+import type { FileChange, SiteModel } from "../types";
 
 const CONTENT_CONFIG = /^(?:src\/)?(?:content\.config|content\/config|contentlayer\.config|velite\.config)\.[cm]?[jt]s$/;
 const FRAMEWORK_CONFIG =
@@ -28,14 +28,29 @@ export function changedSince(changedMs: number, startedMs: number): boolean {
   return changedMs >= Math.floor(startedMs / 1000) * 1000;
 }
 
+/** The config file, the content config, the framework's config, package.json or a lockfile. */
+function configShapes(path: string): boolean {
+  return path === PRODUCT.configFile || path === "package.json" || CONTENT_CONFIG.test(path) || FRAMEWORK_CONFIG.test(path) || LOCKFILES.test(path);
+}
+
+/**
+ * Whether a waiting change can make the site read differently from its last
+ * commit: a file that shapes the model changed, or a page or data file that
+ * was there is gone from where no collection owns it now, as when a
+ * collection's folder moves or its last pages are deleted.
+ */
+export function readsDifferently(model: SiteModel, change: Pick<FileChange, "path" | "status">): boolean {
+  if (configShapes(change.path)) return true;
+  return change.status === "deleted" && formatForPath(change.path) !== null && collectionForPath(model, change.path) === null;
+}
+
 /**
  * True when `path` changing means detection must run again: the config file,
  * the content config, the framework's config, package.json or a lockfile — or
  * a content-looking file appearing where no collection owns it yet.
  */
 export function shapesModel(model: SiteModel, path: string, exists: boolean): boolean {
-  if (path === PRODUCT.configFile || path === "package.json") return true;
-  if (CONTENT_CONFIG.test(path) || FRAMEWORK_CONFIG.test(path) || LOCKFILES.test(path)) return true;
+  if (configShapes(path)) return true;
   if (formatForPath(path) === null || !inCollectionHome(model, path)) return false;
   const owner = collectionForPath(model, path);
 

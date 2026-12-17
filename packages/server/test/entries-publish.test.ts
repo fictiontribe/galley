@@ -2,7 +2,7 @@
  * Publishing and scheduling one post over HTTP, on a real repository.
  */
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -257,6 +257,43 @@ describe("one post at a time over HTTP", () => {
       ["src/notes/starter.md", "Starter"],
     ]);
     expect(pending.body.site.files).toEqual([]);
+  });
+
+  it("keeps a post a post when its collection's folder moves, so Proof's publish can't take the old pages off the site", async () => {
+    const quay = join(tmp, "quay");
+    const inQuay = (...args: string[]) => execFileSync("git", args, { cwd: quay, encoding: "utf8" }).trim();
+    const page = (title: string) => `---\ntitle: ${title}\n---\nAt the quay.\n`;
+
+    for (const folder of ["pages", "journal"]) mkdirSync(join(quay, "src/content", folder), { recursive: true });
+    writeFileSync(join(quay, "src/content/pages/index.md"), page("Home"));
+    writeFileSync(join(quay, "src/content/pages/about.md"), page("About"));
+    writeFileSync(join(quay, "src/content/journal/nets.md"), page("Mending nets"));
+    writeFileSync(join(quay, "src/content/journal/tides.md"), page("Spring tides"));
+    writeFileSync(join(quay, "galley.config.json"), `${JSON.stringify({ name: "Quay Journal" })}\n`);
+    inQuay("init", "-q");
+    inQuay("symbolic-ref", "HEAD", "refs/heads/main");
+    inQuay("add", "-A");
+    inQuay("-c", "user.name=Quay", "-c", "user.email=quay@example.invalid", "commit", "-q", "-m", "Initial");
+    const id = (await api<SiteDetail>("POST", "/api/sites/open", { path: quay })).body.id;
+    const head = inQuay("rev-parse", "HEAD");
+
+    expect((await api<PendingResponse>("GET", `/api/sites/${id}/pending`)).body.posts).toEqual([]);
+    // The journal moves to a folder of its own name: its old pages are deleted, its new ones added.
+    mkdirSync(join(quay, "src/content/notes"));
+    for (const name of ["nets.md", "tides.md"]) renameSync(join(quay, "src/content/journal", name), join(quay, "src/content/notes", name));
+    const pending = await api<PendingResponse>("GET", `/api/sites/${id}/pending`);
+
+    expect(pending.body.posts.map((item) => [item.entry, item.file.kind === "waiting" ? item.file.change.status : "held"])).toEqual([
+      ["src/content/journal/nets.md", "deleted"],
+      ["src/content/journal/tides.md", "deleted"],
+      ["src/content/notes/nets.md", "added"],
+      ["src/content/notes/tides.md", "added"],
+    ]);
+    expect(pending.body.site.files).toEqual([]);
+    expect(await api("POST", `/api/sites/${id}/publish`, {})).toMatchObject({ status: 409, body: { error: { message: "Nothing but posts is waiting. Posts publish from their own page." } } });
+    expect(inQuay("rev-parse", "HEAD")).toBe(head);
+    // Its own screen opens it as it is live, deleted.
+    expect(await api("GET", `/api/sites/${id}/entry?path=${encodeURIComponent("src/content/journal/nets.md")}`)).toMatchObject({ status: 200, body: { status: "deleted", title: "Mending nets" } });
   });
 
   it("refuses an entry outside the site", async () => {

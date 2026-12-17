@@ -14,6 +14,7 @@ import { visibleCollections } from "@/lib/collections";
 import { entryName, friendlyLabel } from "@/lib/format";
 import { message } from "@/lib/intl";
 import { SOURCE_LANGUAGE } from "@/lib/language";
+import { useChanges } from "@/lib/stores/changes";
 import { useSite } from "@/lib/stores/site";
 import { usePreviewStatus } from "@/lib/stores/preview";
 import { useMay } from "@/lib/may";
@@ -70,6 +71,8 @@ function PaneHead({ children, paneId, side, buttonAt = "end" }: { children: Reac
 function useEntryHeader(): void {
   const intl = useIntl();
   const { entry, path, collection, siteId } = useEditor();
+  // A deleted post whose collection's folder moved is in no collection now: the server's split still counts it a post.
+  const waitingPost = useChanges((s) => (entry ? (s.pending?.posts.some((post) => post.entry === entry.path) ?? false) : false));
   const config: TopBarConfig = {
     crumbs: [
       collection
@@ -107,7 +110,7 @@ function useEntryHeader(): void {
               }
             : undefined,
     // A post publishes from here, on its own: an entry of a collection of entries, as the server splits pending work.
-    ...(entry && collection?.kind === "entries" && collection.kit !== "forms" ? { entry: { path: entry.path, url: entry.url ?? null } } : {}),
+    ...(entry && ((collection?.kind === "entries" && collection.kit !== "forms") || waitingPost) ? { entry: { path: entry.path, url: entry.url ?? null } } : {}),
   };
   useTopBar(config);
 }

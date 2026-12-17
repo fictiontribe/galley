@@ -75,6 +75,16 @@ describe("splitting pending work", () => {
     expect(split.site.totals).toEqual({ files: 4, additions: 8, deletions: 4 });
   });
 
+  it("reads a deleted file as what it was when live, so a post stays a post when its collection's folder moves", async () => {
+    // Live, the blog is in src/content/blog. Now it reads from src/content/journal, where its pages have moved.
+    const moved: SplitModel = { ...MODEL, collections: [collection({ id: "blog", kind: "entries", path: "src/content/journal", pattern: "**/*.{md,mdx}" }), ...MODEL.collections.slice(1)] };
+    const files = [change("src/content/blog/loft.md", "deleted"), change("src/content/journal/loft.md", "added"), change("src/data/nav.json", "deleted")];
+    const split = await splitPending(changes(files), moved, texts({}), MODEL);
+
+    expect([...split.posts.keys()]).toEqual(["src/content/blog/loft.md", "src/content/journal/loft.md"]);
+    expect(paths(split.site.files)).toEqual(["src/data/nav.json"]);
+  });
+
   it("keeps a held post file with its post, marked held, and other held files with the site", async () => {
     const heldPost = held("src/content/cases/mill.md", "rel-2", true);
     const heldImage = held("public/images/mill.png", "rel-2");
