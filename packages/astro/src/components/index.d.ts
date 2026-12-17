@@ -39,8 +39,18 @@ export interface LanguageSelectorProps {
   root?: string;
 }
 
+export interface VariantsProps {
+  /** The section as the loop has it, with `_key` and `_variants`. */
+  section: Record<string, unknown>;
+  /** The component the loop renders the section with. */
+  component?: AstroComponent<any> | null;
+  /** Every other prop the loop gives the section (index, level, block), handed to each version unchanged. */
+  [prop: string]: unknown;
+}
+
 export declare const Form: AstroComponent<FormProps>;
 export declare const Scripts: AstroComponent<{ placement?: "head" | "body-start" | "body-end" }>;
 export declare const ConsentBanner: AstroComponent<Record<string, never>>;
 export declare const LanguageSelector: AstroComponent<LanguageSelectorProps>;
 export declare const LocaleHead: AstroComponent<LocaleHeadProps>;
+export declare const Variants: AstroComponent<VariantsProps>;

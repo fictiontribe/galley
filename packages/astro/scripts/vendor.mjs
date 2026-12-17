@@ -38,6 +38,7 @@ const FILES = [
   "components/ConsentBanner.astro",
   "components/LanguageSelector.astro",
   "components/LocaleHead.astro",
+  "components/Variants.astro",
   "components/index.js",
   "i18n/index.js",
   "schedules/index.js",

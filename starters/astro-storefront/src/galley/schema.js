@@ -7,13 +7,18 @@
 // cannot express — unknown field references, ids that don't look like the
 // vendor's ids — with messages a person can act on.
 //
+// A site's content config also declares a section's key and its other
+// versions with the schemas here (personalizable, personalized).
+//
 // zod comes from Astro (`astro/zod`), so the schema is the same zod the
 // site's content config uses and the package adds no dependency.
 import { z } from "astro/zod";
 import { FORM_PROVIDERS, SCRIPT_INTEGRATIONS } from "./catalog-data.js";
+import { MAX_VARIANTS, mergeVariant } from "./personalization.js";
 import { isSafeHref } from "./shared/url.js";
 
 /** @typedef {import("./kit").JsonValue} JsonValue */
+/** @typedef {import("./kit").SectionVariant} SectionVariant */
 
 /** @type {z.ZodType<JsonValue>} */
 const json = z.lazy(() => z.union([z.string(), z.number(), z.boolean(), z.null(), z.array(json), z.record(z.string(), json)]));
@@ -336,6 +341,72 @@ const scriptsShape = z.object({
 
 /** The scripts setup: src/data/scripts.json. */
 export const scriptsSchema = scriptsShape.superRefine(checkScripts);
+
+// ─────────────────────────────────────────────────────────────── sections
+
+/** One other version of a section, for an audience a host names. */
+export const sectionVariantSchema = z.object({
+  audience: z.string().min(1),
+  fields: z.record(z.string(), json).optional(),
+  hidden: z.literal(true).optional(),
+  writtenAgainst: z.string(),
+});
+
+/** A section's key and its other versions, to spread into a section's object schema. */
+export const personalizable = {
+  _key: z.string().min(1).optional(),
+  _variants: z.array(sectionVariantSchema).max(MAX_VARIANTS).optional(),
+};
+
+const marks = z.object(personalizable);
+
+/**
+ * A blocks list's item schema that also reads the item's `_key` and other
+ * versions: `z.array(personalized(section))`. Each version that isn't hidden
+ * gains `props`, the section with the version's fields laid over, parsed by
+ * the item's own schema so image(), reference(), coercion and defaults apply.
+ *
+ * @template {z.ZodType} T
+ * @param {T} item
+ * @param {string} [discriminator] the key that names a section's type
+ * @returns {z.ZodType<z.output<T> & { _key?: string, _variants?: Array<SectionVariant & { props?: z.output<T> }> }, unknown>}
+ */
+export function personalized(item, discriminator = "type") {
+  return z.unknown().transform(async (raw, ctx) => {
+    const own = await item.safeParseAsync(raw);
+
+    if (!own.success) {
+      for (const issue of own.error.issues) ctx.addIssue({ ...issue });
+      return z.NEVER;
+    }
+    if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return own.data;
+    const keys = await marks.safeParseAsync(raw);
+
+    if (!keys.success) {
+      for (const issue of keys.error.issues) ctx.addIssue({ ...issue });
+      return z.NEVER;
+    }
+    const { _variants, ...key } = keys.data;
+
+    if (_variants === undefined) return { ...own.data, ...key };
+    const versions = [];
+
+    for (const [index, variant] of _variants.entries()) {
+      if (variant.hidden) {
+        versions.push(variant);
+        continue;
+      }
+      const merged = await item.safeParseAsync(mergeVariant(raw, variant, discriminator));
+
+      if (!merged.success) {
+        for (const issue of merged.error.issues) ctx.addIssue({ ...issue, path: ["_variants", index, "fields", ...issue.path] });
+        continue;
+      }
+      versions.push({ ...variant, props: merged.data });
+    }
+    return { ...own.data, ...key, _variants: versions };
+  });
+}
 
 /**
  * A zod error as plain lines: “scripts[0].settings.containerId: … ”.

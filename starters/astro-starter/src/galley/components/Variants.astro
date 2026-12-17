@@ -1,0 +1,53 @@
+---
+// Vendored from @galleycms/astro 0.5.4 by scripts/vendor.mjs. Don't edit: run the script again to update.
+// <Variants section={section} component={Component} {...sameProps} /> goes
+// directly after a section in the site's section loop. It renders the
+// section's other versions, each with the section's own component, inside
+// one inert <template data-galley-variants-of="<key>">. A browser shows only
+// the section. A host that picks a version for a visitor unwraps its inner
+// template in place of the section. See docs/personalized-sections.md.
+//
+// Props: section, component, and every prop the loop gives the section
+// (index, level, block), handed to each version unchanged so its root is the
+// same element as the section's, block markers included.
+import { HIDDEN_ATTRIBUTE, VARIANT_ATTRIBUTE, VARIANTS_ATTRIBUTE, mergeVariant } from "../personalization.js";
+import { versionsEnd, versionsStart } from "../forms/numbering.js";
+import type { SectionVariant } from "../kit";
+
+interface Props {
+  /** The section as the loop has it, with `_key` and `_variants`. */
+  section: Record<string, unknown>;
+  /** The component the loop renders the section with. */
+  component?: ((props: any) => any) | null;
+  [prop: string]: unknown;
+}
+
+type Version = SectionVariant & { props?: Record<string, unknown> };
+
+const { section, component: Component, ...rest } = Astro.props;
+const key = section?._key;
+const versions = Array.isArray(section?._variants) ? (section._variants as Version[]) : [];
+const show = typeof key === "string" && key !== "" && versions.length > 0 && typeof Component === "function";
+const propsOf = (version: Version) => {
+  const { _variants, ...props } = version.props ?? mergeVariant(section, version);
+
+  return props;
+};
+const locals = Astro.locals as Record<string, any>;
+---
+
+{show ? (
+  <template {...{ [VARIANTS_ATTRIBUTE]: key }} data-pagefind-ignore="all">
+    {versionsStart(locals)}
+    {versions.map((version) =>
+      version.hidden ? (
+        <template {...{ [VARIANT_ATTRIBUTE]: version.audience, [HIDDEN_ATTRIBUTE]: "" }}></template>
+      ) : (
+        <template {...{ [VARIANT_ATTRIBUTE]: version.audience }}>
+          <Component {...propsOf(version)} {...rest} />
+        </template>
+      ),
+    )}
+    {versionsEnd(locals)}
+  </template>
+) : null}

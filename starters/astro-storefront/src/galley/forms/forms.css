@@ -22,9 +22,14 @@
  * Font family and size are inherited from the page. Every part has a stable
  * class (.galley-form__…) and data- hooks ([data-state], [data-invalid],
  * [data-type], [data-width]) for anything further.
+ *
+ * The file is part of the CSS of every page that can show a form. A form
+ * rendered `unstyled` carries data-galley-unstyled, and no rule here applies
+ * to it. The scope sits in :where(), so each selector keeps the specificity
+ * it is written with (test/forms-css.test.ts checks every rule).
  */
 
-.galley-form {
+.galley-form:where(:not([data-galley-unstyled])) {
   --_gap: var(--galley-form-gap, 1rem);
   --_border: var(--galley-field-border, color-mix(in srgb, currentColor 45%, transparent));
   --_radius: var(--galley-field-radius, 0.375rem);
@@ -35,83 +40,83 @@
   gap: var(--_gap);
 }
 
-.galley-form__form,
-.galley-form__fields,
-.galley-form__step {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__form,
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__fields,
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__step {
   display: grid;
   gap: var(--_gap);
   min-width: 0;
 }
 
-.galley-form__fields {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__fields {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.galley-form__fields > * {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__fields > * {
   grid-column: 1 / -1;
 }
 
 @media (min-width: 36rem) {
-  .galley-form__fields > [data-width="half"] {
+  :where(.galley-form:not([data-galley-unstyled])) .galley-form__fields > [data-width="half"] {
     grid-column: auto / span 1;
   }
 }
 
-.galley-form__step,
-.galley-form__group {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__step,
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__group {
   margin: 0;
   padding: 0;
   border: 0;
 }
 
-.galley-form__step-title {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__step-title {
   padding: 0;
   font-weight: var(--galley-label-weight, 600);
   font-size: 1.1em;
 }
 
-.galley-form__field {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__field {
   display: grid;
   align-content: start;
   gap: 0.35em;
   min-width: 0;
 }
 
-.galley-form__label {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__label {
   font-weight: var(--galley-label-weight, 600);
 }
 
-.galley-form__group > legend {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__group > legend {
   float: left;
   width: 100%;
   margin-block-end: 0.35em;
   padding: 0;
 }
 
-.galley-form__required {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__required {
   margin-inline-start: 0.2em;
   color: var(--_error);
 }
 
-.galley-form__optional,
-.galley-form__help {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__optional,
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__help {
   color: var(--_muted);
   font-size: 0.875em;
   font-weight: normal;
 }
 
-.galley-form__help,
-.galley-form__error,
-.galley-form__text p,
-.galley-form__heading {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__help,
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__error,
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__text p,
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__heading {
   margin: 0;
 }
 
-.galley-form__heading {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__heading {
   font-size: 1.1em;
 }
 
-.galley-form__control {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__control {
   box-sizing: border-box;
   width: 100%;
   min-height: var(--galley-field-height, 2.75rem);
@@ -123,44 +128,44 @@
   font: inherit;
 }
 
-textarea.galley-form__control {
+:where(.galley-form:not([data-galley-unstyled])) textarea.galley-form__control {
   resize: vertical;
 }
 
-.galley-form__control:focus-visible,
-.galley-form__choice:focus-visible,
-.galley-form button:focus-visible {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__control:focus-visible,
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__choice:focus-visible,
+.galley-form:where(:not([data-galley-unstyled])) button:focus-visible {
   outline: 2px solid var(--_focus);
   outline-offset: 2px;
 }
 
-.galley-form__control:focus-visible {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__control:focus-visible {
   outline-offset: 0;
   border-color: var(--_focus);
 }
 
-.galley-form__options {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__options {
   display: grid;
   gap: 0.4em;
 }
 
-.galley-form__option,
-.galley-form__check {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__option,
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__check {
   display: grid;
   grid-template-columns: auto 1fr;
   column-gap: 0.6em;
   align-items: start;
 }
 
-.galley-form__check > :not(input) {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__check > :not(input) {
   grid-column: 2;
 }
 
-.galley-form__check > .galley-form__label {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__check > .galley-form__label {
   font-weight: normal;
 }
 
-.galley-form__choice {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__choice {
   width: 1.15em;
   height: 1.15em;
   margin: 0.2em 0 0;
@@ -168,11 +173,11 @@ textarea.galley-form__control {
 }
 
 /* Floating labels: the label sits in the box until there is an answer. */
-.galley-form__field[data-floating] {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__field[data-floating] {
   position: relative;
 }
 
-.galley-form__field[data-floating] > .galley-form__label {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__field[data-floating] > .galley-form__label {
   position: absolute;
   inset-block-start: 0.85em;
   inset-inline-start: 0.85em;
@@ -183,62 +188,62 @@ textarea.galley-form__control {
   transition: transform 120ms ease;
 }
 
-.galley-form__field[data-floating] > .galley-form__control {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__field[data-floating] > .galley-form__control {
   padding-block: 1.35em 0.35em;
 }
 
-.galley-form__field[data-floating] > .galley-form__control:focus + .galley-form__label,
-.galley-form__field[data-floating] > .galley-form__control:not(:placeholder-shown) + .galley-form__label {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__field[data-floating] > .galley-form__control:focus + .galley-form__label,
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__field[data-floating] > .galley-form__control:not(:placeholder-shown) + .galley-form__label {
   transform: translateY(-0.6em) scale(0.78);
 }
 
 /* Errors */
-.galley-form__error {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__error {
   color: var(--_error);
   font-size: 0.875em;
   font-weight: 600;
 }
 
-.galley-form__field[data-invalid] .galley-form__control {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__field[data-invalid] .galley-form__control {
   border-color: var(--_error);
 }
 
-.galley-form__summary {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__summary {
   padding: 0.75em 1em;
   border: 2px solid var(--_error);
   border-radius: var(--_radius);
 }
 
-.galley-form__summary:focus-visible {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__summary:focus-visible {
   outline: 2px solid var(--_focus);
   outline-offset: 2px;
 }
 
-.galley-form__summary-title {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__summary-title {
   margin: 0 0 0.35em;
   font-weight: 700;
 }
 
-.galley-form__summary-list {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__summary-list {
   margin: 0;
   padding-inline-start: 1.2em;
 }
 
-.galley-form__summary-list a {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__summary-list a {
   color: inherit;
 }
 
 /* Actions */
-.galley-form__actions {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75em;
 }
 
-.galley-form__submit:not([class*=" "]),
-.galley-form__next:not([class*=" "]),
-.galley-form__back:not([class*=" "]) {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__submit:not([class*=" "]),
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__next:not([class*=" "]),
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__back:not([class*=" "]) {
   min-height: var(--galley-field-height, 2.75rem);
   padding: 0.6em 1.2em;
   /* System colours, not currentColor: on the button, currentColor would be its
@@ -254,66 +259,66 @@ textarea.galley-form__control {
   cursor: pointer;
 }
 
-.galley-form__back:not([class*=" "]) {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__back:not([class*=" "]) {
   background: transparent;
   color: inherit;
   border-color: var(--_border);
 }
 
-.galley-form[data-state="sending"] [data-galley-submit] {
+.galley-form:where(:not([data-galley-unstyled]))[data-state="sending"] [data-galley-submit] {
   cursor: progress;
   opacity: 0.7;
 }
 
-.galley-form__status:empty {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__status:empty {
   display: none;
 }
 
-.galley-form__status {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__status {
   margin: 0;
 }
 
-.galley-form__status[data-tone="error"] {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__status[data-tone="error"] {
   color: var(--_error);
   font-weight: 600;
 }
 
-.galley-form__progress {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__progress {
   margin: 0;
   color: var(--_muted);
   font-size: 0.875em;
 }
 
 /* Inline layout: one row of fields beside the button (a newsletter sign-up). */
-.galley-form[data-layout="inline"] .galley-form__form {
+.galley-form:where(:not([data-galley-unstyled]))[data-layout="inline"] .galley-form__form {
   grid-template-columns: minmax(0, 1fr) auto;
 }
 
 /* The button takes the height of the field beside it, whatever the site's padding. */
-.galley-form[data-layout="inline"] .galley-form__actions {
+.galley-form:where(:not([data-galley-unstyled]))[data-layout="inline"] .galley-form__actions {
   align-items: stretch;
 }
 
-.galley-form[data-layout="inline"] .galley-form__form > :not(.galley-form__fields, .galley-form__actions) {
+.galley-form:where(:not([data-galley-unstyled]))[data-layout="inline"] .galley-form__form > :not(.galley-form__fields, .galley-form__actions) {
   grid-column: 1 / -1;
 }
 
-.galley-form[data-layout="inline"] .galley-form__fields {
+.galley-form:where(:not([data-galley-unstyled]))[data-layout="inline"] .galley-form__fields {
   display: flex;
   flex-wrap: wrap;
 }
 
-.galley-form[data-layout="inline"] .galley-form__fields > * {
+.galley-form:where(:not([data-galley-unstyled]))[data-layout="inline"] .galley-form__fields > * {
   flex: 1 1 12rem;
 }
 
-.galley-form[data-size="compact"] {
+.galley-form:where(:not([data-galley-unstyled]))[data-size="compact"] {
   --_gap: var(--galley-form-gap, 0.6rem);
   font-size: 0.9375em;
 }
 
 /* Thank-you */
-.galley-form__success {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__success {
   display: grid;
   gap: 0.5em;
 }
@@ -325,28 +330,28 @@ textarea.galley-form__control {
    it gets one when the browser decides focus should show (:focus-visible: after
    a key press, not after a click — browsers show no ring for a click). Wrapped
    in :where() so it weighs nothing: any focus style of the site's own wins. */
-:where(.galley-form__success:focus-visible) {
+:where(.galley-form:not([data-galley-unstyled])) :where(.galley-form__success:focus-visible) {
   outline: 2px solid var(--galley-field-focus, Highlight);
   outline-offset: 4px;
 }
 
-.galley-form__success-title {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__success-title {
   margin: 0;
   font-weight: 700;
   font-size: 1.15em;
 }
 
-.galley-form__success-text p {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__success-text p {
   margin: 0;
 }
 
 /* Without JavaScript, a capture endpoint returns the visitor to #galley-sent-<form>. */
-.galley-form__success:target {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__success:target {
   display: grid;
 }
 
 /* Spam trap: out of sight and out of the accessibility tree, but not display:none. */
-.galley-form__hp {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__hp {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -355,7 +360,7 @@ textarea.galley-form__control {
   white-space: nowrap;
 }
 
-.galley-visually-hidden {
+:where(.galley-form:not([data-galley-unstyled])) .galley-visually-hidden {
   position: absolute !important;
   width: 1px !important;
   height: 1px !important;
@@ -368,22 +373,22 @@ textarea.galley-form__control {
    fields that start hidden are out of the way before the runtime starts.
    Without JavaScript everything shows, so every answer can be given. */
 @media (scripting: enabled) {
-  .galley-form:not([data-galley-ready]) [data-galley-hidden],
-  .galley-form[data-steps]:not([data-galley-ready]) .galley-form__step:not([data-galley-step="0"]) {
+  .galley-form:where(:not([data-galley-unstyled])):not([data-galley-ready]) [data-galley-hidden],
+  .galley-form:where(:not([data-galley-unstyled]))[data-steps]:not([data-galley-ready]) .galley-form__step:not([data-galley-step="0"]) {
     display: none;
   }
 }
 
-.galley-form [hidden] {
+.galley-form:where(:not([data-galley-unstyled])) [hidden] {
   display: none !important;
 }
 
-.galley-form__success:target[hidden] {
+:where(.galley-form:not([data-galley-unstyled])) .galley-form__success:target[hidden] {
   display: grid !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .galley-form__field[data-floating] > .galley-form__label {
+  :where(.galley-form:not([data-galley-unstyled])) .galley-form__field[data-floating] > .galley-form__label {
     transition: none;
   }
 }
