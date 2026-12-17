@@ -213,12 +213,23 @@ export function sha256Of(bytes: Uint8Array): string {
   return createHash("sha256").update(bytes).digest("hex");
 }
 
+/** The slug a reference holds: a string, or an object with an `id` or a `slug`. */
+function slugIn(value: JsonValue): string | null {
+  if (typeof value === "string") return value;
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+  const named = value.id ?? value.slug;
+
+  return typeof named === "string" ? named : null;
+}
+
 /** Each slug a reference field holds, with the collection it points into, read through lists, objects and blocks. */
 function referencesIn(fields: readonly Field[], data: { [key: string]: JsonValue }): Array<{ collection: string; slug: string }> {
   const found: Array<{ collection: string; slug: string }> = [];
   const visit = (field: Field, value: JsonValue | undefined): void => {
     if (value === undefined || value === null) return;
-    if (field.type === "reference" && field.collection && typeof value === "string") found.push({ collection: field.collection, slug: value });
+    const slug = field.type === "reference" ? slugIn(value) : null;
+
+    if (field.type === "reference" && field.collection && slug !== null) found.push({ collection: field.collection, slug });
     else if (field.type === "list" && field.of && Array.isArray(value)) for (const item of value) visit(field.of, item);
     else if (field.type === "object" && field.fields && typeof value === "object" && !Array.isArray(value)) for (const inner of field.fields) visit(inner, value[inner.key]);
     else if (field.type === "blocks" && Array.isArray(value)) {
@@ -274,8 +285,17 @@ async function refuseUnpublishedLinks(site: SiteService, model: SiteModel, colle
     // A data collection is one file of the site's, published with the site.
     if (!target || target.kind !== "entries") continue;
     if (!listed.has(id)) listed.set(id, (await site.listEntries(id)).items);
-    const found = listed.get(id)?.find((item) => item.slug === slug);
+    const items = listed.get(id) ?? [];
+    const wanted = slug.toLowerCase();
+    let found = items.find((item) => item.slug.toLowerCase() === wanted);
 
+    // A front-matter `slug` names the entry too, as the site's framework reads it.
+    for (const item of found === undefined ? items : []) {
+      if (slugsOf(target, item.path, await dataAtHead(site, target, item.path)).has(wanted)) {
+        found = item;
+        break;
+      }
+    }
     if (found === undefined || !(await liveAtHead(site, target, found.path))) throw linksToUnpublished(found?.title ?? slug, target.label);
   }
 }

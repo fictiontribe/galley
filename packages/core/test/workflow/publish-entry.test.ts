@@ -128,6 +128,35 @@ describe("publishing one post", () => {
     expect(sh(root, "rev-parse", "HEAD")).toBe(head);
   });
 
+  it("finds a linked author whatever the case of the link, and by the slug in its front matter", async () => {
+    const root = makeSite();
+
+    write(root, "src/content/authors/ana.md", "---\nname: Ana Ruiz\nrole: Site lead\nbio: Ana runs the site visits.\nslug: ana-ruiz\n---\n");
+    sh(root, "add", "-A");
+    sh(root, "commit", "-q", "-m", "Ana");
+    const { site } = await openSite(root);
+
+    for (const author of ["Tomas-Reyes", "ana-ruiz"]) {
+      write(root, ROOF, post({ author, body: `By ${author}.` }));
+      const version = await readEntryVersion(site, key(ROOF));
+
+      expect(await publishEntry(site, { entry: key(ROOF), expect: version.id }), author).toMatchObject({ ok: true });
+    }
+  });
+
+  it("refuses a post whose link to an unpublished author is written as an object", async () => {
+    const root = makeSite();
+    const { site } = await openSite(root);
+
+    write(root, "src/content/authors/ana-ruiz.md", "---\nname: Ana Ruiz\nbio: Ana runs the site visits.\n---\n");
+    write(root, ROOF, post({ author: "{ id: ana-ruiz }" }));
+    const version = await readEntryVersion(site, key(ROOF));
+
+    await expect(publishEntry(site, { entry: key(ROOF), expect: version.id })).rejects.toMatchObject({
+      message: "It links to “Ana Ruiz” in Authors, which isn't published yet. Publish that first.",
+    });
+  });
+
   it("refuses a post that uses an image deleted here", async () => {
     const root = makeSite();
     const { site } = await openSite(root);
