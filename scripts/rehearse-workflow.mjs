@@ -28,7 +28,7 @@ import { Failed, ROOT, check, createHarness, expectStatus, freePort, waitFor } f
  * @typedef {{ name: string; email: string; role: "owner" | "editor" | "contributor" }} Person
  * @typedef {{ hash: string; author: string; subject: string }} Commit
  * @typedef {{ who: Who; kind: "console error" | "page error" | "failed request" | "answer"; text: string }} Problem
- * @typedef {{ origin: string; siteId: string; people: Record<Who, Person>; page(who: Who): import("playwright-core").Page; repo: { log(): Promise<Commit[]>; file(path: string): string } }} Ctx
+ * @typedef {{ origin: string; siteId: string; people: Record<Who, Person>; page(who: Who): import("playwright-core").Page; repo: { log(): Promise<Commit[]>; file(path: string): string; changed(hash: string): string[] } }} Ctx
  * @typedef {{ name: string; run(ctx: Ctx): Promise<string | void> }} Step  What `run` returns is said after the step's name.
  */
 
@@ -68,9 +68,9 @@ function call(page, method, path, body) {
   );
 }
 
-/** The row of the scheduled release with this note, on Proof. */
+/** The row of the scheduled release with this note, on Proof. A post's release is named by its title, with the note under it. */
 function scheduledItem(page, message) {
-  return page.locator(".scheduled-item").filter({ has: page.locator(".scheduled-item__title", { hasText: message }) });
+  return page.locator(".scheduled-item").filter({ hasText: message });
 }
 
 /** A scheduled release's row on Proof as a person sees it, or null while there is none. */
@@ -127,6 +127,32 @@ async function changeRow(page, path) {
   return (await row.count()) ? ((await row.locator(".g-file__title").textContent()) ?? "") : null;
 }
 
+/** What waits, split by post, as the web app reads it: each post's own work, and the rest, which is Proof's. */
+async function pendingNow(page, siteId) {
+  const answer = await call(page, "GET", `/api/sites/${siteId}/pending`);
+  check(answer.status === 200, `reading what waits: ${answer.status} ${answer.text.slice(0, 300)}`);
+  return answer.body;
+}
+
+/** A post's pending work and title, or undefined while nothing of it waits. */
+function postIn(pending, path) {
+  return pending.posts.find((post) => post.entry === path);
+}
+
+/** Proof's count as Ben sees it for this many site files: the sidebar leaves it out at none, the top bar says 0. */
+function countsFor(files) {
+  return { sidebar: files ? String(files) : "none", topBar: String(files) };
+}
+
+/** Schedules a post's version as it is now, from a person's page, as its Schedule… does. */
+async function schedulePost(page, siteId, path, at, message) {
+  const read = await call(page, "GET", `/api/sites/${siteId}/entries/version?entry=${encodeURIComponent(path)}`);
+  check(read.status === 200, `reading ${path}'s version: ${read.status} ${read.text.slice(0, 300)}`);
+  const scheduled = await call(page, "POST", `/api/sites/${siteId}/entries/schedule`, { entry: path, expect: read.body.version, scheduledAt: new Date(at).toISOString(), deployAfterPublish: false, message });
+  check(scheduled.status === 200 && scheduled.body.state === "scheduled" && scheduled.body.entry?.path === path, `scheduling ${path}: ${scheduled.status} ${scheduled.text.slice(0, 300)}`);
+  return scheduled.body;
+}
+
 
 /** @type {Step[]} */
 const STEPS = [
@@ -154,7 +180,7 @@ const STEPS = [
     name: "ben-changes-two-posts",
     async run({ page, siteId, repo }) {
       const ben = page("ben");
-      const expected = "2";
+      const posts = ["heat-pump-or-boiler", "solar-on-a-north-east-roof"].map((slug) => `src/content/blog/${slug}.md`);
 
       for (const [slug, title] of [["heat-pump-or-boiler", "Heat pump or boiler, as Ben left it"], ["solar-on-a-north-east-roof", "Solar on a north-east roof, as Ben left it"]]) {
         const url = `/api/sites/${siteId}/entry?path=${encodeURIComponent(`src/content/blog/${slug}.md`)}`;
@@ -167,14 +193,19 @@ const STEPS = [
         );
         check(answer.status === 200 && JSON.parse(answer.text).applied === 1, `Ben changing ${slug}: ${answer.status} ${answer.text.slice(0, 300)}`);
       }
+      const pending = await pendingNow(ben, siteId);
+      check(posts.every((path) => postIn(pending, path)), `what waits lists the posts ${pending.posts.map((post) => post.entry).join(", ") || "none"}, expected both of Ben's`);
+      // Each post publishes from its own page: Proof counts only the rest.
+      const expected = countsFor(pending.site.totals.files);
       let seen;
       await waitFor(async () => {
         seen = await ben.evaluate(proofCounts);
-        return seen.sidebar === expected && seen.topBar === expected;
+        return seen.sidebar === expected.sidebar && seen.topBar === expected.topBar;
       }, 15_000, "Proof's count").catch(() => undefined);
-      check(seen.sidebar === expected && seen.topBar === expected, `Proof's count is ${seen.sidebar} in the sidebar and ${seen.topBar} in the top bar, expected ${expected} in both`);
+      check(seen.sidebar === expected.sidebar && seen.topBar === expected.topBar, `Proof's count is ${seen.sidebar} in the sidebar and ${seen.topBar} in the top bar, expected ${expected.sidebar} and ${expected.topBar}: posts aren't Proof's`);
       const log = await repo.log();
-      check(log.length === 1, `changes waiting in Proof reached the site's repository: ${log.map((commit) => commit.subject).join("; ")}`);
+      check(log.length === 1, `changes waiting reached the site's repository: ${log.map((commit) => commit.subject).join("; ")}`);
+      return `both posts wait on their own pages, and Proof's count is ${seen.sidebar} in the sidebar`;
     },
   },
   {
@@ -254,8 +285,7 @@ const STEPS = [
       const before = await repo.log();
       // The product refuses a time less than a minute ahead.
       const at = Date.now() + 65_000;
-      const scheduled = await call(ben, "POST", `${api}/schedules`, { paths: [post], scheduledAt: new Date(at).toISOString(), deployAfterPublish: false, message });
-      check(scheduled.status === 200 && scheduled.body.state === "scheduled", `Ben scheduling the post: ${scheduled.status} ${scheduled.text.slice(0, 300)}`);
+      const scheduled = { body: await schedulePost(ben, siteId, post, at, message) };
       await setTitle(ben, siteId, post, laterTitle);
 
       await ben.locator('nav[aria-label="Site"] a[href$="/proof"]').click();
@@ -264,13 +294,14 @@ const STEPS = [
       const seen = await scheduledRow(ben, message);
       const said = (await marker.count()) ? await marker.first().textContent() : null;
       check(seen?.badge === "Scheduled" && said === "Changed since it was scheduled", `before its time, on Ben's Proof page the release is ${shown(seen)}, marked "${said ?? "nothing"}"`);
-      const waiting = (await call(ben, "GET", `${api}/changes`)).body;
-      const count = waiting.totals.files;
+      const waiting = await pendingNow(ben, siteId);
+      const count = waiting.site.totals.files;
       const sidebar = (await ben.evaluate(proofCounts)).sidebar;
       const heading = (await ben.locator(".proof-head__title").first().textContent()) ?? "";
-      check((await changeRow(ben, post)) === null && !waiting.files.some((file) => file.path === post), `the scheduled post is in Proof's list of changes`);
-      check(waiting.held?.some((held) => held.path === post && held.releaseId === scheduled.body.id && held.changed), `the changes say of what the release holds: ${JSON.stringify(waiting.held)}`);
-      check(sidebar === (count ? String(count) : "none") && heading.startsWith(count ? `${count} change` : "Nothing waiting"), `Proof's count is ${sidebar} in the sidebar and its heading says "${heading}", with ${count} changes waiting`);
+      const held = postIn(waiting, post)?.file;
+      check((await changeRow(ben, post)) === null && !waiting.site.files.some((file) => file.path === post), `the scheduled post is in Proof's list of changes`);
+      check(held?.kind === "held" && held.held.releaseId === scheduled.body.id && held.held.changed, `what waits says of the post: ${JSON.stringify(held)}`);
+      check(sidebar === countsFor(count).sidebar && heading.startsWith(count ? `${count} change` : "Nothing waiting"), `Proof's count is ${sidebar} in the sidebar and its heading says "${heading}", with ${count} changes waiting`);
 
       await new Promise((later) => setTimeout(later, Math.max(0, at - Date.now())));
       let release;
@@ -283,11 +314,12 @@ const STEPS = [
       const published = repo.file(post);
       check(published.includes(scheduledTitle) && !published.includes(laterTitle), `the published post's title isn't the scheduled one: ${published.split("\n").find((line) => line.startsWith("title:"))}`);
 
-      let row = null;
-      await waitFor(async () => (row = await changeRow(ben, post))?.includes(laterTitle) === true, 10_000, "Ben's later edit in his list of changes").catch(() => undefined);
+      let left;
+      await waitFor(async () => postIn((left = await pendingNow(ben, siteId)), post)?.title === laterTitle, 10_000, "Ben's later edit in what waits").catch(() => undefined);
       const title = await titleNow(ben, siteId, post);
-      check(row?.includes(laterTitle) && title === laterTitle, `after the release went live, Proof lists the post as ${row === null ? "nothing" : `"${row}"`} and its title is "${title}": Ben's later edit is lost`);
-      return `${newOnes[0].hash.slice(0, 7)} put "${scheduledTitle}" live, and "${laterTitle}" waits in Proof`;
+      const waits = postIn(left, post);
+      check(waits?.title === laterTitle && waits.file.kind === "waiting" && title === laterTitle, `after the release went live, what waits has the post as ${waits ? `"${waits.title}"` : "nothing"} and its title is "${title}": Ben's later edit is lost`);
+      return `${newOnes[0].hash.slice(0, 7)} put "${scheduledTitle}" live, and "${laterTitle}" waits on its own page`;
     },
   },
   {
@@ -301,8 +333,7 @@ const STEPS = [
 
       await setTitle(ben, siteId, post, "Wood fibre on a solid wall, as scheduled");
       const before = await repo.log();
-      const scheduled = await call(ben, "POST", `${api}/schedules`, { paths: [post], scheduledAt: new Date(Date.now() + 10 * 60_000).toISOString(), deployAfterPublish: false, message });
-      check(scheduled.status === 200 && scheduled.body.state === "scheduled", `Ben scheduling the post: ${scheduled.status} ${scheduled.text.slice(0, 300)}`);
+      const scheduled = { body: await schedulePost(ben, siteId, post, Date.now() + 10 * 60_000, message) };
       await setTitle(ben, siteId, post, laterTitle);
 
       await ben.locator('nav[aria-label="Site"] a[href$="/proof"]').click();
@@ -315,14 +346,15 @@ const STEPS = [
       const release = (await call(ben, "GET", `${api}/schedules`)).body.items.find((item) => item.id === scheduled.body.id);
       check(release.state === "cancelled", `after Unschedule the release is ${release.state}`);
 
-      let row = null;
-      // Until the list asked for after Unschedule arrives, Proof can still show the one from before scheduling, with the scheduled title.
-      await waitFor(async () => (row = await changeRow(ben, post))?.includes(laterTitle) === true, 10_000, "Ben's later edit in his list of changes").catch(() => undefined);
+      let left;
+      await waitFor(async () => postIn((left = await pendingNow(ben, siteId)), post)?.file.kind === "waiting", 10_000, "Ben's post waiting again").catch(() => undefined);
       const title = await titleNow(ben, siteId, post);
-      check(row?.includes(laterTitle) && title === laterTitle, `after Unschedule, Proof lists the post as ${row === null ? "nothing" : `"${row}"`} and its title is "${title}"`);
+      const waits = postIn(left, post);
+      check(waits?.title === laterTitle && waits.file.kind === "waiting" && title === laterTitle, `after Unschedule, what waits has the post as ${waits ? `"${waits.title}", ${waits.file.kind}` : "nothing"} and its title is "${title}"`);
+      check((await changeRow(ben, post)) === null, `after Unschedule, Proof lists the post`);
       const after = await repo.log();
       check(after.length === before.length && after[0].hash === before[0].hash, `Unschedule made ${after.length - before.length} new versions`);
-      return `"${laterTitle}" waits in Proof, and no version was made`;
+      return `"${laterTitle}" waits on its own page, and no version was made`;
     },
   },
   {
@@ -357,8 +389,8 @@ const STEPS = [
       const live = repo.file(post);
       check(live.includes(title) && /^draft: false$/m.test(live), `the published post's title and draft lines: ${live.split("\n").filter((line) => /^(title|draft):/.test(line)).join("; ")}`);
       check(!repo.file(other).includes(otherTitle), `the other post went live with it`);
-      const waiting = (await call(ben, "GET", `${api}/changes`)).body.files.map((file) => file.path);
-      check(waiting.includes(other), `the other post no longer waits in Proof: ${waiting.join(", ")}`);
+      const waiting = (await pendingNow(ben, siteId)).posts.map((item) => item.entry);
+      check(waiting.includes(other), `the other post no longer waits: ${waiting.join(", ")}`);
 
       // A version nobody looked at is refused, and changes nothing.
       const stale = await versionOf(other);
@@ -369,6 +401,113 @@ const STEPS = [
       const after = await repo.log();
       check(after.length === log.length, `the refused publish made ${after.length - log.length} versions`);
       return `${newOnes[0].hash.slice(0, 7)} put "${title}" live on its own, Ana was refused with 403, and a version Ben didn't see with 409`;
+    },
+  },
+  {
+    name: "ben-publishes-from-the-post-page",
+    async run({ origin, page, siteId, repo }) {
+      const ben = page("ben");
+      const ana = page("ana");
+      const api = `/api/sites/${siteId}`;
+      const post = "src/content/blog/sizing-radiators-for-a-heat-pump.md";
+      const anas = "src/content/blog/a-year-of-meter-readings.md";
+      const data = "src/data/site.json";
+      const bar = ben.locator(".app-toolbar");
+      const dialog = ben.locator("dialog[open]");
+
+      // Ana's half-written post, and a site file of hers, wait while Ben publishes his.
+      await setTitle(ana, siteId, anas, "A year of meter readings, half written by Ana");
+      const tagged = await call(ana, "PATCH", `${api}/entry?path=${encodeURIComponent(data)}`, { ops: [{ op: "set", path: ["tagline"], value: "A tagline Ana hasn't finished" }] });
+      check(tagged.status === 200 && tagged.body.applied === 1, `Ana changing the site's tagline: ${tagged.status} ${tagged.text.slice(0, 300)}`);
+      // A one-pixel PNG, new, as the post's image.
+      const uploaded = await call(ben, "POST", `${api}/media`, { filename: "radiator-sizes.png", data: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==" });
+      check(uploaded.status === 200 && uploaded.body.path, `Ben uploading an image: ${uploaded.status} ${uploaded.text.slice(0, 300)}`);
+      const image = uploaded.body.path;
+      const title = "Sizing radiators for a heat pump, with Ben's chart";
+      await setTitle(ben, siteId, post, title);
+      const pictured = await call(ben, "PATCH", `${api}/entry?path=${encodeURIComponent(post)}`, { ops: [{ op: "set", path: ["image"], value: uploaded.body.url }] });
+      check(pictured.status === 200 && pictured.body.applied === 1, `Ben setting the post's image: ${pictured.status} ${pictured.text.slice(0, 300)}`);
+      const pending = await pendingNow(ben, siteId);
+      const others = pending.posts.filter((item) => item.entry !== post).length + pending.site.files.length;
+      check(postIn(pending, anas) && pending.site.files.some((file) => file.path === data), `what waits before Ben publishes: ${pending.posts.map((item) => item.entry).join(", ")}; Proof has ${pending.site.files.map((file) => file.path).join(", ")}`);
+
+      // Ben publishes from the post's own page.
+      const before = await repo.log();
+      await ben.goto(`${origin}/sites/${siteId}/edit?path=${encodeURIComponent(post)}`);
+      await bar.getByRole("button", { name: "Schedule…", exact: true }).waitFor({ timeout: 15_000 });
+      const publish = bar.getByRole("button", { name: "Publish", exact: true });
+      await waitFor(async () => await publish.isEnabled(), 15_000, "the post's Publish");
+      await publish.click();
+      const scope = "Publishes it and the 1 image it uses, nothing else.";
+      const rest = others === 1 ? "1 other item with unpublished work stays as it is." : `${others} other items with unpublished work stay as they are.`;
+      await waitFor(async () => ((await dialog.textContent()) ?? "").includes(scope), 15_000, "the scope sentence").catch(() => undefined);
+      const said = (await dialog.textContent()) ?? "";
+      check(said.includes(scope) && said.includes(rest), `the post's Publish window says "${said.slice(0, 400)}", expected "${scope}" and "${rest}"`);
+      const confirm = dialog.getByRole("button", { name: "Publish", exact: true });
+      await waitFor(async () => await confirm.isEnabled(), 15_000, "the window's Publish");
+      await confirm.click();
+      await dialog.waitFor({ state: "detached", timeout: 15_000 });
+      const log = await repo.log();
+      const newOnes = log.slice(0, log.length - before.length);
+      check(newOnes.length === 1, `the site's repository has ${newOnes.length} new versions: ${newOnes.map((commit) => commit.subject).join("; ")}`);
+      const went = repo.changed(newOnes[0].hash);
+      check(JSON.stringify(went) === JSON.stringify([image, post].sort()), `the new version holds ${went.join(", ")}, expected only the post and its image`);
+      const after = await pendingNow(ben, siteId);
+      check(postIn(after, anas) && !postIn(after, post), `after Ben's publish, what waits is ${after.posts.map((item) => item.entry).join(", ")}: Ana's post should, Ben's shouldn't`);
+
+      // Proof's counts and its list hold the site's files only.
+      const files = after.site.totals.files;
+      const expected = countsFor(files);
+      let seen;
+      await waitFor(async () => {
+        seen = await ben.evaluate(proofCounts);
+        return seen.sidebar === expected.sidebar && seen.topBar === expected.topBar;
+      }, 15_000, "Proof's count").catch(() => undefined);
+      check(seen.sidebar === expected.sidebar && seen.topBar === expected.topBar, `Proof's count is ${seen.sidebar} in the sidebar and ${seen.topBar} in the top bar, with ${files} site files waiting`);
+      await ben.locator('nav[aria-label="Site"] a[href$="/proof"]').click();
+      const rows = ben.locator(".proof-row__select");
+      await waitFor(async () => (await rows.count()) === files, 15_000, "Proof's list").catch(() => undefined);
+      const listed = await rows.evaluateAll((items) => items.map((item) => item.getAttribute("data-path")));
+      check(listed.length === files && listed.includes(data), `Proof lists ${listed.join(", ") || "nothing"}, with ${files} site files waiting`);
+
+      // Ben schedules the post's next edit, then edits it again.
+      const scheduledTitle = "Sizing radiators for a heat pump, as scheduled";
+      const laterTitle = "Sizing radiators for a heat pump, edited after scheduling";
+      const message = "Ben's radiator post, scheduled";
+      await setTitle(ben, siteId, post, scheduledTitle);
+      const at = Date.now() + 65_000;
+      const scheduled = await schedulePost(ben, siteId, post, at, message);
+      await setTitle(ben, siteId, post, laterTitle);
+      await new Promise((later) => setTimeout(later, Math.max(0, at - Date.now())));
+      let release;
+      // The server looks for due releases every 15 s.
+      await waitFor(async () => !["scheduled", "publishing"].includes((release = (await call(ben, "GET", `${api}/schedules`)).body.items.find((item) => item.id === scheduled.id)).state), 45_000, "the release going out at its time");
+      check(release.state === "published", `at its time the release is ${release.state}${release.error ? `, saying "${release.error}"` : ""}`);
+      const live = repo.file(post);
+      check(live.includes(scheduledTitle) && !live.includes(laterTitle), `the published post's title isn't the scheduled one: ${live.split("\n").find((line) => line.startsWith("title:"))}`);
+      let left;
+      await waitFor(async () => postIn((left = await pendingNow(ben, siteId)), post)?.title === laterTitle, 10_000, "Ben's later edit in what waits").catch(() => undefined);
+      check(postIn(left, post)?.title === laterTitle, `after the release, what waits has the post as ${postIn(left, post)?.title ?? "nothing"}`);
+
+      // The time select leaves out a time that has passed.
+      await ben.goto(`${origin}/sites/${siteId}/edit?path=${encodeURIComponent(post)}`);
+      const schedule = bar.getByRole("button", { name: "Schedule…", exact: true });
+      await schedule.waitFor({ timeout: 15_000 });
+      await waitFor(async () => await schedule.isEnabled(), 15_000, "the post's Schedule…");
+      await schedule.click();
+      // Once the window has read the post's version, as a person waits to read it.
+      await waitFor(async () => await dialog.getByRole("button", { name: /^Schedule for / }).isEnabled(), 15_000, "the window's Schedule");
+      await dialog.getByLabel("Day", { exact: true }).selectOption({ index: 0 });
+      const times = await dialog.getByLabel("Time", { exact: true }).locator("option").evaluateAll((options) => options.map((option) => ({ value: option.value, disabled: option.disabled })));
+      const now = await ben.evaluate(() => {
+        const clock = new Date();
+        return `${String(clock.getHours()).padStart(2, "0")}:${String(clock.getMinutes()).padStart(2, "0")}`;
+      });
+      const passed = times.filter((time) => time.value < now);
+      check(passed.length > 0 && passed.every((time) => time.disabled), `today's times before ${now}: ${passed.filter((time) => !time.disabled).map((time) => time.value).join(", ") || "none"} can still be chosen, of ${passed.length}`);
+      await ben.keyboard.press("Escape");
+      await dialog.waitFor({ state: "detached", timeout: 10_000 });
+      return `${newOnes[0].hash.slice(0, 7)} holds only the post and its image, Ana's post still waits, Proof counts ${files} site file${files === 1 ? "" : "s"}, the scheduled edit went live and the later one waits, and ${passed.length} passed times can't be chosen`;
     },
   },
 ];
@@ -484,6 +623,9 @@ async function setup() {
       },
       file(path) {
         return harness.git(["--git-dir", bare, "show", `main:${path}`], harness.scratch);
+      },
+      changed(hash) {
+        return harness.git(["--git-dir", bare, "show", "--name-only", "--format=", hash], harness.scratch).split("\n").filter(Boolean).sort();
       },
     },
   };
