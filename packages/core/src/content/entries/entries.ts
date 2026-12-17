@@ -8,6 +8,7 @@ import { GalleyError } from "../../errors";
 import type { ChangeStatus, Collection, Entry, EntryList, EntryQuery, EntrySummary, Field, JsonValue, SiteModel } from "../../types";
 import type { ValidationContext } from "../model";
 import { formatForPath, parseDocument } from "../document/parse";
+import { fieldsForEditor } from "../schema/editor";
 import { inferField } from "../schema/infer";
 import { hashContent, isObject } from "../util/json";
 import { labelForKey, titleFromFilename } from "../util/text";
@@ -166,13 +167,13 @@ export function summarize(
   return summary;
 }
 
-/** The collection's fields plus any keys this entry carries that the schema lacks. */
+/** The collection's fields as the editor shows them, plus any keys this entry carries that the schema lacks. */
 export function fieldsForEntry(collection: Collection, data: { [key: string]: JsonValue }): Field[] {
   const extras = Object.keys(data)
     .filter((key) => !collection.fields.some((field) => field.key === key))
     .map((key) => ({ ...inferField(key, [data[key]!], 1), required: false }));
 
-  return [...collection.fields, ...extras];
+  return [...fieldsForEditor(collection.fields), ...extras];
 }
 
 const PERMISSIVE: ValidationContext = { mediaExists: () => true, routeExists: () => true };

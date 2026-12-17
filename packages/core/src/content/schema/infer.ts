@@ -4,6 +4,7 @@
  * every value supports it, and `select` only on strong evidence — because a
  * wrong guess becomes a form control that fights the person using it.
  */
+import { withoutSectionKeys } from "../../sections";
 import type { BlockType, Field, FieldType, JsonValue } from "../../types";
 import { isObject, type JsonObject } from "../util/json";
 import { labelForBlockType, labelForKey } from "../util/text";
@@ -151,7 +152,8 @@ export function inferBlocks(objects: JsonObject[], discriminator: string, option
     byType.set(type, list);
   }
   return [...byType.entries()]
-    .map(([type, instances]) => {
+    .map(([type, all]) => {
+      const instances = all.map((instance) => withoutSectionKeys(instance));
       const withoutDiscriminator = instances.map((instance) => {
         const copy = { ...instance };
 

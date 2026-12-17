@@ -3764,6 +3764,13 @@
       "src/media-storage/move.ts"
     ]
   },
+  "e7z33kdy": {
+    "message": "This page has other versions of sections that the {language} page doesn't, so translating it again would drop them. Nothing was changed. Remove those versions here.",
+    "description": "Languages, why a page's translation failed, and what to do: some of the page's sections have other versions (shown to some visitors instead) that the same page in the source language doesn't have, and translating it again would drop them. \"Here\" is this translated page. {language} is the source language's name, as the site's settings write it.",
+    "files": [
+      "src/i18n/translate.ts"
+    ]
+  },
   "e8pp4914": {
     "message": "This editor is pinned to {pinned}, but the record in its data folder, which the site's code can write, now names no repository, or can't be read. Nothing was sent to either. If {pinned} is right, start it once with GALLEY_SITE_REPOSITORY_REPIN={pinned}. If the repository really moved, set GALLEY_SITE_REPOSITORY to its new address yourself; don't copy anything from here.",
     "description": "Said on a hosted editor when publishing or getting the latest versions is refused: the record of its repository address in its data folder is gone or unreadable. {pinned} is a repository address. GALLEY_SITE_REPOSITORY_REPIN and GALLEY_SITE_REPOSITORY are settings' names: keep them as written.",
@@ -4075,6 +4082,13 @@
     "description": "“Block all public access” is the S3 console's own label. {product} is the editor's name (Galley).",
     "files": [
       "src/media-storage/bucket-store.ts"
+    ]
+  },
+  "empjqx4h": {
+    "message": "This section has other versions, and they need its _key. Unset _variants first.",
+    "description": "An edit was refused: it removes the _key (a section's id) of a section of a page that has other versions, which a site finds by that _key. _key and _variants are names in the page's file, kept as written. Mostly read by the assistant's tools.",
+    "files": [
+      "src/content/edit/section-keys.ts"
     ]
   },
   "en6e7eb0": {
@@ -5588,6 +5602,13 @@
       "src/site-kit/fields.ts"
     ]
   },
+  "gcs2f3jl": {
+    "message": "{place, select, body {The translation of the main text} other {The translation of “{field}”}} wasn't saved, so nothing on this page was changed and it still needs translating. {reason}",
+    "description": "Languages, why a page's translation failed: the page refused part of it, so none of it was written and the page still counts as needing translation. {field} is the refused field's label (place \"body\": the page's main text, below its fields). {reason} is the page's own sentence about why, already in the person's language.",
+    "files": [
+      "src/i18n/translate.ts"
+    ]
+  },
   "gczo6ku9": {
     "message": "Vercel couldn't finish putting the files up. Nothing on the live site changed. Open the deployment on Vercel to see why.",
     "files": [
@@ -6321,6 +6342,13 @@
       "src/sitebrand/service.ts"
     ]
   },
+  "halwhj91": {
+    "message": "A section's _key has to be text that isn't empty, such as k7mq2xab.",
+    "description": "An edit was refused: it gives a section of a page a _key (its id, a name in the page's file, kept as written) that is empty or isn't text. k7mq2xab is an example value, kept as written. Mostly read by the assistant's tools.",
+    "files": [
+      "src/content/edit/section-keys.ts"
+    ]
+  },
   "hb41hvlp": {
     "message": "Plugin settings and data",
     "description": "The WordPress import's list of what isn't brought over: a heading.",
@@ -6656,6 +6684,13 @@
     "description": "Redirects, Add many: why a line of a Cloudflare Bulk Redirects list was left for a person.",
     "files": [
       "src/redirects/parse.ts"
+    ]
+  },
+  "hs3asdmh": {
+    "message": "{field} has the same _key as {first}. Change one of them in the file so each section has its own.",
+    "description": "A problem with an entry, shown in the editor and in Proof. {field} and {first} each name one item of the same list of sections: the list's name, ›, and the item's position, such as “Sections › 3” and “Sections › 1”. _key is the name of a line in the page's file, kept as written.",
+    "files": [
+      "src/content/validate/validate.ts"
     ]
   },
   "hsgzegww": {
@@ -10391,6 +10426,13 @@
       "src/site-kit/fields.ts"
     ]
   },
+  "m7cx2hwl": {
+    "message": "{field} has other versions (_variants) but no _key. Add a _key such as k7mq2xab in the file, or remove its _variants.",
+    "description": "A problem with an entry, shown in the editor and in Proof. {field} names one item of a list of sections: the list's name, ›, and the item's position, such as “Sections › 2”. Other versions are versions of the section a site can show in its place. _key and _variants are names of lines in the page's file, kept as written; k7mq2xab is an example value, kept as written.",
+    "files": [
+      "src/content/validate/validate.ts"
+    ]
+  },
   "m7fxy0z9": {
     "message": "Cloudflare couldn't take the redirect list: “{reply}”. The rule wasn't changed.",
     "description": "{reply} is Cloudflare's own words, in its language.",
@@ -11190,6 +11232,13 @@
       "src/sitebrand/service.ts"
     ]
   },
+  "n2rblefo": {
+    "message": "Another section in this list already has that _key. Give each section its own.",
+    "description": "An edit was refused: it gives a section of a page the same _key (its id, a name in the page's file, kept as written) as another section of the same list.",
+    "files": [
+      "src/content/edit/section-keys.ts"
+    ]
+  },
   "n2zw7e52": {
     "message": "Keys: this editor's own key, the repository's access key and stored service keys",
     "description": "A row of “What is stored where” on the People and server page of a hosted editor. \"This editor\" is the hosted app: its own deploy key, the key it reaches the repository with, and the services' keys an owner saved.",
@@ -11949,6 +11998,13 @@
       "src/install/people.ts"
     ]
   },
+  "nzo83a1l": {
+    "message": "The _key of {field} is empty or isn't text. Write a value such as k7mq2xab in the file, or remove the line.",
+    "description": "A problem with an entry, shown in the editor and in Proof. {field} names one item of a list of sections: the list's name, ›, and the item's position, such as “Sections › 2”. _key is the name of a line in the page's file, kept as written; k7mq2xab is an example value, kept as written.",
+    "files": [
+      "src/content/validate/validate.ts"
+    ]
+  },
   "nzt7vhhi": {
     "message": "Site ID",
     "description": "Scripts › Add a script, the script Hotjar: the label of one of its settings. Short.",
@@ -12103,6 +12159,13 @@
     "description": "Search & AI, Site checks: the title of a finding in the group about structured data (schema.org details in a page) (check jsonld-suggest-breadcrumbs). What is wrong, in a few words.",
     "files": [
       "src/seo/catalog.ts"
+    ]
+  },
+  "o59ghs3b": {
+    "message": "This change would drop the other versions of a section. Keep each section's _key and _variants in the new value, or unset _variants first.",
+    "description": "An edit was refused: it would remove the other versions of a section of a page, which a site can show in its place. _key and _variants are names in the page's file, kept as written. Mostly read by the assistant's tools.",
+    "files": [
+      "src/content/edit/section-keys.ts"
     ]
   },
   "o5d4g8bg": {
@@ -15220,6 +15283,13 @@
     "message": "Changing the site's settings needs build mode. Content mode can change pages, posts, data files and images only.",
     "files": [
       "src/site/service.ts"
+    ]
+  },
+  "ry2oup5s": {
+    "message": "A section keeps its _key, so a site can keep finding it. Add a new section instead.",
+    "description": "An edit was refused: it gives a section of a page that already has a _key (its id, a name in the page's file, kept as written) a different one. A site finds a section by its _key. Mostly read by the assistant's tools.",
+    "files": [
+      "src/content/edit/section-keys.ts"
     ]
   },
   "ry3qu5lj": {
