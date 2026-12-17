@@ -3743,6 +3743,13 @@
       "src/media-storage/move.ts"
     ]
   },
+  "e7z33kdy": {
+    "message": "This page has other versions of sections that the {language} page doesn't, so translating it again would drop them. Nothing was changed.",
+    "description": "Languages, why a page's translation failed: some of the page's sections have other versions (shown to some visitors instead) that the same page in the source language doesn't have, and translating it again would drop them. {language} is the source language's name, as the site's settings write it.",
+    "files": [
+      "src/i18n/translate.ts"
+    ]
+  },
   "e8pp4914": {
     "message": "This editor is pinned to {pinned}, but the record in its data folder, which the site's code can write, now names no repository, or can't be read. Nothing was sent to either. If {pinned} is right, start it once with GALLEY_SITE_REPOSITORY_REPIN={pinned}. If the repository really moved, set GALLEY_SITE_REPOSITORY to its new address yourself; don't copy anything from here.",
     "description": "Said on a hosted editor when publishing or getting the latest versions is refused: the record of its repository address in its data folder is gone or unreadable. {pinned} is a repository address. GALLEY_SITE_REPOSITORY_REPIN and GALLEY_SITE_REPOSITORY are settings' names: keep them as written.",
@@ -5554,8 +5561,8 @@
     ]
   },
   "gcs2f3jl": {
-    "message": "{place, select, body {The translation of the main text} other {The translation of “{field}”}} wasn't saved, so this page still needs translating. {reason}",
-    "description": "Languages, why a page's translation failed: the page refused part of it, so the page still counts as needing translation. {field} is the refused field's label (place \"body\": the page's main text, below its fields). {reason} is the page's own sentence about why, already in the person's language.",
+    "message": "{place, select, body {The translation of the main text} other {The translation of “{field}”}} wasn't saved, so nothing on this page was changed and it still needs translating. {reason}",
+    "description": "Languages, why a page's translation failed: the page refused part of it, so none of it was written and the page still counts as needing translation. {field} is the refused field's label (place \"body\": the page's main text, below its fields). {reason} is the page's own sentence about why, already in the person's language.",
     "files": [
       "src/i18n/translate.ts"
     ]
@@ -6291,6 +6298,13 @@
     "message": "Setting up the brand from your material",
     "files": [
       "src/sitebrand/service.ts"
+    ]
+  },
+  "halwhj91": {
+    "message": "A section's _key has to be text that isn't empty, such as k7mq2xab.",
+    "description": "An edit was refused: it gives a section of a page a _key (its id, a name in the page's file, kept as written) that is empty or isn't text. k7mq2xab is an example value, kept as written. Mostly read by the assistant's tools.",
+    "files": [
+      "src/content/edit/section-keys.ts"
     ]
   },
   "hb41hvlp": {
@@ -15178,6 +15192,13 @@
     "message": "Changing the site's settings needs build mode. Content mode can change pages, posts, data files and images only.",
     "files": [
       "src/site/service.ts"
+    ]
+  },
+  "ry2oup5s": {
+    "message": "A section keeps its _key, so a site can keep finding it. Add a new section instead.",
+    "description": "An edit was refused: it gives a section of a page that already has a _key (its id, a name in the page's file, kept as written) a different one. A site finds a section by its _key. Mostly read by the assistant's tools.",
+    "files": [
+      "src/content/edit/section-keys.ts"
     ]
   },
   "ry3qu5lj": {

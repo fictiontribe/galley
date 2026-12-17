@@ -1,9 +1,9 @@
 /**
  * Translating a page whose sections have other versions: the target page
  * keeps its own, a new translation starts with none, and a page that
- * refuses part of its translation fails and stays out of date.
+ * refuses part of its translation is left as it was and stays out of date.
  */
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -55,7 +55,7 @@ async function translatable() {
   const settings = createSettingsService({ home: tempDir("i18n-home-"), env: { PATH: process.env.PATH } });
   const service = createI18nService({ settings, events: createEventBus(), env: { PATH: process.env.PATH } });
 
-  await service.saveConfig(site, { defaultLocale: "en", locales: [{ code: "en", label: "English" }, { code: "es", label: "Español" }] });
+  await service.saveConfig(site, { defaultLocale: "en", locales: [{ code: "en", label: "British English" }, { code: "es", label: "Español" }] });
   await service.saveMemory(site, {
     version: 1,
     entries: MEMORY.map(([source, target], index) => ({ id: String(index), sourceLocale: "en", targetLocale: "es", source, target, updatedAt: "" })),
@@ -71,7 +71,7 @@ async function translatable() {
   };
   const sections = async () => (await site.readEntry(TARGET)).data.sections as Array<{ [key: string]: JsonValue }>;
 
-  return { site, service, translate, sections };
+  return { root, site, service, translate, sections };
 }
 
 describe("translating a page with sections that have other versions", () => {
@@ -86,19 +86,21 @@ describe("translating a page with sections that have other versions", () => {
     service.dispose();
   });
 
-  it("fails the page, saying what was refused, and leaves it out of date when the page refuses part of it", async () => {
-    const { site, service, translate } = await translatable();
+  it("fails the page and changes nothing on it when the page has other versions the source lacks", async () => {
+    const { root, site, service, translate } = await translatable();
 
     await translate();
     const before = (await readManifest(site)).links[TARGET]!;
 
     await site.updateEntry(TARGET, [{ op: "insert", path: ["sections"], index: 1, value: { type: "faq", _key: "kfaqonly", heading: "Preguntas", _variants: TARGET_VERSIONS } }]);
     await site.updateEntry(SOURCE, [{ op: "set", path: ["title"], value: "The lantern, again" }]);
+    const bytes = readFileSync(join(root, TARGET));
     const item = await translate();
 
     expect(item.jobState).toBe("failed");
+    expect(readFileSync(join(root, TARGET))).toEqual(bytes);
     expect(item.reason).toBe(
-      "The translation of “Sections” wasn't saved, so this page still needs translating. This change would drop the other versions of a section. Keep each section's _key and _variants in the new value, or unset _variants first."
+      "This page has other versions of sections that the British English page doesn't, so translating it again would drop them. Nothing was changed."
     );
     expect((await readManifest(site)).links[TARGET]).toEqual(before);
     service.dispose();

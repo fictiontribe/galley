@@ -1194,7 +1194,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
 
         for (const refusal of result.refused) refused.push({ ...refusal, index: kept[refusal.index]!.index });
         refused.sort((a, b) => a.index - b.index);
-        if (result.applied === 0 || result.content === raw) {
+        if (result.applied === 0 || result.content === raw || (options.allOrNothing && refused.length > 0)) {
           return { entry: await entryFromText(target.path, raw), applied: 0, refused };
         }
         // Every rule a write answers to when it is held below build level, on the name and the real path (heldWriteRefusal).
