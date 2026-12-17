@@ -15,6 +15,7 @@ import type { SiteService } from "../../src/types";
 import { openSiteService } from "../../src/site/service";
 import { createScheduleService, createScheduleStore, EARLIER_PUBLISHING, heldIn, isEntryLiveAt, normalizeFutureSchedule, parsePublishAt, releaseTime, renderScheduleWorkflow, type ScheduledRelease, type ScheduleStore } from "../../src/schedules";
 import { releasesOf, RELEASES, type ReleaseFiles } from "../../src/site/releases";
+import { adoptReleases } from "../../src/schedules/upgrade";
 import { withAccountAuthor } from "../../src/workspace/author";
 import { english, englishOf } from "../../src/messages/said";
 
@@ -2476,6 +2477,37 @@ describe("releases an earlier version saved", () => {
         expect(await schedules.cancel(open, "sched-old")).toMatchObject({ state: "cancelled" });
         expect(await schedules.runNow(open, kept.id)).toMatchObject({ state: "published" });
         expect(storedIn(listIn(home)).schedules.map((release) => release.state)).toEqual(["cancelled", "published", "scheduled"]);
+      } finally {
+        await open.dispose();
+      }
+    });
+
+    it("puts back nothing a take-up beside it took up first, even once it was unscheduled and discarded", async () => {
+      const { root, home, site: open, events, original } = await site();
+
+      try {
+        const store = createScheduleStore(home);
+        const schedules = createScheduleService({ home, events, now: clock, store });
+        const log = () => undefined;
+
+        saveEarlier(home, [earlier("sched-a", "2026-12-02T12:00:00.000Z", [[about, `${original(about)}\nScheduled copy.\n`]])]);
+        // Two take-ups of one list: this one moves it aside, and before it decides, the other takes the release up and someone unschedules it and discards its change.
+        const beside: typeof store = {
+          ...store,
+          adopt: (siteId, decide) =>
+            store.adopt(siteId, async (...args) => {
+              expect(await adoptReleases(open, store, log)).toMatchObject([]);
+              expect(readFileSync(join(root, about), "utf8")).not.toBe(original(about));
+              expect(await schedules.cancel(open, "sched-a")).toMatchObject({ state: "cancelled" });
+              await open.discard([about]);
+              return decide(...args);
+            }),
+        };
+
+        await adoptReleases(open, beside, log);
+        expect(readFileSync(join(root, about), "utf8")).toBe(original(about));
+        expect(storedIn(listIn(home)).schedules).toMatchObject([{ id: "sched-a", state: "cancelled" }]);
+        expect((await open.changes()).files).toEqual([]);
       } finally {
         await open.dispose();
       }

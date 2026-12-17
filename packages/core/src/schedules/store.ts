@@ -161,12 +161,14 @@ export interface ScheduleStore {
    * them into this list under the store's lock. `decide` runs outside that
    * lock, so it may take the site's save lock, put files back, and call
    * `save` inside the same hold: a file put back is held by its release
-   * before anything else may publish or discard it. Throws, leaving the
+   * before anything else may publish or discard it. Another take-up may
+   * have saved some of them while it waited for that hold, and they may have
+   * changed since, so it decides only those `unlisted` still finds missing. Throws, leaving the
    * rest to the next call, when a list can't be read or saved; one moved
    * aside that isn't a list is set aside as
    * `<siteId>.json.unreadable-<time>-<random>`, once.
    */
-  adopt(siteId: string, decide: (earlier: ScheduledRelease[], save: (decided: ScheduledRelease[]) => Promise<Adopted>) => Promise<Adopted>): Promise<Adopted>;
+  adopt(siteId: string, decide: (earlier: ScheduledRelease[], save: (decided: ScheduledRelease[]) => Promise<Adopted>, unlisted: (releases: readonly ScheduledRelease[]) => Promise<ScheduledRelease[]>) => Promise<Adopted>): Promise<Adopted>;
   /** The site's scheduled and publishing releases, without their bytes. Read without the lock; throws the store's own sentence when the file can't be read. */
   holds(siteId: string): Promise<readonly HoldingRelease[]>;
 }
@@ -573,7 +575,15 @@ export function createScheduleStore(home?: string, options: ScheduleStoreOptions
           return { added, kept: [...theirs.keys()].filter((id) => listed.has(id)) };
         });
 
-      return earlier.length > 0 ? decide(earlier, save) : save([]);
+      /** Those of `releases` this list has none of now, read under the lock. */
+      const unlisted = (releases: readonly ScheduledRelease[]) =>
+        locked(siteId, async (at) => {
+          const listed = new Set((at ? await readList(at) : []).map((release) => release.id));
+
+          return releases.filter((release) => !listed.has(release.id));
+        });
+
+      return earlier.length > 0 ? decide(earlier, save, unlisted) : save([]);
     },
     holds,
   };

@@ -82,7 +82,8 @@ export function bytesOf(file: ScheduledFileSnapshot): Uint8Array | null {
  * Takes up the releases earlier versions left for the site, should there be
  * any (store.adopt). Once their list is out of the old place it reads their
  * ids, decides each, puts back what was taken out of the working copy, and
- * saves them, all in one hold of the site's save lock. A release whose ids can't be read
+ * saves them, all in one hold of the site's save lock. One another take-up
+ * saved first is left as that one keeps it. A release whose ids can't be read
  * fails without them, and a file that can't be put back is logged and marked
  * outOfProof, failing its release if it was still to go live: neither stops
  * the rest. A release this version's list has already keeps its record
@@ -95,8 +96,11 @@ export function bytesOf(file: ScheduledFileSnapshot): Uint8Array | null {
 export async function adoptReleases(site: SiteService, store: Pick<ScheduleStore, "adopted" | "adopt">, log: (line: string) => void, everything = false): Promise<ScheduledRelease[]> {
   if (!everything && (await store.adopted(site.id))) return [];
   const was = new Map<string, ScheduledRelease["state"]>();
-  const { added, kept } = await store.adopt(site.id, (earlier, save) =>
+  const { added, kept } = await store.adopt(site.id, (found, save, unlisted) =>
     releasesOf(site).files(async (files) => {
+      // Asked again in the hold: taken up by another meanwhile, a release may since have been unscheduled and its change discarded.
+      const earlier = await unlisted(found);
+
       for (const release of earlier) was.set(release.id, release.state);
       const plan = planUpgrade(earlier, await readIds(earlier, files));
       const unwritten = new Map<string, Set<string>>();
