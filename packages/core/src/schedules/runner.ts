@@ -9,7 +9,7 @@ import { GalleyError, saidOf } from "../errors";
 import { currentCaller, isSiteSettingsPath, requireLevel, requireSiteSettings } from "../install/caller";
 import { releasesOf, type ReleaseFiles, type SealedFile } from "../site/releases";
 import type { EventBus, SettingsService, SiteRegistry, SiteService, SiteVersionResult } from "../types";
-import { currentAccountAuthor } from "../workspace/author";
+import { versionAuthor } from "../workspace/author";
 import type { VersionFile } from "../workspace/commit-version";
 import { guardVersionPaths } from "../workspace/policy";
 import { fileList } from "../workspace/publish";
@@ -18,6 +18,7 @@ import { alreadyScheduled, heldPaths, holdRefusal } from "./held";
 import { claimStands, stoppedGoingLive, takingLive, underClaim, type Claimant } from "./claims";
 import { createScheduleStore, EARLIER_PUBLISHING, type ScheduleStore } from "./store";
 import type {
+  CreateEntryScheduleInput,
   CreateScheduleInput,
   ScheduledFileSnapshot,
   ScheduledRelease,
@@ -29,6 +30,8 @@ import { adoptReleases, bytesOf } from "./upgrade";
 import { setupScheduleWorkflow } from "./workflow";
 import { english, say, type Said } from "../messages/said";
 import { inSharedLanguage, speak } from "../messages/language";
+import { asWentLive, changedSince, entryReleaseFiles, idOf, linkedNotLive, needsDirectPublish, onlyLinkedTogether, pendingPost, publishMessage, sha256Of, usesScheduledDeletion } from "../workflow/publish-entry";
+import { parseEntryKey } from "../workflow/types";
 
 /**
  * Optional authorization check evaluated before executing a scheduled release.
@@ -43,6 +46,13 @@ export interface ScheduleRunOptions {
 export interface ScheduleService {
   list(site: SiteService): Promise<ScheduledRelease[]>;
   create(site: SiteService, input: CreateScheduleInput): Promise<ScheduledRelease>;
+  /**
+   * Schedules one post, as `expect` names its version: its own file, held as
+   * any scheduled file is, and the new media its text uses, read again when
+   * it fires (workflow/publish-entry.ts). Refused on a site that sends its
+   * changes for review.
+   */
+  createEntry(site: SiteService, input: CreateEntryScheduleInput): Promise<ScheduledRelease>;
   update(site: SiteService, scheduleId: string, input: UpdateScheduleInput): Promise<ScheduledRelease>;
   /**
    * Unschedule: lets the release's paths go, and writes no file but those
@@ -82,19 +92,6 @@ export interface ScheduleServiceOptions {
   canPublishSchedule?: SchedulePublishGuard;
   now?: () => Date;
   logger?: (line: string) => void;
-}
-
-async function resolveAuthor(site: SiteService, settings?: Pick<SettingsService, "get">): Promise<{ name: string; email: string }> {
-  const account = currentAccountAuthor();
-
-  if (account?.name && account.email) return { name: account.name, email: account.email };
-  const git = await site.gitStatus().catch(() => null);
-
-  if (git?.author?.name && git.author.email) return { name: git.author.name, email: git.author.email };
-  const saved = await settings?.get().catch(() => null);
-
-  if (saved?.author?.name && saved.author.email) return { name: saved.author.name, email: saved.author.email };
-  return { name: "Galley", email: "galley@localhost" };
 }
 
 /** The commit message of a scheduled release of one file that has no summary of its own. */
@@ -345,8 +342,9 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
     const settled: ScheduledRelease[] = [];
 
     for (const item of (await store.list(siteId)).filter(orphaned)) {
-      // A publish that went through just before the stop, its version not noted yet.
-      const live = !item.commit && site ? await releasesOf(site).live(item.files).catch(() => null) : null;
+      // A publish that went through just before the stop, its version not noted yet. A post went live with its draft field off.
+      const going = item.entry && site ? await Promise.all(item.files.map((file) => asWentLive(site, file))).catch(() => item.files) : item.files;
+      const live = !item.commit && site ? await releasesOf(site).live(going).catch(() => null) : null;
 
       // A stop after the branch moved may have left the index behind. Set before it is recorded, so a stop here leaves it to the next tick.
       if (live && site) {
@@ -395,7 +393,13 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       const files = versionOf(schedule);
 
       if (!files) return settle(site.id, schedule.id, claim, { state: "failed", failedStep: "publish", error: speak(CANT_RUN) });
-      result = await site.publishVersion({ files, message: schedule.message, author: schedule.author, release: schedule.id });
+      result = await site.publishVersion({
+        files: schedule.entry ? await entryReleaseFiles(site, schedule.entry, files, schedule.together) : files,
+        message: schedule.message,
+        author: schedule.author,
+        release: schedule.id,
+        ...(schedule.entry ? { entry: schedule.entry.path } : {}),
+      });
     } catch (error) {
       return settle(site.id, schedule.id, claim, { state: "failed", failedStep: "publish", error: sentenceOf(error), ...(error instanceof GalleyError && error.detail ? { detail: error.detail } : {}) });
     }
@@ -446,7 +450,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
 
       // Who may change these files is asked before anything is sealed or saved.
       guardVersionPaths(paths, model.writable);
-      const author = await resolveAuthor(site, options.settings);
+      const author = await versionAuthor(site, options.settings);
       const caller = currentCaller();
       const id = `sched-${randomUUID().slice(0, 8)}`;
       const summaries = new Map(selected.map((file) => [file.path, file.summary]));
@@ -479,6 +483,85 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
           return release;
         })
       );
+    },
+
+    async createEntry(site, input) {
+      requireLevel("publish");
+      const checkedTime = normalizeFutureSchedule(input.scheduledAt, now());
+
+      if (!checkedTime.ok) throw new GalleyError("invalid", checkedTime.message);
+      // The post, then the new posts it links to that go live with it.
+      const wanted = [{ entry: input.entry, expect: input.expect }, ...(input.together ?? [])].map((item) => ({ entry: parseEntryKey(item.entry), expect: item.expect }));
+      const keys = wanted.map((item) => item.entry);
+
+      if (keys.some((key) => key === null) || new Set(keys).size !== keys.length) throw nothingSelected();
+      await ready(site);
+      const model = await site.model();
+
+      // A pull request has no time of its own to go live: it goes live when someone merges it.
+      if (model.publish.mode === "pull-request") throw needsDirectPublish();
+      const posts = await inSharedLanguage(() => Promise.all(wanted.map((item) => pendingPost(site, item.entry!))));
+
+      if (wanted.length > 1) {
+        const linked = new Set<string>(await linkedNotLive(site, wanted[0]!.entry!));
+
+        if (wanted.slice(1).some((item) => !linked.has(item.entry!))) throw onlyLinkedTogether();
+      }
+
+      for (const post of posts) {
+        // Its release would go live without a file another release holds.
+        const deletion = post.held.find((file) => file.deleted);
+
+        if (deletion) throw usesScheduledDeletion(deletion);
+        if (post.held[0]) throw new GalleyError("conflict", alreadyScheduled(post.held[0].path, post.held[0]));
+      }
+      const paths = [...new Set(posts.flatMap((post) => post.paths))];
+
+      guardVersionPaths(paths, model.writable);
+      const author = await versionAuthor(site, options.settings);
+      const caller = currentCaller();
+      const id = `sched-${randomUUID().slice(0, 8)}`;
+
+      return releasesOf(site).seal(paths, async (sealed) => {
+        const byPath = new Map(sealed.map((file) => [file.path, file]));
+        // Each post's own file first, then the new media its text uses: the files its version is of.
+        const filesOf = (post: (typeof posts)[number]) => post.paths.flatMap((path) => byPath.get(path) ?? []);
+
+        for (const [index, post] of posts.entries()) {
+          const expect = wanted[index]!.expect;
+
+          if (idOf(filesOf(post)) !== expect) throw await changedSince(site, expect, filesOf(post));
+        }
+        return change(site.id, id, (_, all) => {
+          const own = posts.map((post) => byPath.get(post.paths[0]!));
+
+          if (own.some((file) => !file || file.sealed === file.base)) throw nothingSelected();
+          const entryOf = (post: (typeof posts)[number], index: number) => {
+            const [, ...media] = filesOf(post);
+
+            return { path: post.paths[0]!, title: post.title, version: wanted[index]!.expect, media: media.flatMap((item) => (item.bytes ? [{ path: item.path, sha256: sha256Of(item.bytes) }] : [])) };
+          };
+          const release: ScheduledRelease = {
+            id,
+            siteId: site.id,
+            createdAt: now().toISOString(),
+            scheduledAt: checkedTime.iso,
+            ...(input.timezone?.trim() ? { timezone: input.timezone.trim() } : {}),
+            message: input.message?.trim() || publishMessage(posts.map((post) => post.title).join("”, “")),
+            author,
+            ...(caller?.accountId ? { createdByAccountId: caller.accountId } : {}),
+            deployAfterPublish: input.deployAfterPublish ?? Boolean(model.deploy?.autoDeploy ?? model.deploy),
+            state: "scheduled",
+            files: posts.map((post, index) => snapshotOf(own[index]!, post.summary)),
+            entry: entryOf(posts[0]!, 0),
+            ...(posts.length > 1 ? { together: posts.slice(1).map((post, index) => entryOf(post, index + 1)) } : {}),
+          };
+          const refusal = holdRefusal(release, all, claimStands);
+
+          if (refusal) throw new GalleyError("conflict", refusal);
+          return release;
+        });
+      });
     },
 
     async update(site, scheduleId, input) {

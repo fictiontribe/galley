@@ -22,6 +22,7 @@
  */
 import { AsyncLocalStorage } from "node:async_hooks";
 import { tidyName } from "../install/names";
+import type { SettingsService, SiteService } from "../types";
 
 export type AuthorSource = "account" | "site" | "repository" | "app" | "machine" | "default";
 
@@ -96,4 +97,23 @@ export function withoutAccountAuthor<T>(run: () => T): T {
 /** The signed-in person whose work this is, or null outside such a request (local mode, a script's token, a timer). */
 export function currentAccountAuthor(): Identity | null {
   return accountAuthor.getStore() ?? null;
+}
+
+/**
+ * Who a version the app puts live on its own is recorded as, when no request
+ * names one: the signed-in person, then the site repository's git author,
+ * then the app's saved author, then the app itself. Publish records it as it
+ * records any author (above).
+ */
+export async function versionAuthor(site: Pick<SiteService, "gitStatus">, settings?: Pick<SettingsService, "get">): Promise<Identity> {
+  const account = currentAccountAuthor();
+
+  if (account?.name && account.email) return { name: account.name, email: account.email };
+  const git = await site.gitStatus().catch(() => null);
+
+  if (git?.author?.name && git.author.email) return { name: git.author.name, email: git.author.email };
+  const saved = await settings?.get().catch(() => null);
+
+  if (saved?.author?.name && saved.author.email) return { name: saved.author.name, email: saved.author.email };
+  return { name: "Galley", email: "galley@localhost" };
 }

@@ -46,6 +46,8 @@ export interface Services {
   i18n?: I18nService;
   /** Scheduled releases. Absent: the schedule routes say they aren't available. */
   schedules?: ScheduleService;
+  /** Review requests, approvals and each post's history. Absent: publishing one post records no event. */
+  workflow?: import("@galley/core/workflow").WorkflowStore;
   /** Bringing a WordPress site over. Absent: the import routes keep their state in a folder of their own. */
   imports?: ImportService;
   /** The site's own brand (galley/brand). Absent: the brand routes say it isn't available. */

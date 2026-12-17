@@ -100,6 +100,11 @@ function uses(text: string, references: readonly string[]): boolean {
   return references.some((reference) => new RegExp(`${BEFORE}${reference.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}${AFTER}`).test(text));
 }
 
+/** Whether `text`, the text of the file at `from`, refers to the media file at `path`, read as the split reads references. */
+export function refersTo(model: SplitModel, from: string, text: string, path: string): boolean {
+  return uses(decoded(text) ?? "", referencesTo(model, from, path));
+}
+
 function totalsOf(files: readonly FileChange[]): ChangeSet["totals"] {
   return { files: files.length, additions: files.reduce((sum, file) => sum + file.additions, 0), deletions: files.reduce((sum, file) => sum + file.deletions, 0) };
 }
