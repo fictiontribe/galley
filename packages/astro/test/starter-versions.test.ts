@@ -40,6 +40,7 @@ interface Starter {
 const CASES: Starter[] = [
   { name: "astro-starter", opening: "hero", form: "contact" },
   { name: "astro-saas", opening: "hero", form: "newsletter" },
+  { name: "astro-blog", opening: "intro", form: "newsletter" },
 ];
 
 const returning = (heading: string) => [{ audience: "returning", fields: { heading }, writtenAgainst: "0000000000000000" }];

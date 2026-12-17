@@ -131,6 +131,11 @@ an optional Markdown body shown below them. Every section takes `id` (an
 anchor) and `tone` (`default`, `muted`, `inverse`, `accent`). In a heading,
 `*word*` is set in the accent colour — once per heading at most.
 
+A section may also carry `_key` and `_variants`, its other versions for
+audiences a host names. They are unrelated to a section's variants (its
+options, such as `layout`). Leave both as they are, and never give two
+sections the same `_key`.
+
 | Section | Use it for | Fields (**required**) | Variants |
 | --- | --- | --- | --- |
 | `intro` | The top of a page | **`heading`**, `eyebrow`, `text`, `cta`, `secondaryCta`, `image`, `imageAlt` | `layout`: `statement` (default), `portrait` (round portrait beside) |
