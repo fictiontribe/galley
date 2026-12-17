@@ -6,6 +6,13 @@
       "src/features/workflow/PublishPostDialog.tsx"
     ]
   },
+  "3478br9z": {
+    "message": "{count, plural, =2 {Publish both} other {Publish all #}}",
+    "description": "Button that publishes a post with the posts it links to that aren't live yet. {count} is how many posts, 2 or more.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
   "43zem7jf": {
     "message": "Published now",
     "description": "Toast after a scheduled post was published now instead of at its time.",
@@ -15281,6 +15288,13 @@
       "src/features/redirects/AddManyDialog.tsx"
     ]
   },
+  "j7yc0ymk": {
+    "message": "{count, plural, =0 {Publishes the {posts} posts, nothing else.} =1 {Publishes the {posts} posts and the 1 {kind, select, images {image} other {file}} they use, nothing else.} other {Publishes the {posts} posts and the # {kind, select, images {images} other {files}} they use, nothing else.}}",
+    "description": "In the dialog that publishes or schedules a post with the posts it links to that aren't live yet: what goes. {posts} is how many posts, 2 or more; {count} how many new images (or files, when {kind} is files) they use.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
   "j810kgzh": {
     "message": "Documented",
     "description": "Search & AI, after a finding's explanation: the advice is documented (by the search engine or AI provider).",
@@ -18002,6 +18016,13 @@
     "description": "Toast title after Get the latest brought in newer published versions.",
     "files": [
       "src/features/proof/PublishDialog.tsx"
+    ]
+  },
+  "ktr6dzey": {
+    "message": "{count, plural, =1 {{titles} isn't live yet. This post links to it, so they go live together.} other {{titles} aren't live yet. This post links to them, so they all go live together.}}",
+    "description": "In the dialog that publishes or schedules a post that links to posts that aren't live yet, so they go together. {titles} names them, such as “Ana Ruiz” and “Lena Park”; {count} is how many.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
     ]
   },
   "ktsmrb31": {
@@ -21362,6 +21383,13 @@
     "description": "Set the redirects on Cloudflare dialog: screen reader label of the spinner while Cloudflare works.",
     "files": [
       "src/features/redirects/CloudflareDialog.tsx"
+    ]
+  },
+  "msrkxd5m": {
+    "message": "Open “{title}”",
+    "description": "Link in the dialog that publishes a post, to the post it links to that can't go live yet. {title} is that post's title.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
     ]
   },
   "mt4vx6f1": {
@@ -33053,6 +33081,13 @@
     "description": "Capture settings dialog: screen reader label of the box for a new forwarding secret's name.",
     "files": [
       "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
+  "tqqmu2ho": {
+    "message": "{count, plural, =2 {Schedule both for {when}} other {Schedule all # for {when}}}",
+    "description": "Button that schedules a post with the posts it links to that aren't live yet, for the same time. {count} is how many posts, 2 or more; {when} the day and time, such as Fri 18 Dec, 09:00.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
     ]
   },
   "tqv8w5py": {

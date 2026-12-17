@@ -443,6 +443,54 @@ export function createHandlers(mock: MockBackend): Handlers {
     }
     return { entry, title, files, version: versionOf(files.map((path) => `${path}\n${site.read(path)?.toString("base64") ?? "-"}`).join("\n")) };
   };
+  /** The new entry a post's author field names, as the mock reads a link: a slug in another collection, not yet live. */
+  const linkedNotLiveOf = (siteId: string, entry: string): Array<{ entry: string; title: string; label: string }> => {
+    const site = mock.site(siteId);
+    const from = site.collectionOf(entry);
+    let slug: unknown;
+    try {
+      slug = site.readEntry(entry).data.author;
+    } catch {
+      return [];
+    }
+    if (!from || typeof slug !== "string" || !/^[a-z0-9-]+$/.test(slug)) return [];
+    for (const other of site.model().collections) {
+      if (other.id === from.id || other.kind !== "entries") continue;
+      const path = `${other.path.replace(/\/$/, "")}/${slug}.md`;
+      if (site.read(path) === null || site.read(path, "base") !== null) continue;
+      return [{ entry: path, title: site.summary(path).title, label: other.label }];
+    }
+    return [];
+  };
+  const linkRefusal = (link: { title: string; label: string }) => `It links to “${link.title}” in ${link.label}, which isn't published yet. Publish that first.`;
+  /** What goes live with a post, as the engine's group: each new entry it links to that is waiting, or the first that can't go. */
+  const groupOf = async (siteId: string, entry: string) => {
+    const together: Array<{ entry: string; version: string; title: string; files: string[] }> = [];
+    for (const link of linkedNotLiveOf(siteId, entry)) {
+      try {
+        const version = await entryVersionOf(siteId, link.entry);
+        together.push({ entry: version.entry, version: version.version, title: version.title, files: version.files });
+      } catch {
+        return { together: [], blocked: { entry: link.entry, title: link.title, sentence: linkRefusal(link) } };
+      }
+    }
+    return { together };
+  };
+  /** The post and the posts sent with it, each as the version the person read. Refused as the engine refuses a missing or a stray one. */
+  const groupVersions = async (siteId: string, body: { entry: string; expect: string; together?: Array<{ entry: string; expect: string }> }) => {
+    const linked = linkedNotLiveOf(siteId, body.entry);
+    const sent = body.together ?? [];
+    const missing = linked.find((link) => !sent.some((item) => item.entry === link.entry));
+    if (missing) throw new MockError("invalid", linkRefusal(missing));
+    if (sent.some((item) => !linked.some((link) => link.entry === item.entry))) throw new MockError("invalid", "Only posts this one links to that aren't live yet can go live with it.");
+    const versions = [];
+    for (const item of [{ entry: body.entry, expect: body.expect }, ...sent]) {
+      const version = await entryVersionOf(siteId, item.entry);
+      if (version.version !== item.expect) throw new MockError("conflict", "This post changed while you were looking at it. Look at it again, then publish.");
+      versions.push(version);
+    }
+    return versions;
+  };
   const plugins = createMockPlugins(mock);
   const siteBrand = createMockBrand(mock);
   const wordpress = createMockImport(mock);
@@ -461,20 +509,22 @@ export function createHandlers(mock: MockBackend): Handlers {
     ...schedules.handlers,
     // As the engine's: posts are scheduled from their own page.
     "POST /api/sites/:siteId/schedules": async (request) => schedules.handlers["POST /api/sites/:siteId/schedules"]({ ...request, body: { ...request.body, paths: await proofPathsOf(request.params.siteId, request.body.paths, "schedule") } }),
-    // One post at a time, as the engine does it, without the engine's link checks.
+    // One post at a time, as the engine does it, with only the link an author field makes checked.
     "GET /api/sites/:siteId/entries/version": async ({ params, query }) => {
       const version = await entryVersionOf(params.siteId, query.entry ?? "");
-      return { entry: version.entry, version: version.version, title: version.title, files: version.files, together: [] };
+      return { entry: version.entry, version: version.version, title: version.title, files: version.files, ...(await groupOf(params.siteId, version.entry)) };
     },
     "POST /api/sites/:siteId/entries/publish": async ({ params, body }) => {
       const site = mock.site(params.siteId);
-      const version = await entryVersionOf(site.id, body.entry);
-      if (version.version !== body.expect) throw new MockError("conflict", "This post changed while you were looking at it. Look at it again, then publish.");
+      const versions = await groupVersions(site.id, body);
       await sleep(600);
-      // Its draft field goes off in what goes live and in the working copy, as the engine's does.
-      const draftField = site.collectionOf(body.entry)?.draftField;
-      if (draftField && site.readEntry(body.entry).data[draftField] === true) site.updateEntry(body.entry, [{ op: "set", path: [draftField], value: false }]);
-      const result = site.publish({ message: body.message?.trim() || `Publish “${version.title}”`, paths: version.files }, author());
+      // Each draft field goes off in what goes live and in the working copy, as the engine's does.
+      for (const version of versions) {
+        const draftField = site.collectionOf(version.entry)?.draftField;
+        if (draftField && site.readEntry(version.entry).data[draftField] === true) site.updateEntry(version.entry, [{ op: "set", path: [draftField], value: false }]);
+      }
+      const paths = [...new Set(versions.flatMap((version) => version.files))];
+      const result = site.publish({ message: body.message?.trim() || `Publish “${versions.map((version) => version.title).join("”, “")}”`, paths }, author());
       if (!result.ok) return { ok: false, reason: "refused", sentence: result.error ?? "Nothing was published." };
       mediaStorage.afterPublish(site.id);
       mock.changed(site.id, result.files, "publish");
@@ -483,14 +533,13 @@ export function createHandlers(mock: MockBackend): Handlers {
       return { ok: true, commit: result.commit ?? "", branch: result.branch ?? "main", files: result.files, unchanged: false, index: "set", pushed: result.pushed };
     },
     "POST /api/sites/:siteId/entries/schedule": async ({ params, body }) => {
-      const version = await entryVersionOf(params.siteId, body.entry);
-      if (version.version !== body.expect) throw new MockError("conflict", "This post changed while you were looking at it. Look at it again, then publish.");
+      const [version, ...together] = await groupVersions(params.siteId, body);
+      const ofRelease = (item: { entry: string; version: string; files: string[] }) => ({ entry: item.entry, version: item.version, media: item.files.filter((path) => path !== item.entry) });
       return schedules.scheduleEntry(params.siteId, {
-        entry: version.entry,
-        version: version.version,
-        media: version.files.filter((path) => path !== version.entry),
+        ...ofRelease(version!),
+        ...(together.length > 0 ? { together: together.map(ofRelease) } : {}),
         scheduledAt: body.scheduledAt,
-        message: body.message?.trim() || `Publish “${version.title}”`,
+        message: body.message?.trim() || `Publish “${[version!, ...together].map((item) => item.title).join("”, “")}”`,
         ...(body.timezone ? { timezone: body.timezone } : {}),
         ...(body.deployAfterPublish !== undefined ? { deployAfterPublish: body.deployAfterPublish } : {}),
       });

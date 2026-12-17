@@ -5,6 +5,7 @@ declare global {
   namespace FormatjsIntl {
     interface MessageArguments {
       "0g1me0ss": { when: MessageValue };
+      "3478br9z": { count: number };
       "43zem7jf": {};
       "4hvpaldn": {};
       "4mioz1l1": {};
@@ -2187,6 +2188,7 @@ declare global {
       "j783jy7n": { sr: MessageTag; text: MessageValue };
       "j7cgxkpx": {};
       "j7sqemkv": {};
+      "j7yc0ymk": { count: number; posts: MessageValue; kind: string };
       "j810kgzh": {};
       "j834n9kw": {};
       "j85zkjfc": {};
@@ -2576,6 +2578,7 @@ declare global {
       "kso9ly2s": {};
       "ksvzcwmu": {};
       "kt7j6hag": {};
+      "ktr6dzey": { count: number; titles: MessageValue };
       "ktsmrb31": {};
       "ktyz94th": {};
       "ktzax8c6": {};
@@ -3056,6 +3059,7 @@ declare global {
       "msjawq8v": {};
       "mslx00vh": {};
       "mspdjlbe": {};
+      "msrkxd5m": { title: MessageValue };
       "mt4vx6f1": {};
       "mtdoa588": {};
       "mtg53isu": {};
@@ -4726,6 +4730,7 @@ declare global {
       "tqnvl0wv": {};
       "tqotbt2x": {};
       "tqq1qr3w": {};
+      "tqqmu2ho": { count: number; when: MessageValue };
       "tqv8w5py": {};
       "tqyzcpgp": {};
       "tr1kwak3": {};

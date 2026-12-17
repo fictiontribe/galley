@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useIntl, type IntlShape } from "react-intl";
+import { Link } from "react-router-dom";
+import type { RouteResponse } from "@galley/core/api";
 import type { HeldChange } from "@galley/core/types";
-import type { PostPendingView } from "@galley/core/workflow/types";
 import { api, errorShape } from "@/lib/api";
 import { useChanges } from "@/lib/stores/changes";
 import { useSite } from "@/lib/stores/site";
@@ -43,24 +44,38 @@ export function whenText(intl: IntlShape, iso: string, timeZone: string): string
   return intl.formatDate(iso, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone });
 }
 
+/** What reading the post's version says goes with it: the posts it links to that aren't live, or the one that can't go. */
+type Group = Pick<RouteResponse<"GET /api/sites/:siteId/entries/version">, "together" | "blocked">;
+
 /**
  * What the post's Publish or Schedule… puts live, in one sentence each: where
  * it goes live, that it goes with the new media its text uses and nothing
- * else, and how many other items stay as they are.
+ * else, and how many other items stay as they are. With the posts it links to
+ * that aren't live, it counts every post and file that goes.
  */
-export function scopeLines(intl: IntlShape, post: PostPendingView, others: number, lead: string): string[] {
-  const images = post.uses.every((file) => IMAGE.test(file.path));
+export function scopeLines(intl: IntlShape, media: readonly string[], posts: number, others: number, lead: string): string[] {
+  const kind = media.every((path) => IMAGE.test(path)) ? "images" : "files";
   const lines = [
     lead,
-    intl.formatMessage(
-      // i18n: In the dialog that publishes or schedules one post: what goes with it. {count} is how many new images (or files, when {kind} is files) its text uses.
-      {
-        id: "yp45b2um",
-        defaultMessage:
-          "{count, plural, =0 {Publishes it, nothing else.} =1 {Publishes it and the 1 {kind, select, images {image} other {file}} it uses, nothing else.} other {Publishes it and the # {kind, select, images {images} other {files}} it uses, nothing else.}}",
-      },
-      { count: post.uses.length, kind: images ? "images" : "files" },
-    ),
+    posts > 1
+      ? intl.formatMessage(
+          // i18n: In the dialog that publishes or schedules a post with the posts it links to that aren't live yet: what goes. {posts} is how many posts, 2 or more; {count} how many new images (or files, when {kind} is files) they use.
+          {
+            id: "j7yc0ymk",
+            defaultMessage:
+              "{count, plural, =0 {Publishes the {posts} posts, nothing else.} =1 {Publishes the {posts} posts and the 1 {kind, select, images {image} other {file}} they use, nothing else.} other {Publishes the {posts} posts and the # {kind, select, images {images} other {files}} they use, nothing else.}}",
+          },
+          { count: media.length, posts, kind },
+        )
+      : intl.formatMessage(
+          // i18n: In the dialog that publishes or schedules one post: what goes with it. {count} is how many new images (or files, when {kind} is files) its text uses.
+          {
+            id: "yp45b2um",
+            defaultMessage:
+              "{count, plural, =0 {Publishes it, nothing else.} =1 {Publishes it and the 1 {kind, select, images {image} other {file}} it uses, nothing else.} other {Publishes it and the # {kind, select, images {images} other {files}} it uses, nothing else.}}",
+          },
+          { count: media.length, kind },
+        ),
   ];
 
   if (others > 0) {
@@ -82,10 +97,14 @@ export function PublishPostDialog({ siteId, path, url, mode, open, onClose }: Pu
   const production = useSite((s) => s.detail?.model.urls.production);
   const post = pending?.posts.find((item) => item.entry === path) ?? null;
   const held: HeldChange | null = post?.file.kind === "held" ? post.file.held : null;
-  const others = pending ? pending.posts.filter((item) => item.entry !== path).length + pending.site.files.length : 0;
+  const [group, setGroup] = useState<Group | null>(null);
+  const together = group?.together ?? [];
+  const going = new Set([path, ...together.map((item) => item.entry)]);
+  const others = pending ? pending.posts.filter((item) => !going.has(item.entry)).length + pending.site.files.length : 0;
   const renamed = post?.file.kind === "waiting" && post.file.change.status === "added" ? (pending?.posts.find((item) => item.entry !== path && item.file.kind === "waiting" && item.file.change.status === "deleted" && item.file.change.collection === (post.file.kind === "waiting" ? post.file.change.collection : undefined)) ?? null) : null;
 
   const [version, setVersion] = useState<string | null>(null);
+  const [files, setFiles] = useState<string[]>([]);
   const [problem, setProblem] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -102,11 +121,14 @@ export function PublishPostDialog({ siteId, path, url, mode, open, onClose }: Pu
     const controller = new AbortController();
 
     setVersion(null);
+    setGroup(null);
     setProblem(null);
     api("GET /api/sites/:siteId/entries/version", { params: { siteId }, query: { entry: path }, signal: controller.signal }).then(
       (read) => {
         setVersion(read.version);
-        return api("POST /api/sites/:siteId/publish/message", { params: { siteId }, body: { paths: read.files }, signal: controller.signal }).then(
+        setFiles(read.files);
+        setGroup({ together: read.together, ...(read.blocked ? { blocked: read.blocked } : {}) });
+        return api("POST /api/sites/:siteId/publish/message", { params: { siteId }, body: { paths: [...read.files, ...read.together.flatMap((item) => item.files)] }, signal: controller.signal }).then(
           (suggested) => setMessage((current) => current || suggested.message),
           () => undefined,
         );
@@ -188,9 +210,11 @@ export function PublishPostDialog({ siteId, path, url, mode, open, onClose }: Pu
       }
       if (!version) return;
       const note = message.trim();
+      // The posts it links to that aren't live go with it, each as it was read.
+      const withIt = together.length > 0 ? { together: together.map((item) => ({ entry: item.entry, expect: item.version })) } : {};
 
       if (mode === "now") {
-        const result = await api("POST /api/sites/:siteId/entries/publish", { params: { siteId }, body: { entry: path, expect: version, ...(note ? { message: note } : {}) } });
+        const result = await api("POST /api/sites/:siteId/entries/publish", { params: { siteId }, body: { entry: path, expect: version, ...withIt, ...(note ? { message: note } : {}) } });
 
         if (!result.ok) {
           setProblem(result.sentence);
@@ -203,7 +227,7 @@ export function PublishPostDialog({ siteId, path, url, mode, open, onClose }: Pu
           ),
         );
       } else if (at && !past) {
-        await api("POST /api/sites/:siteId/entries/schedule", { params: { siteId }, body: { entry: path, expect: version, scheduledAt: at, timezone: zone, ...(note ? { message: note } : {}) } });
+        await api("POST /api/sites/:siteId/entries/schedule", { params: { siteId }, body: { entry: path, expect: version, ...withIt, scheduledAt: at, timezone: zone, ...(note ? { message: note } : {}) } });
         await done(
           intl.formatMessage(
             // i18n: Toast after one post was scheduled. {when} is its day and time, such as Fri 18 Dec, 09:00.
@@ -231,12 +255,22 @@ export function PublishPostDialog({ siteId, path, url, mode, open, onClose }: Pu
     ? mode === "now"
       ? /* i18n: Button that publishes a scheduled post now. */ intl.formatMessage({ id: "a0faigbi", defaultMessage: "Publish now" })
       : /* i18n: Button that moves a scheduled post. {when} is the new day and time, such as Wed 23 Dec, 09:00. */ intl.formatMessage({ id: "te2azfri", defaultMessage: "Move to {when}" }, { when })
-    : mode === "now"
-      ? /* i18n: Button that publishes one post now. */ intl.formatMessage({ id: "4mioz1l1", defaultMessage: "Publish" })
-      : /* i18n: Button that schedules one post. {when} is its day and time, such as Fri 18 Dec, 09:00. */ intl.formatMessage({ id: "sihb59uz", defaultMessage: "Schedule for {when}" }, { when });
+    : together.length > 0
+      ? mode === "now"
+        ? /* i18n: Button that publishes a post with the posts it links to that aren't live yet. {count} is how many posts, 2 or more. */ intl.formatMessage({ id: "3478br9z", defaultMessage: "{count, plural, =2 {Publish both} other {Publish all #}}" }, { count: together.length + 1 })
+        : /* i18n: Button that schedules a post with the posts it links to that aren't live yet, for the same time. {count} is how many posts, 2 or more; {when} the day and time, such as Fri 18 Dec, 09:00. */ intl.formatMessage({ id: "tqqmu2ho", defaultMessage: "{count, plural, =2 {Schedule both for {when}} other {Schedule all # for {when}}}" }, { count: together.length + 1, when })
+      : mode === "now"
+        ? /* i18n: Button that publishes one post now. */ intl.formatMessage({ id: "4mioz1l1", defaultMessage: "Publish" })
+        : /* i18n: Button that schedules one post. {when} is its day and time, such as Fri 18 Dec, 09:00. */ intl.formatMessage({ id: "sihb59uz", defaultMessage: "Schedule for {when}" }, { when });
 
   const scheduling = mode === "schedule";
-  const ready = held ? !scheduling || !past : version !== null && (!scheduling || !past);
+  const ready = held ? !scheduling || !past : version !== null && !group?.blocked && (!scheduling || !past);
+  // Before the version is read, what Proof lists; after, what the version holds, with the posts that go with it.
+  const media = version ? [...new Set([...files.slice(1), ...together.flatMap((item) => item.files.slice(1))])] : (post?.uses.map((file) => file.path) ?? []);
+  const titles = intl.formatList(
+    together.map((item) => `“${item.title}”`),
+    { type: "conjunction" },
+  );
 
   return (
     <Dialog
@@ -266,9 +300,18 @@ export function PublishPostDialog({ siteId, path, url, mode, open, onClose }: Pu
           </p>
         ) : post ? (
           <div className="publish-post__scope">
-            {scopeLines(intl, post, others, lead).map((line) => (
+            {scopeLines(intl, media, together.length + 1, others, lead).map((line) => (
               <p key={line}>{line}</p>
             ))}
+            {together.length > 0 ? (
+              <p>
+                {intl.formatMessage(
+                  // i18n: In the dialog that publishes or schedules a post that links to posts that aren't live yet, so they go together. {titles} names them, such as “Ana Ruiz” and “Lena Park”; {count} is how many.
+                  { id: "ktr6dzey", defaultMessage: "{count, plural, =1 {{titles} isn't live yet. This post links to it, so they go live together.} other {{titles} aren't live yet. This post links to them, so they all go live together.}}" },
+                  { titles, count: together.length },
+                )}
+              </p>
+            ) : null}
             {renamed ? (
               <p className="publish-post__warning">
                 {intl.formatMessage(
@@ -303,6 +346,18 @@ export function PublishPostDialog({ siteId, path, url, mode, open, onClose }: Pu
             <Input value={message} onChange={(event) => setMessage(event.target.value)} maxLength={200} />
           </Field>
         )}
+        {group?.blocked ? (
+          <p className="publish-post__problem" role="alert">
+            {group.blocked.sentence}{" "}
+            <Link className="g-link" to={`/sites/${siteId}/edit?path=${encodeURIComponent(group.blocked.entry)}`} onClick={onClose}>
+              {intl.formatMessage(
+                // i18n: Link in the dialog that publishes a post, to the post it links to that can't go live yet. {title} is that post's title.
+                { id: "msrkxd5m", defaultMessage: "Open “{title}”" },
+                { title: group.blocked.title },
+              )}
+            </Link>
+          </p>
+        ) : null}
         {problem ? (
           <p className="publish-post__problem" role="alert">
             {problem}
