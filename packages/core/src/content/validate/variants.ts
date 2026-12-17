@@ -46,7 +46,8 @@ const NOT_A_FIELD = message({ id: "idfahtgp", defaultMessage: "Version {number} 
    counted from 1; {field} names the section, such as “Sections › 2”. {key} is a name in the page's file (the section's type, id, _key or _variants). */
 const IGNORED = message({ id: "xvo8fam6", defaultMessage: "Version {number} of {field} changes “{key}”, which a version can't change, so it is ignored." });
 /* i18n: A problem with an entry, shown in the editor and in Proof. {number} is the place of one version of a section among its other versions,
-   counted from 1; {field} names the section, such as “Sections › 2”. {key} is the name of a field that holds a number or a price. */
+   counted from 1; {field} names the section, such as “Sections › 2”. {key} is the name of a field that holds a number or a price, as written in
+   the page's file, or the names on the way to it joined by ›, with a list's items counted from 1, such as “tiers › 1 › price”. */
 const PRICE = message({ id: "m53z355z", defaultMessage: "Version {number} of {field} changes “{key}”, but versions never change numbers or prices. Remove it from the version." });
 /* i18n: A problem with an entry, shown in the editor and in Proof. {number} is the place of one version of a section among its other versions,
    counted from 1; {field} names the section, such as “Sections › 1”. The page's heading is its main title. */
@@ -72,6 +73,44 @@ export interface VariantsCheck {
   report: (issue: Omit<ValidationIssue, "path">) => void;
   /** Checks a value against its field definition as the section's own value is checked, naming it `label`. */
   checkValue: (field: Field, value: JsonValue, at: FieldPath, label: string) => void;
+}
+
+/** A number or a price inside a value a version changes: its place, and its name in messages, “tiers › 1 › price”. */
+interface Price {
+  at: FieldPath;
+  name: string;
+}
+
+/** The prices in a group of lines, `fields` defining them where the site does: a line named for a price, or one found inside a line. */
+function pricesAmong(fields: Field[] | undefined, value: JsonObject, at: FieldPath, name: string): Price[] {
+  return Object.entries(value).flatMap(([key, inner]) => {
+    const where = [...at, key];
+    const named = `${name} › ${key}`;
+
+    return /price/i.test(key) ? [{ at: where, name: named }] : pricesIn(fields?.find((field) => field.key === key), inner, where, named);
+  });
+}
+
+/**
+ * The numbers and prices in `value`, at any depth: a value whose field is a
+ * number, and a line named for a price. `field` defines `value` where the
+ * site does; its `fields`, `of` and `blocks` define what is inside.
+ */
+function pricesIn(field: Field | undefined, value: JsonValue, at: FieldPath, name: string): Price[] {
+  if (field?.type === "number") return [{ at, name }];
+  if (Array.isArray(value)) {
+    return value.flatMap((item, index) => {
+      const where = [...at, index];
+      const named = `${name} › ${index + 1}`;
+
+      if (field?.type !== "blocks") return pricesIn(field?.of, item, where, named);
+      if (!isObject(item)) return [];
+      const type = item[field.discriminator ?? "type"];
+
+      return pricesAmong(field.blocks?.find((block) => block.type === type)?.fields, item, where, named);
+    });
+  }
+  return isObject(value) ? pricesAmong(field?.fields, value, at, name) : [];
 }
 
 /** A version as kit.ts types it, or null when one of its lines has the wrong kind of value. */
@@ -118,7 +157,10 @@ export function checkVariants({ section, block, discriminator, at, name, first, 
       if (isIgnoredField(key, discriminator)) error("variant-field", say(IGNORED, { field: name, number, key }), where);
       else if (!field) error("variant-field", say(NOT_A_FIELD, { field: name, number, key }), where);
       else if (field.type === "number" || /price/i.test(key)) error("variant-price", say(PRICE, { field: name, number, key }), where);
-      else checkValue(field, value, where, `${name} (${block.label}) › ${speak(say(VERSION_STEP, { number }))} › ${field.label}`);
+      else {
+        for (const price of pricesIn(field, value, where, key)) error("variant-price", say(PRICE, { field: name, number, key: price.name }), price.at);
+        checkValue(field, value, where, `${name} (${block.label}) › ${speak(say(VERSION_STEP, { number }))} › ${field.label}`);
+      }
     }
 
     if (Object.hasOwn(item, "hidden") && item.hidden !== true) error("variant-shape", say(HIDDEN_NOT_TRUE, { field: name, number }), [...here, "hidden"]);

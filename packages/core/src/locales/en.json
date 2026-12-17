@@ -10346,7 +10346,7 @@
   },
   "m53z355z": {
     "message": "Version {number} of {field} changes “{key}”, but versions never change numbers or prices. Remove it from the version.",
-    "description": "A problem with an entry, shown in the editor and in Proof. {number} is the place of one version of a section among its other versions, counted from 1; {field} names the section, such as “Sections › 2”. {key} is the name of a field that holds a number or a price.",
+    "description": "A problem with an entry, shown in the editor and in Proof. {number} is the place of one version of a section among its other versions, counted from 1; {field} names the section, such as “Sections › 2”. {key} is the name of a field that holds a number or a price, as written in the page's file, or the names on the way to it joined by ›, with a list's items counted from 1, such as “tiers › 1 › price”.",
     "files": [
       "src/content/validate/variants.ts"
     ]

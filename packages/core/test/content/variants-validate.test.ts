@@ -18,6 +18,9 @@ import { ASTRO } from "./helpers";
 type Json = { [key: string]: JsonValue };
 
 const text = (key: string, label: string, required = false): Field => ({ key, label, type: "string", required, source: "schema" });
+const number = (key: string, label: string): Field => ({ key, label, type: "number", required: false, source: "schema" });
+const object = (key: string, label: string, fields?: Field[]): Field => ({ key, label, type: "object", required: false, source: "schema", ...(fields ? { fields } : {}) });
+const CARD: BlockType = { type: "card", label: "Card", count: 1, fields: [text("title", "Title"), number("rating", "Rating")] };
 const BLOCKS: BlockType[] = [
   {
     type: "hero",
@@ -29,7 +32,20 @@ const BLOCKS: BlockType[] = [
       { key: "cta", label: "Call to action", type: "object", required: false, source: "schema", fields: [text("label", "Label"), { key: "href", label: "Link", type: "url", required: false, source: "schema" }] },
     ],
   },
-  { type: "plan", label: "Plan", count: 1, fields: [text("name", "Name"), text("monthlyPrice", "Monthly price"), { key: "seats", label: "Seats", type: "number", required: false, source: "schema" }] },
+  {
+    type: "plan",
+    label: "Plan",
+    count: 1,
+    fields: [
+      text("name", "Name"),
+      text("monthlyPrice", "Monthly price"),
+      number("seats", "Seats"),
+      object("offer", "Offer", [text("label", "Label"), text("price", "Price"), number("amount", "Amount")]),
+      { key: "tiers", label: "Tiers", type: "list", required: false, source: "schema", of: object("tier", "Tier", [text("name", "Name"), text("price", "Price"), number("seats", "Seats")]) },
+      { key: "cards", label: "Cards", type: "blocks", required: false, source: "schema", discriminator: "type", blocks: [CARD] },
+      object("meta", "Details"),
+    ],
+  },
 ];
 const blocks = (key: string, label: string): Field => ({ key, label, type: "blocks", required: false, source: "schema", discriminator: "type", blocks: BLOCKS });
 
@@ -128,6 +144,26 @@ describe("validating a section's other versions", () => {
       ["error", "variant-price", at(0, "fields", "monthlyPrice")],
     ]);
     expect(issues[0]?.message).toBe("Version 1 of Sections › 2 changes “seats”, but versions never change numbers or prices. Remove it from the version.");
+  });
+
+  it("flags a number field, or a line named for a price, at any depth of a field a version changes, at its own place", () => {
+    const fields = {
+      offer: { label: "First month free", price: "$0", amount: 0 },
+      tiers: [{ name: "Team", price: "Free" }, { name: "Solo", seats: 1 }],
+      cards: [{ type: "card", title: "Rated", rating: 5 }],
+      meta: { listPrice: "$9" },
+    };
+    const issues = issuesOf({ sections: [HERO, { ...PLAN, _variants: [version(PLAN, "teams", fields)] }] });
+
+    expect(rows(issues)).toEqual([
+      ["error", "variant-price", at(0, "fields", "offer", "price")],
+      ["error", "variant-price", at(0, "fields", "offer", "amount")],
+      ["error", "variant-price", at(0, "fields", "tiers", 0, "price")],
+      ["error", "variant-price", at(0, "fields", "tiers", 1, "seats")],
+      ["error", "variant-price", at(0, "fields", "cards", 0, "rating")],
+      ["error", "variant-price", at(0, "fields", "meta", "listPrice")],
+    ]);
+    expect(issues[2]?.message).toBe("Version 1 of Sections › 2 changes “tiers › 1 › price”, but versions never change numbers or prices. Remove it from the version.");
   });
 
   it("checks each other field of a version as the section's own, at its place in the version", () => {
