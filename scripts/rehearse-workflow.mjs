@@ -106,6 +106,21 @@ async function titleNow(page, siteId, path) {
   return answer.body.data.title;
 }
 
+/**
+ * Takes a refusal the step asked for out of what the pages reported: the
+ * answer itself, and the console error Chromium logs for it.
+ * @param {Who} who @param {number} status @param {string} path
+ */
+function refusedAsExpected(who, status, path) {
+  for (let index = problems.length - 1; index >= 0; index -= 1) {
+    const problem = problems[index];
+    const answer = problem.kind === "answer" && problem.text.includes(path) && problem.text.endsWith(` ${status}`);
+    const logged = problem.kind === "console error" && problem.text.includes(`status of ${status}`);
+
+    if (problem.who === who && (answer || logged)) problems.splice(index, 1);
+  }
+}
+
 /** The name a file's row in Proof's list of changes shows, or null while it isn't listed. */
 async function changeRow(page, path) {
   const row = page.locator(`.proof-row__select[data-path="${path}"]`);
@@ -308,6 +323,52 @@ const STEPS = [
       const after = await repo.log();
       check(after.length === before.length && after[0].hash === before[0].hash, `Unschedule made ${after.length - before.length} new versions`);
       return `"${laterTitle}" waits in Proof, and no version was made`;
+    },
+  },
+  {
+    name: "ben-publishes-one-post",
+    async run({ page, siteId, people, repo }) {
+      const ben = page("ben");
+      const ana = page("ana");
+      const api = `/api/sites/${siteId}`;
+      const post = "src/content/blog/secondary-glazing-the-back-sashes.md";
+      const other = "src/content/blog/what-the-thermal-camera-saw.md";
+      const title = "Secondary glazing the back sashes, published on its own";
+      const otherTitle = "What the thermal camera saw, still waiting";
+      const versionOf = (path) => call(ben, "GET", `${api}/entries/version?entry=${encodeURIComponent(path)}`);
+
+      await setTitle(ben, siteId, post, title);
+      const drafted = await call(ben, "PATCH", `${api}/entry?path=${encodeURIComponent(post)}`, { ops: [{ op: "set", path: ["draft"], value: true }] });
+      check(drafted.status === 200 && drafted.body.applied === 1, `Ben marking the post as a draft: ${drafted.status} ${drafted.text.slice(0, 300)}`);
+      await setTitle(ben, siteId, other, otherTitle);
+      const before = await repo.log();
+      const read = await versionOf(post);
+      check(read.status === 200 && JSON.stringify(read.body.files) === JSON.stringify([post]), `the post's version: ${read.status} ${read.text.slice(0, 300)}`);
+
+      const refused = await call(ana, "POST", `${api}/entries/publish`, { entry: post, expect: read.body.version });
+      check(refused.status === 403, `Ana publishing the post: ${refused.status} ${refused.text.slice(0, 300)}`);
+      refusedAsExpected("ana", 403, "/entries/publish");
+
+      const published = await call(ben, "POST", `${api}/entries/publish`, { entry: post, expect: read.body.version });
+      check(published.status === 200 && published.body.ok === true, `Ben publishing the post: ${published.status} ${published.text.slice(0, 300)}`);
+      const log = await repo.log();
+      const newOnes = log.slice(0, log.length - before.length);
+      check(newOnes.length === 1 && newOnes[0].subject === `Publish “${title}”` && newOnes[0].author.includes(people.ben.email), `the site's repository has ${newOnes.length} new versions: ${newOnes.map((commit) => `${commit.subject} (${commit.author})`).join("; ")}`);
+      const live = repo.file(post);
+      check(live.includes(title) && /^draft: false$/m.test(live), `the published post's title and draft lines: ${live.split("\n").filter((line) => /^(title|draft):/.test(line)).join("; ")}`);
+      check(!repo.file(other).includes(otherTitle), `the other post went live with it`);
+      const waiting = (await call(ben, "GET", `${api}/changes`)).body.files.map((file) => file.path);
+      check(waiting.includes(other), `the other post no longer waits in Proof: ${waiting.join(", ")}`);
+
+      // A version nobody looked at is refused, and changes nothing.
+      const stale = await versionOf(other);
+      await setTitle(ben, siteId, other, `${otherTitle}, edited again`);
+      const conflict = await call(ben, "POST", `${api}/entries/publish`, { entry: other, expect: stale.body.version });
+      check(conflict.status === 409, `Ben publishing a version he didn't see: ${conflict.status} ${conflict.text.slice(0, 300)}`);
+      refusedAsExpected("ben", 409, "/entries/publish");
+      const after = await repo.log();
+      check(after.length === log.length, `the refused publish made ${after.length - log.length} versions`);
+      return `${newOnes[0].hash.slice(0, 7)} put "${title}" live on its own, Ana was refused with 403, and a version Ben didn't see with 409`;
     },
   },
 ];
