@@ -36,6 +36,14 @@ entry says how.
   `_key` and `_variants` and parses each version with the section's own
   schema, and `personalizable` only accepts them. The guide is
   "Personalized sections" in the docs.
+- The astro-starter, astro-saas and astro-blog starters render the other
+  versions of a section. Their content schema reads `_key` and `_variants`
+  with `personalized()`, their section loop renders each section through
+  `<Variants>`, and the root of each section it renders carries
+  `data-galley-section`: the section's `_key`, or empty when it has none. The
+  loop tells `<Variants>` which section types draw a form, so a section with a
+  form left to its default keeps the forms script outside its versions. The
+  "Personalized sections" guide writes the attribute the same way.
 
 ### Changed
 
