@@ -2,6 +2,7 @@
 import type { MessageValue } from "../messages/said";
 
 export interface MessageValues {
+  "0m3h6f2g": {};
   "1rd5bzqa": { field: MessageValue; value: MessageValue };
   "32cq7wy0": { file: MessageValue; time: MessageValue };
   "7evkkn2a": {};

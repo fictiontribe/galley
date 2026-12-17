@@ -30,7 +30,7 @@ import { adoptReleases, bytesOf } from "./upgrade";
 import { setupScheduleWorkflow } from "./workflow";
 import { english, say, type Said } from "../messages/said";
 import { inSharedLanguage, speak } from "../messages/language";
-import { asWentLive, changedSince, entryReleaseFiles, idOf, needsDirectPublish, pendingPost, publishMessage, sha256Of, usesScheduledDeletion } from "../workflow/publish-entry";
+import { asWentLive, changedSince, entryReleaseFiles, idOf, linkedNotLive, needsDirectPublish, onlyLinkedTogether, pendingPost, publishMessage, sha256Of, usesScheduledDeletion } from "../workflow/publish-entry";
 import { parseEntryKey } from "../workflow/types";
 
 /**
@@ -394,7 +394,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
 
       if (!files) return settle(site.id, schedule.id, claim, { state: "failed", failedStep: "publish", error: speak(CANT_RUN) });
       result = await site.publishVersion({
-        files: schedule.entry ? await entryReleaseFiles(site, schedule.entry, files) : files,
+        files: schedule.entry ? await entryReleaseFiles(site, schedule.entry, files, schedule.together) : files,
         message: schedule.message,
         author: schedule.author,
         release: schedule.id,
@@ -490,46 +490,71 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       const checkedTime = normalizeFutureSchedule(input.scheduledAt, now());
 
       if (!checkedTime.ok) throw new GalleyError("invalid", checkedTime.message);
-      const entry = parseEntryKey(input.entry);
+      // The post, then the new posts it links to that go live with it.
+      const wanted = [{ entry: input.entry, expect: input.expect }, ...(input.together ?? [])].map((item) => ({ entry: parseEntryKey(item.entry), expect: item.expect }));
+      const keys = wanted.map((item) => item.entry);
 
-      if (entry === null) throw nothingSelected();
+      if (keys.some((key) => key === null) || new Set(keys).size !== keys.length) throw nothingSelected();
       await ready(site);
       const model = await site.model();
 
       // A pull request has no time of its own to go live: it goes live when someone merges it.
       if (model.publish.mode === "pull-request") throw needsDirectPublish();
-      const post = await inSharedLanguage(() => pendingPost(site, entry));
+      const posts = await inSharedLanguage(() => Promise.all(wanted.map((item) => pendingPost(site, item.entry!))));
 
-      // Its release would go live without a file another release holds.
-      const deletion = post.held.find((file) => file.deleted);
+      if (wanted.length > 1) {
+        const linked = new Set<string>(await linkedNotLive(site, wanted[0]!.entry!));
 
-      if (deletion) throw usesScheduledDeletion(deletion);
-      if (post.held[0]) throw new GalleyError("conflict", alreadyScheduled(post.held[0].path, post.held[0]));
+        if (wanted.slice(1).some((item) => !linked.has(item.entry!))) throw onlyLinkedTogether();
+      }
 
-      guardVersionPaths(post.paths, model.writable);
+      for (const post of posts) {
+        // Its release would go live without a file another release holds.
+        const deletion = post.held.find((file) => file.deleted);
+
+        if (deletion) throw usesScheduledDeletion(deletion);
+        if (post.held[0]) throw new GalleyError("conflict", alreadyScheduled(post.held[0].path, post.held[0]));
+      }
+      const paths = [...new Set(posts.flatMap((post) => post.paths))];
+
+      guardVersionPaths(paths, model.writable);
       const author = await versionAuthor(site, options.settings);
       const caller = currentCaller();
       const id = `sched-${randomUUID().slice(0, 8)}`;
 
-      return releasesOf(site).seal(post.paths, async (sealed) => {
-        if (idOf(sealed) !== input.expect) throw await changedSince(site, input.expect, sealed);
-        return change(site.id, id, (_, all) => {
-          const [file, ...media] = sealed;
+      return releasesOf(site).seal(paths, async (sealed) => {
+        const byPath = new Map(sealed.map((file) => [file.path, file]));
+        // Each post's own file first, then the new media its text uses: the files its version is of.
+        const filesOf = (post: (typeof posts)[number]) => post.paths.flatMap((path) => byPath.get(path) ?? []);
 
-          if (!file || file.sealed === file.base) throw nothingSelected();
+        for (const [index, post] of posts.entries()) {
+          const expect = wanted[index]!.expect;
+
+          if (idOf(filesOf(post)) !== expect) throw await changedSince(site, expect, filesOf(post));
+        }
+        return change(site.id, id, (_, all) => {
+          const own = posts.map((post) => byPath.get(post.paths[0]!));
+
+          if (own.some((file) => !file || file.sealed === file.base)) throw nothingSelected();
+          const entryOf = (post: (typeof posts)[number], index: number) => {
+            const [, ...media] = filesOf(post);
+
+            return { path: post.paths[0]!, version: wanted[index]!.expect, media: media.flatMap((item) => (item.bytes ? [{ path: item.path, sha256: sha256Of(item.bytes) }] : [])) };
+          };
           const release: ScheduledRelease = {
             id,
             siteId: site.id,
             createdAt: now().toISOString(),
             scheduledAt: checkedTime.iso,
             ...(input.timezone?.trim() ? { timezone: input.timezone.trim() } : {}),
-            message: input.message?.trim() || publishMessage(post.title),
+            message: input.message?.trim() || publishMessage(posts.map((post) => post.title).join("”, “")),
             author,
             ...(caller?.accountId ? { createdByAccountId: caller.accountId } : {}),
             deployAfterPublish: input.deployAfterPublish ?? Boolean(model.deploy?.autoDeploy ?? model.deploy),
             state: "scheduled",
-            files: [snapshotOf(file, post.summary)],
-            entry: { path: entry, version: input.expect, media: media.flatMap((item) => (item.bytes ? [{ path: item.path, sha256: sha256Of(item.bytes) }] : [])) },
+            files: posts.map((post, index) => snapshotOf(own[index]!, post.summary)),
+            entry: entryOf(posts[0]!, 0),
+            ...(posts.length > 1 ? { together: posts.slice(1).map((post, index) => entryOf(post, index + 1)) } : {}),
           };
           const refusal = holdRefusal(release, all, claimStands);
 

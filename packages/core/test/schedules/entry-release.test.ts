@@ -200,6 +200,57 @@ describe("scheduling one post", () => {
   });
 });
 
+describe("scheduling a post with the new posts it links to", () => {
+  const ANA = "src/content/authors/ana-ruiz.md";
+  const byAna = (body: string, draft = true) => post(body, draft).replace("author: tomas-reyes", "author: ana-ruiz");
+  const ana = "---\nname: Ana Ruiz\nrole: Architect\nphoto: /images/team/tomas-reyes.webp\nbio: Ana writes about barns.\n---\n";
+
+  it("keeps the new author with the release and puts both posts live in one version when it fires", async () => {
+    const { root, home, site, git, write } = await makeSite();
+
+    write(ROOF, byAna("As scheduled."));
+    write(IMAGE, Buffer.from("a png, more or less"));
+    write(ANA, ana);
+    const schedules = createScheduleService({ home, now: () => new Date(DAY) });
+    const release = await schedules.createEntry(site, {
+      entry: ROOF,
+      expect: (await readEntryVersion(site, key(ROOF))).id,
+      together: [{ entry: ANA, expect: (await readEntryVersion(site, key(ANA))).id }],
+      scheduledAt: LATER,
+    });
+
+    expect(release).toMatchObject({ message: "Publish “A new roof for an old barn”, “Ana Ruiz”", entry: { path: ROOF, media: [{ path: IMAGE }] }, together: [{ path: ANA, media: [] }] });
+    expect(release.files.map((file) => file.path)).toEqual([ROOF, ANA]);
+    write(ROOF, byAna("Edited after it was scheduled."));
+    // Read back from the saved list, as a process started later reads it.
+    const [ran] = await createScheduleService({ home, now: () => new Date(LATER) }).runDueForSite(site, new Date("2026-12-02T09:01:00.000Z"));
+
+    expect(ran).toMatchObject({ id: release.id, state: "published" });
+    expect(git("show", "--name-only", "--format=", "HEAD").split("\n").sort()).toEqual([IMAGE, ANA, ROOF].sort());
+    expect(git("show", `HEAD:${ROOF}`)).toBe(byAna("As scheduled.", false).trimEnd());
+    expect(readFileSync(join(root, ROOF), "utf8")).toBe(byAna("Edited after it was scheduled."));
+  });
+
+  it("refuses a post this one doesn't link to, or one that is live, and saves nothing", async () => {
+    const { root, home, site, write } = await makeSite();
+
+    write(ROOF, byAna("As scheduled."));
+    write(IMAGE, Buffer.from("a png, more or less"));
+    write(ANA, ana);
+    write("src/content/authors/tomas-reyes.md", readFileSync(join(root, "src/content/authors/tomas-reyes.md"), "utf8").replace("Architect, conservation", "Architect"));
+    write("src/content/authors/lena-park.md", ana.replace("Ana Ruiz", "Lena Park"));
+    const schedules = createScheduleService({ home, now: () => new Date(DAY) });
+    const version = (await readEntryVersion(site, key(ROOF))).id;
+
+    for (const other of ["src/content/authors/tomas-reyes.md", "src/content/authors/lena-park.md"]) {
+      await expect(
+        schedules.createEntry(site, { entry: ROOF, expect: version, together: [{ entry: ANA, expect: (await readEntryVersion(site, key(ANA))).id }, { entry: other, expect: (await readEntryVersion(site, key(other))).id }], scheduledAt: LATER })
+      ).rejects.toMatchObject({ code: "invalid", message: "Only posts this one links to that aren't live yet can go live with it." });
+    }
+    expect(await schedules.list(site)).toEqual([]);
+  });
+});
+
 describe("deleting an entry while scheduled releases take its links away", () => {
   it("refuses while live posts link to it until their scheduled deletions go live, naming them and that time", async () => {
     const { root, home, site, git } = await makeSite();

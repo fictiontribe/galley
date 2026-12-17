@@ -1,4 +1,11 @@
 {
+  "0m3h6f2g": {
+    "message": "Only posts this one links to that aren't live yet can go live with it.",
+    "description": "Publishing or scheduling posts together was refused because one of them isn't a post this one links to that isn't live yet.",
+    "files": [
+      "src/workflow/publish-entry.ts"
+    ]
+  },
   "1rd5bzqa": {
     "message": "This post's {field} field says “{value}”. Set it to true or false, then publish.",
     "description": "Publishing one post was refused because its draft field holds something other than true or false, which the site's build would refuse. {field} is the field's name, such as draft; {value} what it says, such as yes.",

@@ -63,13 +63,14 @@ import type { ScheduledRelease } from "./types";
 const SAFE_SITE_ID = /^[A-Za-z0-9_-]{1,128}$/;
 /**
  * Version 1 kept no file ids, and took a scheduled file out of the working
- * copy until its time. Version 2 had no release of one post (`entry`). An
- * app that reads version 2 drops that field, and would put such a release
- * live as a plain one, so lists are saved as version 3, which it refuses. A
- * version 2 list is read as it is, and saved as version 3 at its next change.
+ * copy until its time. Version 2 had no release of one post (`entry`, with
+ * the posts that go live `together` with it). An app that reads version 2
+ * drops those fields, and would put such a release live as a plain one, so
+ * lists are saved as version 3, which it refuses. A version 2 list is read
+ * as it is, and saved as version 3 at its next change.
  */
 const VERSION = 3;
-/** The version before this one, whose releases are this version's without `entry`. */
+/** The version before this one, whose releases are this version's without `entry` and `together`. */
 const PLAIN = 2;
 /** The version that moved the list out of the old place, named in the note left there. */
 const MOVED_IN = "0.5.4";
@@ -80,6 +81,7 @@ const EARLIER_PUBLISH_MS = 15 * 60_000;
 /** What an earlier version names the temp file it saves a site's list through: `.<siteId>-<uuid>.tmp`. */
 const EARLIER_TEMP = /^\.(.+)-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.tmp$/;
 
+const entryOfRelease = z.object({ path: z.string(), version: z.string(), media: z.array(z.object({ path: z.string(), sha256: z.string() })) });
 const releaseFields = {
   id: z.string(),
   siteId: z.string(),
@@ -104,7 +106,8 @@ const releaseFields = {
       outOfProof: z.literal(true).optional(),
     })
   ),
-  entry: z.object({ path: z.string(), version: z.string(), media: z.array(z.object({ path: z.string(), sha256: z.string() })) }).optional(),
+  entry: entryOfRelease.optional(),
+  together: z.array(entryOfRelease).optional(),
   publishedAt: z.string().optional(),
   commit: z.string().optional(),
   pullRequestUrl: z.string().optional(),
