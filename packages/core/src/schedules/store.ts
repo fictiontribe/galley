@@ -36,7 +36,8 @@
  * Reads take up nothing and leave what earlier versions left as it is (the
  * lock makes the site's state folder, and a damaged list is set aside, as on
  * any call). `list` and `get` also show the releases of a list still in the
- * old place or moved aside, and this list wins for a release in both. What
+ * old place or moved aside. For a release in both, this list's record wins,
+ * unless it is still waiting where the other went further (`further`). What
  * the releases hold (`holds`) is read from this list alone, without the lock:
  * a write replaces the file whole, so a reader sees the one before or the one
  * after. It is read again only once the file has changed.
@@ -125,10 +126,11 @@ interface Held extends SitePaths {
   hold: Hold;
 }
 
-/** What `adopt` took up: the releases it added to the list, and the ids of those this list had already, whose record here was kept. */
+/** What `adopt` took up: the releases it added to the list, the ids of those this list had already whose record here was kept, and of those whose record here it replaced. */
 export interface Adopted {
   added: ScheduledRelease[];
   kept: string[];
+  replaced: string[];
 }
 
 export interface ScheduleStoreOptions {
@@ -166,7 +168,8 @@ export interface ScheduleStore {
    * changed since, so it decides only those `unlisted` still finds missing. Throws, leaving the
    * rest to the next call, when a list can't be read or saved; one moved
    * aside that isn't a list is set aside as
-   * `<siteId>.json.unreadable-<time>-<random>`, once.
+   * `<siteId>.json.unreadable-<time>-<random>`, once. A release in this
+   * list too is taken up only where it went further there (`further`).
    */
   adopt(siteId: string, decide: (earlier: ScheduledRelease[], save: (decided: ScheduledRelease[]) => Promise<Adopted>, unlisted: (releases: readonly ScheduledRelease[]) => Promise<ScheduledRelease[]>) => Promise<Adopted>): Promise<Adopted>;
   /** The site's scheduled and publishing releases, without their bytes. Read without the lock; throws the store's own sentence when the file can't be read. */
@@ -218,13 +221,30 @@ function ordered(releases: readonly ScheduledRelease[]): ScheduledRelease[] {
   return [...releases].sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt));
 }
 
-/** `current`, with each release of `earlier` (oldest list first, a later list's record winning) that it has none of. */
+/**
+ * Whether an earlier version's record of a release wins over this list's
+ * (none, when this list has none): only when this list's is still waiting
+ * and the other went live, is going live, or failed after its publish.
+ * Otherwise, a cancel included, this list's record is the later word.
+ */
+function further(theirs: ScheduledRelease, ours: ScheduledRelease | undefined): boolean {
+  if (!ours) return true;
+  return ours.state === "scheduled" && (theirs.state === "publishing" || theirs.state === "published" || (theirs.state === "failed" && theirs.commit !== undefined));
+}
+
+/** `current`, with each release of `earlier` (oldest list first, a later list's record winning) that it has none of, or that went further there. */
 function merged(current: readonly ScheduledRelease[], earlier: readonly Stored[]): ScheduledRelease[] {
   const theirs = new Map<string, ScheduledRelease>();
 
   for (const list of earlier) for (const release of list.releases) theirs.set(release.id, release);
-  for (const release of current) theirs.delete(release.id);
-  return ordered([...current, ...theirs.values()]);
+  const shown = current.map((release) => {
+    const other = theirs.get(release.id);
+
+    theirs.delete(release.id);
+    return other && further(other, release) ? other : release;
+  });
+
+  return ordered([...shown, ...theirs.values()]);
 }
 
 /** Said when an earlier version may still be taking a release live from the list in the old place. */
@@ -552,35 +572,36 @@ export function createScheduleStore(home?: string, options: ScheduleStoreOptions
     async adopt(siteId, decide) {
       const paths = pathsOf(siteId);
 
-      if (!paths) return { added: [], kept: [] };
+      if (!paths) return { added: [], kept: [], replaced: [] };
       const { moved, current } = await locked(siteId, async (at) => (at ? moveAside(at, siteId) : { moved: [], current: [] }));
 
-      if (moved.length === 0) return { added: [], kept: [] };
+      if (moved.length === 0) return { added: [], kept: [], replaced: [] };
       const theirs = new Map<string, { release: ScheduledRelease; upgraded: boolean }>();
 
       for (const { stored } of moved) for (const release of stored.releases) theirs.set(release.id, { release, upgraded: stored.version === VERSION });
-      const have = new Set(current.map((release) => release.id));
-      const waiting = [...theirs.values()].filter(({ release }) => !have.has(release.id));
+      const have = new Map(current.map((release) => [release.id, release]));
+      const waiting = [...theirs.values()].filter(({ release }) => further(release, have.get(release.id)));
       const earlier = waiting.filter((item) => !item.upgraded).map((item) => item.release);
       const save = (decided: ScheduledRelease[]) =>
         locked(siteId, async (at) => {
-          if (!at) return { added: [], kept: [] };
+          if (!at) return { added: [], kept: [], replaced: [] };
           const list = await readList(at);
-          const listed = new Set(list.map((release) => release.id));
-          const added = [...waiting.filter((item) => item.upgraded).map((item) => item.release), ...decided].filter((release) => !listed.has(release.id));
+          const listed = new Map(list.map((release) => [release.id, release]));
+          const added = [...waiting.filter((item) => item.upgraded).map((item) => item.release), ...decided].filter((release) => further(release, listed.get(release.id)));
+          const taken = new Set(added.map((release) => release.id));
 
-          if (added.length > 0) await writeList(at, [...list, ...added]);
+          if (added.length > 0) await writeList(at, [...list.filter((release) => !taken.has(release.id)), ...added]);
           for (const { file } of moved) await rm(file, { force: true });
           await closeOldPlace(at, siteId);
-          return { added, kept: [...theirs.keys()].filter((id) => listed.has(id)) };
+          return { added, kept: [...theirs.keys()].filter((id) => listed.has(id) && !taken.has(id)), replaced: [...taken].filter((id) => listed.has(id)) };
         });
 
-      /** Those of `releases` this list has none of now, read under the lock. */
+      /** Those of `releases` this list has none of now, or that went further there (`further`), read under the lock. */
       const unlisted = (releases: readonly ScheduledRelease[]) =>
         locked(siteId, async (at) => {
-          const listed = new Set((at ? await readList(at) : []).map((release) => release.id));
+          const listed = new Map((at ? await readList(at) : []).map((release) => [release.id, release]));
 
-          return releases.filter((release) => !listed.has(release.id));
+          return releases.filter((release) => further(release, listed.get(release.id)));
         });
 
       return earlier.length > 0 ? decide(earlier, save, unlisted) : save([]);

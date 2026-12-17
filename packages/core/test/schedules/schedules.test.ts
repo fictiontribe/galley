@@ -2482,6 +2482,33 @@ describe("releases an earlier version saved", () => {
       }
     });
 
+    it("takes an earlier version's record of a release that went live there, over this list's scheduled one", async () => {
+      const { root, home, site: open, events, original } = await site();
+
+      try {
+        const updated: string[] = [];
+        const schedules = createScheduleService({ home, events, now: clock });
+        const scheduled = `${original(about)}\nScheduled copy.\n`;
+
+        events.subscribe((event) => {
+          if (event.type === "schedules.updated") updated.push(`${event.releaseId} ${event.state}`);
+        });
+        writeFileSync(join(root, about), scheduled, "utf8");
+        const ours = await schedules.create(open, { paths: [about], scheduledAt: "2026-12-02T12:00:00.000Z" });
+
+        // Someone removed the folder, and an earlier version saved a list there in which the same release went live.
+        rmSync(oldIn(home), { recursive: true });
+        saveEarlier(home, [earlier(ours.id, ours.scheduledAt, [[about, scheduled]], { state: "published", commit: "0123456789abcdef0123456789abcdef01234567", publishedAt: "2026-12-01T11:50:00.000Z" })]);
+        updated.length = 0;
+        expect(await schedules.runDueForSite(open)).toEqual([]);
+        expect(storedIn(listIn(home)).schedules).toMatchObject([{ id: ours.id, state: "published", commit: "0123456789abcdef0123456789abcdef01234567" }]);
+        expect(updated).toEqual([`${ours.id} published`]);
+        expect((await open.changes()).held ?? []).toEqual([]);
+      } finally {
+        await open.dispose();
+      }
+    });
+
     it("puts back nothing a take-up beside it took up first, even once it was unscheduled and discarded", async () => {
       const { root, home, site: open, events, original } = await site();
 

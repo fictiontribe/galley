@@ -177,6 +177,55 @@ describe("taking up what an earlier version left", () => {
     expect(readdirSync(join(old, "site-a.json"))).toEqual(["README.txt"]);
   });
 
+  it("takes an earlier record of a release that went further than this list's scheduled one, and keeps this list's in every other case", async () => {
+    const { home: root, old } = home();
+    const file = join(old, "site-a.json");
+    const store = createScheduleStore(root);
+    const ours: Array<[string, ScheduledRelease["state"]]> = [
+      ["sched-published", "scheduled"],
+      ["sched-deploy", "scheduled"],
+      ["sched-going", "scheduled"],
+      ["sched-failed", "scheduled"],
+      ["sched-cancelled", "cancelled"],
+    ];
+
+    for (const [id, state] of ours) await store.update("site-a", id, () => ({ ...release(id), state, message: "Ours" }));
+    writeFileSync(
+      file,
+      JSON.stringify({
+        version: 1,
+        schedules: [
+          { ...release("sched-published"), state: "published", commit: "0123456", message: "Theirs" },
+          { ...release("sched-deploy"), state: "failed", failedStep: "deploy", commit: "89abcde", message: "Theirs" },
+          { ...release("sched-going"), state: "publishing", message: "Theirs" },
+          { ...release("sched-failed"), state: "failed", error: "Not this time.", message: "Theirs" },
+          { ...release("sched-cancelled"), state: "publishing", message: "Theirs" },
+        ],
+      })
+    );
+    // Saved long enough ago that no earlier version is still taking a release live from it.
+    const then = new Date(Date.now() - 60 * 60_000);
+
+    utimesSync(file, then, then);
+    const states = (releases: readonly ScheduledRelease[]) => releases.map((item) => [item.id, item.state, item.message]);
+
+    expect(states(await store.list("site-a"))).toEqual([
+      ["sched-published", "published", "Theirs"],
+      ["sched-deploy", "failed", "Theirs"],
+      ["sched-going", "publishing", "Theirs"],
+      ["sched-failed", "scheduled", "Ours"],
+      ["sched-cancelled", "cancelled", "Ours"],
+    ]);
+    expect(await store.adopt("site-a", decide)).toMatchObject({ kept: ["sched-failed", "sched-cancelled"], replaced: ["sched-published", "sched-deploy", "sched-going"] });
+    expect(states(await store.list("site-a"))).toEqual([
+      ["sched-failed", "scheduled", "Ours"],
+      ["sched-cancelled", "cancelled", "Ours"],
+      ["sched-published", "published", "Decided"],
+      ["sched-deploy", "failed", "Decided"],
+      ["sched-going", "publishing", "Decided"],
+    ]);
+  });
+
   it("sets a list moved aside that isn't one aside for good, refuses once, then goes on", async () => {
     const { home: root, dir, old } = home();
     const damaged = "{ half a list";
@@ -188,7 +237,7 @@ describe("taking up what an earlier version left", () => {
     const unreadable = readdirSync(old).filter((name) => name.startsWith("site-a.json.unreadable-"));
 
     expect(unreadable.map((name) => readFileSync(join(old, name), "utf8"))).toEqual([damaged]);
-    expect(await store.adopt("site-a", decide)).toEqual({ added: [], kept: [] });
+    expect(await store.adopt("site-a", decide)).toEqual({ added: [], kept: [], replaced: [] });
     expect(readdirSync(old).sort()).toEqual(["site-a.json", ...unreadable]);
     expect(readdirSync(join(old, "site-a.json"))).toEqual(["README.txt"]);
     expect(existsSync(join(dir, "releases.json"))).toBe(false);
