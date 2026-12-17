@@ -32,6 +32,10 @@ const KEEPS_KEY = "A section keeps its _key, so a site can keep finding it. Add 
 const BAD_KEY = "A section's _key has to be text that isn't empty, such as k7mq2xab.";
 const FEATURE_VARIANTS = [{ audience: "new", fields: { heading: "Start here" }, writtenAgainst: "def456" }];
 const pageOf = (sections: Json[]) => `---\n${stringify({ title: "Home", sections })}---\n\nBody.\n`;
+/** Two columns without a _key, each with a card keyed the same and versions of its own. */
+const CARD_ONE = { type: "card", _key: "kchild01", label: "One", _variants: VARIANTS };
+const CARD_TWO = { type: "card", _key: "kchild01", label: "Two", _variants: FEATURE_VARIANTS };
+const COLUMNS = pageOf([{ type: "columns", items: [CARD_ONE] }, { type: "columns", items: [CARD_TWO] }]);
 
 const PAGE = [
   "---",
@@ -278,6 +282,49 @@ describe("updateEntry and section keys", () => {
 
     expect(moved.refused).toEqual([]);
     expect(moved.sections[1]!.items).toEqual([{ ...card, label: "Uno" }]);
+  });
+
+  it("refuses a set that drops one card's versions when another card shares its _key under a parent without one", async () => {
+    const { edit, text } = await siteWith(COLUMNS);
+    const nulled: EditOp = { op: "set", path: ["sections", 1, "items", 0], value: { type: "card", _key: "kchild01", label: "Deux", _variants: null } };
+
+    expect((await edit([nulled])).refused).toEqual([{ index: 0, op: nulled, ...DROPPED }]);
+    expect(text()).toBe(COLUMNS);
+    const inserted = await edit([{ op: "insert", path: ["sections"], index: 0, value: { type: "faq", heading: "First" } }]);
+
+    expect(inserted.refused).toEqual([]);
+    expect(inserted.sections.slice(1)).toEqual([{ type: "columns", items: [CARD_ONE] }, { type: "columns", items: [CARD_TWO] }]);
+  });
+
+  it("carries a card's versions onto its list rewritten without them, though another card shares its _key", async () => {
+    const { edit } = await siteWith(COLUMNS);
+    const result = await edit([{ op: "set", path: ["sections", 1, "items"], value: [{ type: "card", _key: "kchild01", label: "Deux" }] }]);
+
+    expect(result.refused).toEqual([]);
+    expect(result.sections).toEqual([{ type: "columns", items: [CARD_ONE] }, { type: "columns", items: [{ ...CARD_TWO, label: "Deux" }] }]);
+  });
+
+  it("keeps a card's versions under a shared _key when the batch also edits the other card's versions", async () => {
+    const { edit } = await siteWith(COLUMNS);
+    const result = await edit([
+      { op: "set", path: ["sections", 1, "items"], value: [{ type: "card", _key: "kchild01", label: "Deux" }] },
+      { op: "set", path: ["sections", 0, "items", 0, "_variants", 0, "fields", "heading"], value: "Good to see you" },
+    ]);
+
+    expect(result.refused).toEqual([]);
+    expect(result.sections).toEqual([
+      { type: "columns", items: [{ ...CARD_ONE, _variants: [{ ...VARIANTS[0]!, fields: { heading: "Good to see you" } }] }] },
+      { type: "columns", items: [{ ...CARD_TWO, label: "Deux" }] },
+    ]);
+  });
+
+  it("refuses a set that drops a card's versions when the batch also inserts a copy of it", async () => {
+    const { edit } = await siteWith(COLUMNS);
+    const nulled: EditOp = { op: "set", path: ["sections", 0, "items", 0], value: { type: "card", _key: "kchild01", label: "Uno", _variants: null } };
+    const result = await edit([{ op: "insert", path: ["sections"], index: 2, value: { type: "columns", items: [CARD_ONE] } }, nulled]);
+
+    expect(result.refused).toEqual([{ index: 1, op: nulled, ...DROPPED }]);
+    expect(result.sections).toEqual([{ type: "columns", items: [CARD_ONE] }, { type: "columns", items: [CARD_TWO] }, { type: "columns", items: [CARD_ONE] }]);
   });
 
   it("lets a batch drop versions it removes or unsets on purpose", async () => {
