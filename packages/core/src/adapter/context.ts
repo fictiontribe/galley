@@ -12,7 +12,7 @@ import type { Collection, JsonValue } from "../types";
 import { discoverDataCollections, discoverMarkdownCollections } from "../content/detect/generic";
 import { calleeName, parseProgram, propOf, resolve, type Expr, type Program } from "../content/detect/js/parse";
 import { routeOwner, scanRoutes, urlPatternFromRoutes } from "../content/detect/routes";
-import { objectFields } from "../content/detect/zod";
+import { objectFields, zodScope } from "../content/detect/zod";
 import { formatForPath, parseJsonText, parseTomlText, parseYamlText } from "../content/document/parse";
 import { IGNORED_DIRS } from "../content/entries/files";
 import { isObject } from "../content/util/json";
@@ -139,11 +139,6 @@ export function toParsedModule(program: Program): ParsedModule {
 
 export function parseModule(source: string): ParsedModule {
   return toParsedModule(parseProgram(source));
-}
-
-/** The underlying scope, for the engine's zod reader (which only reads it). */
-function scopeOf(module: ParsedModule): Map<string, Expr> {
-  return module.scope as Map<string, Expr>;
 }
 
 // ─────────────────────────────────────────────────────────── the context
@@ -393,7 +388,7 @@ export function createAdapterContext(shared: ContextShared, sink: string[]): Ada
 
       return program ? toParsedModule(program) : null;
     },
-    fieldsFromZod: (expr, module) => objectFields(expr, scopeOf(module)),
+    fieldsFromZod: (expr, module) => objectFields(expr, zodScope(module)),
     fileRoutes: (pagesDir, options = {}) => scanRoutes(root, confine(pagesDir) || ".", options.extensions),
     urlPatternFromRoutes,
     routeOwner,
