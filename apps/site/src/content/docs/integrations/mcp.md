@@ -737,12 +737,12 @@ Show exactly which lines of one file changed since the last publish, as a unifie
 
 *destructive, idempotent*
 
-Throw away pending changes, putting files back the way they were at the last publish (new files are removed). Name the files with paths, or pass all: true to discard everything. This can't be undone, and it also throws away changes the person made themselves in those files — only do it when they asked.
+Throw away pending changes, putting files back the way they were at the last publish (new files are removed). Name the files with paths, or pass all: true to discard every pending change that isn't a page's or a post's: data files, settings, and new images no waiting page or post uses. A page's or post's changes, perhaps someone else's, are discarded only by naming its file. This can't be undone. It also throws away changes the person made themselves in those files, so only do it when they asked.
 
 | Argument | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `paths` | list of string | no | The files to put back, as get_changes lists them. |
-| `all` | boolean | no | Discard every pending change. |
+| `all` | boolean | no | Discard every pending change that isn't a page's or a post's. |
 
 ### Publish
 

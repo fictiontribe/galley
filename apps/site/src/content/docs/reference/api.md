@@ -202,7 +202,7 @@ Addresses outside `/api` have their own rules: `/mcp` (the [MCP endpoint](/docs/
 | `GET /api/sites/:siteId/changes` | Everything pending, per file, with field-level changes ([example](/docs/concepts/working-tree/#what-a-change-looks-like)). | — | `ChangeSet` | Any signed-in person |
 | `GET /api/sites/:siteId/pending` | Everything pending, split by post: each post's own file and the new media its text uses, and the rest, which is what Proof shows and its Publish puts live. | — | `PendingResponse` | Any signed-in person |
 | `GET /api/sites/:siteId/diff` | One file's before and after, with hunks. | `?path` | `FileDiff` | Any signed-in person |
-| `POST /api/sites/:siteId/discard` | Discard these files' changes, or everything pending. | `{ paths? }` | `ChangeSet` | Any signed-in person |
+| `POST /api/sites/:siteId/discard` | Discard these files' changes. With no `paths`, everything pending that isn't a post's, the same as Proof's Discard all. A post's own file is discarded only by naming it. | `{ paths? }` | `ChangeSet` | Any signed-in person |
 | `POST /api/sites/:siteId/publish` | Publish: commit (and push), or a branch and pull request ([Publishing](/docs/configuration/publishing/)). With no `paths` it puts live everything pending that isn't a post's; a post's own file is refused, since posts publish from their own page. | `PublishRequest` | `PublishResult` | Editors and owners |
 | `GET /api/sites/:siteId/history` | Published versions, newest first. | `?limit?` | `{ items }` | Any signed-in person |
 | `POST /api/sites/:siteId/revert` | Undo a publish with a new version that reverses it. | `{ commit }` | `PublishResult` | Editors and owners |

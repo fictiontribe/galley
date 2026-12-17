@@ -374,6 +374,35 @@ describe("prompt → proof → publish, end to end", () => {
     }
   });
 
+  it("discard_changes with all: true leaves pages and posts waiting, which go only when named", async () => {
+    const root = makeSite("split-discard");
+    const about = "src/content/pages/about.md";
+    const roof = "public/images/new-roof.png";
+
+    writeFileSync(join(root, "public/robots.txt"), "User-agent: *\n");
+    writeFileSync(join(root, roof), "png");
+    writeFileSync(join(root, about), `${readFileSync(join(root, about), "utf8")}\n![The new roof](/images/new-roof.png)\n`);
+    const split = await openEngine(root);
+
+    try {
+      const { client, close } = await connect(split);
+      const all = await callTool(client, "discard_changes", { all: true });
+      const waiting = async () => (await split.site.changes()).files.map((file) => file.path).sort();
+
+      expect(all.text).toBe("Discarded the changes to 1 file. 2 files still have pending changes.");
+      expect(await waiting()).toEqual([roof, about].sort());
+      const again = await callTool(client, "discard_changes", { all: true });
+
+      expect(again.isError).toBe(true);
+      expect(again.text).toBe("Only pages and posts are waiting. Discard one by naming its file in paths.");
+      expect((await callTool(client, "discard_changes", { paths: [about, roof] })).isError).toBe(false);
+      expect(await waiting()).toEqual([]);
+      await close();
+    } finally {
+      await split.site.dispose();
+    }
+  });
+
   it("publish_post and schedule_post take along the new author a post names, in together", async () => {
     const root = makeSite("together");
     const author = (name: string) => `---\nname: ${name}\nrole: Guest writer\nbio: ${name} writes about barns.\n---\n`;

@@ -340,7 +340,7 @@ describe("steps 2–4: plan, bring it over, report", () => {
     expect(stopped.body.pages.map((p) => p.state)).toEqual(["done", "done"]);
   });
 
-  it("says where what it brought stands: waiting, then published or discarded in Proof", { timeout: 60_000 }, async () => {
+  it("says where what it brought stands: waiting, then published or discarded", { timeout: 60_000 }, async () => {
     const report = async () => (await api<{ report: NonNullable<ImportRunStatus["report"]> }>("GET", `/api/sites/${site.id}/import/report`)).body.report;
     const before = await report();
     const written = before.entries.filter((entry) => entry.action !== "unchanged").map((entry) => entry.path);
@@ -351,7 +351,8 @@ describe("steps 2–4: plan, bring it over, report", () => {
     const published = await api<{ ok: boolean }>("POST", `/api/sites/${site.id}/entries/publish`, { entry: written[0], expect: version.body.version, message: "One post" });
 
     expect(published.body.ok).toBe(true);
-    await api("POST", `/api/sites/${site.id}/discard`, {});
+    // Posts are discarded by naming them: with none named, discard leaves them waiting.
+    await api("POST", `/api/sites/${site.id}/discard`, { paths: written.slice(1) });
     expect((await report()).standing).toEqual({ pending: 0, published: 1, discarded: written.length - 1 });
   });
 });

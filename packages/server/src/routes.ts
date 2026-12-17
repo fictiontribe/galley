@@ -35,7 +35,7 @@ import { visibilityRoutes } from "./visibility";
 import { i18nRoutes } from "./i18n";
 import { scheduleRoutes } from "./schedules";
 import { entryRoutes } from "./entries";
-import { proofPaths, splitOf } from "@galley/core/workflow";
+import { discardPaths, proofPaths, splitOf } from "@galley/core/workflow";
 import { importRoutes, importsOf } from "./import";
 import { siteBrandRoutes } from "./sitebrand";
 import { installRoutes } from "./install-routes";
@@ -611,7 +611,8 @@ export const routes: RouteTable = {
   "POST /api/sites/:siteId/discard": async (c, ctx) => {
     const site = await siteOf(c, ctx);
 
-    return site.discard((await v.body(c, v.pathsBody)).paths);
+    // With none named, what Proof lists: a post's work, perhaps someone else's, is discarded only by naming it.
+    return site.discard(await discardPaths(site, (await v.body(c, v.pathsBody)).paths));
   },
   "POST /api/sites/:siteId/publish": async (c, ctx) => {
     const site = await siteOf(c, ctx);

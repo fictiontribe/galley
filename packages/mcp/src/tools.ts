@@ -16,7 +16,7 @@ import { OFFICE_TYPES } from "@galley/core/office-files";
 import { notReadReason } from "@galley/core/workspace";
 import { buildSiteCard, loadInstructionFiles, READ_ONLY, type ToolEffect } from "@galley/core/ai";
 import { alreadyScheduled, releaseTime, type ScheduledRelease, type ScheduleService } from "@galley/core/schedules";
-import { parseEntryKey, publishEntry, readEntryVersion, splitOf, type EntryKey, type SitePending } from "@galley/core/workflow";
+import { discardPaths, parseEntryKey, publishEntry, readEntryVersion, splitOf, type EntryKey, type SitePending } from "@galley/core/workflow";
 import type { AgentMode, ChangeSet, Field, FileChange, HeldChange, JsonValue, PublishResult, SiteModel, SiteService, SourceLocation } from "@galley/core/types";
 
 export interface HarnessContext {
@@ -525,16 +525,16 @@ const discardChanges: HarnessTool = {
   title: "Discard pending changes",
   group: "proof",
   description:
-    "Throw away pending changes, putting files back the way they were at the last publish (new files are removed). Name the files with paths, or pass all: true to discard everything. This can't be undone, and it also throws away changes the person made themselves in those files — only do it when they asked.",
+    "Throw away pending changes, putting files back the way they were at the last publish (new files are removed). Name the files with paths, or pass all: true to discard every pending change that isn't a page's or a post's: data files, settings, and new images no waiting page or post uses. A page's or post's changes, perhaps someone else's, are discarded only by naming its file. This can't be undone. It also throws away changes the person made themselves in those files, so only do it when they asked.",
   input: z.object({
     paths: z.array(z.string().min(1)).min(1).max(200).optional().describe("The files to put back, as get_changes lists them."),
-    all: z.boolean().optional().describe("Discard every pending change."),
+    all: z.boolean().optional().describe("Discard every pending change that isn't a page's or a post's."),
   }),
   effect: { readOnly: false, destructive: true, idempotent: true, openWorld: false },
   async run(input, ctx) {
     const paths = input.paths as string[] | undefined;
 
-    if (!paths && input.all !== true) return refusal("Say which files to discard with paths, or pass all: true to discard everything.");
+    if (!paths && input.all !== true) return refusal("Say which files to discard with paths, or pass all: true to discard everything that isn't a page's or a post's.");
     if (paths && input.all === true) return refusal("Pass either paths or all: true, not both.");
     const before = await ctx.site.changes();
 
@@ -545,7 +545,10 @@ const discardChanges: HarnessTool = {
       if (unknown.length) return refusal(`These have no pending changes, so nothing was discarded: ${unknown.join(", ")}.`);
     }
     if (before.files.length === 0) return { text: "There was nothing to discard." };
-    const after = await ctx.site.discard(paths);
+    const chosen = await discardPaths(ctx.site, paths);
+
+    if (chosen.length === 0) return refusal("Only pages and posts are waiting. Discard one by naming its file in paths.");
+    const after = await ctx.site.discard(chosen);
     const discarded = before.files.length - after.files.length;
 
     return {

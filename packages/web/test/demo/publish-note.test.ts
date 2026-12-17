@@ -23,7 +23,8 @@ describe("the stand-in's words match the engine's", () => {
     const server = createMockServer({ mode: "local" });
     const siteId = [...server.backend.sites.keys()][0]!;
     const base = `/api/sites/${siteId}`;
-    await call(server, "POST", `${base}/discard`, {});
+    // Posts are discarded by naming them, so every waiting file is named.
+    await call(server, "POST", `${base}/discard`, { paths: (await call<ChangeSet>(server, "GET", `${base}/changes`)).files.map((file) => file.path) });
     const entry = await call<{ hash: string; title: string; data: { sections: unknown[] } }>(server, "GET", `${base}/entry?path=${encodeURIComponent(HOME)}`);
     expect(entry.data.sections.length).toBeGreaterThan(2);
     expect(entry.title).not.toBe("Home page");
@@ -69,7 +70,8 @@ describe("the stand-in's words match the engine's", () => {
     const siteId = [...server.backend.sites.keys()][0]!;
     const base = `/api/sites/${siteId}`;
     const entryUrl = `${base}/entry?path=${encodeURIComponent(HOME)}`;
-    await call(server, "POST", `${base}/discard`, {});
+    // Posts are discarded by naming them, so every waiting file is named.
+    await call(server, "POST", `${base}/discard`, { paths: (await call<ChangeSet>(server, "GET", `${base}/changes`)).files.map((file) => file.path) });
     const entry = await call<{ hash: string; data: { sections: Array<{ [key: string]: unknown }> } }>(server, "GET", entryUrl);
     const keyed = await call<{ entry: typeof entry }>(server, "PATCH", entryUrl, { baseHash: entry.hash, ops: [{ op: "set", path: ["sections", 0, "_key"], value: "home-hero" }] });
     const changes = await call<ChangeSet>(server, "GET", `${base}/changes`);

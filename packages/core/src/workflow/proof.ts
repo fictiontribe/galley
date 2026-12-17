@@ -79,3 +79,13 @@ export async function proofPaths(site: SiteService, paths?: readonly string[], a
   if (split.site.files.length === 0) throw onlyPosts(action);
   return split.site.files.map((file) => file.path);
 }
+
+/**
+ * The paths a discard throws away: those named, or with none named what
+ * Proof lists, every pending file that isn't a post's, as the web's Discard
+ * all. A post's work, perhaps another writer's, goes only when named.
+ */
+export async function discardPaths(site: SiteService, paths?: readonly string[]): Promise<string[]> {
+  if (paths) return [...paths];
+  return (await splitOf(site)).site.files.map((file) => file.path);
+}

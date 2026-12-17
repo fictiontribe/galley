@@ -212,6 +212,19 @@ describe("one post at a time over HTTP", () => {
     expect(pending.body.site.files).toEqual([]);
   });
 
+  it("discards with no paths named only what isn't a post, and a post only when named", async () => {
+    const discard = `/api/sites/${siteId}/discard`;
+    const shed = "src/content/blog/new-shed.md";
+
+    writeFileSync(join(root, "public/stray.txt"), "Stray.\n");
+    writeFileSync(join(root, shed), post("A new shed", "Someone else's, half done."));
+    expect(await api("POST", discard, {})).toMatchObject({ status: 200 });
+    expect(git("status", "--porcelain", "--", "public/stray.txt")).toBe("");
+    expect(git("status", "--porcelain", "--", shed)).toBe(`?? ${shed}`);
+    expect(await api("POST", discard, { paths: [shed] })).toMatchObject({ status: 200 });
+    expect(git("status", "--porcelain", "--", shed)).toBe("");
+  });
+
   it("refuses an entry outside the site", async () => {
     expect(await api("POST", `/api/sites/${siteId}/entries/publish`, { entry: "../outside.md", expect: "ab".repeat(32) })).toMatchObject({ status: 400 });
   });

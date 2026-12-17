@@ -189,8 +189,10 @@ describe("the site's home page says who publishes", () => {
     ["editor", "you publish"],
   ])("as the %s: under the ask box and in “Waiting to publish”, “%s”", async (role, words) => {
     const server = await startServer({ mode: "hosted", setup: "done", role });
-    // Nothing pending, so "Waiting to publish" shows its empty line.
-    expect((await server.handle({ method: "POST", url: `/api/sites/${siteId(server)}/discard`, headers: { "content-type": "application/json", origin: "http://localhost" }, body: Buffer.from("{}") })).status).toBe(200);
+    // Nothing pending, so "Waiting to publish" shows its empty line. Posts are discarded by naming them, so every waiting file is named.
+    const pending = JSON.parse(String((await server.handle({ method: "GET", url: `/api/sites/${siteId(server)}/changes`, headers: {} })).body)) as { files: Array<{ path: string }> };
+
+    expect((await server.handle({ method: "POST", url: `/api/sites/${siteId(server)}/discard`, headers: { "content-type": "application/json", origin: "http://localhost" }, body: Buffer.from(JSON.stringify({ paths: pending.files.map((file) => file.path) })) })).status).toBe(200);
     page = await renderApp(server, `/sites/${siteId(server)}`);
     await until(() => expect(page?.text()).toContain("Nothing to publish."));
     expect(page.text()).toContain(`opens the editor with your request · nothing changes until ${words}`);

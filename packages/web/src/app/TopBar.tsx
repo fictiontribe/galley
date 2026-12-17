@@ -205,7 +205,7 @@ export function SiteTopBar({ siteId }: { siteId: string }) {
         // i18n: Title of the error in the Discard all dialog when discarding fails.
         errorTitle={intl.formatMessage({ id: "p41o91fa", defaultMessage: "Couldn’t discard" })}
         onConfirm={async () => {
-          // What Proof lists: a post's work, someone else's perhaps, is discarded from its own page. No paths would discard everything.
+          // What Proof lists: a post's work, someone else's perhaps, is discarded from its own page.
           if (files.length > 0) await discard(files.map((file) => file.path));
           notify({
             tone: "neutral",

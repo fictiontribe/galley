@@ -846,9 +846,10 @@ export function createHandlers(mock: MockBackend): Handlers {
       const path = query.path ?? "";
       return mock.site(params.siteId).diff(path, (rev) => `/api/sites/${encodeURIComponent(params.siteId)}/raw?path=${encodeURIComponent(path)}${rev ? `&rev=${rev}` : ""}`);
     },
-    "POST /api/sites/:siteId/discard": ({ params, body }) => {
+    "POST /api/sites/:siteId/discard": async ({ params, body }) => {
       const site = mock.site(params.siteId);
-      const paths = body.paths ?? pendingOf(site.id).files.map((f) => f.path);
+      // As on the server: with none named, what Proof lists. A post's work goes only when named.
+      const paths = body.paths ?? (await splitOf(site.id)).site.files.map((f) => f.path);
       site.discard(paths);
       mock.changed(site.id, paths, "discard");
       return withUploads(site.id, pendingOf(site.id));
