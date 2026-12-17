@@ -10,7 +10,7 @@
 // loop also names every section type whose component draws a form, so
 // <Variants> hears of a form the data doesn't name.
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, posix, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -188,41 +188,155 @@ describe.each(CASES)("$name: a section's other versions in a real build", (start
   });
 });
 
-/** A file's imports: what each binds, and where from. */
-function importsOf(file: string): Array<{ bindings: string; from: string }> {
-  const source = readFileSync(file, "utf8");
+/** The kit's components, vendored (src/galley/components) or from the package. */
+const KIT = /(^|\/)galley\/components(\/index\.js)?$|^@galleycms\/astro\/components$/;
+/** The kit's Form component itself, as a vendored kit has it: the package doesn't export it alone. */
+const KIT_FORM = /(^|\/)galley\/components\/Form\.astro$/;
 
+/** A source's imports: what each binds, and where from. */
+function importsOf(source: string): Array<{ bindings: string; from: string }> {
   return [...source.matchAll(/^import\s+([^;"']+?)\s+from\s+["']([^"']+)["']/gm)].map(([, bindings, from]) => ({ bindings: bindings!, from: from! }));
 }
 
-/** Whether a component draws a form: it imports the kit's <Form>, or a component of the site's that does. */
+/** Whether `bindings` bring the kit's Form: `{ Form }`, or a namespace that `source` uses as <Kit.Form>. */
+function bringsForm(bindings: string, source: string): boolean {
+  const namespace = /^\*\s+as\s+(\w+)$/.exec(bindings)?.[1];
+
+  return /\{[^}]*\bForm\b[^}]*\}/.test(bindings) || (namespace !== undefined && new RegExp(`<${namespace}\\.Form\\b`).test(source));
+}
+
+/** The file a relative specifier in `importer` names: as written, the .ts that a .js names, or with an extension or an index added. */
+function moduleFile(from: string, importer: string): string | undefined {
+  const path = join(dirname(importer), from);
+
+  return [path, path.replace(/\.js$/, ".ts"), `${path}.ts`, `${path}.js`, join(path, "index.ts"), join(path, "index.js")].find((candidate) => existsSync(candidate) && statSync(candidate).isFile());
+}
+
+/** Whether a module of the site's hands on the kit's Form: `export { Form } from` or `export * from` the kit, or a module that does. */
+function exportsForm(file: string, seen = new Set<string>()): boolean {
+  if (seen.has(file)) return false;
+  seen.add(file);
+  return [...readFileSync(file, "utf8").matchAll(/^export\s+(\*|\{[^}]*\})\s+from\s+["']([^"']+)["']/gm)].some(([, names, from]) => {
+    const next = from!.startsWith(".") ? moduleFile(from!, file) : undefined;
+
+    return (names === "*" || /\bForm\b/.test(names!)) && (KIT.test(from!) || KIT_FORM.test(from!) || (next !== undefined && exportsForm(next, seen)));
+  });
+}
+
+/**
+ * Whether a component draws a form: it imports the kit's Form (by name, as a
+ * namespace it uses as <Kit.Form>, or the vendored Form.astro itself), takes
+ * it from a module of the site's that hands it on, or renders a component of
+ * the site's that draws one.
+ */
 function drawsForm(file: string, seen = new Set<string>()): boolean {
   if (seen.has(file)) return false;
   seen.add(file);
-  return importsOf(file).some(
-    ({ bindings, from }) =>
-      (/(^|\/)galley\/components(\/index\.js)?$|^@galleycms\/astro\/components$/.test(from) && /\{[^}]*\bForm\b[^}]*\}/.test(bindings)) ||
-      (from.startsWith(".") && from.endsWith(".astro") && drawsForm(join(dirname(file), from), seen))
-  );
+  const source = readFileSync(file, "utf8");
+
+  return importsOf(source).some(({ bindings, from }) => {
+    if (KIT_FORM.test(from)) return true;
+    if (KIT.test(from)) return bringsForm(bindings, source);
+    if (!from.startsWith(".")) return false;
+    if (from.endsWith(".astro")) return drawsForm(join(dirname(file), from), seen);
+    const handedOn = moduleFile(from, file);
+
+    return handedOn !== undefined && bringsForm(bindings, source) && exportsForm(handedOn);
+  });
 }
+
+/**
+ * The loop's components map: each section type, and the component that
+ * renders it. A line that is neither an entry, a comment nor blank fails, so
+ * no type goes unchecked.
+ */
+function componentsIn(source: string): Array<[type: string, component: string]> | undefined {
+  const map = /^const components\b[^\n]*\{\n([\s\S]*?)\n\};$/m.exec(source)?.[1];
+
+  return map?.split("\n").flatMap((line): Array<[string, string]> => {
+    const entry = /^\s*"?([\w-]+)"?:\s*(\w+),?\s*(?:\/\/.*)?$/.exec(line);
+
+    if (entry) return [[entry[1]!, entry[2]!]];
+    if (/^\s*(\/\/.*)?$/.test(line)) return [];
+    throw new Error(`The components map has a line the check can't read: ${line.trim()}`);
+  });
+}
+
+/** Writes `files` (path: text) into a new temp folder, and gives its path. */
+function folderWith(files: Record<string, string>): string {
+  const root = mkdtempSync(join(tmpdir(), "galley-form-guard-"));
+
+  for (const [path, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(root, path)), { recursive: true });
+    writeFileSync(join(root, path), text);
+  }
+  return root;
+}
+
+describe("the check for section types that draw a form", () => {
+  const component = (frontmatter: string, body: string) => `---\n${frontmatter}\n---\n${body}\n`;
+  let root = "";
+
+  beforeAll(() => {
+    root = folderWith({
+      "src/galley/components/Form.astro": "<form></form>\n",
+      "src/galley/components/index.js": 'export { default as Form } from "./Form.astro";\nexport { default as Scripts } from "./Scripts.astro";\n',
+      "src/lib/forms.ts": 'export { Form } from "../galley/components/index.js";\n',
+      "src/lib/kit.ts": 'export * from "../galley/components/index.js";\n',
+      "src/components/sections/Named.astro": component('import { Form } from "../../galley/components/index.js";', '<Form form="contact" />'),
+      "src/components/sections/Default.astro": component('import Form from "../../galley/components/Form.astro";', '<Form form="contact" />'),
+      "src/components/sections/Namespace.astro": component('import * as Kit from "../../galley/components/index.js";', '<Kit.Form form="contact" />'),
+      "src/components/sections/HandedOn.astro": component('import { Form } from "../../lib/forms";', '<Form form="contact" />'),
+      "src/components/sections/StarHandedOn.astro": component('import { Form } from "../../lib/kit.js";', '<Form form="contact" />'),
+      "src/components/sections/NamespaceWithoutForm.astro": component('import * as Kit from "../../galley/components/index.js";', "<Kit.Scripts />"),
+      "src/components/sections/OtherKit.astro": component('import { Scripts } from "../../galley/components/index.js";', "<Scripts />"),
+    });
+  });
+
+  afterAll(() => {
+    if (root) rmSync(root, { recursive: true, force: true });
+  });
+
+  it.each([
+    ["Named", "a named import of the kit's Form", true],
+    ["Default", "a default import of the kit's Form.astro", true],
+    ["Namespace", "a namespace import used as <Kit.Form>", true],
+    ["HandedOn", "a Form a .ts module of the site's exports from the kit", true],
+    ["StarHandedOn", "a Form a .ts module of the site's exports with export *", true],
+    ["NamespaceWithoutForm", "a namespace import that draws no form", false],
+    ["OtherKit", "an import of the kit's other components", false],
+  ])("reads %s: %s", (file, _what, draws) => {
+    expect(drawsForm(join(root, `src/components/sections/${file}.astro`))).toBe(draws);
+  });
+
+  it("reads a components map entry with a comment after it", () => {
+    const loop = 'const components: Record<string, (props: any) => any> = {\n  hero: Hero,\n  contact: Contact, // draws a form\n  // a note\n  "hero-form": HeroForm,\n};';
+
+    expect(componentsIn(loop)).toEqual([
+      ["hero", "Hero"],
+      ["contact", "Contact"],
+      ["hero-form", "HeroForm"],
+    ]);
+  });
+});
 
 describe.each(CASES)("$name: the section loop names the section types that draw a form", ({ name }) => {
   const loop = join(STARTERS, name, "src/components/Sections.astro");
   const source = readFileSync(loop, "utf8");
 
   it("has FORM_TYPES hold each type whose component draws a form, and no other", () => {
-    const files = new Map(importsOf(loop).flatMap(({ bindings, from }) => (from.endsWith(".astro") ? [[bindings, join(dirname(loop), from)] as const] : [])));
-    const map = /^const components\b[^\n]*\{\n([\s\S]*?)\n\};$/m.exec(source)?.[1];
+    const files = new Map(importsOf(source).flatMap(({ bindings, from }) => (from.endsWith(".astro") ? [[bindings, join(dirname(loop), from)] as const] : [])));
+    const entries = componentsIn(source);
 
-    expect(map, "the loop's components map").toBeDefined();
-    const drawing = [...map!.matchAll(/^\s*"?([\w-]+)"?:\s*(\w+),?$/gm)]
-      .filter(([, type, component]) => {
-        const file = files.get(component!);
+    expect(entries, "the loop's components map").toBeDefined();
+    const drawing = entries!
+      .filter(([type, component]) => {
+        const file = files.get(component);
 
         if (!file) throw new Error(`${name}: the component for “${type}” isn't imported from an .astro file`);
         return drawsForm(file);
       })
-      .map(([, type]) => type!);
+      .map(([type]) => type);
     const declared = /^const FORM_TYPES\b[^=]*=\s*new Set\(\[([^\]]*)\]\);$/m.exec(source)?.[1];
 
     expect(declared, "FORM_TYPES in the loop").toBeDefined();
