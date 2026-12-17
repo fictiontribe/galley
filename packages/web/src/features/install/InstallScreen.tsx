@@ -10,7 +10,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { useIntl } from "react-intl";
 import { Link, useNavigate } from "react-router-dom";
 import { PRODUCT } from "@galley/core/brand";
-import type { DeployKeyInfo, InstallInfo } from "@galley/core/install/types";
+import type { DeployKeyInfo, InstallInfo, InstallUpdateInfo } from "@galley/core/install/types";
 import { useTopBar } from "@/app/chrome";
 import { api, errorShape } from "@/lib/api";
 import { disconnectEvents } from "@/lib/events";
@@ -19,7 +19,7 @@ import { clearQueries, setQueryData, useQuery } from "@/lib/query";
 import { useMeta } from "@/lib/stores/meta";
 import { notify } from "@/lib/stores/toasts";
 import { keys } from "@/lib/sync";
-import { Badge, Button, ConfirmDialog, Dialog, ErrorState, Field, Input, PageHeader, ProofMark, Skeleton } from "@/ui";
+import { Badge, Button, ConfirmDialog, Dialog, ErrorState, Field, Icon, Input, PageHeader, ProofMark, Skeleton } from "@/ui";
 import { accessWords, isFixed, passphraseProblem, passwordProblem, serverPageName } from "./logic";
 import { KeySteps, Problem, RestoreFlow } from "./parts";
 import { downloadBackup } from "./transport";
@@ -46,7 +46,104 @@ function SetOnServerNote() {
   return <p className="g-hint">{/* i18n: People and server: under a setting that whoever runs the server set when starting it. */ intl.formatMessage({ id: "oy5qcdyf", defaultMessage: "Set by whoever runs the server, so it can’t be changed here." })}</p>;
 }
 
-function Where({ info }: { info: InstallInfo }) {
+const UPGRADE_CLI_COMMAND = "galley host upgrade";
+const UPGRADE_DOCKER_COMMAND = "docker compose pull";
+
+function VersionStatus({ version, update, onChecked }: { version: string; update?: InstallUpdateInfo; onChecked: (update: InstallUpdateInfo) => void }) {
+  const intl = useIntl();
+  const [checking, setChecking] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  if (!update || !update.enabled) {
+    return <span className="g-mono">{version}</span>;
+  }
+
+  const checkNow = async () => {
+    setChecking(true);
+    setProblem(null);
+    try {
+      const next = await api("POST /api/install/updates/check");
+      onChecked(next);
+    } catch (caught) {
+      setProblem(errorShape(caught).message);
+    } finally {
+      setChecking(false);
+    }
+  };
+
+  const hasUpdate = update.available && Boolean(update.latest);
+  const errorText = problem ?? update.error;
+
+  return (
+    <div className="install-version">
+      <div className="install-version__row">
+        <span className="g-mono">{version}</span>
+        {hasUpdate && update.latest ? (
+          <>
+            <Badge tone="info">
+              {/* i18n: People and server, beside Version, when a newer release of the editor is available. {version} is the version number (“0.6.0”). */ intl.formatMessage(
+                { id: "pcvimx1c", defaultMessage: "Update available: {version}" },
+                { version: update.latest },
+              )}
+            </Badge>
+            {update.releaseUrl ? (
+              <a className="g-link install-version__link" href={update.releaseUrl} target="_blank" rel="noopener noreferrer">
+                {/* i18n: People and server, beside the Update available badge: opens the release notes for the newer release. Short. */ intl.formatMessage({ id: "b472qbym", defaultMessage: "Release notes" })}
+                <Icon name="external" size={14} />
+              </a>
+            ) : null}
+          </>
+        ) : !update.error && update.checkedAt ? (
+          <span className="g-faint">{/* i18n: People and server, beside Version, when the server runs the latest release. Short. */ intl.formatMessage({ id: "lxvip8ke", defaultMessage: "Up to date" })}</span>
+        ) : null}
+        <Button
+          variant="secondary"
+          size="sm"
+          busy={checking}
+          busyLabel={/* i18n: The Check now button's label while checking for a newer release. Short. */ intl.formatMessage({ id: "h3ts1y5y", defaultMessage: "Checking…" })}
+          onClick={() => void checkNow()}
+        >
+          {/* i18n: Button beside Version on People and server that checks for a newer release right now. Short. */ intl.formatMessage({ id: "w8y5tux8", defaultMessage: "Check now" })}
+        </Button>
+      </div>
+      {errorText ? <Problem>{errorText}</Problem> : null}
+      {hasUpdate && update.schemaUpgrade ? (
+        <p className="install-warning">
+          <ProofMark kind="bang" />
+          <span>
+            {/* i18n: People and server, under Version, when the newer release changes the data folder's layout. */ intl.formatMessage({
+              id: "pelvvug2",
+              defaultMessage: "This release changes the data folder’s layout. Download a backup below before upgrading.",
+            })}
+          </span>
+        </p>
+      ) : null}
+      {update.pinned ? (
+        <p className="install-note">
+          {/* i18n: People and server, under Version, when the server runs a custom image rather than the standard release tag. */ intl.formatMessage({
+            id: "n5puzsr2",
+            defaultMessage: "This server runs a custom image, so whoever runs the server updates it directly.",
+          })}
+        </p>
+      ) : null}
+      {hasUpdate ? (
+        <p className="install-note">
+          {intl.formatMessage(
+            /* i18n: People and server, under Version, when a newer release is available. {cliCommand} (“galley host upgrade”) and {dockerCommand} (“docker compose pull”) are terminal commands shown in code type — keep them as placeholders. */
+            { id: "tagqiefm", defaultMessage: "To upgrade, run <mono>{cliCommand}</mono>, or update the server with <mono>{dockerCommand}</mono> and restart." },
+            {
+              cliCommand: UPGRADE_CLI_COMMAND,
+              dockerCommand: UPGRADE_DOCKER_COMMAND,
+              mono: (chunks) => <span className="g-mono">{chunks}</span>,
+            },
+          )}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function Where({ info, onChecked }: { info: InstallInfo; onChecked: (update: InstallUpdateInfo) => void }) {
   const intl = useIntl();
   return (
     <Section id="where" title={/* i18n: People and server: heading of the section with the editor's addresses, version and when it was set up. */ intl.formatMessage({ id: "if2zl3y3", defaultMessage: "Where it is" })}>
@@ -64,7 +161,9 @@ function Where({ info }: { info: InstallInfo }) {
         <dt>{/* i18n: People and server, Where it is: the live site's address, the one visitors use. Short. */ intl.formatMessage({ id: "rlm5y44o", defaultMessage: "Live site" })}</dt>
         <dd className={info.liveAddress ? "g-mono" : undefined}>{info.liveAddress ?? <span className="g-faint">{/* i18n: People and server, beside Live site, when no address was given. Short. */ intl.formatMessage({ id: "b3vs4kbz", defaultMessage: "Not set" })}</span>}</dd>
         <dt>{/* i18n: People and server, Where it is: the version of this app the server runs. Short. */ intl.formatMessage({ id: "ledzefs4", defaultMessage: "Version" })}</dt>
-        <dd>{info.version}</dd>
+        <dd>
+          <VersionStatus version={info.version} update={info.update} onChecked={onChecked} />
+        </dd>
         <dt>{/* i18n: People and server, Where it is: the date and time the editor was set up (its first run). Short. */ intl.formatMessage({ id: "bh720bvi", defaultMessage: "Set up" })}</dt>
         <dd>{absoluteTime(info.createdAt)}</dd>
       </dl>
@@ -549,7 +648,7 @@ export function InstallScreen() {
         ) : info.data ? (
           <div className="app-settings__sections">
             {accounts ? <PeopleSection /> : null}
-            <Where info={info.data} />
+            <Where info={info.data} onChecked={(update) => info.data && setQueryData(keys.install(), { ...info.data, update })} />
             <Repository info={info.data} onKey={(deployKey) => info.data && setQueryData(keys.install(), { ...info.data, site: { ...info.data.site, deployKey } })} />
             {accounts ? null : (
               <>
