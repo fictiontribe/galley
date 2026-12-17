@@ -24,6 +24,8 @@ const HERO = { type: "hero", _key: "kherokey", heading: "Hello", _variants: VARI
 const FEATURES = { type: "features", _key: "kfeature", heading: "What we do" };
 const FAQ = { type: "faq", heading: "Questions" };
 const DROPS = "This change would drop the other versions of a section. Keep each section's _key and _variants in the new value, or unset _variants first.";
+/** A refusal for dropping versions: its sentence, and the kind code acts on. */
+const DROPPED = { reason: DROPS, kind: "drops-variants" } as const;
 const TAKEN = "Another section in this list already has that _key. Give each section its own.";
 const UNSET_VERSIONS_FIRST = "This section has other versions, and they need its _key. Unset _variants first.";
 const KEEPS_KEY = "A section keeps its _key, so a site can keep finding it. Add a new section instead.";
@@ -112,7 +114,7 @@ describe("updateEntry and section keys", () => {
     const result = await edit([op]);
 
     expect(result.applied).toBe(0);
-    expect(result.refused).toEqual([{ index: 0, op, reason: DROPS }]);
+    expect(result.refused).toEqual([{ index: 0, op, ...DROPPED }]);
     expect(text()).toBe(PAGE);
   });
 
@@ -129,7 +131,7 @@ describe("updateEntry and section keys", () => {
     const op: EditOp = { op: "set", path: ["sections"], value: [FEATURES, FAQ] };
     const result = await edit([op, { op: "set", path: ["title"], value: "Welcome" }]);
 
-    expect(result.refused).toEqual([{ index: 0, op, reason: DROPS }]);
+    expect(result.refused).toEqual([{ index: 0, op, ...DROPPED }]);
     expect(result.entry.data.title).toBe("Welcome");
     expect(result.sections).toEqual([HERO, FEATURES, FAQ]);
   });
@@ -206,7 +208,7 @@ describe("updateEntry and section keys", () => {
       { op: "set", path: ["sections"], value: [HERO, FAQ] },
     ];
 
-    expect((await edit(ops)).refused).toEqual([{ index: 0, op: ops[0], reason: BAD_KEY }, { index: 1, op: ops[1], reason: DROPS }]);
+    expect((await edit(ops)).refused).toEqual([{ index: 0, op: ops[0], reason: BAD_KEY }, { index: 1, op: ops[1], ...DROPPED }]);
     expect(text()).toBe(page);
   });
 
@@ -217,7 +219,7 @@ describe("updateEntry and section keys", () => {
       { op: "set", path: ["sections", 0], value: { type: "hero", _key: "knewhero", heading: "Hello", _variants: [] } },
     ];
 
-    expect((await edit(ops)).refused).toEqual([{ index: 0, op: ops[0], reason: KEEPS_KEY }, { index: 1, op: ops[1], reason: DROPS }]);
+    expect((await edit(ops)).refused).toEqual([{ index: 0, op: ops[0], reason: KEEPS_KEY }, { index: 1, op: ops[1], ...DROPPED }]);
     expect(text()).toBe(PAGE);
   });
 
@@ -229,7 +231,7 @@ describe("updateEntry and section keys", () => {
     ];
     const refused = await edit(ops);
 
-    expect(refused.refused).toEqual(ops.map((op, index) => ({ index, op, reason: DROPS })));
+    expect(refused.refused).toEqual(ops.map((op, index) => ({ index, op, ...DROPPED })));
     expect(text()).toBe(PAGE);
     const result = await edit([{ op: "set", path: ["sections", 0, "_variants"], value: [] }]);
 
@@ -264,7 +266,7 @@ describe("updateEntry and section keys", () => {
     const dropped: EditOp = { op: "set", path: ["sections", 0], value: { type: "hero", _key: "kherokey", heading: "Hi", _variants: null } };
     const result = await edit([{ op: "insert", path: ["footer"], index: 1, value: HERO }, dropped]);
 
-    expect(result.refused).toEqual([{ index: 1, op: dropped, reason: DROPS }]);
+    expect(result.refused).toEqual([{ index: 1, op: dropped, ...DROPPED }]);
     expect(result.sections[0]).toEqual(HERO);
     expect((await site.readEntry(HOME)).data.footer).toEqual([{ type: "links", heading: "More" }, HERO]);
     const card = { type: "card", _key: "kcardkey", label: "One", _variants: VARIANTS };

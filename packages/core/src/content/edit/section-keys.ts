@@ -33,7 +33,7 @@
 import { speak } from "../../messages/language";
 import { say, type Said } from "../../messages/said";
 import { carrySectionKeys, newSectionKey, SECTION_KEY, SECTION_VARIANTS } from "../../sections";
-import type { EditOp, EditRefusal, EntryFormat, FieldPath, JsonValue } from "../../types";
+import type { EditOp, EditRefusal, EditRefusalKind, EntryFormat, FieldPath, JsonValue } from "../../types";
 import { parseDocument } from "../document/parse";
 import { getIn, isObject, type JsonObject } from "../util/json";
 import { applyEdits, type ApplyResult } from "./apply";
@@ -255,7 +255,7 @@ function run(raw: string, format: EntryFormat, ops: EditOp[], skipped: ReadonlyS
   };
   const result = applyEdits(raw, format, ops, (op, content, index) => {
     settle(content);
-    if (skipped.has(index)) return { refuse: DROPS_VERSIONS };
+    if (skipped.has(index)) return { refuse: DROPS_VERSIONS, kind: "drops-variants" };
     if (op.op === "body" || op.op === "body-replace" || op.op === "raw" || !Array.isArray(op.path) || op.path.length === 0) return { op };
     const outcome = judge(op, parseDocument(content, format).data);
 
@@ -312,16 +312,11 @@ function repeatsMade(start: Found[], end: Found[]): Array<{ path: FieldPath; key
 }
 
 /** The batch refused as a whole, beside the ops already refused on their own. */
-function refuseAll(raw: string, ops: EditOp[], refused: EditRefusal[], reason: string): ApplyResult {
+function refuseAll(raw: string, ops: EditOp[], refused: EditRefusal[], reason: string, kind?: EditRefusalKind): ApplyResult {
   const own = new Set(refused.map((refusal) => refusal.index));
-  const rest = ops.flatMap((op, index) => (own.has(index) ? [] : [{ index, op, reason }]));
+  const rest = ops.flatMap((op, index) => (own.has(index) ? [] : [{ index, op, reason, ...(kind ? { kind } : {}) }]));
 
   return { content: raw, applied: 0, refused: [...refused, ...rest].sort((a, b) => a.index - b.index) };
-}
-
-/** Whether a refusal's reason is that the edit would drop a section's other versions. */
-export function dropsVersions(reason: string): boolean {
-  return reason === speak(DROPS_VERSIONS);
 }
 
 /** applyEdits for a file in `format`, keeping its sections' reserved keys safe (see the top of this file). Refusals name each op as sent, at its index in `ops`. */
@@ -357,7 +352,7 @@ export function applyEditsKeepingSectionKeys(raw: string, format: EntryFormat, o
     }
     const blamed = [...replaced].filter(([, ids]) => ids.some((id) => lost.has(id)));
 
-    if (blamed.length === 0) return refuseAll(raw, ops, result.refused, speak(DROPS_VERSIONS));
+    if (blamed.length === 0) return refuseAll(raw, ops, result.refused, speak(DROPS_VERSIONS), "drops-variants");
     for (const [index] of blamed) skipped.add(index);
   }
 }

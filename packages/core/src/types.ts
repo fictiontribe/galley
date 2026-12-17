@@ -614,10 +614,14 @@ export type EditOp =
   /** Replace the whole file (source view). */
   | { op: "raw"; value: string };
 
+/** What a refusal was for, when code acts on it: "drops-variants", the edit would drop a section's other versions (its `_variants`). */
+export type EditRefusalKind = "drops-variants";
+
 export interface EditRefusal {
   index: number;
   op: EditOp;
   reason: string;
+  kind?: EditRefusalKind;
 }
 
 export interface EditResult {

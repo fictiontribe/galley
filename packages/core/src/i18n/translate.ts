@@ -12,7 +12,6 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { creditsFromUsd, readManagedAiConfig } from "../ai/credits";
 import { noKeyError, safeDetail } from "../ai/errors";
-import { dropsVersions } from "../content/edit/section-keys";
 import { labelForKey } from "../content/util/text";
 import { GalleyError } from "../errors";
 import { costFor } from "../ai/models";
@@ -408,7 +407,7 @@ async function writeTranslatedEntry(
       if (ops.length > 0) {
         const result = await site.updateEntry(existingPath, ops, { origin: "agent", mode: "content", baseHash: current.hash, allOrNothing: true });
 
-        if (result.refused.some((refusal) => dropsVersions(refusal.reason))) {
+        if (result.refused.some((refusal) => refusal.kind === "drops-variants")) {
           throw new GalleyError("conflict", say(DROPS_OWN_VERSIONS, { language: sourceLanguage }));
         }
         const refused = result.refused[0];

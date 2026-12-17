@@ -6,7 +6,7 @@
  */
 import { speak } from "../../messages/language";
 import { say, type Said } from "../../messages/said";
-import type { EditOp, EditRefusal, EntryFormat } from "../../types";
+import type { EditOp, EditRefusal, EditRefusalKind, EntryFormat } from "../../types";
 import { bomLength, findFrontMatter, lineBreakOf } from "../document/front-matter";
 import { applyJsonOp } from "./json";
 import { refuse, type DataOp } from "./expected";
@@ -23,7 +23,7 @@ export interface ApplyResult {
  * when that op runs, and either hands back the op to apply in its place or
  * refuses it.
  */
-export type EditRewrite = (op: EditOp, content: string, index: number) => { op: EditOp } | { refuse: Said };
+export type EditRewrite = (op: EditOp, content: string, index: number) => { op: EditOp } | { refuse: Said; kind?: EditRefusalKind };
 
 // i18n: A field edit was refused because the fields are written in TOML, which the form can't change. The source view shows the file's text as written.
 const TOML_REASON = say({
@@ -142,11 +142,15 @@ export function applyEdits(raw: string, format: EntryFormat, ops: EditOp[], rewr
 
   ops.forEach((op, index) => {
     let outcome: OpOutcome;
+    let kind: EditRefusalKind | undefined;
 
     try {
       const rewritten = rewrite ? rewrite(op, content, index) : { op };
 
-      outcome = "refuse" in rewritten ? refuse(rewritten.refuse) : applyOne(content, format, rewritten.op);
+      if ("refuse" in rewritten) {
+        outcome = refuse(rewritten.refuse);
+        kind = rewritten.kind;
+      } else outcome = applyOne(content, format, rewritten.op);
     } catch (error) {
       // A bug here must never write a half-made change; report it as a refusal.
       const detail = error instanceof Error ? error.message : String(error);
@@ -157,7 +161,7 @@ export function applyEdits(raw: string, format: EntryFormat, ops: EditOp[], rewr
     }
     if (!outcome.ok) {
       // Said in the language of whoever asked for the edit: a refusal goes back with the answer.
-      refused.push({ index, op, reason: speak(outcome.reason) });
+      refused.push({ index, op, reason: speak(outcome.reason), ...(kind ? { kind } : {}) });
       return;
     }
     if (outcome.changed) {
