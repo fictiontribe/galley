@@ -12821,8 +12821,8 @@
     ]
   },
   "osa5gbaj": {
-    "message": "Stopped. Nothing was added to Proof.",
-    "description": "Languages, translating pages after it was stopped before any page finished. Proof is a product term (where changes wait to be published).",
+    "message": "Stopped. Nothing was translated.",
+    "description": "Languages, translating pages after it was stopped before any page finished.",
     "files": [
       "src/i18n/translate.ts"
     ]
@@ -19032,8 +19032,8 @@
     ]
   },
   "ws7ekzhp": {
-    "message": "{total, plural, other {0 of # translated. Nothing was added to Proof.}}",
-    "description": "Languages, translating pages when none of the requested pages succeeded. {total} is how many pages were asked for. Proof is a product term (where changes wait to be published).",
+    "message": "{total, plural, other {0 of # translated. Nothing was changed.}}",
+    "description": "Languages, translating pages when none of the requested pages succeeded. {total} is how many pages were asked for.",
     "files": [
       "src/i18n/translate.ts"
     ]

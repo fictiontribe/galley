@@ -720,9 +720,9 @@ export function createTranslationJobs(deps: TranslatorDeps): TranslationJobs {
         const detail = aborted
           ? okCount > 0
             ? /* i18n: Languages, translating pages after it was stopped. {count} is how many pages were translated. */ say({ id: "yb7hbeo9", defaultMessage: "{count, plural, other {Stopped. # translated; waiting to be published.}}" }, { count: okCount })
-            : /* i18n: Languages, translating pages after it was stopped before any page finished. Proof is a product term (where changes wait to be published). */ say({ id: "osa5gbaj", defaultMessage: "Stopped. Nothing was added to Proof." })
+            : /* i18n: Languages, translating pages after it was stopped before any page finished. */ say({ id: "osa5gbaj", defaultMessage: "Stopped. Nothing was translated." })
           : okCount === 0 && items.length > 0
-            ? /* i18n: Languages, translating pages when none of the requested pages succeeded. {total} is how many pages were asked for. Proof is a product term (where changes wait to be published). */ say({ id: "ws7ekzhp", defaultMessage: "{total, plural, other {0 of # translated. Nothing was added to Proof.}}" }, { total: items.length })
+            ? /* i18n: Languages, translating pages when none of the requested pages succeeded. {total} is how many pages were asked for. */ say({ id: "ws7ekzhp", defaultMessage: "{total, plural, other {0 of # translated. Nothing was changed.}}" }, { total: items.length })
             : /* i18n: Languages, translating pages when it is done. {count} is how many pages were translated, {total} how many were asked for. */ say({ id: "c93wabu7", defaultMessage: "{total, plural, other {{count} of # translated. Ready to review and publish.}}" }, { count: okCount, total: items.length });
 
         job.finish(finalState, {

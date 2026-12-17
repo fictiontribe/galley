@@ -5,7 +5,7 @@ import { doneMessage } from "../src/import";
 const arrived = { posts: 0, pages: 6, images: 0, updated: 0, unchanged: 0, embeds: 0 };
 
 describe("the import's last line", () => {
-  it("says what is waiting in Proof", () => {
+  it("says what is waiting to be published", () => {
     expect(doneMessage({ arrived, notImported: [] })).toBe("Done. 0 posts, 6 pages and 0 images are waiting to be published.");
   });
 

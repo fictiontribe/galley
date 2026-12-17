@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { CONTEXT_FULL_MESSAGE, STEP_LIMIT_MESSAGE } from "../../src/ai/loop";
 import { SYSTEM_PROMPT } from "../../src/ai/prompt";
 
-const WAITS_IN_PROOF = /\b(?:wait|waits|waiting|land|lands|stay|stays|is|are|It’s|It's|they're|safe|check|inspect) in Proof\b|\bin Proof (?:for|until|as)\b/i;
+const WAITS_IN_PROOF = /\b(?:wait|waits|waiting|land|lands|stay|stays|is|are|It’s|It's|they're|safe|check|inspect) in Proof\b|\bin Proof (?:for|until|as)\b|\b(?:added to|into) Proof\b/i;
 
 const messages = JSON.parse(readFileSync(new URL("../../src/locales/en.json", import.meta.url), "utf8")) as Record<string, { message: string; files: string[] }>;
 

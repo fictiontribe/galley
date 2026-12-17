@@ -18,9 +18,9 @@ describe("the workflow's words", () => {
   });
 
   it("say work waits in Proof only where it is the site's own files", () => {
-    const waitsInProof = /\b(?:wait|waits|waiting|land|lands|stay|stays|is|are|It’s|It's|they're|safe|check|inspect) in Proof\b|\bin Proof (?:for|until|as)\b/i;
+    const waitsInProof = /\b(?:wait|waits|waiting|land|lands|stay|stays|is|are|It’s|It's|they're|safe|check|inspect) in Proof\b|\bin Proof (?:for|until|as)\b|\b(?:added to|into) Proof\b/i;
     // Brand, forms, scripts, settings, languages, robots.txt, redirects and the online settings are site files; so are a site-file release's files.
-    const siteFiles = ["a7da4y4r", "bz94ktjm", "dtwfdmbm", "ee5adfjl", "gj5t5jvb", "hb7olqwl", "ilbvrzje", "p68kyo7r", "pf15ni0x", "pp7m8186", "q1ru9zyn", "r64iqj3l", "tr1kwak3", "u88shhm1", "v3ki7clf", "w39zitba", "wqqiue71", "y6oy9h8x", "yc2efvl4"];
+    const siteFiles = ["a7da4y4r", "bz94ktjm", "dtwfdmbm", "ee5adfjl", "gj5t5jvb", "hb7olqwl", "ilbvrzje", "p68kyo7r", "pf15ni0x", "pp7m8186", "pxp8xz65", "q1ru9zyn", "r64iqj3l", "sg81wean", "tr1kwak3", "u88shhm1", "v3ki7clf", "w39zitba", "wqqiue71", "y6oy9h8x", "yc2efvl4"];
 
     expect(Object.entries(messages).filter(([id, item]) => waitsInProof.test(item.message) && !siteFiles.includes(id)).map(([id, item]) => `${id}: ${item.message}`)).toEqual([]);
     expect(siteFiles.filter((id) => !waitsInProof.test(messages[id]?.message ?? ""))).toEqual([]);

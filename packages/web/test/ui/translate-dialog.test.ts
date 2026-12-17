@@ -85,7 +85,7 @@ const FAILED_STATUS: TranslationJobStatus = {
     label: "Translating · 1 page",
     state: "error",
     progress: 1,
-    detail: "0 of 1 translated. Nothing was added to Proof.",
+    detail: "0 of 1 translated. Nothing was changed.",
     siteId: "site-1",
     startedAt: Date.now() - 1000,
     finishedAt: Date.now(),
@@ -162,16 +162,16 @@ describe("TranslateDialog failed zero-translated job", () => {
 
     const text = document.body.textContent ?? "";
 
-    expect(text).toContain("0 of 1 translated. Nothing was added to Proof.");
+    expect(text).toContain("0 of 1 translated. Nothing was changed.");
     expect(text).toContain("Spent: 0 credits");
     expect(text).toContain("About · Français (fr)");
     expect(text).toContain("That address can't be used for a page. Use plain words without slashes.");
     expect(text).toContain("Failed");
     expect(text).toContain("Close");
-    expect(text).not.toContain("Ready to review in Proof");
+    expect(text).not.toContain("Ready to review and publish");
     expect(text).not.toContain("Review 1 translation in Proof");
     expect(text).not.toContain("Couldn’t run translation");
     expect(document.querySelector(".i18n-progress--error")).not.toBeNull();
-    expect(document.querySelector(".i18n-progress__detail--error")?.textContent).toBe("0 of 1 translated. Nothing was added to Proof.");
+    expect(document.querySelector(".i18n-progress__detail--error")?.textContent).toBe("0 of 1 translated. Nothing was changed.");
   });
 });
