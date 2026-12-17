@@ -406,6 +406,10 @@ export function createUpdateChecker(options: UpdateCheckerOptions = {}): UpdateC
 
   function runFetch(): Promise<InstallUpdateInfo> {
     if (inFlight) return inFlight;
+    if (timer !== null) {
+      clearTimeout(timer);
+      timer = null;
+    }
 
     const promise = (async (): Promise<InstallUpdateInfo> => {
       if (disposed) return snapshot();
@@ -508,6 +512,7 @@ export function createUpdateChecker(options: UpdateCheckerOptions = {}): UpdateC
 
     inFlight = promise.finally(() => {
       inFlight = null;
+      if (!disposed) schedulePoll(nextPollDelayMs());
     });
     return inFlight;
   }
@@ -525,9 +530,7 @@ export function createUpdateChecker(options: UpdateCheckerOptions = {}): UpdateC
     timer = setTimeout(() => {
       timer = null;
       if (disposed) return;
-      void runFetch().finally(() => {
-        if (!disposed) schedulePoll(nextPollDelayMs());
-      });
+      void runFetch();
     }, delayMs);
     timer.unref?.();
   }

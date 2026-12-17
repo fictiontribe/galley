@@ -710,6 +710,29 @@ describe("createUpdateChecker", () => {
     expect(calls).toBe(countAtDispose);
   });
 
+  it("resets a pending initial poll when checkNow() runs first", async () => {
+    let calls = 0;
+
+    const checker = trackChecker(
+      createUpdateChecker({
+        env: { GALLEY_UPDATE_FEED_URL: "https://galley.fictiontribe.com/releases.json" },
+        currentVersion: "0.5.4",
+        fetch: async () => {
+          calls += 1;
+          return new Response(JSON.stringify({ latest: "0.5.5" }), { status: 200 });
+        },
+        initialDelayMs: 25,
+        intervalMs: 60_000,
+      })
+    );
+
+    await checker.checkNow();
+    expect(calls).toBe(1);
+
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    expect(calls).toBe(1);
+  });
+
   it("protects POST /api/install/updates/check at manage access level", () => {
     expect(ROUTE_ACCESS["POST /api/install/updates/check"]).toBe("manage");
   });
