@@ -244,11 +244,12 @@ a:hover {
   color: var(--tone-text);
 }
 
-/* Two sections on the same ground read as one band: keep a single gap. */
-.section.tone-default + .section.tone-default,
-.section.tone-muted + .section.tone-muted,
-.section.tone-inverse + .section.tone-inverse,
-.section.tone-accent + .section.tone-accent {
+/* Two sections on the same ground read as one band: keep a single gap.
+   The template that holds a section's other versions can sit between them. */
+:is(.section.tone-default, .section.tone-default + template[data-galley-variants-of]) + .section.tone-default,
+:is(.section.tone-muted, .section.tone-muted + template[data-galley-variants-of]) + .section.tone-muted,
+:is(.section.tone-inverse, .section.tone-inverse + template[data-galley-variants-of]) + .section.tone-inverse,
+:is(.section.tone-accent, .section.tone-accent + template[data-galley-variants-of]) + .section.tone-accent {
   padding-block-start: 0;
 }
 

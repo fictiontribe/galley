@@ -227,9 +227,10 @@ body {
   padding-block: var(--space-section);
 }
 
-/* Two sections on the same ground share one step of air. */
-.section.tone-default + .section.tone-default,
-.section.tone-muted + .section.tone-muted {
+/* Two sections on the same ground share one step of air.
+   The template that holds a section's other versions can sit between them. */
+:is(.section.tone-default, .section.tone-default + template[data-galley-variants-of]) + .section.tone-default,
+:is(.section.tone-muted, .section.tone-muted + template[data-galley-variants-of]) + .section.tone-muted {
   padding-block-start: 0;
 }
 
