@@ -555,6 +555,7 @@ export interface MessageValues {
   "e6sn0r4b": {};
   "e6ynvzrs": { productConfigFile: MessageValue };
   "e7yxvk98": { path: MessageValue; readers: MessageValue };
+  "e7z33kdy": { language: MessageValue };
   "e8pp4914": { pinned: MessageValue };
   "e9au6icc": { list: MessageValue; item: MessageValue };
   "e9krjyc8": {};

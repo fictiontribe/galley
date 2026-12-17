@@ -319,6 +319,11 @@ function refuseAll(raw: string, ops: EditOp[], refused: EditRefusal[], reason: s
   return { content: raw, applied: 0, refused: [...refused, ...rest].sort((a, b) => a.index - b.index) };
 }
 
+/** Whether a refusal's reason is that the edit would drop a section's other versions. */
+export function dropsVersions(reason: string): boolean {
+  return reason === speak(DROPS_VERSIONS);
+}
+
 /** applyEdits for a file in `format`, keeping its sections' reserved keys safe (see the top of this file). Refusals name each op as sent, at its index in `ops`. */
 export function applyEditsKeepingSectionKeys(raw: string, format: EntryFormat, ops: EditOp[]): ApplyResult {
   const start = sectionsIn(parseDocument(raw, format).data);

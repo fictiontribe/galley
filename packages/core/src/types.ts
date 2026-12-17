@@ -2312,10 +2312,11 @@ export interface SiteService {
   // content
   listEntries(collectionId: string, query?: EntryQuery): Promise<EntryList>;
   readEntry(path: string): Promise<Entry>;
+  /** `allOrNothing`: when any op is refused, none is written. */
   updateEntry(
     path: string,
     ops: EditOp[],
-    options?: { baseHash?: string; origin?: ChangeOrigin; mode?: AgentMode }
+    options?: { baseHash?: string; origin?: ChangeOrigin; mode?: AgentMode; allOrNothing?: boolean }
   ): Promise<EditResult>;
   /**
    * `mode` is the assistant's or an AI tool's mode. Without one, a change by
