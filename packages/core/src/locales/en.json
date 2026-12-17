@@ -16802,8 +16802,8 @@
     ]
   },
   "tw3r9u6i": {
-    "message": "It can't be deleted yet: {titles} still link to it on the live site. Publish them without the link first.",
-    "description": "Publishing the deletion of an entry was refused because entries on the live site still link to it. {titles} lists their titles, each in quotes, joined by commas.",
+    "message": "It can't be deleted yet: {titles} {count, plural, =1 {still links} other {still link}} to it on the live site. Publish {count, plural, =1 {it} other {them}} without the link first.",
+    "description": "Publishing the deletion of an entry was refused because entries on the live site still link to it. {titles} lists their titles, each in quotes, joined by commas; {count} is how many.",
     "files": [
       "src/workflow/publish-entry.ts"
     ]

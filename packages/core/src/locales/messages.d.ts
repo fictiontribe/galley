@@ -2493,7 +2493,7 @@ export interface MessageValues {
   "tvtzpz43": {};
   "tvxd8vas": {};
   "tw2gkhjx": {};
-  "tw3r9u6i": { titles: MessageValue };
+  "tw3r9u6i": { titles: MessageValue; count: number };
   "twa8lnq5": {};
   "twep53se": {};
   "twmhucx7": {};

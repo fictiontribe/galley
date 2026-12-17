@@ -662,14 +662,17 @@ export interface ApiRoutes {
   };
   /**
    * Put one post live now, as `expect` names its version, and nothing else that waits. Its draft field is turned off in
-   * what goes live; the working copy is left as it is. Refused (409) when the post changed since, and in a sentence when
-   * it links to an entry that isn't live or uses a deleted media file.
+   * what goes live; the working copy is left as it is. Refused (409) when the post or a file it uses changed since, and
+   * in a sentence when it can't go live as it is (docs/reference/api.md, One post at a time).
    */
   "POST /api/sites/:siteId/entries/publish": {
     body: { entry: string; expect: string; message?: string };
     response: SiteVersionResult;
   };
-  /** Schedule one post, as `expect` names its version. Reschedule, unschedule and publish now use the schedule routes. */
+  /**
+   * Schedule one post, as `expect` names its version. Reschedule, unschedule and publish now use the schedule routes.
+   * Refused on a site that sends changes for review.
+   */
   "POST /api/sites/:siteId/entries/schedule": {
     body: import("./schedules/types").CreateEntryScheduleInput;
     response: import("./schedules/types").ScheduledReleaseResponse;

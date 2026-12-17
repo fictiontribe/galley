@@ -114,8 +114,14 @@ function linksToUnpublished(title: string, collection: string): GalleyError {
 }
 
 function stillLinked(titles: readonly string[]): GalleyError {
-  // i18n: Publishing the deletion of an entry was refused because entries on the live site still link to it. {titles} lists their titles, each in quotes, joined by commas.
-  return new GalleyError("invalid", say({ id: "tw3r9u6i", defaultMessage: "It can't be deleted yet: {titles} still link to it on the live site. Publish them without the link first." }, { titles: titles.join(", ") }));
+  // i18n: Publishing the deletion of an entry was refused because entries on the live site still link to it. {titles} lists their titles, each in quotes, joined by commas; {count} is how many.
+  return new GalleyError(
+    "invalid",
+    say(
+      { id: "tw3r9u6i", defaultMessage: "It can't be deleted yet: {titles} {count, plural, =1 {still links} other {still link}} to it on the live site. Publish {count, plural, =1 {it} other {them}} without the link first." },
+      { titles: titles.join(", "), count: titles.length }
+    )
+  );
 }
 
 function markedOff(field: string): GalleyError {
