@@ -142,8 +142,8 @@ entry says how.
   without deploying. Now it deploys, or says why it can't.
 - **A translation a page partly refused no longer counts as done.** When a
   page refused part of a translation, Galley wrote the rest and marked the page
-  current. Now the page's translation fails with a sentence that says what
-  wasn't saved, and the page stays out of date.
+  current. Now nothing on the page changes, the translation fails with a
+  sentence that says why, and the page stays out of date.
 
 ## 0.5.3 — 2026-12-16
 
