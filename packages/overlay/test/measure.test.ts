@@ -69,6 +69,21 @@ describe("measurePage", () => {
     expect(summary.truncated).toBe(true);
     expect(JSON.stringify(measurePage(window)).length).toBeLessThanOrEqual(MEASURE_LIMIT_BYTES);
   });
+
+  it("measures a section root the kit marks, and skips only the overlay's own chrome", () => {
+    page(
+      `<section data-galley-section="intro" class="intro">Copy in a section root that carries the kit's section marker.</section>
+       <div data-galley-tag class="chrome">Words in the overlay's own tag, never part of the page.</div>
+       <div data-galley-arrange class="chrome">Words in the Arrange layer, never part of the page either.</div>`,
+      "body { background-color: #ffffff; color: #111111; } .intro { background-color: #0B3D2E; color: #F4EBD0; } .chrome { color: #FF00FF; }"
+    );
+    const summary = measurePage(window);
+
+    expect(summary.copy.map((line) => line.text)).toContain("Copy in a section root that carries the kit's section marker.");
+    expect(summary.pairs.find((pair) => pair.text === "#F4EBD0")?.background).toBe("#0B3D2E");
+    expect(summary.copy.some((line) => line.text.includes("never part of the page"))).toBe(false);
+    expect(summary.pairs.some((pair) => pair.text === "#FF00FF")).toBe(false);
+  });
 });
 
 describe("the measure message", () => {

@@ -1,0 +1,7 @@
+---
+// Renders what it wraps to a string first, as a component that inspects or
+// changes its content does.
+const html = await Astro.slots.render("default");
+---
+
+<div class="as-string"><Fragment set:html={html} /></div>

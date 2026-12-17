@@ -25,6 +25,7 @@
     "./office-files": "./src/office-files.ts",
     "./lists": "./src/lists.ts",
     "./sections": "./src/sections.ts",
+    "./personalization": "./src/personalization/index.ts",
     "./content": "./src/content/index.ts",
     "./workspace": "./src/workspace/index.ts",
     "./site": "./src/site/index.ts",

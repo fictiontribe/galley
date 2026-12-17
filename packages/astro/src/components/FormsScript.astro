@@ -1,0 +1,18 @@
+---
+// The forms script on its own. <Variants> writes it after a section's other
+// versions when the section or one of its versions holds a form (its data
+// names one, or the loop passes `forms`), so the script stays on the page
+// whichever version a host picks, or when it takes the section out. <Form>'s
+// own script loads the same module: the module runs once, and initForms
+// starts each form once. The two stay separate components: Astro writes a
+// component's script once per page, in the order the page's parts become
+// text, and a form rendered to a string first (Astro.slots.render) becomes
+// text early. Sharing one script, such a form could take the only copy
+// inside a section a host swaps.
+---
+
+<script>
+  import { initForms } from "../client/forms.js";
+
+  initForms();
+</script>

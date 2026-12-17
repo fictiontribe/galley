@@ -183,11 +183,25 @@ and the three `<Scripts />` placements in the layout (see `docs/scripts.md`).
 | `submitClass` | Extra classes on the submit and next buttons — use the site's own (`"button"`). |
 | `backClass` | Extra classes on a multi-step form's back button. |
 | `headingLevel` | Level of `heading` fields, 2–6 (default 3). |
-| `unstyled` | Emit no CSS at all. |
+| `unstyled` | Writes no CSS, and none of the kit's form styles apply to this form; style every part yourself. |
 
 Slots: `before` (top of the form), `after` (below the button), `submit` (your
 own button — keep `type="submit"`), `success` (your own thank-you; elements
 with `data-galley-value="fieldId"` are filled with the answer).
+
+When one form appears more than once on a page, the second one's ids end in
+`-2`, the third's in `-3`, in page order, the same on every build. A form
+that a component renders to a string first (`Astro.slots.render`, or a
+framework or custom-element slot) is numbered when that slot renders, which
+can be before a form above it. A form in another version of a section
+reuses only the numbers its own section drew, matched in order for each
+form. A form there with no such match takes the next free number, so ids
+stay unique whichever version a host shows. So does a form in a version
+when the section's component renders its form to a string first.
+
+A host that swaps a version in the browser after the page has loaded calls
+`window.galleyForms?.init()` next, which starts the forms in that version. A
+page without forms has no `window.galleyForms`.
 
 ## The file, annotated
 
@@ -326,8 +340,10 @@ page uses it (warmed in idle time after the page loads):
 | `webhook` | 0.9 KB | 0.6 KB |
 | `mailto` | 0.6 KB | 0.4 KB |
 
-(`node packages/astro/scripts/size.mjs` measures them.) The form CSS is
-inlined once per page that has a form: 5.9 KB, 1.6 KB gzipped.
+(`node packages/astro/scripts/size.mjs` measures them.) A page without a form
+loads none of it. Each styled form carries the form CSS in a `<style>` right
+before it: 9.3 KB, 1.7 KB gzipped. A second form on the page repeats it, and
+compression takes nearly all of that back: about 0.1 KB gzipped.
 
 ### `galley` (the capture endpoint)
 
@@ -557,7 +573,9 @@ Hooks: `.galley-form` (`[data-state="idle|sending|sent"]`, `[data-layout]`,
 `__label`, `__control`, `__choice`, `__options`, `__help`, `__error`,
 `__required`, `__optional`, `__summary`, `__step`, `__progress`, `__actions`,
 `__submit`, `__next`, `__back`, `__status`, `__success`, `__success-title`,
-`__success-text`, `__download`. `<Form unstyled />` emits no CSS at all.
+`__success-text`, `__download`. `<Form unstyled />` writes no CSS and
+carries `data-galley-unstyled`, so the rules another form on the page brings
+don't apply to it.
 `appearance.layout: "inline"` puts the fields and the button in one row (a
 newsletter); `size: "compact"` tightens it; `labels: "floating" | "hidden"`
 (hidden keeps the accessible name and shows the label as the placeholder).

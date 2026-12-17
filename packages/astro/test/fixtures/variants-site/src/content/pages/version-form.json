@@ -1,0 +1,13 @@
+{
+  "title": "A form in a version",
+  "sections": [
+    { "type": "hero", "heading": "Before" },
+    {
+      "type": "form",
+      "_key": "later",
+      "heading": "Nothing to fill in",
+      "_variants": [{ "audience": "returning", "fields": { "heading": "Write to us", "form": "contact" }, "writtenAgainst": "0000000000000009" }]
+    },
+    { "type": "hero", "heading": "After" }
+  ]
+}

@@ -310,7 +310,19 @@ export function createPluginRegistry(options: PluginRegistryOptions = {}): Plugi
   const byPrecedence = (list: Entry[]) => [...list].sort((a, b) => RANK[b.source] - RANK[a.source] || a.order - b.order);
 
   function owner(entry: Entry): SettingsOwner {
-    return { name: entry.name, fields: entry.plugin?.settings ?? [], trusted: entry.source === "builtin" };
+    return {
+      name: entry.name,
+      fields: entry.plugin?.settings ?? [],
+      trusted: entry.source === "builtin",
+      ...(entry.plugin?.assistantProviders?.length
+        ? {
+            assistantProviders: entry.plugin.assistantProviders.map((provider) => ({
+              id: provider.id,
+              ...(provider.keySetting ? { keySetting: provider.keySetting } : {}),
+            })),
+          }
+        : {}),
+    };
   }
 
   async function context(entry: Entry): Promise<PluginContext> {
@@ -338,8 +350,9 @@ export function createPluginRegistry(options: PluginRegistryOptions = {}): Plugi
       context: () => context(entry),
       secret(key) {
         const read = async () => (options.settings ? ((await options.settings.values(owner(entry)))[key] ?? null) : null);
+        const readEnv = async () => (options.settings ? options.settings.envValue(owner(entry), key) : null);
 
-        return { read, configured: async () => (await read()) !== null };
+        return { read, readEnv, configured: async () => (await read()) !== null };
       },
     };
   }

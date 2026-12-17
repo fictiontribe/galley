@@ -1,0 +1,12 @@
+{
+  "title": "A form its section doesn't name",
+  "sections": [
+    {
+      "type": "signup",
+      "_key": "drawn",
+      "heading": "Sign up",
+      "_variants": [{ "audience": "returning", "fields": { "heading": "Sign up again" }, "writtenAgainst": "0000000000000013" }]
+    },
+    { "type": "hero", "heading": "After" }
+  ]
+}

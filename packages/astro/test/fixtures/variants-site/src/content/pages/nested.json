@@ -1,0 +1,22 @@
+{
+  "title": "Nested",
+  "sections": [
+    {
+      "type": "group",
+      "_key": "outer",
+      "heading": "Outer",
+      "sections": [
+        { "type": "hero", "heading": "Inside the group" },
+        {
+          "type": "form",
+          "_key": "inner",
+          "heading": "Inner form",
+          "form": "contact",
+          "_variants": [{ "audience": "returning", "fields": { "heading": "Inner form again" }, "writtenAgainst": "0000000000000011" }]
+        }
+      ],
+      "_variants": [{ "audience": "partners", "fields": { "heading": "Outer, for partners" }, "writtenAgainst": "0000000000000010" }]
+    },
+    { "type": "hero", "heading": "After the group" }
+  ]
+}

@@ -524,10 +524,10 @@ export function TranslateDialog({
             ) : null}
           </>
         ) : (
-          <div className="i18n-progress" role="status" aria-live="polite">
+          <div className={`i18n-progress${status.job.state === "error" ? " i18n-progress--error" : ""}`} role="status" aria-live="polite">
             <progress max={1} value={status.job.progress ?? 0} aria-label={/* i18n: Screen reader name of the translate dialog's progress bar. */ intl.formatMessage({ id: "yxk405no", defaultMessage: "Translation progress" })} />
             <div className="i18n-progress__meta">
-              <span>{status.job.detail}</span>
+              <span className={status.job.state === "error" ? "i18n-progress__detail--error" : undefined}>{status.job.detail}</span>
               <span>
                 {managed
                   ? intl.formatMessage(

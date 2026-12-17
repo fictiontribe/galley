@@ -77,8 +77,11 @@ export function parsePage(html: string): PageFacts {
   const text: string[] = [];
   const open: { heading: { level: number; parts: string[] } | null; anchor: { href: string; label: string | null; parts: string[]; alts: string[] } | null; title: string[] | null } = { heading: null, anchor: null, title: null };
   const tag = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][\w:-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
+  const lower = html.toLowerCase();
   let last = 0;
   let inBody = false;
+  // A template's content is inert (a section's other versions, say): nothing in it is recorded.
+  let templates = 0;
   let match: RegExpExecArray | null;
 
   const addText = (raw: string) => {
@@ -98,14 +101,14 @@ export function parsePage(html: string): PageFacts {
   };
 
   while ((match = tag.exec(html))) {
-    if (inBody || open.title) addText(html.slice(last, match.index));
+    if (templates === 0 && (inBody || open.title)) addText(html.slice(last, match.index));
     last = tag.lastIndex;
     if (match[0].startsWith("<!--")) continue;
     const closing = match[1] === "/";
     const name = match[2]!.toLowerCase();
     const attrs = closing ? new Map<string, string>() : attributes(match[3] ?? "");
 
-    if (!closing) {
+    if (!closing && templates === 0) {
       const id = attrs.get("id");
 
       if (id) facts.ids.add(id);
@@ -115,12 +118,17 @@ export function parsePage(html: string): PageFacts {
       // An element inside a link that names itself (role="img" aria-label="…") names the link.
       if (open.anchor && name !== "a" && attrs.get("aria-label") && attrs.get("aria-hidden") !== "true") open.anchor.alts.push(attrs.get("aria-label")!);
     }
-    if (name === "script" || name === "style" || name === "noscript" || name === "template") {
+    if (name === "template") {
+      if (!closing) templates += 1;
+      else if (templates > 0) templates -= 1;
+      continue;
+    }
+    if (name === "script" || name === "style" || name === "noscript") {
       if (closing) continue;
-      const end = html.toLowerCase().indexOf(`</${name}`, last);
+      const end = lower.indexOf(`</${name}`, last);
       const body = end === -1 ? html.slice(last) : html.slice(last, end);
 
-      if (name === "script" && (attrs.get("type") ?? "").toLowerCase() === "application/ld+json") {
+      if (templates === 0 && name === "script" && (attrs.get("type") ?? "").toLowerCase() === "application/ld+json") {
         try {
           facts.jsonld.push({ raw: body.trim(), value: JSON.parse(body) });
         } catch (error) {
@@ -128,11 +136,12 @@ export function parsePage(html: string): PageFacts {
         }
       }
       // noscript content is what a script-less reader sees, so it counts as text.
-      if (name === "noscript" && inBody) addText(body.replace(/<[^>]+>/g, " "));
+      if (templates === 0 && name === "noscript" && inBody) addText(body.replace(/<[^>]+>/g, " "));
       tag.lastIndex = end === -1 ? html.length : end;
       last = tag.lastIndex;
       continue;
     }
+    if (templates > 0) continue;
     switch (name) {
       case "html":
         if (!closing) facts.lang = attrs.get("lang") ?? null;
@@ -182,7 +191,7 @@ export function parsePage(html: string): PageFacts {
       case "svg":
         // An inline drawing's text isn't page text; its <title> names a link it sits in.
         if (!closing) {
-          const end = html.toLowerCase().indexOf("</svg", last);
+          const end = lower.indexOf("</svg", last);
           const inner = end === -1 ? "" : html.slice(last, end);
           const label = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(inner)?.[1] ?? attrs.get("aria-label");
 
@@ -205,7 +214,7 @@ export function parsePage(html: string): PageFacts {
     if (inBody && BLOCK.has(name)) text.push(" ");
     if (!closing && VOID.has(name)) continue;
   }
-  if (inBody) addText(html.slice(last));
+  if (inBody && templates === 0) addText(html.slice(last));
   facts.text = collapse(text.join(""));
   return facts;
 }

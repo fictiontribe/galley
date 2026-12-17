@@ -298,6 +298,42 @@ describe("first run", () => {
     expect(calls(server, "PUT", "/api/secrets/anthropic")).toHaveLength(0);
   });
 
+  it("in managed AI mode, never asks for an Anthropic or Gemini API key during setup", async () => {
+    const server = await startServer({
+      mode: "hosted",
+      setup: "details",
+      handlers: (handlers) => ({
+        ...handlers,
+        "GET /api/meta": async (request) => ({ ...((await handlers["GET /api/meta"]!(request)) as object), ai: { managed: true, creditMillicents: 250 } }),
+      }),
+    });
+    server.backend.authenticated = true;
+    server.backend.secrets.google = { name: "google", configured: true, source: null };
+    page = await renderApp(server, "/setup");
+    await until(() => expect(page?.text()).toContain("A few details."));
+    await until(() => expect(byText(document, '[role="radio"]', "Gemini")).not.toBeNull());
+
+    expect(field(document, "Anthropic API key")).toBeNull();
+    expect(field(document, "Google AI API key")).toBeNull();
+    expect(document.querySelector('input[type="password"]')).toBeNull();
+
+    await click(byText(document, '[role="radio"]', "Anthropic"));
+    expect(field(document, "Anthropic API key")).toBeNull();
+    expect(document.querySelector('input[type="password"]')).toBeNull();
+
+    await click(byText(document, '[role="radio"]', "Gemini"));
+    expect(field(document, "Google AI API key")).toBeNull();
+    expect(document.querySelector('input[type="password"]')).toBeNull();
+
+    await type(field(document, "Name"), "Sam");
+    await type(field(document, "Email"), "sam@example.com");
+    await submit(field(document, "Name"));
+    await until(() => expect(page?.text()).toContain("The editor is ready."));
+    expect(calls(server, "PUT", "/api/secrets/anthropic")).toHaveLength(0);
+    expect(calls(server, "PUT", "/api/secrets/google")).toHaveLength(0);
+    expect(calls(server, "PATCH", "/api/settings").map((entry) => entry.body)).toEqual([{ ai: { provider: "gemini" } }]);
+  });
+
   it("can start from a backup instead, with the setup code, then signs in", async () => {
     const server = await startServer({ mode: "hosted", setup: "password" });
     page = await renderApp(server, `/setup?token=${CODE}`);

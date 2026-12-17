@@ -1,0 +1,15 @@
+{
+  "title": "Rendered to a string",
+  "wrap": "string",
+  "sections": [
+    {
+      "type": "form",
+      "_key": "first",
+      "heading": "Write to us",
+      "form": "contact",
+      "wait": 40,
+      "_variants": [{ "audience": "returning", "fields": { "heading": "Write to us again" }, "writtenAgainst": "0000000000000012" }]
+    },
+    { "type": "hero", "heading": "After" }
+  ]
+}

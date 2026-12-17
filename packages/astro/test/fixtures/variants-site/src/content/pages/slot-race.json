@@ -1,0 +1,14 @@
+{
+  "title": "A form made text while a version waits",
+  "sections": [
+    {
+      "type": "form",
+      "_key": "a",
+      "heading": "First",
+      "form": "contact",
+      "_variants": [{ "audience": "returning", "fields": { "heading": "First again", "wait": 400 }, "writtenAgainst": "0000000000000016" }]
+    },
+    { "type": "slotform", "heading": "Made text first", "wait": 150 },
+    { "type": "form", "heading": "Last", "form": "contact" }
+  ]
+}

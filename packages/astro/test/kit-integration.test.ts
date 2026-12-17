@@ -30,7 +30,7 @@ function site(files: Record<string, string>): string {
 type Hooks = Record<string, (options: any) => unknown>;
 
 function setup(root: string, options: Parameters<typeof galley>[0] = {}, command = "build") {
-  const calls = { updateConfig: [] as any[], addMiddleware: [] as any[], addWatchFile: [] as any[], info: [] as string[] };
+  const calls = { updateConfig: [] as any[], addMiddleware: [] as any[], addWatchFile: [] as any[], injectScript: [] as [string, string][], info: [] as string[] };
   const integration = galley(options);
 
   (integration.hooks as Hooks)["astro:config:setup"]!({
@@ -40,10 +40,13 @@ function setup(root: string, options: Parameters<typeof galley>[0] = {}, command
     updateConfig: (value: unknown) => calls.updateConfig.push(value),
     addMiddleware: (value: unknown) => calls.addMiddleware.push(value),
     addWatchFile: (value: unknown) => calls.addWatchFile.push(value),
+    injectScript: (stage: string, code: string) => calls.injectScript.push([stage, code]),
     logger: { info: (line: string) => calls.info.push(line), warn: vi.fn() },
   });
   return { calls, integration };
 }
+
+const FORM = JSON.stringify({ name: "Contact", fields: [{ id: "email", type: "email", label: "Email" }] });
 
 const SCRIPTS = JSON.stringify({ consent: { mode: "banner", googleConsentMode: true }, scripts: [{ id: "gtm", kind: "gtm", enabled: true, settings: { containerId: "GTM-AB12CDE3" } }] });
 
@@ -78,6 +81,11 @@ describe("galley(): forms and scripts", () => {
 
     expect(calls.addMiddleware).toHaveLength(1);
     expect(calls.updateConfig[0].vite.plugins[0].load("\0virtual:galley-kit/config")).toContain("export const utm = true;");
+  });
+
+  it("adds no script to the pages: each form's own component brings the forms script", () => {
+    expect(setup(site({ "src/content/forms/contact.json": FORM })).calls.injectScript).toEqual([]);
+    expect(setup(site({})).calls.injectScript).toEqual([]);
   });
 
   it("passes the forms options to the components", () => {
@@ -150,6 +158,17 @@ describe("scripts/vendor.mjs", () => {
     const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 
     expect(source).toContain(`export const KIT_VERSION = "${version}";`);
+  });
+
+  it("the vendored integration adds no script to the pages either", async () => {
+    const root = site({ "src/content/forms/contact.json": FORM });
+    const calls: [string, string][] = [];
+
+    vendor(root);
+    const { default: vendored } = await import(pathToFileURL(join(root, "src/galley/integration.js")).href);
+
+    await vendored().hooks["astro:config:setup"]({ config: { root: pathToFileURL(`${root}/`) }, addWatchFile: vi.fn(), injectScript: (stage: string, code: string) => calls.push([stage, code]) });
+    expect(calls).toEqual([]);
   });
 
   it("keeps the site's settings and removes kit files the kit no longer has", () => {

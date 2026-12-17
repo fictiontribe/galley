@@ -4,13 +4,14 @@
  * (src/adapters/astro); these read a source string with it.
  */
 import { parseModule } from "../../adapter/context";
+import type { ParsedModule } from "../../adapter/types";
 import { analyzeContentConfig, readAstroSiteValues } from "../../adapters/astro/index";
-import { objectFields } from "./zod";
+import { objectFields, zodScope } from "./zod";
 import type { Expr } from "./js/parse";
 
 export type { AstroCollectionDecl, AstroConfigAnalysis, AstroLoader } from "../../adapters/astro/index";
 
-const helpers = { fieldsFromZod: (expr: Expr, module: { scope: ReadonlyMap<string, Expr> }) => objectFields(expr, module.scope as Map<string, Expr>) };
+const helpers = { fieldsFromZod: (expr: Expr, module: ParsedModule) => objectFields(expr, zodScope(module)) };
 
 /** Collections declared in an Astro content config, read without running it. */
 export function analyzeAstroConfig(source: string): ReturnType<typeof analyzeContentConfig> {

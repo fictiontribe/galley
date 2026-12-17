@@ -51,7 +51,20 @@ export function touchFrom(/** @type {string} */ href, /** @type {string} */ refe
   return touch;
 }
 
-/** Remembers this landing if it carries UTM parameters and consent allows. */
+/** Whether two touches are the same landing, whenever each was written. */
+function sameLanding(/** @type {Touch} */ one, /** @type {Touch} */ other) {
+  const keys = new Set([...Object.keys(one), ...Object.keys(other)]);
+
+  keys.delete("at");
+  return [...keys].every((key) => one[key] === other[key]);
+}
+
+/**
+ * Remembers this landing if it carries UTM parameters and consent allows.
+ * Once per page load: a second capture of the same landing (a page with two
+ * scripts that start the forms, or the scripts runtime's capture before this
+ * one) keeps the time the first one wrote.
+ */
 export function captureAttribution(href = location.href, referrer = document.referrer) {
   const touch = touchFrom(href, referrer);
 
@@ -59,6 +72,7 @@ export function captureAttribution(href = location.href, referrer = document.ref
   try {
     const memory = readAttribution();
 
+    if (memory.last && sameLanding(memory.last, touch) && Date.parse(memory.last.at ?? "") >= Math.floor(performance.timeOrigin)) return;
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ first: memory.first ?? touch, last: touch }));
   } catch {
     // Storage can be full or blocked; the current page's parameters still work.

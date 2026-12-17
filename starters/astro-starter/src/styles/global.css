@@ -244,11 +244,22 @@ a:hover {
   color: var(--tone-text);
 }
 
-/* Two sections on the same ground read as one band: keep a single gap. */
+/* Two sections on the same ground read as one band: keep a single gap.
+   A section's other versions (a template) and the forms script after them
+   can sit between them, and the script alone once a host has picked a
+   version or taken the section out. */
 .section.tone-default + .section.tone-default,
+.section.tone-default + :is(template[data-galley-variants-of], script) + .section.tone-default,
+.section.tone-default + template[data-galley-variants-of] + script + .section.tone-default,
 .section.tone-muted + .section.tone-muted,
+.section.tone-muted + :is(template[data-galley-variants-of], script) + .section.tone-muted,
+.section.tone-muted + template[data-galley-variants-of] + script + .section.tone-muted,
 .section.tone-inverse + .section.tone-inverse,
-.section.tone-accent + .section.tone-accent {
+.section.tone-inverse + :is(template[data-galley-variants-of], script) + .section.tone-inverse,
+.section.tone-inverse + template[data-galley-variants-of] + script + .section.tone-inverse,
+.section.tone-accent + .section.tone-accent,
+.section.tone-accent + :is(template[data-galley-variants-of], script) + .section.tone-accent,
+.section.tone-accent + template[data-galley-variants-of] + script + .section.tone-accent {
   padding-block-start: 0;
 }
 

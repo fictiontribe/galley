@@ -1,0 +1,102 @@
+---
+// <Variants section={section} component={Component} {...sameProps} /> renders
+// one section of the site's section loop: the section, then its other
+// versions, each with the section's own component, inside one inert
+// <template data-galley-variants-of="<key>">. A browser shows only the
+// section. A host that picks a version for a visitor unwraps its inner
+// template in place of the section. A section without a `_key` or without
+// versions renders as the component alone would. See
+// apps/site/src/content/docs/astro/personalized-sections.md.
+//
+// When the section or a shown version holds a form, the forms script follows
+// the template, outside what a host swaps: Form.astro's own script sits next
+// to the first form, which may be inside it. The data says so: a reference
+// into the forms collection, as `reference("forms")` gives, or `forms` for a
+// component that draws a form on its own. The section and each version
+// render through a scope (forms/numbering.js): a form in a version takes a
+// number the section drew, matched in order, or the next free one.
+//
+// Props: section, component, forms, and every prop the loop gives the section
+// (index, level, block), handed to the section and each version unchanged so
+// a version's root is the same element as the section's, block markers
+// included.
+import { HIDDEN_ATTRIBUTE, VARIANT_ATTRIBUTE, VARIANTS_ATTRIBUTE, mergeVariant } from "../personalization.js";
+import { inScope, sectionScopes } from "../forms/numbering.js";
+import { options } from "../runtime/site-config.js";
+import FormsScript from "./FormsScript.astro";
+import type { SectionVariant } from "../kit";
+
+interface Props {
+  /** The section as the loop has it, with `_key` and `_variants`. */
+  section: Record<string, unknown>;
+  /** The component that renders the section, and each version. */
+  component: (props: any) => any;
+  /** The component draws a form that the section's data doesn't name. */
+  forms?: boolean;
+  [prop: string]: unknown;
+}
+
+type Version = SectionVariant & { props?: Record<string, unknown> };
+
+const { section, component: Component, forms = false, ...rest } = Astro.props;
+const key = section?._key;
+const versions = Array.isArray(section?._variants) ? (section._variants as Version[]) : [];
+const show = typeof key === "string" && key !== "" && versions.length > 0 && typeof Component === "function";
+const propsOf = (version: Version) => {
+  const { _variants, ...props } = version.props ?? mergeVariant(section, version);
+
+  return props;
+};
+const shown = new Map(show ? versions.filter((version) => !version.hidden).map((version) => [version, propsOf(version)]) : []);
+
+const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+/** Whether `value` holds a reference into the forms collection, at any depth. */
+const holdsForm = (value: unknown): boolean =>
+  Array.isArray(value) ? value.some(holdsForm) : isObject(value) && ((value.collection === options.collection && typeof value.id === "string") || Object.values(value).some(holdsForm));
+/** Each section `_key` below the top of `value`. */
+const keysWithin = (value: unknown, into: Set<string>, top = true): void => {
+  if (Array.isArray(value)) for (const item of value) keysWithin(item, into, false);
+  else if (isObject(value)) {
+    if (!top && typeof value._key === "string") into.add(value._key);
+    for (const item of Object.values(value)) keysWithin(item, into, false);
+  }
+};
+
+// A section with versions notes the keys of the sections inside it, here in
+// its frontmatter, which runs before anything inside it renders. A section
+// whose key is noted sits inside what a host swaps with the outer one, so it
+// leaves the forms script to that one, whose data holds its forms too. Two
+// sections on a page can share a key, from two entries: one that isn't
+// inside may then skip its script. The build leaves a shared key out of
+// _galley/variants.json, so no host swaps either, and its own form script
+// stays on the page.
+const locals = Astro.locals as Record<string, any>;
+const inside: Set<string> = (locals.__galleyInsideVersions ??= new Set());
+const nested = typeof key === "string" && inside.has(key);
+
+if (show) for (const value of [section, ...shown.values()]) keysWithin(value, inside);
+// The section's own versions count only when shown: a hidden one draws nothing.
+const { _variants, ...own } = section ?? {};
+const scopes = sectionScopes();
+const formsScript = show && !nested && (forms || holdsForm(own) || [...shown.values()].some(holdsForm));
+---
+
+{show ? (
+  <>
+    {inScope(scopes.section, <Component {...section} {...rest} />)}
+    <template {...{ [VARIANTS_ATTRIBUTE]: key }} data-pagefind-ignore="all">
+      {versions.map((version) =>
+        version.hidden ? (
+          <template {...{ [VARIANT_ATTRIBUTE]: version.audience, [HIDDEN_ATTRIBUTE]: "" }}></template>
+        ) : (
+          <template {...{ [VARIANT_ATTRIBUTE]: version.audience }}>
+            {inScope(scopes.version(), <Component {...shown.get(version)} {...rest} />)}
+          </template>
+        ),
+      )}
+    </template>
+    {formsScript && <FormsScript />}
+  </>
+) : (
+  <Component {...section} {...rest} />
+)}
