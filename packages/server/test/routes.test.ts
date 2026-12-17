@@ -265,6 +265,10 @@ const coveredElsewhere: ApiRouteKey[] = [
   "POST /api/sites/:siteId/i18n/translate", // i18n.test.ts (real engine)
   "GET /api/sites/:siteId/i18n/translate/:jobId", // i18n.test.ts (real engine)
   "POST /api/sites/:siteId/i18n/translate/:jobId/cancel", // i18n.test.ts (real engine)
+  // entries-publish.test.ts (real engine + git repo)
+  "GET /api/sites/:siteId/entries/version",
+  "POST /api/sites/:siteId/entries/publish",
+  "POST /api/sites/:siteId/entries/schedule",
   // schedules.test.ts (real engine + git repo)
   "GET /api/sites/:siteId/schedules",
   "POST /api/sites/:siteId/schedules",

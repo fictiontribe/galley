@@ -18,6 +18,7 @@ import { createThemeStore } from "@galley/core/themes/store";
 import { createVisibilityService } from "@galley/core/seo";
 import { createI18nService } from "@galley/core/i18n";
 import { createScheduleService, createScheduleStore, heldIn, type ScheduleStore } from "@galley/core/schedules";
+import { createWorkflowStore } from "@galley/core/workflow";
 import type { EventBus, SettingsService, SiteRegistry, SiteService } from "@galley/core/types";
 import { createPortPool, type PortRange, type PreviewGateway } from "@galley/core/workspace";
 import { overlaySource } from "@galley/overlay";
@@ -218,7 +219,9 @@ export async function createServices(options: ServicesOptions): Promise<Services
   // Themes saved for everyone here: in the data folder, never in a site.
   const themes = createThemeStore({ home: options.home });
 
-  return { registry, agent, images, settings, events, forms, deploy, mediaStorage, plugins: pluginRegistry, videos, visibility, i18n, schedules, redirects, siteBrand, imports, themes, ...(hosting ? { hosting } : {}) };
+  const workflow = createWorkflowStore({ home: options.home });
+
+  return { registry, agent, images, settings, events, forms, deploy, mediaStorage, plugins: pluginRegistry, videos, visibility, i18n, schedules, workflow, redirects, siteBrand, imports, themes, ...(hosting ? { hosting } : {}) };
 }
 
 /** The commit author from Settings, as the registry uses it: both name and email, or the machine's git config. */

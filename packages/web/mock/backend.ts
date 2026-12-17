@@ -415,6 +415,16 @@ export function createHandlers(mock: MockBackend): Handlers {
     ...visibility.handlers,
     ...i18n.handlers,
     ...schedules.handlers,
+    // Nothing in the app calls these yet: the demo says publishing one post isn't here.
+    "GET /api/sites/:siteId/entries/version": () => {
+      throw new MockError("unconfigured", "Publishing one post isn't in the demo yet.");
+    },
+    "POST /api/sites/:siteId/entries/publish": () => {
+      throw new MockError("unconfigured", "Publishing one post isn't in the demo yet.");
+    },
+    "POST /api/sites/:siteId/entries/schedule": () => {
+      throw new MockError("unconfigured", "Publishing one post isn't in the demo yet.");
+    },
     ...plugins.handlers,
     ...siteBrand.handlers,
     ...wordpress.handlers,

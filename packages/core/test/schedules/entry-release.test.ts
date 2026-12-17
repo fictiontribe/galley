@@ -1,0 +1,273 @@
+import { execFileSync } from "node:child_process";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterEach, describe, expect, it } from "vitest";
+import { createScheduleService, createScheduleStore, heldIn } from "../../src/schedules";
+import { createEventBus } from "../../src/site";
+import { openSiteService } from "../../src/site/service";
+import { publishEntry, readEntryVersion } from "../../src/workflow/publish-entry";
+import { parseEntryKey, type EntryKey } from "../../src/workflow/types";
+
+const starter = fileURLToPath(new URL("../../../../starters/astro-starter", import.meta.url));
+const dirs: string[] = [];
+const closing: Array<() => Promise<void>> = [];
+
+afterEach(async () => {
+  for (const close of closing.splice(0)) await close();
+  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
+
+const ROOF = "src/content/blog/new-roof.md";
+const IMAGE = "public/images/blog/new-roof.png";
+
+function key(path: string): EntryKey {
+  const parsed = parseEntryKey(path);
+
+  if (parsed === null) throw new Error("a fixture the parse function refuses");
+  return parsed;
+}
+
+function post(body: string, draft = true): string {
+  return `---\ntitle: A new roof for an old barn\ndescription: What we learned.\ndate: 2026-12-10\nauthor: tomas-reyes\nimage: /images/blog/new-roof.png\ndraft: ${draft}\n---\n\n${body}\n`;
+}
+
+async function makeSite(options: { sendsForReview?: boolean } = {}) {
+  const tmp = realpathSync(mkdtempSync(join(tmpdir(), "galley-entry-release-")));
+  const root = join(tmp, "site");
+  const home = join(tmp, "home");
+
+  dirs.push(tmp);
+  cpSync(starter, root, { recursive: true, filter: (src) => !["node_modules", ".astro", "dist"].includes(basename(src)) });
+  if (options.sendsForReview) {
+    const config = JSON.parse(readFileSync(join(root, "galley.config.json"), "utf8")) as Record<string, unknown>;
+
+    writeFileSync(join(root, "galley.config.json"), `${JSON.stringify({ ...config, publish: { mode: "pull-request" } }, null, 2)}\n`);
+  }
+  const git = (...args: string[]) => execFileSync("git", ["-c", "user.name=Entry Test", "-c", "user.email=entry@example.invalid", ...args], { cwd: root, encoding: "utf8" }).trim();
+
+  git("init", "-q", "-b", "main");
+  git("add", "-A");
+  git("commit", "-q", "-m", "Initial");
+  const site = await openSiteService(root, { id: "site-entry", events: createEventBus(), overlayScript: () => "", author: async () => null, watch: false, held: heldIn(createScheduleStore(home), "site-entry") });
+
+  closing.push(() => site.dispose());
+  const write = (path: string, content: string | Uint8Array) => {
+    mkdirSync(dirname(join(root, path)), { recursive: true });
+    writeFileSync(join(root, path), content);
+  };
+
+  return { root, home, site, git, write };
+}
+
+const DAY = "2026-12-01T12:00:00.000Z";
+const LATER = "2026-12-02T09:00:00.000Z";
+
+describe("scheduling one post", () => {
+  it("puts the scheduled version live when it fires, with its image, while a later edit stays waiting", async () => {
+    const { root, home, site, git, write } = await makeSite();
+
+    write(ROOF, post("As scheduled."));
+    write(IMAGE, Buffer.from("a png, more or less"));
+    write("public/images/blog/unused.png", Buffer.from("not used"));
+    const schedules = createScheduleService({ home, now: () => new Date(DAY) });
+    const version = await readEntryVersion(site, key(ROOF));
+    const release = await schedules.createEntry(site, { entry: ROOF, expect: version.id, scheduledAt: LATER, timezone: "Europe/London" });
+
+    expect(release).toMatchObject({ state: "scheduled", message: "Publish “A new roof for an old barn”", entry: { path: ROOF, title: "A new roof for an old barn", version: version.id, media: [{ path: IMAGE }] } });
+    expect(release.files.map((file) => file.path)).toEqual([ROOF]);
+    write(ROOF, post("Edited after it was scheduled."));
+    const [ran] = await schedules.runDueForSite(site, new Date("2026-12-02T09:01:00.000Z"));
+
+    expect(ran).toMatchObject({ id: release.id, state: "published" });
+    expect(git("show", "--name-only", "--format=", "HEAD").split("\n").sort()).toEqual([IMAGE, ROOF]);
+    expect(git("show", `HEAD:${ROOF}`)).toBe(post("As scheduled.", false).trimEnd());
+    expect(readFileSync(join(root, ROOF), "utf8")).toBe(post("Edited after it was scheduled."));
+    expect((await site.changes()).files.map((file) => file.path).sort()).toEqual(["public/images/blog/unused.png", ROOF]);
+  });
+
+  it("settles a release a stop cut short as published when its post went live with the draft field off", async () => {
+    const { home, site, write } = await makeSite();
+
+    write(ROOF, post("As scheduled."));
+    write(IMAGE, Buffer.from("a png, more or less"));
+    const schedules = createScheduleService({ home, now: () => new Date(DAY) });
+    const release = await schedules.createEntry(site, { entry: ROOF, expect: (await readEntryVersion(site, key(ROOF))).id, scheduledAt: LATER });
+
+    await schedules.runDueForSite(site, new Date("2026-12-02T09:01:00.000Z"));
+    // As a stop right after the version went live leaves it: still publishing, its version not noted, and no process holding it.
+    const list = join(home, "state", "site-entry", "releases.json");
+    const stored = JSON.parse(readFileSync(list, "utf8")) as { schedules: Array<Record<string, unknown>> };
+
+    for (const item of stored.schedules) {
+      item.state = "publishing";
+      delete item.commit;
+      delete item.publishedAt;
+      delete item.claimedBy;
+    }
+    writeFileSync(list, JSON.stringify(stored));
+    await createScheduleService({ home, now: () => new Date("2026-12-02T09:02:00.000Z") }).runDueForSite(site);
+
+    expect(await schedules.list(site)).toMatchObject([{ id: release.id, state: "published", commit: expect.stringMatching(/^[0-9a-f]{40}$/) }]);
+  });
+
+  it("fails the release in a sentence when its image changed after it was scheduled, and publishes nothing", async () => {
+    const { home, site, git, write } = await makeSite();
+
+    write(ROOF, post("As scheduled."));
+    write(IMAGE, Buffer.from("a png, more or less"));
+    const schedules = createScheduleService({ home, now: () => new Date(DAY) });
+    const version = await readEntryVersion(site, key(ROOF));
+    const release = await schedules.createEntry(site, { entry: ROOF, expect: version.id, scheduledAt: LATER });
+    const head = git("rev-parse", "HEAD");
+
+    write(IMAGE, Buffer.from("a different picture"));
+    const [ran] = await schedules.runDueForSite(site, new Date("2026-12-02T09:01:00.000Z"));
+
+    expect(ran).toMatchObject({
+      id: release.id,
+      state: "failed",
+      failedStep: "publish",
+      error: `${IMAGE} changed or was removed after this post was scheduled, so the post wasn't published. Put the file back as it was, or unschedule the post and schedule it again.`,
+    });
+    expect(git("rev-parse", "HEAD")).toBe(head);
+  });
+
+  it("refuses to publish or schedule a post whose new image another release holds, saying when that release goes live", async () => {
+    const { home, site, git, write } = await makeSite();
+
+    write(ROOF, post("Uses the scheduled image."));
+    write(IMAGE, Buffer.from("a png, more or less"));
+    const schedules = createScheduleService({ home, now: () => new Date(DAY) });
+
+    await schedules.create(site, { paths: [IMAGE], scheduledAt: LATER, timezone: "Europe/London" });
+    const head = git("rev-parse", "HEAD");
+    const version = await readEntryVersion(site, key(ROOF));
+
+    await expect(publishEntry(site, { entry: key(ROOF), expect: version.id })).rejects.toMatchObject({
+      code: "conflict",
+      message: expect.stringMatching(/^new-roof\.png is scheduled to go live .+, so nothing was published\. Use Publish now on the scheduled release, or unschedule it first\.$/),
+    });
+    await expect(schedules.createEntry(site, { entry: ROOF, expect: version.id, scheduledAt: LATER })).rejects.toMatchObject({
+      code: "conflict",
+      message: expect.stringMatching(/^new-roof\.png is already in a release scheduled for .+\. Unschedule that release first, or publish it now\.$/),
+    });
+    expect(git("rev-parse", "HEAD")).toBe(head);
+    expect((await schedules.list(site)).length).toBe(1);
+  });
+
+  it("says a live image the post uses is scheduled to be deleted, not to go live, when a release holds its deletion", async () => {
+    const { root, home, site, git, write } = await makeSite();
+    const planning = "public/images/blog/planning.webp";
+
+    rmSync(join(root, planning));
+    const schedules = createScheduleService({ home, now: () => new Date(DAY) });
+
+    await schedules.create(site, { paths: [planning], scheduledAt: LATER, timezone: "Europe/London" });
+    write(ROOF, post("Uses the photo that goes.", false).replace("/images/blog/new-roof.png", "/images/blog/planning.webp"));
+    const head = git("rev-parse", "HEAD");
+    const version = await readEntryVersion(site, key(ROOF));
+    const sentence = /^It uses planning\.webp, which is scheduled to be deleted Wednesday, December 2 at 9:00\sAM GMT\. Take it out of the post, or unschedule that deletion first\.$/;
+
+    await expect(publishEntry(site, { entry: key(ROOF), expect: version.id })).rejects.toMatchObject({ code: "conflict", message: expect.stringMatching(sentence) });
+    await expect(schedules.createEntry(site, { entry: ROOF, expect: version.id, scheduledAt: LATER })).rejects.toMatchObject({ code: "conflict", message: expect.stringMatching(sentence) });
+    expect(git("rev-parse", "HEAD")).toBe(head);
+  });
+
+  it("refuses a version the person wasn't looking at, and saves nothing", async () => {
+    const { home, site, write } = await makeSite();
+
+    write(ROOF, post("First."));
+    const schedules = createScheduleService({ home, now: () => new Date(DAY) });
+    const version = await readEntryVersion(site, key(ROOF));
+
+    write(ROOF, post("Changed while you read it."));
+    await expect(schedules.createEntry(site, { entry: ROOF, expect: version.id, scheduledAt: LATER })).rejects.toMatchObject({ code: "conflict", status: 409 });
+    expect(await schedules.list(site)).toEqual([]);
+  });
+
+  it("is refused on a site that sends its changes for review", async () => {
+    const { home, site, write } = await makeSite({ sendsForReview: true });
+
+    write(ROOF, post("First."));
+    const schedules = createScheduleService({ home, now: () => new Date(DAY) });
+    const version = await readEntryVersion(site, key(ROOF));
+
+    await expect(schedules.createEntry(site, { entry: ROOF, expect: version.id, scheduledAt: LATER })).rejects.toMatchObject({
+      message: "Scheduling needs Publish to go live directly. This site sends changes for review on the code host.",
+    });
+  });
+});
+
+describe("scheduling a post with the new posts it links to", () => {
+  const ANA = "src/content/authors/ana-ruiz.md";
+  const byAna = (body: string, draft = true) => post(body, draft).replace("author: tomas-reyes", "author: ana-ruiz");
+  const ana = "---\nname: Ana Ruiz\nrole: Architect\nphoto: /images/team/tomas-reyes.webp\nbio: Ana writes about barns.\n---\n";
+
+  it("keeps the new author with the release and puts both posts live in one version when it fires", async () => {
+    const { root, home, site, git, write } = await makeSite();
+
+    write(ROOF, byAna("As scheduled."));
+    write(IMAGE, Buffer.from("a png, more or less"));
+    write(ANA, ana);
+    const schedules = createScheduleService({ home, now: () => new Date(DAY) });
+    const release = await schedules.createEntry(site, {
+      entry: ROOF,
+      expect: (await readEntryVersion(site, key(ROOF))).id,
+      together: [{ entry: ANA, expect: (await readEntryVersion(site, key(ANA))).id }],
+      scheduledAt: LATER,
+    });
+
+    expect(release).toMatchObject({ message: "Publish “A new roof for an old barn”, “Ana Ruiz”", entry: { path: ROOF, title: "A new roof for an old barn", media: [{ path: IMAGE }] }, together: [{ path: ANA, title: "Ana Ruiz", media: [] }] });
+    expect(release.files.map((file) => file.path)).toEqual([ROOF, ANA]);
+    write(ROOF, byAna("Edited after it was scheduled."));
+    // Read back from the saved list, as a process started later reads it.
+    const [ran] = await createScheduleService({ home, now: () => new Date(LATER) }).runDueForSite(site, new Date("2026-12-02T09:01:00.000Z"));
+
+    expect(ran).toMatchObject({ id: release.id, state: "published" });
+    expect(git("show", "--name-only", "--format=", "HEAD").split("\n").sort()).toEqual([IMAGE, ANA, ROOF].sort());
+    expect(git("show", `HEAD:${ROOF}`)).toBe(byAna("As scheduled.", false).trimEnd());
+    expect(readFileSync(join(root, ROOF), "utf8")).toBe(byAna("Edited after it was scheduled."));
+  });
+
+  it("refuses a post this one doesn't link to, or one that is live, and saves nothing", async () => {
+    const { root, home, site, write } = await makeSite();
+
+    write(ROOF, byAna("As scheduled."));
+    write(IMAGE, Buffer.from("a png, more or less"));
+    write(ANA, ana);
+    write("src/content/authors/tomas-reyes.md", readFileSync(join(root, "src/content/authors/tomas-reyes.md"), "utf8").replace("Architect, conservation", "Architect"));
+    write("src/content/authors/lena-park.md", ana.replace("Ana Ruiz", "Lena Park"));
+    const schedules = createScheduleService({ home, now: () => new Date(DAY) });
+    const version = (await readEntryVersion(site, key(ROOF))).id;
+
+    for (const other of ["src/content/authors/tomas-reyes.md", "src/content/authors/lena-park.md"]) {
+      await expect(
+        schedules.createEntry(site, { entry: ROOF, expect: version, together: [{ entry: ANA, expect: (await readEntryVersion(site, key(ANA))).id }, { entry: other, expect: (await readEntryVersion(site, key(other))).id }], scheduledAt: LATER })
+      ).rejects.toMatchObject({ code: "invalid", message: "Only posts this one links to that aren't live yet can go live with it." });
+    }
+    expect(await schedules.list(site)).toEqual([]);
+  });
+});
+
+describe("deleting an entry while scheduled releases take its links away", () => {
+  it("refuses while live posts link to it until their scheduled deletions go live, naming them and that time", async () => {
+    const { root, home, site, git } = await makeSite();
+    const schedules = createScheduleService({ home, now: () => new Date(DAY) });
+    const tomas = "src/content/authors/tomas-reyes.md";
+
+    for (const linker of ["src/content/blog/measured-survey.md", "src/content/blog/permitted-development.md"]) {
+      rmSync(join(root, linker));
+      await schedules.createEntry(site, { entry: linker, expect: (await readEntryVersion(site, key(linker))).id, scheduledAt: LATER, timezone: "Europe/London" });
+    }
+    const head = git("rev-parse", "HEAD");
+
+    rmSync(join(root, tomas));
+    await expect(publishEntry(site, { entry: key(tomas), expect: (await readEntryVersion(site, key(tomas))).id })).rejects.toMatchObject({
+      code: "invalid",
+      message: expect.stringMatching(/^It can't be deleted yet: “.+”, “.+” link to it on the live site until Wednesday, December 2 at 9:00\sAM GMT, when a scheduled release takes the link away\. Schedule this deletion for then or later\.$/),
+    });
+    expect(git("rev-parse", "HEAD")).toBe(head);
+  });
+});

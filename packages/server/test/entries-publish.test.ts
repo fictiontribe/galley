@@ -1,0 +1,118 @@
+/**
+ * Publishing and scheduling one post over HTTP, on a real repository.
+ */
+import { execFileSync } from "node:child_process";
+import { cpSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { ROUTE_ACCESS, roleMayCall } from "@galley/core/install/route-access";
+import type { ScheduledReleaseResponse } from "@galley/core/schedules/types";
+import type { SiteDetail } from "@galley/core/types";
+import { startServer } from "../src/server";
+import type { RunningServer } from "../src/types";
+
+const starter = fileURLToPath(new URL("../../../starters/astro-starter", import.meta.url));
+const ROOF = "src/content/blog/new-roof.md";
+const LOFT = "src/content/blog/new-loft.md";
+
+function post(title: string, body: string): string {
+  return `---\ntitle: ${title}\ndescription: A short one.\ndate: 2026-12-10\nauthor: tomas-reyes\nimage: /images/blog/planning.webp\ndraft: true\n---\n\n${body}\n`;
+}
+
+describe("one post at a time over HTTP", () => {
+  let tmp = "";
+  let root = "";
+  let server: RunningServer;
+  let siteId = "";
+
+  const git = (...args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
+
+  async function api<T>(method: string, path: string, body?: unknown): Promise<{ status: number; body: T }> {
+    const response = await fetch(`${server.url}${path}`, {
+      method,
+      headers: { authorization: `Bearer ${server.token}`, ...(body === undefined ? {} : { "content-type": "application/json" }) },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const text = await response.text();
+
+    return { status: response.status, body: (text ? JSON.parse(text) : null) as T };
+  }
+
+  const version = (entry: string) => api<{ version: string; title: string; files: string[] }>("GET", `/api/sites/${siteId}/entries/version?entry=${encodeURIComponent(entry)}`);
+
+  beforeAll(async () => {
+    tmp = realpathSync(mkdtempSync(join(tmpdir(), "galley-srv-entries-")));
+    root = join(tmp, "site");
+    cpSync(starter, root, { recursive: true, filter: (src) => !["node_modules", ".astro", "dist"].includes(basename(src)) });
+    git("init", "-q");
+    git("symbolic-ref", "HEAD", "refs/heads/main");
+    git("config", "user.name", "Entries Server Test");
+    git("config", "user.email", "entries@example.invalid");
+    git("add", "-A");
+    git("commit", "-q", "-m", "Initial");
+    server = await startServer({ port: 0, home: join(tmp, "home"), webDir: join(tmp, "no-ui"), env: { PATH: process.env.PATH, HOME: tmp }, notice: () => {} });
+    siteId = (await api<SiteDetail>("POST", "/api/sites/open", { path: root })).body.id;
+  }, 60_000);
+
+  afterAll(async () => {
+    await server?.close();
+    if (tmp) rmSync(tmp, { recursive: true, force: true });
+  });
+
+  it("lets editors and owners publish or schedule a post, and refuses a contributor", () => {
+    expect(ROUTE_ACCESS["GET /api/sites/:siteId/entries/version"]).toBe("edit");
+    expect(roleMayCall("contributor", "GET /api/sites/:siteId/entries/version")).toBe(true);
+    for (const route of ["POST /api/sites/:siteId/entries/publish", "POST /api/sites/:siteId/entries/schedule"] as const) {
+      expect(ROUTE_ACCESS[route]).toBe("publish");
+      expect(roleMayCall("contributor", route)).toBe(false);
+      expect(roleMayCall("editor", route)).toBe(true);
+      expect(roleMayCall("owner", route)).toBe(true);
+    }
+  });
+
+  it("publishes one of two waiting posts, its draft field off, and leaves the other waiting", async () => {
+    writeFileSync(join(root, ROOF), post("A new roof", "Slates."));
+    writeFileSync(join(root, LOFT), post("A new loft", "Wool."));
+    const read = await version(ROOF);
+
+    expect(read).toMatchObject({ status: 200, body: { title: "A new roof", files: [ROOF] } });
+    const published = await api<{ ok: boolean }>("POST", `/api/sites/${siteId}/entries/publish`, { entry: ROOF, expect: read.body.version });
+
+    expect(published).toMatchObject({ status: 200, body: { ok: true } });
+    expect(git("show", "--name-only", "--format=", "HEAD")).toBe(ROOF);
+    expect(git("show", `HEAD:${ROOF}`)).toContain("draft: false");
+    expect(readFileSync(join(root, ROOF), "utf8")).toContain("draft: true");
+    expect(git("status", "--porcelain", "--", LOFT)).toBe(`?? ${LOFT}`);
+  });
+
+  it("answers 409 for a version the person wasn't looking at, and commits nothing", async () => {
+    const read = await version(LOFT);
+    const head = git("rev-parse", "HEAD");
+
+    writeFileSync(join(root, LOFT), post("A new loft", "Wool, and more wool."));
+    const refused = await api<{ error: { code: string } }>("POST", `/api/sites/${siteId}/entries/publish`, { entry: LOFT, expect: read.body.version });
+
+    expect(refused).toMatchObject({ status: 409, body: { error: { code: "conflict" } } });
+    expect(git("rev-parse", "HEAD")).toBe(head);
+  });
+
+  it("schedules a post as an entry release", async () => {
+    const read = await version(LOFT);
+    const scheduled = await api<ScheduledReleaseResponse>("POST", `/api/sites/${siteId}/entries/schedule`, {
+      entry: LOFT,
+      expect: read.body.version,
+      scheduledAt: new Date(Date.now() + 86_400_000).toISOString(),
+      timezone: "Europe/London",
+    });
+
+    expect(scheduled).toMatchObject({ status: 200, body: { state: "scheduled", entry: { path: LOFT, version: read.body.version, media: [] } } });
+    expect(scheduled.body.files.every((file) => !("contentBase64" in file))).toBe(true);
+    expect(await version(LOFT)).toMatchObject({ status: 409 });
+  });
+
+  it("refuses an entry outside the site", async () => {
+    expect(await api("POST", `/api/sites/${siteId}/entries/publish`, { entry: "../outside.md", expect: "ab".repeat(32) })).toMatchObject({ status: 400 });
+  });
+});

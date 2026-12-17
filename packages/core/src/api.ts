@@ -21,6 +21,7 @@ import type { PluginTheme, ThemeAdjustment, ThemeFile, ThemeWarning } from "./th
 import type {
   AiCreditsInfo,
   BuildResult,
+  SiteVersionResult,
   ChangeSet,
   ChatThread,
   ChatThreadSummary,
@@ -647,6 +648,34 @@ export interface ApiRoutes {
   "POST /api/sites/:siteId/publish/check": {
     body: { paths?: string[] };
     response: PublishCheck;
+  };
+
+  // ── one post at a time ─────────────────────────────────────────────────
+  /**
+   * The version of one post waiting in Proof: its own file and the new media its text uses, and their id. Send the id
+   * back as `expect` to publish or schedule exactly what was read. Refused (409) when nothing in the post waits, or a
+   * scheduled release holds it.
+   */
+  "GET /api/sites/:siteId/entries/version": {
+    query: { entry: string };
+    response: { entry: string; version: string; title: string; files: string[] };
+  };
+  /**
+   * Put one post live now, as `expect` names its version, and nothing else that waits. Its draft field is turned off in
+   * what goes live; the working copy is left as it is. Refused (409) when the post or a file it uses changed since, and
+   * in a sentence when it can't go live as it is (docs/reference/api.md, One post at a time).
+   */
+  "POST /api/sites/:siteId/entries/publish": {
+    body: { entry: string; expect: string; message?: string };
+    response: SiteVersionResult;
+  };
+  /**
+   * Schedule one post, as `expect` names its version. Reschedule, unschedule and publish now use the schedule routes.
+   * Refused on a site that sends changes for review.
+   */
+  "POST /api/sites/:siteId/entries/schedule": {
+    body: import("./schedules/types").CreateEntryScheduleInput;
+    response: import("./schedules/types").ScheduledReleaseResponse;
   };
 
   // ── scheduled publishing (docs/editing/scheduling.md) ──────────────────
