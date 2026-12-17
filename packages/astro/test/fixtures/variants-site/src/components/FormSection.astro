@@ -4,12 +4,12 @@
 import Section from "./Section.astro";
 import { Form } from "../galley/components/index.js";
 
-const { heading, form, wait = 0, block } = Astro.props;
+const { heading, form, unstyled = false, wait = 0, block } = Astro.props;
 
 await new Promise((done) => setTimeout(done, wait));
 ---
 
 <Section type="form" block={block}>
   <h2>{heading}</h2>
-  <Form id={form} />
+  {form && <Form id={form} unstyled={unstyled} />}
 </Section>

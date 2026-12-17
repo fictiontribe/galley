@@ -35,6 +35,7 @@ const FILES = [
   "personalization.js",
   "variants-index.js",
   "components/Form.astro",
+  "components/FormsScript.astro",
   "components/Scripts.astro",
   "components/ConsentBanner.astro",
   "components/LanguageSelector.astro",
@@ -80,14 +81,15 @@ const header = (/** @type {string} */ file) => {
 };
 
 /**
- * The vendored integration: the parts of the kit that need Astro's hooks.
- * The agent-readable output (docs/ai-first-output.md), the list of sections
- * with other versions, and the page script that runs a site's forms. Forms, scripts and email links
- * otherwise stay file-driven through the components. In astro.config:
- * import galley from "./src/galley/integration.js"; and integrations: [galley()].
+ * The vendored integration: the parts of the kit that need Astro's build
+ * hooks. The agent-readable output (docs/ai-first-output.md) and the list of
+ * sections with other versions. Forms, scripts and email links stay
+ * file-driven through the components, so this adds nothing else. In
+ * astro.config: import galley from "./src/galley/integration.js"; and
+ * integrations: [galley()].
  */
 const INTEGRATION = `// @ts-check
-// The site kit's hooks for a vendored kit. In astro.config:
+// The site kit's build steps for a vendored kit. In astro.config:
 //
 //   import galley from "./src/galley/integration.js";
 //   export default defineConfig({ integrations: [galley()] });
@@ -100,30 +102,10 @@ const INTEGRATION = `// @ts-check
 // - After the build, when a page has sections with other versions
 //   (<Variants>), _galley/variants.json lists them for a host. With no
 //   versions it writes nothing.
-// - When src/content/forms has a form, a script on every page that runs
-//   the forms on a page that has one. A page script, not one inside the
-//   first form, so a host that takes a section out of a page leaves the
-//   other forms working.
-import { existsSync, readdirSync } from "node:fs";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { variantsHooks } from "./variants-index.js";
 import { visibilityHooks } from "./visibility/integration.js";
 
 /** @typedef {Record<string, (options: any) => unknown>} Hooks */
-
-const FORMS_RUNTIME = fileURLToPath(new URL("./client/forms.js", import.meta.url));
-
-/** @type {Hooks} */
-const forms = {
-  "astro:config:setup": ({ config, injectScript }) => {
-    const dir = join(fileURLToPath(config.root), "src/content/forms");
-
-    if (existsSync(dir) && readdirSync(dir).some((name) => name.endsWith(".json"))) {
-      injectScript("page", \`if (document.querySelector(".galley-form")) import(\${JSON.stringify(FORMS_RUNTIME)}).then(({ initForms }) => initForms());\`);
-    }
-  },
-};
 
 /** One set of hooks that runs each part's hook of the same name, in order. */
 function together(/** @type {Hooks[]} */ ...parts) {
@@ -143,7 +125,7 @@ function together(/** @type {Hooks[]} */ ...parts) {
  * @returns {import("astro").AstroIntegration}
  */
 export default function galley(options = {}) {
-  return { name: "galley-kit", hooks: /** @type {import("astro").AstroIntegration["hooks"]} */ (together(/** @type {Hooks} */ (visibilityHooks(options.visibility)), variantsHooks(), forms)) };
+  return { name: "galley-kit", hooks: /** @type {import("astro").AstroIntegration["hooks"]} */ (together(/** @type {Hooks} */ (visibilityHooks(options.visibility)), variantsHooks())) };
 }
 `;
 

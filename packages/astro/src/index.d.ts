@@ -77,8 +77,6 @@ export function formsSettings(forms?: FormsOptions | false): Required<Omit<Forms
 
 /** Absolute path of the toolbar app's module. */
 export const TOOLBAR_ENTRYPOINT: string;
-/** Absolute path of the browser code that runs every form on a page. */
-export const FORMS_RUNTIME: string;
 /** Absolute path of the middleware that injects managed scripts. */
 export const SCRIPTS_MIDDLEWARE: string;
 export const PRODUCT_NAME: string;

@@ -228,9 +228,15 @@ body {
 }
 
 /* Two sections on the same ground share one step of air.
-   The template that holds a section's other versions can sit between them. */
-:is(.section.tone-default, .section.tone-default + template[data-galley-variants-of]) + .section.tone-default,
-:is(.section.tone-muted, .section.tone-muted + template[data-galley-variants-of]) + .section.tone-muted {
+   A section's other versions (a template) and the forms script after them
+   can sit between them, and the script alone once a host has picked a
+   version or taken the section out. */
+.section.tone-default + .section.tone-default,
+.section.tone-default + :is(template[data-galley-variants-of], script) + .section.tone-default,
+.section.tone-default + template[data-galley-variants-of] + script + .section.tone-default,
+.section.tone-muted + .section.tone-muted,
+.section.tone-muted + :is(template[data-galley-variants-of], script) + .section.tone-muted,
+.section.tone-muted + template[data-galley-variants-of] + script + .section.tone-muted {
   padding-block-start: 0;
 }
 

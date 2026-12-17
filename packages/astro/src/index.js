@@ -6,9 +6,7 @@
 //            route it asks. Nothing in `astro build`.
 //   forms    <Form id="…" /> renders src/content/forms/<id>.json; this part
 //            gives the components the site-wide settings (capture address,
-//            wording, whether `script` actions may run), and when the site
-//            has a form, adds a page script that runs the forms on any page
-//            that has one.
+//            wording, whether `script` actions may run).
 //   scripts  Reads src/data/scripts.json and puts the managed third-party
 //            scripts (and the consent banner) into every page, with no
 //            template change. Logs what loads; answers /__galley/scripts.json
@@ -35,7 +33,7 @@ import { fileURLToPath } from "node:url";
 import { APP_ID, DEFAULT_URL, ICON, INTEGRATION_NAME, PRODUCT_NAME, SCRIPTS_MANIFEST_PATH, URL_ENV } from "./constants.js";
 import { resolveMailto } from "./mailto/config.js";
 import { summarize, manifest } from "./scripts/plan.js";
-import { formsUseUtm, hasForms, readScripts } from "./site-files.js";
+import { formsUseUtm, readScripts } from "./site-files.js";
 import { createStatusMiddleware } from "./status.js";
 import { variantsHooks } from "./variants-index.js";
 import { visibilityHooks } from "./visibility/integration.js";
@@ -94,8 +92,6 @@ export function resolveGalleyUrl(options = {}, env = process.env) {
 
 /** The toolbar app's module, as a file path Vite can serve. */
 export const TOOLBAR_ENTRYPOINT = fileURLToPath(new URL("./toolbar-app.js", import.meta.url));
-/** The browser code that runs every form on a page. */
-export const FORMS_RUNTIME = fileURLToPath(new URL("./client/forms.js", import.meta.url));
 /** The middleware that injects managed scripts. */
 export const SCRIPTS_MIDDLEWARE = fileURLToPath(new URL("./scripts/middleware.js", import.meta.url));
 
@@ -137,7 +133,7 @@ export default function galley(options = {}) {
     name: INTEGRATION_NAME,
     hooks: {
       "astro:config:setup": (setup) => {
-        const { command, config, addDevToolbarApp, updateConfig, addMiddleware, addWatchFile, injectScript, logger } = setup;
+        const { command, config, addDevToolbarApp, updateConfig, addMiddleware, addWatchFile, logger } = setup;
 
         if (command === "dev" && options.toolbar !== false) addDevToolbarApp({ id: APP_ID, name: PRODUCT_NAME, icon: ICON, entrypoint: TOOLBAR_ENTRYPOINT });
         visibility["astro:config:setup"]?.(setup);
@@ -171,9 +167,6 @@ export default function galley(options = {}) {
         if (options.scripts !== false) addWatchFile(join(siteRoot, scriptsFile));
         if ((inject && (scripts || utm)) || mailto) addMiddleware({ order: "pre", entrypoint: SCRIPTS_MIDDLEWARE });
         if (scripts && command === "build") for (const line of summarize(scripts)) logger.info(line);
-        // A page script, not one inside the first form: a host that takes a section out of a page leaves the other forms working.
-        // It loads the runtime only on a page that has a form.
-        if (options.forms !== false && hasForms(siteRoot, forms.dir)) injectScript("page", `if (document.querySelector(".galley-form")) import(${JSON.stringify(FORMS_RUNTIME)}).then(({ initForms }) => initForms());`);
       },
       "astro:config:done": (done) => {
         const { config } = done;

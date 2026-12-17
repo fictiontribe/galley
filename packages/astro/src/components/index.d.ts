@@ -42,9 +42,9 @@ export interface LanguageSelectorProps {
 export interface VariantsProps {
   /** The section as the loop has it, with `_key` and `_variants`. */
   section: Record<string, unknown>;
-  /** The component the loop renders the section with. */
-  component?: AstroComponent<any> | null;
-  /** Every other prop the loop gives the section (index, level, block), handed to each version unchanged. */
+  /** The component that renders the section, and each version. */
+  component: AstroComponent<any>;
+  /** Every other prop the loop gives the section (index, level, block), handed to the section and each version unchanged. */
   [prop: string]: unknown;
 }
 

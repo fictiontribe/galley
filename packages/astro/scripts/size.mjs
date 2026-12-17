@@ -45,7 +45,7 @@ try {
   const css = readFileSync(here("../src/forms/forms.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").replace(/\s*([{};,>])\s*/g, "$1");
   const tag = mailtoTag(/** @type {any} */ (resolveMailto(undefined)));
 
-  rows.push(["forms.css (in the page's CSS, pages that use <Form>)", css.length, gz(css)]);
+  rows.push(["forms.css (inline, in each styled form)", css.length, gz(css)]);
   rows.push(["scripts runtime (inline in <head>)", RUNTIME.length, gz(RUNTIME)]);
   rows.push(["email-link dialog (inline, pages with an email link)", tag.length, gz(tag)]);
   const width = Math.max(...rows.map(([name]) => name.length));

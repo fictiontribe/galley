@@ -9,6 +9,7 @@
       "wait": 40,
       "_variants": [{ "audience": "returning", "fields": { "heading": "Write to us again" }, "writtenAgainst": "0000000000000008" }]
     },
-    { "type": "form", "heading": "Or here", "form": "contact" }
+    { "type": "form", "heading": "Or here", "form": "contact" },
+    { "type": "form", "heading": "Unstyled", "form": "contact", "unstyled": true }
   ]
 }

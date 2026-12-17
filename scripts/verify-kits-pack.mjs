@@ -46,6 +46,7 @@ const KITS = [
       "src/components/index.js",
       "src/components/index.d.ts",
       "src/components/Form.astro",
+      "src/components/FormsScript.astro",
       "src/components/Scripts.astro",
       "src/components/ConsentBanner.astro",
       "src/components/Variants.astro",

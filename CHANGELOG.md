@@ -23,10 +23,10 @@ entry says how.
   Galley checks them and warns when the section changes under one. A `_key`
   is now unique on the whole page, not just in its list, and the form shows
   a problem with a whole section on its card.
-- The site kit renders the other versions of a section. `<Variants>` goes
-  after a section in the site's loop and builds each version with the
-  section's own component, inside an inert template next to it. A browser
-  shows only the section. The build writes `_galley/variants.json`, which
+- The site kit renders the other versions of a section. A site renders each
+  section through `<Variants>` in its loop, which renders the section and
+  builds each version with the section's own component, inside an inert
+  template next to it. A browser shows only the section. The build writes `_galley/variants.json`, which
   lists the pages and sections that have versions and their audiences, so a
   host can choose between them. In the content schema, `personalized()` reads
   a section's `_key` and `_variants` and parses each version with the
@@ -35,19 +35,23 @@ entry says how.
 
 ### Changed
 
-- **Every site with forms runs them from a page script.** The site kit's
-  integration adds it to every page when the site has a form file, and it
-  loads the forms code only on a page that has a form. So the forms on a page
-  no longer depend on the first one staying there. The form CSS is now
-  part of the page's CSS on every page that uses `<Form>`, and none of it
-  applies to `<Form unstyled />`. A form that appears more than once on a page
-  is numbered in page order, the same on every build. Sites gain all of this
-  whether or not they use other versions of sections, once they update or
-  re-vendor the kit. A site that used `<Form unstyled />` with its own import
-  of `@galleycms/astro/forms.css` now gets no form styles: take `unstyled` off
-  and drop the import.
+- **Each form carries its own CSS, and form numbers stay put.** The site kit
+  wrote the form CSS inside the first form on a page only, so a host that
+  took that form's section out of the page left the other forms unstyled.
+  Now each styled form has the form CSS in a `<style>` right before it, and
+  a page without a form has none. None of it applies to `<Form unstyled />`.
+  A form that appears more than once on a page is numbered in page order,
+  the same on every build, and a form in another version of a section keeps
+  the number of the form it replaces. When a section or one of its versions
+  holds a form, the forms script also follows the section's versions, so the
+  forms on the page still start whichever version a host picks. Sites gain
+  this once they update or re-vendor the kit. A site that used
+  `<Form unstyled />` with its own import of `@galleycms/astro/forms.css`
+  now gets no form styles: take `unstyled` off and drop the import.
+- Starting the forms a second time leaves a visitor's remembered campaign
+  landing as the first start wrote it.
 - The starters keep a single gap between two sections of the same tone when
-  the first has other versions.
+  the first has other versions, or a script follows it.
 
 ### Fixed
 

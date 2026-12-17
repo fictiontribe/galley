@@ -11,8 +11,8 @@
 // and one other version of the section (`_variants`), written by hand, with
 // the `writtenAgainst` packages/core computes for it. The seeded site renders
 // versions the way docs "Personalized sections" says: personalized() in its
-// content config, <Variants> after each section, and the section key on each
-// section's root.
+// content config, each section rendered through <Variants>, and the section
+// key on each section's root.
 //
 //   GALLEY_PLAYWRIGHT_CORE=<a playwright-core package folder> npx tsx scripts/rehearse-personalization.mjs [--step <name>] [--keep]
 //
@@ -111,7 +111,7 @@ function rendersVersions(files) {
   edit(
     "src/components/Sections.astro",
     "<Component {...section} index={index} level={level(index)} block={block} />",
-    "<>\n        <Component {...section} index={index} level={level(index)} block={block} />\n        <Variants section={section} component={Component} index={index} level={level(index)} block={block} />\n      </>",
+    "<Variants section={section} component={Component} index={index} level={level(index)} block={block} />",
   );
   edit("src/components/Section.astro", "data-galley-block-type={block?.type}", "data-galley-block-type={block?.type}\n  data-galley-section={(block as { section?: string } | undefined)?.section}");
 }

@@ -1,0 +1,24 @@
+---
+// A section that holds sections, each rendered through <Variants> as the
+// page's own are.
+import Section from "./Section.astro";
+import Hero from "./Hero.astro";
+import Box from "./Box.astro";
+import FormSection from "./FormSection.astro";
+import { Variants } from "../galley/components/index.js";
+
+const components: Record<string, (props: any) => any> = { hero: Hero, box: Box, form: FormSection };
+const { heading, sections = [], block: group } = Astro.props as { heading: string; sections?: Array<Record<string, any>>; block?: { key: string } };
+---
+
+<Section type="group" block={group}>
+  <h2>{heading}</h2>
+  {
+    sections.map((section, index) => {
+      const Component = components[section.type]!;
+      const block = { key: `${group?.key}.sections.${index}`, type: section.type, section: section._key };
+
+      return <Variants section={section} component={Component} block={block} />;
+    })
+  }
+</Section>

@@ -2,13 +2,14 @@
 // vendored in, its node_modules linked to the kit's own. A section's other
 // versions render after it in one inert template, built with the section's
 // own component; the build lists them in _galley/variants.json; none of
-// their text reaches the agent-readable output; forms keep their numbers.
-// The same pages built with every version taken out are the pages above
-// without their templates.
+// their text reaches the agent-readable output; forms keep their numbers,
+// carry their own CSS, and keep a forms script outside what a host swaps.
+// The same pages built with every version taken out, and the loop rendering
+// each component itself, are the pages above without their templates.
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 // @ts-ignore — a plain .mjs script
@@ -49,7 +50,56 @@ const formIds = (node: Element) => findAll(node, (el) => el.attrs.class === "gal
 /** The heading, text and link of a hero, each on its own: the built page has no space between them. */
 const parts = (node: Element) => findAll(node, (el) => ["h2", "p", "a"].includes(el.name)).map(textOf);
 
-/** The page with each section's versions taken out, nested templates and all. */
+/** The raw text of a script or style element. */
+const rawText = (el: Element) => el.children.map((child) => (child.type === "text" ? child.value : "")).join("");
+/** Whether an element is a form's root. */
+const isForm = (el: Element) => el.attrs.class?.split(" ").includes("galley-form") ?? false;
+/** Every element under `node`, inside templates too. */
+function everyElement(node: Element): Element[] {
+  return elements(node).flatMap((child) => [child, ...everyElement(child)]);
+}
+
+/** Each JavaScript file a script loads, itself first: what it imports, preloads or loads later, Vite's preload helper included. */
+function scriptFiles(dir: string, script: Element): string[] {
+  const files: string[] = [];
+  const queue: string[] = [];
+  const follow = (text: string, from: string) => {
+    for (const [, path] of text.matchAll(/["'`]((?:\.\.?\/|\/site\/|_astro\/)[^"'`\s]+?\.js)["'`]/g)) {
+      queue.push(path!.startsWith("/site/") ? path!.slice("/site/".length) : path!.startsWith("_astro/") ? path! : posix.join(posix.dirname(from), path!));
+    }
+  };
+
+  if (script.attrs.src) queue.push(script.attrs.src.replace(/^\/site\//, ""));
+  else follow(rawText(script), "_astro/inline.js");
+  while (queue.length > 0) {
+    const file = queue.shift()!;
+
+    if (files.includes(file)) continue;
+    files.push(file);
+    follow(read(dir, file), file);
+  }
+  return files;
+}
+
+/** Whether a script loads the forms runtime. */
+const loadsForms = (dir: string, script: Element) => scriptFiles(dir, script).some((file) => read(dir, file).includes("data-galley-ready"));
+/** The scripts on a page, outside templates, that load the forms runtime. */
+const formsScripts = (dir: string, page: Element) => findAll(page, (el) => el.name === "script" && loadsForms(dir, el));
+/** Whether `node` is `ancestor` or inside it. */
+const within = (node: Element, ancestor: Element) => {
+  for (let at: Element | null = node; at; at = at.parent ?? null) if (at === ancestor) return true;
+  return false;
+};
+/** The element right after a section's versions. */
+function afterVersions(page: Element, key: string): Element | undefined {
+  const set = find(page, (el) => el.attrs["data-galley-variants-of"] === key)!;
+  const siblings = elements(set.parent!);
+
+  return siblings[siblings.indexOf(set) + 1];
+}
+const FORMS_SCRIPT = /^<script type="module" src="[^"]*FormsScript[^"]*"><\/script>/;
+
+/** The page with each section's versions taken out, nested templates and all, and the forms script a section's versions bring. */
 function withoutVersions(html: string): string {
   let out = html;
 
@@ -66,6 +116,7 @@ function withoutVersions(html: string): string {
         break;
       }
     }
+    end += FORMS_SCRIPT.exec(out.slice(end))?.[0].length ?? 0;
     out = out.slice(0, start) + out.slice(end);
   }
   return out;
@@ -80,13 +131,29 @@ beforeAll(() => {
   vendor(root);
   log = build("dist");
   build("dist-again");
-  // The same pages with every version taken out.
+  // The same pages with every version taken out, and each loop rendering
+  // the section's component itself, as a site without <Variants> does.
+  const withoutKeys = (sections: Array<Record<string, any>>) => {
+    for (const section of sections) {
+      delete section._variants;
+      withoutKeys(section.sections ?? []);
+    }
+  };
+
   for (const name of readdirSync(join(root, "src/content/pages"))) {
     const path = join(root, "src/content/pages", name);
     const page = JSON.parse(readFileSync(path, "utf8"));
 
-    for (const section of page.sections) delete section._variants;
+    withoutKeys(page.sections);
     writeFileSync(path, JSON.stringify(page));
+  }
+  for (const name of ["Sections.astro", "Group.astro"]) {
+    const path = join(root, "src/components", name);
+    const loop = readFileSync(path, "utf8");
+    const plain = loop.replace("return <Variants section={section} component={Component} block={block} />;", "return <Component {...section} block={block} />;");
+
+    if (plain === loop) throw new Error(`${name} has no <Variants> loop to take out`);
+    writeFileSync(path, plain);
   }
   build("dist-plain");
 }, 480_000);
@@ -138,7 +205,7 @@ describe("a section's other versions in a real build", () => {
     for (const text of [read("dist", "index.md"), read("dist", "llms-full.txt")]) {
       expect(text).toContain("Welcome");
       expect(text).toContain("After the box's template: Box.");
-      for (const version of ["Welcome back", "Hello, partners", "Box version", "Twice, first version", "Inside the box's own template"]) expect(text).not.toContain(version);
+      for (const version of ["Welcome back", "Hello, partners", "Box version", "Twice, first version", "Inside the box's own template", "Outer, for partners", "Inner form again", "Write to us again"]) expect(text).not.toContain(version);
     }
   });
 
@@ -151,10 +218,16 @@ describe("a section's other versions in a real build", () => {
           { section: "box", audiences: ["returning"] },
         ],
         "/site/forms/": [{ section: "first", audiences: ["returning"] }],
+        "/site/nested/": [
+          { section: "inner", audiences: ["returning"] },
+          { section: "outer", audiences: ["partners"] },
+        ],
+        "/site/string/": [{ section: "first", audiences: ["returning"] }],
+        "/site/version-form/": [{ section: "later", audiences: ["returning"] }],
       },
     });
     expect(log).toContain("/site/: the versions of section “twice” were left out of _galley/variants.json. More than one section on the page has that key.");
-    expect(log).toContain("variants: 3 sections with other versions on 2 pages · _galley/variants.json");
+    expect(log).toContain("variants: 7 sections with other versions on 5 pages · _galley/variants.json");
   });
 
   it("numbers forms in page order, the same on every build, and gives a form in a version the number of the form it replaces", () => {
@@ -162,26 +235,70 @@ describe("a section's other versions in a real build", () => {
       const page = parseHtml(read(dir, "forms/index.html"));
       const version = elements(find(page, (el) => el.attrs["data-galley-variants-of"] === "first")!)[0]!;
 
-      expect(formIds(page)).toEqual(["galley-contact", "galley-contact-2"]);
+      expect(formIds(page)).toEqual(["galley-contact", "galley-contact-2", "galley-contact-3"]);
       expect(formIds(version)).toEqual(["galley-contact"]);
     }
     expect(read("dist-again", "forms/index.html")).toBe(read("dist", "forms/index.html"));
   });
 
-  it("puts the form CSS in the page's CSS, and the form script on every page", () => {
-    for (const file of ["index.html", "forms/index.html", "plain/index.html"]) {
-      const html = read("dist", file);
-      const styles = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((match) => match[1]);
-      const linked = [...html.matchAll(/<link rel="stylesheet" href="\/site\/([^"]+)"/g)].map((match) => read("dist", match[1]!));
+  it("writes no forms JavaScript and no form CSS on a page without a form", () => {
+    const html = read("dist", "plain/index.html");
+    const page = parseHtml(html);
+    const linked = [...html.matchAll(/<link rel="stylesheet" href="\/site\/([^"]+)"/g)].map((match) => read("dist", match[1]!));
 
-      expect(html, file).toMatch(/<script type="module" src="\/site\/_astro\/page\.[^"]+\.js"><\/script>/);
-      expect([...styles, ...linked].join("\n"), file).toContain("[data-galley-unstyled]");
-      expect(html, file).not.toContain("data-galley-form-css");
+    expect(findAll(page, (el) => el.name === "script")).toEqual([]);
+    expect(html).not.toContain("modulepreload");
+    expect([html, ...linked].join("\n")).not.toContain("galley-form");
+  });
+
+  it("writes the form CSS in a <style> right before each styled form, versions included, and none for an unstyled one", () => {
+    const page = parseHtml(read("dist", "forms/index.html"));
+    const forms = everyElement(page).filter(isForm);
+    const before = (form: Element) => elements(form.parent!)[elements(form.parent!).indexOf(form) - 1];
+
+    expect(forms.map((form) => form.attrs["data-galley-unstyled"] !== undefined)).toEqual([false, false, false, true]);
+    for (const form of forms.slice(0, 3)) {
+      expect(before(form)?.name).toBe("style");
+      expect(before(form)?.attrs).toEqual({ "data-galley-form-css": "" });
+      expect(rawText(before(form)!)).toContain(".galley-form:where(:not([data-galley-unstyled]))");
+      expect(rawText(before(form)!)).not.toContain("/*");
+    }
+    expect(before(forms[3]!)?.name).not.toBe("style");
+  });
+
+  it("writes the forms script after a section's versions when only a version holds a form", () => {
+    const page = parseHtml(read("dist", "version-form/index.html"));
+    const next = afterVersions(page, "later")!;
+
+    expect(next.name).toBe("script");
+    expect(formsScripts("dist", page)).toEqual([next]);
+    expect(find(page, isForm)).toBeNull();
+  });
+
+  it("writes the forms script after the versions of the first form's section, whose own form script a host would swap with it", () => {
+    for (const file of ["forms/index.html", "string/index.html"]) {
+      const page = parseHtml(read("dist", file));
+      const section = find(page, (el) => el.attrs["data-galley-section"] === "first")!;
+      const next = afterVersions(page, "first")!;
+      const [own, after] = formsScripts("dist", page);
+
+      expect(within(own!, section), file).toBe(true);
+      expect(after, file).toBe(next);
+      expect(formsScripts("dist", page), file).toHaveLength(2);
     }
   });
 
+  it("writes one forms script, after the outer section's versions, when only a section nested in it holds a form", () => {
+    const page = parseHtml(read("dist", "nested/index.html"));
+    const outer = find(page, (el) => el.attrs["data-galley-section"] === "outer")!;
+    const outside = formsScripts("dist", page).filter((script) => !within(script, outer));
+
+    expect(afterVersions(page, "inner")).toBeUndefined();
+    expect(outside).toEqual([afterVersions(page, "outer")]);
+  });
+
   it("builds the same pages without versions as the pages with versions, less their templates, and writes no _galley folder", () => {
-    for (const file of ["index.html", "forms/index.html", "plain/index.html"]) expect(withoutVersions(read("dist", file)), file).toBe(read("dist-plain", file));
+    for (const file of ["index.html", "forms/index.html", "plain/index.html", "version-form/index.html", "nested/index.html", "string/index.html"]) expect(withoutVersions(read("dist", file)), file).toBe(read("dist-plain", file));
     expect(existsSync(join(root, "dist-plain/_galley"))).toBe(false);
   });
 });

@@ -1,23 +1,30 @@
 ---
-// <Variants section={section} component={Component} {...sameProps} /> goes
-// directly after a section in the site's section loop. It renders the
-// section's other versions, each with the section's own component, inside
-// one inert <template data-galley-variants-of="<key>">. A browser shows only
-// the section. A host that picks a version for a visitor unwraps its inner
-// template in place of the section. See docs/personalized-sections.md.
+// <Variants section={section} component={Component} {...sameProps} /> renders
+// one section of the site's section loop: the section, then its other
+// versions, each with the section's own component, inside one inert
+// <template data-galley-variants-of="<key>">. A browser shows only the
+// section. A host that picks a version for a visitor unwraps its inner
+// template in place of the section. A section without a `_key` or without
+// versions renders as the component alone would. See
+// docs/personalized-sections.md.
+//
+// When the section or a version holds a form, the forms script follows the
+// template, outside what a host swaps: Form.astro's own script sits next to
+// the first form, which may be inside it.
 //
 // Props: section, component, and every prop the loop gives the section
 // (index, level, block), handed to each version unchanged so its root is the
 // same element as the section's, block markers included.
 import { HIDDEN_ATTRIBUTE, VARIANT_ATTRIBUTE, VARIANTS_ATTRIBUTE, mergeVariant } from "../personalization.js";
-import { versionsEnd, versionsStart } from "../forms/numbering.js";
+import { regionEnd, regionStart, versionsEnd, versionsStart } from "../forms/numbering.js";
+import FormsScript from "./FormsScript.astro";
 import type { SectionVariant } from "../kit";
 
 interface Props {
   /** The section as the loop has it, with `_key` and `_variants`. */
   section: Record<string, unknown>;
-  /** The component the loop renders the section with. */
-  component?: ((props: any) => any) | null;
+  /** The component that renders the section, and each version. */
+  component: (props: any) => any;
   [prop: string]: unknown;
 }
 
@@ -33,20 +40,32 @@ const propsOf = (version: Version) => {
   return props;
 };
 const locals = Astro.locals as Record<string, any>;
+// Written in page order (forms/numbering.js): `end` tells whether a form was
+// written since `start`, and only then does the forms script render.
+const start = regionStart(locals);
+const end = regionEnd(locals);
 ---
 
 {show ? (
-  <template {...{ [VARIANTS_ATTRIBUTE]: key }} data-pagefind-ignore="all">
-    {versionsStart(locals)}
-    {versions.map((version) =>
-      version.hidden ? (
-        <template {...{ [VARIANT_ATTRIBUTE]: version.audience, [HIDDEN_ATTRIBUTE]: "" }}></template>
-      ) : (
-        <template {...{ [VARIANT_ATTRIBUTE]: version.audience }}>
-          <Component {...propsOf(version)} {...rest} />
-        </template>
-      ),
-    )}
-    {versionsEnd(locals)}
-  </template>
-) : null}
+  <>
+    {start}
+    <Component {...section} {...rest} />
+    <template {...{ [VARIANTS_ATTRIBUTE]: key }} data-pagefind-ignore="all">
+      {versionsStart(locals)}
+      {versions.map((version) =>
+        version.hidden ? (
+          <template {...{ [VARIANT_ATTRIBUTE]: version.audience, [HIDDEN_ATTRIBUTE]: "" }}></template>
+        ) : (
+          <template {...{ [VARIANT_ATTRIBUTE]: version.audience }}>
+            <Component {...propsOf(version)} {...rest} />
+          </template>
+        ),
+      )}
+      {versionsEnd(locals)}
+    </template>
+    {end}
+    {end.formsScript.then((needed) => needed && <FormsScript />)}
+  </>
+) : (
+  <Component {...section} {...rest} />
+)}

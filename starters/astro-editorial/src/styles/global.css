@@ -280,11 +280,21 @@ a:hover {
 }
 
 /* Two sections on the same ground keep a single gap.
-   The template that holds a section's other versions can sit between them. */
-:is(.section.tone-default, .section.tone-default + template[data-galley-variants-of]) + .section.tone-default,
-:is(.section.tone-muted, .section.tone-muted + template[data-galley-variants-of]) + .section.tone-muted,
-:is(.section.tone-inverse:not(.campaign), .section.tone-inverse:not(.campaign) + template[data-galley-variants-of]) + .section.tone-inverse:not(.campaign),
-:is(.section.tone-accent, .section.tone-accent + template[data-galley-variants-of]) + .section.tone-accent {
+   A section's other versions (a template) and the forms script after them
+   can sit between them, and the script alone once a host has picked a
+   version or taken the section out. */
+.section.tone-default + .section.tone-default,
+.section.tone-default + :is(template[data-galley-variants-of], script) + .section.tone-default,
+.section.tone-default + template[data-galley-variants-of] + script + .section.tone-default,
+.section.tone-muted + .section.tone-muted,
+.section.tone-muted + :is(template[data-galley-variants-of], script) + .section.tone-muted,
+.section.tone-muted + template[data-galley-variants-of] + script + .section.tone-muted,
+.section.tone-inverse:not(.campaign) + .section.tone-inverse:not(.campaign),
+.section.tone-inverse:not(.campaign) + :is(template[data-galley-variants-of], script) + .section.tone-inverse:not(.campaign),
+.section.tone-inverse:not(.campaign) + template[data-galley-variants-of] + script + .section.tone-inverse:not(.campaign),
+.section.tone-accent + .section.tone-accent,
+.section.tone-accent + :is(template[data-galley-variants-of], script) + .section.tone-accent,
+.section.tone-accent + template[data-galley-variants-of] + script + .section.tone-accent {
   padding-block-start: 0;
 }
 

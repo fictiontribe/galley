@@ -22,9 +22,10 @@
  * class (.galley-form__…) and data- hooks ([data-state], [data-invalid],
  * [data-type], [data-width]) for anything further.
  *
- * The file is part of the CSS of every page that can show a form. A form
- * rendered `unstyled` carries data-galley-unstyled, and no rule here applies
- * to it. The scope sits in :where(), so each selector keeps the specificity
+ * <Form> writes this file, minified, in a <style> beside each form it
+ * renders. A form rendered `unstyled` gets no <style> and carries
+ * data-galley-unstyled, and no rule here applies to it, even when another
+ * form on the page brought the file. The scope sits in :where(), so each selector keeps the specificity
  * it is written with (test/forms-css.test.ts checks every rule).
  */
 

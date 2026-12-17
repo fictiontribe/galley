@@ -183,7 +183,7 @@ and the three `<Scripts />` placements in the layout (see `docs/scripts.md`).
 | `submitClass` | Extra classes on the submit and next buttons — use the site's own (`"button"`). |
 | `backClass` | Extra classes on a multi-step form's back button. |
 | `headingLevel` | Level of `heading` fields, 2–6 (default 3). |
-| `unstyled` | None of the kit's form styles apply to this form; style every part yourself. |
+| `unstyled` | Writes no CSS, and none of the kit's form styles apply to this form; style every part yourself. |
 
 Slots: `before` (top of the form), `after` (below the button), `submit` (your
 own button — keep `type="submit"`), `success` (your own thank-you; elements
@@ -330,12 +330,10 @@ page uses it (warmed in idle time after the page loads):
 | `webhook` | 0.9 KB | 0.6 KB |
 | `mailto` | 0.6 KB | 0.4 KB |
 
-(`node packages/astro/scripts/size.mjs` measures them.) When the site has a
-form file, the integration (the package's or the vendored one) adds a small
-script to every page, which loads the core on a page that has a form and runs
-every form on it. So the forms on a page don't depend on any one of them
-staying there. The form CSS goes out with the CSS of every
-page that uses `<Form>`: 9.3 KB, 1.7 KB gzipped.
+(`node packages/astro/scripts/size.mjs` measures them.) A page without a form
+loads none of it. Each styled form carries the form CSS in a `<style>` right
+before it: 9.3 KB, 1.7 KB gzipped. A second form on the page repeats it, and
+compression takes nearly all of that back: about 0.1 KB gzipped.
 
 ### `galley` (the capture endpoint)
 
@@ -565,8 +563,9 @@ Hooks: `.galley-form` (`[data-state="idle|sending|sent"]`, `[data-layout]`,
 `__label`, `__control`, `__choice`, `__options`, `__help`, `__error`,
 `__required`, `__optional`, `__summary`, `__step`, `__progress`, `__actions`,
 `__submit`, `__next`, `__back`, `__status`, `__success`, `__success-title`,
-`__success-text`, `__download`. `<Form unstyled />` carries
-`data-galley-unstyled`, and none of the kit's rules apply to it.
+`__success-text`, `__download`. `<Form unstyled />` writes no CSS and
+carries `data-galley-unstyled`, so the rules another form on the page brings
+don't apply to it.
 `appearance.layout: "inline"` puts the fields and the button in one row (a
 newsletter); `size: "compact"` tightens it; `labels: "floating" | "hidden"`
 (hidden keeps the accessible name and shows the label as the placeholder).
