@@ -12,8 +12,10 @@
  *
  * New media is counted in one place, but a post's `uses` lists every new
  * media file its text uses, wherever that file is counted: publishing the
- * post ships them all. Media a waiting post and a scheduled post both use is
- * counted with the waiting post, the one whose publish ships it.
+ * post ships them all. New media a waiting site file uses is counted with
+ * the site, so the site-wide Publish ships it with that file. Media a waiting
+ * post and a scheduled post both use is counted with the waiting post, the
+ * one whose publish ships it.
  *
  * Whether a post uses a new media file is plain text matching: its text must
  * hold one of the file's addresses, or a path to it from the post's folder,
@@ -56,9 +58,9 @@ function entryOf(model: SplitModel, path: string): EntryKey | null {
   return collectionForPath(model, path)?.kind === "entries" && formatForPath(path) !== null ? parseEntryKey(path) : null;
 }
 
-/** How a post may refer to a media file: by its addresses, or by a path from the post's folder, each as written and encoded. */
-function referencesTo(media: MediaConfig, post: EntryKey, path: string): string[] {
-  const relative = posix.relative(posix.dirname(post), path);
+/** How a file may refer to a media file: by its addresses, or by a path from the file's own folder, each as written and encoded. */
+function referencesTo(media: MediaConfig, from: string, path: string): string[] {
+  const relative = posix.relative(posix.dirname(from), path);
   const written = relative.startsWith("../") ? [relative] : [relative, `./${relative}`];
   const encoded = written.map((reference) => reference.split("/").map(encodeURIComponent).join("/"));
 
@@ -74,14 +76,15 @@ function totalsOf(files: readonly FileChange[]): ChangeSet["totals"] {
 }
 
 /**
- * Splits the pending changes. `readText` gives a post's text as it is now, or
- * null when its file is gone; it is asked only while there is new media a
- * post might use.
+ * Splits the pending changes. `readText` gives a file's text as it is now, or
+ * null when the file is gone or isn't text. It is asked about posts and the
+ * site's waiting text files, and only while there is new media they might use.
  */
 export async function splitPending(changes: ChangeSet, model: SplitModel, readText: (path: string) => Promise<string | null>): Promise<SitePending> {
   const found: Array<{ entry: EntryKey; file: PendingFile }> = [];
   const siteHeld: HeldChange[] = [];
   const newMedia: FileChange[] = [];
+  const siteTexts: string[] = [];
 
   for (const change of changes.files) {
     const entry = entryOf(model, change.path);
@@ -89,6 +92,7 @@ export async function splitPending(changes: ChangeSet, model: SplitModel, readTe
     if (entry !== null) found.push({ entry, file: { kind: "waiting", change } });
     // A name that can't be a path here (a backslash, say) has no address to look for.
     else if (change.status === "added" && change.kind === "media" && parseEntryKey(change.path) === change.path) newMedia.push(change);
+    else if (change.status !== "deleted" && !change.binary) siteTexts.push(change.path);
   }
   for (const held of changes.held ?? []) {
     const entry = entryOf(model, held.path);
@@ -105,14 +109,17 @@ export async function splitPending(changes: ChangeSet, model: SplitModel, readTe
 
   if (newMedia.length > 0) {
     const readable = found.filter((post) => post.file.kind === "held" || post.file.change.status !== "deleted");
-    const texts = await Promise.all(readable.map(async (post) => ({ entry: post.entry, waiting: post.file.kind === "waiting", text: await readText(post.entry) })));
+    const [texts, site] = await Promise.all([
+      Promise.all(readable.map(async (post) => ({ entry: post.entry, waiting: post.file.kind === "waiting", text: await readText(post.entry) }))),
+      Promise.all(siteTexts.map(async (path) => ({ path, text: await readText(path) }))),
+    ]);
 
     for (const file of newMedia) {
       const users = texts.filter(({ entry, text }) => text !== null && uses(text, referencesTo(model.media, entry, file.path)));
       const owner = users.find((user) => user.waiting) ?? users[0];
 
       for (const user of users) add(used, user.entry, file);
-      if (owner === undefined) continue;
+      if (owner === undefined || site.some(({ path, text }) => text !== null && uses(text, referencesTo(model.media, path, file.path)))) continue;
       add(counted, owner.entry, file);
       withPost.add(file.path);
     }

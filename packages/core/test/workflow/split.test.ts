@@ -121,6 +121,16 @@ describe("splitting pending work", () => {
     expect(split.site.files).toEqual([]);
   });
 
+  it("keeps new media a waiting site file uses with the site, still lists it in the post's uses, and reads no deleted or binary file", async () => {
+    const shared = change("public/images/shared.png", "added");
+    const read = texts({ "src/content/blog/a.md": "![](/images/shared.png)", "src/data/nav.json": '{"logo": "/images/shared.png"}' });
+    const split = await splitPending(changes([change("src/content/blog/a.md"), change("src/data/nav.json"), change("src/components/Old.astro", "deleted"), change("public/images/old.png"), shared]), MODEL, read);
+
+    expect(postAt(split, "src/content/blog/a.md")).toMatchObject({ media: [], uses: [shared] });
+    expect(paths(split.site.files)).toEqual(["src/data/nav.json", "src/components/Old.astro", "public/images/old.png", shared.path]);
+    expect(read.mock.calls.map(([path]) => path).sort()).toEqual(["src/content/blog/a.md", "src/data/nav.json"]);
+  });
+
   it("leaves media changed in place, deleted or used by no post with the site", async () => {
     const files = [change("public/images/old.png"), change("public/images/gone.png", "deleted"), change("public/images/unused.png", "added")];
     const split = await splitPending(changes([change("src/content/blog/a.md"), ...files]), MODEL, texts({ "src/content/blog/a.md": "![](/images/old.png) ![](/images/gone.png)" }));
