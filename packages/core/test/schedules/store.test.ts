@@ -261,6 +261,33 @@ describe("the sites with releases", () => {
 });
 
 describe("the schedule store's holds", () => {
+  it("counts releases in a list moved aside and not taken up yet, as a stop between putting their files back and saving them leaves it", async () => {
+    const { home: root, old } = home();
+    const store = createScheduleStore(root);
+    const own = "src/content/pages/own.md";
+    const holding = async () => (await store.holds("site-a")).map((item) => [item.id, item.files.map((file) => file.path)]);
+
+    await store.update("site-a", "sched-own", () => ({ ...release("sched-own"), files: [{ path: own, status: "modified", contentBase64: "" }] }));
+    writeFileSync(join(old, "site-a.json"), JSON.stringify({ version: 1, schedules: [release("sched-1"), { ...release("sched-gone"), state: "cancelled" }, { ...release("sched-own"), state: "cancelled" }] }));
+    await expect(
+      store.adopt("site-a", () => {
+        throw new Error("Stopped after putting the files back");
+      })
+    ).rejects.toThrow("Stopped after putting the files back");
+    expect(readdirSync(old).filter((name) => name.includes(".moving-"))).toHaveLength(1);
+    expect(await holding()).toEqual([
+      ["sched-own", [own]],
+      ["sched-1", ["src/content/pages/about.md"]],
+    ]);
+
+    await store.adopt("site-a", (earlier, save) => save(earlier));
+    expect(readdirSync(old)).toEqual(["site-a.json"]);
+    expect(await holding()).toEqual([
+      ["sched-own", [own]],
+      ["sched-1", ["src/content/pages/about.md"]],
+    ]);
+  });
+
   it("reads holds without the lock and again only after the file changes", { timeout: 10_000 }, async () => {
     const { home: root, dir } = home();
     const store = createScheduleStore(root, { waitMs: 200 });

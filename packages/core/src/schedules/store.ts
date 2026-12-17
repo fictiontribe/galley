@@ -24,8 +24,9 @@
  * empty list and can't save one. It removes the temp files an earlier
  * version's saves left beside it for the site. Then it takes up the releases
  * moved aside in this version's shape (schedules/upgrade.ts decides them),
- * keeping this list's record of a release in both, and deletes the moved
- * copies, which hold the releases' files. Each step can run again, so a stop
+ * keeping this list's record of a release in both unless the other went
+ * further (`further`), and deletes the moved copies, which hold the
+ * releases' files. Each step can run again, so a stop
  * part way is picked up by the next `adopt`. The note is written last:
  * finding it is all a touch costs (`adopted`). A list in the old place with
  * a release going live, saved in the last 15 minutes, is left there and the
@@ -38,9 +39,12 @@
  * any call). `list` and `get` also show the releases of a list still in the
  * old place or moved aside. For a release in both, this list's record wins,
  * unless it is still waiting where the other went further (`further`). What
- * the releases hold (`holds`) is read from this list alone, without the lock:
- * a write replaces the file whole, so a reader sees the one before or the one
- * after. It is read again only once the file has changed.
+ * the releases hold (`holds`) is read without the lock: a write replaces the
+ * file whole, so a reader sees the one before or the one after. It is read
+ * again only once the file has changed. It counts this list and the lists
+ * moved aside and not taken up yet, whose files a stop may have put back
+ * before their releases were saved here, but not a list in the old place:
+ * version 1 kept those files out of the working copy.
  */
 import { randomBytes, randomUUID } from "node:crypto";
 import { lstat, mkdir, open, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
@@ -485,19 +489,46 @@ export function createScheduleStore(home?: string, options: ScheduleStoreOptions
     await writeFile(paths.note, note(siteId), { mode: 0o600 }).catch(unlessGone);
   }
 
-  /** What each site's file held when last read for `holds`, by the file it was read from. */
-  const seen = new Map<string, { file: string; holds: readonly HoldingRelease[] }>();
+  /** What each site's file held when last read for `holds`, and the ids of every release in it, by the file it was read from. */
+  const seen = new Map<string, { file: string; holds: readonly HoldingRelease[]; ids: ReadonlySet<string> }>();
 
   async function holds(siteId: string): Promise<readonly HoldingRelease[]> {
     const paths = pathsOf(siteId);
 
     if (!paths) return holdingOf(memory.get(siteId) ?? []);
+    const own = await listHolds(siteId, paths);
+    const moved = await movedHolds(paths, own.ids);
+
+    return moved.length > 0 ? [...own.holds, ...moved] : own.holds;
+  }
+
+  /** What the releases in lists moved aside hold, those this list has none of. None once the note is there; one that can't be read holds nothing. */
+  async function movedHolds(paths: SitePaths, listed: ReadonlySet<string>): Promise<HoldingRelease[]> {
+    if (await exists(paths.note)) return [];
+    const releases = new Map<string, ScheduledRelease>();
+
+    for (const file of await movingIn(paths).catch(() => [])) {
+      const text = await textOf(file).catch(() => null);
+      let stored: Stored | null = null;
+
+      try {
+        stored = text === null ? null : parse(text, file);
+      } catch {
+        // A newer version's: the next change refuses it.
+      }
+      for (const release of stored?.releases ?? []) if (!listed.has(release.id)) releases.set(release.id, release);
+    }
+    return holdingOf([...releases.values()]);
+  }
+
+  /** What this list holds, and the ids of every release in it. */
+  async function listHolds(siteId: string, paths: SitePaths): Promise<{ holds: readonly HoldingRelease[]; ids: ReadonlySet<string> }> {
     let handle: Awaited<ReturnType<typeof open>>;
 
     try {
       handle = await open(paths.list, "r");
     } catch (error) {
-      if (hasCode(error, "ENOENT")) return [];
+      if (hasCode(error, "ENOENT")) return { holds: [], ids: new Set() };
       throw cantOpen(error);
     }
     try {
@@ -509,7 +540,7 @@ export function createScheduleStore(home?: string, options: ScheduleStoreOptions
       const which = `${info.ino}:${info.size}:${info.mtimeMs}:${info.ctimeMs}`;
       const known = seen.get(siteId);
 
-      if (known?.file === which) return known.holds;
+      if (known?.file === which) return known;
       const text = await handle.readFile("utf8").catch((error: unknown) => {
         throw cantOpen(error);
       });
@@ -519,10 +550,10 @@ export function createScheduleStore(home?: string, options: ScheduleStoreOptions
         // i18n: When the saved list of a site's scheduled releases is damaged, said where scheduled changes are listed. It is set aside the next time the list is opened.
         throw new GalleyError("internal", say({ id: "ehssgg6e", defaultMessage: "This site's list of scheduled releases couldn't be read, so nothing in it was published or changed." }), paths.list);
       }
-      const holding = holdingOf(stored.releases);
+      const read = { file: which, holds: holdingOf(stored.releases), ids: new Set(stored.releases.map((release) => release.id)) };
 
-      seen.set(siteId, { file: which, holds: holding });
-      return holding;
+      seen.set(siteId, read);
+      return read;
     } finally {
       await handle.close();
     }
