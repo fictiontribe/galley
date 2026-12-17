@@ -393,6 +393,12 @@ describe("the check for section types that draw a form", () => {
     expect(drawsForm(join(root, `src/components/sections/${file}.astro`))).toBe(draws);
   });
 
+  it("fails on a components map line it can't read, so no type goes unchecked", () => {
+    const loop = 'const components: Record<string, (props: any) => any> = {\n  hero: Hero,\n  ...shared,\n};';
+
+    expect(() => componentsIn(loop)).toThrow("has a line the check can't read");
+  });
+
   it("reads a components map entry with a comment after it", () => {
     const loop = 'const components: Record<string, (props: any) => any> = {\n  hero: Hero,\n  contact: Contact, // draws a form\n  // a note\n  "hero-form": HeroForm,\n};';
 
