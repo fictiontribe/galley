@@ -262,21 +262,28 @@ a:hover {
 }
 
 /* Two sections on the same ground read as one band: keep a single gap.
-   A section's other versions (a template) and the forms script after them
-   can sit between them, and the script alone once a host has picked a
-   version or taken the section out. */
+   Up to three templates or scripts can sit between them, in any order: a
+   section's other versions (a template), the forms script after them, a
+   component's own script after the first section built with it, and the
+   scripts alone once a host has picked a version or taken the section out.
+   The slots are :where(), so every branch weighs what two adjacent sections
+   weigh, and a rule that wins against those wins against all of them. */
 .section.tone-default + .section.tone-default,
-.section.tone-default + :is(template[data-galley-variants-of], script) + .section.tone-default,
-.section.tone-default + template[data-galley-variants-of] + script + .section.tone-default,
+.section.tone-default + :where(template[data-galley-variants-of], script) + .section.tone-default,
+.section.tone-default + :where(template[data-galley-variants-of], script) + :where(template[data-galley-variants-of], script) + .section.tone-default,
+.section.tone-default + :where(template[data-galley-variants-of], script) + :where(template[data-galley-variants-of], script) + :where(template[data-galley-variants-of], script) + .section.tone-default,
 .section.tone-muted + .section.tone-muted,
-.section.tone-muted + :is(template[data-galley-variants-of], script) + .section.tone-muted,
-.section.tone-muted + template[data-galley-variants-of] + script + .section.tone-muted,
+.section.tone-muted + :where(template[data-galley-variants-of], script) + .section.tone-muted,
+.section.tone-muted + :where(template[data-galley-variants-of], script) + :where(template[data-galley-variants-of], script) + .section.tone-muted,
+.section.tone-muted + :where(template[data-galley-variants-of], script) + :where(template[data-galley-variants-of], script) + :where(template[data-galley-variants-of], script) + .section.tone-muted,
 .section.tone-inverse + .section.tone-inverse,
-.section.tone-inverse + :is(template[data-galley-variants-of], script) + .section.tone-inverse,
-.section.tone-inverse + template[data-galley-variants-of] + script + .section.tone-inverse,
+.section.tone-inverse + :where(template[data-galley-variants-of], script) + .section.tone-inverse,
+.section.tone-inverse + :where(template[data-galley-variants-of], script) + :where(template[data-galley-variants-of], script) + .section.tone-inverse,
+.section.tone-inverse + :where(template[data-galley-variants-of], script) + :where(template[data-galley-variants-of], script) + :where(template[data-galley-variants-of], script) + .section.tone-inverse,
 .section.tone-accent + .section.tone-accent,
-.section.tone-accent + :is(template[data-galley-variants-of], script) + .section.tone-accent,
-.section.tone-accent + template[data-galley-variants-of] + script + .section.tone-accent {
+.section.tone-accent + :where(template[data-galley-variants-of], script) + .section.tone-accent,
+.section.tone-accent + :where(template[data-galley-variants-of], script) + :where(template[data-galley-variants-of], script) + .section.tone-accent,
+.section.tone-accent + :where(template[data-galley-variants-of], script) + :where(template[data-galley-variants-of], script) + :where(template[data-galley-variants-of], script) + .section.tone-accent {
   padding-block-start: 0;
 }
 

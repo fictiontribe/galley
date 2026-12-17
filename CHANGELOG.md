@@ -72,7 +72,8 @@ entry says how.
 - Starting the forms a second time leaves a visitor's remembered campaign
   landing as the first start wrote it.
 - The starters keep a single gap between two sections of the same tone when
-  the first has other versions, or a script follows it.
+  up to three templates or scripts sit between them, in any order: the first
+  section's other versions, the forms script, or a component's own script.
 
 ### Changed
 

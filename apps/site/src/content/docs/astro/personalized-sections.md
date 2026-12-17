@@ -61,12 +61,13 @@ import { Variants } from "../galley/components/variants.js";
 Each version is built by the section's own component with the version's fields laid over the section, so its root is the same element as the section's. A hidden version is an empty template. Nothing inside a template shows or runs: its images don't load and its scripts don't start. Pagefind skips the template, and the kit's markdown versions of pages and `llms-full.txt` hold only the section.
 
 - **Versions are public.** Every version is in the page's source, where anyone can read it. Don't put anything in a version you wouldn't publish.
-- **Check sibling selectors.** The template sits between a section and the next one, and so does the forms script after it (see the next point). A rule like `.section.tone-muted + .section.tone-muted` no longer matches across them. Add the two other ways the sections can meet, as the starters do:
+- **Check sibling selectors.** The template sits between a section and the next one, and so does the forms script after it (see the next point). So can a component's own script, which Astro writes after the first section built with that component, before the template. A rule like `.section.tone-muted + .section.tone-muted` no longer matches across them. Match across up to three templates or scripts in any order, as the starters do. Write the slots with `:where()`, which adds nothing to a selector's weight, so a site's own rule that wins against two adjacent sections still wins with anything between them:
 
   ```css
   .section.tone-muted + .section.tone-muted,
-  .section.tone-muted + :is(template[data-galley-variants-of], script) + .section.tone-muted,
-  .section.tone-muted + template[data-galley-variants-of] + script + .section.tone-muted
+  .section.tone-muted + :where(template[data-galley-variants-of], script) + .section.tone-muted,
+  .section.tone-muted + :where(template[data-galley-variants-of], script) + :where(template[data-galley-variants-of], script) + .section.tone-muted,
+  .section.tone-muted + :where(template[data-galley-variants-of], script) + :where(template[data-galley-variants-of], script) + :where(template[data-galley-variants-of], script) + .section.tone-muted
   ```
 
   `:last-child` and `:nth-child()` count the template and the script too.
