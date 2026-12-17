@@ -30,7 +30,7 @@ import { adoptReleases, bytesOf } from "./upgrade";
 import { setupScheduleWorkflow } from "./workflow";
 import { english, say, type Said } from "../messages/said";
 import { inSharedLanguage, speak } from "../messages/language";
-import { asWentLive, changedSince, draftOffInWorkingCopy, entryReleaseFiles, idOf, needsDirectPublish, pendingPost, publishMessage, sha256Of } from "../workflow/publish-entry";
+import { asWentLive, changedSince, draftOffInWorkingCopy, entryReleaseFiles, idOf, needsDirectPublish, pendingPost, publishMessage, sha256Of, usesScheduledDeletion } from "../workflow/publish-entry";
 import { parseEntryKey } from "../workflow/types";
 
 /**
@@ -503,6 +503,9 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       const post = await inSharedLanguage(() => pendingPost(site, entry));
 
       // Its release would go live without a file another release holds.
+      const deletion = post.held.find((file) => file.deleted);
+
+      if (deletion) throw usesScheduledDeletion(deletion);
       if (post.held[0]) throw new GalleyError("conflict", alreadyScheduled(post.held[0].path, post.held[0]));
 
       guardVersionPaths(post.paths, model.writable);
@@ -510,11 +513,11 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       const caller = currentCaller();
       const id = `sched-${randomUUID().slice(0, 8)}`;
 
-      return releasesOf(site).seal(post.paths, (sealed) =>
-        change(site.id, id, (_, all) => {
+      return releasesOf(site).seal(post.paths, async (sealed) => {
+        if (idOf(sealed) !== input.expect) throw await changedSince(site, input.expect, sealed);
+        return change(site.id, id, (_, all) => {
           const [file, ...media] = sealed;
 
-          if (idOf(sealed) !== input.expect) throw changedSince(site, input.expect, sealed);
           if (!file || file.sealed === file.base) throw nothingSelected();
           const release: ScheduledRelease = {
             id,
@@ -534,8 +537,8 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
 
           if (refusal) throw new GalleyError("conflict", refusal);
           return release;
-        })
-      );
+        });
+      });
     },
 
     async update(site, scheduleId, input) {

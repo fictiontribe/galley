@@ -174,6 +174,24 @@ describe("scheduling one post", () => {
     expect((await schedules.list(site)).length).toBe(1);
   });
 
+  it("says a live image the post uses is scheduled to be deleted, not to go live, when a release holds its deletion", async () => {
+    const { root, home, site, git, write } = await makeSite();
+    const planning = "public/images/blog/planning.webp";
+
+    rmSync(join(root, planning));
+    const schedules = createScheduleService({ home, now: () => new Date(DAY) });
+
+    await schedules.create(site, { paths: [planning], scheduledAt: LATER, timezone: "Europe/London" });
+    write(ROOF, post("Uses the photo that goes.", false).replace("/images/blog/new-roof.png", "/images/blog/planning.webp"));
+    const head = git("rev-parse", "HEAD");
+    const version = await readEntryVersion(site, key(ROOF));
+    const sentence = /^It uses planning\.webp, which is scheduled to be deleted Wednesday, December 2 at 9:00\sAM GMT\. Take it out of the post, or unschedule that deletion first\.$/;
+
+    await expect(publishEntry(site, { entry: key(ROOF), expect: version.id })).rejects.toMatchObject({ code: "conflict", message: expect.stringMatching(sentence) });
+    await expect(schedules.createEntry(site, { entry: ROOF, expect: version.id, scheduledAt: LATER })).rejects.toMatchObject({ code: "conflict", message: expect.stringMatching(sentence) });
+    expect(git("rev-parse", "HEAD")).toBe(head);
+  });
+
   it("refuses a version the person wasn't looking at, and saves nothing", async () => {
     const { home, site, write } = await makeSite();
 
@@ -196,5 +214,26 @@ describe("scheduling one post", () => {
     await expect(schedules.createEntry(site, { entry: ROOF, expect: version.id, scheduledAt: LATER })).rejects.toMatchObject({
       message: "Scheduling needs Publish to go live directly. This site sends changes for review on the code host.",
     });
+  });
+});
+
+describe("deleting an entry while scheduled releases take its links away", () => {
+  it("refuses while live posts link to it until their scheduled deletions go live, naming them and that time", async () => {
+    const { root, home, site, git } = await makeSite();
+    const schedules = createScheduleService({ home, now: () => new Date(DAY) });
+    const tomas = "src/content/authors/tomas-reyes.md";
+
+    for (const linker of ["src/content/blog/measured-survey.md", "src/content/blog/permitted-development.md"]) {
+      rmSync(join(root, linker));
+      await schedules.createEntry(site, { entry: linker, expect: (await readEntryVersion(site, key(linker))).id, scheduledAt: LATER, timezone: "Europe/London" });
+    }
+    const head = git("rev-parse", "HEAD");
+
+    rmSync(join(root, tomas));
+    await expect(publishEntry(site, { entry: key(tomas), expect: (await readEntryVersion(site, key(tomas))).id })).rejects.toMatchObject({
+      code: "invalid",
+      message: expect.stringMatching(/^It can't be deleted yet: “.+”, “.+” link to it on the live site until Wednesday, December 2 at 9:00\sAM GMT, when a scheduled release takes the link away\. Schedule this deletion for then or later\.$/),
+    });
+    expect(git("rev-parse", "HEAD")).toBe(head);
   });
 });

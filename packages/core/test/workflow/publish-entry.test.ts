@@ -204,6 +204,21 @@ describe("publishing one post", () => {
     });
   });
 
+  it("says the image went live, not that it changed, when the site's Publish put it live while the person looked", async () => {
+    const root = makeSite();
+    const { site } = await openSite(root);
+
+    write(root, ROOF, post({ image: "/images/blog/new-roof.png" }));
+    write(root, "public/images/blog/new-roof.png", pngHeader(4, 3));
+    const version = await readEntryVersion(site, key(ROOF));
+
+    expect(await site.publish({ paths: ["public/images/blog/new-roof.png"], message: "Add the roof photo" })).toMatchObject({ ok: true });
+    await expect(publishEntry(site, { entry: key(ROOF), expect: version.id })).rejects.toMatchObject({
+      code: "conflict",
+      message: "new-roof.png, which this post uses, went live while you were looking at it. Look at the post again, then publish.",
+    });
+  });
+
   it("doesn't count an author marked hidden as unpublished, since hidden may not mean draft", async () => {
     const root = withHiddenAuthors(makeSite());
     const { site } = await openSite(root);
@@ -264,6 +279,66 @@ describe("publishing one post", () => {
     expect(result).toMatchObject({ ok: true });
     expect(committed(root)).toEqual([nell]);
     expect(updates).toEqual([]);
+  });
+
+  it("reads a linked entry's slug from its file name as Astro does, each folder and name slugged, spaces and accents too", async () => {
+    const root = makeSite();
+    const ana = "src/content/authors/Ana Ruiz.md";
+    const jose = "src/content/authors/José Núñez.md";
+
+    write(root, ana, "---\nname: Ana Ruiz\nrole: Site lead\nbio: Ana runs the site visits.\n---\n");
+    write(root, jose, "---\nname: José Núñez\nrole: Joiner\nbio: José makes the windows.\n---\n");
+    write(root, "src/content/blog/site-visits.md", post({ author: "ana-ruiz" }).replace("A new roof for an old barn", "How a site visit goes"));
+    sh(root, "add", "-A");
+    sh(root, "commit", "-q", "-m", "Ana and José");
+    const { site } = await openSite(root);
+
+    write(root, ROOF, post({ author: "josé-núñez" }));
+    expect(await publishEntry(site, { entry: key(ROOF), expect: (await readEntryVersion(site, key(ROOF))).id })).toMatchObject({ ok: true });
+
+    rmSync(join(root, ana));
+    await expect(publishEntry(site, { entry: key(ana), expect: (await readEntryVersion(site, key(ana))).id })).rejects.toMatchObject({
+      code: "invalid",
+      message: "It can't be deleted yet: “How a site visit goes” still links to it on the live site. Publish it without the link first.",
+    });
+  });
+
+  it("refuses a draft field that says neither true nor false, quoting it, and takes True as true", async () => {
+    const root = makeSite();
+    const { site } = await openSite(root);
+    const head = sh(root, "rev-parse", "HEAD");
+    const publish = async () => publishEntry(site, { entry: key(ROOF), expect: (await readEntryVersion(site, key(ROOF))).id });
+
+    for (const [written, says] of [['"true"', "true"], ["yes", "yes"]] as const) {
+      write(root, ROOF, post().replace("---\n\n", `draft: ${written}\n---\n\n`));
+      await expect(publish()).rejects.toMatchObject({ code: "invalid", message: `This post's draft field says “${says}”. Set it to true or false, then publish.` });
+    }
+    expect(sh(root, "rev-parse", "HEAD")).toBe(head);
+    write(root, ROOF, post().replace("---\n\n", "draft: True\n---\n\n"));
+    expect(await publish()).toMatchObject({ ok: true });
+    expect(sh(root, "show", `HEAD:${ROOF}`)).toContain("draft: false");
+  });
+
+  it("reads an entry whose draft or hidden field says neither true nor false as not live, and refuses publishing it", async () => {
+    const root = withHiddenAuthors(makeSite(), { draftField: "hidden" });
+
+    write(root, ANA, readFileSync(join(root, ANA), "utf8").replace("hidden: true", "hidden: yes"));
+    sh(root, "commit", "-q", "-am", "Ana says yes");
+    const { site } = await openSite(root);
+
+    write(root, ROOF, post({ author: "ana-ruiz" }));
+    await expect(publishEntry(site, { entry: key(ROOF), expect: (await readEntryVersion(site, key(ROOF))).id })).rejects.toMatchObject({
+      message: "It links to “Ana Ruiz” in Authors, which isn't published yet. Publish that first.",
+    });
+
+    const guessed = withHiddenAuthors(makeSite());
+    const other = (await openSite(guessed)).site;
+
+    write(guessed, ANA, readFileSync(join(guessed, ANA), "utf8").replace("hidden: true", 'hidden: "no"'));
+    await expect(publishEntry(other, { entry: key(ANA), expect: (await readEntryVersion(other, key(ANA))).id })).rejects.toMatchObject({
+      code: "invalid",
+      message: "This post's hidden field says “no”. Set it to true or false, then publish.",
+    });
   });
 
   it("refuses a post with nothing waiting", async () => {

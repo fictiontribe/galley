@@ -6,6 +6,20 @@
       "src/workflow/proof.ts"
     ]
   },
+  "1rd5bzqa": {
+    "message": "This post's {field} field says “{value}”. Set it to true or false, then publish.",
+    "description": "Publishing one post was refused because its draft field holds something other than true or false, which the site's build would refuse. {field} is the field's name, such as draft; {value} what it says, such as yes.",
+    "files": [
+      "src/workflow/publish-entry.ts"
+    ]
+  },
+  "32cq7wy0": {
+    "message": "It uses {file}, which is scheduled to be deleted {time}. Take it out of the post, or unschedule that deletion first.",
+    "description": "Publishing or scheduling one post was refused because it uses a file a scheduled release deletes. {file} is the file's name, such as roof.png; {time} when that release goes live (a weekday, date and time with its zone).",
+    "files": [
+      "src/workflow/publish-entry.ts"
+    ]
+  },
   "7evkkn2a": {
     "message": "A saved version this change needs is gone, so nothing was changed. Try again.",
     "description": "When a review request, send-back or approval points at a saved copy of a post that is no longer there. Nothing was saved.",
@@ -14156,6 +14170,20 @@
     "message": "Choose a folder to open.",
     "files": [
       "src/site/registry.ts"
+    ]
+  },
+  "qjmkstsv": {
+    "message": "{name}, which this post uses, went live while you were looking at it. Look at the post again, then publish.",
+    "description": "Publishing or scheduling one post was refused because a new media file it uses was published while the person had the post open. {name} is the file's name, such as roof.png.",
+    "files": [
+      "src/workflow/publish-entry.ts"
+    ]
+  },
+  "qk8enbx3": {
+    "message": "It can't be deleted yet: {titles} {count, plural, =1 {links} other {link}} to it on the live site until {time}, when a scheduled release takes the link away. Schedule this deletion for then or later.",
+    "description": "Publishing the deletion of an entry was refused because entries on the live site link to it until scheduled releases take those links away. {titles} lists their titles, each in quotes, joined by commas; {count} is how many; {time} is when the last of those releases goes live (a weekday, date and time with its zone).",
+    "files": [
+      "src/workflow/publish-entry.ts"
     ]
   },
   "qk8tcwnq": {

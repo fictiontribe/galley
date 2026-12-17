@@ -201,7 +201,7 @@ export async function withHeld(changes: ChangeSet, held: () => Promise<Map<strin
     const holder = holders.get(path)!;
     const sealed = holder.files.find((file) => file.path === path)?.sealed;
 
-    return { path, releaseId: holder.id, scheduledAt: holder.scheduledAt, ...(holder.timezone ? { timezone: holder.timezone } : {}), changed: sealed !== undefined && working.get(path) !== sealed };
+    return { path, releaseId: holder.id, scheduledAt: holder.scheduledAt, ...(holder.timezone ? { timezone: holder.timezone } : {}), changed: sealed !== undefined && working.get(path) !== sealed, ...(sealed === null ? { deleted: true as const } : {}) };
   });
   const files = changes.files.filter((file) => !holders.has(file.path));
 

@@ -3,6 +3,8 @@ import type { MessageValue } from "../messages/said";
 
 export interface MessageValues {
   "1kj9k5xa": {};
+  "1rd5bzqa": { field: MessageValue; value: MessageValue };
+  "32cq7wy0": { file: MessageValue; time: MessageValue };
   "7evkkn2a": {};
   "8nbh8yjw": {};
   "8xsa1tz2": { field: MessageValue };
@@ -2100,6 +2102,8 @@ export interface MessageValues {
   "qj427mep": { number: MessageValue };
   "qjea0ckk": { section: MessageValue; file: MessageValue };
   "qjf64aee": {};
+  "qjmkstsv": { name: MessageValue };
+  "qk8enbx3": { titles: MessageValue; count: number; time: MessageValue };
   "qk8tcwnq": { nothingChanged: MessageValue };
   "qkx9qefc": {};
   "ql36mwy0": {};
