@@ -16,7 +16,7 @@ import { fileList } from "../workspace/publish";
 import { normalizeFutureSchedule, releaseTime } from "./dates";
 import { alreadyScheduled, heldPaths, holdRefusal } from "./held";
 import { claimStands, stoppedGoingLive, takingLive, underClaim, type Claimant } from "./claims";
-import { createScheduleStore, type ScheduleStore } from "./store";
+import { createScheduleStore, EARLIER_PUBLISHING, type ScheduleStore } from "./store";
 import type {
   CreateScheduleInput,
   ScheduledFileSnapshot,
@@ -591,7 +591,14 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       const nowMs = at.getTime();
       const isDue = (item: ScheduledRelease) => item.state === "scheduled" && Date.parse(item.scheduledAt) <= nowMs;
 
-      await ready(site);
+      try {
+        await ready(site);
+      } catch (error) {
+        // Left to an earlier version still taking a release live here, until it is done or 15 minutes after its last save (store.ts).
+        if (!(error instanceof GalleyError && error.says(EARLIER_PUBLISHING))) throw error;
+        log(`${site.id}'s scheduled releases wait: an earlier version is still publishing one of them`);
+        return [];
+      }
       // A release a stopped process left publishing is settled on the next tick, not only when a server starts.
       const results: ScheduledRelease[] = await settleOrphans(site.id, site);
 

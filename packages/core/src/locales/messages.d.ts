@@ -361,6 +361,7 @@ export interface MessageValues {
   "crcaqsxp": { file: MessageValue };
   "crim21e6": {};
   "cs6yn27x": {};
+  "csnrntv2": { product: MessageValue };
   "cttaiv37": { what: string; protocol: MessageValue };
   "ctzme9um": { what: string };
   "cu6u3yy4": { name: MessageValue };

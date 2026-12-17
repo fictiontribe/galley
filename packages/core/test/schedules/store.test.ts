@@ -1,8 +1,9 @@
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { hostname, tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
-import { createScheduleStore } from "../../src/schedules";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { GalleyError } from "../../src/errors";
+import { createScheduleStore, EARLIER_PUBLISHING } from "../../src/schedules";
 import type { Adopted, ScheduledRelease } from "../../src/schedules";
 
 const dirs: string[] = [];
@@ -82,6 +83,24 @@ describe("the schedule store's file", () => {
     expect(statSync(join(dir, "releases.json")).isDirectory()).toBe(true);
     expect(readdirSync(dir).filter((name) => name.includes(".unreadable-"))).toEqual([]);
   });
+
+  it("keeps both damaged files when two are set aside in the same millisecond", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-17T09:30:00.000Z"));
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const { home: root, dir } = home();
+    const store = createScheduleStore(root);
+
+    for (const damaged of ["{ half a file", "[ another half"]) {
+      writeFileSync(join(dir, "releases.json"), damaged);
+      await expect(store.list("site-a")).rejects.toMatchObject({ code: "internal" });
+    }
+    const asides = readdirSync(dir).filter((name) => name.startsWith("releases.json.unreadable-"));
+
+    expect(asides.map((name) => readFileSync(join(dir, name), "utf8")).sort()).toEqual(["[ another half", "{ half a file"]);
+  });
 });
 
 describe("a list an earlier version left in the old place", () => {
@@ -136,6 +155,77 @@ describe("taking up what an earlier version left", () => {
     expect(await store.adopted("site-a")).toBe(true);
   });
 
+  it("leaves a list in the old place while an earlier version may still be publishing from it, and takes it up 15 minutes after its last save", async () => {
+    const { home: root, dir, old } = home();
+    const file = join(old, "site-a.json");
+    const text = JSON.stringify({ version: 1, schedules: [{ ...release("sched-1"), state: "publishing" }] });
+
+    writeFileSync(file, text);
+    const store = createScheduleStore(root);
+    const refused = await store.adopt("site-a", decide).catch((error: unknown) => error);
+
+    expect(refused).toMatchObject({ code: "busy" });
+    expect(refused instanceof GalleyError && refused.says(EARLIER_PUBLISHING)).toBe(true);
+    expect(readFileSync(file, "utf8")).toBe(text);
+    expect(readdirSync(old)).toEqual(["site-a.json"]);
+    expect(existsSync(join(dir, "releases.json"))).toBe(false);
+
+    const then = new Date(Date.now() - 15 * 60_000 - 1_000);
+
+    utimesSync(file, then, then);
+    expect(await store.adopt("site-a", decide)).toMatchObject({ added: [{ id: "sched-1", state: "publishing" }] });
+    expect(readdirSync(join(old, "site-a.json"))).toEqual(["README.txt"]);
+  });
+
+  it("takes an earlier record of a release that went further than this list's scheduled one, and keeps this list's in every other case", async () => {
+    const { home: root, old } = home();
+    const file = join(old, "site-a.json");
+    const store = createScheduleStore(root);
+    const ours: Array<[string, ScheduledRelease["state"]]> = [
+      ["sched-published", "scheduled"],
+      ["sched-deploy", "scheduled"],
+      ["sched-going", "scheduled"],
+      ["sched-failed", "scheduled"],
+      ["sched-cancelled", "cancelled"],
+    ];
+
+    for (const [id, state] of ours) await store.update("site-a", id, () => ({ ...release(id), state, message: "Ours" }));
+    writeFileSync(
+      file,
+      JSON.stringify({
+        version: 1,
+        schedules: [
+          { ...release("sched-published"), state: "published", commit: "0123456", message: "Theirs" },
+          { ...release("sched-deploy"), state: "failed", failedStep: "deploy", commit: "89abcde", message: "Theirs" },
+          { ...release("sched-going"), state: "publishing", message: "Theirs" },
+          { ...release("sched-failed"), state: "failed", error: "Not this time.", message: "Theirs" },
+          { ...release("sched-cancelled"), state: "publishing", message: "Theirs" },
+        ],
+      })
+    );
+    // Saved long enough ago that no earlier version is still taking a release live from it.
+    const then = new Date(Date.now() - 60 * 60_000);
+
+    utimesSync(file, then, then);
+    const states = (releases: readonly ScheduledRelease[]) => releases.map((item) => [item.id, item.state, item.message]);
+
+    expect(states(await store.list("site-a"))).toEqual([
+      ["sched-published", "published", "Theirs"],
+      ["sched-deploy", "failed", "Theirs"],
+      ["sched-going", "publishing", "Theirs"],
+      ["sched-failed", "scheduled", "Ours"],
+      ["sched-cancelled", "cancelled", "Ours"],
+    ]);
+    expect(await store.adopt("site-a", decide)).toMatchObject({ kept: ["sched-failed", "sched-cancelled"], replaced: ["sched-published", "sched-deploy", "sched-going"] });
+    expect(states(await store.list("site-a"))).toEqual([
+      ["sched-failed", "scheduled", "Ours"],
+      ["sched-cancelled", "cancelled", "Ours"],
+      ["sched-published", "published", "Decided"],
+      ["sched-deploy", "failed", "Decided"],
+      ["sched-going", "publishing", "Decided"],
+    ]);
+  });
+
   it("sets a list moved aside that isn't one aside for good, refuses once, then goes on", async () => {
     const { home: root, dir, old } = home();
     const damaged = "{ half a list";
@@ -147,7 +237,7 @@ describe("taking up what an earlier version left", () => {
     const unreadable = readdirSync(old).filter((name) => name.startsWith("site-a.json.unreadable-"));
 
     expect(unreadable.map((name) => readFileSync(join(old, name), "utf8"))).toEqual([damaged]);
-    expect(await store.adopt("site-a", decide)).toEqual({ added: [], kept: [] });
+    expect(await store.adopt("site-a", decide)).toEqual({ added: [], kept: [], replaced: [] });
     expect(readdirSync(old).sort()).toEqual(["site-a.json", ...unreadable]);
     expect(readdirSync(join(old, "site-a.json"))).toEqual(["README.txt"]);
     expect(existsSync(join(dir, "releases.json"))).toBe(false);
@@ -171,6 +261,33 @@ describe("the sites with releases", () => {
 });
 
 describe("the schedule store's holds", () => {
+  it("counts releases in a list moved aside and not taken up yet, as a stop between putting their files back and saving them leaves it", async () => {
+    const { home: root, old } = home();
+    const store = createScheduleStore(root);
+    const own = "src/content/pages/own.md";
+    const holding = async () => (await store.holds("site-a")).map((item) => [item.id, item.files.map((file) => file.path)]);
+
+    await store.update("site-a", "sched-own", () => ({ ...release("sched-own"), files: [{ path: own, status: "modified", contentBase64: "" }] }));
+    writeFileSync(join(old, "site-a.json"), JSON.stringify({ version: 1, schedules: [release("sched-1"), { ...release("sched-gone"), state: "cancelled" }, { ...release("sched-own"), state: "cancelled" }] }));
+    await expect(
+      store.adopt("site-a", () => {
+        throw new Error("Stopped after putting the files back");
+      })
+    ).rejects.toThrow("Stopped after putting the files back");
+    expect(readdirSync(old).filter((name) => name.includes(".moving-"))).toHaveLength(1);
+    expect(await holding()).toEqual([
+      ["sched-own", [own]],
+      ["sched-1", ["src/content/pages/about.md"]],
+    ]);
+
+    await store.adopt("site-a", (earlier, save) => save(earlier));
+    expect(readdirSync(old)).toEqual(["site-a.json"]);
+    expect(await holding()).toEqual([
+      ["sched-own", [own]],
+      ["sched-1", ["src/content/pages/about.md"]],
+    ]);
+  });
+
   it("reads holds without the lock and again only after the file changes", { timeout: 10_000 }, async () => {
     const { home: root, dir } = home();
     const store = createScheduleStore(root, { waitMs: 200 });

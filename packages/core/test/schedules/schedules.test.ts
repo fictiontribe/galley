@@ -1,6 +1,6 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { chmodSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { hostname, tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,8 +13,9 @@ import { ROLE_REFUSAL } from "../../src/install/route-access";
 import { createEventBus, readSiteFacts, type SiteHooks } from "../../src/site";
 import type { SiteService } from "../../src/types";
 import { openSiteService } from "../../src/site/service";
-import { createScheduleService, createScheduleStore, heldIn, isEntryLiveAt, normalizeFutureSchedule, parsePublishAt, releaseTime, renderScheduleWorkflow, type ScheduledRelease, type ScheduleStore } from "../../src/schedules";
+import { createScheduleService, createScheduleStore, EARLIER_PUBLISHING, heldIn, isEntryLiveAt, normalizeFutureSchedule, parsePublishAt, releaseTime, renderScheduleWorkflow, type ScheduledRelease, type ScheduleStore } from "../../src/schedules";
 import { releasesOf, RELEASES, type ReleaseFiles } from "../../src/site/releases";
+import { adoptReleases } from "../../src/schedules/upgrade";
 import { withAccountAuthor } from "../../src/workspace/author";
 import { english, englishOf } from "../../src/messages/said";
 
@@ -1901,6 +1902,10 @@ describe("releases an earlier version saved", () => {
 
       writeFileSync(join(root, about), later, "utf8");
       const file = saveEarlier(home, [earlier("sched-p", "2026-12-01T13:00:00.000Z", [[about, scheduled]], { state: "publishing", commit, publishedAt: "2026-12-01T13:00:10.000Z", deployAfterPublish: true })]);
+      // Saved by an earlier version that stopped an hour ago, not one still taking it live.
+      const stopped = new Date(Date.now() - 60 * 60_000);
+
+      utimesSync(oldIn(home), stopped, stopped);
       const deploys: boolean[] = [];
       const schedules = createScheduleService({ home, events, now: () => new Date("2026-12-01T13:30:00.000Z"), deploySite: async (_, run) => void deploys.push(run.retry) });
 
@@ -2373,6 +2378,36 @@ describe("releases an earlier version saved", () => {
       }
     });
 
+    it("leaves the site to an earlier version still publishing from the old place: due releases wait, changes are refused, nothing is put back", async () => {
+      const { root, home, site: open, events, original } = await site();
+
+      try {
+        const logged: string[] = [];
+        const schedules = createScheduleService({ home, events, now: clock, logger: (line) => logged.push(line) });
+        const going = `${original(about)}\nGoing live with an earlier version.\n`;
+        const due = `${original(contact)}\nDue now.\n`;
+
+        // An earlier version has claimed sched-a and is taking it live: its copy is in the working copy, and its last save is to come.
+        writeFileSync(join(root, about), going, "utf8");
+        saveEarlier(home, [earlier("sched-a", "2026-12-01T11:30:00.000Z", [[about, going]], { state: "publishing" }), earlier("sched-b", "2026-12-01T11:45:00.000Z", [[contact, due]])]);
+        const saved = readFileSync(oldIn(home), "utf8");
+
+        expect(await schedules.runDueForSite(open)).toEqual([]);
+        expect(logged).toEqual([expect.stringContaining("an earlier version")]);
+        writeFileSync(join(root, services), `${original(services)}\nScheduled later.\n`, "utf8");
+        const refused = await schedules.create(open, { paths: [services], scheduledAt: "2026-12-03T12:00:00.000Z" }).catch((error: unknown) => error);
+
+        expect(refused).toMatchObject({ code: "busy" });
+        expect(refused instanceof GalleyError && refused.says(EARLIER_PUBLISHING)).toBe(true);
+        expect(readFileSync(oldIn(home), "utf8")).toBe(saved);
+        expect(existsSync(listIn(home))).toBe(false);
+        expect(readFileSync(join(root, about), "utf8")).toBe(going);
+        expect(readFileSync(join(root, contact), "utf8")).toBe(original(contact));
+      } finally {
+        await open.dispose();
+      }
+    });
+
     it("leaves an earlier version nothing to read and nowhere to save, and a server's start removes what its save left", async () => {
       const { root, home, site: open, events, original } = await site();
 
@@ -2442,6 +2477,64 @@ describe("releases an earlier version saved", () => {
         expect(await schedules.cancel(open, "sched-old")).toMatchObject({ state: "cancelled" });
         expect(await schedules.runNow(open, kept.id)).toMatchObject({ state: "published" });
         expect(storedIn(listIn(home)).schedules.map((release) => release.state)).toEqual(["cancelled", "published", "scheduled"]);
+      } finally {
+        await open.dispose();
+      }
+    });
+
+    it("takes an earlier version's record of a release that went live there, over this list's scheduled one", async () => {
+      const { root, home, site: open, events, original } = await site();
+
+      try {
+        const updated: string[] = [];
+        const schedules = createScheduleService({ home, events, now: clock });
+        const scheduled = `${original(about)}\nScheduled copy.\n`;
+
+        events.subscribe((event) => {
+          if (event.type === "schedules.updated") updated.push(`${event.releaseId} ${event.state}`);
+        });
+        writeFileSync(join(root, about), scheduled, "utf8");
+        const ours = await schedules.create(open, { paths: [about], scheduledAt: "2026-12-02T12:00:00.000Z" });
+
+        // Someone removed the folder, and an earlier version saved a list there in which the same release went live.
+        rmSync(oldIn(home), { recursive: true });
+        saveEarlier(home, [earlier(ours.id, ours.scheduledAt, [[about, scheduled]], { state: "published", commit: "0123456789abcdef0123456789abcdef01234567", publishedAt: "2026-12-01T11:50:00.000Z" })]);
+        updated.length = 0;
+        expect(await schedules.runDueForSite(open)).toEqual([]);
+        expect(storedIn(listIn(home)).schedules).toMatchObject([{ id: ours.id, state: "published", commit: "0123456789abcdef0123456789abcdef01234567" }]);
+        expect(updated).toEqual([`${ours.id} published`]);
+        expect((await open.changes()).held ?? []).toEqual([]);
+      } finally {
+        await open.dispose();
+      }
+    });
+
+    it("puts back nothing a take-up beside it took up first, even once it was unscheduled and discarded", async () => {
+      const { root, home, site: open, events, original } = await site();
+
+      try {
+        const store = createScheduleStore(home);
+        const schedules = createScheduleService({ home, events, now: clock, store });
+        const log = () => undefined;
+
+        saveEarlier(home, [earlier("sched-a", "2026-12-02T12:00:00.000Z", [[about, `${original(about)}\nScheduled copy.\n`]])]);
+        // Two take-ups of one list: this one moves it aside, and before it decides, the other takes the release up and someone unschedules it and discards its change.
+        const beside: typeof store = {
+          ...store,
+          adopt: (siteId, decide) =>
+            store.adopt(siteId, async (...args) => {
+              expect(await adoptReleases(open, store, log)).toMatchObject([]);
+              expect(readFileSync(join(root, about), "utf8")).not.toBe(original(about));
+              expect(await schedules.cancel(open, "sched-a")).toMatchObject({ state: "cancelled" });
+              await open.discard([about]);
+              return decide(...args);
+            }),
+        };
+
+        await adoptReleases(open, beside, log);
+        expect(readFileSync(join(root, about), "utf8")).toBe(original(about));
+        expect(storedIn(listIn(home)).schedules).toMatchObject([{ id: "sched-a", state: "cancelled" }]);
+        expect((await open.changes()).files).toEqual([]);
       } finally {
         await open.dispose();
       }
