@@ -8,7 +8,9 @@
 // component's script once per page, in the order the page's parts become
 // text, and a form rendered to a string first (Astro.slots.render) becomes
 // text early. Sharing one script, such a form could take the only copy
-// inside a section a host swaps.
+// inside a section a host swaps. The cost: Astro moves the shared code into
+// a file of its own, so a form page loads one more file. Pull request #218
+// says why the ways around it were declined.
 ---
 
 <script>
