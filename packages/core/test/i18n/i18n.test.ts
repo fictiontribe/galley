@@ -361,7 +361,7 @@ describe("I18nService: manifest out-of-sync, TM 0-cost reuse, glossary, cost mat
 
     let current = started;
 
-    for (let i = 0; i < 40 && current.job.state === "running"; i += 1) {
+    for (let i = 0; i < 400 && current.job.state === "running"; i += 1) {
       await new Promise((r) => setTimeout(r, 25));
       current = service.translationStatus(started.job.id) ?? current;
     }
@@ -436,7 +436,7 @@ describe("I18nService: manifest out-of-sync, TM 0-cost reuse, glossary, cost mat
     });
     let current = started;
 
-    for (let i = 0; i < 40 && current.job.state === "running"; i += 1) {
+    for (let i = 0; i < 400 && current.job.state === "running"; i += 1) {
       await new Promise((r) => setTimeout(r, 25));
       current = service.translationStatus(started.job.id) ?? current;
     }

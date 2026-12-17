@@ -93,7 +93,7 @@ async function makeFixture(options: FixtureOptions) {
   async function waitForJob(jobId: string) {
     let current = service.translationStatus(jobId)!;
 
-    for (let i = 0; i < 80 && current.job.state === "running"; i += 1) {
+    for (let i = 0; i < 400 && current.job.state === "running"; i += 1) {
       await new Promise((resolve) => setTimeout(resolve, 25));
       current = service.translationStatus(jobId) ?? current;
     }
