@@ -64,6 +64,25 @@ async function signIn(port: number, email?: string, password = PASSWORD, headers
   return answer.cookies[0]!;
 }
 
+type Who = { cookie: string } | { bearer: string };
+
+/** Writes a page into the site, then waits until the app lists it as a page waiting to be published: it picks up a file written on disk a moment later. */
+async function writePage(port: number, siteId: string, site: string, who: Who, file: string, text: string): Promise<string> {
+  const entry = `src/content/pages/${file}`;
+
+  writeFileSync(join(site, entry), text);
+  await until(async () => ((await call<{ posts?: Array<{ entry: string }> }>(port, "GET", `/api/sites/${siteId}/pending`, who)).body.posts ?? []).some((post) => post.entry === entry));
+  return entry;
+}
+
+/** The version of the page the person is looking at, to send back as `expect`. */
+async function versionOf(port: number, siteId: string, who: Who, entry: string): Promise<string> {
+  const read = await call<{ version: string }>(port, "GET", `/api/sites/${siteId}/entries/version?entry=${encodeURIComponent(entry)}`, who);
+
+  expect(read.status, read.text).toBe(200);
+  return read.body.version;
+}
+
 function codeIn(url: string): string {
   return url.split("#")[1]!;
 }
@@ -436,10 +455,11 @@ describe("publishes carry the person's name", () => {
       // Who a publish of his would be recorded as: himself, by his e-mail. Not the install's publishing name, and not the owner's.
       expect((await call<GitStatus>(port, "GET", `/api/sites/${siteId}/git`, { cookie: ed.cookie })).body.author).toEqual({ name: "ed@example.com", email: "ed@example.com", from: "account" });
 
-      // He can change the draft like anyone.
-      writeFileSync(join(site, "src/content/pages", "eds.md"), "---\ntitle: Ed's page\n---\nEd's page\n");
+      // He can change the draft like anyone, and publishes his page from its own page.
+      const entry = await writePage(port, siteId, site, { cookie: ed.cookie }, "eds.md", "---\ntitle: Ed's page\n---\nEd's page\n");
       const head = git(site, "rev-parse", "HEAD");
-      const publish = () => call<PublishResult>(port, "POST", `/api/sites/${siteId}/publish`, { cookie: ed.cookie, body: { message: "Ed's page", paths: ["src/content/pages/eds.md"] } });
+      const version = await versionOf(port, siteId, { cookie: ed.cookie }, entry);
+      const publish = () => call<PublishResult>(port, "POST", `/api/sites/${siteId}/entries/publish`, { cookie: ed.cookie, body: { entry, expect: version, message: "Ed's page" } });
 
       // Publishing, undoing a publish, sending and getting the latest wait for a name, in words that say so.
       for (const refused of [
@@ -483,14 +503,9 @@ describe("publishes carry the person's name", () => {
       const cy = await join_(port, owner, "cy@example.com", "contributor", "Cy Contributor");
       // A page publishes from its own page: the version the person read, then that version.
       const publish = async (cookie: string | null, file: string, message: string) => {
-        const entry = `src/content/pages/${file}`;
         const who = cookie ? { cookie } : { bearer: OPERATOR };
-
-        writeFileSync(join(site, entry), `---\ntitle: ${message}\n---\n${message}\n`);
-        const read = await call<{ version: string }>(port, "GET", `/api/sites/${siteId}/entries/version?entry=${encodeURIComponent(entry)}`, who);
-
-        expect(read.status, read.text).toBe(200);
-        const answer = await call<PublishResult>(port, "POST", `/api/sites/${siteId}/entries/publish`, { ...who, body: { entry, expect: read.body.version, message } });
+        const entry = await writePage(port, siteId, site, who, file, `---\ntitle: ${message}\n---\n${message}\n`);
+        const answer = await call<PublishResult>(port, "POST", `/api/sites/${siteId}/entries/publish`, { ...who, body: { entry, expect: await versionOf(port, siteId, who, entry), message } });
 
         expect(answer.status, answer.text).toBe(200);
         expect(answer.body.ok, answer.text).toBe(true);
@@ -555,16 +570,16 @@ describe("one publishing author for everyone", () => {
       // Neither may they turn it off.
       expect((await set(ed.cookie, null)).status).toBe(403);
 
-      const write = (file: string) => writeFileSync(join(site, "src/content/pages", file), `---\ntitle: ${file}\n---\nWords\n`);
-
-      write("now.md");
-      const published = await call<PublishResult>(port, "POST", `/api/sites/${siteId}/publish`, { cookie: ed.cookie, body: { message: "Now", paths: ["src/content/pages/now.md"] } });
+      // Ed publishes one page from its own page, and schedules another.
+      const write = (file: string) => writePage(port, siteId, site, { cookie: ed.cookie }, file, `---\ntitle: ${file}\n---\nWords\n`);
+      const now = await write("now.md");
+      const published = await call<PublishResult>(port, "POST", `/api/sites/${siteId}/entries/publish`, { cookie: ed.cookie, body: { entry: now, expect: await versionOf(port, siteId, { cookie: ed.cookie }, now), message: "Now" } });
 
       expect(published.body.ok, published.text).toBe(true);
-      write("later.md");
-      const scheduled = await call<{ id: string }>(port, "POST", `/api/sites/${siteId}/schedules`, {
+      const later = await write("later.md");
+      const scheduled = await call<{ id: string }>(port, "POST", `/api/sites/${siteId}/entries/schedule`, {
         cookie: ed.cookie,
-        body: { message: "Later", paths: ["src/content/pages/later.md"], scheduledAt: new Date(Date.now() + 3_600_000).toISOString(), deployAfterPublish: false },
+        body: { entry: later, expect: await versionOf(port, siteId, { cookie: ed.cookie }, later), message: "Later", scheduledAt: new Date(Date.now() + 3_600_000).toISOString(), deployAfterPublish: false },
       });
 
       expect(scheduled.status, scheduled.text).toBe(200);
