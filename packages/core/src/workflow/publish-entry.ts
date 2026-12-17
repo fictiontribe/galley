@@ -21,9 +21,10 @@ import { GalleyError } from "../errors";
 import { requireLevel, currentCaller } from "../install/caller";
 import { inSharedLanguage, speak } from "../messages/language";
 import { say } from "../messages/said";
+import { heldInTheWay } from "../schedules/held";
 import type { EntryOfRelease } from "../schedules/types";
 import { releasesOf, type SealedFile } from "../site/releases";
-import type { ChangeSet, Collection, Field, JsonValue, SettingsService, SiteModel, SiteService, SiteVersionResult } from "../types";
+import type { ChangeSet, Collection, Field, HeldChange, JsonValue, SettingsService, SiteModel, SiteService, SiteVersionResult } from "../types";
 import { versionAuthor } from "../workspace/author";
 import type { VersionFile } from "../workspace/commit-version";
 import { refersTo, splitPending } from "./split";
@@ -132,22 +133,45 @@ export function idOf(files: readonly SealedFile[]): VersionId {
   return versionIdOf(bytes);
 }
 
-/** The post waiting in Proof: its title and the paths of its version, its own file first. Refused when nothing in it waits, or when a release holds it. */
-export async function pendingPost(site: SiteService, entry: EntryKey): Promise<{ title: string; summary: string; paths: string[] }> {
+/** A post waiting in Proof, as publishing or scheduling it reads it. */
+export interface PendingPost {
+  title: string;
+  summary: string;
+  /** The paths of its version, its own file first. */
+  paths: string[];
+  /** Files its text uses that a scheduled release holds, so they aren't in its version. */
+  held: HeldChange[];
+}
+
+/** The post waiting in Proof. Refused when nothing in it waits, or when a release holds it. */
+export async function pendingPost(site: SiteService, entry: EntryKey): Promise<PendingPost> {
   const [changes, model] = await Promise.all([site.changes(), site.model()]);
   const post = (await splitPending(changes, model, (path) => textOf(site, path))).posts.get(entry);
 
   if (post === undefined) throw notWaiting();
   if (post.file.kind === "held") throw scheduled();
-  return { title: post.file.change.title ?? entry, summary: post.file.change.summary, paths: [entry, ...post.uses.map((file) => file.path)] };
+  const text = post.file.change.status === "deleted" ? null : await textOf(site, entry);
+  const held = text === null ? [] : (changes.held ?? []).filter((file) => collectionForPath(model, file.path)?.kind !== "entries" && refersTo(model, entry, text, file.path));
+
+  return { title: post.file.change.title ?? entry, summary: post.file.change.summary, paths: [entry, ...post.uses.map((file) => file.path)], held };
+}
+
+async function versionOfPost(site: SiteService, entry: EntryKey, post: PendingPost): Promise<EntryVersion> {
+  const files = await releasesOf(site).seal(post.paths, async (sealed) => sealed);
+
+  return { entry, id: idOf(files), title: post.title, files };
 }
 
 /** The post's version as it is now. Refused when nothing in it waits, or when a release holds it. */
 export async function readEntryVersion(site: SiteService, entry: EntryKey): Promise<EntryVersion> {
-  const post = await pendingPost(site, entry);
-  const files = await releasesOf(site).seal(post.paths, async (sealed) => sealed);
+  return versionOfPost(site, entry, await pendingPost(site, entry));
+}
 
-  return { entry, id: idOf(files), title: post.title, files };
+/** Refused, naming when the release goes live, as publishing any file a release holds is: the post would go live without that file. */
+function usesHeld(held: readonly HeldChange[]): GalleyError {
+  const holders = new Map(held.map((file) => [file.path, { id: file.releaseId, state: "scheduled" as const, scheduledAt: file.scheduledAt, ...(file.timezone ? { timezone: file.timezone } : {}), files: [] }]));
+
+  return new GalleyError("conflict", heldInTheWay("publish", held.map((file) => file.path), holders));
 }
 
 export function sha256Of(bytes: Uint8Array): string {
@@ -369,7 +393,10 @@ export function versionFileOf(file: SealedFile): VersionFile {
 /** Puts the post live as `expect` names it. Refused, changing nothing, when it changed since or can't go live as it is. */
 export async function publishEntry(site: SiteService, input: PublishEntryInput, deps: PublishEntryDeps = {}): Promise<SiteVersionResult> {
   requireLevel("publish");
-  const version = await readEntryVersion(site, input.entry);
+  const pending = await pendingPost(site, input.entry);
+
+  if (pending.held.length > 0) throw usesHeld(pending.held);
+  const version = await versionOfPost(site, input.entry, pending);
 
   if (version.id !== input.expect) throw changedSince();
   const [post, ...media] = version.files.map(versionFileOf);

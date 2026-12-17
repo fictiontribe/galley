@@ -500,6 +500,9 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       if (model.publish.mode === "pull-request") throw needsDirectPublish();
       const post = await inSharedLanguage(() => pendingPost(site, entry));
 
+      // Its release would go live without a file another release holds.
+      if (post.held[0]) throw new GalleyError("conflict", alreadyScheduled(post.held[0].path, post.held[0]));
+
       guardVersionPaths(post.paths, model.writable);
       const author = await versionAuthor(site, options.settings);
       const caller = currentCaller();

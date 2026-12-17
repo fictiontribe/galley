@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createScheduleService, createScheduleStore, heldIn } from "../../src/schedules";
 import { createEventBus } from "../../src/site";
 import { openSiteService } from "../../src/site/service";
-import { readEntryVersion } from "../../src/workflow/publish-entry";
+import { publishEntry, readEntryVersion } from "../../src/workflow/publish-entry";
 import { parseEntryKey, type EntryKey } from "../../src/workflow/types";
 
 const starter = fileURLToPath(new URL("../../../../starters/astro-starter", import.meta.url));
@@ -132,6 +132,29 @@ describe("scheduling one post", () => {
       error: `${IMAGE} changed or was removed after this post was scheduled, so the post wasn't published. Put the file back as it was, or unschedule the post and schedule it again.`,
     });
     expect(git("rev-parse", "HEAD")).toBe(head);
+  });
+
+  it("refuses to publish or schedule a post whose new image another release holds, saying when that release goes live", async () => {
+    const { home, site, git, write } = await makeSite();
+
+    write(ROOF, post("Uses the scheduled image."));
+    write(IMAGE, Buffer.from("a png, more or less"));
+    const schedules = createScheduleService({ home, now: () => new Date(DAY) });
+
+    await schedules.create(site, { paths: [IMAGE], scheduledAt: LATER, timezone: "Europe/London" });
+    const head = git("rev-parse", "HEAD");
+    const version = await readEntryVersion(site, key(ROOF));
+
+    await expect(publishEntry(site, { entry: key(ROOF), expect: version.id })).rejects.toMatchObject({
+      code: "conflict",
+      message: expect.stringMatching(/^new-roof\.png is scheduled to go live .+, so nothing was published\. Use Publish now on the scheduled release, or unschedule it first\.$/),
+    });
+    await expect(schedules.createEntry(site, { entry: ROOF, expect: version.id, scheduledAt: LATER })).rejects.toMatchObject({
+      code: "conflict",
+      message: expect.stringMatching(/^new-roof\.png is already in a release scheduled for .+\. Unschedule that release first, or publish it now\.$/),
+    });
+    expect(git("rev-parse", "HEAD")).toBe(head);
+    expect((await schedules.list(site)).length).toBe(1);
   });
 
   it("refuses a version the person wasn't looking at, and saves nothing", async () => {
