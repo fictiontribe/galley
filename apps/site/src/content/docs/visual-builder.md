@@ -78,7 +78,7 @@ The form, search, translation and the SEO checks never take either for the page'
 
 ## Versions of a section
 
-A section can carry up to five other versions, each for an audience a host names. A host shows a visitor at most one of them in place of the section. They are plain data in the page's file, so any site or host can read them.
+A section can carry up to five other versions, each for an audience a host names. A host shows a visitor at most one of them in place of the section. They are plain data in the page's file, so any site or host can read them. How a site renders them for a host: [Personalized sections](/docs/astro/personalized-sections/).
 
 ```yaml
 sections:

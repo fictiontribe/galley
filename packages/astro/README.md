@@ -23,6 +23,10 @@ content files into working site features:
   JSON-LD where the page's own facts allow it, and `robots.txt` (with a
   per-crawler AI policy) and `sitemap.xml` when the site has none of its own.
   No JavaScript; the same addresses answer in `astro dev`.
+- **Other versions of a section** — a section's `_key` and `_variants` +
+  `<Variants />` after it in the loop: each version is built with the
+  section's own component into an inert template next to it, and the build
+  lists them in `_galley/variants.json` for a host to choose between.
 - **Dev Toolbar app** — in `astro dev`, says whether Galley is running and
   opens the current page in it.
 
@@ -100,8 +104,8 @@ the starter in `test/astro.test.ts`).
 | | |
 | --- | --- |
 | `@galleycms/astro` | the integration, `galley(options)` |
-| `@galleycms/astro/components` | `Form`, `Scripts`, `ConsentBanner` |
-| `@galleycms/astro/schema` | `formSchema`, `scriptsSchema` (zod, from `astro/zod`) |
+| `@galleycms/astro/components` | `Form`, `Scripts`, `ConsentBanner`, `Variants` |
+| `@galleycms/astro/schema` | `formSchema`, `scriptsSchema`, `personalized`, `personalizable` (zod, from `astro/zod`) |
 | `@galleycms/astro/catalog` | `scriptIntegrations`, `formProviders`, `aiCrawlers` (each AI crawler's token, what it is for — training, search, fetching for a person — and what blocking it does) — JSON-able, for an app to list |
 | `@galleycms/astro/client` | `registerFormProvider(id, submitter)`, `initForms()` |
 | `@galleycms/astro/kit` | the contract's types (`FormDefinition`, `ScriptsConfig`, …) |

@@ -13,6 +13,7 @@ This page is for developers. Galley edits any Astro site without adding anything
 | Third-party scripts with consent | `src/data/scripts.json` | [Scripts](/docs/scripts/) |
 | Email links (Gmail, Outlook, mail app, copy) | — (on by default) | [below](#email-links) |
 | The agent-readable version: a markdown copy of every page, `llms.txt`, `llms-full.txt`, `agent.md`, structured data, `robots.txt` and `sitemap.xml` when the site has none | `src/data/visibility.json` (optional) | [below](#the-agent-readable-version) |
+| Other versions of a section, rendered next to it for a host to choose between, and `_galley/variants.json` listing them | a section's `_key` and `_variants` + `<Variants />` | [Personalized sections](/docs/astro/personalized-sections/) |
 | The dev toolbar app: in `astro dev`, says whether Galley is running and opens the page in it | — | |
 
 Because forms and scripts are plain files, they are edited by Galley's form builder and Scripts screen, by its assistant, over MCP or by hand, and publish like any change.

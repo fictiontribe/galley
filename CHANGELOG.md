@@ -23,6 +23,15 @@ entry says how.
   Galley checks them and warns when the section changes under one. A `_key`
   is now unique on the whole page, not just in its list, and the form shows
   a problem with a whole section on its card.
+- The site kit renders the other versions of a section. `<Variants>` goes
+  after a section in the site's loop and builds each version with the
+  section's own component, inside an inert template next to it. A browser
+  shows only the section. The build writes `_galley/variants.json`, which
+  lists the pages and sections that have versions and their audiences, so a
+  host can choose between them. In the content schema, `personalized()` reads
+  a section's `_key` and `_variants` and parses each version with the
+  section's own schema, and `personalizable` only accepts them. The guide is
+  "Personalized sections" in the docs.
 
 ### Changed
 
@@ -42,6 +51,9 @@ entry says how.
 
 ### Fixed
 
+- A `<template>` inside another one no longer lets the text after it into
+  the site kit's markdown versions of pages, `llms-full.txt` or Galley's SEO
+  checks.
 - **A translation a page partly refused no longer counts as done.** When a
   page refused part of a translation, Galley wrote the rest and marked the page
   current. Now nothing on the page changes, the translation fails with a

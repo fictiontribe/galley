@@ -1,0 +1,82 @@
+---
+title: Personalized sections
+description: How a site renders the other versions of a section next to it, so a host can show each visitor the version for their audience, and the file the build writes for hosts.
+group: astro
+order: 7.5
+---
+
+This page is for developers. A section can carry up to five other versions, each for an audience a host names. [Versions of a section](/docs/visual-builder/#versions-of-a-section) has their format. The site kit renders each section's versions next to it in an inert `<template>`, and the build lists them in `_galley/variants.json`. A browser shows the section as it is. A host that knows who is visiting can show one of the versions in its place.
+
+## Set up a site
+
+Three changes, all in the site's own files. The examples use the vendored kit in `src/galley/`. With the package, import from `@galleycms/astro/schema` and `@galleycms/astro/components`.
+
+**1. Read the versions in the content schema.** Wrap the item of the sections list in `personalized`:
+
+```ts
+// src/content.config.ts
+import { personalized } from "./galley/schema.js";
+
+// …the section types, then:
+sections: z.array(personalized(section)).default([]),
+```
+
+`personalized` reads `_key` and `_variants`, and parses each version with the section's own schema. Images, references, coercion and defaults work in a version as they do in the section. A version that doesn't fit fails the build with its path, such as `sections.0._variants.0.fields.count: Invalid input`. To accept the two keys without parsing the versions, spread `personalizable` into each section's object instead: `z.object({ ...personalizable, type: z.literal("hero") })`.
+
+**2. Render the versions after each section.** In the loop that renders the list, give each section's `_key` to its block marker and add `<Variants>` right after the section:
+
+```astro
+---
+import { Variants } from "../galley/components/index.js";
+---
+
+{sections.map((section, index) => {
+  const Component = components[section.type];
+  const block = { key: `sections.${index}`, type: section.type, section: section._key };
+
+  return (
+    <>
+      <Component {...section} index={index} block={block} />
+      <Variants section={section} component={Component} index={index} block={block} />
+    </>
+  );
+})}
+```
+
+`<Variants>` takes the section, the component that renders it, and every prop the loop gives the section. It renders nothing for a section without a `_key` or without versions.
+
+**3. Mark the section's root.** Where the root element gets its block attributes (the starters' `Section.astro`), add the key:
+
+```astro
+<section data-galley-block={block?.key} data-galley-block-type={block?.type} data-galley-section={block?.section}>
+```
+
+## What the page contains
+
+```html
+<section class="section tone-default" data-galley-block="sections.0" data-galley-block-type="hero" data-galley-section="k7mq2xab">…Welcome…</section>
+<template data-galley-variants-of="k7mq2xab" data-pagefind-ignore="all">
+  <template data-galley-variant="returning"><section class="section tone-default" data-galley-block="sections.0" data-galley-block-type="hero" data-galley-section="k7mq2xab">…Welcome back…</section></template>
+  <template data-galley-variant="subscribers" data-galley-variant-hidden></template>
+</template>
+```
+
+Each version is built by the section's own component with the version's fields laid over the section, so its root is the same element as the section's. A hidden version is an empty template. Nothing inside a template shows or runs: its images don't load and its scripts don't start. Pagefind skips the template, and the kit's markdown versions of pages and `llms-full.txt` hold only the section.
+
+- **Versions are public.** Every version is in the page's source, where anyone can read it. Don't put anything in a version you wouldn't publish.
+- **Check sibling selectors.** The template sits between a section and the next one. A rule like `.section.tone-muted + .section.tone-muted` no longer matches across it. Write it as `:is(.section.tone-muted, .section.tone-muted + template[data-galley-variants-of]) + .section.tone-muted`, as the starters do. `:last-child` and `:nth-child()` count the template too.
+- **Forms work in versions.** A form in a version keeps the ids of the form it would replace. The form CSS and script are on the page either way ([Forms](/docs/forms/)).
+
+## For hosts: `_galley/variants.json`
+
+When some page has versions, the build writes `_galley/variants.json`:
+
+```json
+{ "v": 1, "pages": { "/pricing/": [{ "section": "k7mq2xab", "audiences": ["returning", "subscribers"] }] } }
+```
+
+Pages are keyed by their address, with the site's base path. Audiences are in the order the section lists its versions. A page that isn't in the file has no versions, so a host can serve it without reading it.
+
+To show a visitor a version, find the element with `data-galley-section="<key>"` outside any template. Replace it with the first element of the `<template data-galley-variant="<audience>">` inside `<template data-galley-variants-of="<key>">`, and remove the outer template. For a hidden version, remove the section. Swap only that root element: a script or style that the component wrote next to it stays, and a copy of it inside the version is left out.
+
+The build leaves a section out of the file, with a note naming the page and the key, when a host couldn't swap it safely. That is when no element on the page has its key (step 3 is missing), or when more than one section on the page has it. The page then shows as it is.
