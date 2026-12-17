@@ -96,9 +96,9 @@ import { Form } from "@galleycms/astro/components";
 | `<link rel="alternate" type="text/markdown">` and JSON-LD in `<head>` | added to each page as served | added to each built page |
 | `robots.txt`, `sitemap.xml` (only when the site has none) | answered on request | written after the build |
 
-With no forms, no scripts file, `mailto: false` and `visibility: false`, the
-build output is byte-identical with and without the integration (tested on
-the starter in `test/astro.test.ts`).
+With no forms, no scripts file, no section versions, `mailto: false` and
+`visibility: false`, the build output is byte-identical with and without the
+integration (tested on the starter in `test/astro.test.ts`).
 
 ## Exports
 

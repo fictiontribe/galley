@@ -62,7 +62,7 @@ Once the package is published: `npx astro add @galleycms/astro`, and the integra
 | `visibility` | object or `false`; on | The agent-readable version. |
 | `visibility.file` | string; `"src/data/visibility.json"` | Its data file. |
 
-With no forms, no scripts file, `mailto: false` and `visibility: false`, the build output is byte-identical with and without the integration (the kit's own test).
+With no forms, no scripts file, no section versions, `mailto: false` and `visibility: false`, the build output is byte-identical with and without the integration (the kit's own test).
 
 ## Email links
 

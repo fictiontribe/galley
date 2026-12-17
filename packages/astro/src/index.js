@@ -21,12 +21,12 @@
 //            the build and live in `astro dev`. Adds no JavaScript.
 //   variants After the build, when a page has sections with other versions
 //            (<Variants>), _galley/variants.json lists them for a host
-//            (src/variants-index.js). Not switchable: with no versions it
+//            (src/variants-index.js). Always on: with no versions it
 //            writes nothing.
 //
-// A site that uses no forms, no scripts file, `mailto: false` and
-// `visibility: false` gets byte-identical build output with or without the
-// integration.
+// A site that uses no forms, no scripts file, no section versions,
+// `mailto: false` and `visibility: false` gets byte-identical build output
+// with or without the integration.
 
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";

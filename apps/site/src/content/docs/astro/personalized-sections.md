@@ -46,6 +46,8 @@ import { Variants } from "../galley/components/index.js";
 <section data-galley-block={block?.key} data-galley-block-type={block?.type} data-galley-section={block?.section}>
 ```
 
+`_galley/variants.json` is written only when the Galley integration is in `astro.config`, as `integrations: [galley()]`. The starters have it there.
+
 ## What the page contains
 
 ```html
