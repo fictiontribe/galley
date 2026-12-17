@@ -339,9 +339,10 @@ works:
   `scripts.json` or the kit changes);
 - the vendors' own hosts in `script-src`/`connect-src`/`img-src`/`frame-src`
   (Google Tag Manager also needs whatever its tags load);
-- the form CSS and banner CSS are inline `<style>` elements (`style-src` hash
-  or `'unsafe-inline'`); the email dialog adds one `<style>` when first
-  opened.
+- the banner CSS is an inline `<style>` element (`style-src` hash or
+  `'unsafe-inline'`), and so is the page's own CSS, form CSS included, when
+  Astro inlines it (`build.inlineStylesheets`); the email dialog adds one
+  `<style>` when first opened.
 
 `'strict-dynamic'` alone is not enough for the inline vendor snippets, which
 the runtime inserts as inline scripts.

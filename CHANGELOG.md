@@ -24,6 +24,22 @@ entry says how.
   is now unique on the whole page, not just in its list, and the form shows
   a problem with a whole section on its card.
 
+### Changed
+
+- **Every site with forms runs them from a page script.** The site kit's
+  integration adds it to every page when the site has a form file, and it
+  loads the forms code only on a page that has a form. So the forms on a page
+  no longer depend on the first one staying there. The form CSS is now
+  part of the page's CSS on every page that uses `<Form>`, and none of it
+  applies to `<Form unstyled />`. A form that appears more than once on a page
+  is numbered in page order, the same on every build. Sites gain all of this
+  whether or not they use other versions of sections, once they update or
+  re-vendor the kit. A site that used `<Form unstyled />` with its own import
+  of `@galleycms/astro/forms.css` now gets no form styles: take `unstyled` off
+  and drop the import.
+- The starters keep a single gap between two sections of the same tone when
+  the first has other versions.
+
 ### Fixed
 
 - **A translation a page partly refused no longer counts as done.** When a

@@ -45,6 +45,7 @@ const FILES = [
   "forms/free-email-domains.js",
   "forms/logic.js",
   "forms/messages.js",
+  "forms/numbering.js",
   "forms/render.js",
   "mailto/config.js",
   "mailto/runtime.gen.js",
@@ -77,31 +78,66 @@ const header = (/** @type {string} */ file) => {
 };
 
 /**
- * The vendored integration: the one part of the kit that needs Astro's build
- * hooks (the agent-readable output, docs/ai-first-output.md). Forms, scripts
- * and email links stay file-driven through the components, so this adds
- * nothing else. In astro.config: import galley from "./src/galley/integration.js";
- * and integrations: [galley()].
+ * The vendored integration: the parts of the kit that need Astro's hooks.
+ * The agent-readable output (docs/ai-first-output.md), and the page script
+ * that runs a site's forms. Forms, scripts and email links
+ * otherwise stay file-driven through the components. In astro.config:
+ * import galley from "./src/galley/integration.js"; and integrations: [galley()].
  */
 const INTEGRATION = `// @ts-check
-// The site kit's build step for a vendored kit: the agent-readable version of
-// the site (markdown twins, llms.txt, llms-full.txt, agent.md, structured
-// data, robots.txt and sitemap.xml when the site has none of its own), from
-// src/data/visibility.json. In astro.config:
+// The site kit's hooks for a vendored kit. In astro.config:
 //
 //   import galley from "./src/galley/integration.js";
 //   export default defineConfig({ integrations: [galley()] });
 //
-// galley({ visibility: false }) turns it off; galley({ visibility: { file } })
-// reads another data file.
+// - The agent-readable version of the site (markdown twins, llms.txt,
+//   llms-full.txt, agent.md, structured data, robots.txt and sitemap.xml
+//   when the site has none of its own), from src/data/visibility.json.
+//   galley({ visibility: false }) turns it off; galley({ visibility: { file } })
+//   reads another data file.
+// - When src/content/forms has a form, a script on every page that runs
+//   the forms on a page that has one. A page script, not one inside the
+//   first form, so a host that takes a section out of a page leaves the
+//   other forms working.
+import { existsSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { visibilityHooks } from "./visibility/integration.js";
+
+/** @typedef {Record<string, (options: any) => unknown>} Hooks */
+
+const FORMS_RUNTIME = fileURLToPath(new URL("./client/forms.js", import.meta.url));
+
+/** @type {Hooks} */
+const forms = {
+  "astro:config:setup": ({ config, injectScript }) => {
+    const dir = join(fileURLToPath(config.root), "src/content/forms");
+
+    if (existsSync(dir) && readdirSync(dir).some((name) => name.endsWith(".json"))) {
+      injectScript("page", \`if (document.querySelector(".galley-form")) import(\${JSON.stringify(FORMS_RUNTIME)}).then(({ initForms }) => initForms());\`);
+    }
+  },
+};
+
+/** One set of hooks that runs each part's hook of the same name, in order. */
+function together(/** @type {Hooks[]} */ ...parts) {
+  /** @type {Hooks} */
+  const hooks = {};
+
+  for (const name of new Set(parts.flatMap((part) => Object.keys(part)))) {
+    hooks[name] = async (options) => {
+      for (const part of parts) await part[name]?.(options);
+    };
+  }
+  return hooks;
+}
 
 /**
  * @param {{ visibility?: { file?: string } | false }} [options]
  * @returns {import("astro").AstroIntegration}
  */
 export default function galley(options = {}) {
-  return { name: "galley-kit", hooks: /** @type {import("astro").AstroIntegration["hooks"]} */ (visibilityHooks(options.visibility)) };
+  return { name: "galley-kit", hooks: /** @type {import("astro").AstroIntegration["hooks"]} */ (together(/** @type {Hooks} */ (visibilityHooks(options.visibility)), forms)) };
 }
 `;
 

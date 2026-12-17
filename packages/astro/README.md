@@ -105,7 +105,7 @@ the starter in `test/astro.test.ts`).
 | `@galleycms/astro/catalog` | `scriptIntegrations`, `formProviders`, `aiCrawlers` (each AI crawler's token, what it is for — training, search, fetching for a person — and what blocking it does) — JSON-able, for an app to list |
 | `@galleycms/astro/client` | `registerFormProvider(id, submitter)`, `initForms()` |
 | `@galleycms/astro/kit` | the contract's types (`FormDefinition`, `ScriptsConfig`, …) |
-| `@galleycms/astro/forms.css` | the form CSS, for sites that bundle it themselves (`<Form unstyled />`) |
+| `@galleycms/astro/forms.css` | the form CSS; `<Form>` imports it, and its rules skip `<Form unstyled />` |
 
 ## Size
 
@@ -113,7 +113,7 @@ the starter in `test/astro.test.ts`).
 | --- | --- | --- |
 | Forms runtime (one module for all forms on a page) | 13.7 KB | 5.7 KB |
 | Each provider, loaded only when a form uses it | 0.6–2.6 KB | 0.4–1.3 KB |
-| Form CSS (inline, once per page with a form) | 5.9 KB | 1.6 KB |
+| Form CSS (in the page's CSS, pages that use `<Form>`) | 9.3 KB | 1.7 KB |
 | Scripts runtime (inline in `<head>`, pages with managed scripts) | 5.9 KB | 2.4 KB |
 | Email-link dialog (inline, pages with an email link) | 6.4 KB | 2.6 KB |
 | Agent-readable output | 0 KB of JavaScript | — |

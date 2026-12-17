@@ -1,8 +1,10 @@
 ---
 // <Form id="contact" /> renders src/content/forms/contact.json (the `forms`
 // collection); <Form definition={…} /> renders a definition given directly.
-// The whole form is server-rendered; one small script per page (bundled by
-// Astro) runs every form on it. See docs/forms.md.
+// The whole form is server-rendered. The form CSS is part of the page's CSS,
+// and one script on every page of a site with forms runs them all (the
+// integration adds it; without it, the first form's script does). See
+// docs/forms.md.
 //
 // Props: id, definition, collection, endpoint, class, submitClass,
 // backClass, headingLevel, unstyled. Slots: before, after, submit, success.
@@ -11,7 +13,8 @@ import type { FormDefinition } from "../kit";
 import { renderForm } from "../forms/render.js";
 import { describeIssues, formSchema } from "../schema.js";
 import { options } from "../runtime/site-config.js";
-import css from "../forms/forms.css?raw";
+import { formNumber } from "../forms/numbering.js";
+import "../forms/forms.css";
 
 interface Props {
   /** The form's id: its file name in the forms collection. */
@@ -30,7 +33,7 @@ interface Props {
   backClass?: string;
   /** Level of `heading` fields (2–6). Default 3. */
   headingLevel?: number;
-  /** Emit no CSS at all; style every part yourself. */
+  /** None of the kit's form styles apply; style every part yourself. */
   unstyled?: boolean;
 }
 
@@ -50,18 +53,15 @@ if (definition) {
   form = (entry as any).data as FormDefinition;
 }
 
-// Ids stay unique when one form appears twice on a page; the CSS is written once.
-const locals = Astro.locals as Record<string, any>;
-const seen: Record<string, number> = (locals.__galleyForms ??= {});
-const count = (seen[formId!] = (seen[formId!] ?? 0) + 1);
-const writeCss = !unstyled && !locals.__galleyFormCss;
-if (writeCss) locals.__galleyFormCss = true;
+// Ids stay unique when one form appears twice on a page. The number is
+// decided while Astro writes the page (forms/numbering.js), so each part
+// below is an object that becomes text then.
+const number = formNumber(Astro.locals as Record<string, any>, formId!);
 const pageUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
-const parts = renderForm(form, formId!, {
+const settings = {
   endpoint: endpoint ?? options.endpoint,
   pageUrl,
   messages: options.messages,
-  instance: count > 1 ? String(count) : undefined,
   className,
   submitClass,
   backClass,
@@ -70,6 +70,11 @@ const parts = renderForm(form, formId!, {
   unstyled,
   freeEmailDomains: options.freeEmailDomains,
   base: import.meta.env.BASE_URL,
+};
+const parts = renderForm(form, formId!, settings);
+let numbered: typeof parts | undefined;
+const part = (pick: (rendered: typeof parts) => string) => ({
+  toString: () => pick((numbered ??= number() > 1 ? renderForm(form, formId!, { ...settings, instance: String(number()) }) : parts)),
 });
 // Each note once per build (or dev server): "no capture address" is one note
 // for the whole site however many forms it applies to.
@@ -80,20 +85,19 @@ for (const notice of parts.notices) {
     console.warn(`[galley] ${notice.text}`);
   }
 }
-const styles = writeCss ? css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").replace(/\s*([{};,>])\s*/g, "$1").trim() : "";
 ---
 
-{styles && <style is:inline set:html={styles} data-galley-form-css />}
-<Fragment set:html={parts.start} />
+{part((rendered) => rendered.start)}
 <slot name="before" />
-<Fragment set:html={parts.middle + parts.actionsStart} />
-{Astro.slots.has("submit") ? <slot name="submit" /> : <Fragment set:html={parts.submit} />}
-<Fragment set:html={parts.actionsEnd} />
+{part((rendered) => rendered.middle + rendered.actionsStart)}
+{Astro.slots.has("submit") ? <slot name="submit" /> : part((rendered) => rendered.submit)}
+{part((rendered) => rendered.actionsEnd)}
 <slot name="after" />
-<Fragment set:html={parts.formEnd + parts.successStart} />
-{Astro.slots.has("success") ? <slot name="success" /> : <Fragment set:html={parts.successDefault} />}
-<Fragment set:html={parts.end} />
+{part((rendered) => rendered.formEnd + rendered.successStart)}
+{Astro.slots.has("success") ? <slot name="success" /> : part((rendered) => rendered.successDefault)}
+{part((rendered) => rendered.end)}
 
+{/* The integration runs this from a page script on every page too, so a host that takes this form's section out of a page leaves the other forms working. This copy is for a site without the integration. initForms sets each form up once. */}
 <script>
   import { initForms } from "../client/forms.js";
 

@@ -47,6 +47,18 @@ export function readScripts(root, file) {
 }
 
 /**
+ * Whether the forms folder `dir` holds a form file.
+ *
+ * @param {string} root
+ * @param {string} dir
+ */
+export function hasForms(root, dir) {
+  const path = join(root, dir);
+
+  return existsSync(path) && readdirSync(path).some((name) => name.endsWith(".json"));
+}
+
+/**
  * Whether any form file in `dir` fills a field from UTM memory.
  *
  * @param {string} root

@@ -1,11 +1,11 @@
 // The integration's forms and scripts parts, hook by hook, against real site
 // folders in a temporary directory; and the vendoring script.
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterAll, describe, expect, it, vi } from "vitest";
-import galley, { SCRIPTS_MIDDLEWARE } from "../src/index.js";
+import galley, { FORMS_RUNTIME, SCRIPTS_MIDDLEWARE } from "../src/index.js";
 // @ts-ignore — a plain .mjs script
 import { snapshot, vendor, vendoredFiles } from "../scripts/vendor.mjs";
 
@@ -30,7 +30,7 @@ function site(files: Record<string, string>): string {
 type Hooks = Record<string, (options: any) => unknown>;
 
 function setup(root: string, options: Parameters<typeof galley>[0] = {}, command = "build") {
-  const calls = { updateConfig: [] as any[], addMiddleware: [] as any[], addWatchFile: [] as any[], info: [] as string[] };
+  const calls = { updateConfig: [] as any[], addMiddleware: [] as any[], addWatchFile: [] as any[], injectScript: [] as [string, string][], info: [] as string[] };
   const integration = galley(options);
 
   (integration.hooks as Hooks)["astro:config:setup"]!({
@@ -40,10 +40,14 @@ function setup(root: string, options: Parameters<typeof galley>[0] = {}, command
     updateConfig: (value: unknown) => calls.updateConfig.push(value),
     addMiddleware: (value: unknown) => calls.addMiddleware.push(value),
     addWatchFile: (value: unknown) => calls.addWatchFile.push(value),
+    injectScript: (stage: string, code: string) => calls.injectScript.push([stage, code]),
     logger: { info: (line: string) => calls.info.push(line), warn: vi.fn() },
   });
   return { calls, integration };
 }
+
+const FORM = JSON.stringify({ name: "Contact", fields: [{ id: "email", type: "email", label: "Email" }] });
+const pageScript = (runtime: string) => ["page", `if (document.querySelector(".galley-form")) import(${JSON.stringify(runtime)}).then(({ initForms }) => initForms());`];
 
 const SCRIPTS = JSON.stringify({ consent: { mode: "banner", googleConsentMode: true }, scripts: [{ id: "gtm", kind: "gtm", enabled: true, settings: { containerId: "GTM-AB12CDE3" } }] });
 
@@ -78,6 +82,19 @@ describe("galley(): forms and scripts", () => {
 
     expect(calls.addMiddleware).toHaveLength(1);
     expect(calls.updateConfig[0].vite.plugins[0].load("\0virtual:galley-kit/config")).toContain("export const utm = true;");
+  });
+
+  it("with a form file: a page script on every page runs the forms of a page that has one", () => {
+    const { calls } = setup(site({ "src/content/forms/contact.json": FORM, "src/content/forms/notes.md": "" }));
+
+    expect(calls.injectScript).toEqual([pageScript(FORMS_RUNTIME)]);
+    expect(FORMS_RUNTIME.replaceAll("\\", "/")).toMatch(/\/src\/client\/forms\.js$/);
+  });
+
+  it("without a form file, or with forms off: no page script", () => {
+    expect(setup(site({})).calls.injectScript).toEqual([]);
+    expect(setup(site({ "src/content/forms/notes.md": "" })).calls.injectScript).toEqual([]);
+    expect(setup(site({ "src/content/forms/contact.json": FORM }), { forms: false }).calls.injectScript).toEqual([]);
   });
 
   it("passes the forms options to the components", () => {
@@ -150,6 +167,28 @@ describe("scripts/vendor.mjs", () => {
     const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 
     expect(source).toContain(`export const KIT_VERSION = "${version}";`);
+  });
+
+  it("the vendored integration adds the forms page script only when the site has a form file", async () => {
+    const withForm = site({ "src/content/forms/contact.json": FORM });
+    const without = site({});
+    const injected = async (root: string) => {
+      vendor(root);
+      const { default: vendored } = await import(pathToFileURL(join(root, "src/galley/integration.js")).href);
+      const calls: [string, string][] = [];
+
+      await vendored().hooks["astro:config:setup"]({ config: { root: pathToFileURL(`${root}/`) }, addWatchFile: vi.fn(), injectScript: (stage: string, code: string) => calls.push([stage, code]) });
+      return calls;
+    };
+
+    const calls = await injected(withForm);
+    const [stage, code] = calls[0]!;
+    const runtime = JSON.parse(/^if \(document\.querySelector\("\.galley-form"\)\) import\((".+")\)\.then\(\(\{ initForms \}\) => initForms\(\)\);$/.exec(code)![1]!);
+
+    expect(calls).toHaveLength(1);
+    expect(stage).toBe("page");
+    expect(realpathSync(runtime)).toBe(realpathSync(join(withForm, "src/galley/client/forms.js")));
+    expect(await injected(without)).toEqual([]);
   });
 
   it("keeps the site's settings and removes kit files the kit no longer has", () => {
