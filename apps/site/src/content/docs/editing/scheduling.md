@@ -53,6 +53,8 @@ galley schedule --list
 galley schedule --run-due
 ```
 
+A job that runs these beside the editor, with the same Galley home, needs Galley 0.5.4 or later too. An earlier version can't see the scheduled releases a later one keeps, and can't schedule new ones ([The Galley home](/docs/running/settings/#the-galley-home)).
+
 ## Future-dated entries in Astro (`publishAt` and `scheduledAt`)
 
 If your site uses date fields in front matter (`publishAt` or `scheduledAt`), `@galleycms/astro/schedules` provides helpers to hide future-dated entries until their timestamp passes:
