@@ -15,6 +15,7 @@ const MODEL: SplitModel = {
     collection({ id: "nav", kind: "data", path: "src/data/nav.json", format: "json", body: false }),
   ],
   media: { dir: "public/images", publicPath: "/images", roots: [{ dir: "public/images", publicPath: "/images" }, { dir: "public", publicPath: "/" }] },
+  urls: {},
 };
 
 function kindOf(path: string): FileChange["kind"] {
@@ -55,8 +56,8 @@ function postAt(split: SitePending, path: string) {
 }
 
 describe("the addresses a media file is served at", () => {
-  it("are one under each root it sits in, as written and encoded", () => {
-    expect(publicUrlsOf(MODEL.media, "public/images/my photo.png").sort()).toEqual(["/images/my photo.png", "/images/my%20photo.png"]);
+  it("are one under each root it sits in, as written", () => {
+    expect(publicUrlsOf(MODEL.media, "public/images/my photo.png")).toEqual(["/images/my photo.png"]);
     expect(publicUrlsOf(MODEL.media, "public/logo.svg")).toEqual(["/logo.svg"]);
     expect(publicUrlsOf(MODEL.media, "src/content/blog/trip/map.png")).toEqual([]);
   });
@@ -163,6 +164,44 @@ describe("splitting pending work", () => {
 
     expect(paths(postAt(split, "src/content/blog/trip/index.md")?.media ?? [])).toEqual([map.path, hero.path, photo.path]);
     expect(split.site.files).toEqual([]);
+  });
+
+  it("matches a reference with lower-case escapes, one escaped in JSON, one by its path in the repository and an address on the site's own domain", async () => {
+    const accent = change("public/images/café.png", "added");
+    const json = change("public/images/cover.png", "added");
+    const asset = change("src/assets/hero.png", "added");
+    const live = change("public/images/sky.png", "added");
+    const staged = change("public/images/sea.png", "added");
+    const model: SplitModel = { ...MODEL, urls: { production: "https://lowfield.studio/", staging: "https://staging.lowfield.studio" } };
+    const split = await splitPending(
+      changes([change("src/content/blog/a.md"), accent, json, asset, live, staged]),
+      model,
+      texts({
+        "src/content/blog/a.md": [
+          "![](/images/caf%c3%a9.png)",
+          '<script type="application/json">{"image": "\\/images\\/cover.png"}</script>',
+          "![](/src/assets/hero.png)",
+          "[Sky](https://lowfield.studio/images/sky.png)",
+          "![](//staging.lowfield.studio/images/sea.png)",
+        ].join("\n"),
+      })
+    );
+
+    expect(paths(postAt(split, "src/content/blog/a.md")?.uses ?? [])).toEqual([accent.path, json.path, asset.path, live.path, staged.path]);
+    expect(split.site.files).toEqual([]);
+  });
+
+  it("doesn't match an address on another domain, or a broken escape", async () => {
+    const cover = change("public/images/cover.png", "added");
+    const model: SplitModel = { ...MODEL, urls: { production: "https://lowfield.studio" } };
+    const split = await splitPending(
+      changes([change("src/content/blog/a.md"), cover]),
+      model,
+      texts({ "src/content/blog/a.md": "[x](https://lowfield.studio.example.org/images/cover.png) [y](https://evil.example/lowfield.studio/images/cover.png) ![](/images/cover%zz.png) ![](/images/%E0%A4%A.png)" })
+    );
+
+    expect(postAt(split, "src/content/blog/a.md")?.uses).toEqual([]);
+    expect(paths(split.site.files)).toEqual([cover.path]);
   });
 
   it("keeps a deleted post's file as its own, and reads no text when no new media is waiting", async () => {

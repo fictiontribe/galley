@@ -17,15 +17,20 @@
  * post and a scheduled post both use is counted with the waiting post, the
  * one whose publish ships it.
  *
- * Whether a post uses a new media file is plain text matching: its text must
- * hold one of the file's addresses, or a path to it from the post's folder,
- * as a whole reference. That reads every entry format alike, Markdown, MDX,
- * JSON, YAML and TOML.
+ * Whether a file uses a new media file is plain text matching, which reads
+ * every entry format alike, Markdown, MDX, JSON, YAML and TOML. Its text must
+ * hold one of these as a whole reference: an address the media file is
+ * served at, that address on the site's own domain when its addresses are
+ * known, its path in the repository after a slash, or a path to it from the
+ * file's own folder, which can be its bare name. Escaped slashes, as JSON
+ * writes them, and percent escapes in any case are read as what they stand
+ * for. An import through an alias, such as `@/` or `~/`, isn't matched: the
+ * alias is a build setting this doesn't read.
  */
 import { posix } from "node:path";
 import { formatForPath } from "../content/document/parse";
 import { collectionForPath } from "../content/entries/paths";
-import type { ChangeSet, FileChange, HeldChange, MediaConfig, SiteModel } from "../types";
+import type { ChangeSet, FileChange, HeldChange, SiteModel } from "../types";
 import { publicUrlsOf } from "../workspace/media";
 import { parseEntryKey, type EntryKey } from "./types";
 
@@ -48,7 +53,7 @@ export interface SitePending {
   site: ChangeSet;
 }
 
-export type SplitModel = Pick<SiteModel, "collections" | "templates" | "media">;
+export type SplitModel = Pick<SiteModel, "collections" | "templates" | "media" | "urls">;
 
 /** Characters that carry a path on, so a reference next to one isn't a whole reference. A dot only does when more follows it. */
 const BEFORE = "(?<![A-Za-z0-9._~%/+-])";
@@ -58,13 +63,37 @@ function entryOf(model: SplitModel, path: string): EntryKey | null {
   return collectionForPath(model, path)?.kind === "entries" && formatForPath(path) !== null ? parseEntryKey(path) : null;
 }
 
-/** How a file may refer to a media file: by its addresses, or by a path from the file's own folder, each as written and encoded. */
-function referencesTo(media: MediaConfig, from: string, path: string): string[] {
-  const relative = posix.relative(posix.dirname(from), path);
-  const written = relative.startsWith("../") ? [relative] : [relative, `./${relative}`];
-  const encoded = written.map((reference) => reference.split("/").map(encodeURIComponent).join("/"));
+/** The site's own hosts, from its production and staging addresses, each as `//host`, the part every absolute address on it holds. */
+function hostsOf(urls: SiteModel["urls"]): string[] {
+  return [urls.production, urls.staging].flatMap((url) => {
+    if (!url) return [];
+    try {
+      return [`//${new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(url) ? url : `https://${url}`).host}`];
+    } catch {
+      return [];
+    }
+  });
+}
 
-  return [...new Set([...publicUrlsOf(media, path), ...written, ...encoded])];
+/** How a file may refer to a media file, each form as written: see the top of this file. */
+function referencesTo(model: SplitModel, from: string, path: string): string[] {
+  const relative = posix.relative(posix.dirname(from), path);
+  const addresses = publicUrlsOf(model.media, path);
+  const onSite = hostsOf(model.urls).flatMap((host) => addresses.filter((address) => address.startsWith("/")).map((address) => `${host}${address}`));
+
+  return [...new Set([...addresses, ...onSite, `/${path}`, relative, ...(relative.startsWith("../") ? [] : [`./${relative}`])])];
+}
+
+/** The text as its references are read: JSON's escaped slashes and percent escapes, in any case, as what they stand for. A run of escapes that isn't UTF-8 is left as written. */
+function decoded(text: string | null): string | null {
+  if (text === null) return null;
+  return text.replace(/\\\//g, "/").replace(/(?:%[0-9A-Fa-f]{2})+/g, (run) => {
+    try {
+      return decodeURIComponent(run);
+    } catch {
+      return run;
+    }
+  });
 }
 
 function uses(text: string, references: readonly string[]): boolean {
@@ -110,16 +139,16 @@ export async function splitPending(changes: ChangeSet, model: SplitModel, readTe
   if (newMedia.length > 0) {
     const readable = found.filter((post) => post.file.kind === "held" || post.file.change.status !== "deleted");
     const [texts, site] = await Promise.all([
-      Promise.all(readable.map(async (post) => ({ entry: post.entry, waiting: post.file.kind === "waiting", text: await readText(post.entry) }))),
-      Promise.all(siteTexts.map(async (path) => ({ path, text: await readText(path) }))),
+      Promise.all(readable.map(async (post) => ({ entry: post.entry, waiting: post.file.kind === "waiting", text: decoded(await readText(post.entry)) }))),
+      Promise.all(siteTexts.map(async (path) => ({ path, text: decoded(await readText(path)) }))),
     ]);
 
     for (const file of newMedia) {
-      const users = texts.filter(({ entry, text }) => text !== null && uses(text, referencesTo(model.media, entry, file.path)));
+      const users = texts.filter(({ entry, text }) => text !== null && uses(text, referencesTo(model, entry, file.path)));
       const owner = users.find((user) => user.waiting) ?? users[0];
 
       for (const user of users) add(used, user.entry, file);
-      if (owner === undefined || site.some(({ path, text }) => text !== null && uses(text, referencesTo(model.media, path, file.path)))) continue;
+      if (owner === undefined || site.some(({ path, text }) => text !== null && uses(text, referencesTo(model, path, file.path)))) continue;
       add(counted, owner.entry, file);
       withPost.add(file.path);
     }

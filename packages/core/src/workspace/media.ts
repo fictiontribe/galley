@@ -125,9 +125,9 @@ async function measure(absolute: string, size: number): Promise<{ width?: number
 }
 
 /**
- * The addresses a repository file is served at: one under each media root it
- * sits in, both as written and with each part encoded as `listMedia` writes
- * it. None when it sits in no root.
+ * The addresses a repository file is served at, one under each media root it
+ * sits in, as written: not encoded, so decode a reference before comparing.
+ * None when it sits in no root.
  */
 export function publicUrlsOf(media: MediaConfig, path: string): string[] {
   const file = normalizeRepoPath(path);
@@ -137,9 +137,7 @@ export function publicUrlsOf(media: MediaConfig, path: string): string[] {
     const dir = normalizeRepoPath(root.dir);
     const rest = dir === "" ? file : file.startsWith(`${dir}/`) ? file.slice(dir.length + 1) : "";
 
-    if (rest === "") continue;
-    urls.add(`${root.publicPath.endsWith("/") ? root.publicPath.slice(0, -1) : root.publicPath}/${rest}`);
-    urls.add(joinUrl(root.publicPath, rest));
+    if (rest !== "") urls.add(`${root.publicPath.endsWith("/") ? root.publicPath.slice(0, -1) : root.publicPath}/${rest}`);
   }
   return [...urls];
 }
