@@ -453,7 +453,7 @@ const NOT_SAVED = message({ id: "gcs2f3jl", defaultMessage: "{place, select, bod
 /* i18n: Languages, why a page's translation failed, and what to do: some of the page's sections have other versions (shown to some
    visitors instead) that the same page in the source language doesn't have, and translating it again would drop them. "Here" is this
    translated page. {language} is the source language's name, as the site's settings write it. */
-const DROPS_OWN_VERSIONS = message({ id: "e7z33kdy", defaultMessage: "This page has other versions of sections that the {language} page doesn't, so translating it again would drop them. Nothing was changed. Remove those versions here, or add the sections to the {language} page first." });
+const DROPS_OWN_VERSIONS = message({ id: "e7z33kdy", defaultMessage: "This page has other versions of sections that the {language} page doesn't, so translating it again would drop them. Nothing was changed. Remove those versions here." });
 
 export function createTranslationJobs(deps: TranslatorDeps): TranslationJobs {
   const jobs = createJobTracker(deps.events);
