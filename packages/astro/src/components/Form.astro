@@ -13,7 +13,7 @@ import type { FormDefinition } from "../kit";
 import { renderForm } from "../forms/render.js";
 import { describeIssues, formSchema } from "../schema.js";
 import { options } from "../runtime/site-config.js";
-import { formNumber } from "../forms/numbering.js";
+import { formNumber, formPart } from "../forms/numbering.js";
 import css from "../forms/forms.css?raw";
 
 interface Props {
@@ -55,7 +55,8 @@ if (definition) {
 
 // Ids stay unique when one form appears twice on a page. The number is
 // decided while Astro writes the page (forms/numbering.js), so each part
-// below is an object that becomes text then.
+// below is an object that becomes text then, and that the scopes of
+// <Variants> can see on its way.
 const number = formNumber(Astro.locals as Record<string, any>, formId!);
 const pageUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
 const settings = {
@@ -73,9 +74,8 @@ const settings = {
 };
 const parts = renderForm(form, formId!, settings);
 let numbered: typeof parts | undefined;
-const part = (pick: (rendered: typeof parts) => string) => ({
-  toString: () => pick((numbered ??= number() > 1 ? renderForm(form, formId!, { ...settings, instance: String(number()) }) : parts)),
-});
+const part = (pick: (rendered: typeof parts) => string) =>
+  formPart(number, () => pick((numbered ??= number() > 1 ? renderForm(form, formId!, { ...settings, instance: String(number()) }) : parts)));
 // The form CSS, minified, beside each styled form. A page with two forms
 // repeats it, which compression all but removes.
 const styles = unstyled ? "" : css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").replace(/\s*([{};,>])\s*/g, "$1").trim();

@@ -206,7 +206,7 @@ describe("a section's other versions in a real build", () => {
     for (const text of [read("dist", "index.md"), read("dist", "llms-full.txt")]) {
       expect(text).toContain("Welcome");
       expect(text).toContain("After the box's template: Box.");
-      for (const version of ["Welcome back", "Hello, partners", "Box version", "Twice, first version", "Inside the box's own template", "Outer, for partners", "Inner form again", "Write to us again", "Sign up again", "Still no form", "Sign up for more news"]) expect(text).not.toContain(version);
+      for (const version of ["Welcome back", "Hello, partners", "Box version", "Twice, first version", "Inside the box's own template", "Outer, for partners", "Inner form again", "Write to us again", "First again", "Sign up again", "Still no form", "Sign up for more news"]) expect(text).not.toContain(version);
     }
   });
 
@@ -225,13 +225,14 @@ describe("a section's other versions in a real build", () => {
           { section: "inner", audiences: ["returning"] },
           { section: "outer", audiences: ["partners"] },
         ],
+        "/site/slot-race/": [{ section: "a", audiences: ["returning"] }],
         "/site/string/": [{ section: "first", audiences: ["returning"] }],
         "/site/unused-form/": [{ section: "unused", audiences: ["returning"] }],
         "/site/version-form/": [{ section: "later", audiences: ["returning"] }],
       },
     });
     expect(log).toContain("/site/: the versions of section “twice” were left out of _galley/variants.json. More than one section on the page has that key.");
-    expect(log).toContain("variants: 10 sections with other versions on 8 pages · _galley/variants.json");
+    expect(log).toContain("variants: 11 sections with other versions on 9 pages · _galley/variants.json");
   });
 
   it("numbers forms in page order, the same on every build, and gives a form in a version the number of the form it replaces", () => {
@@ -243,6 +244,10 @@ describe("a section's other versions in a real build", () => {
       expect(formIds(version)).toEqual(["galley-contact"]);
     }
     expect(read("dist-again", "forms/index.html")).toBe(read("dist", "forms/index.html"));
+  });
+
+  it("numbers a form made text while the page waits on a version before it as a form on the page, not one in a version", () => {
+    for (const dir of ["dist", "dist-again"]) expect(formIds(parseHtml(read(dir, "slot-race/index.html"))), dir).toEqual(["galley-contact", "galley-contact-2", "galley-contact-3"]);
   });
 
   it("writes no forms JavaScript and no form CSS on a page without a form", () => {

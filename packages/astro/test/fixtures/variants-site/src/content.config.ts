@@ -27,9 +27,11 @@ const form = z.object({
 // .prefault, not .default: a default stays a bare id, which names no form.
 const newsletter = form.extend({ type: z.literal("newsletter"), form: reference("forms").prefault("contact") });
 const signup = z.object({ type: z.literal("signup"), heading: z.string() });
+// Renders its form to a string first, after `wait`.
+const slotform = z.object({ type: z.literal("slotform"), heading: z.string(), wait: z.number().default(0) });
 const inner = z.discriminatedUnion("type", [hero, box, form]);
 const group = z.object({ type: z.literal("group"), heading: z.string(), sections: z.array(personalized(inner)).default([]) });
-const section = z.discriminatedUnion("type", [hero, box, form, newsletter, signup, group]);
+const section = z.discriminatedUnion("type", [hero, box, form, newsletter, signup, slotform, group]);
 
 export const collections = {
   forms: defineCollection({ loader: glob({ pattern: "*.json", base: "./src/content/forms" }), schema: formSchema }),

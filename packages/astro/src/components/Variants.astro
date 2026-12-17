@@ -12,14 +12,16 @@
 // the template, outside what a host swaps: Form.astro's own script sits next
 // to the first form, which may be inside it. The data says so: a reference
 // into the forms collection, as `reference("forms")` gives, or `forms` for a
-// component that draws a form on its own.
+// component that draws a form on its own. The section and each version
+// render through a scope (forms/numbering.js), so a form knows whether it
+// is in a version from the render it is part of.
 //
 // Props: section, component, forms, and every prop the loop gives the section
 // (index, level, block), handed to the section and each version unchanged so
 // a version's root is the same element as the section's, block markers
 // included.
 import { HIDDEN_ATTRIBUTE, VARIANT_ATTRIBUTE, VARIANTS_ATTRIBUTE, mergeVariant } from "../personalization.js";
-import { versionsEnd, versionsStart } from "../forms/numbering.js";
+import { inScope, sectionScope, versionScope } from "../forms/numbering.js";
 import { options } from "../runtime/site-config.js";
 import FormsScript from "./FormsScript.astro";
 import type { SectionVariant } from "../kit";
@@ -80,19 +82,17 @@ const formsScript = show && !nested && (forms || holdsForm(own) || [...shown.val
 
 {show ? (
   <>
-    <Component {...section} {...rest} />
+    {inScope(sectionScope(), <Component {...section} {...rest} />)}
     <template {...{ [VARIANTS_ATTRIBUTE]: key }} data-pagefind-ignore="all">
-      {versionsStart(locals)}
       {versions.map((version) =>
         version.hidden ? (
           <template {...{ [VARIANT_ATTRIBUTE]: version.audience, [HIDDEN_ATTRIBUTE]: "" }}></template>
         ) : (
           <template {...{ [VARIANT_ATTRIBUTE]: version.audience }}>
-            <Component {...shown.get(version)} {...rest} />
+            {inScope(versionScope(), <Component {...shown.get(version)} {...rest} />)}
           </template>
         ),
       )}
-      {versionsEnd(locals)}
     </template>
     {formsScript && <FormsScript />}
   </>
