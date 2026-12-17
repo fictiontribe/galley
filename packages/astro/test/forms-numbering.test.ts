@@ -2,7 +2,6 @@
 // calls stand in for Astro writing a page: whatever is asked first is first
 // on the page. The same order tells a section with versions whether a form
 // was written inside it.
-import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 
 /** Writes each item, in order, as Astro would. */
@@ -57,15 +56,5 @@ describe("form numbers", () => {
 
     write([formNumber(locals, "contact"), start, versionsStart(locals), formNumber(locals, "contact"), versionsEnd(locals), end]);
     expect(await end.formsScript).toBe(true);
-  });
-
-  it("answers no script for a region end that is never written, so a build can't stop there", () => {
-    const module = new URL("../src/forms/numbering.js", import.meta.url).href;
-    const waits = `import { regionEnd } from ${JSON.stringify(module)}; console.log(await regionEnd({}).formsScript);`;
-    const run = spawnSync(process.execPath, ["--input-type=module", "--eval", waits], { encoding: "utf8", timeout: 20_000 });
-
-    expect(run.stdout.trim()).toBe("false");
-    expect(run.stderr).toContain("[galley] A section with other versions was never finished on its page, so no forms script follows it.");
-    expect(run.status).toBe(0);
   });
 });

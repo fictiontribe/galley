@@ -86,31 +86,6 @@ export function regionStart(locals) {
   };
 }
 
-/** The region ends not written yet, each with what settles its `formsScript`. */
-const unwritten = new Set();
-let watching = false;
-
-/**
- * Astro writes each region end before anything waits on it, so its promise
- * always settles. If a change in Astro ever left one unwritten, the page
- * would wait on it with nothing else to do, and Node would end the build
- * there, quietly, with pages missing. Node says when its work has run out
- * ("beforeExit"): each region end still unwritten then answers "no script",
- * and the build goes on.
- */
-function watchForStall() {
-  if (watching || typeof process === "undefined" || typeof process.on !== "function") return;
-  watching = true;
-  process.on("beforeExit", () => {
-    if (unwritten.size === 0) return;
-    const one = unwritten.size === 1;
-
-    console.warn(`[galley] ${one ? "A section with other versions was never finished on its page" : `${unwritten.size} sections with other versions were never finished on their pages`}, so no forms script follows ${one ? "it" : "them"}.`);
-    for (const settle of unwritten) settle(false);
-    unwritten.clear();
-  });
-}
-
 /**
  * Written after the section's versions. Its `formsScript` settles when it is
  * written: true when a form was written since regionStart and this region
@@ -126,8 +101,6 @@ export function regionEnd(locals) {
   /** @type {Promise<boolean>} */
   const formsScript = new Promise((resolve) => (settle = resolve));
 
-  unwritten.add(settle);
-  watchForStall();
   return {
     formsScript,
     toString() {
@@ -135,7 +108,6 @@ export function regionEnd(locals) {
         const page = numbers(locals);
         const from = page.open.pop();
 
-        unwritten.delete(settle);
         settle(from !== undefined && page.written > from && page.open.length === 0);
       }
       done = true;

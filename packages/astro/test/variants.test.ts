@@ -246,7 +246,7 @@ describe("a section's other versions in a real build", () => {
     const page = parseHtml(html);
     const linked = [...html.matchAll(/<link rel="stylesheet" href="\/site\/([^"]+)"/g)].map((match) => read("dist", match[1]!));
 
-    expect(findAll(page, (el) => el.name === "script" && !/json/.test(el.attrs.type ?? ""))).toEqual([]);
+    expect(findAll(page, (el) => el.name === "script")).toEqual([]);
     expect(html).not.toContain("modulepreload");
     expect([html, ...linked].join("\n")).not.toContain("galley-form");
   });
