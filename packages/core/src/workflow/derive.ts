@@ -3,9 +3,9 @@
  * flags. It is worked out from facts every time, never stored, so git, the
  * scheduled releases and the workflow record can't disagree about it.
  */
-import type { ScheduledReleaseResponse } from "../schedules/types";
+import type { ScheduledReleaseResponse, ScheduledReleaseState } from "../schedules/types";
 import type { PostPending } from "./split";
-import type { Actor, EntryKey, IsoDate, IsoTime, ReviewTarget, WorkflowRecord } from "./types";
+import type { Actor, EntryKey, IsoDate, IsoTime, ReviewTarget, TeamReview, WorkflowRecord } from "./types";
 
 export type PostState = "draft" | "in_review" | "scheduled" | "published";
 
@@ -42,6 +42,69 @@ export interface PostView {
   dates: { liveSince?: IsoTime; goesLive?: string; sent?: IsoTime; neededBy?: IsoDate };
 }
 
+/** Whether a release in this state still holds the post's future: it goes live, is going live, or failed and waits for Try again. */
+function active(state: ScheduledReleaseState): boolean {
+  switch (state) {
+    case "scheduled":
+    case "publishing":
+    case "failed":
+      return true;
+    case "published":
+    case "cancelled":
+      return false;
+  }
+}
+
+/** What the team's review adds: who it waits on and when it was sent while in review, and a send-back's note until the post is sent again or published. */
+function fromReview(review: TeamReview | undefined, state: PostState): { flag?: Flag; waitingOn?: ReviewTarget; sent?: IsoTime; neededBy?: IsoDate } {
+  if (review === undefined) return {};
+  switch (review.kind) {
+    case "in_review":
+      return state === "in_review" ? { waitingOn: review.to, sent: review.at, ...(review.neededBy ? { neededBy: review.neededBy } : {}) } : {};
+    case "sent_back":
+      return { flag: { kind: "changes_requested", by: review.by, note: review.note, at: review.at }, ...(review.neededBy ? { neededBy: review.neededBy } : {}) };
+    case "approved":
+      return {};
+  }
+}
+
+/**
+ * The state is the first that holds: scheduled while a release names the
+ * post and hasn't gone live, in review while the team's review is open,
+ * published while it is live, and a draft otherwise.
+ */
 export function derivePost(facts: PostFacts): PostView {
-  throw new Error(`not implemented: ${facts.entry}`);
+  const live = facts.head.exists && !facts.head.draft;
+  const releases = facts.releases.filter((release) => active(release.state));
+  const review = facts.record?.review;
+  const state: PostState = releases.length > 0 ? "scheduled" : review?.kind === "in_review" ? "in_review" : live ? "published" : "draft";
+  const reviewed = fromReview(review, state);
+  const file = facts.pending?.file;
+  const flags: Flag[] = [];
+
+  if (reviewed.flag) flags.push(reviewed.flag);
+  if (state === "published" && file?.kind === "waiting") flags.push({ kind: "unpublished_changes" });
+  if (file?.kind === "held" && file.held.changed) flags.push({ kind: "changed_since_approval", releaseId: file.held.releaseId });
+  for (const release of releases) {
+    if (release.state === "failed") flags.push({ kind: "failed", releaseId: release.id, step: release.failedStep ?? "publish", ...(release.error ? { reason: release.error } : {}) });
+  }
+  const goesLive = releases
+    .filter((release) => release.state !== "failed")
+    .map((release) => release.scheduledAt)
+    .sort((a, b) => Date.parse(a) - Date.parse(b))[0];
+
+  return {
+    entry: facts.entry,
+    title: facts.title,
+    state,
+    live,
+    flags,
+    ...(reviewed.waitingOn ? { waitingOn: reviewed.waitingOn } : {}),
+    dates: {
+      ...(facts.liveSince ? { liveSince: facts.liveSince } : {}),
+      ...(goesLive ? { goesLive } : {}),
+      ...(reviewed.sent ? { sent: reviewed.sent } : {}),
+      ...(reviewed.neededBy ? { neededBy: reviewed.neededBy } : {}),
+    },
+  };
 }
