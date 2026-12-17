@@ -237,6 +237,27 @@ describe("updateEntry and section keys", () => {
     expect(result.sections[0]).toEqual({ ...HERO, _variants: [] });
   });
 
+  it("drops only the versions a batch removes on purpose, and carries the rest as the batch leaves them", async () => {
+    const two = [...VARIANTS, { audience: "new", fields: { heading: "Start here" }, writtenAgainst: "abc123" }];
+    const bare = { type: "hero", _key: "kherokey", heading: "Hello" };
+    const first = await siteWith(pageOf([{ ...HERO, _variants: two }, FEATURES, FAQ]));
+    const removed = await first.edit([
+      { op: "remove", path: ["sections", 0, "_variants"], index: 0 },
+      { op: "set", path: ["sections"], value: [bare, FEATURES, FAQ] },
+    ]);
+
+    expect(removed.refused).toEqual([]);
+    expect(removed.sections[0]).toEqual({ ...bare, _variants: [two[1]] });
+    const second = await siteWith(PAGE);
+    const edited = await second.edit([
+      { op: "set", path: ["sections", 0, "_variants", 0, "fields", "heading"], value: "Good to see you" },
+      { op: "set", path: ["sections"], value: [bare, FEATURES, FAQ] },
+    ]);
+
+    expect(edited.refused).toEqual([]);
+    expect(edited.sections[0]).toEqual({ ...bare, _variants: [{ ...VARIANTS[0], fields: { heading: "Good to see you" } }] });
+  });
+
   it("lets a batch drop versions it removes or unsets on purpose", async () => {
     const first = await siteWith(PAGE);
     const removed = await first.edit([{ op: "remove", path: ["sections"], index: 0 }]);
