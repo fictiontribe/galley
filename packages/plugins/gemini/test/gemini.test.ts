@@ -621,4 +621,23 @@ describe("the Gemini plugin", () => {
       await new Promise<void>((resolve) => server.close(() => resolve()));
     }
   });
+
+  it("uses managed-safe 401, 404, and 429 messages in managed AI mode", () => {
+    const authErr = classify(401, { error: { status: "UNAUTHENTICATED", message: "bad token" } }, "gemini-4-hydrogen", "secret-tok", { managed: true });
+
+    expect(authErr.kind).toBe("auth");
+    expect(authErr.message).not.toMatch(/aistudio|Settings/i);
+    expect(authErr.message).toMatch(/gateway/i);
+
+    const rateErr = classify(429, { error: { status: "RESOURCE_EXHAUSTED", message: "too many" } }, "gemini-4-hydrogen", "secret-tok", { managed: true });
+
+    expect(rateErr.kind).toBe("rate");
+    expect(rateErr.message).not.toMatch(/free tier|this key/i);
+    expect(rateErr.message).toMatch(/too many requests/i);
+
+    const notFoundErr = classify(404, { error: { code: "not_found", message: "missing" } }, "gemini-4-hydrogen", "secret-tok", { managed: true });
+
+    expect(notFoundErr.kind).toBe("invalid");
+    expect(notFoundErr.message).not.toMatch(/this key/i);
+  });
 });

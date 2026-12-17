@@ -216,7 +216,7 @@ function detailOf(status: number, error: GoogleError, key: string | null | undef
  * structured fields (`error.code`, `error.status`, a detail's `reason`),
  * never by matching the message, which is free prose.
  */
-export function classify(status: number, body: unknown, model: string, key?: string | null): ProviderError {
+export function classify(status: number, body: unknown, model: string, key?: string | null, options: { managed?: boolean } = {}): ProviderError {
   const error = errorOf(body);
   const reasons = (Array.isArray(error.details) ? error.details : []).map((detail) => detail?.reason);
   const code = String(error.code ?? "");
@@ -231,11 +231,28 @@ export function classify(status: number, body: unknown, model: string, key?: str
   }
 
   if (status === 401 || status === 403 || reasons.includes("API_KEY_INVALID") || error.status === "PERMISSION_DENIED" || error.status === "UNAUTHENTICATED") {
-    return fail("auth", "Google didn't accept the Google AI API key in Settings. Check the key at aistudio.google.com, under API keys, then save it again.");
+    return fail(
+      "auth",
+      options.managed
+        ? "The assistant couldn't authenticate with the configured gateway. Try again in a minute, or contact your workspace administrator."
+        : "Google didn't accept the Google AI API key in Settings. Check the key at aistudio.google.com, under API keys, then save it again."
+    );
   }
-  if (status === 404 || code === "not_found") return fail("invalid", `Google doesn't offer the model “${model}” to this key. Choose another model in Settings.`);
+  if (status === 404 || code === "not_found") {
+    return fail(
+      "invalid",
+      options.managed
+        ? `The model “${model}” isn't available right now. Choose another model in Settings.`
+        : `Google doesn't offer the model “${model}” to this key. Choose another model in Settings.`
+    );
+  }
   if (status === 429 || error.status === "RESOURCE_EXHAUSTED") {
-    return fail("rate", "Google is limiting requests on this key for now. Wait a minute, then try again; a key on the free tier has low limits.");
+    return fail(
+      "rate",
+      options.managed
+        ? "The assistant has had too many requests in a short time. Wait a minute, then try again."
+        : "Google is limiting requests on this key for now. Wait a minute, then try again; a key on the free tier has low limits."
+    );
   }
   if (status >= 500 || code === "gateway_timeout" || error.status === "UNAVAILABLE" || error.status === "DEADLINE_EXCEEDED") {
     return fail("unavailable", "Google's service had a problem. Try again in a minute.");
@@ -313,8 +330,9 @@ async function* events(response: Response): AsyncGenerator<JsonObject> {
 const INTERRUPTED = "The reply from Google stopped part-way. Try again.";
 
 /** Sends one request and reads its stream into a reply. */
-export async function reply(request: AssistantRequest, ctx: ProviderCallContext, baseUrl?: BaseUrlOption): Promise<AssistantReply> {
+export async function reply(request: AssistantRequest, ctx: ProviderCallContext, baseUrl?: BaseUrlOption, managed?: boolean | (() => boolean)): Promise<AssistantReply> {
   const url = interactionsUrl(baseUrl);
+  const isManaged = typeof managed === "function" ? managed() : Boolean(managed);
   let response: Response;
 
   try {
@@ -330,7 +348,7 @@ export async function reply(request: AssistantRequest, ctx: ProviderCallContext,
     if (ctx.signal?.aborted) throw error;
     throw new ProviderError("unavailable", "Couldn't reach Google. Check the internet connection, then try again.", error instanceof Error ? error.name : "");
   }
-  if (!response.ok) throw classify(response.status, await readJson(response), request.model, ctx.key);
+  if (!response.ok) throw classify(response.status, await readJson(response), request.model, ctx.key, { managed: isManaged });
 
   const steps = new Map<number, ModelStep | null>();
   /** A function call's arguments arrive as pieces of one JSON text. */
@@ -399,7 +417,7 @@ export async function reply(request: AssistantRequest, ctx: ProviderCallContext,
           break;
         }
         case "error":
-          throw classify(0, event, request.model, ctx.key);
+          throw classify(0, event, request.model, ctx.key, { managed: isManaged });
         default:
           // Events this file doesn't know are skipped, as the API asks of its clients.
           break;
