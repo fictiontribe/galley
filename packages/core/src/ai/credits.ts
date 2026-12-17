@@ -15,6 +15,8 @@ const AI_CREDITS_TIMEOUT_MS = 5000;
 
 /** Built-in AI provider secrets controlled by the deployment in managed AI mode. */
 export const MANAGED_AI_SECRETS: ReadonlySet<SecretName> = new Set<SecretName>(["anthropic", "openai", "google"]);
+/** The shared names of built-in plugins' keys that managed AI mode supplies too (plugins/settings.ts): OpenRouter's, for images and videos. */
+export const MANAGED_PLUGIN_SECRETS: ReadonlySet<string> = new Set(["openrouter"]);
 
 /** In managed AI mode the deployment supplies these keys: they can't be changed in the app, and not even their last four characters show. */
 export function isDeploymentKey(name: SecretName, env: NodeJS.ProcessEnv = process.env): boolean {

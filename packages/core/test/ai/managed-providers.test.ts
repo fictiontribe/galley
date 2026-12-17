@@ -36,6 +36,18 @@ const ENV_QUILL_KEY = "quill-env-managed-key-00000001";
 const STORED_QUILL_KEY = "quill-stored-user-key-00000002";
 const CLOUDFLARE_KEY = "cf-token-0123456789abcdefghijklmnopqrstuvwxyz";
 
+const ENV_OPENROUTER_KEY = "sk-or-v1-env-managed-gateway-token-0001";
+
+/** A built-in plugin whose key has OpenRouter's shared name, as the first-party OpenRouter plugin's does. */
+function stubOpenRouterPlugin() {
+  return definePlugin({
+    name: "@galley/plugin-openrouter-stub",
+    displayName: "OpenRouter",
+    apiVersion: PLUGIN_API_VERSION,
+    settings: [{ key: "apiKey", label: "OpenRouter API key", secret: true, required: true, secretName: "openrouter", env: ["OPENROUTER_API_KEY"] }],
+  });
+}
+
 interface RecordedCall {
   provider: string;
   model: string;
@@ -145,6 +157,7 @@ async function setupManaged(extraEnv: Record<string, string> = {}) {
   plugins.register(builtinPlugin, { source: "builtin", required: true });
   plugins.register(stubGeminiPlugin(calls), { source: "builtin" });
   plugins.register(stubQuillPlugin(calls), { source: "user" });
+  plugins.register(stubOpenRouterPlugin(), { source: "builtin" });
   await plugins.start();
 
   const site = createFakeSite({ id: "site-managed-1" });
@@ -295,6 +308,7 @@ describe("managed AI mode opt-in assistant providers", () => {
       GALLEY_AI_MANAGED_PROVIDERS: "quill",
       GOOGLE_API_KEY: ENV_GOOGLE_KEY,
       QUILL_API_KEY: ENV_QUILL_KEY,
+      OPENROUTER_API_KEY: ENV_OPENROUTER_KEY,
     });
     const current = await h.settings.get({ siteId: h.site.id });
 
@@ -315,6 +329,15 @@ describe("managed AI mode opt-in assistant providers", () => {
     expect(quill).toMatchObject({ key: "apiKey", configured: true, source: "env", managed: "included" });
     expect(quill).not.toHaveProperty("hint");
     expect(JSON.stringify(current)).not.toContain(ENV_GOOGLE_KEY.slice(-4));
+
+    // OpenRouter's key is the deployment's gateway token: included, never shown, and not replaceable.
+    const openrouter = (await h.plugins.info("@galley/plugin-openrouter-stub"))?.settings[0];
+
+    expect(openrouter).toMatchObject({ key: "apiKey", configured: true, source: "env", managed: "included" });
+    expect(openrouter).not.toHaveProperty("hint");
+    await expect(h.plugins.saveSettings("@galley/plugin-openrouter-stub", { apiKey: "sk-or-v1-user-own-key-000000000002" })).rejects.toSatisfy(
+      (error: GalleyError) => error.says(say(DEPLOYMENT_KEY_REFUSED))
+    );
 
     const allowlisted = await setupManaged({ GALLEY_AI_MANAGED_PROVIDERS: "gemini", GOOGLE_API_KEY: ENV_GOOGLE_KEY });
 

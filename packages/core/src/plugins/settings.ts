@@ -9,7 +9,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { GalleyError } from "../errors";
-import { DEPLOYMENT_KEY_REFUSED, MANAGED_AI_SECRETS, readManagedAiConfig } from "../ai/credits";
+import { DEPLOYMENT_KEY_REFUSED, MANAGED_AI_SECRETS, MANAGED_PLUGIN_SECRETS, readManagedAiConfig } from "../ai/credits";
 import { rememberSecret, scrubSecrets } from "../ai/errors";
 import { SECRET_ENV, type SecretStore } from "../ai/secrets";
 import type { PluginSettingInfo, SecretName } from "../types";
@@ -105,8 +105,9 @@ function isManagedSecret(owner: SettingsOwner, field: PluginSettingField, env: N
   const config = readManagedAiConfig(env);
 
   if (!config.managed) return false;
-  if (owner.trusted && field.secretName !== undefined && isBuiltinSecretName(field.secretName) && MANAGED_AI_SECRETS.has(field.secretName)) {
-    return true;
+  if (owner.trusted && field.secretName !== undefined) {
+    if (MANAGED_PLUGIN_SECRETS.has(field.secretName)) return true;
+    if (isBuiltinSecretName(field.secretName) && MANAGED_AI_SECRETS.has(field.secretName)) return true;
   }
   return Boolean(owner.assistantProviders?.some((provider) => provider.keySetting === field.key && config.providers.includes(provider.id.toLowerCase())));
 }
