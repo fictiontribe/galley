@@ -22,13 +22,13 @@ import type {
   UsageTotals,
 } from "@galley/core/types";
 import type { ChangeSet as MockChangeSet } from "@galley/core/types";
-import { splitPending } from "@galley/core/workflow/split";
 import type { EntryKey } from "@galley/core/workflow/types";
 import { DEFAULT_BRAND, VERSION } from "@galley/core/brand";
 import { runTurn, seedThread, undoTurn } from "./chat.ts";
 import { HOME, SITES_DIR, createSites, newSiteFrom, starterDescription } from "./fixtures.ts";
 import { startPreviewServers, type PreviewServers } from "./preview.ts";
 import { MockError, MockSite, imageSize } from "./site.ts";
+import { splitPending } from "./split.ts";
 import { inboxHandlers } from "./inbox.ts";
 import { siteKitHandlers } from "./sitekit.ts";
 import { createMockDeploy } from "./deploy.ts";
@@ -405,7 +405,7 @@ export function createHandlers(mock: MockBackend): Handlers {
   const splitOf = (siteId: string) => {
     const site = mock.site(siteId);
 
-    return splitPending(withUploads(siteId, pendingOf(siteId)), site.model(), async (path) => site.read(path)?.toString("utf8") ?? null);
+    return splitPending(site, withUploads(siteId, pendingOf(siteId)));
   };
   /** As the engine's Proof publishes: the files named, or every pending file that isn't a post's. */
   const proofPathsOf = async (siteId: string, paths?: string[]) => {

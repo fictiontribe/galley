@@ -14,15 +14,15 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-const HOME = "src/content/pages/index.md";
+const NAVIGATION = "src/data/navigation.json";
 
-/** Proof on the starter with only the home page's edit left waiting. */
+/** Proof on the starter with only the navigation's edit left waiting. Pages and posts publish from their own page. */
 async function openWithOneChange(before?: (server: MockServer, siteId: string) => Promise<unknown>): Promise<{ server: MockServer; siteId: string }> {
   const server = await startServer({ mode: "local", setup: "done" });
   const siteId = [...server.backend.sites.keys()][0]!;
   await before?.(server, siteId);
   const changes = JSON.parse(String((await server.handle({ method: "GET", url: `/api/sites/${siteId}/changes`, headers: {} })).body)) as { files: Array<{ path: string }> };
-  const others = changes.files.map((file) => file.path).filter((path) => path !== HOME);
+  const others = changes.files.map((file) => file.path).filter((path) => path !== NAVIGATION);
   await server.handle({ method: "POST", url: `/api/sites/${siteId}/discard`, headers: { "content-type": "application/json" }, body: Buffer.from(JSON.stringify({ paths: others })) });
   page = await renderApp(server, `/sites/${siteId}/proof`);
   await until(() => expect(page?.text()).toContain("1 change waiting to be published"));
@@ -59,7 +59,7 @@ describe("the Publish dialog", () => {
     await openWithOneChange();
     const dialog = await openPublish();
 
-    expect(dialog.querySelector(".g-dialog__body")?.textContent).toMatch(/^Home page: changed /);
+    expect(dialog.querySelector(".g-dialog__body")?.textContent).toMatch(/^Navigation: changed /);
     expect(dialog.querySelectorAll('input[type="checkbox"]')).toHaveLength(0);
     expect(dialog.textContent).not.toContain("What goes");
     expect(dialog.textContent).not.toContain("One line, in plain words");
@@ -86,12 +86,13 @@ describe("the Publish dialog", () => {
     const dialog = await openPublish();
     const note = field(dialog, "Note for version history");
     await settle(400);
-    await type(note, "Warmer hero line");
+    await type(note, "Footer call to action");
     await press(note, "Enter");
 
     await until(() => expect(server.log.some((entry) => entry.method === "POST" && entry.path === `/api/sites/${siteId}/publish`)).toBe(true));
     const sent = server.log.find((entry) => entry.method === "POST" && entry.path === `/api/sites/${siteId}/publish`);
-    expect(sent?.body).toEqual({ message: "Warmer hero line" });
+    // Proof names what it lists, so a post that started waiting meanwhile can't go with it.
+    expect(sent?.body).toEqual({ message: "Footer call to action", paths: [NAVIGATION] });
   });
 
   it("leaves Enter that ends an IME composition to the IME", async () => {
@@ -147,7 +148,7 @@ describe("the Publish dialog", () => {
   it("closes on success and says so in a toast whose Undo asks first, with Keep it as the way out", async () => {
     const { server, siteId } = await openWithOneChange();
     const dialog = await openPublish();
-    await until(() => expect(field(dialog, "Note for version history")?.value).toBe("Update Home page"));
+    await until(() => expect(field(dialog, "Note for version history")?.value).toBe("Update Navigation"));
     await click(byText(dialog, "button", "Publish 1 change"));
 
     await until(() => expect(document.querySelector(".g-toast")?.textContent).toContain("Published"));
@@ -157,7 +158,7 @@ describe("the Publish dialog", () => {
 
     await click(byText(toast, "button", "Undo"));
     await until(() => expect(openDialog()?.textContent).toContain("Undo this publish?"));
-    expect(openDialog()?.textContent).toContain("“Update Home page”");
+    expect(openDialog()?.textContent).toContain("“Update Navigation”");
     await click(byText(openDialog()!, "button", "Keep it"));
     await until(() => expect(openDialog()).toBeNull());
     expect(server.log.some((entry) => entry.path === `/api/sites/${siteId}/revert`)).toBe(false);
@@ -179,6 +180,6 @@ describe("the Publish dialog", () => {
     const history = JSON.parse(String((await server.handle({ method: "GET", url: `/api/sites/${siteId}/history`, headers: {} })).body)) as { items: Array<{ commit: string; message: string }> };
     expect(published).toBeDefined();
     expect(reverted?.body).toEqual({ commit: history.items[1]?.commit });
-    expect(history.items[0]?.message).toBe("Undo “Update Home page”");
+    expect(history.items[0]?.message).toBe("Undo “Update Navigation”");
   });
 });

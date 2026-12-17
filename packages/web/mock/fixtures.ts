@@ -194,6 +194,8 @@ function seedEdits(site: MockSite): void {
   ]);
   site.write("public/images/projects/loft-dormer.svg", Buffer.from(NEW_IMAGE));
   site.write("src/content/blog/notes-from-a-site-visit.md", Buffer.from(NEW_POST));
+  // Pages and posts publish from their own page, so Proof lists this one change of the site's own.
+  site.updateEntry("src/data/navigation.json", [{ op: "set", path: ["cta", "label"], value: "Book a site visit" }]);
 }
 
 const doc = (data: Record<string, unknown>, body: string) => Buffer.from(`---\n${YAML.stringify(data)}---\n\n${body}\n`);
