@@ -38,7 +38,7 @@ export function serverInstructions(options: InstructionOptions): string {
     );
     lines.push(
       options.allowPublish
-        ? "- Publish only when the person has asked you to publish, after they have seen what will go live. publish makes the changes live for everyone."
+        ? "- Publish only when the person has asked you to publish, after they have seen what will go live. publish_post puts one page or post live with the new images it uses, and publish puts live everything else that waits. Both make changes live for everyone."
         : `- Publishing is turned off for this connection: the person publishes from ${name} itself. Tell them their changes are waiting there.`
     );
   }
@@ -108,7 +108,7 @@ export function reviewPrompt(options: { canPublish: boolean; productName: string
     ...(options.canPublish
       ? [
           "2. Ask me whether to publish all of it, some of it, or nothing.",
-          "3. Only if I say yes: call publish (with only the parts I chose, and a short plain message), then tell me whether it went live, or was saved but couldn't be sent and why.",
+          "3. Only if I say yes: call publish_post for each page or post I chose, and publish for the rest I chose, each with a short plain message. Then tell me whether it went live, or was saved but couldn't be sent and why.",
         ]
       : [`2. Publishing isn't available from here: tell me the changes are waiting for me to publish them in ${options.productName}.`]),
   ].join("\n");

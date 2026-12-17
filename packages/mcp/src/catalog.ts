@@ -89,6 +89,7 @@ const NAME_ORDER = [
   "discard_changes",
   "git_status",
   "publish",
+  "publish_post",
   "get_history",
   "undo_publish",
   "list_schedules",

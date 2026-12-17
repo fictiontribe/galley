@@ -15,6 +15,7 @@ import { OFFICE_TYPES } from "@galley/core/office-files";
 import { notReadReason } from "@galley/core/workspace";
 import { buildSiteCard, loadInstructionFiles, READ_ONLY, type ToolEffect } from "@galley/core/ai";
 import { alreadyScheduled, releaseTime, type ScheduledRelease, type ScheduleService } from "@galley/core/schedules";
+import { parseEntryKey, publishEntry, readEntryVersion, splitOf, type SitePending } from "@galley/core/workflow";
 import type { AgentMode, ChangeSet, Field, FileChange, HeldChange, JsonValue, PublishResult, SiteModel, SiteService, SourceLocation } from "@galley/core/types";
 
 export interface HarnessContext {
@@ -591,16 +592,15 @@ const publish: HarnessTool = {
   title: "Publish the changes",
   group: "publish",
   description:
-    "Publish pending changes: save them as a new version of the site (a git commit) and send it on, which makes them live for everyone visiting the site. Call this only when the person has asked to publish, after they have seen what will change (get_changes). Publishes everything pending unless paths are given. Returns the new version, whether it was sent, and — if it was saved but couldn't be sent — why, in plain words.",
+    "Publish pending changes that aren't a page's or a post's: data files, settings, and new images no waiting page or post uses. They are saved as a new version of the site (a git commit) and sent on, which makes them live for everyone visiting the site. Pages and posts go live one at a time with publish_post. Call this only when the person has asked to publish, after they have seen what will change (get_changes). Publishes all of those unless paths are given. Returns the new version, whether it was sent, and why if it was saved but couldn't be sent, in plain words.",
   input: z.object({
     message: z.string().max(200).optional().describe("One plain sentence saying what changed, e.g. \"Update the opening hours on the Contact page\". Written for you when left out."),
-    paths: z.array(z.string().min(1)).min(1).max(500).optional().describe("Publish only these files (as get_changes lists them)."),
+    paths: z.array(z.string().min(1)).min(1).max(500).optional().describe("Publish only these files (as get_changes lists them). A page's or post's own file is refused: use publish_post."),
   }),
   effect: { readOnly: false, destructive: true, idempotent: false, openWorld: false },
   async run(input, ctx) {
     const changes = await ctx.site.changes();
     const paths = input.paths as string[] | undefined;
-    const files = paths ? changes.files.filter((file) => paths.includes(file.path)) : changes.files;
 
     if (changes.files.length === 0) return refusal("There's nothing waiting to be published.");
     if (paths) {
@@ -608,10 +608,56 @@ const publish: HarnessTool = {
 
       if (unknown.length) return refusal(`These have no pending changes, so nothing was published: ${unknown.join(", ")}.`);
     }
+    const split = await splitOf(ctx.site);
+    const posts = (paths ?? []).filter((path) => isPost(split, path));
+
+    if (posts.length) return refusal(`Pages and posts go live one at a time with publish_post, so nothing was published: ${posts.join(", ")}.`);
+    const chosen = paths ?? split.site.files.map((file) => file.path);
+
+    if (chosen.length === 0) return refusal("Only pages and posts are waiting. Publish each with publish_post.");
+    const files = changes.files.filter((file) => chosen.includes(file.path));
     const message = (input.message as string | undefined)?.trim() || (await ctx.describeChanges(ctx.site.id, { ...changes, files }));
-    const result = await ctx.site.publish({ message, ...(paths ? { paths } : {}) });
+    const result = await ctx.site.publish({ message, paths: chosen });
 
     return explainPublish(result, ctx.model, "Published");
+  },
+};
+
+/** Whether `path` is a waiting page's or post's own file. */
+function isPost(split: SitePending, path: string): boolean {
+  const key = parseEntryKey(path);
+
+  return key !== null && split.posts.has(key);
+}
+
+const publishPost: HarnessTool = {
+  name: "publish_post",
+  title: "Publish one page or post",
+  group: "publish",
+  description:
+    "Publish one page or post on its own: its waiting change and every new image or file its text uses, and nothing else that waits. Call this only when the person has asked to publish it, after they have seen what will change (get_changes). A draft field that is on is turned off in what goes live. Refused, with nothing published, when it links to something that isn't live yet, or uses a file that was deleted or is in a scheduled release. Returns the new version and whether it was sent.",
+  input: z.object({
+    path: z.string().min(1).describe("The page's or post's file, as get_changes lists it."),
+    message: z.string().max(200).optional().describe("One plain sentence saying what changed. Written for you when left out."),
+  }),
+  effect: { readOnly: false, destructive: true, idempotent: false, openWorld: false },
+  async run(input, ctx) {
+    const path = input.path as string;
+    const entry = parseEntryKey(path);
+
+    if (entry === null || !isPost(await splitOf(ctx.site), path)) return refusal(`${path} isn't a page or post with a change waiting, so nothing was published. get_changes lists what is waiting, and publish puts live what isn't a page or post.`);
+    const [version, changes] = await Promise.all([readEntryVersion(ctx.site, entry), ctx.site.changes()]);
+    const going = new Set(version.files.map((file) => file.path));
+    const files = changes.files.filter((file) => going.has(file.path));
+    const message = (input.message as string | undefined)?.trim() || (await ctx.describeChanges(ctx.site.id, { ...changes, files }));
+    const result = await publishEntry(ctx.site, { entry, expect: version.id, message });
+
+    if (!result.ok) return { text: `${result.sentence}${result.detail ? `\n\nDetails: ${clip(result.detail, 1500)}` : ""}`, isError: true, structured: { ok: false } };
+    return explainPublish(
+      { ok: true, commit: result.commit, branch: result.branch, files: result.files, pushed: result.pushed, ...(result.pullRequestUrl ? { pullRequestUrl: result.pullRequestUrl } : {}) },
+      ctx.model,
+      "Published"
+    );
   },
 };
 
@@ -860,6 +906,7 @@ export function harnessTools(transport: "stdio" | "http"): HarnessTool[] {
     discardChanges,
     gitStatusTool,
     publish,
+    publishPost,
     getHistory,
     undoPublish,
     listSchedules,

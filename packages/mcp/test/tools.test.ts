@@ -36,7 +36,7 @@ describe("which tools a connection offers", () => {
     const list = await names(engine);
 
     expect(list).toEqual(
-      expect.arrayContaining(["get_site", "list_entries", "read_entry", "search_content", "find_text", "update_entry", "create_entry", "delete_entry", "list_media", "add_media", "validate", "get_changes", "get_diff", "discard_changes", "publish", "get_history", "undo_publish", "start_preview", "stop_preview"])
+      expect.arrayContaining(["get_site", "list_entries", "read_entry", "search_content", "find_text", "update_entry", "create_entry", "delete_entry", "list_media", "add_media", "validate", "get_changes", "get_diff", "discard_changes", "publish", "publish_post", "get_history", "undo_publish", "start_preview", "stop_preview"])
     );
     for (const name of ["write_file", "edit_file", "read_file", "list_files", "run_build", "save_site_config", "list_sites", "ask_user", "list_collections", "generate_image"]) {
       expect(list).not.toContain(name);
@@ -86,10 +86,11 @@ describe("which tools a connection offers", () => {
     );
   });
 
-  it("with publishing off, publish, undo_publish, schedule_publish and cancel_schedule are not listed (history, git_status and list_schedules are)", async () => {
+  it("with publishing off, publish, publish_post, undo_publish, schedule_publish and cancel_schedule are not listed (history, git_status and list_schedules are)", async () => {
     const list = await names(engine, { allowPublish: false });
 
     expect(list).not.toContain("publish");
+    expect(list).not.toContain("publish_post");
     expect(list).not.toContain("undo_publish");
     expect(list).not.toContain("schedule_publish");
     expect(list).not.toContain("cancel_schedule");
@@ -284,8 +285,10 @@ describe("prompt → proof → publish, end to end", () => {
     // The edit went through the engine as the agent's.
     expect(engine.events.events).toContainEqual(expect.objectContaining({ type: "changes.updated", origin: "agent", paths: [HOME_PAGE] }));
 
-    // Publish.
-    const published = await callTool(client, "publish", {});
+    // Publish. A page goes live on its own, never with the site's other changes.
+    expect((await callTool(client, "publish", {})).text).toBe("Only pages and posts are waiting. Publish each with publish_post.");
+    expect((await callTool(client, "publish", { paths: [HOME_PAGE] })).text).toBe(`Pages and posts go live one at a time with publish_post, so nothing was published: ${HOME_PAGE}.`);
+    const published = await callTool(client, "publish_post", { path: HOME_PAGE });
 
     expect(published.isError).toBe(false);
     expect(published.text).toContain("no remote");
@@ -312,6 +315,30 @@ describe("prompt → proof → publish, end to end", () => {
 
     expect((await callTool(client, "publish", {})).text).toBe("There's nothing waiting to be published.");
     await close();
+  });
+
+  it("publish leaves pages and posts waiting, and publish_post puts one live with the new image it uses", async () => {
+    const root = makeSite("split");
+    const about = "src/content/pages/about.md";
+
+    writeFileSync(join(root, "public/robots.txt"), "User-agent: *\n");
+    writeFileSync(join(root, "public/images/new-roof.png"), "png");
+    writeFileSync(join(root, about), `${readFileSync(join(root, about), "utf8")}\n![The new roof](/images/new-roof.png)\n`);
+    const split = await openEngine(root);
+
+    try {
+      const { client, close } = await connect(split);
+      const committed = () => git(root, "show", "--name-only", "--format=", "HEAD").trim().split("\n").sort();
+
+      expect((await callTool(client, "publish", {})).isError).toBe(false);
+      expect(committed()).toEqual(["public/robots.txt"]);
+      expect((await callTool(client, "publish_post", { path: "public/robots.txt" })).text).toContain("isn't a page or post with a change waiting");
+      expect((await callTool(client, "publish_post", { path: about })).isError).toBe(false);
+      expect(committed()).toEqual(["public/images/new-roof.png", about]);
+      await close();
+    } finally {
+      await split.site.dispose();
+    }
   });
 
   it("discard_changes needs paths or all, and puts files back", async () => {
