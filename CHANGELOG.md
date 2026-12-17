@@ -17,7 +17,9 @@ entry says how.
   checks still look at the images and links in a section's other versions. A
   page where two sections of one list share a `_key`, or where a section has
   `_variants` and no `_key`, is flagged. A translated page keeps its own
-  `_variants`, and a new translation starts without any.
+  `_variants`, and a new translation starts without any. In the editor,
+  Duplicate gives the copy its own `_key`, a new section never copies either
+  key, and the form doesn't list them as fields.
 
 ### Fixed
 

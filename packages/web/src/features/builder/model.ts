@@ -5,6 +5,7 @@
  * Nothing here guesses: evidence is only text a single section holds, and
  * options are only choices the site's schema spells out.
  */
+import { isReservedSectionKey } from "@galley/core/sections";
 import type { BlockType, Field, JsonValue, OverlaySection, OverlaySectionList } from "@galley/core/types";
 import { blockLabel, blockTypeOf } from "@/features/content/form/summary";
 import { currentIntl, message } from "@/lib/intl";
@@ -89,7 +90,7 @@ export function sectionEvidence(item: JsonValue | undefined, block: BlockType | 
   };
   if (isObject(item)) {
     for (const [key, value] of Object.entries(item)) {
-      if (key === discriminator) continue;
+      if (key === discriminator || isReservedSectionKey(key)) continue;
       walk(value, block?.fields.find((field) => field.key === key), key);
     }
   }

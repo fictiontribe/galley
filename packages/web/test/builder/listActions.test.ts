@@ -63,6 +63,46 @@ describe("list plans", () => {
     expect(planInsert(["s"], 2, 3, "x")).toBeNull();
   });
 
+  it("a duplicate of a section with a _key gets its own, and keeps the other versions", () => {
+    const hero = { type: "hero", _key: "about-hero", heading: "Welcome", _variants: [{ when: "returning", heading: "Welcome back" }] };
+    const sections = [hero, { type: "cta", _key: "k7mq2xab", heading: "Call us" }];
+    const before = structuredClone(sections);
+    const plan = planDuplicate(["sections"], sections, 0)!;
+    const after = applyOpsLocal({ sections }, plan.ops).sections as JsonObject[];
+    const keys = after.map((item) => item._key);
+    expect(keys[0]).toBe("about-hero");
+    expect(keys[2]).toBe("k7mq2xab");
+    expect(typeof keys[1]).toBe("string");
+    expect(new Set(keys).size).toBe(3);
+    expect(after[1]).toEqual({ ...hero, _key: keys[1] });
+    expect(sections).toEqual(before);
+    expect(applyOpsLocal({ sections: after }, plan.undo)).toEqual({ sections: before });
+  });
+
+  it("a duplicate gives every section inside the copy a _key of its own, and leaves the other versions as they are", () => {
+    const versions = [{ when: "returning", fields: { tabs: [{ type: "tab", _key: "kversion" }] } }];
+    const inner: JsonObject[] = [{ type: "tab", _key: "ktabaaaa", heading: "One" }, { type: "tab", _key: "ktabbbbb", heading: "Two", _variants: versions }, { type: "tab", heading: "Three" }];
+    const tabs = { type: "tabs", _key: "ktabsone", tabs: inner };
+    const sections = [tabs, { type: "tabs", _key: "ktabstwo", tabs: [{ type: "tab", _key: "ktabcccc" }] }];
+    const plan = planDuplicate(["sections"], sections, 0)!;
+    const copy = applyOpsLocal({ sections }, plan.ops).sections as JsonObject[];
+    const nested = copy[1]!.tabs as JsonObject[];
+    const before = ["ktabsone", "ktabaaaa", "ktabbbbb", "kversion", "ktabstwo", "ktabcccc"];
+    const fresh = [copy[1]!._key, ...nested.slice(0, 2).map((tab) => tab._key)];
+
+    expect(fresh.filter((key) => typeof key !== "string" || before.includes(key))).toEqual([]);
+    expect(new Set(fresh).size).toBe(3);
+    expect(nested[2]).toEqual({ type: "tab", heading: "Three" });
+    expect(nested[1]!._variants).toEqual(versions);
+    expect(copy[1]).toEqual({ ...tabs, _key: fresh[0], tabs: [{ ...tabs.tabs[0], _key: fresh[1] }, { ...tabs.tabs[1], _key: fresh[2] }, tabs.tabs[2]] });
+  });
+
+  it("a duplicate of an item without a _key is an exact copy", () => {
+    const item = { type: "hero", heading: "Welcome", links: [{ label: "Go", href: "/go/" }] };
+    const plan = planDuplicate(["sections"], [item], 0)!;
+    expect(plan.ops).toEqual([{ op: "insert", path: ["sections"], index: 1, value: item }]);
+  });
+
   it("follows an item through a reorder", () => {
     expect(followIndex(0, { kind: "move", from: 0, to: 3 })).toBe(3);
     expect(followIndex(2, { kind: "move", from: 0, to: 3 })).toBe(1);
