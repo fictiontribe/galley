@@ -9,131 +9,181 @@ entry says how.
 
 ### Added
 
-- Word, Excel and PowerPoint files (`.docx`, `.xlsx`, `.pptx`) can go in media,
-  as downloads, and a link field can pick or upload a file. Files with macros
-  or a password, and the older formats, are refused.
-- The last step of setting up a hosted editor can connect the assistant to
-  Gemini with a Google AI API key, not only to Anthropic.
 - The API can publish or schedule one post on its own, with the new images
   it uses and nothing else that waits. It publishes the version the caller
   read, so a post that changed since is refused. Nothing in the app uses it
   yet.
+
+## 0.5.4 — 2026-12-17
+
+**A scheduled release now goes live as it was scheduled, and an edit made
+after scheduling is kept.** Before, scheduling took the release's files out
+of the site's copy and wrote them back at its time, over any later edit.
+Scheduled releases are also no longer lost or stuck, and a failed deploy
+shows on its release. They move to a new place, where an earlier version of
+Galley sees none of them, so read the upgrade note under Changed before you
+update.
+`galley-cms` and `create-galley` are on npm as before. The kits
+(`@galleycms/astro`, `@galleycms/adapter-kit` and `@galleycms/plugin-kit`)
+and the `galleycms` alias aren't on npm yet.
+
+### Added
+
+- Word, Excel and PowerPoint files can go in media, as downloads, and a link
+  field can pick or upload one. Galley takes `.docx`, `.xlsx` and `.pptx`,
+  and refuses files with macros or a password, and the older formats. The
+  WordPress import brings them in too, and assistants can add them to media.
+- The last step of setting up a hosted editor can connect the assistant to
+  Gemini with a Google AI API key, not only to Anthropic.
+- **A hosted editor can record every version under one author.** Some hosts
+  deploy a version only when they know its author. Vercel, for one, can
+  refuse to deploy a commit to a private repository when its author isn't in
+  the Vercel team. The publish then succeeds, and the live site doesn't
+  change. An owner can now set one name and e-mail in **Site settings ›
+  Advanced › Publishing author**. Publishes, scheduled publishes, versions
+  sent for review and undos are then recorded under it. Version history and
+  the Publish dialog still name the person who published, and a version's
+  note can't change that name. It stays off until an owner sets it, and
+  nothing changes on a person's own computer.
+- The HTTP API has a new `schedules.updated` event, and
+  `PUT /api/sites/:siteId/author` takes `forAccounts`, which sets the one
+  publishing author.
 
 ### Changed
 
 - **Scheduled changes stay in Proof, under Scheduled.** Scheduling no longer
   takes a release's files out of the site's copy. They leave the list of
   changes and show under their release, and Publish and Discard leave them
-  alone until it goes live. A file edited since is marked “Changed since it
-  was scheduled”. The release goes live as it was when it was scheduled, and
-  the later edit waits for the next publish. An assistant's `get_changes`
-  lists these files apart, each with its release's time and whether it
-  changed since.
-- **Put back in Proof is now Unschedule, and it writes no file.** The
-  release's changes, with any edits made since, stay waiting in Proof as
-  they are. The one exception is a file of a release saved by an earlier
-  version that the upgrade couldn't put back in Proof: Unschedule puts it
-  back there, and is refused, naming the file, when other changes wait in it.
+  out. A file can be in only one waiting release. If you edit one after
+  scheduling, it is marked “Changed since it was scheduled”. The release
+  still goes live as it was scheduled, and your edit waits in Proof for the
+  next publish. If one of its files was published again after it was
+  scheduled, the release fails rather than undo that publish. Undo publish
+  and Get the latest stop when they would change a scheduled file. They say
+  which release has it, and Unschedule frees it.
+- **Put back in Proof is now Unschedule.** The release's changes stay in
+  Proof as they are, with any edits made since. It writes no file, except
+  for a release saved by an earlier version, as below.
+- **Scheduled releases move to a new place, in a new format.** A site's list
+  moves from `schedules/<site>.json` to `state/<site>/releases.json` in the
+  data folder the first time Galley starts, runs
+  `galley schedule --run-due`, or changes one of the site's releases.
+  `galley schedule --list` changes nothing. Where the old list was, Galley
+  leaves a folder with a short note. Leave it there. An earlier version of
+  Galley then finds no scheduled releases for the site and can't schedule
+  one, so it can't put a release live over an edit made since. Nothing is
+  lost. The releases wait in the new list for Galley 0.5.4 or later, and a
+  `galley schedule --run-due` job on an earlier version publishes none of
+  them. So update every copy of Galley that works on a site's schedule
+  together. While an earlier version is still putting one of the site's
+  releases live, the list stays where it is until that is done, or for 15
+  minutes after that version last saved it. Meanwhile due releases wait, and
+  a change to the site's scheduled releases is refused, saying to try again
+  in a few minutes. If the folder is removed and an earlier version saves a
+  list there again, Galley takes that list's releases in at its next check,
+  which a running Galley makes every 15 seconds, and puts the folder back.
+  For a release on both lists, Galley keeps the new list's record, unless
+  that one is still waiting and the earlier version put the release live,
+  was putting it live, or published it and couldn't deploy it. What the move
+  does to each release:
+  - A release still waiting keeps waiting, with its files back in Proof,
+    under Scheduled.
+  - It fails instead, with the reason, when going live would write over
+    something. That is a file edited after it was scheduled, a file
+    published again since, or a file that a release due before it also
+    changes.
+  - A failed release, whether it failed before the update or in it, has its
+    files that nothing changed since back in Proof as pending changes.
+  - When two releases change the same file, Try again puts the later one
+    live once the earlier one is. Proof then shows that file as a change
+    that would undo the later release. Discard it.
+  - A file that can't be put back in Proof stays with its release, and a
+    release still waiting with such a file fails. Unschedule brings the file
+    back, and until it can, it says which file or release is in the way.
+  - A release that was published and was still to be deployed fails at its
+    deploy, so Try again deploys it. One whose files can't be read fails on
+    its own, and Unschedule still works on it.
 - **Plugins judge a scheduled release as it was scheduled.** `beforePublish`
   gets the release's own files. There, and in `afterPublish` once the
   release is live, `ctx.site`'s `readFile`, `readEntry`, `diff`, `changes`
   and `pendingPaths` answer from the release. Its other reads, such as
   `validate`, `listEntries` and `readConfig`, read the files as they are now.
-  A refusal fails the release with the plugin's sentence.
+  A refusal fails the release with the plugin's sentence. Warnings aren't
+  shown, since nobody is there to read them.
 - **On a site that sends changes for review, a scheduled release's pull
   request is made from its files as they were scheduled.** An edit made
-  since stays waiting in Proof. An assistant's `list_schedules` shows its
-  pull request and details. The version names its release in a
-  `Galley-Release` trailer, so Try again after a stop finds the branch that
-  run sent instead of opening a second pull request.
+  since stays in Proof. Try again after a stop finds the branch that run
+  sent instead of opening a second pull request.
 - **A scheduled release is recorded without the site's own commit hooks or
   commit signing**, since it no longer goes through the site's copy. Pushing
-  it still runs the pre-push hook.
-- **Scheduled releases are saved in a new format.** This version upgrades a
-  site's releases the first time it starts, runs `galley schedule --run-due`,
-  or changes one of them. A release still waiting has its files back in Proof,
-  under Scheduled. It fails instead, with the reason, when a file of it was
-  edited after it was scheduled, so the edit isn't written over, when a file
-  of it was published again since, so that publish isn't undone, or when a
-  release due before it changes the same file. A failed release that wasn't
-  published, whether it failed before or now, has the files nobody edited or
-  published since back in Proof as pending changes, unless a release still
-  waiting has the same file. Such a file is put back when its release is
-  unscheduled, once the release waiting before it is unscheduled or live. A
-  release still waiting whose file can't be written back fails, so it never
-  goes live with Proof holding a change that undoes it, and Unschedule brings
-  its changes back. A release that was published and still deploying fails
-  at its deploy, so Try again deploys it. A release whose files can't be read
-  fails and can't run, and Unschedule still works on it. `galley schedule
-  --list` reads releases as they are and changes nothing. Once upgraded, an
-  earlier version of Galley can't read them.
-- **Older editors and assistants can still schedule and unschedule.** The
-  server and the MCP tools accept `holdOutOfWorkingTree` and `restoreToProof`
-  and ignore them.
+  it still runs the pre-push hook. Its version names the release in a
+  `Galley-Release` trailer, which Version history hides.
+- **Assistants see what is scheduled.** `get_changes` lists scheduled files
+  apart, each with its release's time and whether it changed since.
+  `list_schedules` shows a release's pull request and details, and
+  `schedule_publish` names the release that already has a file. Older
+  editors and assistants that send `holdOutOfWorkingTree` or
+  `restoreToProof` keep working. The server and the MCP tools ignore those
+  fields.
 
 ### Fixed
 
-- Google's newer API keys, which start with “AQ.”, can be saved. Galley took
-  the dot for a mistake and refused them. They are also cut from error details,
-  like the older ones.
-- Putting an editor online on Fly.io no longer stops at the first step. Galley
-  sent the app's name twice, and Fly.io refuses that (“name and app_name params
-  conflict”), so nothing was created.
-- Site home no longer offers to put a site online that already is: one that
-  publishes to a code host and whose address is known. The Online screen still
-  has it.
-- A folded section with no text of its own, such as a row of buttons, shows the
-  first text inside it instead of “Empty”.
-- **An edit made to a scheduled post after it was scheduled was overwritten
-  when the release went live or was put back in Proof.** Edits made after
-  scheduling now stay pending.
 - **A scheduled release whose deploy failed no longer shows as published.**
   It shows as not live yet, with the deploy's own reason under it, where
-  before the reason only went to the server's log. Its changes are published
-  already, in Version history, so Try again runs only the deploy, and it
-  can't be rescheduled or unscheduled.
-- **A scheduled release cut short by a crash or a restart no longer stays
-  "publishing" for ever with every action hidden.** When the server starts
-  again it shows as failed, with Try again. One left going live by a process
+  before the reason only went to the server's log. Its changes are already
+  in Version history, so it can't be rescheduled or unscheduled, and Try
+  again deploys it or says why it can't. On a site that deploys itself after
+  each publish, a release still doesn't wait for that deploy, so a failure
+  there doesn't show on it.
+- **A stop or a restart no longer leaves a scheduled release stuck.** One cut
+  short while publishing stayed “publishing” for ever, with every action
+  hidden. Now it shows as failed, with Try again. One whose changes had
+  already gone out shows as published, or as not live yet with Try again
+  when it was still to be deployed. A release left going live by a process
   that stopped, such as `galley schedule --run-due`, is settled at the
-  running server's next check. When that process ran on another machine, or
-  its process id now belongs to another process, the release is settled 15
-  minutes after that process last showed it was still at work, which it does
-  every minute, so a slow publish is never cut short. A release whose run
-  fails part way is recorded as failed, not left going live.
+  running server's next check. When that process ran on another machine,
+  or its process id now belongs to another process, it is settled 15
+  minutes after the process last showed it was at work, which it does every
+  minute, so a slow publish is never cut short.
+- **Two scheduled releases due at the same time each wait for their own
+  deploy.** The second was marked published with the first one's deploy,
+  and its own changes went out in a later deploy that nobody checked.
 - **Two scheduled releases saved at the same moment are both kept.** One of
   them could vanish when `galley schedule --run-due` and the server, or two
-  people, changed a site's releases together.
-- **A damaged list of scheduled releases is set aside, not emptied.** It was
-  read as an empty list and written over at the next change. Now it is kept
-  beside the list as `<site>.json.unreadable-<time>` and nothing in it is
-  published. A list saved by a newer version is left alone.
+  people, changed a site's releases together. Changes to a site's releases
+  now take turns. One that waits more than 30 seconds gives up with a plain
+  message and changes nothing.
+- **A list of scheduled releases that can't be read is no longer emptied.**
+  A damaged list was read as empty and written over at the next change. Now
+  it is kept beside the list, renamed with `.unreadable-` and the time, and
+  nothing in it is published. A list that can't be opened, for a permission
+  or disk problem, stays where it is, and the app says so. A list saved by a
+  newer version is left alone.
 - **`galley schedule --run-due` refuses a release whose account may no longer
   publish, as the server already did.**
-- **Two scheduled releases due at the same time each wait for their own
-  deploy.** The second was marked published with the first one's deploy. Its
-  own changes went out only in a later deploy, whose result nobody checked.
-- **A scheduled release published just before a stop or a restart no longer
-  comes back failed.** Try again could never work for it, because its changes
-  were already published. Now it shows as published, or as not live yet with
-  Try again when it was still to be deployed.
-- **A stuck lock no longer blocks a site's scheduled releases or the
-  scheduler.** A lock file the app couldn't read made every change to that
-  site's releases wait for ever, and the server never started publishing due
-  releases. Now an old lock is taken over even when it can't be read, a wait
-  gives up after 30 seconds with a plain message, and the scheduler starts at
-  once.
-- **A list of scheduled releases that can't be opened stays where it is.** A
-  permission or disk problem set the whole list aside, and every scheduled
-  release of the site disappeared. Now the app says it couldn't open the list
-  and changes nothing.
-- **Try again after a failed deploy always deploys.** On a site that deploys
-  itself after each publish, or that no longer has a host, it said Published
-  without deploying. Now it deploys, or says why it can't.
-- **A slow save no longer loses a change to scheduled releases.** A save that
-  took more than 10 seconds could lose its lock to another save, and one of
-  the two changes was lost. A save now keeps its lock while it works. One
-  that loses it anyway saves nothing and says to try again.
+- The preview opens at a site's home page when the site is served under a
+  path, such as Next.js's `basePath` or Astro's `base`. Before, it opened at
+  `/`, where such a site has no page. Adapters say where the home page is
+  with a new optional `homeUrl`, and the Next.js, Nuxt, SvelteKit,
+  Docusaurus, Jekyll and Astro adapters fill it in. Leaving it out means
+  `/`, as before. Hugo and Eleventy sites served under a path aren't covered
+  yet.
+- An assistant service added by a plugin can no longer give a tool call an
+  id the conversation already has. Such a reply is refused, so a result
+  can't be matched to the wrong call. A tool name it makes up with other
+  characters, such as a dot, is stored with only letters, digits, dashes and
+  underscores, so the conversation can go on with another service.
+- Google's newer API keys, which start with “AQ.”, can be saved. Galley took
+  the dot for a mistake and refused them. They are also cut from error
+  details, like the older ones.
+- Putting an editor online on Fly.io no longer stops at the first step.
+  Galley sent the app's name twice, which Fly.io refuses with “name and
+  app_name params conflict”, so nothing was created.
+- Site home no longer offers to put a site online that already is. A site
+  counts as online when it publishes to a code host and its address is
+  known. The Online screen still offers it.
+- A folded section with no text of its own, such as a row of buttons, shows
+  the first text inside it instead of “Empty”.
 
 ## 0.5.3 — 2026-12-16
 

@@ -362,6 +362,7 @@ export interface MessageValues {
   "crcaqsxp": { file: MessageValue };
   "crim21e6": {};
   "cs6yn27x": {};
+  "csnrntv2": { product: MessageValue };
   "cttaiv37": { what: string; protocol: MessageValue };
   "ctzme9um": { what: string };
   "cu6u3yy4": { name: MessageValue };
@@ -1206,6 +1207,7 @@ export interface MessageValues {
   "jjl5b70q": {};
   "jkf6i6ak": { count: number; max: number; dynamicMax: number; fixRedirects: MessageValue };
   "jkgv3kkv": {};
+  "jl2o0276": { product: MessageValue; version: MessageValue; path: MessageValue };
   "jm4kuyql": { region: MessageValue };
   "jm6ogry3": {};
   "jmwodi8w": {};
@@ -1556,7 +1558,6 @@ export interface MessageValues {
   "mazdywbb": {};
   "mbgnnnnf": {};
   "mbhwut7v": { label: MessageValue; singular: MessageValue };
-  "mbk35bof": {};
   "mblmotgn": {};
   "mbqk0n16": { kind: string; text: MessageValue };
   "mbz69g4s": {};
