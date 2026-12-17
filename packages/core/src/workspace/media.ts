@@ -130,7 +130,18 @@ async function measure(absolute: string, size: number): Promise<{ width?: number
  * it. None when it sits in no root.
  */
 export function publicUrlsOf(media: MediaConfig, path: string): string[] {
-  throw new Error(`not implemented: ${media.dir} ${path}`);
+  const file = normalizeRepoPath(path);
+  const urls = new Set<string>();
+
+  for (const root of rootsOf(media)) {
+    const dir = normalizeRepoPath(root.dir);
+    const rest = dir === "" ? file : file.startsWith(`${dir}/`) ? file.slice(dir.length + 1) : "";
+
+    if (rest === "") continue;
+    urls.add(`${root.publicPath.endsWith("/") ? root.publicPath.slice(0, -1) : root.publicPath}/${rest}`);
+    urls.add(joinUrl(root.publicPath, rest));
+  }
+  return [...urls];
 }
 
 function rootsOf(media: MediaConfig): Array<{ dir: string; publicPath: string }> {

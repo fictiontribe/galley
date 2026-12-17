@@ -7,10 +7,20 @@
  * in Proof or held by a scheduled release, and the new media its text uses.
  * Everything else belongs to the site: data collection files, settings and
  * code, media changed in place or deleted, new media no pending post uses,
- * and files held by a release that aren't a post's own.
+ * and files held by a release that aren't a post's own. A held file says
+ * nothing about whether it is new, and its release puts it live anyway.
+ *
+ * Whether a post uses a new media file is plain text matching: its text must
+ * hold one of the file's addresses, or a path to it from the post's folder,
+ * as a whole reference. That reads every entry format alike, Markdown, MDX,
+ * JSON, YAML and TOML.
  */
-import type { ChangeSet, FileChange, HeldChange, SiteModel } from "../types";
-import type { EntryKey } from "./types";
+import { posix } from "node:path";
+import { formatForPath } from "../content/document/parse";
+import { collectionForPath } from "../content/entries/paths";
+import type { ChangeSet, FileChange, HeldChange, MediaConfig, SiteModel } from "../types";
+import { publicUrlsOf } from "../workspace/media";
+import { parseEntryKey, type EntryKey } from "./types";
 
 /** A post's own file: waiting in Proof, or held by a scheduled release until it goes live. */
 export type PendingFile = { kind: "waiting"; change: FileChange } | { kind: "held"; held: HeldChange };
@@ -31,11 +41,75 @@ export interface SitePending {
 
 export type SplitModel = Pick<SiteModel, "collections" | "templates" | "media">;
 
+/** Characters that carry a path on, so a reference next to one isn't a whole reference. A dot only does when more follows it. */
+const BEFORE = "(?<![A-Za-z0-9._~%/+-])";
+const AFTER = "(?![A-Za-z0-9_~%/+-]|\\.[A-Za-z0-9_~%/+-])";
+
+function entryOf(model: SplitModel, path: string): EntryKey | null {
+  return collectionForPath(model, path)?.kind === "entries" && formatForPath(path) !== null ? parseEntryKey(path) : null;
+}
+
+/** How a post may refer to a media file: by its addresses, or by a path from the post's folder, each as written and encoded. */
+function referencesTo(media: MediaConfig, post: EntryKey, path: string): string[] {
+  const relative = posix.relative(posix.dirname(post), path);
+  const written = relative.startsWith("../") ? [relative] : [relative, `./${relative}`];
+  const encoded = written.map((reference) => reference.split("/").map(encodeURIComponent).join("/"));
+
+  return [...new Set([...publicUrlsOf(media, path), ...written, ...encoded])];
+}
+
+function uses(text: string, references: readonly string[]): boolean {
+  return references.some((reference) => new RegExp(`${BEFORE}${reference.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}${AFTER}`).test(text));
+}
+
+function totalsOf(files: readonly FileChange[]): ChangeSet["totals"] {
+  return { files: files.length, additions: files.reduce((sum, file) => sum + file.additions, 0), deletions: files.reduce((sum, file) => sum + file.deletions, 0) };
+}
+
 /**
  * Splits the pending changes. `readText` gives a post's text as it is now, or
  * null when its file is gone; it is asked only while there is new media a
  * post might use.
  */
 export async function splitPending(changes: ChangeSet, model: SplitModel, readText: (path: string) => Promise<string | null>): Promise<SitePending> {
-  throw new Error(`not implemented: ${changes.files.length} ${model.collections.length} ${typeof readText}`);
+  const found: Array<{ entry: EntryKey; file: PendingFile }> = [];
+  const siteHeld: HeldChange[] = [];
+  const newMedia: FileChange[] = [];
+
+  for (const change of changes.files) {
+    const entry = entryOf(model, change.path);
+
+    if (entry !== null) found.push({ entry, file: { kind: "waiting", change } });
+    else if (change.status === "added" && change.kind === "media") newMedia.push(change);
+  }
+  for (const held of changes.held ?? []) {
+    const entry = entryOf(model, held.path);
+
+    if (entry !== null) found.push({ entry, file: { kind: "held", held } });
+    else siteHeld.push(held);
+  }
+  found.sort((a, b) => (a.entry < b.entry ? -1 : a.entry > b.entry ? 1 : 0));
+
+  const media = new Map<EntryKey, FileChange[]>();
+  const withPost = new Set<string>(found.map((post) => (post.file.kind === "waiting" ? post.file.change.path : post.file.held.path)));
+
+  if (newMedia.length > 0) {
+    const readable = found.filter((post) => post.file.kind === "held" || post.file.change.status !== "deleted");
+    const texts = await Promise.all(readable.map(async (post) => ({ entry: post.entry, text: await readText(post.entry) })));
+
+    for (const file of newMedia) {
+      const user = texts.find(({ entry, text }) => text !== null && uses(text, referencesTo(model.media, entry, file.path)));
+
+      if (user === undefined) continue;
+      media.set(user.entry, [...(media.get(user.entry) ?? []), file]);
+      withPost.add(file.path);
+    }
+  }
+
+  const files = changes.files.filter((change) => !withPost.has(change.path));
+  const site: ChangeSet = { ...changes, files, totals: totalsOf(files) };
+
+  if (siteHeld.length > 0) site.held = siteHeld;
+  else delete site.held;
+  return { posts: new Map(found.map(({ entry, file }) => [entry, { entry, file, media: media.get(entry) ?? [] }])), site };
 }
