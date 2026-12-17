@@ -32,6 +32,10 @@
  *   of its own, or it gets the set back when it left `_variants` out. When
  *   more than one section had the id at the start, nothing says which is
  *   which, so no set is carried back.
+ *   A known limit, where nothing is lost: a batch that drops a section's
+ *   versions with a set the batch doesn't count as on purpose, then removes
+ *   the section, then writes a new section with the old `_key` (by an insert
+ *   or a set) carries those versions onto the new section.
  * - A repeat of a `_key` the batch made in a list gets a fresh one.
  *
  * Nothing gets a `_key` it didn't have. A batch with a source edit (raw) is
