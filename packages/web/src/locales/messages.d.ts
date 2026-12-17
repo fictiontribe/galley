@@ -3973,6 +3973,7 @@ declare global {
       "qqxaxn2k": { note: MessageValue };
       "qr44r2zy": {};
       "qrlor94l": { count: number };
+      "qs3mdtqi": {};
       "qs3vgfhh": {};
       "qs6tyz9g": {};
       "qs7x1j58": { address: MessageValue };

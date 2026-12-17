@@ -7,7 +7,7 @@ import { message } from "@/lib/intl";
 import { useMeta } from "@/lib/stores/meta";
 import { notify } from "@/lib/stores/toasts";
 import { Badge, Button, Field, Input, ProofMark, Select, Toggle } from "@/ui";
-import { MANAGED_KEY_PLUGINS, secretLine, settingProblem } from "./words";
+import { secretLine, settingProblem } from "./words";
 import { applyPluginInfo } from "./usePlugins";
 
 interface SettingProps {
@@ -414,17 +414,21 @@ function SelectSetting({ plugin, setting, siteId }: SettingProps) {
   );
 }
 
-function ManagedKeySetting({ setting, disabled }: { setting: PluginSettingInfo; disabled: boolean }) {
+/** A key managed AI mode handles: never a box to paste one into, and never any of the deployment's key. */
+function ManagedKeySetting({ setting, managed, disabled }: { setting: PluginSettingInfo; managed: NonNullable<PluginSettingInfo["managed"]>; disabled: boolean }) {
   const intl = useIntl();
+  const off = disabled || managed === "not-offered";
   return (
     <div className="plg-setting">
       <div className="plg-setting__row">
         <div className="plg-setting__text">
           <span className="g-label">{setting.label}</span>
           <span className="plg-setting__status">
-            <ProofMark kind={disabled ? "stet" : "reg"} className={disabled ? "g-faint" : "app-secret__ok"} />
+            <ProofMark kind={off ? "stet" : "reg"} className={off ? "g-faint" : "app-secret__ok"} />
             <span>
-              {disabled
+              {managed === "not-offered"
+                ? /* i18n: In place of a plugin's key (OpenRouter, Gemini), when the AI that Galley Cloud provides doesn't offer that plugin's service. Glossary: Galley AI credits ("Galley" stays English). */ intl.formatMessage({ id: "qs3mdtqi", defaultMessage: "Not included with your Galley AI credits" })
+                : disabled
                 ? /* i18n: In place of the OpenRouter plugin's key, when the AI that Galley Cloud provides is switched off for this site. */ intl.formatMessage({ id: "t3y528c4", defaultMessage: "Switched off for this site" })
                 : /* i18n: In place of the OpenRouter plugin's key, when Galley Cloud provides the AI. Glossary: Galley AI credits ("Galley" stays English). */ intl.formatMessage({ id: "ceexh0xv", defaultMessage: "Included with your Galley AI credits" })}
             </span>
@@ -438,10 +442,9 @@ function ManagedKeySetting({ setting, disabled }: { setting: PluginSettingInfo; 
 /** Every setting a plugin declares, drawn from its own declaration. */
 export function PluginSettings({ plugin, siteId }: { plugin: PluginInfo; siteId?: string }) {
   const intl = useIntl();
-  const { managed, disabled: aiDisabled } = useManagedAi();
+  const { disabled: aiDisabled } = useManagedAi();
 
   if (plugin.settings.length === 0) return null;
-  const managedKeyPlugin = managed && MANAGED_KEY_PLUGINS.has(plugin.name);
 
   return (
     <div
@@ -451,8 +454,8 @@ export function PluginSettings({ plugin, siteId }: { plugin: PluginInfo; siteId?
       aria-label={intl.formatMessage({ id: "fyows41t", defaultMessage: "{plugin} settings" }, { plugin: plugin.displayName })}
     >
       {plugin.settings.map((setting) =>
-        managedKeyPlugin && setting.secret && setting.key === "apiKey" ? (
-          <ManagedKeySetting key={setting.key} setting={setting} disabled={aiDisabled} />
+        setting.managed ? (
+          <ManagedKeySetting key={setting.key} setting={setting} managed={setting.managed} disabled={aiDisabled} />
         ) : setting.source === "env" ? (
           <EnvSetting key={setting.key} setting={setting} />
         ) : setting.secret ? (

@@ -15844,6 +15844,10 @@
     "message": "{count, plural, other {リンク切れ # 件}}",
     "source": "953eba87"
   },
+  "qs3mdtqi": {
+    "message": "Galley AI クレジットには含まれません",
+    "source": "ed944ecb"
+  },
   "qs3vgfhh": {
     "message": "メールアドレス",
     "source": "2550d962"

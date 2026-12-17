@@ -15844,6 +15844,10 @@
     "message": "{count, plural, other {# 个失效}}",
     "source": "953eba87"
   },
+  "qs3mdtqi": {
+    "message": "不包含在你的 Galley AI 积分中",
+    "source": "ed944ecb"
+  },
   "qs3vgfhh": {
     "message": "邮箱",
     "source": "2550d962"

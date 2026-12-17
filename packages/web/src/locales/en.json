@@ -27784,6 +27784,13 @@
       "src/features/seo/IntelligencePanels.tsx"
     ]
   },
+  "qs3mdtqi": {
+    "message": "Not included with your Galley AI credits",
+    "description": "In place of a plugin's key (OpenRouter, Gemini), when the AI that Galley Cloud provides doesn't offer that plugin's service. Glossary: Galley AI credits (\"Galley\" stays English).",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
+    ]
+  },
   "qs3vgfhh": {
     "message": "E-mail",
     "description": "Field label in the dialog that changes someone's e-mail: their new e-mail.",

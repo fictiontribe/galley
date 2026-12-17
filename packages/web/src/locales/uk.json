@@ -15844,6 +15844,10 @@
     "message": "{count, plural, one {# бита} few {# биті} many {# битих} other {# битої}}",
     "source": "953eba87"
   },
+  "qs3mdtqi": {
+    "message": "Не входить до ваших кредитів ШІ Galley",
+    "source": "ed944ecb"
+  },
   "qs3vgfhh": {
     "message": "Електронна пошта",
     "source": "2550d962"

@@ -15844,6 +15844,10 @@
     "message": "{count, plural, one {Битых: #} few {Битых: #} many {Битых: #} other {Битых: #}}",
     "source": "953eba87"
   },
+  "qs3mdtqi": {
+    "message": "Не входит в ваши ИИ-кредиты Galley",
+    "source": "ed944ecb"
+  },
   "qs3vgfhh": {
     "message": "Эл. почта",
     "source": "2550d962"

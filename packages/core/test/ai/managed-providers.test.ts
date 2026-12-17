@@ -22,6 +22,7 @@ import {
 } from "../../src/plugins/index";
 import { DEPLOYMENT_KEY_REFUSED } from "../../src/ai/credits";
 import type { GalleyError } from "../../src/errors";
+import { say } from "../../src/messages/said";
 import type { ChatMessage, ServerEvent } from "../../src/types";
 import { createFakeSite } from "./helpers/fake-site";
 import { cleanEnv, recordingBus, registryOf, tempDir } from "./helpers/env";
@@ -278,9 +279,9 @@ describe("managed AI mode opt-in assistant providers", () => {
       message: managedMessage,
     });
     // Said in the person's language, not left in English.
-    await expect(h.settings.setSecret("google", STORED_GOOGLE_KEY)).rejects.toSatisfy((error: GalleyError) => error.says(DEPLOYMENT_KEY_REFUSED));
+    await expect(h.settings.setSecret("google", STORED_GOOGLE_KEY)).rejects.toSatisfy((error: GalleyError) => error.says(say(DEPLOYMENT_KEY_REFUSED)));
     await expect(h.plugins.saveSettings("galley-plugin-quill", { apiKey: STORED_QUILL_KEY })).rejects.toSatisfy((error: GalleyError) =>
-      error.says(DEPLOYMENT_KEY_REFUSED)
+      error.says(say(DEPLOYMENT_KEY_REFUSED))
     );
 
     // Non-AI deployment keys (such as hosting tokens) remain editable in managed AI mode.
