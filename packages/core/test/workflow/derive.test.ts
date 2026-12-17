@@ -91,12 +91,21 @@ const TABLE: Array<[string, PostFacts, PostView]> = [
     view(`${BLOG}/damp.md`, "Damp in a stone cottage", { state: "scheduled", flags: [{ kind: "changed_since_approval", releaseId: "rel-damp" }], dates: { goesLive: AT } }),
   ],
   [
-    "a post whose release failed is still scheduled, with the failure and its reason, and no time to go live",
+    "a post whose release failed to publish is still scheduled, with the failure and its reason, and no time to go live",
     facts(`${BLOG}/budget.md`, "Draughtproofing on a budget", {
-      pending: pending(`${BLOG}/budget.md`, waiting),
-      releases: [release("rel-budget", "failed", { failedStep: "deploy", error: "The host refused the deploy." })],
+      pending: pending(`${BLOG}/budget.md`, (path) => heldFile(path, "rel-budget")),
+      releases: [release("rel-budget", "failed", { failedStep: "publish", error: "The site's files couldn't be written." })],
     }),
-    view(`${BLOG}/budget.md`, "Draughtproofing on a budget", { state: "scheduled", flags: [{ kind: "failed", releaseId: "rel-budget", step: "deploy", reason: "The host refused the deploy." }] }),
+    view(`${BLOG}/budget.md`, "Draughtproofing on a budget", { state: "scheduled", flags: [{ kind: "failed", releaseId: "rel-budget", step: "publish", reason: "The site's files couldn't be written." }] }),
+  ],
+  [
+    "a post whose release published but failed to deploy is published, with the failure",
+    facts(`${BLOG}/floors.md`, "Suspended timber floors", {
+      head: { exists: true, draft: false },
+      liveSince: LIVE,
+      releases: [release("rel-floors", "failed", { failedStep: "deploy", error: "The host refused the deploy." })],
+    }),
+    view(`${BLOG}/floors.md`, "Suspended timber floors", { state: "published", live: true, flags: [{ kind: "failed", releaseId: "rel-floors", step: "deploy", reason: "The host refused the deploy." }], dates: { liveSince: LIVE } }),
   ],
   [
     "a live case study sent for review again is in review and still live",

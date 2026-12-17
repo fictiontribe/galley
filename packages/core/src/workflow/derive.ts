@@ -3,7 +3,7 @@
  * flags. It is worked out from facts every time, never stored, so git, the
  * scheduled releases and the workflow record can't disagree about it.
  */
-import type { ScheduledReleaseResponse, ScheduledReleaseState } from "../schedules/types";
+import type { ScheduledReleaseResponse } from "../schedules/types";
 import type { PostPending } from "./split";
 import type { Actor, EntryKey, IsoDate, IsoTime, ReviewTarget, TeamReview, WorkflowRecord } from "./types";
 
@@ -42,13 +42,18 @@ export interface PostView {
   dates: { liveSince?: IsoTime; goesLive?: string; sent?: IsoTime; neededBy?: IsoDate };
 }
 
-/** Whether a release in this state still holds the post's future: it goes live, is going live, or failed and waits for Try again. */
-function active(state: ScheduledReleaseState): boolean {
-  switch (state) {
+/**
+ * Whether the release still holds the post's future: it goes live, is going
+ * live, or failed to publish and waits for Try again. One that failed at its
+ * deploy has its commit in, so only the deploy is left.
+ */
+function active(release: ReleaseFact): boolean {
+  switch (release.state) {
     case "scheduled":
     case "publishing":
-    case "failed":
       return true;
+    case "failed":
+      return release.failedStep !== "deploy";
     case "published":
     case "cancelled":
       return false;
@@ -75,7 +80,7 @@ function fromReview(review: TeamReview | undefined, state: PostState): { flag?: 
  */
 export function derivePost(facts: PostFacts): PostView {
   const live = facts.head.exists && !facts.head.draft;
-  const releases = facts.releases.filter((release) => active(release.state));
+  const releases = facts.releases.filter(active);
   const review = facts.record?.review;
   const state: PostState = releases.length > 0 ? "scheduled" : review?.kind === "in_review" ? "in_review" : live ? "published" : "draft";
   const reviewed = fromReview(review, state);
@@ -85,7 +90,7 @@ export function derivePost(facts: PostFacts): PostView {
   if (reviewed.flag) flags.push(reviewed.flag);
   if (state === "published" && file?.kind === "waiting") flags.push({ kind: "unpublished_changes" });
   if (file?.kind === "held" && file.held.changed) flags.push({ kind: "changed_since_approval", releaseId: file.held.releaseId });
-  for (const release of releases) {
+  for (const release of facts.releases) {
     if (release.state === "failed") flags.push({ kind: "failed", releaseId: release.id, step: release.failedStep ?? "publish", ...(release.error ? { reason: release.error } : {}) });
   }
   const goesLive = releases
