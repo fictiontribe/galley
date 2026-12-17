@@ -81,7 +81,7 @@ const EARLIER_PUBLISH_MS = 15 * 60_000;
 /** What an earlier version names the temp file it saves a site's list through: `.<siteId>-<uuid>.tmp`. */
 const EARLIER_TEMP = /^\.(.+)-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.tmp$/;
 
-const entryOfRelease = z.object({ path: z.string(), version: z.string(), media: z.array(z.object({ path: z.string(), sha256: z.string() })) });
+const entryOfRelease = z.object({ path: z.string(), title: z.string(), version: z.string(), media: z.array(z.object({ path: z.string(), sha256: z.string() })) });
 const releaseFields = {
   id: z.string(),
   siteId: z.string(),

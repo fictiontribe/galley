@@ -80,7 +80,7 @@ describe("scheduling one post", () => {
     const version = await readEntryVersion(site, key(ROOF));
     const release = await schedules.createEntry(site, { entry: ROOF, expect: version.id, scheduledAt: LATER, timezone: "Europe/London" });
 
-    expect(release).toMatchObject({ state: "scheduled", message: "Publish “A new roof for an old barn”", entry: { path: ROOF, version: version.id, media: [{ path: IMAGE }] } });
+    expect(release).toMatchObject({ state: "scheduled", message: "Publish “A new roof for an old barn”", entry: { path: ROOF, title: "A new roof for an old barn", version: version.id, media: [{ path: IMAGE }] } });
     expect(release.files.map((file) => file.path)).toEqual([ROOF]);
     write(ROOF, post("Edited after it was scheduled."));
     const [ran] = await schedules.runDueForSite(site, new Date("2026-12-02T09:01:00.000Z"));
@@ -241,7 +241,7 @@ describe("scheduling a post with the new posts it links to", () => {
       scheduledAt: LATER,
     });
 
-    expect(release).toMatchObject({ message: "Publish “A new roof for an old barn”, “Ana Ruiz”", entry: { path: ROOF, media: [{ path: IMAGE }] }, together: [{ path: ANA, media: [] }] });
+    expect(release).toMatchObject({ message: "Publish “A new roof for an old barn”, “Ana Ruiz”", entry: { path: ROOF, title: "A new roof for an old barn", media: [{ path: IMAGE }] }, together: [{ path: ANA, title: "Ana Ruiz", media: [] }] });
     expect(release.files.map((file) => file.path)).toEqual([ROOF, ANA]);
     write(ROOF, byAna("Edited after it was scheduled."));
     // Read back from the saved list, as a process started later reads it.
