@@ -1,0 +1,192 @@
+import { describe, expect, it, vi } from "vitest";
+import type { ChangeSet, Collection, FileChange, HeldChange } from "../../src/types";
+import { publicUrlsOf } from "../../src/workspace/media";
+import { splitPending, type SitePending, type SplitModel } from "../../src/workflow/split";
+import { parseEntryKey } from "../../src/workflow/types";
+
+function collection(over: Partial<Collection> & Pick<Collection, "id" | "kind" | "path">): Collection {
+  return { label: over.id, singular: over.id, format: "markdown", body: true, url: null, fields: [], create: true, count: 0, source: "config", ...over };
+}
+
+const MODEL: SplitModel = {
+  collections: [
+    collection({ id: "blog", kind: "entries", path: "src/content/blog", pattern: "**/*.{md,mdx}", draftField: "draft" }),
+    collection({ id: "cases", kind: "entries", path: "src/content/cases", pattern: "**/*.md" }),
+    collection({ id: "nav", kind: "data", path: "src/data/nav.json", format: "json", body: false }),
+  ],
+  media: { dir: "public/images", publicPath: "/images", roots: [{ dir: "public/images", publicPath: "/images" }, { dir: "public", publicPath: "/" }] },
+};
+
+function kindOf(path: string): FileChange["kind"] {
+  if (/\.(png|jpe?g|webp|svg|pdf)$/.test(path)) return "media";
+  if (/\.(md|mdx)$/.test(path) || path.endsWith(".json")) return "content";
+  return "code";
+}
+
+function change(path: string, status: FileChange["status"] = "modified"): FileChange {
+  return { path, status, kind: kindOf(path), binary: kindOf(path) === "media", additions: 2, deletions: 1, summary: `Changed ${path}.` };
+}
+
+function held(path: string, releaseId = "rel-1", changed = false): HeldChange {
+  return { path, releaseId, scheduledAt: "2026-12-18T09:00:00.000Z", changed };
+}
+
+function changes(files: FileChange[], heldPaths: HeldChange[] = []): ChangeSet {
+  return {
+    branch: "main",
+    baseCommit: "c0ffee",
+    files,
+    totals: { files: files.length, additions: files.reduce((sum, file) => sum + file.additions, 0), deletions: files.reduce((sum, file) => sum + file.deletions, 0) },
+    ...(heldPaths.length > 0 ? { held: heldPaths } : {}),
+  };
+}
+
+function texts(entries: Record<string, string>) {
+  return vi.fn(async (path: string) => entries[path] ?? null);
+}
+
+const paths = (files: readonly FileChange[]) => files.map((file) => file.path);
+
+function postAt(split: SitePending, path: string) {
+  const key = parseEntryKey(path);
+
+  if (key === null) throw new Error("a fixture the parse function refuses");
+  return split.posts.get(key);
+}
+
+describe("the addresses a media file is served at", () => {
+  it("are one under each root it sits in, as written and encoded", () => {
+    expect(publicUrlsOf(MODEL.media, "public/images/my photo.png").sort()).toEqual(["/images/my photo.png", "/images/my%20photo.png"]);
+    expect(publicUrlsOf(MODEL.media, "public/logo.svg")).toEqual(["/logo.svg"]);
+    expect(publicUrlsOf(MODEL.media, "src/content/blog/trip/map.png")).toEqual([]);
+  });
+});
+
+describe("splitting pending work", () => {
+  it("gives a post its own waiting file and the site everything else, with its totals counted again", async () => {
+    const post = change("src/content/blog/loft.md");
+    const site = [change("src/data/nav.json"), change("src/components/Header.astro"), change("galley.config.json"), change("src/content/blog/notes.txt")];
+    const split = await splitPending(changes([post, ...site]), MODEL, texts({}));
+
+    expect([...split.posts.keys()]).toEqual(["src/content/blog/loft.md"]);
+    expect(postAt(split, post.path)).toEqual({ entry: post.path, file: { kind: "waiting", change: post }, media: [] });
+    expect(paths(split.site.files)).toEqual(paths(site));
+    expect(split.site.totals).toEqual({ files: 4, additions: 8, deletions: 4 });
+  });
+
+  it("keeps a held post file with its post, marked held, and other held files with the site", async () => {
+    const heldPost = held("src/content/cases/mill.md", "rel-2", true);
+    const heldImage = held("public/images/mill.png", "rel-2");
+    const split = await splitPending(changes([], [heldPost, heldImage]), MODEL, texts({ "src/content/cases/mill.md": "![](/images/mill.png)" }));
+
+    expect(postAt(split, heldPost.path)).toEqual({ entry: heldPost.path, file: { kind: "held", held: heldPost }, media: [] });
+    expect(split.site.held).toEqual([heldImage]);
+    expect(split.site.files).toEqual([]);
+  });
+
+  it("gives new media to the post whose text uses it, and media two posts use to the first in path order", async () => {
+    const cover = change("public/images/cover.png", "added");
+    const shared = change("public/images/shared.png", "added");
+    const split = await splitPending(
+      changes([change("src/content/blog/b.md"), change("src/content/blog/a.md"), cover, shared]),
+      MODEL,
+      texts({
+        "src/content/blog/a.md": "---\ntitle: A\n---\n![](/images/shared.png)\n",
+        "src/content/blog/b.md": "---\nimage: /images/cover.png\n---\n![](/images/shared.png)\n",
+      })
+    );
+
+    expect([...split.posts.keys()]).toEqual(["src/content/blog/a.md", "src/content/blog/b.md"]);
+    expect(postAt(split, "src/content/blog/a.md")?.media).toEqual([shared]);
+    expect(postAt(split, "src/content/blog/b.md")?.media).toEqual([cover]);
+    expect(split.site.files).toEqual([]);
+  });
+
+  it("leaves media changed in place, deleted or used by no post with the site", async () => {
+    const files = [change("public/images/old.png"), change("public/images/gone.png", "deleted"), change("public/images/unused.png", "added")];
+    const split = await splitPending(changes([change("src/content/blog/a.md"), ...files]), MODEL, texts({ "src/content/blog/a.md": "![](/images/old.png) ![](/images/gone.png)" }));
+
+    expect(postAt(split, "src/content/blog/a.md")?.media).toEqual([]);
+    expect(paths(split.site.files)).toEqual(paths(files));
+  });
+
+  it("matches whole references only, so an address that merely starts with the file's doesn't count", async () => {
+    const cover = change("public/images/cover.png", "added");
+    const split = await splitPending(
+      changes([change("src/content/blog/a.md"), cover]),
+      MODEL,
+      texts({ "src/content/blog/a.md": "![](/images/cover.png.bak) ![](/images/cover.pngx) [x](https://example.org/images/cover.png) ![](/old/images/cover.png)" })
+    );
+
+    expect(postAt(split, "src/content/blog/a.md")?.media).toEqual([]);
+    expect(paths(split.site.files)).toEqual([cover.path]);
+  });
+
+  it("matches a relative reference from the post's folder, a bare name in front matter and an encoded address", async () => {
+    const map = change("src/content/blog/trip/map.png", "added");
+    const hero = change("src/content/blog/trip/hero.jpg", "added");
+    const photo = change("public/images/my photo.png", "added");
+    const split = await splitPending(
+      changes([change("src/content/blog/trip/index.md"), map, hero, photo]),
+      MODEL,
+      texts({ "src/content/blog/trip/index.md": "---\nimage: hero.jpg\n---\n![Map](./map.png)\n<img src=\"/images/my%20photo.png\">\n" })
+    );
+
+    expect(paths(postAt(split, "src/content/blog/trip/index.md")?.media ?? [])).toEqual([map.path, hero.path, photo.path]);
+    expect(split.site.files).toEqual([]);
+  });
+
+  it("keeps a deleted post's file as its own, and reads no text when no new media is waiting", async () => {
+    const gone = change("src/content/blog/gone.md", "deleted");
+    const read = texts({});
+    const split = await splitPending(changes([gone, change("src/content/blog/a.md")]), MODEL, read);
+
+    expect(postAt(split, gone.path)).toEqual({ entry: gone.path, file: { kind: "waiting", change: gone }, media: [] });
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  it("carries over the branch, the base, the store uploads and both problems", async () => {
+    const set: ChangeSet = { ...changes([change("src/data/nav.json")]), storeUploadsProblem: "The bucket didn't answer.", heldProblem: "The releases couldn't be read." };
+    const split = await splitPending(set, MODEL, texts({}));
+
+    expect(split.site).toMatchObject({ branch: "main", baseCommit: "c0ffee", storeUploadsProblem: "The bucket didn't answer.", heldProblem: "The releases couldn't be read." });
+    expect(split.site.held).toBeUndefined();
+  });
+});
+
+describe("the split of generated change sets", () => {
+  it("puts every pending path in exactly one place", async () => {
+    let seed = 7;
+    const random = () => {
+      seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648;
+      return seed / 2_147_483_648;
+    };
+    const pick = <T>(items: readonly T[]): T => items[Math.floor(random() * items.length)] as T;
+    const pool = [
+      ...Array.from({ length: 6 }, (_, index) => `src/content/blog/post-${index}.md`),
+      "src/content/cases/mill.md",
+      "src/content/cases/barn.md",
+      "src/data/nav.json",
+      "src/components/Header.astro",
+      "galley.config.json",
+      ...Array.from({ length: 5 }, (_, index) => `public/images/pic-${index}.png`),
+      "src/content/blog/trip/map.png",
+    ];
+
+    for (let round = 0; round < 200; round += 1) {
+      const chosen = pool.filter(() => random() < 0.5);
+      const heldPaths = chosen.filter(() => random() < 0.25);
+      const files = chosen.filter((path) => !heldPaths.includes(path)).map((path) => change(path, pick(["added", "modified", "deleted"] as const)));
+      const text = Object.fromEntries(chosen.filter((path) => path.endsWith(".md")).map((path) => [path, pool.filter(() => random() < 0.3).map((target) => `![](/${target.replace(/^public\//, "")}) ![](./${target.split("/").pop()})`).join("\n")]));
+      const split = await splitPending(changes(files, heldPaths.map((path) => held(path))), MODEL, texts(text));
+      const placed = [
+        ...[...split.posts.values()].flatMap((post) => [post.file.kind === "waiting" ? post.file.change.path : post.file.held.path, ...paths(post.media)]),
+        ...paths(split.site.files),
+        ...(split.site.held ?? []).map((item) => item.path),
+      ];
+
+      expect(placed.sort()).toEqual([...chosen].sort());
+      expect(split.site.totals.files).toBe(split.site.files.length);
+    }
+  });
+});

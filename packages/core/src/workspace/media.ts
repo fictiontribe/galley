@@ -124,6 +124,15 @@ async function measure(absolute: string, size: number): Promise<{ width?: number
   return attempt(await readHead(absolute, size)) ?? {};
 }
 
+/**
+ * The addresses a repository file is served at: one under each media root it
+ * sits in, both as written and with each part encoded as `listMedia` writes
+ * it. None when it sits in no root.
+ */
+export function publicUrlsOf(media: MediaConfig, path: string): string[] {
+  throw new Error(`not implemented: ${media.dir} ${path}`);
+}
+
 function rootsOf(media: MediaConfig): Array<{ dir: string; publicPath: string }> {
   const roots = [...media.roots];
 
