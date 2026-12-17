@@ -9278,8 +9278,8 @@
     "source": "7e238085"
   },
   "jtqfnjtt": {
-    "message": "Sale del sitio cuando {publisher, select, you {publiques} other {un Editor o un Propietario publique}} la eliminación desde su propia página ({one}).",
-    "source": "ff125d06",
+    "message": "Sale del sitio cuando {publisher, select, you {publiques} other {un Editor o un Propietario publique}} la eliminación. Hasta entonces se abre en su propia página ({one}), donde también se puede descartar la eliminación.",
+    "source": "d2d61472",
     "draft": true
   },
   "jtqhecnb": {

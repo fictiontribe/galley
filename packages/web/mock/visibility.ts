@@ -220,7 +220,7 @@ export function createMockVisibility(mock: MockBackend) {
       const site = mock.site(params.siteId);
       const held = undo.get(body.undoId);
 
-      if (!held) throw new MockError("not-found", "Those fixes can't be undone from here any more. You can still discard them in Proof.");
+      if (!held) throw new MockError("not-found", "Those fixes can't be undone from here any more. You can still discard them from each page.");
       // As the engine does: a page changed again since the fix is left as it is, and named.
       const same = (a: Buffer | null, b: Buffer | null) => (a === null || b === null ? a === b : a.equals(b));
       const back = held.filter((item) => same(site.read(item.path), item.wrote) || same(site.read(item.path), item.raw));

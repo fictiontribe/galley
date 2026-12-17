@@ -313,6 +313,7 @@ declare global {
       "b9hyof6k": {};
       "ba3kap51": {};
       "ba6ssmiv": {};
+      "ba91rvaz": {};
       "baf9zj3p": {};
       "balb5ahc": {};
       "baqoqm3b": {};
@@ -622,6 +623,7 @@ declare global {
       "clmbwav7": {};
       "clperthj": {};
       "clrlsj7h": {};
+      "clwydot4": {};
       "clxihtoz": {};
       "clyyu77z": {};
       "cm0hugtk": {};
@@ -1343,6 +1345,7 @@ declare global {
       "fle5nfrx": { steps: MessageValue };
       "flgdaeta": {};
       "flpjs664": {};
+      "flqo1qj4": { state: string; count: number; kept: number };
       "flsjedbu": { name: MessageValue };
       "fltpmn5r": {};
       "flyc048v": {};
@@ -1521,6 +1524,7 @@ declare global {
       "geb0pjwh": {};
       "geg3cmrv": {};
       "gf0hs3g8": { name: MessageValue; count: number };
+      "gf1efp54": { state: string; title: MessageValue };
       "gf5i3x98": {};
       "gf6wstur": {};
       "gf9v4oh0": {};
@@ -2102,6 +2106,7 @@ declare global {
       "iqfdbxqh": {};
       "iqi7v3sf": {};
       "iqk2c80q": {};
+      "iqz579g9": {};
       "ir2xxvk7": { place: string; strong: MessageTag };
       "irc3z4i3": {};
       "irfkudwl": {};
@@ -2484,6 +2489,7 @@ declare global {
       "kdpr2vom": { label: MessageValue };
       "kdwsbegb": {};
       "kdz8ofdm": {};
+      "ke3t4w6y": {};
       "ke7myhyc": {};
       "kecqjmgp": {};
       "kejhgtvc": {};
@@ -4534,6 +4540,7 @@ declare global {
       "szkhq76a": {};
       "szmwpsd3": {};
       "szn562jw": { link: MessageTag };
+      "szowmxo3": {};
       "t02v12e1": {};
       "t03zwwy4": {};
       "t06ioc9t": {};
@@ -4921,6 +4928,7 @@ declare global {
       "ueribfbm": { address: MessageValue };
       "uf29y1ba": {};
       "uf2cqcvd": {};
+      "ufa5jyox": { title: MessageValue };
       "ufai0wh6": {};
       "uffdlf12": {};
       "ufkdz4wo": { code: MessageTag };
@@ -5124,6 +5132,7 @@ declare global {
       "vb0hv50w": {};
       "vb85pc3s": {};
       "vb9v23cw": {};
+      "vbbwr0kt": {};
       "vbcl81pk": {};
       "vbkhlcfo": {};
       "vbkjz7ul": {};
@@ -5398,6 +5407,7 @@ declare global {
       "wijj14tm": {};
       "wiqq1xjb": { count: number };
       "wiqvgxn0": {};
+      "wj0tfuy5": {};
       "wji68q1t": {};
       "wjix5ykx": {};
       "wjpjw8tf": { config: MessageValue; pluginsEntry: MessageValue };
@@ -6081,6 +6091,7 @@ declare global {
       "zhhkeu7c": {};
       "zi6ogkus": {};
       "zi79hpe9": {};
+      "zi9rts4d": { title: MessageValue };
       "zitpug7m": {};
       "ziufb2yw": {};
       "zj4sp8z2": {};

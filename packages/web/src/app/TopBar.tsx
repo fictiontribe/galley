@@ -11,6 +11,7 @@ import { useMay } from "@/lib/may";
 import { Badge, Breadcrumbs, Button, ConfirmDialog, Count, IconButton, keyName } from "@/ui";
 import { AccountMenu } from "@/features/accounts/AccountMenu";
 import { TopBarAdditions } from "@/additions/places";
+import { PostDiscardButton } from "@/features/workflow/PostDiscardButton";
 import { PostPublishButtons } from "@/features/workflow/PostPublishButtons";
 import { useChrome } from "./chrome";
 
@@ -114,6 +115,8 @@ export function SiteTopBar({ siteId }: { siteId: string }) {
   const entry = useChrome((s) => s.topBar.entry);
   const mayPublish = useMay()("POST /api/sites/:siteId/publish");
   const mayPublishPost = useMay()("POST /api/sites/:siteId/entries/publish");
+  // The same as Proof's Discard.
+  const mayDiscard = useMay()("POST /api/sites/:siteId/discard");
 
   const [publishMounted, setPublishMounted] = useState(false);
   useEffect(() => {
@@ -143,12 +146,11 @@ export function SiteTopBar({ siteId }: { siteId: string }) {
         </Button>
       )}
       {entry ? (
-        // A post's own screen: its Publish replaces the site-wide one, which is on every other screen.
-        mayPublishPost ? (
-          <PostPublishButtons siteId={siteId} path={entry.path} url={entry.url} />
-        ) : (
-          <span className="accounts-no-publish">{intl.formatMessage(NO_POST_PUBLISH)}</span>
-        )
+        // A post's own screen: its Discard changes… and Publish replace the site-wide ones, which are on every other screen.
+        <>
+          {mayDiscard ? <PostDiscardButton siteId={siteId} path={entry.path} /> : null}
+          {mayPublishPost ? <PostPublishButtons siteId={siteId} path={entry.path} url={entry.url} /> : <span className="accounts-no-publish">{intl.formatMessage(NO_POST_PUBLISH)}</span>}
+        </>
       ) : mayPublish ? (
         <Button
           variant="primary"

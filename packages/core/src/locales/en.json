@@ -152,7 +152,7 @@
     ]
   },
   "a2s0nyle": {
-    "message": "That can't be undone from here any more: what Undo kept was let go, because the site was closed or nothing used it for an hour. You can still discard the changes in Proof.",
+    "message": "That can't be undone from here any more: what Undo kept was let go, because the site was closed or nothing used it for an hour. You can still discard the changes, from each page or from Proof.",
     "files": [
       "src/workspace/checkpoint.ts"
     ]
@@ -10984,7 +10984,7 @@
     ]
   },
   "mojttnmn": {
-    "message": "That reply can't be undone from here any more — only the last {undoDepth} replies in a conversation can, and not after the app restarts. You can still discard its changes in Proof.",
+    "message": "That reply can't be undone from here any more. Only the last {undoDepth} replies in a conversation can, and not after the app restarts. You can still discard its changes, from each page or from Proof.",
     "files": [
       "src/ai/runtime.ts"
     ]
@@ -18365,7 +18365,7 @@
     ]
   },
   "vvouzut9": {
-    "message": "Those fixes can't be undone from here any more. You can still discard them in Proof.",
+    "message": "Those fixes can't be undone from here any more. You can still discard them from each page.",
     "files": [
       "src/seo/fixes.ts"
     ]

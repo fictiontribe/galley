@@ -689,7 +689,7 @@ export function createAgentRuntime(options: AgentRuntimeOptions): GalleyAgentRun
       if (!entry) {
         throw new GalleyError(
           "not-found",
-          say({ id: "mojttnmn", defaultMessage: "That reply can't be undone from here any more — only the last {undoDepth} replies in a conversation can, and not after the app restarts. You can still discard its changes in Proof." }, { undoDepth: UNDO_DEPTH }),
+          say({ id: "mojttnmn", defaultMessage: "That reply can't be undone from here any more. Only the last {undoDepth} replies in a conversation can, and not after the app restarts. You can still discard its changes, from each page or from Proof." }, { undoDepth: UNDO_DEPTH }),
           turnId
         );
       }

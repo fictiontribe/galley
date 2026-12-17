@@ -19,7 +19,9 @@ When it links to new posts that aren't live yet, such as an author you have just
 
 Forms publish from Proof, with the site's other files. A page that shows a new form can't go live before it: publish the form from Proof first. An edit to a form that is live already stays in Proof when a page that shows it goes live.
 
-A deleted page or post still opens on its own screen, from its collection, from site home or from Proof. It shows the page as it is live now, read-only, with its **Publish**: publishing takes it off the site.
+To throw away a page or post's work, press **Discard changes…** in its top bar. The window says what goes: a new page goes with the new images only it uses, an edited one goes back to its live version, and a deletion is undone. New images that other work uses stay. A page in a scheduled release is unscheduled first.
+
+A deleted page or post still opens on its own screen, from its collection, from site home or from Proof. It shows the page as it is live now, read-only, with its **Publish** and **Discard changes…**: publishing takes it off the site, and discarding brings it back.
 
 If the post changed while the window was open, or another release holds an image it uses, nothing goes live and the window says why. Only editors and owners publish: a contributor sees **Only editors publish posts.** where the buttons would be. [Schedule a publish](/docs/editing/scheduling/) covers **Schedule…**.
 

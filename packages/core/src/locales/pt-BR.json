@@ -52,8 +52,9 @@
     "source": "0c7c54a0"
   },
   "a2s0nyle": {
-    "message": "Isso não pode mais ser desfeito por aqui: o que o Desfazer guardava foi liberado, porque o site foi fechado ou ficou uma hora sem uso. Você ainda pode descartar as alterações na Revisão.",
-    "source": "901c56a9"
+    "message": "Isso não pode mais ser desfeito por aqui: o que o Desfazer guardava foi liberado, porque o site foi fechado ou ficou uma hora sem uso. Você ainda pode descartar as alterações em cada página ou na Revisão.",
+    "source": "024a7e8f",
+    "draft": true
   },
   "a2tpblke": {
     "message": "Essa senha não está correta. Confira e tente novamente.",
@@ -6333,8 +6334,9 @@
     "source": "5bf0ccc8"
   },
   "mojttnmn": {
-    "message": "Essa resposta não pode mais ser desfeita por aqui: só as últimas {undoDepth} respostas de uma conversa podem, e não depois que o app reinicia. Você ainda pode descartar as alterações dela na Revisão.",
-    "source": "453b97a9"
+    "message": "Essa resposta não pode mais ser desfeita por aqui: só as últimas {undoDepth} respostas de uma conversa podem, e não depois que o app reinicia. Você ainda pode descartar as alterações dela em cada página ou na Revisão.",
+    "source": "60f386aa",
+    "draft": true
   },
   "mokzxbwu": {
     "message": "{count, plural, one {Recriando # página com seções} other {Recriando # páginas com seções}}",
@@ -10602,8 +10604,9 @@
     "source": "45daf611"
   },
   "vvouzut9": {
-    "message": "Essas correções não podem mais ser desfeitas por aqui. Você ainda pode descartá-las na Revisão.",
-    "source": "132983e9"
+    "message": "Essas correções não podem mais ser desfeitas por aqui. Você ainda pode descartá-las em cada página.",
+    "source": "c9086f5f",
+    "draft": true
   },
   "vw0dog05": {
     "message": "Criando uma prévia em {name}…",

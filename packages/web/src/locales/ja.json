@@ -9278,8 +9278,8 @@
     "source": "7e238085"
   },
   "jtqfnjtt": {
-    "message": "{publisher, select, you {この{one}自身のページから削除を公開する} other {編集者またはオーナーがこの{one}自身のページから削除を公開する}}と、サイトから削除されます。",
-    "source": "ff125d06",
+    "message": "{publisher, select, you {削除を公開する} other {編集者またはオーナーが削除を公開する}}と、サイトから削除されます。それまでは、この{one}自身のページで開くことができ、そこで削除を破棄することもできます。",
+    "source": "d2d61472",
     "draft": true
   },
   "jtqhecnb": {

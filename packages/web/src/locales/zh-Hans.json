@@ -9278,8 +9278,8 @@
     "source": "7e238085"
   },
   "jtqfnjtt": {
-    "message": "{publisher, select, you {你} other {编辑者或所有者}}在该 {one} 自己的页面上发布这项删除后，它才会从站点上移除。",
-    "source": "ff125d06",
+    "message": "{publisher, select, you {你} other {编辑者或所有者}}发布这项删除后，它才会从站点上移除。在此之前，它仍可在该 {one} 自己的页面上打开，也可以在那里放弃这项删除。",
+    "source": "d2d61472",
     "draft": true
   },
   "jtqhecnb": {

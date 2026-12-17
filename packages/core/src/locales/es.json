@@ -52,8 +52,9 @@
     "source": "0c7c54a0"
   },
   "a2s0nyle": {
-    "message": "Eso ya no se puede deshacer desde aquí: lo que guardó Deshacer se liberó porque el sitio se cerró o nada lo usó durante una hora. Aún puedes descartar los cambios en Revisión.",
-    "source": "901c56a9"
+    "message": "Eso ya no se puede deshacer desde aquí: lo que guardó Deshacer se liberó porque el sitio se cerró o nada lo usó durante una hora. Aún puedes descartar los cambios desde cada página o desde Revisión.",
+    "source": "024a7e8f",
+    "draft": true
   },
   "a2tpblke": {
     "message": "Esa contraseña no es correcta. Verifícala e inténtalo de nuevo.",
@@ -6333,8 +6334,9 @@
     "source": "5bf0ccc8"
   },
   "mojttnmn": {
-    "message": "Esa respuesta ya no se puede deshacer desde aquí: solo se pueden deshacer las últimas {undoDepth} respuestas de una conversación, y no después de reiniciar la app. Aún puedes descartar sus cambios en Revisión.",
-    "source": "453b97a9"
+    "message": "Esa respuesta ya no se puede deshacer desde aquí: solo se pueden deshacer las últimas {undoDepth} respuestas de una conversación, y no después de reiniciar la app. Aún puedes descartar sus cambios desde cada página o desde Revisión.",
+    "source": "60f386aa",
+    "draft": true
   },
   "mokzxbwu": {
     "message": "{count, plural, one {Reconstruyendo # página con secciones} other {Reconstruyendo # páginas con secciones}}",
@@ -10602,8 +10604,9 @@
     "source": "45daf611"
   },
   "vvouzut9": {
-    "message": "Esas correcciones ya no se pueden deshacer desde aquí. Aún puedes descartarlas en Revisión.",
-    "source": "132983e9"
+    "message": "Esas correcciones ya no se pueden deshacer desde aquí. Aún puedes descartarlas desde cada página.",
+    "source": "c9086f5f",
+    "draft": true
   },
   "vw0dog05": {
     "message": "Creando una vista previa en {name}…",

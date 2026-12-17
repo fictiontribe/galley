@@ -9277,8 +9277,8 @@
     "source": "7e238085"
   },
   "jtqfnjtt": {
-    "message": "L’élément quittera le site dès {publisher, select, you {que vous publierez} other {qu’un rédacteur ou un propriétaire publiera}} la suppression, depuis sa propre page ({one}).",
-    "source": "ff125d06",
+    "message": "L’élément quittera le site dès {publisher, select, you {que vous publierez} other {qu’un rédacteur ou un propriétaire publiera}} la suppression. D’ici là, il s’ouvre sur sa propre page ({one}), où la suppression peut aussi être abandonnée.",
+    "source": "d2d61472",
     "draft": true
   },
   "jtqhecnb": {

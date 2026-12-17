@@ -52,8 +52,9 @@
     "source": "0c7c54a0"
   },
   "a2s0nyle": {
-    "message": "Cette action ne peut plus être annulée d’ici : ce qui permettait de l’annuler a été effacé, car le site a été fermé ou rien ne s’en est servi pendant une heure. Vous pouvez toujours abandonner les modifications dans Relecture.",
-    "source": "901c56a9"
+    "message": "Cette action ne peut plus être annulée d’ici : ce qui permettait de l’annuler a été effacé, car le site a été fermé ou rien ne s’en est servi pendant une heure. Vous pouvez toujours abandonner les modifications depuis chaque page ou depuis Relecture.",
+    "source": "024a7e8f",
+    "draft": true
   },
   "a2tpblke": {
     "message": "Ce mot de passe est incorrect. Vérifiez-le et réessayez.",
@@ -6331,8 +6332,9 @@
     "source": "5bf0ccc8"
   },
   "mojttnmn": {
-    "message": "Cette réponse ne peut plus être annulée d’ici : seules les {undoDepth} dernières réponses d’une discussion peuvent l’être, et pas après un redémarrage de l’application. Vous pouvez toujours abandonner ses modifications dans Relecture.",
-    "source": "453b97a9"
+    "message": "Cette réponse ne peut plus être annulée d’ici : seules les {undoDepth} dernières réponses d’une discussion peuvent l’être, et pas après un redémarrage de l’application. Vous pouvez toujours abandonner ses modifications depuis chaque page ou depuis Relecture.",
+    "source": "60f386aa",
+    "draft": true
   },
   "mokzxbwu": {
     "message": "{count, plural, one {Reconstruction de # page avec des sections} other {Reconstruction de # pages avec des sections}}",
@@ -10600,8 +10602,9 @@
     "source": "45daf611"
   },
   "vvouzut9": {
-    "message": "Ces corrections ne peuvent plus être annulées d’ici. Vous pouvez toujours les abandonner dans Relecture.",
-    "source": "132983e9"
+    "message": "Ces corrections ne peuvent plus être annulées d’ici. Vous pouvez toujours les abandonner depuis chaque page.",
+    "source": "c9086f5f",
+    "draft": true
   },
   "vw0dog05": {
     "message": "Création d’un aperçu chez {name}…",

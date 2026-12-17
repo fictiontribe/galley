@@ -2162,6 +2162,13 @@
       "src/features/hosting/RemoveEditorDialog.tsx"
     ]
   },
+  "ba91rvaz": {
+    "message": "Discard",
+    "description": "Confirm button of the dialog that discards a post's unpublished work.",
+    "files": [
+      "src/features/workflow/PostDiscardButton.tsx"
+    ]
+  },
   "baf9zj3p": {
     "message": "The old address starts with “/”, like /old-page/.",
     "description": "Redirects: under a redirect being edited, when the old address doesn't start with a slash. /old-page/ is a sample address.",
@@ -4323,6 +4330,13 @@
     "description": "Badge in Search & AI's AI answer citations: the answer named the site's brand. Keep it short.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "clwydot4": {
+    "message": "Nothing in this post waits to be published",
+    "description": "Tooltip of the disabled Discard changes button on a post's screen when nothing in the post waits to be published.",
+    "files": [
+      "src/features/workflow/PostDiscardButton.tsx"
     ]
   },
   "clxihtoz": {
@@ -9372,6 +9386,13 @@
       "src/screens/site-settings/ConnectionsSection.tsx"
     ]
   },
+  "flqo1qj4": {
+    "message": "{state, select, added {It isn’t live, so it goes{count, plural, =0 {.} =1 {, with the 1 new file only it uses.} other {, with the # new files only it uses.}}} deleted {The deletion is undone. It stays on the site as it is live now.} other {It goes back to its live version{count, plural, =0 {.} =1 {, and the 1 new file only it uses goes.} other {, and the # new files only it uses go.}}}}{kept, plural, =0 {} =1 { 1 new file it shares with other work stays.} other { # new files it shares with other work stay.}}",
+    "description": "Body of that dialog: what goes and what stays. {count} is how many new images or files only this post uses, which go with it; {kept} how many new ones it uses that another page, post or site file uses too, which stay.",
+    "files": [
+      "src/features/workflow/PostDiscardButton.tsx"
+    ]
+  },
   "flsjedbu": {
     "message": "Where to find these in {name}",
     "description": "Forms: a link under a destination's settings to the provider's help on where to find them. {name} is the provider, such as HubSpot.",
@@ -10617,6 +10638,13 @@
     "description": "Set the redirects on Cloudflare dialog, the plan: the redirect list already on Cloudflare. {name} is its name; {count} how many of its redirects don't change.",
     "files": [
       "src/features/redirects/CloudflareDialog.tsx"
+    ]
+  },
+  "gf1efp54": {
+    "message": "{state, select, added {Discard “{title}”?} deleted {Bring back “{title}”?} other {Discard the changes to “{title}”?}}",
+    "description": "Title of the dialog that discards a post's unpublished work. {state} is added (the post is new), deleted (it was deleted) or modified. {title} is the post's title.",
+    "files": [
+      "src/features/workflow/PostDiscardButton.tsx"
     ]
   },
   "gf5i3x98": {
@@ -14686,6 +14714,13 @@
       "src/features/install/setup/SiteStep.tsx"
     ]
   },
+  "iqz579g9": {
+    "message": "Bring it back",
+    "description": "Confirm button of the dialog that undoes a post's deletion.",
+    "files": [
+      "src/features/workflow/PostDiscardButton.tsx"
+    ]
+  },
   "ir2xxvk7": {
     "message": "{place, select, server {<strong>A plugin is code that runs inside this app</strong> with the same access the app has on this server — its files and its keys. Add only plugins you trust, as you would any program.} other {<strong>A plugin is code that runs inside this app</strong> with the same access the app has on this computer — its files and its keys. Add only plugins you trust, as you would any program.}}",
     "description": "About plugins, on the Plugins screen and in the Install a plugin dialog. <strong> is in bold. server: in a hosted editor (the app runs on a server); other: the app runs on this computer.",
@@ -16381,7 +16416,7 @@
     ]
   },
   "jtqfnjtt": {
-    "message": "It comes off the site when {publisher, select, you {you publish} other {an editor or owner publishes}} the deletion, from the {one}’s own page.",
+    "message": "It comes off the site when {publisher, select, you {you publish} other {an editor or owner publishes}} the deletion. Until then the {one} opens on its own page, where the deletion can also be discarded.",
     "description": "Body of the dialog that confirms deleting an entry. {publisher} is you when the person may publish, other when an editor or owner (roles) has to. {one} is what one entry is called, from the site's config, such as “post”.",
     "files": [
       "src/features/content/CollectionScreen.tsx"
@@ -17358,6 +17393,13 @@
     "description": "Inbox: button on an opened spam submission that moves it back to the inbox. Short.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "ke3t4w6y": {
+    "message": "Couldn’t discard",
+    "description": "Error heading in that dialog when discarding failed.",
+    "files": [
+      "src/features/workflow/PostDiscardButton.tsx"
     ]
   },
   "ke7myhyc": {
@@ -31712,6 +31754,13 @@
       "src/features/media/GeneratePanel.tsx"
     ]
   },
+  "szowmxo3": {
+    "message": "It is in a scheduled release. Unschedule it first, then discard its changes.",
+    "description": "Tooltip of the disabled Discard changes button on a post that is in a scheduled release. Unschedule is the button on Proof's list of scheduled releases.",
+    "files": [
+      "src/features/workflow/PostDiscardButton.tsx"
+    ]
+  },
   "t02v12e1": {
     "message": "Your edit is still in the form. Check that the app’s server is running, then try again.",
     "description": "Under “Couldn’t save your last edit”. Try again is the button below.",
@@ -34422,6 +34471,13 @@
       "src/features/forms/editor/FormBuilder.tsx"
     ]
   },
+  "ufa5jyox": {
+    "message": "“{title}” is back",
+    "description": "Toast after a post's deletion was undone. {title} is its title.",
+    "files": [
+      "src/features/workflow/PostDiscardButton.tsx"
+    ]
+  },
   "ufai0wh6": {
     "message": "In a backup",
     "description": "Column heading in What is stored where: whether a downloaded backup carries it. Short.",
@@ -35841,6 +35897,13 @@
     "description": "Label of the Translation memory tab's field for the translated text.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "vbbwr0kt": {
+    "message": "Discard changes…",
+    "description": "Top bar button on a post's screen that throws away that post's unpublished work, after a confirmation.",
+    "files": [
+      "src/features/workflow/PostDiscardButton.tsx"
     ]
   },
   "vbcl81pk": {
@@ -37759,6 +37822,13 @@
     "description": "Tooltip of the button that folds the Arrange panel away.",
     "files": [
       "src/features/builder/ArrangePanel.tsx"
+    ]
+  },
+  "wj0tfuy5": {
+    "message": "Discarding…",
+    "description": "That dialog's confirm button while the work is being discarded.",
+    "files": [
+      "src/features/workflow/PostDiscardButton.tsx"
     ]
   },
   "wji68q1t": {
@@ -42540,6 +42610,13 @@
     "description": "Button on the Brand screen that stops reading the brand.",
     "files": [
       "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "zi9rts4d": {
+    "message": "Discarded the changes to “{title}”",
+    "description": "Toast after a post's unpublished work was discarded. {title} is its title.",
+    "files": [
+      "src/features/workflow/PostDiscardButton.tsx"
     ]
   },
   "zitpug7m": {

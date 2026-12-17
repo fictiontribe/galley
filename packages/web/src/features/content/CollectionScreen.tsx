@@ -345,7 +345,7 @@ function CollectionList({ siteId, collection }: { siteId: string; collection: Co
         body={intl.formatMessage(
           /* i18n: Body of the dialog that confirms deleting an entry. {publisher} is
              you when the person may publish, other when an editor or owner (roles) has to. {one} is what one entry is called, from the site's config, such as “post”. */
-          { id: "jtqfnjtt", defaultMessage: "It comes off the site when {publisher, select, you {you publish} other {an editor or owner publishes}} the deletion, from the {one}’s own page." },
+          { id: "jtqfnjtt", defaultMessage: "It comes off the site when {publisher, select, you {you publish} other {an editor or owner publishes}} the deletion. Until then the {one} opens on its own page, where the deletion can also be discarded." },
           { publisher, one: collection.singular },
         )}
         // i18n: Confirm button of the dialog that deletes an entry. {one} is what one entry is called, from the site's config, such as “post”. Short.

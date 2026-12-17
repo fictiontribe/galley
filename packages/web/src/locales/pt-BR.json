@@ -9278,8 +9278,8 @@
     "source": "7e238085"
   },
   "jtqfnjtt": {
-    "message": "Ele sai do site quando {publisher, select, you {você publicar} other {um Editor ou Proprietário publicar}} a exclusão, na própria página do item ({one}).",
-    "source": "ff125d06",
+    "message": "Ele sai do site quando {publisher, select, you {você publicar} other {um Editor ou Proprietário publicar}} a exclusão. Até lá, ele abre na própria página do item ({one}), onde a exclusão também pode ser descartada.",
+    "source": "d2d61472",
     "draft": true
   },
   "jtqhecnb": {
