@@ -5,6 +5,27 @@ All notable changes to Galley, newest first. Versions follow
 may change the configuration file, the HTTP API or the adapter API, and the
 entry says how.
 
+## Unreleased
+
+### Added
+
+- Sections can carry two reserved keys. `_key` is a stable id that Galley
+  keeps when a section is moved or rewritten, and a copy of a section gets its
+  own. `_variants` holds other versions of a section that a host can choose
+  between, and an edit that would drop them is refused. Search, translation,
+  the SEO checks and Proof leave both out of a page's content, though the SEO
+  checks still look at the images and links in a section's other versions. A
+  page where two sections of one list share a `_key`, or where a section has
+  `_variants` and no `_key`, is flagged. A translated page keeps its own
+  `_variants`, and a new translation starts without any.
+
+### Fixed
+
+- **A translation a page partly refused no longer counts as done.** When a
+  page refused part of a translation, Galley wrote the rest and marked the page
+  current. Now nothing on the page changes, the translation fails with a
+  sentence that says why, and the page stays out of date.
+
 ## 0.5.4 — 2026-12-17
 
 **A scheduled release now goes live as it was scheduled, and an edit made

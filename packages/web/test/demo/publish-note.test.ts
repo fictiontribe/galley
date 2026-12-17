@@ -55,4 +55,12 @@ describe("the stand-in's words match the engine's", () => {
     expect(planList([hero, text], [hero, { ...text, text: "B2" }])).toEqual({ pairs: [{ from: 0, to: 0, exact: true, moved: false }, { from: 1, to: 1, exact: false, moved: false }], removed: [], added: [] });
     expect(planList([hero, text], [hero])).toMatchObject({ removed: [1], added: [] });
   });
+
+  it("pairs sections by _key first, and never pairs two different _keys", () => {
+    const one = { type: "card", _key: "kaaaaaaa", heading: "Plans", text: "One" };
+    const two = { type: "card", _key: "kbbbbbbb", heading: "Plans", text: "Two" };
+
+    expect(planList([one, two], [{ ...two, text: "Two, edited" }, { ...one, text: "One, edited" }]).pairs.map((pair) => [pair.from, pair.to])).toEqual([[0, 1], [1, 0]]);
+    expect(planList([one], [{ ...one, _key: "kzzzzzzz", text: "One, edited" }])).toMatchObject({ pairs: [], removed: [0], added: [0] });
+  });
 });

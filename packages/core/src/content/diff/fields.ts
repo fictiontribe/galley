@@ -5,6 +5,7 @@
  * inserting a section reads as one added section, dragging one reads as one
  * move, and two different sections are never compared field by field.
  */
+import { SECTION_KEY } from "../../sections";
 import type { Collection, Field, FieldChange, FieldPath, FieldPlaceStep, JsonValue } from "../../types";
 import { DISCRIMINATORS } from "../schema/infer";
 import { deepEqual, isObject } from "../util/json";
@@ -129,6 +130,8 @@ function diffObject(ctx: Context, fields: Field[] | undefined, path: FieldPath, 
 
   for (const key of keys) {
     if (!Object.hasOwn(before, key) && !Object.hasOwn(after, key)) continue;
+    // A section's first `_key` is written by Galley when it needs one, not by the person.
+    if (key === SECTION_KEY && !Object.hasOwn(before, key)) continue;
     const field = fieldFor(fields, key);
 
     diffValue(ctx, field, undefined, [...path, key], [...trail, fieldStep(field, key)], before[key], after[key]);
