@@ -1,0 +1,13 @@
+---
+// A section with a template of its own, so a version of it holds a
+// template inside a template.
+import Section from "./Section.astro";
+
+const { heading, block } = Astro.props;
+---
+
+<Section type="box" block={block}>
+  <h2>{heading}</h2>
+  <template><p>Inside the box's own template.</p></template>
+  <p>After the box's template: {heading}.</p>
+</Section>

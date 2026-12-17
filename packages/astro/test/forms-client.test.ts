@@ -231,6 +231,21 @@ describe("sending and after-submit actions", () => {
     page.type("email", "kim@example.com");
   };
 
+  it("starts each form once, and keeps this landing's time, when a second script starts the forms again", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(Date.now() + 60_000);
+    const page = mount(contact());
+    const remembered = localStorage.getItem("galley:attribution");
+
+    vi.setSystemTime(Date.now() + 60_000);
+    initForms();
+    expect(remembered).toContain('"utm_source":"search"');
+    expect(localStorage.getItem("galley:attribution")).toBe(remembered);
+    fill(page);
+    await page.submit();
+    expect(requests).toHaveLength(1);
+  });
+
   it("sends to the capture endpoint, then shows the thank-you with the answers as plain text and moves focus to it", async () => {
     const page = mount(contact());
     const events: string[] = [];

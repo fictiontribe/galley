@@ -5,11 +5,13 @@
 //
 //   packages/core/src/kit.ts          → src/kit.d.ts        (types)
 //   packages/core/src/kit-catalog.ts  → src/catalog-data.js (data)
+//   packages/core/src/personalization/{markup,merge}.ts → src/personalization.js (code)
 //
-// Run it after either core file changes:  node scripts/sync-contract.mjs
+// Run it after any of these core files change:  node scripts/sync-contract.mjs
 // `test/contract.test.ts` fails when the mirrors are stale.
 // @ts-check
 import { readFileSync, writeFileSync } from "node:fs";
+import * as nodeModule from "node:module";
 import { fileURLToPath } from "node:url";
 
 const here = (/** @type {string} */ path) => fileURLToPath(new URL(path, import.meta.url));
@@ -45,11 +47,35 @@ export function mirrorCatalog(source) {
     .replace("export const SCRIPT_INTEGRATIONS = ", "/** @type {ScriptIntegrationInfo[]} */\nexport const SCRIPT_INTEGRATIONS = ")}`;
 }
 
+/**
+ * markup.ts then merge.ts with their types stripped: the kit's copy of the
+ * section version names and merge. Strip mode keeps the doc comments where
+ * they were; the cleanup only tidies the blanks the types leave.
+ *
+ * @param {string} markup
+ * @param {string} merge
+ */
+export function mirrorPersonalization(markup, merge) {
+  const strip = nodeModule.stripTypeScriptTypes;
+
+  if (typeof strip !== "function") throw new Error("Generating src/personalization.js needs Node 22.13 or later, for stripTypeScriptTypes.");
+  const body = `${strip(markup)}\n${strip(merge)}`
+    .replace(/[ \t]+$/gm, "")
+    // Spaces a stripped type left before `)` or `,`, never a line's indentation.
+    .replace(/(?<=\S) +(?=[),])/g, "")
+    .replace(/\) +\{/g, ") {")
+    .replace(/\n{3,}/g, "\n\n");
+
+  if (/^\s*import\b/m.test(body)) throw new Error("personalization/markup.ts or merge.ts imports a value; the kit's copy must import nothing.");
+  return `// @ts-nocheck\n// ${NOTE}personalization/markup.ts and merge.ts. Do not edit by hand.\n${body}`;
+}
+
 /** @returns {Record<string, string>} */
 export function mirrors() {
   return {
     "kit.d.ts": mirrorKit(readFileSync(`${CORE}kit.ts`, "utf8")),
     "catalog-data.js": mirrorCatalog(readFileSync(`${CORE}kit-catalog.ts`, "utf8")),
+    "personalization.js": mirrorPersonalization(readFileSync(`${CORE}personalization/markup.ts`, "utf8"), readFileSync(`${CORE}personalization/merge.ts`, "utf8")),
   };
 }
 

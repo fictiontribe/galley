@@ -1,7 +1,8 @@
-// The kit implements the contract in packages/core/src/kit.ts. Three things
+// The kit implements the contract in packages/core/src/kit.ts. Four things
 // must never drift from it: the package's mirror of the types (src/kit.d.ts),
-// the zod schemas sites validate their files with (src/schema.js), and the
-// catalogue data the app lists (src/catalog-data.js). The type assertions run
+// the zod schemas sites validate their files with (src/schema.js), the
+// catalogue data the app lists (src/catalog-data.js), and the merge of a
+// section's versions (src/personalization.js). The type assertions run
 // under `tsc` (pnpm typecheck); the rest under vitest.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -11,10 +12,13 @@ import { FORM_PROVIDERS as CORE_PROVIDERS, SCRIPT_INTEGRATIONS as CORE_INTEGRATI
 import type * as Mirror from "../src/kit";
 import { FORM_PROVIDERS, SCRIPT_INTEGRATIONS } from "../src/catalog-data.js";
 import { formProviders, scriptIntegrations } from "../src/catalog.js";
-import { consentSettingsSchema, formActionSchema, formDestinationSchema, formFieldSchema, formSchema, scriptEntrySchema, scriptsSchema } from "../src/schema.js";
+import { consentSettingsSchema, formActionSchema, formDestinationSchema, formFieldSchema, formSchema, scriptEntrySchema, scriptsSchema, sectionVariantSchema } from "../src/schema.js";
 import { BUILDERS } from "../src/scripts/snippets.js";
 import { FREE_EMAIL_DOMAINS } from "../src/forms/free-email-domains.js";
 import { FREE_MAILBOXES } from "../../core/src/forms/validate";
+import * as coreMarkup from "../../core/src/personalization/markup";
+import { mergeVariant as coreMergeVariant } from "../../core/src/personalization/merge";
+import * as personalization from "../src/personalization.js";
 import { mirrors } from "../scripts/sync-contract.mjs";
 
 // ── Type-level: mutually assignable, and the same keys at every level ────
@@ -64,9 +68,11 @@ assert<Same<Consent, Mirror.ConsentSettings>>();
 assert<Keys<Consent, Mirror.ConsentSettings>>();
 assert<Keys<Consent["banner"], Mirror.ConsentSettings["banner"]>>();
 assert<Keys<NonNullable<Consent["banner"]>["categories"], NonNullable<Mirror.ConsentSettings["banner"]>["categories"]>>();
+assert<Same<z.infer<typeof sectionVariantSchema>, Mirror.SectionVariant>>();
+assert<Keys<z.infer<typeof sectionVariantSchema>, Mirror.SectionVariant>>();
 
 describe("the contract mirror", () => {
-  it("src/kit.d.ts and src/catalog-data.js are what scripts/sync-contract.mjs writes today", () => {
+  it("src/kit.d.ts, src/catalog-data.js and src/personalization.js are what scripts/sync-contract.mjs writes today", () => {
     const expected = mirrors();
 
     for (const [name, text] of Object.entries(expected)) {
@@ -80,6 +86,23 @@ describe("the contract mirror", () => {
     expect(formProviders).toBe(FORM_PROVIDERS);
     expect(scriptIntegrations).toBe(SCRIPT_INTEGRATIONS);
     expect(JSON.parse(JSON.stringify(scriptIntegrations))).toEqual(scriptIntegrations);
+  });
+
+  it("src/personalization.js merges a section's versions and names their markup as core does", () => {
+    const section = { type: "hero", id: "top", _key: "k1", heading: "Hi", cta: { label: "Go", href: "/a", style: { tone: "warm" } }, items: [1, 2, 3], _variants: [] };
+    const versions: Mirror.SectionVariant[] = [
+      { audience: "deep", writtenAgainst: "h", fields: { cta: { label: "Start", style: { size: "lg" } } } },
+      { audience: "replace", writtenAgainst: "h", fields: { items: [9], heading: null } },
+      { audience: "ignored", writtenAgainst: "h", fields: { type: "quote", id: "other", _key: "k2", _variants: [], kind: "x" } },
+      { audience: "proto", writtenAgainst: "h", fields: JSON.parse('{"__proto__": {"polluted": true}}') },
+      { audience: "hidden", writtenAgainst: "h", hidden: true },
+    ];
+
+    for (const version of versions) {
+      expect(JSON.stringify(personalization.mergeVariant(section, version)), version.audience).toBe(JSON.stringify(coreMergeVariant(section, version)));
+      expect(JSON.stringify(personalization.mergeVariant(section, version, "kind")), version.audience).toBe(JSON.stringify(coreMergeVariant(section, version, "kind")));
+    }
+    expect(Object.fromEntries(Object.entries(personalization).filter(([, value]) => typeof value !== "function"))).toEqual({ ...coreMarkup });
   });
 
   it("the server refuses exactly the free mailboxes the page refuses (this package's list is the source)", () => {

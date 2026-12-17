@@ -1,0 +1,14 @@
+---
+// The forms script on its own. <Variants> writes it after a section's other
+// versions when the section or one of its versions holds a form (its data
+// names one, or the loop passes `forms`), so the script stays on the page
+// whichever version a host picks, or when it takes the section out. <Form>'s
+// own script loads the same module: the module runs once, and initForms
+// starts each form once.
+---
+
+<script>
+  import { initForms } from "../client/forms.js";
+
+  initForms();
+</script>

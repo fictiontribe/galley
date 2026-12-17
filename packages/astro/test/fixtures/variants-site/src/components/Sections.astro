@@ -1,0 +1,23 @@
+---
+// The section loop the docs describe: each section rendered through
+// <Variants>, which adds its versions when it has some.
+import Hero from "./Hero.astro";
+import Box from "./Box.astro";
+import FormSection from "./FormSection.astro";
+import Group from "./Group.astro";
+import SignUp from "./SignUp.astro";
+import SlotForm from "./SlotForm.astro";
+import { Variants } from "../galley/components/variants.js";
+
+const components: Record<string, (props: any) => any> = { hero: Hero, box: Box, form: FormSection, newsletter: FormSection, signup: SignUp, slotform: SlotForm, group: Group };
+const { sections } = Astro.props as { sections: Array<Record<string, any>> };
+---
+
+{
+  sections.map((section, index) => {
+    const Component = components[section.type]!;
+    const block = { key: `sections.${index}`, type: section.type, section: section._key };
+
+    return <Variants section={section} component={Component} forms={section.type === "signup"} block={block} />;
+  })
+}

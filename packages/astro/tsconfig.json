@@ -17,6 +17,7 @@
     "test"
   ],
   "exclude": [
-    "test/e2e"
+    "test/e2e",
+    "test/fixtures/variants-site"
   ]
 }

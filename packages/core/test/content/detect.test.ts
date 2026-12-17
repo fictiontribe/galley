@@ -350,6 +350,24 @@ describe("analyzeAstroConfig (static, never executed)", () => {
     expect(field("title").min).toBeUndefined();
   });
 
+  it("reads a blocks list wrapped in the kit's personalized() as the list it wraps, and any other personalized() as written", () => {
+    const config = (imports: string, sections: string) => `
+      import { defineCollection, z } from "astro:content";
+      ${imports}
+      const hero = z.object({ type: z.literal("hero"), heading: z.string(), image: z.string().url().optional() });
+      const cta = z.object({ type: z.literal("cta"), label: z.string(), href: z.string() });
+      const pages = defineCollection({ schema: z.object({ title: z.string(), sections: ${sections} }) });
+      export const collections = { pages };
+    `;
+    const fields = (source: string) => analyzeAstroConfig(source).collections[0]!.fields;
+    const plain = fields(config("", `z.array(z.discriminatedUnion("type", [hero, cta]))`));
+
+    expect(plain?.[1]).toMatchObject({ key: "sections", type: "blocks", discriminator: "type" });
+    expect(fields(config(`import { personalized } from "@galleycms/astro/schema";`, `z.array(personalized(z.discriminatedUnion("type", [hero, cta])))`))).toEqual(plain);
+    expect(fields(config(`import { personalized as versioned } from "./galley/schema.js";`, `z.array(versioned(z.discriminatedUnion("type", [hero, cta]), "type"))`))).toEqual(plain);
+    expect(fields(config(`import { personalized } from "./lib/schema.js";`, `z.array(personalized(z.discriminatedUnion("type", [hero, cta])))`))?.[1]).toMatchObject({ key: "sections", type: "list" });
+  });
+
   it("returns no collections (and a note) for configs it cannot read", () => {
     expect(analyzeAstroConfig("this is not javascript {{{ ").collections).toEqual([]);
     expect(analyzeAstroConfig("export default {}").notes[0]).toMatch(/does not export `collections`/);

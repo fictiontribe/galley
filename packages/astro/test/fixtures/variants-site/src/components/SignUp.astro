@@ -1,0 +1,13 @@
+---
+// Draws a form that its data doesn't name, so the loop tells <Variants> with
+// `forms`.
+import Section from "./Section.astro";
+import { Form } from "../galley/components/index.js";
+
+const { heading, block } = Astro.props;
+---
+
+<Section type="signup" block={block}>
+  <h2>{heading}</h2>
+  <Form id="contact" />
+</Section>

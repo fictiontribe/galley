@@ -1,4 +1,6 @@
-import { existsSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import galley, { APP_ID, DEFAULT_URL, INTEGRATION_NAME, PRODUCT_NAME, TOOLBAR_ENTRYPOINT, resolveGalleyUrl } from "../src/index.js";
@@ -34,10 +36,10 @@ describe("galley()", () => {
     expect(existsSync(TOOLBAR_ENTRYPOINT)).toBe(true);
   });
 
-  it("with visibility off, uses no hook that touches a build: no scripts, routes, middleware or Vite build config", () => {
+  it("with visibility off, adds no scripts, routes, middleware or Vite build config, and its build step writes nothing for a site without section versions", async () => {
     const used = Object.keys(galley({ visibility: false }).hooks).sort();
 
-    expect(used).toEqual(["astro:config:done", "astro:config:setup", "astro:server:setup"]);
+    expect(used).toEqual(["astro:build:done", "astro:config:done", "astro:config:setup", "astro:server:setup"]);
     const calls: string[] = [];
     const record = (name: string) => () => calls.push(name);
 
@@ -50,6 +52,24 @@ describe("galley()", () => {
       updateConfig: record("updateConfig"),
     });
     expect(calls).toEqual([]);
+
+    // A built site without section versions: the build step leaves it as it was.
+    const dir = mkdtempSync(join(tmpdir(), "galley-integration-"));
+    const page = '<!doctype html><html><head><title>t</title></head><body><section data-galley-section="hero"><h2>Hi</h2></section></body></html>';
+    const integration = hooks(galley({ visibility: false }));
+    const logger = { info: vi.fn(), warn: vi.fn() };
+
+    try {
+      writeFileSync(join(dir, "index.html"), page);
+      await integration["astro:config:done"]!({ config: { root: pathToFileURL(`${dir}/`), base: "/" } });
+      await integration["astro:build:done"]!({ dir: pathToFileURL(`${dir}/`), logger });
+      expect(readdirSync(dir)).toEqual(["index.html"]);
+      expect(readFileSync(join(dir, "index.html"), "utf8")).toBe(page);
+      expect(existsSync(join(dir, "_galley"))).toBe(false);
+      expect([...logger.info.mock.calls, ...logger.warn.mock.calls]).toEqual([]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it("with visibility on (the default), adds only a build-done step, a dev-server answer and a look at the site's routes: no routes, scripts or middleware of its own", () => {

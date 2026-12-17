@@ -23,6 +23,11 @@ content files into working site features:
   JSON-LD where the page's own facts allow it, and `robots.txt` (with a
   per-crawler AI policy) and `sitemap.xml` when the site has none of its own.
   No JavaScript; the same addresses answer in `astro dev`.
+- **Other versions of a section**: a section's `_key` and `_variants`, with
+  each section rendered through `<Variants />` in the loop: each version is
+  built with the section's own component into an inert template next to it,
+  and the build lists them in `_galley/variants.json` for a host to choose
+  between.
 - **Dev Toolbar app** — in `astro dev`, says whether Galley is running and
   opens the current page in it.
 
@@ -91,9 +96,9 @@ import { Form } from "@galleycms/astro/components";
 | `<link rel="alternate" type="text/markdown">` and JSON-LD in `<head>` | added to each page as served | added to each built page |
 | `robots.txt`, `sitemap.xml` (only when the site has none) | answered on request | written after the build |
 
-With no forms, no scripts file, `mailto: false` and `visibility: false`, the
-build output is byte-identical with and without the integration (tested on
-the starter in `test/astro.test.ts`).
+With no forms, no scripts file, no section versions, `mailto: false` and
+`visibility: false`, the build output is byte-identical with and without the
+integration (tested on the starter in `test/astro.test.ts`).
 
 ## Exports
 
@@ -101,11 +106,12 @@ the starter in `test/astro.test.ts`).
 | --- | --- |
 | `@galleycms/astro` | the integration, `galley(options)` |
 | `@galleycms/astro/components` | `Form`, `Scripts`, `ConsentBanner` |
-| `@galleycms/astro/schema` | `formSchema`, `scriptsSchema` (zod, from `astro/zod`) |
+| `@galleycms/astro/variants` | `Variants`, in a module of its own so a site without versions builds the forms code as one module |
+| `@galleycms/astro/schema` | `formSchema`, `scriptsSchema`, `personalized`, `personalizable` (zod, from `astro/zod`) |
 | `@galleycms/astro/catalog` | `scriptIntegrations`, `formProviders`, `aiCrawlers` (each AI crawler's token, what it is for — training, search, fetching for a person — and what blocking it does) — JSON-able, for an app to list |
 | `@galleycms/astro/client` | `registerFormProvider(id, submitter)`, `initForms()` |
 | `@galleycms/astro/kit` | the contract's types (`FormDefinition`, `ScriptsConfig`, …) |
-| `@galleycms/astro/forms.css` | the form CSS, for sites that bundle it themselves (`<Form unstyled />`) |
+| `@galleycms/astro/forms.css` | the form CSS, which `<Form>` writes before each styled form; its rules skip `<Form unstyled />` |
 
 ## Size
 
@@ -113,7 +119,7 @@ the starter in `test/astro.test.ts`).
 | --- | --- | --- |
 | Forms runtime (one module for all forms on a page) | 13.7 KB | 5.7 KB |
 | Each provider, loaded only when a form uses it | 0.6–2.6 KB | 0.4–1.3 KB |
-| Form CSS (inline, once per page with a form) | 5.9 KB | 1.6 KB |
+| Form CSS (inline, before each styled form; a repeat on the page adds about 0.1 KB gzipped) | 9.3 KB | 1.7 KB |
 | Scripts runtime (inline in `<head>`, pages with managed scripts) | 5.9 KB | 2.4 KB |
 | Email-link dialog (inline, pages with an email link) | 6.4 KB | 2.6 KB |
 | Agent-readable output | 0 KB of JavaScript | — |

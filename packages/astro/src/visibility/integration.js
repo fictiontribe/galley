@@ -33,7 +33,7 @@ const NO_ORIGIN = "https://site.invalid";
  */
 
 /** @param {string} dir @returns {string[]} HTML files under dir, relative, "/"-separated, sorted. */
-function htmlFiles(dir) {
+export function htmlFiles(dir) {
   /** @type {string[]} */
   const out = [];
   /** @param {string} at */
