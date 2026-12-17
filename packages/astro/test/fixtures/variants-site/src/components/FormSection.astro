@@ -1,15 +1,16 @@
 ---
 // `wait` holds this section back, so sections finish rendering out of page
-// order, as they do when their data arrives at different times.
+// order, as they do when their data arrives at different times. `form` is a
+// reference, or a bare id when a default gave it, as in the starters.
 import Section from "./Section.astro";
 import { Form } from "../galley/components/index.js";
 
-const { heading, form, unstyled = false, wait = 0, block } = Astro.props;
+const { heading, form, drawn = true, unstyled = false, wait = 0, block } = Astro.props;
 
 await new Promise((done) => setTimeout(done, wait));
 ---
 
 <Section type="form" block={block}>
   <h2>{heading}</h2>
-  {form && <Form id={form} unstyled={unstyled} />}
+  {form && drawn && <Form id={typeof form === "string" ? form : form.id} unstyled={unstyled} />}
 </Section>

@@ -44,6 +44,12 @@ export interface VariantsProps {
   section: Record<string, unknown>;
   /** The component that renders the section, and each version. */
   component: AstroComponent<any>;
+  /**
+   * The component draws a form that the section's data doesn't name, so the
+   * forms script follows the section's versions. A section whose data holds a
+   * reference into the forms collection gets it without this.
+   */
+  forms?: boolean;
   /** Every other prop the loop gives the section (index, level, block), handed to the section and each version unchanged. */
   [prop: string]: unknown;
 }

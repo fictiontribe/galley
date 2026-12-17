@@ -45,11 +45,13 @@ entry says how.
   A form that appears more than once on a page is numbered in page order,
   the same on every build, and a form in another version of a section keeps
   the number of the form it replaces. When a section or one of its versions
-  holds a form, the forms script also follows the section's versions, so the
-  forms on the page still start whichever version a host picks. Sites gain
-  this once they update or re-vendor the kit. A site that used
-  `<Form unstyled />` with its own import of `@galleycms/astro/forms.css`
-  now gets no form styles: take `unstyled` off and drop the import.
+  names a form, the forms script also follows the section's versions, so the
+  forms on the page still start whichever version a host picks. A component
+  that draws a form its data doesn't name gets the same with
+  `<Variants forms />`. Sites gain this once they update or re-vendor the
+  kit. A site that used `<Form unstyled />` with its own import of
+  `@galleycms/astro/forms.css` now gets no form styles: take `unstyled` off
+  and drop the import.
 - Starting the forms a second time leaves a visitor's remembered campaign
   landing as the first start wrote it.
 - The starters keep a single gap between two sections of the same tone when
@@ -57,13 +59,13 @@ entry says how.
 
 ### Fixed
 
-- A `<template>` inside another one no longer lets the text after it into
-  the site kit's markdown versions of pages, `llms-full.txt` or Galley's SEO
-  checks.
 - **A translation a page partly refused no longer counts as done.** When a
   page refused part of a translation, Galley wrote the rest and marked the page
   current. Now nothing on the page changes, the translation fails with a
   sentence that says why, and the page stays out of date.
+- A `<template>` inside another one no longer lets the text after it into
+  the site kit's markdown versions of pages, `llms-full.txt` or Galley's SEO
+  checks.
 
 ## 0.5.4 — 2026-12-17
 

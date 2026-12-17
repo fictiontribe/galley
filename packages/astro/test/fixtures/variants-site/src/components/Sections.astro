@@ -5,9 +5,10 @@ import Hero from "./Hero.astro";
 import Box from "./Box.astro";
 import FormSection from "./FormSection.astro";
 import Group from "./Group.astro";
+import SignUp from "./SignUp.astro";
 import { Variants } from "../galley/components/index.js";
 
-const components: Record<string, (props: any) => any> = { hero: Hero, box: Box, form: FormSection, group: Group };
+const components: Record<string, (props: any) => any> = { hero: Hero, box: Box, form: FormSection, newsletter: FormSection, signup: SignUp, group: Group };
 const { sections } = Astro.props as { sections: Array<Record<string, any>> };
 ---
 
@@ -16,6 +17,6 @@ const { sections } = Astro.props as { sections: Array<Record<string, any>> };
     const Component = components[section.type]!;
     const block = { key: `sections.${index}`, type: section.type, section: section._key };
 
-    return <Variants section={section} component={Component} block={block} />;
+    return <Variants section={section} component={Component} forms={section.type === "signup"} block={block} />;
   })
 }

@@ -18,7 +18,7 @@ const { heading, sections = [], block: group } = Astro.props as { heading: strin
       const Component = components[section.type]!;
       const block = { key: `${group?.key}.sections.${index}`, type: section.type, section: section._key };
 
-      return <Variants section={section} component={Component} block={block} />;
+      return <Variants section={section} component={Component} forms={section.type === "signup"} block={block} />;
     })
   }
 </Section>

@@ -68,7 +68,8 @@ Each version is built by the section's own component with the version's fields l
   ```
 
   `:last-child` and `:nth-child()` count the template and the script too.
-- **Forms work in versions.** A form in a version keeps the ids of the form it would replace, and carries the form CSS as every form does. When the section or one of its versions holds a form, the forms script follows the template, so the forms on the page start whichever version a host picks, or when it takes the section out ([Forms](/docs/forms/)).
+- **Forms work in versions.** A form in a version keeps the ids of the form it would replace, and carries the form CSS as every form does. When the section or one of its versions names a form, the forms script follows the template. The forms on the page then start whichever version a host picks, or when it takes the section out ([Forms](/docs/forms/)). A field read with `reference("forms")` names a form, as in the starters, however deep it sits in the section. A form field with a default holds only the form's id while it's empty, so declare the default with `.prefault("contact")` or pass `forms` for that section type (next point).
+- **Tell `<Variants>` about a form the data doesn't name.** `<Variants>` decides from the section's data, not from what the component draws. If a component draws a form of its own, pass `forms` for it in the loop, such as `forms={section.type === "signup"}`. A section inside another section with versions leaves the script to the outer one, so when the inner component draws a form of its own, pass `forms` to the outer one.
 
 ## For hosts: `_galley/variants.json`
 
