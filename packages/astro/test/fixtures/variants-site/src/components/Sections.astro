@@ -18,6 +18,6 @@ const { sections } = Astro.props as { sections: Array<Record<string, any>> };
     const Component = components[section.type]!;
     const block = { key: `sections.${index}`, type: section.type, section: section._key };
 
-    return <Variants section={section} component={Component} forms={section.type === "signup"} block={block} />;
+    return <Variants section={section} component={Component} forms={section.type === "signup" || section.type === "slotform"} block={block} />;
   })
 }

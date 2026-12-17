@@ -157,7 +157,7 @@ beforeAll(() => {
     const path = join(root, "src/components", name);
     const loop = readFileSync(path, "utf8");
     const IMPORT = 'import { Variants } from "../galley/components/variants.js";\n';
-    const plain = loop.replace('return <Variants section={section} component={Component} forms={section.type === "signup"} block={block} />;', "return <Component {...section} block={block} />;").replace(IMPORT, "");
+    const plain = loop.replace(/return <Variants section=\{section\} component=\{Component\} forms=\{[^}]*\} block=\{block\} \/>;/, "return <Component {...section} block={block} />;").replace(IMPORT, "");
 
     if (/<Variants |\{ Variants \}/.test(plain)) throw new Error(`${name} still has a <Variants> import or loop to take out`);
     writeFileSync(path, plain);
@@ -329,6 +329,16 @@ describe("a section's other versions in a real build", () => {
       expect(after, file).toBe(next);
       expect(formsScripts("dist", page), file).toHaveLength(2);
     }
+  });
+
+  it("keeps a forms script outside a section whose component renders its form to a string first, after a section that waits", () => {
+    const page = parseHtml(read("dist", "string-default/index.html"));
+    const section = find(page, (el) => el.attrs["data-galley-section"] === "made")!;
+    const outside = formsScripts("dist", page).filter((script) => !within(script, section));
+
+    expect(find(section, isForm)).not.toBeNull();
+    expect(outside, "a forms script outside the section a host swaps").toHaveLength(1);
+    expect(outside[0]).toBe(afterVersions(page, "made"));
   });
 
   it("writes one forms script, after the outer section's versions, when only a section nested in it holds a form", () => {
