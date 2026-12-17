@@ -1656,6 +1656,13 @@
       "../import-wordpress/src/plan.ts"
     ]
   },
+  "bwfo17ux": {
+    "message": "Original changed, check this. {field} changed in what its version for “{audience}” replaces, since that version was written.",
+    "description": "A warning about an entry, shown in the editor and in Proof. {field} names one item of a list of sections, such as “Sections › 2”; {audience} is who one of its other versions is for, as written in the page's file. Keep “Original changed, check this.” short: it is read first.",
+    "files": [
+      "src/content/validate/variants.ts"
+    ]
+  },
   "bwwhm6kv": {
     "message": "Parts of that upload arrived out of order. Add the file again.",
     "files": [
@@ -4506,6 +4513,13 @@
       "src/seo/sources.ts"
     ]
   },
+  "f3sax2yq": {
+    "message": "The first section holds the page's heading, so it can't be hidden. Version {number} of {field} hides it.",
+    "description": "A problem with an entry, shown in the editor and in Proof. {number} is the place of one version of a section among its other versions, counted from 1; {field} names the section, such as “Sections › 1”. The page's heading is its main title.",
+    "files": [
+      "src/content/validate/variants.ts"
+    ]
+  },
   "f41yiimw": {
     "message": "Add the site kit’s files",
     "description": "A step of “Set it up for me” (Forms and Scripts), in its list of what it does: copying the site kit's own files into the site.",
@@ -4787,6 +4801,13 @@
       "src/deploy/service.ts"
     ]
   },
+  "fh38gose": {
+    "message": "Version {number} of {field} has no writtenAgainst text. It holds a hash of the parts of the section the version changes. See “How writtenAgainst is computed” on the docs page “What Arrange needs from a site”.",
+    "description": "A problem with an entry, shown in the editor and in Proof. {number} is the place of one version of a section among its other versions, counted from 1; {field} names the section, such as “Sections › 2”. writtenAgainst is the name of a line in the page's file, kept as written. “How writtenAgainst is computed” is a part of the documentation page “What Arrange needs from a site”. The documentation is in English, so keep both names as written.",
+    "files": [
+      "src/content/validate/variants.ts"
+    ]
+  },
   "fh4loon6": {
     "message": "Your account has no password to confirm this with.",
     "files": [
@@ -5057,6 +5078,13 @@
     "description": "{name} is a host, such as Cloudflare.",
     "files": [
       "src/deploy/service.ts"
+    ]
+  },
+  "fsbanjcm": {
+    "message": "{field} has {count, plural, other {# other versions}}. A section can have at most {max}.",
+    "description": "A problem with an entry, shown in the editor and in Proof. {field} names one item of a list of sections, such as “Sections › 2”. {count} is how many other versions of it the page's file holds, always more than {max}.",
+    "files": [
+      "src/content/validate/variants.ts"
     ]
   },
   "fsfiiqsd": {
@@ -6256,6 +6284,13 @@
       "../import-wordpress/src/run.ts"
     ]
   },
+  "h5ubwb7o": {
+    "message": "Version {number}",
+    "description": "One step of a field's place, such as “Sections › 2 (Hero) › Version 1 › Heading”: one of a section's other versions. {number} is its place among them, counted from 1. Short.",
+    "files": [
+      "src/content/validate/variants.ts"
+    ]
+  },
   "h5wfrwfw": {
     "message": "The import was stopped.",
     "files": [
@@ -6674,7 +6709,7 @@
   },
   "hs3asdmh": {
     "message": "{field} has the same _key as {first}. Change one of them in the file so each section has its own.",
-    "description": "A problem with an entry, shown in the editor and in Proof. {field} and {first} each name one item of the same list of sections: the list's name, ›, and the item's position, such as “Sections › 3” and “Sections › 1”. _key is the name of a line in the page's file, kept as written.",
+    "description": "A problem with an entry, shown in the editor and in Proof. {field} and {first} each name one item of a list of sections, the same list or two of the page's lists: the list's name, ›, and the item's position, such as “Sections › 3” and “Sections › 1”. _key is the name of a line in the page's file, kept as written.",
     "files": [
       "src/content/validate/validate.ts"
     ]
@@ -7093,6 +7128,13 @@
     "message": "This browser is signed in as someone else than when the link was started. Start it again from your account.",
     "files": [
       "../server/src/oidc/routes.ts"
+    ]
+  },
+  "idfahtgp": {
+    "message": "Version {number} of {field} changes “{key}”, which isn't a field of this section.",
+    "description": "A problem with an entry, shown in the editor and in Proof. {number} is the place of one version of a section among its other versions, counted from 1; {field} names the section, such as “Sections › 2”. {key} is the name of a field, as written in the page's file.",
+    "files": [
+      "src/content/validate/variants.ts"
     ]
   },
   "idjheerg": {
@@ -10351,6 +10393,13 @@
       "src/install/install.ts"
     ]
   },
+  "m53z355z": {
+    "message": "Version {number} of {field} changes “{key}”, but versions never change numbers or prices. Remove it from the version.",
+    "description": "A problem with an entry, shown in the editor and in Proof. {number} is the place of one version of a section among its other versions, counted from 1; {field} names the section, such as “Sections › 2”. {key} is the name of a field that holds a number or a price, as written in the page's file, or the names on the way to it joined by ›, with a list's items counted from 1, such as “tiers › 1 › price”.",
+    "files": [
+      "src/content/validate/variants.ts"
+    ]
+  },
   "m5bmybrm": {
     "message": "Options",
     "description": "Proof names where a problem is in a form file with the form builder's words, joined by ›: a field's choices. Short.",
@@ -11212,8 +11261,8 @@
     ]
   },
   "n2rblefo": {
-    "message": "Another section in this list already has that _key. Give each section its own.",
-    "description": "An edit was refused: it gives a section of a page the same _key (its id, a name in the page's file, kept as written) as another section of the same list.",
+    "message": "Another section on this page already has that _key. Give each section its own.",
+    "description": "An edit was refused: it gives a section of a page the same _key (its id, a name in the page's file, kept as written) as another section of the page, in any of its lists.",
     "files": [
       "src/content/edit/section-keys.ts"
     ]
@@ -12758,6 +12807,13 @@
     "message": "Give the site a name with at least one letter or number.",
     "files": [
       "src/site/registry.ts"
+    ]
+  },
+  "ox1ieul4": {
+    "message": "The _variants of {field} should be a list of versions of the section.",
+    "description": "A problem with an entry, shown in the editor and in Proof. {field} names one item of a list of sections: the list's name, ›, and the item's position, such as “Sections › 2”. _variants is the name of a line in the page's file, kept as written: the other versions of the section a site can show in its place.",
+    "files": [
+      "src/content/validate/variants.ts"
     ]
   },
   "ox5hu4ao": {
@@ -15504,6 +15560,13 @@
       "../server/src/ops.ts"
     ]
   },
+  "s8uzbjio": {
+    "message": "Version {number} of {field} has a hidden line that isn't true. Write hidden: true, or remove the line.",
+    "description": "A problem with an entry, shown in the editor and in Proof. {number} is the place of one version of a section among its other versions, counted from 1; {field} names the section, such as “Sections › 2”. hidden and “hidden: true” are written in the page's file, kept as written.",
+    "files": [
+      "src/content/validate/variants.ts"
+    ]
+  },
   "s9he0960": {
     "message": "{provider} answered with something that isn't a form definition.",
     "files": [
@@ -16988,6 +17051,13 @@
       "src/site-kit/wiring.ts"
     ]
   },
+  "u8eok3yi": {
+    "message": "Version {number} of {field} doesn't name its audience. Write one as text on its audience line.",
+    "description": "A problem with an entry, shown in the editor and in Proof. {number} is the place of one version of a section among its other versions, counted from 1; {field} names the section, such as “Sections › 2”. The audience is who the version is for; audience is also the name of the line in the page's file, kept as written.",
+    "files": [
+      "src/content/validate/variants.ts"
+    ]
+  },
   "u8iwrn0j": {
     "message": "Link to another site that no longer answers",
     "description": "Search & AI, Site checks: the title of a finding in the group about links (check link-external-dead). What is wrong, in a few words.",
@@ -17257,6 +17327,13 @@
     "description": "Why a scheduled release saved by an earlier version of the app failed when the app was updated: this copy of the site keeps only its recent versions, so which version the release was scheduled on can't be known. Unschedule is the button beside it.",
     "files": [
       "src/site/releases.ts"
+    ]
+  },
+  "uja7hczt": {
+    "message": "Version {number} of {field} is for “{audience}”, like version {first}. Give each version its own audience.",
+    "description": "A problem with an entry, shown in the editor and in Proof. {number} and {first} are the places of two versions of one section, counted from 1; {field} names the section, such as “Sections › 2”. {audience} is who both versions are for, as written in the page's file.",
+    "files": [
+      "src/content/validate/variants.ts"
     ]
   },
   "ujotgn2t": {
@@ -18172,6 +18249,13 @@
     "description": "Redirects: a problem with a redirect's new address. {to} is that address, a path on the site.",
     "files": [
       "src/redirects/check.ts"
+    ]
+  },
+  "vwuuhpal": {
+    "message": "The fields of version {number} of {field} should be a group of lines, one for each field it changes.",
+    "description": "A problem with an entry, shown in the editor and in Proof. {number} is the place of one version of a section among its other versions, counted from 1; {field} names the section, such as “Sections › 2”. The fields are the lines of the version that change the section.",
+    "files": [
+      "src/content/validate/variants.ts"
     ]
   },
   "vxetyaoo": {
@@ -19524,6 +19608,13 @@
       "src/hosting/gcp.ts"
     ]
   },
+  "xl55kjby": {
+    "message": "Version {number} of {field} should be a group of lines, such as audience and fields.",
+    "description": "A problem with an entry, shown in the editor and in Proof. {number} is the place of one version of a section among its other versions, counted from 1; {field} names the section, such as “Sections › 2”. audience and fields are names of lines in the page's file, kept as written.",
+    "files": [
+      "src/content/validate/variants.ts"
+    ]
+  },
   "xlhodf0v": {
     "message": "{count, plural, =1 {The video is ready.} other {# videos are ready.}}",
     "description": "The last line of a video job, in the activity tray. {count} is how many videos the service made (1 to 4).",
@@ -19706,6 +19797,13 @@
     "description": "Click to edit, above the list of places to choose from: the site's content holds the clicked text in {count} places (2 or more).",
     "files": [
       "src/content/index/content-index.ts"
+    ]
+  },
+  "xvo8fam6": {
+    "message": "Version {number} of {field} changes “{key}”, which a version can't change, so it is ignored.",
+    "description": "A warning about an entry, shown in the editor and in Proof. {number} is the place of one version of a section among its other versions, counted from 1; {field} names the section, such as “Sections › 2”. {key} is a name in the page's file (the section's type, id, _key or _variants).",
+    "files": [
+      "src/content/validate/variants.ts"
     ]
   },
   "xwg8bpjs": {

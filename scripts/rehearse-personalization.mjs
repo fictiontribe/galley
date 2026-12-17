@@ -8,7 +8,8 @@
 // command line can't. Cleo Martin (owner) signs in and runs first run over
 // raw HTTP. The starter's installed packages are linked into the site, so the
 // preview starts without installing. The page's hero is seeded with a `_key`
-// and one other version of the section (`_variants`), written by hand.
+// and one other version of the section (`_variants`), written by hand, with
+// the `writtenAgainst` packages/core computes for it.
 //
 //   GALLEY_PLAYWRIGHT_CORE=<a playwright-core package folder> npx tsx scripts/rehearse-personalization.mjs [--step <name>] [--keep]
 //
@@ -26,6 +27,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
+import { tsImport } from "tsx/esm/api";
 import { embed, linkStarterModules, staleWebApp } from "./rehearse/embedded.mjs";
 import { Failed, ROOT, check, createHarness, expectStatus, freePort, waitFor } from "./rehearse/hosted.mjs";
 
@@ -53,20 +55,79 @@ const PREVIEW_MS = 180_000;
 /** The page's hero, written by hand with a `_key` and one other version of the section. */
 const HERO_KEY = "about-hero";
 const VERSION_HEADING = "Welcome back to the studio.";
-const KEYED_HERO = [
-  "  - type: hero",
-  `    _key: ${HERO_KEY}`,
-  "    _variants:",
-  "      - audience: returning",
-  "        fields:",
-  `          heading: ${VERSION_HEADING}`,
-  '        writtenAgainst: "0000000000000000"',
-].join("\n");
+/** What the form says on a section's card once it has one version too many. */
+const TOO_MANY = "has 6 other versions. A section can have at most 5.";
+/** How the warning for a version whose section changed under it starts. */
+const STALE = "Original changed, check this.";
 
-/** The seeded page with KEYED_HERO in place of its hero's first line. */
+/** @type {typeof import("../packages/core/src/personalization/hash.ts")} */
+const { overriddenPaths, sectionHash } = await tsImport("../packages/core/src/personalization/hash.ts", import.meta.url);
+/** @type {typeof import("../packages/core/src/content/document/parse.ts")} */
+const { parseDocument } = await tsImport("../packages/core/src/content/document/parse.ts", import.meta.url);
+
+/** A version of `section` for `audience` that changes `fields`, written against the section as it is. */
+function versionOf(section, audience, fields) {
+  const version = { audience, fields, writtenAgainst: "" };
+
+  return { ...version, writtenAgainst: sectionHash(section, overriddenPaths(version)) };
+}
+
+/** The seeded page, its hero given a `_key` and a version written against the hero as the starter has it. */
 function withKeyedHero(text) {
   check(text.includes("\n  - type: hero\n"), `${PAGE.file} in ${STARTER} has no hero section to give a _key`);
-  return text.replace("\n  - type: hero\n", `\n${KEYED_HERO}\n`);
+  const hero = parseDocument(text, "markdown").data.sections.find((section) => section.type === "hero");
+  const { writtenAgainst } = versionOf(hero, "returning", { heading: VERSION_HEADING });
+  const keyed = [
+    "  - type: hero",
+    `    _key: ${HERO_KEY}`,
+    "    _variants:",
+    "      - audience: returning",
+    "        fields:",
+    `          heading: ${VERSION_HEADING}`,
+    // Quoted, so a hash of only digits stays text.
+    `        writtenAgainst: "${writtenAgainst}"`,
+  ].join("\n");
+
+  return text.replace("\n  - type: hero\n", `\n${keyed}\n`);
+}
+
+/** The keyed hero in the file's sections, and its place. */
+async function keyedHero(sections) {
+  const all = await sections();
+  const index = all.findIndex((section) => section._key === HERO_KEY);
+
+  check(index !== -1, `no section of ${PAGE.file} has the _key ${HERO_KEY}: ${all.map((section) => section.type).join(", ")}`);
+  return { all, index, hero: all[index] };
+}
+
+/** A section's card in Ben's form, folded. */
+async function foldedCard(page, index) {
+  const card = page.locator(`.app-form .app-card[data-path="sections.${index}"]`);
+  const toggle = card.locator(".app-card__toggle");
+
+  if ((await toggle.getAttribute("aria-expanded", { timeout: 10_000 })) === "true") await toggle.click();
+  check((await toggle.getAttribute("aria-expanded")) === "false", `the card of section ${index + 1} in the form didn't fold`);
+  return card;
+}
+
+/** The first line of `locator`'s text that has `words` in it, once there is one; a failure says what it shows instead. */
+async function lineWith(locator, words, what) {
+  let text = "";
+
+  await waitFor(async () => (text = await locator.innerText().catch(() => "")).includes(words), 20_000, what).catch(() => undefined);
+  const line = text.split("\n").find((candidate) => candidate.includes(words));
+  const shown = text.replace(/\s+/g, " ").trim();
+
+  check(line !== undefined, `${what}: it shows "${shown.length > 300 ? `${shown.slice(0, 300)}…` : shown}"`);
+  return line.trim();
+}
+
+/** Until `locator`'s text no longer has `words` in it; a failure says what it still shows. */
+async function goneFrom(locator, words, what) {
+  let text = "";
+
+  await waitFor(async () => !(text = await locator.innerText().catch(() => words)).includes(words), 20_000, what).catch(() => undefined);
+  check(!text.includes(words), `${what}: it still shows "${text.split("\n").find((line) => line.includes(words))?.trim()}"`);
 }
 
 /** The proposed frame's sections, as the page marks them: each one's type, in order. */
@@ -156,6 +217,20 @@ const STEPS = [
     },
   },
   {
+    name: "seeded-version-is-current",
+    async run({ siteId, owner, page, sections }) {
+      const { index, hero } = await keyedHero(sections);
+      const entry = expectStatus(await owner.call("GET", `/api/sites/${siteId}/entry?path=${encodeURIComponent(PAGE.file)}`), 200, `reading ${PAGE.file}`).body;
+      const found = entry.issues.filter((issue) => issue.code.startsWith("variant-"));
+      const [version] = hero._variants;
+
+      check(found.length === 0, `the seeded page has ${found.map((issue) => `${issue.code}: ${issue.message}`).join("; ")}`);
+      await goneFrom(page("ben").locator(".app-form"), STALE, "the form at the start");
+      await goneFrom(await foldedCard(page("ben"), index), "other versions", "the hero's card at the start");
+      return `the "${version.audience}" version was written against ${version.writtenAgainst}, and nothing about it is flagged`;
+    },
+  },
+  {
     name: "section-keys-stay-out",
     async run({ siteId, owner, page, sections }) {
       const entry = `/api/sites/${siteId}/entry?path=${encodeURIComponent(PAGE.file)}`;
@@ -230,6 +305,62 @@ const STEPS = [
       await ben.reload();
       await frameShows(ben, swapped.map((section) => section.type), "the reloaded page");
       return `${before[0].type} below ${before[1].type}, in the file, the live preview and the reloaded page`;
+    },
+  },
+  {
+    name: "sixth-version-on-folded-card",
+    async run({ siteId, owner, page, sections }) {
+      const ben = page("ben");
+      const entry = `/api/sites/${siteId}/entry?path=${encodeURIComponent(PAGE.file)}`;
+      const { all, index, hero } = await keyedHero(sections);
+      const types = all.map((section) => section.type);
+      const more = ["partners", "press", "students", "neighbours", "builders"].map((audience) => versionOf(hero, audience, { heading: `${hero.heading} For ${audience}.` }));
+      const card = await foldedCard(ben, index);
+
+      // Five more versions, each valid on its own: only the count is wrong.
+      expectStatus(await owner.call("PATCH", entry, { ops: [{ op: "set", path: ["sections", index, "_variants"], value: [...hero._variants, ...more] }] }), 200, "giving the hero a sixth version");
+      const said = await lineWith(card, TOO_MANY, "the hero's folded card with six versions");
+
+      check((await card.locator(".app-card__toggle").getAttribute("aria-expanded")) === "false", "the hero's card opened by itself");
+      expectStatus(await owner.call("PATCH", entry, { ops: [{ op: "set", path: ["sections", index, "_variants"], value: hero._variants }] }), 200, "taking the five versions off again");
+      await goneFrom(card, TOO_MANY, "the hero's folded card with one version");
+      await frameShows(ben, types, "the preview with the hero's one version");
+      return `the folded card said "${said}", and nothing once the hero was back to one version`;
+    },
+  },
+  {
+    name: "edited-heading-marks-its-version",
+    async run({ siteId, owner, page, sections }) {
+      const ben = page("ben");
+      const { all, index, hero } = await keyedHero(sections);
+      const [version] = hero._variants;
+      const form = ben.locator(".app-form");
+      const card = await foldedCard(ben, index);
+      // Its name is "Heading (required)".
+      const heading = card.getByLabel(/^Heading\b/);
+      const edited = `${hero.heading} Since 2013.`;
+      // What Proof lists: the issues of the files waiting to publish.
+      const proof = async () => expectStatus(await owner.call("POST", `/api/sites/${siteId}/validate`, {}), 200, "Proof's checks").body.issues.filter((issue) => issue.code === "variant-stale");
+      const headingIs = (text) => waitFor(async () => (await keyedHero(sections)).hero.heading === text, 15_000, `the hero's heading reaching the file as "${text}"`);
+
+      check(version?.fields?.heading !== undefined, `the hero's first version doesn't change its heading: ${JSON.stringify(version)}`);
+      await card.locator(".app-card__toggle").click();
+      await heading.fill(edited);
+      await headingIs(edited);
+      const said = await lineWith(form, STALE, "the form after Ben changed the hero's heading");
+      const listed = await proof();
+
+      check(said.includes(`“${version.audience}”`), `the warning doesn't name the "${version.audience}" version: "${said}"`);
+      check(listed.length === 1 && listed[0].message.startsWith(STALE), `Proof lists ${listed.length ? listed.map((issue) => `"${issue.message}"`).join(", ") : "no such warning"}`);
+      await heading.fill(hero.heading);
+      await headingIs(hero.heading);
+      await goneFrom(form, STALE, "the form with the heading put back");
+      const left = await proof();
+
+      check(left.length === 0, `Proof still lists "${left[0]?.message}"`);
+      await card.locator(".app-card__toggle").click();
+      await frameShows(ben, all.map((section) => section.type), "the preview with the heading put back");
+      return `the form and Proof said "${said}", and neither once the heading was put back`;
     },
   },
   {

@@ -20,6 +20,11 @@ entry says how.
   `_variants`, and a new translation starts without any. In the editor,
   Duplicate gives the copy its own `_key`, a new section never copies either
   key, and the form doesn't list them as fields.
+- A section's other versions have a documented format: up to five, each for
+  an audience a host names, with the fields it changes laid over the section.
+  Galley checks them and warns when the section changes under one. A `_key`
+  is now unique on the whole page, not just in its list, and the form shows
+  a problem with a whole section on its card.
 
 ### Fixed
 

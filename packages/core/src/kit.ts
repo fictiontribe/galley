@@ -1,13 +1,14 @@
 /**
- * The site-kit contract: forms and third-party scripts.
+ * The site-kit contract: forms, third-party scripts and section variants.
  *
- * These are the shapes of files that live in the *site's* repository — a form
- * is one JSON file, the scripts setup is one JSON file — so that they are
- * edited like any other content (by hand, in the app's builders, by the
- * assistant, over MCP), proofed, and published. The site renders them with a
- * small runtime (`@galleycms/astro` for Astro sites); the app edits them with
- * dedicated screens. Types only — no runtime code — so the site runtime, the
- * web UI and the engine can all import this file.
+ * These are the shapes of data that live in the *site's* repository. A form
+ * is one JSON file, the scripts setup is one JSON file, and a section's
+ * variants sit on the section in its page. So they are edited like any other
+ * content (by hand, in the app's builders, by the assistant, over MCP),
+ * proofed, and published. The site renders them with a small runtime
+ * (`@galleycms/astro` for Astro sites); the app edits them with dedicated
+ * screens. Types only, no runtime code, so the site runtime, the web UI and
+ * the engine can all import this file.
  */
 import type { JsonValue } from "./types";
 
@@ -291,4 +292,40 @@ export interface FormProviderInfo {
   /** Whether its field list can be read from an existing form on the provider's side. */
   canImportFields: boolean;
   docsUrl?: string;
+}
+
+// ─────────────────────────────────────────────────────────────── section variants
+
+/**
+ * One version of a section, for an audience the host names. It is an item of
+ * the section's `_variants` list (see sections.ts); the host picks at most
+ * one per visitor and shows the section with its `fields` laid over.
+ */
+export interface SectionVariant {
+  /** Who this version is for, in the host's words ("returning", "partners"). Unique within the section. */
+  audience: string;
+  /**
+   * The section's fields this version changes, by field name. A plain object
+   * merges into the section's own value; a list or any other value replaces
+   * it. The section's type, `id`, `_key` and `_variants` can't be changed.
+   */
+  fields?: { [key: string]: JsonValue };
+  /** This audience doesn't see the section at all. */
+  hidden?: true;
+  /**
+   * `sectionHash` of the section's own values at the paths this version
+   * overrides, taken when the version was written. When the section's values
+   * there change, the version may need another look.
+   */
+  writtenAgainst: string;
+}
+
+/**
+ * What a site's build writes for hosts at `_galley/variants.json`: each page
+ * (by its address, the site's base included) with the sections that have
+ * versions, by `_key`, and their audiences in the order the page lists them.
+ */
+export interface VariantsIndex {
+  v: 1;
+  pages: { [path: string]: Array<{ section: string; audiences: string[] }> };
 }
