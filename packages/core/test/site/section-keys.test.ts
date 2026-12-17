@@ -125,6 +125,57 @@ describe("updateEntry and section keys", () => {
     expect(aside[0]!._key).not.toBe("kfeature");
   });
 
+  it("keeps the _key of a section moved to another list by an insert, then a remove", async () => {
+    const { edit } = await siteWith(`---\n${stringify({ title: "Home", sections: [HERO, FEATURES], aside: [FAQ] })}---\n\nBody.\n`);
+    const result = await edit([{ op: "insert", path: ["aside"], index: 1, value: HERO }, { op: "remove", path: ["sections"], index: 0 }]);
+
+    expect(result.refused).toEqual([]);
+    expect(result.sections).toEqual([FEATURES]);
+    expect(result.entry.data.aside).toEqual([FAQ, HERO]);
+  });
+
+  it("keeps the _key of a section moved within its list by an insert, then a remove", async () => {
+    const { edit } = await siteWith(PAGE);
+    const result = await edit([{ op: "insert", path: ["sections"], index: 3, value: HERO }, { op: "remove", path: ["sections"], index: 0 }]);
+
+    expect(result.refused).toEqual([]);
+    expect(result.sections).toEqual([FEATURES, FAQ, HERO]);
+  });
+
+  it("gives a copy inserted before its original a fresh _key, and the original keeps its own", async () => {
+    const { edit } = await siteWith(PAGE);
+    const result = await edit([{ op: "insert", path: ["sections"], index: 0, value: HERO }]);
+
+    expect(result.refused).toEqual([]);
+    expect(result.sections[1]).toEqual(HERO);
+    expect(result.sections[0]).toEqual({ ...HERO, _key: expect.stringMatching(KEY) });
+    expect(result.sections[0]!._key).not.toBe("kherokey");
+  });
+
+  it("gives the card of a copied column without a _key a fresh one, and the original card keeps its own", async () => {
+    const card = { type: "card", _key: "kchild01", label: "One", _variants: VARIANTS };
+    const { edit } = await siteWith(pageOf([{ type: "columns", items: [card] }, FAQ]));
+    const result = await edit([{ op: "insert", path: ["sections"], index: 0, value: { type: "columns", items: [card] } }]);
+    const [copy, original] = result.sections.map((section) => (section.items as Json[] | undefined)?.[0]);
+
+    expect(result.refused).toEqual([]);
+    expect(original).toEqual(card);
+    expect(copy).toEqual({ ...card, _key: expect.stringMatching(KEY) });
+    expect(copy!._key).not.toBe("kchild01");
+  });
+
+  it("gives only the new holder a fresh _key when a batch repeats a _key the page already repeated", async () => {
+    const twice = [{ type: "faq", _key: "krepeat1", heading: "One" }, { type: "faq", _key: "krepeat1", heading: "Two" }];
+    const { edit } = await siteWith(`---\n${stringify({ title: "Home", sections: twice, aside: [FAQ] })}---\n\nBody.\n`);
+    const result = await edit([{ op: "set", path: ["aside"], value: [FAQ, { type: "faq", _key: "krepeat1", heading: "Three" }] }]);
+    const aside = result.entry.data.aside as Json[];
+
+    expect(result.refused).toEqual([]);
+    expect(result.sections).toEqual(twice);
+    expect(aside[1]!._key).toMatch(KEY);
+    expect(aside[1]!._key).not.toBe("krepeat1");
+  });
+
   it("gives an appended copy its own _key, through set as through insert", async () => {
     const { edit } = await siteWith(PAGE);
     const result = await edit([{ op: "set", path: ["sections", 3], value: { ...FEATURES, heading: "Copied" } }]);
