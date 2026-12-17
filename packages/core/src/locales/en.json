@@ -6502,6 +6502,13 @@
       "src/hosting/fly.ts"
     ]
   },
+  "hfy9hm1p": {
+    "message": "This key comes with your Galley AI credits, so it can't be changed here.",
+    "description": "Said when someone tries to change or remove the key of an AI service that comes with their Galley AI credits (Settings, a site's settings, or a plugin's settings). Glossary: Galley AI credits (\"Galley\" stays English).",
+    "files": [
+      "src/ai/credits.ts"
+    ]
+  },
   "hh4s0s1c": {
     "message": "Some files this would undo have unpublished changes ({files}). Discard those changes first (Proof shows them, so what you wrote can be copied first), get the latest versions, then try again.",
     "description": "{files} is up to three file names, comma-separated. Proof is the screen of changes waiting to be published (glossary).",
@@ -15274,6 +15281,13 @@
     "description": "Redirects, Add many: the title of a group of pasted redirects whose new address has nothing at it on the site. {count} is how many.",
     "files": [
       "src/redirects/review.ts"
+    ]
+  },
+  "rt1gdj4h": {
+    "message": "{label} isn't set up on this server yet.",
+    "description": "Said when someone chooses a service for the assistant that the AI included with their Galley AI credits offers, but that isn't set up yet. {label} is the service's name, as its plugin gives it.",
+    "files": [
+      "src/ai/settings.ts"
     ]
   },
   "rtlehed1": {

@@ -20,6 +20,8 @@ import {
   PLUGIN_API_VERSION,
   type PluginRegistry,
 } from "../../src/plugins/index";
+import { DEPLOYMENT_KEY_REFUSED } from "../../src/ai/credits";
+import type { GalleyError } from "../../src/errors";
 import type { ChatMessage, ServerEvent } from "../../src/types";
 import { createFakeSite } from "./helpers/fake-site";
 import { cleanEnv, recordingBus, registryOf, tempDir } from "./helpers/env";
@@ -245,14 +247,14 @@ describe("managed AI mode opt-in assistant providers", () => {
 
     await expect(h.settings.update({ ai: { provider: "gemini" } })).rejects.toMatchObject({
       code: "invalid",
-      message: "Gemini isn't configured in this deployment.",
+      message: "Gemini isn't set up on this server yet.",
     });
     await expect(h.settings.update({ ai: { provider: "quill" } })).rejects.toMatchObject({
       code: "invalid",
-      message: "Quill isn't configured in this deployment.",
+      message: "Quill isn't set up on this server yet.",
     });
 
-    const managedMessage = "This key is managed by the deployment and can't be changed here.";
+    const managedMessage = "This key comes with your Galley AI credits, so it can't be changed here.";
 
     await expect(h.settings.setSecret("google", STORED_GOOGLE_KEY)).rejects.toMatchObject({
       code: "invalid",
@@ -275,11 +277,64 @@ describe("managed AI mode opt-in assistant providers", () => {
       code: "invalid",
       message: managedMessage,
     });
+    // Said in the person's language, not left in English.
+    await expect(h.settings.setSecret("google", STORED_GOOGLE_KEY)).rejects.toSatisfy((error: GalleyError) => error.says(DEPLOYMENT_KEY_REFUSED));
+    await expect(h.plugins.saveSettings("galley-plugin-quill", { apiKey: STORED_QUILL_KEY })).rejects.toSatisfy((error: GalleyError) =>
+      error.says(DEPLOYMENT_KEY_REFUSED)
+    );
 
     // Non-AI deployment keys (such as hosting tokens) remain editable in managed AI mode.
     const saved = await h.settings.setSecret("cloudflare", CLOUDFLARE_KEY);
 
     expect(saved).toMatchObject({ name: "cloudflare", configured: true, source: "stored" });
+  });
+
+  it("never sends a key the deployment supplies, not even its last four characters, and says which services come with the credits", async () => {
+    const h = await setupManaged({
+      GALLEY_AI_MANAGED_PROVIDERS: "quill",
+      GOOGLE_API_KEY: ENV_GOOGLE_KEY,
+      QUILL_API_KEY: ENV_QUILL_KEY,
+    });
+    const current = await h.settings.get({ siteId: h.site.id });
+
+    expect(current.secrets.find((secret) => secret.name === "google")).toEqual({ name: "google", configured: true, source: "env" });
+    expect(current.secrets.find((secret) => secret.name === "anthropic")).toEqual({ name: "anthropic", configured: true, source: "env" });
+
+    if (!h.settings.siteConnections) throw new Error("expected siteConnections");
+    const google = (await h.settings.siteConnections(h.site.id)).secrets.find((secret) => secret.name === "google");
+
+    expect(google).toEqual({ name: "google", inUse: "env", site: { configured: false }, shared: { configured: true, source: "env" } });
+
+    // Gemini isn't in GALLEY_AI_MANAGED_PROVIDERS: its key is the deployment's, but the service doesn't come with the credits.
+    const gemini = (await h.plugins.info("@galley/plugin-gemini-stub"))?.settings[0];
+    const quill = (await h.plugins.info("galley-plugin-quill"))?.settings[0];
+
+    expect(gemini).toMatchObject({ key: "apiKey", configured: true, source: "env", managed: "not-offered" });
+    expect(gemini).not.toHaveProperty("hint");
+    expect(quill).toMatchObject({ key: "apiKey", configured: true, source: "env", managed: "included" });
+    expect(quill).not.toHaveProperty("hint");
+    expect(JSON.stringify(current)).not.toContain(ENV_GOOGLE_KEY.slice(-4));
+
+    const allowlisted = await setupManaged({ GALLEY_AI_MANAGED_PROVIDERS: "gemini", GOOGLE_API_KEY: ENV_GOOGLE_KEY });
+
+    expect((await allowlisted.plugins.info("@galley/plugin-gemini-stub"))?.settings[0]).toMatchObject({ managed: "included" });
+  });
+
+  it("keeps the last four characters of keys outside managed AI mode", async () => {
+    const home = tempDir("unmanaged-hints-");
+    const env = cleanEnv({ GOOGLE_API_KEY: ENV_GOOGLE_KEY });
+    const secrets = createFileSecretStore(home);
+    const settings = createSettingsService({ home, env, secretStore: secrets });
+    const plugins = createPluginRegistry({ home, settings: createPluginSettingsStore({ home, env, secrets }) });
+
+    plugins.register(stubGeminiPlugin([]), { source: "builtin" });
+    await plugins.start();
+
+    expect((await settings.get()).secrets.find((secret) => secret.name === "google")).toMatchObject({ hint: ENV_GOOGLE_KEY.slice(-4) });
+    const gemini = (await plugins.info("@galley/plugin-gemini-stub"))?.settings[0];
+
+    expect(gemini).toMatchObject({ hint: ENV_GOOGLE_KEY.slice(-4) });
+    expect(gemini).not.toHaveProperty("managed");
   });
 
   it("dispatches allowlisted builtin-secret and plugin-secret providers using strictly env keys", async () => {
