@@ -249,6 +249,28 @@ export async function entryReleaseFiles(site: SiteService, entry: EntryOfRelease
   return [going, ...rest, ...media];
 }
 
+/**
+ * After the post went live with its draft field off, turns it off in the
+ * working copy too, while it is still on there, so the post doesn't wait in
+ * Proof to be put back to draft. Read and written in one hold of the save
+ * lock, so an edit made meanwhile is never written over. Any other edit
+ * waiting in the file stays.
+ */
+export async function draftOffInWorkingCopy(site: SiteService, path: string): Promise<void> {
+  const collection = collectionForPath(await site.model(), path);
+
+  if (!collection?.draftField || collection.kind !== "entries") return;
+  await releasesOf(site).files(async (files) => {
+    const bytes = await files.read(path);
+
+    if (bytes === null) return;
+    const text = Buffer.from(bytes).toString("utf8");
+    const next = withoutDraft(collection, path, text);
+
+    if (next !== text) await files.putBack(path, Buffer.from(next));
+  });
+}
+
 export function versionFileOf(file: SealedFile): VersionFile {
   return file.bytes === null ? { path: file.path, base: file.base, deleted: true } : { path: file.path, base: file.base, bytes: file.bytes };
 }
@@ -268,8 +290,9 @@ export async function publishEntry(site: SiteService, input: PublishEntryInput, 
   const person = parsePersonId(currentCaller()?.accountId);
   const at = parseIsoTime((deps.now?.() ?? new Date()).toISOString());
 
+  // The post is live already: what follows can't fail the publish.
+  if (result.ok && !result.sentForReview) await draftOffInWorkingCopy(site, input.entry).catch(() => undefined);
   if (result.ok && !result.unchanged && !result.sentForReview && deps.workflow && person !== null && at !== null) {
-    // The post is live already: a record that can't be written is not a failed publish.
     await deps.workflow
       .update(site.id, input.entry, (current) => ({
         ...(current ?? { entry: input.entry, clientApprovals: [], pendingAuthors: [] }),

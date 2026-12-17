@@ -66,6 +66,8 @@ export interface ReleaseFiles {
   idsWhen(paths: string[], time: string): Promise<Map<string, string | null>>;
   /** The file id `bytes` would have at `path`. */
   idOf(path: string, bytes: Uint8Array): Promise<string>;
+  /** The working file's bytes; null where there is no file, or a folder or a link. */
+  read(path: string): Promise<Uint8Array | null>;
   /** Writes the file into the working copy as the app's own (null deletes it): inside the site, never a denied path. */
   putBack(path: string, bytes: Uint8Array | null): Promise<void>;
 }
@@ -143,6 +145,12 @@ export function createReleases(workspace: Workspace, repo: Git): Releases {
             return idsAt(repo, then || null, paths);
           },
           idOf: (path, bytes) => bytesId(repo, path, bytes),
+          async read(named) {
+            const path = normalizeRepoPath(named);
+            const kind = await lstat(workspace.resolvePath(path)).catch(() => null);
+
+            return kind?.isFile() && workspace.realPathOf(path) === path ? workspace.readBytes(path) : null;
+          },
           putBack: (path, bytes) => write(path, bytes),
         })
       );

@@ -75,7 +75,7 @@ describe("publishing one post", () => {
     expect(committed(root)).toEqual([ROOF, "src/content/blog/new-roof-plan.png"].sort());
   });
 
-  it("turns the draft field off in what goes live and leaves it on in the working copy", async () => {
+  it("turns the draft field off in what goes live, and in the working copy, so the post waits for nothing", async () => {
     const root = makeSite();
     const { site } = await openSite(root);
 
@@ -84,7 +84,8 @@ describe("publishing one post", () => {
 
     await publishEntry(site, { entry: key(ROOF), expect: version.id });
     expect(sh(root, "show", `HEAD:${ROOF}`)).toContain("draft: false");
-    expect(readFileSync(join(root, ROOF), "utf8")).toContain("draft: true");
+    expect(readFileSync(join(root, ROOF), "utf8")).toBe(`${sh(root, "show", `HEAD:${ROOF}`)}\n`);
+    expect(pending(root)).toEqual([]);
   });
 
   it("refuses a post that links to an author who isn't published yet, and commits nothing", async () => {

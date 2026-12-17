@@ -83,8 +83,25 @@ describe("scheduling one post", () => {
     expect(ran).toMatchObject({ id: release.id, state: "published" });
     expect(git("show", "--name-only", "--format=", "HEAD").split("\n").sort()).toEqual([IMAGE, ROOF]);
     expect(git("show", `HEAD:${ROOF}`)).toBe(post("As scheduled.", false).trimEnd());
-    expect(readFileSync(join(root, ROOF), "utf8")).toBe(post("Edited after it was scheduled."));
+    expect(readFileSync(join(root, ROOF), "utf8")).toBe(post("Edited after it was scheduled.", false));
     expect((await site.changes()).files.map((file) => file.path).sort()).toEqual(["public/images/blog/unused.png", ROOF]);
+  });
+
+  it("leaves the draft field of a later edit alone when that edit turned it off already", async () => {
+    const { root, home, site, write } = await makeSite();
+
+    write(ROOF, post("As scheduled."));
+    const schedules = createScheduleService({ home, now: () => new Date(DAY) });
+    const version = await readEntryVersion(site, key(ROOF));
+
+    await schedules.createEntry(site, { entry: ROOF, expect: version.id, scheduledAt: LATER });
+    const later = post("Edited, and no longer a draft.", false).replace("draft: false\n", "");
+
+    write(ROOF, later);
+    const [ran] = await schedules.runDueForSite(site, new Date("2026-12-02T09:01:00.000Z"));
+
+    expect(ran?.state).toBe("published");
+    expect(readFileSync(join(root, ROOF), "utf8")).toBe(later);
   });
 
   it("fails the release in a sentence when its image changed after it was scheduled, and publishes nothing", async () => {

@@ -30,7 +30,7 @@ import { adoptReleases, bytesOf } from "./upgrade";
 import { setupScheduleWorkflow } from "./workflow";
 import { english, say, type Said } from "../messages/said";
 import { inSharedLanguage, speak } from "../messages/language";
-import { changedSince, entryReleaseFiles, idOf, needsDirectPublish, pendingPost, publishMessage, sha256Of } from "../workflow/publish-entry";
+import { changedSince, draftOffInWorkingCopy, entryReleaseFiles, idOf, needsDirectPublish, pendingPost, publishMessage, sha256Of } from "../workflow/publish-entry";
 import { parseEntryKey } from "../workflow/types";
 
 /**
@@ -408,6 +408,8 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       return settle(site.id, schedule.id, claim, { state: "failed", failedStep: "publish", error, ...(result.detail ? { detail: result.detail } : {}) });
     }
     if (result.detail) log(`${schedule.id} went live as ${result.commit}: ${result.detail}`);
+    // A post went live with its draft field off. Turned off where it waits too, it isn't offered to be put back to draft; this can't fail the release.
+    if (schedule.entry && !result.sentForReview) await draftOffInWorkingCopy(site, schedule.entry.path).catch(() => undefined);
     return wentLive(site, schedule, claim, result);
   }
 
