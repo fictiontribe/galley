@@ -44,6 +44,6 @@ Opening the **Publish** window with a key set also asks the assistant for a one-
 - **"The assistant can't connect: the API key in Settings was rejected."** Whoever added the key should add a fresh one in **App settings**.
 - **"The assistant's API account is out of credit."** The key's owner adds credit with Anthropic, then you try again.
 - **"The assistant took too long to answer, so I stopped waiting."** Try again in a moment, or ask for less at once.
-- **"This conversation has grown too long for me to keep track of all of it."** Press **New chat**; your changes so far are safe in Proof.
+- **"This conversation has grown too long for me to keep track of all of it."** Press **New chat**; your changes so far are saved.
 - **It says the change isn't available in content mode.** The change needs **Build**; ask the site's developer.
 - **A reply looks wrong.** Press **Undo this change** under it — or put single changes back in Proof.

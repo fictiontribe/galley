@@ -1134,8 +1134,9 @@
     "source": "183b7536"
   },
   "c93wabu7": {
-    "message": "{total, plural, other {# ページ中 {count} ページを翻訳しました。「校正」で確認できます。}}",
-    "source": "cf377235"
+    "message": "{total, plural, other {# ページ中 {count} ページを翻訳しました。確認して公開できます。}}",
+    "source": "887b48ac",
+    "draft": true
   },
   "c9bigbd9": {
     "message": "停止しました。",
@@ -1498,8 +1499,9 @@
     "source": "7b333e0d"
   },
   "cx6f17pz": {
-    "message": "新しい翻訳が必要なページと言語ごとに、AI へのリクエストが 1 回発生します。翻訳メモリと完全に一致するものは無料で適用されます。すべて「校正」で公開待ちになり、自動では何も公開されません。",
-    "source": "298959be"
+    "message": "新しい翻訳が必要なページと言語ごとに、AI へのリクエストが 1 回発生します。翻訳メモリと完全に一致するものは無料で適用されます。翻訳はどれも、確認して公開するまで公開待ちになり、自動では何も公開されません。",
+    "source": "72e50269",
+    "draft": true
   },
   "cxmtp1yl": {
     "message": "{at, select, file {このファイルには、アクションの種類が書かれていません。} other {「{place}」には、アクションの種類が書かれていません。}}",
@@ -2279,8 +2281,9 @@
     "source": "9244d9d9"
   },
   "efl67yst": {
-    "message": "{total, plural, other {# ページ中 {count} ページを作成しました。「校正」で公開待ちです。}}",
-    "source": "0dfc7eec"
+    "message": "{total, plural, other {# ページ中 {count} ページを作成しました。公開待ちです。}}",
+    "source": "611f8951",
+    "draft": true
   },
   "eh6atcfn": {
     "message": "ホスト名 {host} の SSL 証明書を申請する",
@@ -3239,8 +3242,9 @@
     "source": "fc5709c5"
   },
   "gcak00rl": {
-    "message": "完了しました。{posts, plural, other {# 件の投稿}}、{pages, plural, other {# ページ}}、{images, plural, other {# 枚の画像}}が「校正」で公開待ちです。{left, plural, other {# 件のエントリー}}は引っ越していません。理由はレポートに記載されています。",
-    "source": "ba073980"
+    "message": "完了しました。{posts, plural, other {# 件の投稿}}、{pages, plural, other {# ページ}}、{images, plural, other {# 枚の画像}}が公開待ちです。{left, plural, other {# 件のエントリー}}は引っ越していません。理由はレポートに記載されています。",
+    "source": "8b860767",
+    "draft": true
   },
   "gcak2l6k": {
     "message": "{adapter}は使用できるアダプターではありません。ID は「eleventy」のように小文字の英字、数字、ハイフンで指定し、英字で始めてください（現在の値：{given}）。",
@@ -3865,8 +3869,9 @@
     "source": "26385e4c"
   },
   "hp2dhemo": {
-    "message": "その翻訳処理はここでは見つかりません。完了したページは「校正」で公開待ちです。",
-    "source": "d945a141"
+    "message": "その翻訳処理はここでは見つかりません。完了したページは公開待ちです。",
+    "source": "3ed4ba04",
+    "draft": true
   },
   "hpe5jggk": {
     "message": "エディターの固定アドレスにラベルを付ける",
@@ -4294,8 +4299,9 @@
     "source": "ec749c8b"
   },
   "imz68lzq": {
-    "message": "すべてのセグメントが翻訳メモリと一致しました。AI クレジットは 0、料金は $0.00 です。翻訳は「校正」に届き、そこで確認できます。",
-    "source": "fb319059"
+    "message": "すべてのセグメントが翻訳メモリと一致しました。AI クレジットは 0、料金は $0.00 です。翻訳は、確認して公開するまで公開待ちです。",
+    "source": "49636570",
+    "draft": true
   },
   "in3i5t71": {
     "message": "Google Cloud がキーを受け付けませんでした。キーが削除または無効化されたか、サービス アカウントが削除された可能性があります。サービス アカウントの新しいキーを作成し（「IAM & Admin › Service accounts › Keys › Add key」）、ファイル全体をここに貼り付けてください。",
@@ -4762,8 +4768,9 @@
     "source": "5115fd20"
   },
   "jkgv3kkv": {
-    "message": "各ページは個別の会話で 1 ページずつ作り直され、「校正」に入るので確認してください。費用は定価での見積もりです。実際の使用額は「アプリ設定 › 使用量」に表示されます。",
-    "source": "ca873e70"
+    "message": "各ページは個別の会話で 1 ページずつ作り直され、確認して公開するまで公開待ちになります。費用は定価での見積もりです。実際の使用額は「アプリ設定 › 使用量」に表示されます。",
+    "source": "64ba1790",
+    "draft": true
   },
   "jm4kuyql": {
     "message": "Google Cloud から {region} のゾーンが返されませんでした。別のリージョンを選んでください。",
@@ -5562,8 +5569,9 @@
     "source": "c39d410c"
   },
   "lbkfgzvu": {
-    "message": "1 ページにつき 1 回リクエストします。アシスタントは、ページにすでに書かれている内容だけを使います。ページから書けないものはそのまま残し、その理由を一覧に示します。すべて「校正」に入って確認を待ち、何も公開されません。",
-    "source": "501610cd"
+    "message": "1 ページにつき 1 回リクエストします。アシスタントは、ページにすでに書かれている内容だけを使います。ページから書けないものはそのまま残し、その理由を一覧に示します。何も公開されません。変更はどれも、確認して公開するまで公開待ちです。",
+    "source": "411c0792",
+    "draft": true
   },
   "lcckr4ir": {
     "message": "そのアドレスは{singular}には使えません。スラッシュを含まない簡単な言葉を使ってください。",
@@ -5582,8 +5590,9 @@
     "source": "417c402a"
   },
   "lcxlijfb": {
-    "message": "各ページは「校正」で公開待ちです。",
-    "source": "862bbcdb"
+    "message": "各ページは公開待ちです。",
+    "source": "846d37f4",
+    "draft": true
   },
   "ldbul4og": {
     "message": "{service, select, compatible {S3 互換ストレージのアドレスはここでは変更できません。} unknown {ストレージサービスのアドレスはここでは変更できません。} other {{name} のアドレスはここでは変更できません。}}",
@@ -5698,8 +5707,9 @@
     "source": "7dbda567"
   },
   "ljlft6yz": {
-    "message": "{count, plural, other {「校正」で # 件のフィールドを更新しました。}}",
-    "source": "5982589c"
+    "message": "{count, plural, other {# 件のフィールドを更新しました。公開待ちです。}}",
+    "source": "0a667441",
+    "draft": true
   },
   "ljtih5u8": {
     "message": "テーマ、メニュー、ウィジェット",
@@ -9177,8 +9187,9 @@
     "source": "0ae912a5"
   },
   "sk1rlwye": {
-    "message": "その一括処理はここでは見つかりません。アプリの再起動前に完了した可能性があります。結果は「校正」にあります。",
-    "source": "c1b249f4"
+    "message": "その一括処理はここでは見つかりません。アプリの再起動前に完了した可能性があります。結果は公開待ちです。",
+    "source": "6041e04e",
+    "draft": true
   },
   "skbgewbm": {
     "message": "追加するサイトを 1 つ以上選んでください。",
@@ -10659,8 +10670,9 @@
     "source": "bfdfbc36"
   },
   "w4i1b2nq": {
-    "message": "完了しました。{posts, plural, other {# 件の投稿}}、{pages, plural, other {# ページ}}、{images, plural, other {# 枚の画像}}が「校正」で公開待ちです。",
-    "source": "16ed1a44"
+    "message": "完了しました。{posts, plural, other {# 件の投稿}}、{pages, plural, other {# ページ}}、{images, plural, other {# 枚の画像}}が公開待ちです。",
+    "source": "ae62beb3",
+    "draft": true
   },
   "w4ubbbww": {
     "message": "{form, select, start {書式だけを変更しました。} other {書式だけを変更しました。}}",
@@ -11683,8 +11695,9 @@
     "source": "c0ff5937"
   },
   "yb7hbeo9": {
-    "message": "{count, plural, other {停止しました。# ページを翻訳済みで、「校正」で公開待ちです。}}",
-    "source": "bd0aa8b7"
+    "message": "{count, plural, other {停止しました。# ページを翻訳済みで、公開待ちです。}}",
+    "source": "c72fedce",
+    "draft": true
   },
   "yb8dfq5a": {
     "message": "変更するフィールドが指定されていません。",
@@ -11951,8 +11964,9 @@
     "source": "b8fd6c39"
   },
   "yxv8xfu4": {
-    "message": "{count, plural, other {停止しました。# ページを作成し、「校正」に入っています。}}",
-    "source": "988fce2f"
+    "message": "{count, plural, other {停止しました。# ページを作成し、公開待ちです。}}",
+    "source": "afc7c6e5",
+    "draft": true
   },
   "yycycexj": {
     "message": "このフォームのファイルを読み取れません。",

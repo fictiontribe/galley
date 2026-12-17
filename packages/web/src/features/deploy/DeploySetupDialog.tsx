@@ -246,7 +246,7 @@ function NameStep({ state, check, checking, target, onChange }: { state: SetupSt
         <span>
           {state.intent === "preview"
             ? /* i18n: Note under the project name when making a preview link. */ intl.formatMessage({ id: "d41u2sf3", defaultMessage: "The preview shows the site exactly as it is here, unpublished changes included, at an address of its own." })
-            : /* i18n: Note under the project name when putting the site online. Proof is the screen of changes waiting to be published. */ intl.formatMessage({ id: "yeife8j9", defaultMessage: "What’s live is what you’ve published. Changes waiting in Proof stay here until you publish them." })}
+            : /* i18n: Note under the project name when putting the site online. */ intl.formatMessage({ id: "yeife8j9", defaultMessage: "What’s live is what you’ve published. Changes waiting to be published stay here until you publish them." })}
         </span>
       </p>
     </div>

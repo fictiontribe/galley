@@ -173,7 +173,7 @@ export function nextSteps(folder: string, run: string, running: boolean, install
     "",
     "Next",
     "  1. Change something: edit a page in its form or on the page, or ask the assistant.",
-    "  2. Check it in Proof, beside the live site.",
+    "  2. Check it on its page.",
     "  3. Publish when it looks right.",
     "",
     running ? `To come back to it later: cd ${typed(folder)}, then ${run}` : `To start ${PRODUCT.name} on it: cd ${typed(folder)}, then ${then}`,

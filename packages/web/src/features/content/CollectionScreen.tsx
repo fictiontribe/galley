@@ -299,9 +299,9 @@ function CollectionList({ siteId, collection }: { siteId: string; collection: Co
             tone: "success",
             title: `${created.charAt(0).toLocaleUpperCase(intl.locale)}${created.slice(1)}`,
             body: intl.formatMessage(
-              /* i18n: Toast body after creating an entry. Proof is the screen of changes waiting to be published. {publisher} is you
+              /* i18n: Toast body after creating an entry. {publisher} is you
                  when the person may publish, other when an editor or owner (roles) has to. */
-              { id: "ne9dox0v", defaultMessage: "It’s waiting in Proof until {publisher, select, you {you publish} other {an editor or owner publishes}}." },
+              { id: "ne9dox0v", defaultMessage: "It isn’t live until {publisher, select, you {you publish it} other {an editor or owner publishes it}}." },
               { publisher },
             ),
           });
@@ -314,9 +314,9 @@ function CollectionList({ siteId, collection }: { siteId: string; collection: Co
         // i18n: Title of the dialog that confirms deleting an entry. {title} is the entry's title.
         title={intl.formatMessage({ id: "uvxmfs62", defaultMessage: "Delete “{title}”?" }, { title: deleting?.title ?? "" })}
         body={intl.formatMessage(
-          /* i18n: Body of the dialog that confirms deleting an entry. Proof is the screen of changes waiting to be published. {publisher} is
+          /* i18n: Body of the dialog that confirms deleting an entry. {publisher} is
              you when the person may publish, other when an editor or owner (roles) has to. {one} is what one entry is called, from the site's config, such as “post”. */
-          { id: "jtqfnjtt", defaultMessage: "It comes off the site when {publisher, select, you {you publish} other {an editor or owner publishes}}. Until then you can undo this — the {one} stays in Proof as a deletion you can discard." },
+          { id: "jtqfnjtt", defaultMessage: "It comes off the site when {publisher, select, you {you publish} other {an editor or owner publishes}} the deletion, from the {one}’s own page." },
           { publisher, one: collection.singular },
         )}
         // i18n: Confirm button of the dialog that deletes an entry. {one} is what one entry is called, from the site's config, such as “post”. Short.

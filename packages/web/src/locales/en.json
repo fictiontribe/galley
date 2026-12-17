@@ -4431,8 +4431,8 @@
     ]
   },
   "cnsl0gmj": {
-    "message": "{count, plural, =1 {It was changed again after the fix, so the fix is still there. Check it in Proof.} other {They were changed again after the fix, so the fix is still there. Check them in Proof.}}",
-    "description": "Toast after Undo of a Search & AI fix, when some pages couldn't be put back. {count} is how many pages. Proof is the screen of changes waiting to be published. Glossary term.",
+    "message": "{count, plural, =1 {It was changed again after the fix, so the fix is still there. Check it before it goes live.} other {They were changed again after the fix, so the fix is still there. Check them before they go live.}}",
+    "description": "Toast after Undo of a Search & AI fix, when some pages couldn't be put back. {count} is how many pages.",
     "files": [
       "src/features/seo/useVisibility.ts"
     ]
@@ -4802,8 +4802,8 @@
     ]
   },
   "cwrcjnu1": {
-    "message": "Tune in Proof",
-    "description": "Button in a Search & AI table: the assistant improves the page's title, description and opening for the search query, and the changes wait in Proof (the screen of changes waiting to be published; glossary term). Keep it short.",
+    "message": "Tune the page",
+    "description": "Button in a Search & AI table: the assistant improves the page's title, description and opening for the search query, and the changes wait to be published. Keep it short.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
     ]
@@ -6776,8 +6776,8 @@
     ]
   },
   "e4ydvlup": {
-    "message": "{name} added {place, select, empty {on this page} end {at the end of the page} top {at the top of the page} other {after “{after}”}}. It’s waiting in Proof.",
-    "description": "Read out by screen readers in the Arrange panel after a section is added on the page. {name} is the section type's label (“Hero”); {after} is the label of the section before it. Proof is the screen of changes waiting to be published.",
+    "message": "{name} added {place, select, empty {on this page} end {at the end of the page} top {at the top of the page} other {after “{after}”}}. It waits to be published with the page.",
+    "description": "Read out by screen readers in the Arrange panel after a section is added on the page. {name} is the section type's label (“Hero”); {after} is the label of the section before it.",
     "files": [
       "src/features/builder/model.ts"
     ]
@@ -11530,8 +11530,8 @@
     ]
   },
   "gx431h5l": {
-    "message": "In build mode the assistant can also change the site’s design — its layouts, components and styles — and run the site’s build to check its work. Every change still waits in Proof until {publisher, select, you {you publish} other {an editor or owner publishes}}.",
-    "description": "Body of the dialog shown the first time someone switches chat to Build mode. Proof is the screen of changes waiting to be published. {publisher} is you when the person may publish, other when an editor or owner (roles) publishes for them.",
+    "message": "In build mode the assistant can also change the site’s design — its layouts, components and styles — and run the site’s build to check its work. Nothing it changes is live until {publisher, select, you {you publish} other {an editor or owner publishes}}.",
+    "description": "Body of the dialog shown the first time someone switches chat to Build mode. {publisher} is you when the person may publish, other when an editor or owner (roles) publishes for them.",
     "files": [
       "src/features/chat/ChatPanel.tsx"
     ]
@@ -11929,8 +11929,8 @@
     ]
   },
   "h4zo7lw5": {
-    "message": "Compare against top 3 live results and stage improvements in Proof",
-    "description": "Tooltip on the Tune in Proof button (Search & AI). Proof is the screen of changes waiting to be published. Glossary term.",
+    "message": "Compare against the top 3 live results and write improvements into the page, to publish when you’re ready",
+    "description": "Tooltip on the Tune the page button (Search & AI).",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
     ]
@@ -15604,8 +15604,8 @@
     ]
   },
   "jerfg5ma": {
-    "message": "{count, plural, one {# of them isn’t published yet: once copied, it is public at its address, and waits in Proof.} other {# of them aren’t published yet: once copied, they are public at their addresses, and wait in Proof.}}",
-    "description": "In the dialog before a move of the site's files. {count} is how many of the files aren't published yet. Proof is the screen of changes waiting to be published.",
+    "message": "{count, plural, one {# of them isn’t published yet: once copied, it is public at its address, and waits to be published.} other {# of them aren’t published yet: once copied, they are public at their addresses, and wait to be published.}}",
+    "description": "In the dialog before a move of the site's files. {count} is how many of the files aren't published yet.",
     "files": [
       "src/features/media/storage/moveWords.ts"
     ]
@@ -16332,8 +16332,8 @@
     ]
   },
   "jsqi0plt": {
-    "message": "Upfront cost and Translation Memory savings are calculated before anything is sent. Every translation lands in Proof for review.",
-    "description": "Under the translate dialog's title. Translation Memory (saved translations, reused for free) and Proof (the screen of changes waiting to be published) are glossary terms.",
+    "message": "Upfront cost and Translation Memory savings are calculated before anything is sent. Every translation waits for you to review and publish.",
+    "description": "Under the translate dialog's title. Translation Memory (saved translations, reused for free) is a glossary term.",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
     ]
@@ -16367,8 +16367,8 @@
     ]
   },
   "jtqfnjtt": {
-    "message": "It comes off the site when {publisher, select, you {you publish} other {an editor or owner publishes}}. Until then you can undo this — the {one} stays in Proof as a deletion you can discard.",
-    "description": "Body of the dialog that confirms deleting an entry. Proof is the screen of changes waiting to be published. {publisher} is you when the person may publish, other when an editor or owner (roles) has to. {one} is what one entry is called, from the site's config, such as “post”.",
+    "message": "It comes off the site when {publisher, select, you {you publish} other {an editor or owner publishes}} the deletion, from the {one}’s own page.",
+    "description": "Body of the dialog that confirms deleting an entry. {publisher} is you when the person may publish, other when an editor or owner (roles) has to. {one} is what one entry is called, from the site's config, such as “post”.",
     "files": [
       "src/features/content/CollectionScreen.tsx"
     ]
@@ -16647,8 +16647,8 @@
     ]
   },
   "k04yrl53": {
-    "message": "Changes are waiting in Proof.",
-    "description": "In the dialog after the assistant tuned a page (Search & AI), after the page's file. Proof is the screen of changes waiting to be published. Glossary term.",
+    "message": "Changes are waiting to be published.",
+    "description": "In the dialog after the assistant tuned a page (Search & AI), after the page's file.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
     ]
@@ -22163,8 +22163,8 @@
     ]
   },
   "n8tftmz4": {
-    "message": "None of it is waiting in Proof any more: {total, plural, one {# entry} other {# entries}}, {published, plural, other {# published}} and {discarded, plural, other {# discarded}}.",
-    "description": "Under the heading of the WordPress import's report once nothing it brought waits in Proof (the screen of changes waiting to be published; glossary term). {total} is how many entries (posts and pages) it brought; {published} and {discarded} split them.",
+    "message": "None of it is waiting to be published any more: {total, plural, one {# entry} other {# entries}}, {published, plural, other {# published}} and {discarded, plural, other {# discarded}}.",
+    "description": "Under the heading of the WordPress import's report once nothing it brought waits to be published. {total} is how many entries (posts and pages) it brought; {published} and {discarded} split them.",
     "files": [
       "src/features/import/logic.ts"
     ]
@@ -22359,8 +22359,8 @@
     ]
   },
   "ne9dox0v": {
-    "message": "It’s waiting in Proof until {publisher, select, you {you publish} other {an editor or owner publishes}}.",
-    "description": "Toast body after creating an entry. Proof is the screen of changes waiting to be published. {publisher} is you when the person may publish, other when an editor or owner (roles) has to.",
+    "message": "It isn’t live until {publisher, select, you {you publish it} other {an editor or owner publishes it}}.",
+    "description": "Toast body after creating an entry. {publisher} is you when the person may publish, other when an editor or owner (roles) has to.",
     "files": [
       "src/features/content/CollectionScreen.tsx"
     ]
@@ -24970,8 +24970,8 @@
     ]
   },
   "p0hdhbvx": {
-    "message": "How search engines and AI assistants find, read and quote this site — what needs fixing, and ideas worth a look. Fixes wait in Proof like any other change.",
-    "description": "Under the Search & AI screen's heading. Proof is the screen of changes waiting to be published. Glossary term.",
+    "message": "How search engines and AI assistants find, read and quote this site — what needs fixing, and ideas worth a look. Fixes wait to be published like any other change.",
+    "description": "Under the Search & AI screen's heading.",
     "files": [
       "src/features/seo/VisibilityScreen.tsx"
     ]
@@ -27889,8 +27889,8 @@
     ]
   },
   "qqjk8ze3": {
-    "message": "Written only from what each page already says. Everything waits in Proof; nothing is published.",
-    "description": "Under the title of the assistant's writing dialog (Search & AI). Proof is the screen of changes waiting to be published. Glossary term.",
+    "message": "Written only from what each page already says. Nothing is published: every change waits for you to check and publish it.",
+    "description": "Under the title of the assistant's writing dialog (Search & AI).",
     "files": [
       "src/features/seo/BatchDialog.tsx"
     ]
@@ -30333,8 +30333,8 @@
     ]
   },
   "s8psqxdf": {
-    "message": "They came across as plain text so nothing was lost. The assistant rebuilds one page at a time from the old layout’s outline, using its words exactly; each result waits in Proof beside the original.",
-    "description": "Under the heading over the pages to rebuild, on the WordPress import's report. Proof is the screen of changes waiting to be published (glossary term).",
+    "message": "They came across as plain text so nothing was lost. The assistant rebuilds one page at a time from the old layout’s outline, using its words exactly. Each result waits for you to check it against the original and publish it.",
+    "description": "Under the heading over the pages to rebuild, on the WordPress import's report.",
     "files": [
       "src/features/import/ReportStep.tsx"
     ]
@@ -32790,8 +32790,8 @@
     ]
   },
   "tlc9p2y5": {
-    "message": "Saved. It’s waiting in Proof.",
-    "description": "Status line under the preview after an edit made by clicking on the page saved. Proof is the screen of changes waiting to be published.",
+    "message": "Saved. It waits to be published.",
+    "description": "Status line under the preview after an edit made by clicking on the page saved.",
     "files": [
       "src/features/preview/useClickToEdit.ts"
     ]
@@ -33169,7 +33169,7 @@
   },
   "tt334aw3": {
     "message": "The import was discarded",
-    "description": "Heading of the WordPress import's report once everything it brought was discarded in Proof.",
+    "description": "Heading of the WordPress import's report once everything it brought was discarded.",
     "files": [
       "src/features/import/logic.ts"
     ]
@@ -36270,8 +36270,8 @@
     ]
   },
   "voazy91s": {
-    "message": "Nothing is waiting in Proof",
-    "description": "A next step on the WordPress import's report once nothing it brought waits in Proof (glossary term).",
+    "message": "Nothing is waiting to be published",
+    "description": "A next step on the WordPress import's report once nothing it brought waits to be published.",
     "files": [
       "src/features/import/logic.ts"
     ]
@@ -36837,8 +36837,8 @@
     ]
   },
   "w0t84m95": {
-    "message": "The conversation goes away. Changes it made stay where they are — in Proof, or published.",
-    "description": "Body of the dialog that deletes a chat conversation. Proof is the screen of changes waiting to be published.",
+    "message": "The conversation goes away. Changes it made stay where they are: waiting to be published, or published.",
+    "description": "Body of the dialog that deletes a chat conversation.",
     "files": [
       "src/features/chat/ChatHeadActions.tsx"
     ]
@@ -37846,7 +37846,7 @@
   },
   "wnibtef4": {
     "message": "Connect the assistant in App settings to tune pages",
-    "description": "Tooltip on the Tune in Proof button (Search & AI) when no assistant is connected. App settings is a screen.",
+    "description": "Tooltip on the Tune the page button (Search & AI) when no assistant is connected. App settings is a screen.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
     ]
@@ -38041,8 +38041,8 @@
     ]
   },
   "wrea4kck": {
-    "message": "{count, plural, =1 {The change is waiting in Proof.} other {The changes are waiting in Proof.}} Nothing is live until {publisher, select, you {you publish} other {an editor or owner publishes}}.",
-    "description": "Toast after Search & AI fixed findings. {count} is how many changes; {publisher} is “you” for someone who may publish, else “other” (only an editor or owner, roles, may publish). Proof is the screen of changes waiting to be published. Glossary term.",
+    "message": "{count, plural, =1 {The change is waiting to be published.} other {The changes are waiting to be published.}} Nothing is live until {publisher, select, you {you publish} other {an editor or owner publishes}}.",
+    "description": "Toast after Search & AI fixed findings. {count} is how many changes; {publisher} is “you” for someone who may publish, else “other” (only an editor or owner, roles, may publish).",
     "files": [
       "src/features/seo/useVisibility.ts"
     ]
@@ -38083,8 +38083,8 @@
     ]
   },
   "wrt0m2ck": {
-    "message": "Import a WordPress site from its live address or an XML export file straight into pending changes you can inspect in Proof.",
-    "description": "What the WordPress Importer plugin does, on its card in the Plugins screen's Directory. Proof is the screen of changes waiting to be published. Glossary term.",
+    "message": "Import a WordPress site from its live address or an XML export file straight into changes that wait for you to check and publish.",
+    "description": "What the WordPress Importer plugin does, on its card in the Plugins screen's Directory.",
     "files": [
       "src/features/plugins/directory.ts"
     ]
@@ -40092,8 +40092,8 @@
     ]
   },
   "y3er9n0e": {
-    "message": "{siteNamed, select, yes {Into {site}, as pending changes you check in Proof.} other {Into this site, as pending changes you check in Proof.}} Nothing is written until you start.",
-    "description": "Under the second step's heading. {siteNamed} is yes when this site's name, {site}, is known; else the sentence says “this site”. Proof is the screen of changes waiting to be published (glossary term).",
+    "message": "{siteNamed, select, yes {Into {site}, as changes that wait for you to check and publish.} other {Into this site, as changes that wait for you to check and publish.}} Nothing is written until you start.",
+    "description": "Under the second step's heading. {siteNamed} is yes when this site's name, {site}, is known; else the sentence says “this site”.",
     "files": [
       "src/features/import/ImportScreen.tsx"
     ]
@@ -40589,8 +40589,8 @@
     ]
   },
   "ye8v0ia1": {
-    "message": "Everything it brought was discarded in Proof, so none of it is waiting. Start again to bring your WordPress site over.",
-    "description": "Under the heading of the WordPress import's report once everything it brought was discarded. Proof is the screen of changes waiting to be published (glossary term).",
+    "message": "Everything it brought was discarded, so none of it is waiting. Start again to bring your WordPress site over.",
+    "description": "Under the heading of the WordPress import's report once everything it brought was discarded.",
     "files": [
       "src/features/import/logic.ts"
     ]
@@ -40631,8 +40631,8 @@
     ]
   },
   "yeife8j9": {
-    "message": "What’s live is what you’ve published. Changes waiting in Proof stay here until you publish them.",
-    "description": "Note under the project name when putting the site online. Proof is the screen of changes waiting to be published.",
+    "message": "What’s live is what you’ve published. Changes waiting to be published stay here until you publish them.",
+    "description": "Note under the project name when putting the site online.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
@@ -41947,8 +41947,8 @@
     ]
   },
   "z8mdh9x7": {
-    "message": "Say it in plain words. The assistant reads the page, makes the change, and leaves it in Proof for you to check.",
-    "description": "Under “Ask for a change.” in an empty chat. Proof is the screen of changes waiting to be published.",
+    "message": "Say it in plain words. The assistant reads the page, makes the change, and leaves it waiting for you to check and publish.",
+    "description": "Under “Ask for a change.” in an empty chat.",
     "files": [
       "src/features/chat/ChatPanel.tsx"
     ]
@@ -42885,8 +42885,8 @@
     ]
   },
   "zrusemg3": {
-    "message": "Each page gets its own conversation with the assistant, one after another. Every result lands in Proof for you to check.",
-    "description": "Under the title of the dialog that rebuilds every page-builder page. Proof is the screen of changes waiting to be published (glossary term).",
+    "message": "Each page gets its own conversation with the assistant, one after another. Every result waits for you to check and publish.",
+    "description": "Under the title of the dialog that rebuilds every page-builder page.",
     "files": [
       "src/features/import/RebuildAllDialog.tsx"
     ]

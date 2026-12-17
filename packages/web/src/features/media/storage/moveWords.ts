@@ -199,11 +199,11 @@ export function planWords(plan: MediaMovePlan): string {
   if (plan.unpublished) {
     parts.push(
       intl.formatMessage(
-        // i18n: In the dialog before a move of the site's files. {count} is how many of the files aren't published yet. Proof is the screen of changes waiting to be published.
+        // i18n: In the dialog before a move of the site's files. {count} is how many of the files aren't published yet.
         {
           id: "jerfg5ma",
           defaultMessage:
-            "{count, plural, one {# of them isn’t published yet: once copied, it is public at its address, and waits in Proof.} other {# of them aren’t published yet: once copied, they are public at their addresses, and wait in Proof.}}",
+            "{count, plural, one {# of them isn’t published yet: once copied, it is public at its address, and waits to be published.} other {# of them aren’t published yet: once copied, they are public at their addresses, and wait to be published.}}",
         },
         { count: plan.unpublished },
       ),

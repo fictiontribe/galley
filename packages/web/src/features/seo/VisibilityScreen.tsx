@@ -584,9 +584,9 @@ export function VisibilityScreen() {
         <PageHeader
           title={screenName}
           description={
-            /* i18n: Under the Search & AI screen's heading. Proof is the screen of changes waiting to be published. Glossary term. */ intl.formatMessage({
+            /* i18n: Under the Search & AI screen's heading. */ intl.formatMessage({
               id: "p0hdhbvx",
-              defaultMessage: "How search engines and AI assistants find, read and quote this site — what needs fixing, and ideas worth a look. Fixes wait in Proof like any other change.",
+              defaultMessage: "How search engines and AI assistants find, read and quote this site — what needs fixing, and ideas worth a look. Fixes wait to be published like any other change.",
             })
           }
           actions={

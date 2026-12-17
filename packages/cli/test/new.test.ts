@@ -296,7 +296,7 @@ describe("the sentences it stops with", () => {
       "",
       "Next",
       "  1. Change something: edit a page in its form or on the page, or ask the assistant.",
-      "  2. Check it in Proof, beside the live site.",
+      "  2. Check it on its page.",
       "  3. Publish when it looks right.",
       "",
       "To come back to it later: cd my-site, then npx galley-cms",

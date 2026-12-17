@@ -71,7 +71,7 @@ describe("the WordPress move's words and checks", () => {
     const discarded = report({ standing: { pending: 0, published: 0, discarded: 17 } });
     expect(reportStanding(discarded)).toBe("discarded");
     expect(nextSteps(discarded).map((step) => step.id)).toEqual(["again"]);
-    expect(reportHead(discarded)).toEqual({ title: "The import was discarded", lede: "Everything it brought was discarded in Proof, so none of it is waiting. Start again to bring your WordPress site over." });
+    expect(reportHead(discarded)).toEqual({ title: "The import was discarded", lede: "Everything it brought was discarded, so none of it is waiting. Start again to bring your WordPress site over." });
     expect(nextSteps(discarded)[0]!.body).not.toMatch(/waiting there/);
 
     const published = report({ standing: { pending: 0, published: 17, discarded: 0 } });
@@ -81,7 +81,7 @@ describe("the WordPress move's words and checks", () => {
 
     const settled = report({ standing: { pending: 0, published: 3, discarded: 14 } });
     expect(nextSteps(settled)[0]).toMatchObject({ id: "published", body: "Of what it brought, 3 published and 14 discarded." });
-    expect(reportHead(settled).lede).toBe("None of it is waiting in Proof any more: 17 entries, 3 published and 14 discarded.");
+    expect(reportHead(settled).lede).toBe("None of it is waiting to be published any more: 17 entries, 3 published and 14 discarded.");
 
     const some = report({ standing: { pending: 5, published: 0, discarded: 12 } });
     expect(nextSteps(some)[0]).toMatchObject({ id: "proof", body: "5 entries are still waiting there; 12 discarded." });

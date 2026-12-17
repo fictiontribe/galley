@@ -98,10 +98,10 @@ const REFERRING_DOMAINS = message({ id: "oxpsek5e", defaultMessage: "Referring d
 // i18n: Label of a figure and heading on Search & AI: how often AI assistants' answers cite the site. Keep it short.
 const AI_CITATIONS = message({ id: "kumnpiji", defaultMessage: "AI answer citations" });
 
-/** The buttons the tables share: improve a page for a query, or draft a new page for it, each waiting in Proof. */
+/** The buttons the tables share: improve a page for a query, or write a new page for it, each waiting to be published. */
 const ACTION = {
-  // i18n: Button in a Search & AI table: the assistant improves the page's title, description and opening for the search query, and the changes wait in Proof (the screen of changes waiting to be published; glossary term). Keep it short.
-  tuneInProof: message({ id: "cwrcjnu1", defaultMessage: "Tune in Proof" }),
+  // i18n: Button in a Search & AI table: the assistant improves the page's title, description and opening for the search query, and the changes wait to be published. Keep it short.
+  tune: message({ id: "cwrcjnu1", defaultMessage: "Tune the page" }),
   // i18n: A Tune button in a Search & AI table while the assistant works on the page.
   tuning: message({ id: "gx5d56ki", defaultMessage: "Tuning…" }),
   // i18n: Button in a Search & AI table: the assistant writes a new page for the search query, which then waits to be published from its own page. Keep it short.
@@ -263,7 +263,7 @@ export function TuneResultDialog({
         result
           ? `${result.path} · ${
               result.applied
-                ? /* i18n: In the dialog after the assistant tuned a page (Search & AI), after the page's file. Proof is the screen of changes waiting to be published. Glossary term. */ intl.formatMessage({ id: "k04yrl53", defaultMessage: "Changes are waiting in Proof." })
+                ? /* i18n: In the dialog after the assistant tuned a page (Search & AI), after the page's file. */ intl.formatMessage({ id: "k04yrl53", defaultMessage: "Changes are waiting to be published." })
                 : /* i18n: In the dialog after the assistant tuned a page (Search & AI), after the page's file: the page was already good. */ intl.formatMessage({ id: "idqz4tgt", defaultMessage: "No changes were needed." })
             }`
           : undefined
@@ -504,12 +504,12 @@ export function OverviewIntelligencePanel({
                             busyLabel={intl.formatMessage(ACTION.tuning)}
                             title={
                               aiConnected
-                                ? /* i18n: Tooltip on the Tune in Proof button (Search & AI). Proof is the screen of changes waiting to be published. Glossary term. */ intl.formatMessage({ id: "h4zo7lw5", defaultMessage: "Compare against top 3 live results and stage improvements in Proof" })
-                                : /* i18n: Tooltip on the Tune in Proof button (Search & AI) when no assistant is connected. App settings is a screen. */ intl.formatMessage({ id: "wnibtef4", defaultMessage: "Connect the assistant in App settings to tune pages" })
+                                ? /* i18n: Tooltip on the Tune the page button (Search & AI). */ intl.formatMessage({ id: "h4zo7lw5", defaultMessage: "Compare against the top 3 live results and write improvements into the page, to publish when you’re ready" })
+                                : /* i18n: Tooltip on the Tune the page button (Search & AI) when no assistant is connected. App settings is a screen. */ intl.formatMessage({ id: "wnibtef4", defaultMessage: "Connect the assistant in App settings to tune pages" })
                             }
                             onClick={() => onTune(item.entryPath!, item.keyword)}
                           >
-                            {intl.formatMessage(ACTION.tuneInProof)}
+                            {intl.formatMessage(ACTION.tune)}
                           </Button>
                         ) : (
                           <span className="g-hint">{/* i18n: Search & AI, in a table row whose address matches none of the site's pages. Keep it short. */ intl.formatMessage({ id: "j3p4duqi", defaultMessage: "Unmatched route" })}</span>
@@ -789,7 +789,7 @@ export function RankingsExplorerPanel({
                             busyLabel={intl.formatMessage(ACTION.tuning)}
                             onClick={() => onTune(item.coveredBy!.entryPath, item.keyword)}
                           >
-                            {intl.formatMessage(ACTION.tuneInProof)}
+                            {intl.formatMessage(ACTION.tune)}
                           </Button>
                         ) : (
                           <Button

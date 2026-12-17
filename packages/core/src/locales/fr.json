@@ -1133,8 +1133,9 @@
     "source": "183b7536"
   },
   "c93wabu7": {
-    "message": "{total, plural, one {Pages traduites : {count} sur #. À vérifier dans Relecture.} other {Pages traduites : {count} sur #. À vérifier dans Relecture.}}",
-    "source": "cf377235"
+    "message": "{total, plural, one {Pages traduites : {count} sur #. À vérifier, puis à publier.} other {Pages traduites : {count} sur #. À vérifier, puis à publier.}}",
+    "source": "887b48ac",
+    "draft": true
   },
   "c9bigbd9": {
     "message": "Arrêté.",
@@ -1497,8 +1498,9 @@
     "source": "7b333e0d"
   },
   "cx6f17pz": {
-    "message": "Une demande à l’IA par page et par langue, quand de nouvelles traductions sont nécessaires. Les correspondances exactes de la mémoire de traduction sont appliquées gratuitement. Tout attend dans Relecture ; rien n’est publié automatiquement.",
-    "source": "298959be"
+    "message": "Une demande à l’IA par page et par langue, quand de nouvelles traductions sont nécessaires. Les correspondances exactes de la mémoire de traduction sont appliquées gratuitement. Chaque traduction attend que vous la vérifiiez et la publiiez ; rien n’est publié automatiquement.",
+    "source": "72e50269",
+    "draft": true
   },
   "cxmtp1yl": {
     "message": "{at, select, file {Ce fichier n’indique pas de quel type d’action il s’agit.} other {« {place} » n’indique pas de quel type d’action il s’agit.}}",
@@ -2278,8 +2280,9 @@
     "source": "9244d9d9"
   },
   "efl67yst": {
-    "message": "{total, plural, one {Pages rédigées : {count} sur #. Tout attend dans Relecture.} other {Pages rédigées : {count} sur #. Tout attend dans Relecture.}}",
-    "source": "0dfc7eec"
+    "message": "{total, plural, one {Pages rédigées : {count} sur #. Elles attendent d’être publiées.} other {Pages rédigées : {count} sur #. Elles attendent d’être publiées.}}",
+    "source": "611f8951",
+    "draft": true
   },
   "eh6atcfn": {
     "message": "demander le certificat pour {host}",
@@ -3238,8 +3241,9 @@
     "source": "fc5709c5"
   },
   "gcak00rl": {
-    "message": "Terminé. {posts, plural, one {# article} other {# articles}}, {pages, plural, one {# page} other {# pages}} et {images, plural, one {# image} other {# images}} attendent dans Relecture. {left, plural, one {# élément a été laissé de côté} other {# éléments ont été laissés de côté}} ; le rapport explique pourquoi.",
-    "source": "ba073980"
+    "message": "Terminé. {posts, plural, one {# article} other {# articles}}, {pages, plural, one {# page} other {# pages}} et {images, plural, one {# image} other {# images}} attendent d’être publiés. {left, plural, one {# élément a été laissé de côté} other {# éléments ont été laissés de côté}} ; le rapport explique pourquoi.",
+    "source": "8b860767",
+    "draft": true
   },
   "gcak2l6k": {
     "message": "{adapter} n’est pas utilisable : son identifiant doit commencer par une lettre et ne contenir que des lettres minuscules, des chiffres et des tirets (comme « eleventy ») ; {given} ne convient pas.",
@@ -3864,8 +3868,9 @@
     "source": "26385e4c"
   },
   "hp2dhemo": {
-    "message": "Cette tâche de traduction est introuvable. Les pages terminées attendent dans Relecture.",
-    "source": "d945a141"
+    "message": "Cette tâche de traduction est introuvable. Les pages terminées attendent d’être publiées.",
+    "source": "3ed4ba04",
+    "draft": true
   },
   "hpe5jggk": {
     "message": "ajouter un libellé à l’adresse fixe de l’éditeur",
@@ -4293,8 +4298,9 @@
     "source": "ec749c8b"
   },
   "imz68lzq": {
-    "message": "Tous les segments ont une correspondance dans la mémoire de traduction : 0 crédit IA et 0,00 $. Les traductions arrivent dans Relecture pour être vérifiées.",
-    "source": "fb319059"
+    "message": "Tous les segments ont une correspondance dans la mémoire de traduction : 0 crédit IA et 0,00 $. Les traductions attendent que vous les vérifiiez et les publiiez.",
+    "source": "49636570",
+    "draft": true
   },
   "in3i5t71": {
     "message": "Google Cloud n’a pas accepté la clé. Elle a peut-être été supprimée ou désactivée, ou le compte de service a été supprimé. Créez une clé pour le compte de service (IAM & Admin › Service accounts › Keys › Add key) et collez ici le fichier entier.",
@@ -4761,8 +4767,9 @@
     "source": "5115fd20"
   },
   "jkgv3kkv": {
-    "message": "Chaque page est reconstruite dans sa propre discussion, l’une après l’autre, et arrive dans Relecture pour que vous la vérifiiez. Le coût est une estimation aux tarifs publics ; les dépenses réelles s’affichent dans Paramètres de l’application › Utilisation.",
-    "source": "ca873e70"
+    "message": "Chaque page est reconstruite dans sa propre discussion, l’une après l’autre, et attend que vous la vérifiiez et la publiiez. Le coût est une estimation aux tarifs publics ; les dépenses réelles s’affichent dans Paramètres de l’application › Utilisation.",
+    "source": "64ba1790",
+    "draft": true
   },
   "jm4kuyql": {
     "message": "Google Cloud n’a indiqué aucune zone dans la région {region}. Choisissez une autre région.",
@@ -5561,8 +5568,9 @@
     "source": "c39d410c"
   },
   "lbkfgzvu": {
-    "message": "Une demande par page. L’assistant utilise uniquement ce que la page dit déjà ; ce qu’il ne peut pas rédiger à partir de la page reste tel quel, et la raison est indiquée. Tout arrive dans Relecture pour être vérifié ; rien n’est publié.",
-    "source": "501610cd"
+    "message": "Une demande par page. L’assistant utilise uniquement ce que la page dit déjà ; ce qu’il ne peut pas rédiger à partir de la page reste tel quel, et la raison est indiquée. Rien n’est publié : chaque modification attend que vous la vérifiiez et la publiiez.",
+    "source": "411c0792",
+    "draft": true
   },
   "lcckr4ir": {
     "message": "Cette adresse ne peut pas être utilisée pour cet élément ({singular}). Utilisez des mots simples, sans barre oblique.",
@@ -5581,8 +5589,9 @@
     "source": "417c402a"
   },
   "lcxlijfb": {
-    "message": "Chaque page attend dans Relecture.",
-    "source": "862bbcdb"
+    "message": "Chaque page attend d’être publiée.",
+    "source": "846d37f4",
+    "draft": true
   },
   "ldbul4og": {
     "message": "{service, select, compatible {Les adresses du stockage compatible S3 ne peuvent pas être modifiées ici.} unknown {Les adresses du service de stockage ne peuvent pas être modifiées ici.} other {Les adresses du service {name} ne peuvent pas être modifiées ici.}}",
@@ -5697,8 +5706,9 @@
     "source": "7dbda567"
   },
   "ljlft6yz": {
-    "message": "{count, plural, one {# champ mis à jour dans Relecture.} other {# champs mis à jour dans Relecture.}}",
-    "source": "5982589c"
+    "message": "{count, plural, one {# champ mis à jour, en attente de publication.} other {# champs mis à jour, en attente de publication.}}",
+    "source": "0a667441",
+    "draft": true
   },
   "ljtih5u8": {
     "message": "Le thème, les menus et les widgets",
@@ -9175,8 +9185,9 @@
     "source": "0ae912a5"
   },
   "sk1rlwye": {
-    "message": "Ce lot est introuvable. Il s’est peut-être terminé avant le redémarrage de l’application ; ses résultats sont dans Relecture.",
-    "source": "c1b249f4"
+    "message": "Ce lot est introuvable. Il s’est peut-être terminé avant le redémarrage de l’application ; ses résultats attendent d’être publiés.",
+    "source": "6041e04e",
+    "draft": true
   },
   "skbgewbm": {
     "message": "Choisissez au moins un site à ajouter.",
@@ -10657,8 +10668,9 @@
     "source": "bfdfbc36"
   },
   "w4i1b2nq": {
-    "message": "Terminé. {posts, plural, one {# article} other {# articles}}, {pages, plural, one {# page} other {# pages}} et {images, plural, one {# image} other {# images}} attendent dans Relecture.",
-    "source": "16ed1a44"
+    "message": "Terminé. {posts, plural, one {# article} other {# articles}}, {pages, plural, one {# page} other {# pages}} et {images, plural, one {# image} other {# images}} attendent d’être publiés.",
+    "source": "ae62beb3",
+    "draft": true
   },
   "w4ubbbww": {
     "message": "{form, select, start {Modifications de mise en forme uniquement.} other {modifications de mise en forme uniquement.}}",
@@ -11681,8 +11693,9 @@
     "source": "c0ff5937"
   },
   "yb7hbeo9": {
-    "message": "{count, plural, one {Traduction arrêtée. # page traduite, en attente dans Relecture.} other {Traduction arrêtée. # pages traduites, en attente dans Relecture.}}",
-    "source": "bd0aa8b7"
+    "message": "{count, plural, one {Traduction arrêtée. # page traduite, en attente de publication.} other {Traduction arrêtée. # pages traduites, en attente de publication.}}",
+    "source": "c72fedce",
+    "draft": true
   },
   "yb8dfq5a": {
     "message": "La modification n’indiquait pas quel champ changer.",
@@ -11949,8 +11962,9 @@
     "source": "b8fd6c39"
   },
   "yxv8xfu4": {
-    "message": "{count, plural, one {Arrêté. # page rédigée, en attente dans Relecture.} other {Arrêté. # pages rédigées, en attente dans Relecture.}}",
-    "source": "988fce2f"
+    "message": "{count, plural, one {Arrêté. # page rédigée, en attente de publication.} other {Arrêté. # pages rédigées, en attente de publication.}}",
+    "source": "afc7c6e5",
+    "draft": true
   },
   "yycycexj": {
     "message": "Le fichier de ce formulaire est illisible.",

@@ -2492,8 +2492,9 @@
     "source": "b4dc66dd"
   },
   "cnsl0gmj": {
-    "message": "{count, plural, =1 {该页面在修复后又被修改过，因此修复仍然保留。请在“校对”中检查。} other {这些页面在修复后又被修改过，因此修复仍然保留。请在“校对”中检查。}}",
-    "source": "0ed41e69"
+    "message": "{count, plural, =1 {该页面在修复后又被修改过，因此修复仍然保留。请在它上线前检查。} other {这些页面在修复后又被修改过，因此修复仍然保留。请在它们上线前检查。}}",
+    "source": "7ed9045b",
+    "draft": true
   },
   "cntjnpmw": {
     "message": "表单",
@@ -2704,8 +2705,9 @@
     "source": "60a53d52"
   },
   "cwrcjnu1": {
-    "message": "在“校对”中调整",
-    "source": "5992ee8c"
+    "message": "调整页面",
+    "source": "683dd7f6",
+    "draft": true
   },
   "cx12julx": {
     "message": "已用",
@@ -3818,8 +3820,9 @@
     "source": "2a24b21e"
   },
   "e4ydvlup": {
-    "message": "{name} 已添加到{place, select, empty {此页面} end {页面末尾} top {页面顶部} other {“{after}”之后}}。它正在“校对”中等待发布。",
-    "source": "b72718e2"
+    "message": "{name} 已添加到{place, select, empty {此页面} end {页面末尾} top {页面顶部} other {“{after}”之后}}。它会随页面一起等待发布。",
+    "source": "5cf80363",
+    "draft": true
   },
   "e4yvgxuf": {
     "message": "已上线",
@@ -6522,8 +6525,9 @@
     "source": "48d61c50"
   },
   "gx431h5l": {
-    "message": "在搭建模式下，助手还可以修改站点的设计（布局、组件和样式），并运行站点的构建来检查成果。每项更改仍会在“校对”中等待，直到{publisher, select, you {你发布} other {编辑者或所有者发布}}。",
-    "source": "b4c3434c"
+    "message": "在搭建模式下，助手还可以修改站点的设计（布局、组件和样式），并运行站点的构建来检查成果。在{publisher, select, you {你发布} other {编辑者或所有者发布}}之前，它所做的任何更改都不会上线。",
+    "source": "b1a21369",
+    "draft": true
   },
   "gx5d56ki": {
     "message": "正在调整…",
@@ -6746,8 +6750,9 @@
     "source": "efc2fb3f"
   },
   "h4zo7lw5": {
-    "message": "与当前排名前 3 的搜索结果对比，并把改进放入“校对”",
-    "source": "134ac0bd"
+    "message": "与当前排名前 3 的搜索结果对比，并把改进写入页面，准备好后再发布",
+    "source": "62ed23f3",
+    "draft": true
   },
   "h54aaemx": {
     "message": "“校对”会将你的更改与此地址对比。",
@@ -8833,8 +8838,9 @@
     "source": "d2a6a0f5"
   },
   "jerfg5ma": {
-    "message": "{count, plural, other {其中 # 个尚未发布：复制后即可通过其地址公开访问，并在“校对”中等待发布。}}",
-    "source": "668b372a"
+    "message": "{count, plural, other {其中 # 个尚未发布：复制后即可通过其地址公开访问，并等待发布。}}",
+    "source": "0f3e2347",
+    "draft": true
   },
   "jetddesr": {
     "message": "要将文件移回仓库吗？",
@@ -9247,8 +9253,9 @@
     "source": "658bc32b"
   },
   "jsqi0plt": {
-    "message": "在发送任何内容之前，会先计算预计费用和翻译记忆库节省的费用。所有译文都会进入“校对”，等待你查看。",
-    "source": "c7e3a566"
+    "message": "在发送任何内容之前，会先计算预计费用和翻译记忆库节省的费用。每份译文都会等待你检查并发布。",
+    "source": "1b92043a",
+    "draft": true
   },
   "jsy6nycp": {
     "message": "正在恢复…",
@@ -9271,8 +9278,9 @@
     "source": "7e238085"
   },
   "jtqfnjtt": {
-    "message": "{publisher, select, you {你发布后} other {编辑者或所有者发布后}}，它才会从站点上移除。在此之前你可以撤销：该 {one} 会作为一项删除留在“校对”中，你可以放弃这项删除。",
-    "source": "f86fdefe"
+    "message": "{publisher, select, you {你} other {编辑者或所有者}}在该 {one} 自己的页面上发布这项删除后，它才会从站点上移除。",
+    "source": "ff125d06",
+    "draft": true
   },
   "jtqhecnb": {
     "message": "已保存收集设置",
@@ -9431,8 +9439,9 @@
     "source": "6bb1de39"
   },
   "k04yrl53": {
-    "message": "更改在“校对”中等待。",
-    "source": "afd078e2"
+    "message": "更改正在等待发布。",
+    "source": "0a6f814e",
+    "draft": true
   },
   "k06dodnf": {
     "message": "删除此对话…",
@@ -12566,8 +12575,9 @@
     "source": "ca8f6f42"
   },
   "n8tftmz4": {
-    "message": "已没有内容在“校对”中等待：共 {total, plural, other {# 个条目}}，其中 {published, plural, other {# 个已发布}}，{discarded, plural, other {# 个已放弃}}。",
-    "source": "359bfec6"
+    "message": "已没有内容在等待发布：共 {total, plural, other {# 个条目}}，其中 {published, plural, other {# 个已发布}}，{discarded, plural, other {# 个已放弃}}。",
+    "source": "ff1f79b5",
+    "draft": true
   },
   "n8to1khu": {
     "message": "创建",
@@ -12678,8 +12688,9 @@
     "source": "2ed50858"
   },
   "ne9dox0v": {
-    "message": "它会在“校对”中等待，直到{publisher, select, you {你发布} other {编辑者或所有者发布}}。",
-    "source": "747316d3"
+    "message": "在{publisher, select, you {你发布} other {编辑者或所有者发布}}之前，它不会上线。",
+    "source": "370f83a3",
+    "draft": true
   },
   "neb788lr": {
     "message": "今后请用你的邮箱和密码登录。",
@@ -14168,8 +14179,9 @@
     "source": "9709fc3d"
   },
   "p0hdhbvx": {
-    "message": "搜索引擎和 AI 工具如何发现、读取和引用此站点：哪些需要修复，哪些建议值得一看。修复内容和其他更改一样在“校对”中等待。",
-    "source": "5ac76309"
+    "message": "搜索引擎和 AI 工具如何发现、读取和引用此站点：哪些需要修复，哪些建议值得一看。修复内容和其他更改一样等待发布。",
+    "source": "f9f4ea99",
+    "draft": true
   },
   "p0hn6oav": {
     "message": "站点在互联网上的位置。线上内容是编辑者或所有者发布的内容。",
@@ -15834,8 +15846,9 @@
     "source": "47bd2907"
   },
   "qqjk8ze3": {
-    "message": "只依据各页面已有的内容撰写。所有内容都会在“校对”中等待，不会发布任何内容。",
-    "source": "e40a8c93"
+    "message": "只依据各页面已有的内容撰写。不会发布任何内容：每项更改都会等待你检查并发布。",
+    "source": "6535d1e3",
+    "draft": true
   },
   "qqxaxn2k": {
     "message": "使用中 · {note}",
@@ -17220,8 +17233,9 @@
     "source": "b6e0aef2"
   },
   "s8psqxdf": {
-    "message": "这些页面以纯文本形式搬过来，因此没有丢失任何内容。助手会根据旧布局的结构逐页重建，并原样使用其中的文字；每个结果都会在“校对”中与原页面并排等待。",
-    "source": "c29c2c51"
+    "message": "这些页面以纯文本形式搬过来，因此没有丢失任何内容。助手会根据旧布局的结构逐页重建，并原样使用其中的文字；每个结果都会等待你与原页面对照检查后发布。",
+    "source": "62874a86",
+    "draft": true
   },
   "s91e3xrj": {
     "message": "此站点已关闭 AI。",
@@ -18610,8 +18624,9 @@
     "source": "1ec2fec4"
   },
   "tlc9p2y5": {
-    "message": "已保存。它正在“校对”中等待发布。",
-    "source": "d524a75d"
+    "message": "已保存。正在等待发布。",
+    "source": "47180f8c",
+    "draft": true
   },
   "tlk2mt3x": {
     "message": "没有需要修复的内容。",
@@ -20588,8 +20603,9 @@
     "source": "7adcbfed"
   },
   "voazy91s": {
-    "message": "没有内容在“校对”中等待",
-    "source": "8c407f2c"
+    "message": "没有内容在等待发布",
+    "source": "93fbd8fb",
+    "draft": true
   },
   "voh3rjde": {
     "message": "示例与保存",
@@ -20912,8 +20928,9 @@
     "source": "5f3359a0"
   },
   "w0t84m95": {
-    "message": "对话会被删除。对话中所做的更改保持不变：仍在“校对”中，或已发布。",
-    "source": "f66b52d0"
+    "message": "对话会被删除。对话中所做的更改保持不变：仍在等待发布，或已发布。",
+    "source": "8133996a",
+    "draft": true
   },
   "w0tgfb4z": {
     "message": "{name} 副本",
@@ -21592,8 +21609,9 @@
     "source": "e0e49270"
   },
   "wrea4kck": {
-    "message": "{count, plural, =1 {此更改正在“校对”中等待。} other {这些更改正在“校对”中等待。}}{publisher, select, you {你发布} other {编辑者或所有者发布}}之前，任何内容都不会上线。",
-    "source": "4a748224"
+    "message": "{count, plural, =1 {此更改正在等待发布。} other {这些更改正在等待发布。}}{publisher, select, you {你发布} other {编辑者或所有者发布}}之前，任何内容都不会上线。",
+    "source": "ab570c47",
+    "draft": true
   },
   "wrfx7qk8": {
     "message": "页面语言",
@@ -21616,8 +21634,9 @@
     "source": "df0764e9"
   },
   "wrt0m2ck": {
-    "message": "从线上地址或 XML 导出文件把 WordPress 站点搬过来，直接生成待发布的更改，供你在“校对”中检查。",
-    "source": "66fae1c0"
+    "message": "从线上地址或 XML 导出文件把 WordPress 站点搬过来，直接生成等待你检查并发布的更改。",
+    "source": "d527591b",
+    "draft": true
   },
   "wrz5qatf": {
     "message": "无法重新发送",
@@ -22768,8 +22787,9 @@
     "source": "ff35de86"
   },
   "y3er9n0e": {
-    "message": "{siteNamed, select, yes {搬到 {site}，成为你在“校对”中检查的待发布更改。} other {搬到此站点，成为你在“校对”中检查的待发布更改。}}开始之前，不会写入任何内容。",
-    "source": "39eabec9"
+    "message": "{siteNamed, select, yes {搬到 {site}，成为等待你检查并发布的更改。} other {搬到此站点，成为等待你检查并发布的更改。}}开始之前，不会写入任何内容。",
+    "source": "26e190fe",
+    "draft": true
   },
   "y3fkvs8i": {
     "message": "重试",
@@ -23048,8 +23068,9 @@
     "source": "3a495eb5"
   },
   "ye8v0ia1": {
-    "message": "搬过来的所有内容都已在“校对”中放弃，因此没有任何内容在等待。重新开始即可把 WordPress 站点搬过来。",
-    "source": "92b8581c"
+    "message": "搬过来的所有内容都已放弃，因此没有任何内容在等待。重新开始即可把 WordPress 站点搬过来。",
+    "source": "457ac038",
+    "draft": true
   },
   "yed77d1w": {
     "message": "访客的浏览器无法访问此编辑器的地址 <code>{address}</code>，因此正式站点的表单无法发送到此收件箱。",
@@ -23072,8 +23093,9 @@
     "source": "8799e335"
   },
   "yeife8j9": {
-    "message": "线上内容是你发布的内容。在“校对”中等待的更改会留在这里，直到你发布。",
-    "source": "13918e39"
+    "message": "线上内容是你发布的内容。等待发布的更改会留在这里，直到你发布。",
+    "source": "f3ad8f2f",
+    "draft": true
   },
   "yejg4w2h": {
     "message": "编辑…",
@@ -23808,8 +23830,9 @@
     "source": "eb9177bb"
   },
   "z8mdh9x7": {
-    "message": "用平常的话说出来。助手会读取页面、做出修改，并把修改留在“校对”中供你检查。",
-    "source": "1cfb6767"
+    "message": "用平常的话说出来。助手会读取页面、做出修改，并让修改等待你检查并发布。",
+    "source": "73f50380",
+    "draft": true
   },
   "z8r3cbi6": {
     "message": "为 Plausible Analytics 添加一个脚本集成，包含必填的域名设置，以及放在页面 head 中延迟加载的脚本片段。",
@@ -24344,8 +24367,9 @@
     "source": "89853bc6"
   },
   "zrusemg3": {
-    "message": "每个页面都会依次与助手进行单独的对话。每个结果都会进入“校对”，供你检查。",
-    "source": "c251fb37"
+    "message": "每个页面都会依次与助手进行单独的对话。每个结果都会等待你检查并发布。",
+    "source": "04d20c14",
+    "draft": true
   },
   "zs1qmqar": {
     "message": "要恢复正文吗？",

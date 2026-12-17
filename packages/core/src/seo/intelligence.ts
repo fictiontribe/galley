@@ -1286,7 +1286,7 @@ export function createSearchIntelligence(deps: SearchIntelligenceDeps): SearchIn
           parsed.summary ||
           speak(
             applied
-              ? /* i18n: Search & AI, after the assistant tuned a page for a search query. {count} is how many fields changed. Proof is a product term (where changes wait). */ say({ id: "ljlft6yz", defaultMessage: "{count, plural, one {Updated # field in Proof.} other {Updated # fields in Proof.}}" }, { count: applied })
+              ? /* i18n: Search & AI, after the assistant tuned a page for a search query. {count} is how many fields changed. */ say({ id: "ljlft6yz", defaultMessage: "{count, plural, one {Updated # field, waiting to be published.} other {Updated # fields, waiting to be published.}}" }, { count: applied })
               : /* i18n: Search & AI, after the assistant looked at tuning a page for a search query and changed nothing. */ say({ id: "je11m83b", defaultMessage: "No changes needed." }),
           ),
       };

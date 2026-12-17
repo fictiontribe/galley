@@ -2492,8 +2492,9 @@
     "source": "b4dc66dd"
   },
   "cnsl0gmj": {
-    "message": "{count, plural, =1 {A página foi alterada de novo depois da correção, então a correção continua nela. Confira na Revisão.} one {A página foi alterada de novo depois da correção, então a correção continua nela. Confira na Revisão.} other {As páginas foram alteradas de novo depois da correção, então a correção continua nelas. Confira-as na Revisão.}}",
-    "source": "0ed41e69"
+    "message": "{count, plural, =1 {A página foi alterada de novo depois da correção, então a correção continua nela. Confira antes que ela vá ao ar.} one {A página foi alterada de novo depois da correção, então a correção continua nela. Confira antes que ela vá ao ar.} other {As páginas foram alteradas de novo depois da correção, então a correção continua nelas. Confira-as antes que elas vão ao ar.}}",
+    "source": "7ed9045b",
+    "draft": true
   },
   "cntjnpmw": {
     "message": "Formulário",
@@ -2704,8 +2705,9 @@
     "source": "60a53d52"
   },
   "cwrcjnu1": {
-    "message": "Ajustar na Revisão",
-    "source": "5992ee8c"
+    "message": "Ajustar a página",
+    "source": "683dd7f6",
+    "draft": true
   },
   "cx12julx": {
     "message": "Usados",
@@ -3818,8 +3820,9 @@
     "source": "2a24b21e"
   },
   "e4ydvlup": {
-    "message": "Seção {name} adicionada {place, select, empty {nesta página} end {no fim da página} top {no topo da página} other {depois de “{after}”}}. Ela está aguardando na Revisão.",
-    "source": "b72718e2"
+    "message": "Seção {name} adicionada {place, select, empty {nesta página} end {no fim da página} top {no topo da página} other {depois de “{after}”}}. Ela aguarda ser publicada com a página.",
+    "source": "5cf80363",
+    "draft": true
   },
   "e4yvgxuf": {
     "message": "No ar",
@@ -6522,8 +6525,9 @@
     "source": "48d61c50"
   },
   "gx431h5l": {
-    "message": "No modo de construção, o assistente também pode alterar o design do site (layouts, componentes e estilos) e executar a compilação do site para verificar o trabalho. Toda alteração continua aguardando na Revisão até {publisher, select, you {você publicar} other {um Editor ou Proprietário publicar}}.",
-    "source": "b4c3434c"
+    "message": "No modo de construção, o assistente também pode alterar o design do site (layouts, componentes e estilos) e executar a compilação do site para verificar o trabalho. Nada do que ele alterar vai ao ar até {publisher, select, you {você publicar} other {um Editor ou Proprietário publicar}}.",
+    "source": "b1a21369",
+    "draft": true
   },
   "gx5d56ki": {
     "message": "Ajustando…",
@@ -6746,8 +6750,9 @@
     "source": "efc2fb3f"
   },
   "h4zo7lw5": {
-    "message": "Comparar com os 3 primeiros resultados atuais da busca e deixar as melhorias na Revisão",
-    "source": "134ac0bd"
+    "message": "Comparar com os 3 primeiros resultados atuais da busca e escrever melhorias na página, para publicar quando estiver pronto",
+    "source": "62ed23f3",
+    "draft": true
   },
   "h54aaemx": {
     "message": "A Revisão compara suas alterações com este endereço.",
@@ -8833,8 +8838,9 @@
     "source": "d2a6a0f5"
   },
   "jerfg5ma": {
-    "message": "{count, plural, one {# deles ainda não foi publicado: depois de copiado, fica público no seu endereço e aguarda na Revisão.} other {# deles ainda não foram publicados: depois de copiados, ficam públicos nos seus endereços e aguardam na Revisão.}}",
-    "source": "668b372a"
+    "message": "{count, plural, one {# deles ainda não foi publicado: depois de copiado, fica público no seu endereço e aguarda publicação.} other {# deles ainda não foram publicados: depois de copiados, ficam públicos nos seus endereços e aguardam publicação.}}",
+    "source": "0f3e2347",
+    "draft": true
   },
   "jetddesr": {
     "message": "Trazer os arquivos de volta para o repositório?",
@@ -9247,8 +9253,9 @@
     "source": "658bc32b"
   },
   "jsqi0plt": {
-    "message": "O custo antecipado e a economia com a Memória de tradução são calculados antes de qualquer solicitação à IA. Toda tradução chega à Revisão para você conferir.",
-    "source": "c7e3a566"
+    "message": "O custo antecipado e a economia com a Memória de tradução são calculados antes de qualquer solicitação à IA. Toda tradução aguarda você conferir e publicar.",
+    "source": "1b92043a",
+    "draft": true
   },
   "jsy6nycp": {
     "message": "Devolvendo…",
@@ -9271,8 +9278,9 @@
     "source": "7e238085"
   },
   "jtqfnjtt": {
-    "message": "Ele sai do site quando {publisher, select, you {você publicar} other {um Editor ou Proprietário publicar}}. Até lá, você pode desfazer isso: o item ({one}) fica na Revisão como uma exclusão que você pode descartar.",
-    "source": "f86fdefe"
+    "message": "Ele sai do site quando {publisher, select, you {você publicar} other {um Editor ou Proprietário publicar}} a exclusão, na própria página do item ({one}).",
+    "source": "ff125d06",
+    "draft": true
   },
   "jtqhecnb": {
     "message": "Configurações de captura salvas",
@@ -9431,8 +9439,9 @@
     "source": "6bb1de39"
   },
   "k04yrl53": {
-    "message": "As alterações estão aguardando na Revisão.",
-    "source": "afd078e2"
+    "message": "As alterações aguardam publicação.",
+    "source": "0a6f814e",
+    "draft": true
   },
   "k06dodnf": {
     "message": "Excluir este chat…",
@@ -12566,8 +12575,9 @@
     "source": "ca8f6f42"
   },
   "n8tftmz4": {
-    "message": "Nada disso aguarda mais na Revisão: {total, plural, one {# item} other {# itens}}, {published, plural, one {# publicado} other {# publicados}} e {discarded, plural, one {# descartado} other {# descartados}}.",
-    "source": "359bfec6"
+    "message": "Nada disso aguarda mais publicação: {total, plural, one {# item} other {# itens}}, {published, plural, one {# publicado} other {# publicados}} e {discarded, plural, one {# descartado} other {# descartados}}.",
+    "source": "ff1f79b5",
+    "draft": true
   },
   "n8to1khu": {
     "message": "Criar",
@@ -12678,8 +12688,9 @@
     "source": "2ed50858"
   },
   "ne9dox0v": {
-    "message": "Está aguardando na Revisão até {publisher, select, you {você publicar} other {um Editor ou Proprietário publicar}}.",
-    "source": "747316d3"
+    "message": "Ele só vai ao ar quando {publisher, select, you {você publicar} other {um Editor ou Proprietário publicar}}.",
+    "source": "370f83a3",
+    "draft": true
   },
   "neb788lr": {
     "message": "A partir de agora, entre com seu e-mail e senha.",
@@ -14168,8 +14179,9 @@
     "source": "9709fc3d"
   },
   "p0hdhbvx": {
-    "message": "Como os mecanismos de busca e os assistentes de IA encontram, leem e citam este site: o que precisa de correção e ideias que valem uma olhada. As correções aguardam na Revisão como qualquer outra alteração.",
-    "source": "5ac76309"
+    "message": "Como os mecanismos de busca e os assistentes de IA encontram, leem e citam este site: o que precisa de correção e ideias que valem uma olhada. As correções aguardam publicação como qualquer outra alteração.",
+    "source": "f9f4ea99",
+    "draft": true
   },
   "p0hn6oav": {
     "message": "Onde o site fica na internet. O que está no ar é o que um Editor ou Proprietário publicou.",
@@ -15834,8 +15846,9 @@
     "source": "47bd2907"
   },
   "qqjk8ze3": {
-    "message": "Escrito só a partir do que cada página já diz. Tudo aguarda na Revisão; nada é publicado.",
-    "source": "e40a8c93"
+    "message": "Escrito só a partir do que cada página já diz. Nada é publicado: cada alteração aguarda você conferir e publicar.",
+    "source": "6535d1e3",
+    "draft": true
   },
   "qqxaxn2k": {
     "message": "Em uso · {note}",
@@ -17220,8 +17233,9 @@
     "source": "b6e0aef2"
   },
   "s8psqxdf": {
-    "message": "Elas vieram como texto simples para que nada se perdesse. O assistente recria uma página de cada vez a partir da estrutura do layout antigo, usando exatamente os mesmos textos; cada resultado aguarda na Revisão ao lado do original.",
-    "source": "c29c2c51"
+    "message": "Elas vieram como texto simples para que nada se perdesse. O assistente recria uma página de cada vez a partir da estrutura do layout antigo, usando exatamente os mesmos textos. Cada resultado aguarda você comparar com o original e publicar.",
+    "source": "62874a86",
+    "draft": true
   },
   "s91e3xrj": {
     "message": "A IA está desativada para este site.",
@@ -18610,8 +18624,9 @@
     "source": "1ec2fec4"
   },
   "tlc9p2y5": {
-    "message": "Salvo. Está aguardando na Revisão.",
-    "source": "d524a75d"
+    "message": "Salvo. Aguarda publicação.",
+    "source": "47180f8c",
+    "draft": true
   },
   "tlk2mt3x": {
     "message": "Nada para corrigir.",
@@ -20588,8 +20603,9 @@
     "source": "7adcbfed"
   },
   "voazy91s": {
-    "message": "Nada aguardando na Revisão",
-    "source": "8c407f2c"
+    "message": "Nada aguardando publicação",
+    "source": "93fbd8fb",
+    "draft": true
   },
   "voh3rjde": {
     "message": "Amostra e salvamento",
@@ -20912,8 +20928,9 @@
     "source": "5f3359a0"
   },
   "w0t84m95": {
-    "message": "A conversa é excluída. As alterações feitas nela ficam onde estão: na Revisão ou publicadas.",
-    "source": "f66b52d0"
+    "message": "A conversa é excluída. As alterações feitas nela ficam onde estão: aguardando publicação ou publicadas.",
+    "source": "8133996a",
+    "draft": true
   },
   "w0tgfb4z": {
     "message": "Cópia de {name}",
@@ -21592,8 +21609,9 @@
     "source": "e0e49270"
   },
   "wrea4kck": {
-    "message": "{count, plural, =1 {A alteração está aguardando na Revisão.} one {A alteração está aguardando na Revisão.} other {As alterações estão aguardando na Revisão.}} Nada vai ao ar até {publisher, select, you {você publicar} other {um Editor ou Proprietário publicar}}.",
-    "source": "4a748224"
+    "message": "{count, plural, =1 {A alteração aguarda publicação.} one {A alteração aguarda publicação.} other {As alterações aguardam publicação.}} Nada vai ao ar até {publisher, select, you {você publicar} other {um Editor ou Proprietário publicar}}.",
+    "source": "ab570c47",
+    "draft": true
   },
   "wrfx7qk8": {
     "message": "Idiomas da página",
@@ -21616,8 +21634,9 @@
     "source": "df0764e9"
   },
   "wrt0m2ck": {
-    "message": "Traga um site WordPress pelo endereço público ou por um arquivo de exportação XML direto para alterações pendentes que você confere na Revisão.",
-    "source": "66fae1c0"
+    "message": "Traga um site WordPress pelo endereço público ou por um arquivo de exportação XML direto para alterações que aguardam você conferir e publicar.",
+    "source": "d527591b",
+    "draft": true
   },
   "wrz5qatf": {
     "message": "Não foi possível reenviar",
@@ -22768,8 +22787,9 @@
     "source": "ff35de86"
   },
   "y3er9n0e": {
-    "message": "{siteNamed, select, yes {Para {site}, como alterações pendentes que você confere na Revisão.} other {Para este site, como alterações pendentes que você confere na Revisão.}} Nada é gravado até você começar.",
-    "source": "39eabec9"
+    "message": "{siteNamed, select, yes {Para {site}, como alterações que aguardam você conferir e publicar.} other {Para este site, como alterações que aguardam você conferir e publicar.}} Nada é gravado até você começar.",
+    "source": "26e190fe",
+    "draft": true
   },
   "y3fkvs8i": {
     "message": "Tentar novamente",
@@ -23048,8 +23068,9 @@
     "source": "3a495eb5"
   },
   "ye8v0ia1": {
-    "message": "Tudo o que veio foi descartado na Revisão, então nada está aguardando. Comece de novo para trazer seu site WordPress.",
-    "source": "92b8581c"
+    "message": "Tudo o que veio foi descartado, então nada está aguardando. Comece de novo para trazer seu site WordPress.",
+    "source": "457ac038",
+    "draft": true
   },
   "yed77d1w": {
     "message": "O endereço deste editor, <code>{address}</code>, não é acessível pelo navegador dos visitantes, então os formulários do site no ar não conseguem enviar para esta caixa de entrada.",
@@ -23072,8 +23093,9 @@
     "source": "8799e335"
   },
   "yeife8j9": {
-    "message": "O que está no ar é o que você publicou. As alterações aguardando na Revisão ficam aqui até você publicá-las.",
-    "source": "13918e39"
+    "message": "O que está no ar é o que você publicou. As alterações aguardando publicação ficam aqui até você publicá-las.",
+    "source": "f3ad8f2f",
+    "draft": true
   },
   "yejg4w2h": {
     "message": "Editar…",
@@ -23808,8 +23830,9 @@
     "source": "eb9177bb"
   },
   "z8mdh9x7": {
-    "message": "Diga com palavras simples. O assistente lê a página, faz a alteração e a deixa na Revisão para você conferir.",
-    "source": "1cfb6767"
+    "message": "Diga com palavras simples. O assistente lê a página, faz a alteração e a deixa aguardando você conferir e publicar.",
+    "source": "73f50380",
+    "draft": true
   },
   "z8r3cbi6": {
     "message": "Adicione uma integração de script para o Plausible Analytics, com uma configuração obrigatória de domínio e um trecho de script adiado no head da página.",
@@ -24344,8 +24367,9 @@
     "source": "89853bc6"
   },
   "zrusemg3": {
-    "message": "Cada página ganha a própria conversa com o assistente, uma depois da outra. Cada resultado chega à Revisão para você conferir.",
-    "source": "c251fb37"
+    "message": "Cada página ganha a própria conversa com o assistente, uma depois da outra. Cada resultado aguarda você conferir e publicar.",
+    "source": "04d20c14",
+    "draft": true
   },
   "zs1qmqar": {
     "message": "Restaurar o texto principal?",

@@ -125,10 +125,10 @@ describe("the palette", () => {
 
   it("says the place in the sentences that use it", () => {
     const added = (labels: string[], index: number) => currentIntl().formatMessage(SECTION_ADDED, { name: "Film", ...positionOf(labels, index) });
-    expect(added([], 0)).toBe("Film added on this page. It’s waiting in Proof.");
-    expect(added(["Hero", "FAQ"], 0)).toBe("Film added at the top of the page. It’s waiting in Proof.");
-    expect(added(["Hero", "FAQ"], 1)).toBe("Film added after “Hero”. It’s waiting in Proof.");
-    expect(added(["Hero", "FAQ"], 2)).toBe("Film added at the end of the page. It’s waiting in Proof.");
+    expect(added([], 0)).toBe("Film added on this page. It waits to be published with the page.");
+    expect(added(["Hero", "FAQ"], 0)).toBe("Film added at the top of the page. It waits to be published with the page.");
+    expect(added(["Hero", "FAQ"], 1)).toBe("Film added after “Hero”. It waits to be published with the page.");
+    expect(added(["Hero", "FAQ"], 2)).toBe("Film added at the end of the page. It waits to be published with the page.");
     const pick = (labels: string[], index: number) =>
       ([] as unknown[]).concat(currentIntl().formatMessage(PICK_A_SECTION, { ...positionOf(labels, index), strong: (chunks: unknown[]) => `<strong>${chunks.join("")}</strong>` })).join("");
     expect(pick(["Hero", "FAQ"], 1)).toBe("Pick a section to add <strong>after “Hero”</strong>.");

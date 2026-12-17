@@ -221,9 +221,9 @@ export function TranslateDialog({
             : /* i18n: Title of the translate dialog for every page of the site. */ intl.formatMessage({ id: "ofelqb7t", defaultMessage: "Translate site" })
       }
       description={
-        /* i18n: Under the translate dialog's title. Translation Memory (saved translations, reused for free) and Proof (the
-           screen of changes waiting to be published) are glossary terms. */
-        intl.formatMessage({ id: "jsqi0plt", defaultMessage: "Upfront cost and Translation Memory savings are calculated before anything is sent. Every translation lands in Proof for review." })
+        /* i18n: Under the translate dialog's title. Translation Memory (saved translations, reused for free) is a
+           glossary term. */
+        intl.formatMessage({ id: "jsqi0plt", defaultMessage: "Upfront cost and Translation Memory savings are calculated before anything is sent. Every translation waits for you to review and publish." })
       }
       footer={
         status && !running ? (

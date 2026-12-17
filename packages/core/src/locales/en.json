@@ -2000,8 +2000,8 @@
     ]
   },
   "c93wabu7": {
-    "message": "{total, plural, other {{count} of # translated. Ready to review in Proof.}}",
-    "description": "Languages, translating pages when it is done. {count} is how many pages were translated, {total} how many were asked for. Proof is a product term (where changes wait to be published).",
+    "message": "{total, plural, other {{count} of # translated. Ready to review and publish.}}",
+    "description": "Languages, translating pages when it is done. {count} is how many pages were translated, {total} how many were asked for.",
     "files": [
       "src/i18n/translate.ts"
     ]
@@ -2634,8 +2634,8 @@
     ]
   },
   "cx6f17pz": {
-    "message": "One AI request per page and language needing new translations. Exact Translation Memory matches are applied free. Everything waits in Proof; nothing is published automatically.",
-    "description": "Languages, in the dialog before translating pages. Translation Memory is the store of earlier translations; Proof is a product term (where changes wait to be published).",
+    "message": "One AI request per page and language needing new translations. Exact Translation Memory matches are applied free. Every translation waits for you to review and publish; nothing is published automatically.",
+    "description": "Languages, in the dialog before translating pages. Translation Memory is the store of earlier translations.",
     "files": [
       "src/i18n/translate.ts"
     ]
@@ -3973,8 +3973,8 @@
     ]
   },
   "efl67yst": {
-    "message": "{total, plural, other {{count} of # written. They're waiting in Proof.}}",
-    "description": "Search & AI, the assistant's writing batch when it is done. {count} is how many pages it wrote, {total} how many it tried. Proof is a product term (where changes wait to be published).",
+    "message": "{total, plural, other {{count} of # written. They're waiting to be published.}}",
+    "description": "Search & AI, the assistant's writing batch when it is done. {count} is how many pages it wrote, {total} how many it tried.",
     "files": [
       "src/seo/write.ts"
     ]
@@ -5631,8 +5631,8 @@
     ]
   },
   "gcak00rl": {
-    "message": "Done. {posts, plural, one {# post} other {# posts}}, {pages, plural, one {# page} other {# pages}} and {images, plural, one {# image} other {# images}} are waiting in Proof. {left, plural, one {# entry was} other {# entries were}} left out; the report says why.",
-    "description": "How a WordPress import ended when some entries were left out. {posts}, {pages} and {images} are how many arrived; {left} is how many were left out. Proof is where changes wait to be checked.",
+    "message": "Done. {posts, plural, one {# post} other {# posts}}, {pages, plural, one {# page} other {# pages}} and {images, plural, one {# image} other {# images}} are waiting to be published. {left, plural, one {# entry was} other {# entries were}} left out; the report says why.",
+    "description": "How a WordPress import ended when some entries were left out. {posts}, {pages} and {images} are how many arrived; {left} is how many were left out.",
     "files": [
       "../server/src/import.ts"
     ]
@@ -6698,7 +6698,7 @@
     ]
   },
   "hp2dhemo": {
-    "message": "That translation run isn't known here. Finished pages are waiting in Proof.",
+    "message": "That translation run isn't known here. Finished pages are waiting to be published.",
     "files": [
       "../server/src/i18n.ts"
     ]
@@ -7441,8 +7441,8 @@
     ]
   },
   "imz68lzq": {
-    "message": "Every segment matched Translation Memory — 0 AI credits and $0.00. Translations land in Proof for review.",
-    "description": "Languages, in the dialog before translating pages, when every piece of text was translated before. Translation Memory is the store of earlier translations; Proof is a product term (where changes wait to be published).",
+    "message": "Every segment matched Translation Memory: 0 AI credits and $0.00. Translations wait for you to review and publish.",
+    "description": "Languages, in the dialog before translating pages, when every piece of text was translated before. Translation Memory is the store of earlier translations.",
     "files": [
       "src/i18n/translate.ts"
     ]
@@ -8230,8 +8230,8 @@
     ]
   },
   "jkgv3kkv": {
-    "message": "Each page is rebuilt in its own conversation, one after another, and lands in Proof for you to check. The cost is an estimate at list prices; what was really spent shows in App settings › Usage.",
-    "description": "In the Rebuild all dialog of the WordPress import: how rebuilding pages with the assistant works. Proof is where changes wait to be checked; “App settings › Usage” is a place in the app: use its names there.",
+    "message": "Each page is rebuilt in its own conversation, one after another, and waits for you to check and publish. The cost is an estimate at list prices; what was really spent shows in App settings › Usage.",
+    "description": "In the Rebuild all dialog of the WordPress import: how rebuilding pages with the assistant works. “App settings › Usage” is a place in the app: use its names there.",
     "files": [
       "../server/src/import.ts"
     ]
@@ -9619,8 +9619,8 @@
     ]
   },
   "lbkfgzvu": {
-    "message": "One request per page. The assistant uses only what the page already says; anything it can't write from the page is left as it is and the reason is listed. Everything lands in Proof for review; nothing is published.",
-    "description": "Search & AI, in the dialog before the assistant writes for several pages. Proof is a product term (where changes wait to be published).",
+    "message": "One request per page. The assistant uses only what the page already says; anything it can't write from the page is left as it is and the reason is listed. Nothing is published: every change waits for you to review and publish it.",
+    "description": "Search & AI, in the dialog before the assistant writes for several pages.",
     "files": [
       "src/seo/write.ts"
     ]
@@ -9651,8 +9651,8 @@
     ]
   },
   "lcxlijfb": {
-    "message": "Each page is waiting in Proof.",
-    "description": "Under the job line when rebuilding pages with the assistant ended. Proof is where changes wait to be checked.",
+    "message": "Each page is waiting to be published.",
+    "description": "Under the job line when rebuilding pages with the assistant ended.",
     "files": [
       "../server/src/import.ts"
     ]
@@ -9863,8 +9863,8 @@
     ]
   },
   "ljlft6yz": {
-    "message": "{count, plural, one {Updated # field in Proof.} other {Updated # fields in Proof.}}",
-    "description": "Search & AI, after the assistant tuned a page for a search query. {count} is how many fields changed. Proof is a product term (where changes wait).",
+    "message": "{count, plural, one {Updated # field, waiting to be published.} other {Updated # fields, waiting to be published.}}",
+    "description": "Search & AI, after the assistant tuned a page for a search query. {count} is how many fields changed.",
     "files": [
       "src/seo/intelligence.ts"
     ]
@@ -15842,7 +15842,7 @@
     ]
   },
   "sk1rlwye": {
-    "message": "That batch isn't known here. It may have finished before the app restarted; its results are in Proof.",
+    "message": "That batch isn't known here. It may have finished before the app restarted; its results are waiting to be published.",
     "files": [
       "../server/src/visibility.ts"
     ]
@@ -18397,8 +18397,8 @@
     ]
   },
   "w4i1b2nq": {
-    "message": "Done. {posts, plural, one {# post} other {# posts}}, {pages, plural, one {# page} other {# pages}} and {images, plural, one {# image} other {# images}} are waiting in Proof.",
-    "description": "How a WordPress import ended. {posts}, {pages} and {images} are how many arrived. Proof is where changes wait to be checked.",
+    "message": "Done. {posts, plural, one {# post} other {# posts}}, {pages, plural, one {# page} other {# pages}} and {images, plural, one {# image} other {# images}} are waiting to be published.",
+    "description": "How a WordPress import ended. {posts}, {pages} and {images} are how many arrived.",
     "files": [
       "../server/src/import.ts"
     ]
@@ -20159,8 +20159,8 @@
     ]
   },
   "yb7hbeo9": {
-    "message": "{count, plural, other {Stopped. # translated; waiting in Proof.}}",
-    "description": "Languages, translating pages after it was stopped. {count} is how many pages were translated. Proof is a product term (where changes wait to be published).",
+    "message": "{count, plural, other {Stopped. # translated; waiting to be published.}}",
+    "description": "Languages, translating pages after it was stopped. {count} is how many pages were translated.",
     "files": [
       "src/i18n/translate.ts"
     ]
@@ -20614,8 +20614,8 @@
     ]
   },
   "yxv8xfu4": {
-    "message": "{count, plural, other {Stopped. # written; they're in Proof.}}",
-    "description": "Search & AI, the assistant's writing batch after it was stopped. {count} is how many pages it wrote. Proof is a product term (where changes wait to be published).",
+    "message": "{count, plural, other {Stopped. # written; they're waiting to be published.}}",
+    "description": "Search & AI, the assistant's writing batch after it was stopped. {count} is how many pages it wrote.",
     "files": [
       "src/seo/write.ts"
     ]

@@ -833,9 +833,9 @@ async function rebuildPlan(ctx: RouteContext, site: SiteService): Promise<Import
     model,
     estimate: estimateFor(model, chars),
     connected: settings.secrets.some((secret) => secret.name === "anthropic" && secret.configured),
-    /* i18n: In the Rebuild all dialog of the WordPress import: how rebuilding pages with the assistant works. Proof is where
-       changes wait to be checked; “App settings › Usage” is a place in the app: use its names there. */
-    note: speak(say({ id: "jkgv3kkv", defaultMessage: "Each page is rebuilt in its own conversation, one after another, and lands in Proof for you to check. The cost is an estimate at list prices; what was really spent shows in App settings › Usage." })),
+    /* i18n: In the Rebuild all dialog of the WordPress import: how rebuilding pages with the assistant works.
+       “App settings › Usage” is a place in the app: use its names there. */
+    note: speak(say({ id: "jkgv3kkv", defaultMessage: "Each page is rebuilt in its own conversation, one after another, and waits for you to check and publish. The cost is an estimate at list prices; what was really spent shows in App settings › Usage." })),
   };
 }
 
@@ -905,8 +905,8 @@ function startRebuildAll(ctx: RouteContext, site: SiteService, stored: Stored, p
     const stopped = say({ id: "tuxs3xgl", defaultMessage: "Rebuilding stopped — {done} of {total} done" }, { done, total: status.pages.length });
     // i18n: The job line when rebuilding pages with the assistant finished. {done} of {total} is how many were rebuilt.
     const finished = say({ id: "wrghzo9i", defaultMessage: "{total, plural, one {Rebuilt {done} of # pages} other {Rebuilt {done} of # pages}}" }, { done, total: status.pages.length });
-    // i18n: Under the job line when rebuilding pages with the assistant ended. Proof is where changes wait to be checked.
-    const waiting = say({ id: "lcxlijfb", defaultMessage: "Each page is waiting in Proof." });
+    // i18n: Under the job line when rebuilding pages with the assistant ended.
+    const waiting = say({ id: "lcxlijfb", defaultMessage: "Each page is waiting to be published." });
 
     emitter.finish("done", { label: speak(queue.stop ? stopped : finished), progress: 1, detail: speak(waiting) });
     status.job = emitter.get();
@@ -927,12 +927,12 @@ export function doneMessage(view: Pick<ImportReportView, "arrived" | "notImporte
   const left = view.notImported.length;
 
   if (!left) {
-    // i18n: How a WordPress import ended. {posts}, {pages} and {images} are how many arrived. Proof is where changes wait to be checked.
-    return speak(say({ id: "w4i1b2nq", defaultMessage: "Done. {posts, plural, one {# post} other {# posts}}, {pages, plural, one {# page} other {# pages}} and {images, plural, one {# image} other {# images}} are waiting in Proof." }, { posts, pages, images }));
+    // i18n: How a WordPress import ended. {posts}, {pages} and {images} are how many arrived.
+    return speak(say({ id: "w4i1b2nq", defaultMessage: "Done. {posts, plural, one {# post} other {# posts}}, {pages, plural, one {# page} other {# pages}} and {images, plural, one {# image} other {# images}} are waiting to be published." }, { posts, pages, images }));
   }
   /* i18n: How a WordPress import ended when some entries were left out. {posts}, {pages} and {images} are how many arrived;
-     {left} is how many were left out. Proof is where changes wait to be checked. */
-  return speak(say({ id: "gcak00rl", defaultMessage: "Done. {posts, plural, one {# post} other {# posts}}, {pages, plural, one {# page} other {# pages}} and {images, plural, one {# image} other {# images}} are waiting in Proof. {left, plural, one {# entry was} other {# entries were}} left out; the report says why." }, { posts, pages, images, left }));
+     {left} is how many were left out. */
+  return speak(say({ id: "gcak00rl", defaultMessage: "Done. {posts, plural, one {# post} other {# posts}}, {pages, plural, one {# page} other {# pages}} and {images, plural, one {# image} other {# images}} are waiting to be published. {left, plural, one {# entry was} other {# entries were}} left out; the report says why." }, { posts, pages, images, left }));
 }
 
 export function looksLikeWordPressExport(head: Buffer): boolean {
