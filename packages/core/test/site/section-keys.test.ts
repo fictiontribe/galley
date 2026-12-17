@@ -21,6 +21,8 @@ type Json = { [key: string]: JsonValue };
 const KEY = /^[a-z][0-9a-z]{7}$/;
 const VARIANTS = [{ audience: "returning", fields: { heading: "Welcome back" }, writtenAgainst: "abc123" }];
 const HERO = { type: "hero", _key: "kherokey", heading: "Hello", _variants: VARIANTS };
+/** The hero as a copy would be written without its versions. */
+const BARE_HERO = { type: "hero", _key: "kherokey", heading: "Hello" };
 const FEATURES = { type: "features", _key: "kfeature", heading: "What we do" };
 const FAQ = { type: "faq", heading: "Questions" };
 const DROPS = "This change would drop the other versions of a section. Keep each section's _key and _variants in the new value, or unset _variants first.";
@@ -148,6 +150,61 @@ describe("updateEntry and section keys", () => {
 
     expect(result.refused).toEqual([]);
     expect(result.sections).toEqual([FEATURES, FAQ, HERO]);
+  });
+
+  it("carries the versions of a section moved to another list by an insert without _variants, then a remove", async () => {
+    const { edit } = await siteWith(`---\n${stringify({ title: "Home", sections: [HERO, FEATURES], aside: [FAQ] })}---\n\nBody.\n`);
+    const result = await edit([{ op: "insert", path: ["aside"], index: 1, value: BARE_HERO }, { op: "remove", path: ["sections"], index: 0 }]);
+
+    expect(result.refused).toEqual([]);
+    expect(result.sections).toEqual([FEATURES]);
+    expect(result.entry.data.aside).toEqual([FAQ, HERO]);
+  });
+
+  it("carries the versions of a section moved within its list by an insert without _variants, then a remove", async () => {
+    const { edit } = await siteWith(PAGE);
+    const result = await edit([{ op: "insert", path: ["sections"], index: 3, value: BARE_HERO }, { op: "remove", path: ["sections"], index: 0 }]);
+
+    expect(result.refused).toEqual([]);
+    expect(result.sections).toEqual([FEATURES, FAQ, HERO]);
+  });
+
+  it("carries the versions of a section moved by a remove, then an insert without _variants", async () => {
+    const { edit } = await siteWith(PAGE);
+    const result = await edit([{ op: "remove", path: ["sections"], index: 0 }, { op: "insert", path: ["sections"], index: 2, value: BARE_HERO }]);
+
+    expect(result.refused).toEqual([]);
+    expect(result.sections).toEqual([FEATURES, FAQ, HERO]);
+  });
+
+  it("moves a section by an insert, a remove and a rewrite of its list without _variants as a whole-list rewrite does", async () => {
+    const list = [FEATURES, FAQ, BARE_HERO];
+    const whole = await (await siteWith(PAGE)).edit([{ op: "set", path: ["sections"], value: list }]);
+    const result = await (await siteWith(PAGE)).edit([
+      { op: "insert", path: ["sections"], index: 3, value: BARE_HERO },
+      { op: "remove", path: ["sections"], index: 0 },
+      { op: "set", path: ["sections"], value: list },
+    ]);
+
+    expect(whole.sections).toEqual([FEATURES, FAQ, HERO]);
+    expect(result.refused).toEqual([]);
+    expect(result.sections).toEqual(whole.sections);
+  });
+
+  it("keeps the _variants a moved section is written with, even null", async () => {
+    const { edit } = await siteWith(`---\n${stringify({ title: "Home", sections: [HERO, FEATURES], aside: [FAQ] })}---\n\nBody.\n`);
+    const result = await edit([{ op: "insert", path: ["aside"], index: 1, value: { ...BARE_HERO, _variants: null } }, { op: "remove", path: ["sections"], index: 0 }]);
+
+    expect(result.refused).toEqual([]);
+    expect(result.entry.data.aside).toEqual([FAQ, { ...BARE_HERO, _variants: null }]);
+  });
+
+  it("gives no versions to a section a batch gives the _key of a section it removed", async () => {
+    const { edit } = await siteWith(`---\n${stringify({ title: "Home", sections: [HERO, FEATURES], aside: [FAQ] })}---\n\nBody.\n`);
+    const result = await edit([{ op: "remove", path: ["sections"], index: 0 }, { op: "set", path: ["aside", 0, "_key"], value: "kherokey" }]);
+
+    expect(result.refused).toEqual([]);
+    expect(result.entry.data.aside).toEqual([{ ...FAQ, _key: "kherokey" }]);
   });
 
   it("gives a copy inserted before its original a fresh _key, and the original keeps its own", async () => {

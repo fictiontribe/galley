@@ -45,6 +45,13 @@
  * - A stand-in `_key` an insert gave goes back to the `_key` it stood in for
  *   when no other section has that any more: the insert and a remove were a
  *   move. Otherwise the insert was a copy, and the fresh one stays.
+ * - A section a remove or unset took with versions, whose `_key` one section
+ *   holds again at the end, was moved: by an insert and a remove, either
+ *   way round, or by a rewrite. When that one left `_variants` out, it gets
+ *   the versions the remove took, as a whole-list rewrite would give them.
+ *   This needs at most one section with that `_key` at the start, and a
+ *   section written with `_variants`, even null or empty, keeps them. A
+ *   `_key` set on its own names a section; it doesn't move one there.
  *
  * A section's `_variants` are data it owns: nothing in them is a section,
  * and their keys are copies of the section's, kept as written.
@@ -313,8 +320,8 @@ function judge(op: DataOp, data: JsonObject): Judged {
 /**
  * One run of the batch, with the ops in `skipped` refused: what it means
  * the sections of each id to be, starting from `start`, the sections with
- * versions each op that applied wrote over, and the stand-in keys its
- * inserts gave.
+ * versions each op that applied wrote over, the stand-in keys its inserts
+ * gave, and the versions removes took, by `_key`.
  */
 function run(raw: string, format: EntryFormat, ops: EditOp[], skipped: ReadonlySet<number>, start: ReadonlyMap<string, Meant>) {
   const expected = new Map<string, Meant>();
@@ -322,13 +329,17 @@ function run(raw: string, format: EntryFormat, ops: EditOp[], skipped: ReadonlyS
   for (const [id, meant] of start) expected.set(id, { count: meant.count, sets: [...meant.sets] });
   const replaced = new Map<number, string[]>();
   const stands = new Map<number, StandIn[]>();
+  const took = new Map<string, JsonValue>();
   let pending: { content: string; purpose: Purpose } | null = null;
   // applyEdits shows each op the content the op before left; an op that changed nothing (refused, or a no-op) changed no versions.
   const settle = (content: string) => {
     if (pending && pending.content !== content) {
       const found = sectionsIn(parseDocument(content, format).data);
 
-      for (const item of pending.purpose.gone) take(expected, item);
+      for (const item of pending.purpose.gone) {
+        take(expected, item);
+        if (hasVersions(item.section)) took.set(item.key, item.section[SECTION_VARIANTS]!);
+      }
       for (const { at, before } of pending.purpose.changed) {
         const after = found.find((item) => samePath(item.path, at));
 
@@ -358,7 +369,7 @@ function run(raw: string, format: EntryFormat, ops: EditOp[], skipped: ReadonlyS
     replaced.delete(refusal.index);
     stands.delete(refusal.index);
   }
-  return { result, expected, replaced, stand: [...stands.values()].flat() };
+  return { result, expected, replaced, stand: [...stands.values()].flat(), took };
 }
 
 /**
@@ -404,6 +415,23 @@ function movedBack(end: Found[], stand: StandIn[]): Array<{ path: FieldPath; key
   return back;
 }
 
+/**
+ * Each section of `end` that holds again a `_key` a remove took versions
+ * from (`took`), with those versions: when it left `_variants` out, it is
+ * the one holder, at most one section had the `_key` at the start, and no
+ * op sets a `_key` to it (`named`). `keys` are the `_key`s the end gives
+ * back or anew, by path.
+ */
+function moved(start: Found[], end: Found[], keys: ReadonlyMap<string, string>, took: ReadonlyMap<string, JsonValue>, named: ReadonlySet<JsonValue>): Array<{ path: FieldPath; versions: JsonValue }> {
+  return [...took].flatMap(([key, versions]) => {
+    const holders = end.filter((found) => (keys.get(JSON.stringify(found.path)) ?? found.key) === key);
+    const [holder] = holders;
+    const one = holders.length === 1 && start.filter((found) => found.key === key).length <= 1;
+
+    return holder && one && !named.has(key) && !Object.hasOwn(holder.section, SECTION_VARIANTS) ? [{ path: holder.path, versions }] : [];
+  });
+}
+
 /** The batch refused as a whole, beside the ops already refused on their own. */
 function refuseAll(raw: string, ops: EditOp[], refused: EditRefusal[], reason: string, kind?: EditRefusalKind): ApplyResult {
   const own = new Set(refused.map((refusal) => refusal.index));
@@ -417,11 +445,12 @@ export function applyEditsKeepingSectionKeys(raw: string, format: EntryFormat, o
   const start = sectionsIn(parseDocument(raw, format).data);
   const meant = new Map<string, Meant>();
   const skipped = new Set<number>();
+  const named = new Set(ops.flatMap((op) => (op?.op === "set" && op.path.at(-1) === SECTION_KEY ? [op.value] : [])));
 
   for (const found of start) bring(meant, found);
   // Each round refuses at least one more op, or ends.
   for (;;) {
-    const { result, expected, replaced, stand } = run(raw, format, ops, skipped, meant);
+    const { result, expected, replaced, stand, took } = run(raw, format, ops, skipped, meant);
 
     if (result.applied === 0 || ops.some((op) => op?.op === "raw")) return result;
     const end = sectionsIn(parseDocument(result.content, format).data);
@@ -429,6 +458,7 @@ export function applyEditsKeepingSectionKeys(raw: string, format: EntryFormat, o
     const rekeyed = new Set(fresh.map((item) => JSON.stringify(item.path)));
     const fixes: EditOp[] = fresh.map((item) => ({ op: "set", path: [...item.path, SECTION_KEY], value: item.key }));
     const lost = new Set<string>();
+    const carried = new Map<string, { path: FieldPath; versions: JsonValue }>();
 
     for (const [id, { count, sets }] of expected) {
       const holders = end.filter((found) => found.id === id && !rekeyed.has(JSON.stringify(found.path)));
@@ -437,13 +467,25 @@ export function applyEditsKeepingSectionKeys(raw: string, format: EntryFormat, o
 
       if (missing.length === 0 || (only && hasVersions(only.section))) continue;
       if (only && !Object.hasOwn(only.section, SECTION_VARIANTS)) {
-        fixes.push({ op: "set", path: [...only.path, SECTION_VARIANTS], value: missing[0]! });
+        carried.set(JSON.stringify(only.path), { path: only.path, versions: missing[0]! });
         continue;
       }
       lost.add(id);
     }
     if (lost.size === 0) {
-      for (const item of movedBack(end, stand)) fixes.push({ op: "set", path: [...item.path, SECTION_KEY], value: item.key });
+      const keys = new Map(fresh.map((item) => [JSON.stringify(item.path), item.key]));
+
+      for (const item of movedBack(end, stand)) {
+        keys.set(JSON.stringify(item.path), item.key);
+        fixes.push({ op: "set", path: [...item.path, SECTION_KEY], value: item.key });
+      }
+      // A carry the check above found wins: the versions a remove took are older.
+      for (const item of moved(start, end, keys, took, named)) {
+        const at = JSON.stringify(item.path);
+
+        if (!carried.has(at)) carried.set(at, item);
+      }
+      for (const { path, versions } of carried.values()) fixes.push({ op: "set", path: [...path, SECTION_VARIANTS], value: versions });
       const fixed = applyEdits(result.content, format, fixes);
 
       return fixed.refused.length > 0 ? refuseAll(raw, ops, result.refused, fixed.refused[0]!.reason) : { ...result, content: fixed.content };
