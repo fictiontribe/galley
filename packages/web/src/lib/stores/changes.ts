@@ -1,5 +1,6 @@
 import { create } from "zustand";
-import type { ChangeSet } from "@galley/core/types";
+import type { ChangeSet, FileChange, HeldChange } from "@galley/core/types";
+import type { PendingResponse } from "@galley/core/workflow/types";
 import { api, errorShape } from "../api";
 import { currentIntl } from "../intl";
 import { notify } from "./toasts";
@@ -7,13 +8,16 @@ import { coalesceBy } from "../coalesce";
 
 interface ChangesStore {
   siteId: string | null;
+  /** Everything pending, posts' work too: what a page's own form and the site's own screens read. */
   changes: ChangeSet | null;
+  /** The same work split by post (`GET …/pending`): Proof shows `site`, and each post publishes from its own page. */
+  pending: PendingResponse | null;
   status: "idle" | "loading" | "ready" | "error";
   error: unknown;
   load: (siteId: string) => Promise<void>;
   /** Fetch again. Calls during a request share one follow-up request, so a burst of events costs two requests, not one each. */
   refresh: () => Promise<void>;
-  /** Discard pending changes — all of them when `paths` is absent. */
+  /** Discard pending changes: all of them when `paths` is absent. */
   discard: (paths?: string[]) => Promise<ChangeSet | null>;
   clear: () => void;
 }
@@ -21,14 +25,35 @@ interface ChangesStore {
 /** Bumped whenever the list is set from elsewhere (discard, clear), so an answer already on its way can't overwrite it. */
 let ticket = 0;
 
+const byPath = <T extends { path: string }>(a: T, b: T) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
+
+/** Every pending change, put back together from the split: the site's files, each waiting post's own file and the new media counted with it. */
+export function wholeOf(pending: PendingResponse): ChangeSet {
+  const files: FileChange[] = [...pending.site.files];
+  const held: HeldChange[] = [...(pending.site.held ?? [])];
+
+  for (const post of pending.posts) {
+    if (post.file.kind === "waiting") files.push(post.file.change);
+    else held.push(post.file.held);
+    files.push(...post.media);
+  }
+  files.sort(byPath);
+  const totals = { files: files.length, additions: files.reduce((sum, file) => sum + file.additions, 0), deletions: files.reduce((sum, file) => sum + file.deletions, 0) };
+  const whole: ChangeSet = { ...pending.site, files, totals };
+
+  if (held.length > 0) whole.held = held.sort(byPath);
+  else delete whole.held;
+  return whole;
+}
+
 /** Pending (unpublished) changes of the current site. Refetched on `changes.updated`. */
 export const useChanges = create<ChangesStore>((set, get) => {
   // One request in flight per site and at most one queued behind it: the queued one sees every write that came before it.
   const fetchChanges = coalesceBy(async (siteId: string) => {
     const mine = ticket;
     try {
-      const changes = await api("GET /api/sites/:siteId/changes", { params: { siteId } });
-      if (mine === ticket && get().siteId === siteId) set({ changes, status: "ready", error: undefined });
+      const pending = await api("GET /api/sites/:siteId/pending", { params: { siteId } });
+      if (mine === ticket && get().siteId === siteId) set({ pending, changes: wholeOf(pending), status: "ready", error: undefined });
     } catch (error) {
       if (mine === ticket && get().siteId === siteId) set({ status: get().changes ? "ready" : "error", error });
     }
@@ -37,10 +62,11 @@ export const useChanges = create<ChangesStore>((set, get) => {
   return {
     siteId: null,
     changes: null,
+    pending: null,
     status: "idle",
     error: undefined,
     async load(siteId) {
-      if (get().siteId !== siteId) set({ siteId, changes: null, status: "loading" });
+      if (get().siteId !== siteId) set({ siteId, changes: null, pending: null, status: "loading" });
       await fetchChanges(siteId);
     },
     async refresh() {
@@ -54,6 +80,8 @@ export const useChanges = create<ChangesStore>((set, get) => {
       const before = new Set((get().changes?.storeUploads ?? []).filter((item) => item.used).map((item) => item.path));
       const changes = await api("POST /api/sites/:siteId/discard", { params: { siteId }, body: paths ? { paths } : {} });
       set({ changes, status: "ready" });
+      // The split follows: Proof's list and counts read it.
+      void fetchChanges(siteId);
       // Uploads to the bucket aren't discarded with the pages that used them: offer to remove the ones nothing uses now.
       const orphaned = (changes.storeUploads ?? []).filter((item) => !item.used && before.has(item.path));
       if (orphaned.length) {
@@ -109,12 +137,22 @@ export const useChanges = create<ChangesStore>((set, get) => {
     },
     clear() {
       ticket++;
-      set({ siteId: null, changes: null, status: "idle", error: undefined });
+      set({ siteId: null, changes: null, pending: null, status: "idle", error: undefined });
     },
   };
 });
 
-/** Number of files with pending changes (0 while loading). */
+/** Number of files with pending changes, posts' too (0 while loading). */
 export function usePendingCount(): number {
   return useChanges((s) => s.changes?.totals.files ?? 0);
+}
+
+/** What Proof shows: pending work that isn't a post's (null while loading). */
+export function useProofChanges(): ChangeSet | null {
+  return useChanges((s) => s.pending?.site ?? null);
+}
+
+/** Number of files Proof lists: pending work that isn't a post's (0 while loading). */
+export function useProofCount(): number {
+  return useChanges((s) => s.pending?.site.totals.files ?? 0);
 }

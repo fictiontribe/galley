@@ -1935,6 +1935,7 @@ declare global {
       "i5czov44": { paths: MessageValue; count: number; product: MessageValue };
       "i5e1a0wu": {};
       "i5p9fyjx": { kind: string };
+      "i5r1wjri": {};
       "i5u5j32g": {};
       "i601us77": { count: number };
       "i62lji5w": {};
@@ -3133,7 +3134,6 @@ declare global {
       "n5ybknmw": { base: string };
       "n60lrpir": {};
       "n6522w9c": {};
-      "n68m9b36": {};
       "n6bdtpxn": {};
       "n6cqlpx4": {};
       "n6f02ri5": { one: MessageValue };
@@ -4673,6 +4673,7 @@ declare global {
       "tn32io9e": {};
       "tn9ppknr": {};
       "tngtwg8h": {};
+      "tnj6ba6t": {};
       "tnltyko4": {};
       "tnwux401": {};
       "tnygdtfg": {};
@@ -4927,7 +4928,6 @@ declare global {
       "unw8fdec": { size: MessageValue };
       "uof4zy01": {};
       "uon8gu27": {};
-      "uoppriax": {};
       "uotb6win": {};
       "up0hen6q": {};
       "up120rru": {};

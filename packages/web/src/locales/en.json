@@ -13517,6 +13517,13 @@
       "src/features/redirects/words.ts"
     ]
   },
+  "i5r1wjri": {
+    "message": "Those changes are back to their last published version.",
+    "description": "Toast body after Discard all on Proof, which discards what Proof lists. Posts waiting to publish from their own page are left as they are.",
+    "files": [
+      "src/app/TopBar.tsx"
+    ]
+  },
   "i5u5j32g": {
     "message": "Not now",
     "description": "Button on the first step of the dialog “Host the editor online”: closes it. Short.",
@@ -21901,13 +21908,6 @@
     "description": "Item in a site's menu on the Sites screen: opens Proof (glossary term), the screen listing the site's changes waiting to be published.",
     "files": [
       "src/screens/sites/SiteViews.tsx"
-    ]
-  },
-  "n68m9b36": {
-    "message": "The site is back to its last published version.",
-    "description": "Toast body after Discard all.",
-    "files": [
-      "src/app/TopBar.tsx"
     ]
   },
   "n6bdtpxn": {
@@ -32684,6 +32684,13 @@
       "src/features/install/setup/SetupScreen.tsx"
     ]
   },
+  "tnj6ba6t": {
+    "message": "Nothing waiting to publish",
+    "description": "Proof's heading when nothing waits to be published from Proof but releases are scheduled.",
+    "files": [
+      "src/features/proof/ProofScreen.tsx"
+    ]
+  },
   "tnltyko4": {
     "message": "Analytics and marketing scripts load without asking, because consent is off. In many countries visitors must agree before these load.",
     "description": "Scripts: a warning when analytics or marketing scripts are switched on and the site doesn't ask visitors for consent.",
@@ -34461,13 +34468,6 @@
     "description": "Column heading in a Search & AI table: another site's domain, such as example.com. Keep it short.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
-    ]
-  },
-  "uoppriax": {
-    "message": "Nothing waiting in your draft",
-    "description": "Proof's heading when no change waits but releases are scheduled. The draft is the changes not yet published.",
-    "files": [
-      "src/features/proof/ProofScreen.tsx"
     ]
   },
   "uotb6win": {

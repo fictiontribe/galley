@@ -3,7 +3,7 @@ import { useIntl } from "react-intl";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useChrome, useTopBar } from "@/app/chrome";
 import { relativeTime } from "@/lib/format";
-import { useChanges } from "@/lib/stores/changes";
+import { useChanges, useProofChanges } from "@/lib/stores/changes";
 import { useSite } from "@/lib/stores/site";
 import { Button, EmptyState, ErrorState, Skeleton, buttonClass } from "@/ui";
 import { SharePreviewButton } from "@/features/deploy/SharePreview";
@@ -57,7 +57,7 @@ function NothingWaiting({ siteId, hasScheduled }: { siteId: string; hasScheduled
       <div className="proof proof--scroll">
         <header className="proof-head">
           <div>
-            <h1 className="g-title proof-head__title">{/* i18n: Proof's heading when no change waits but releases are scheduled. The draft is the changes not yet published. */ intl.formatMessage({ id: "uoppriax", defaultMessage: "Nothing waiting in your draft" })}</h1>
+            <h1 className="g-title proof-head__title">{/* i18n: Proof's heading when nothing waits to be published from Proof but releases are scheduled. */ intl.formatMessage({ id: "tnj6ba6t", defaultMessage: "Nothing waiting to publish" })}</h1>
             <p className="proof-head__lede">
               {/* i18n: Under Proof's heading when no change waits but releases are scheduled. */ intl.formatMessage({ id: "yh8su7aw", defaultMessage: "Your scheduled releases below will publish automatically at their chosen time." })}
             </p>
@@ -116,7 +116,8 @@ export function ProofScreen() {
   const intl = useIntl();
   const { siteId = "" } = useParams();
   const [params, setParams] = useSearchParams();
-  const changes = useChanges((s) => s.changes);
+  // Posts publish from their own page: Proof lists the rest.
+  const changes = useProofChanges();
   const status = useChanges((s) => s.status);
   const error = useChanges((s) => s.error);
   const refresh = useChanges((s) => s.refresh);

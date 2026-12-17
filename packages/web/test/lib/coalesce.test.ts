@@ -79,7 +79,7 @@ describe("change events → requests", () => {
       vi.fn(async (input: string) => {
         const url = String(input);
         calls.push(url);
-        const answer = url.includes("/changes") ? changeSet() : url.endsWith("/api/sites") ? [] : {};
+        const answer = url.includes("/pending") ? { posts: [], site: changeSet() } : url.endsWith("/api/sites") ? [] : {};
         await tick(8);
         return new Response(JSON.stringify(answer), { status: 200, headers: { "content-type": "application/json" } });
       }),
@@ -101,7 +101,7 @@ describe("change events → requests", () => {
     await vi.waitFor(() => expect(useChanges.getState().changes?.totals.files).toBe(200), { timeout: 2000 });
     await tick(50);
 
-    const changeRequests = calls.filter((url) => url.includes("/changes")).length;
+    const changeRequests = calls.filter((url) => url.includes("/pending")).length;
     const siteListRequests = calls.filter((url) => url.endsWith("/api/sites")).length;
     expect(changeRequests).toBeGreaterThan(0);
     expect(changeRequests).toBeLessThanOrEqual(6);

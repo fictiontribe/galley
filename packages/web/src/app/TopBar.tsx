@@ -5,7 +5,7 @@ import { formatList } from "@galley/core/lists";
 import type { FileChange } from "@galley/core/types";
 import { message } from "@/lib/intl";
 import { useNameOf } from "@/lib/names";
-import { useChanges, usePendingCount } from "@/lib/stores/changes";
+import { useChanges, useProofChanges, useProofCount } from "@/lib/stores/changes";
 import { notify } from "@/lib/stores/toasts";
 import { useMay } from "@/lib/may";
 import { Badge, Breadcrumbs, Button, ConfirmDialog, Count, IconButton, keyName } from "@/ui";
@@ -100,8 +100,8 @@ export function SiteTopBar({ siteId }: { siteId: string }) {
   const intl = useIntl();
   const navigate = useNavigate();
   const onProof = useMatch("/sites/:siteId/proof") !== null;
-  const pending = usePendingCount();
-  const files = useChanges((s) => s.changes?.files) ?? NO_FILES;
+  const pending = useProofCount();
+  const files = useProofChanges()?.files ?? NO_FILES;
   const discard = useChanges((s) => s.discard);
   const { publishOpen, setPublishOpen, discardOpen, setDiscardOpen } = useChrome();
   const mayPublish = useMay()("POST /api/sites/:siteId/publish");
@@ -187,13 +187,14 @@ export function SiteTopBar({ siteId }: { siteId: string }) {
         // i18n: Title of the error in the Discard all dialog when discarding fails.
         errorTitle={intl.formatMessage({ id: "p41o91fa", defaultMessage: "Couldn’t discard" })}
         onConfirm={async () => {
-          await discard();
+          // What Proof lists: a post's work, someone else's perhaps, is discarded from its own page. No paths would discard everything.
+          if (files.length > 0) await discard(files.map((file) => file.path));
           notify({
             tone: "neutral",
             // i18n: Toast title after Discard all.
             title: intl.formatMessage({ id: "yjb9bm2f", defaultMessage: "Changes discarded" }),
-            // i18n: Toast body after Discard all.
-            body: intl.formatMessage({ id: "n68m9b36", defaultMessage: "The site is back to its last published version." }),
+            // i18n: Toast body after Discard all on Proof, which discards what Proof lists. Posts waiting to publish from their own page are left as they are.
+            body: intl.formatMessage({ id: "i5r1wjri", defaultMessage: "Those changes are back to their last published version." }),
           });
         }}
       />
