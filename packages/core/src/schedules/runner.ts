@@ -409,8 +409,10 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       return settle(site.id, schedule.id, claim, { state: "failed", failedStep: "publish", error, ...(result.detail ? { detail: result.detail } : {}) });
     }
     if (result.detail) log(`${schedule.id} went live as ${result.commit}: ${result.detail}`);
-    // A post went live with its draft field off. Turned off where it waits too, it isn't offered to be put back to draft; this can't fail the release.
-    if (schedule.entry && !result.sentForReview) await draftOffInWorkingCopy(site, schedule.entry.path).catch(() => undefined);
+    // Its posts went live with their draft fields off. Turned off where they wait too, they aren't offered to be put back to draft; this can't fail the release.
+    if (schedule.entry && !result.sentForReview) {
+      for (const post of [schedule.entry, ...(schedule.together ?? [])]) await draftOffInWorkingCopy(site, post.path).catch(() => undefined);
+    }
     return wentLive(site, schedule, claim, result);
   }
 

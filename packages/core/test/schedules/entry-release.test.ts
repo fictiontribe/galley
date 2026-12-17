@@ -33,7 +33,7 @@ function post(body: string, draft = true): string {
   return `---\ntitle: A new roof for an old barn\ndescription: What we learned.\ndate: 2026-12-10\nauthor: tomas-reyes\nimage: /images/blog/new-roof.png\ndraft: ${draft}\n---\n\n${body}\n`;
 }
 
-async function makeSite(options: { sendsForReview?: boolean } = {}) {
+async function makeSite(options: { sendsForReview?: boolean; draftAuthors?: boolean } = {}) {
   const tmp = realpathSync(mkdtempSync(join(tmpdir(), "galley-entry-release-")));
   const root = join(tmp, "site");
   const home = join(tmp, "home");
@@ -44,6 +44,11 @@ async function makeSite(options: { sendsForReview?: boolean } = {}) {
     const config = JSON.parse(readFileSync(join(root, "galley.config.json"), "utf8")) as Record<string, unknown>;
 
     writeFileSync(join(root, "galley.config.json"), `${JSON.stringify({ ...config, publish: { mode: "pull-request" } }, null, 2)}\n`);
+  }
+  if (options.draftAuthors) {
+    const schema = join(root, "src/content.config.ts");
+
+    writeFileSync(schema, readFileSync(schema, "utf8").replace("    bio: z.string(),\n  }),\n});\n\nconst team", "    bio: z.string(),\n    draft: z.boolean().default(false),\n  }),\n});\n\nconst team"));
   }
   const git = (...args: string[]) => execFileSync("git", ["-c", "user.name=Entry Test", "-c", "user.email=entry@example.invalid", ...args], { cwd: root, encoding: "utf8" }).trim();
 
@@ -223,11 +228,11 @@ describe("scheduling a post with the new posts it links to", () => {
   const ana = "---\nname: Ana Ruiz\nrole: Architect\nphoto: /images/team/tomas-reyes.webp\nbio: Ana writes about barns.\n---\n";
 
   it("keeps the new author with the release and puts both posts live in one version when it fires", async () => {
-    const { root, home, site, git, write } = await makeSite();
+    const { root, home, site, git, write } = await makeSite({ draftAuthors: true });
 
     write(ROOF, byAna("As scheduled."));
     write(IMAGE, Buffer.from("a png, more or less"));
-    write(ANA, ana);
+    write(ANA, `${ana.slice(0, -4)}draft: true\n---\n`);
     const schedules = createScheduleService({ home, now: () => new Date(DAY) });
     const release = await schedules.createEntry(site, {
       entry: ROOF,
@@ -245,7 +250,10 @@ describe("scheduling a post with the new posts it links to", () => {
     expect(ran).toMatchObject({ id: release.id, state: "published" });
     expect(git("show", "--name-only", "--format=", "HEAD").split("\n").sort()).toEqual([IMAGE, ANA, ROOF].sort());
     expect(git("show", `HEAD:${ROOF}`)).toBe(byAna("As scheduled.", false).trimEnd());
-    expect(readFileSync(join(root, ROOF), "utf8")).toBe(byAna("Edited after it was scheduled."));
+    expect(git("show", `HEAD:${ANA}`)).toBe(`${ana.slice(0, -4)}draft: false\n---`);
+    // Both went live with their draft fields off, so neither waits to be put back to draft.
+    expect(readFileSync(join(root, ROOF), "utf8")).toBe(byAna("Edited after it was scheduled.", false));
+    expect(readFileSync(join(root, ANA), "utf8")).toBe(`${ana.slice(0, -4)}draft: false\n---\n`);
   });
 
   it("refuses a post this one doesn't link to, or one that is live, and saves nothing", async () => {
