@@ -8,9 +8,9 @@
  * that can't take the lock in time is refused.
  *
  * A file that isn't a list of releases is set aside as
- * `<siteId>.json.unreadable-<time>` and never written over. One that can't be
- * opened (a permission or disk problem), or is from a newer version, is
- * refused and left where it is. One an earlier version saved is read as it
+ * `<siteId>.json.unreadable-<time>-<random>` and never written over. One that
+ * can't be opened (a permission or disk problem), or is from a newer version,
+ * is refused and left where it is. One an earlier version saved is read as it
  * is, and only `upgrade` writes over it (schedules/upgrade.ts).
  *
  * What the releases hold (`holds`) is read without the lock: a write replaces
@@ -18,13 +18,13 @@
  * read again only once the file has changed.
  */
 import { randomUUID } from "node:crypto";
-import { mkdir, open, readdir, readFile, rename, writeFile } from "node:fs/promises";
+import { mkdir, open, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { z } from "zod";
 import { PRODUCT } from "../brand";
 import { GalleyError } from "../errors";
 import { say, type Said } from "../messages/said";
-import { hold, HOLD_WAIT_MS } from "../site/file-hold";
+import { hold, HOLD_WAIT_MS, type Hold } from "../site/file-hold";
 import { createKeyedLock } from "../site/util";
 import type { HoldingRelease } from "./held";
 import type { ScheduledRelease } from "./types";
@@ -67,6 +67,12 @@ const releaseFields = {
 } satisfies Record<keyof ScheduledRelease, z.ZodType>;
 const StoredFile = z.object({ version: z.union([z.literal(1), z.literal(VERSION)]), schedules: z.array(z.object(releaseFields) satisfies z.ZodType<ScheduledRelease>) });
 const Versioned = z.object({ version: z.number() });
+
+/** A site's file, and this call's hold on its lock. */
+interface LockedFile {
+  path: string;
+  hold: Hold;
+}
 
 /** A site's releases as read: `upgraded` false for a file an earlier version saved. */
 interface Stored {
@@ -147,26 +153,27 @@ export function createScheduleStore(home?: string, options: ScheduleStoreOptions
 
   const filePath = (siteId: string): string | null => (dir && SAFE_SITE_ID.test(siteId) ? join(dir, `${siteId}.json`) : null);
 
-  function locked<T>(siteId: string, work: (file: string | null) => Promise<T>): Promise<T> {
+  function locked<T>(siteId: string, work: (file: LockedFile | null) => Promise<T>): Promise<T> {
     return inProcess(siteId, async () => {
-      const file = filePath(siteId);
+      const path = filePath(siteId);
 
-      if (!dir || !file) return work(null);
+      if (!dir || !path) return work(null);
       await mkdir(dir, { recursive: true, mode: 0o700 });
-      const release = await hold(join(dir, `${siteId}.lock`), options.waitMs ?? HOLD_WAIT_MS, busy);
+      const held = await hold(join(dir, `${siteId}.lock`), options.waitMs ?? HOLD_WAIT_MS, busy);
 
       try {
-        return await work(file);
+        return await work({ path, hold: held });
       } finally {
-        await release();
+        await held.release();
       }
     });
   }
 
-  async function setAside(file: string): Promise<GalleyError> {
-    const aside = `${file}.unreadable-${new Date().toISOString().replace(/[:.]/g, "-")}`;
+  async function setAside(file: LockedFile): Promise<GalleyError> {
+    const aside = `${file.path}.unreadable-${new Date().toISOString().replace(/[:.]/g, "-")}-${randomUUID().slice(0, 8)}`;
 
-    await rename(file, aside);
+    await file.hold.check();
+    await rename(file.path, aside);
     return new GalleyError(
       "internal",
       // i18n: When the saved list of a site's scheduled releases is damaged. {file} is the name it was moved to in the editor's data folder.
@@ -202,17 +209,17 @@ export function createScheduleStore(home?: string, options: ScheduleStoreOptions
     return stored ? { upgraded: stored.version === VERSION, releases: stored.schedules } : null;
   }
 
-  async function read(siteId: string, file: string | null): Promise<Stored> {
+  async function read(siteId: string, file: LockedFile | null): Promise<Stored> {
     if (!file) return { upgraded: true, releases: [...(memory.get(siteId) ?? [])] };
     let text: string;
 
     try {
-      text = await readFile(file, "utf8");
+      text = await readFile(file.path, "utf8");
     } catch (error) {
       if (hasCode(error, "ENOENT")) return { upgraded: true, releases: [] };
       throw cantOpen(error);
     }
-    const stored = parse(text, file);
+    const stored = parse(text, file.path);
 
     if (!stored) throw await setAside(file);
     return stored;
@@ -261,7 +268,7 @@ export function createScheduleStore(home?: string, options: ScheduleStoreOptions
     }
   }
 
-  async function write(siteId: string, file: string | null, schedules: ScheduledRelease[]): Promise<void> {
+  async function write(siteId: string, file: LockedFile | null, schedules: ScheduledRelease[]): Promise<void> {
     const ordered = [...schedules].sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt));
 
     if (!dir || !file) {
@@ -270,8 +277,14 @@ export function createScheduleStore(home?: string, options: ScheduleStoreOptions
     }
     const tmp = join(dir, `.${siteId}-${randomUUID()}.tmp`);
 
-    await writeFile(tmp, `${JSON.stringify({ version: VERSION, schedules: ordered }, null, 2)}\n`, { mode: 0o600 });
-    await rename(tmp, file);
+    try {
+      await writeFile(tmp, `${JSON.stringify({ version: VERSION, schedules: ordered }, null, 2)}\n`, { mode: 0o600 });
+      await file.hold.check();
+      await rename(tmp, file.path);
+    } catch (error) {
+      await rm(tmp, { force: true });
+      throw error;
+    }
   }
 
   return {
@@ -297,7 +310,7 @@ export function createScheduleStore(home?: string, options: ScheduleStoreOptions
         // Written over before it is upgraded, an earlier version's file would pass for this version's with no file ids in it.
         if (!upgraded) {
           // i18n: An internal error: a change to a site's scheduled releases was asked for before the list an earlier version of the app saved was brought up to date.
-          throw new GalleyError("internal", say({ id: "mbk35bof", defaultMessage: "This site's scheduled releases were saved by an earlier version and haven't been brought up to date yet, so nothing was changed. Try again." }), file ?? undefined);
+          throw new GalleyError("internal", say({ id: "mbk35bof", defaultMessage: "This site's scheduled releases were saved by an earlier version and haven't been brought up to date yet, so nothing was changed. Try again." }), file?.path);
         }
         const next = change(list.find((item) => item.id === scheduleId) ?? null, list);
 

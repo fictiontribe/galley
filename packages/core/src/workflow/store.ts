@@ -8,8 +8,8 @@
  * server and the command line both write here, so calls for a site run one at
  * a time: under a lock in this process, and under `store.lock` across
  * processes (site/file-hold.ts). A file that isn't valid is set aside as
- * `entries.json.unreadable-<time>` and the call fails in a sentence; one a
- * newer version saved is refused and left as it is. One an earlier version
+ * `entries.json.unreadable-<time>-<random>` and the call fails in a sentence;
+ * one a newer version saved is refused and left as it is. One an earlier version
  * saved is read in today's shape (workflow/layout.ts).
  *
  * `versions/<id>.json` holds the files a request, send-back or approval was
@@ -30,7 +30,7 @@ import { z } from "zod";
 import { PRODUCT } from "../brand";
 import { GalleyError } from "../errors";
 import { say, type Said } from "../messages/said";
-import { hold, HOLD_WAIT_MS } from "../site/file-hold";
+import { hold, HOLD_WAIT_MS, type Hold } from "../site/file-hold";
 import { createKeyedLock } from "../site/util";
 import { readLayout, type Layouts } from "./layout";
 import { workflowPaths, type WorkflowPaths } from "./paths";
@@ -162,7 +162,7 @@ async function namesIn(dir: string): Promise<string[]> {
   });
 }
 
-/** The names of the records files that were set aside, oldest first: each name ends in the time it was set aside. */
+/** The names of the records files that were set aside, oldest first. Each name has the time it was set aside before its random part. */
 async function recordsSetAside(paths: WorkflowPaths): Promise<string[]> {
   const prefix = `${basename(paths.entries)}.unreadable-`;
 
@@ -174,11 +174,12 @@ async function folder(dir: string): Promise<void> {
   await chmod(dir, 0o700);
 }
 
-async function writeWhole(file: string, value: unknown): Promise<void> {
+async function writeWhole(file: string, value: unknown, held: Hold): Promise<void> {
   const temp = `${file}.${randomUUID()}.tmp`;
 
   try {
     await writeFile(temp, `${JSON.stringify(value)}\n`, { mode: 0o600 });
+    await held.check();
     await rename(temp, file);
   } catch (error) {
     await rm(temp, { force: true });
@@ -186,9 +187,10 @@ async function writeWhole(file: string, value: unknown): Promise<void> {
   }
 }
 
-async function setAside(file: string, unreadable: (name: string) => Said): Promise<GalleyError> {
-  const aside = `${file}.unreadable-${new Date().toISOString().replace(/[:.]/g, "-")}`;
+async function setAside(file: string, unreadable: (name: string) => Said, held: Hold): Promise<GalleyError> {
+  const aside = `${file}.unreadable-${new Date().toISOString().replace(/[:.]/g, "-")}-${randomUUID().slice(0, 8)}`;
 
+  await held.check();
   await rename(file, aside);
   return new GalleyError("internal", unreadable(basename(aside)), aside);
 }
@@ -209,7 +211,7 @@ function workflowBusy(): Said {
 }
 
 /** The file's contents as its layout reads them, or null when there is no file. */
-async function readStored<T>(file: string, layouts: Layouts<T>, unreadable: (name: string) => Said): Promise<T | null> {
+async function readStored<T>(file: string, layouts: Layouts<T>, unreadable: (name: string) => Said, held: Hold): Promise<T | null> {
   let text: string;
 
   try {
@@ -236,7 +238,7 @@ async function readStored<T>(file: string, layouts: Layouts<T>, unreadable: (nam
         file
       );
     case "unreadable":
-      throw await setAside(file, unreadable);
+      throw await setAside(file, unreadable, held);
   }
 }
 
@@ -244,29 +246,29 @@ export function createWorkflowStore({ home, entryExists }: WorkflowStoreOptions)
   const inProcess = createKeyedLock();
   const loaded = new Map<string, Promise<Reconciled>>();
 
-  function locked<T>(siteId: string, work: () => Promise<T>): Promise<T> {
+  function locked<T>(siteId: string, work: (held: Hold) => Promise<T>): Promise<T> {
     return inProcess(siteId, async () => {
       const paths = workflowPaths(home, siteId);
 
       await folder(paths.dir);
-      const release = await hold(paths.lock, HOLD_WAIT_MS, workflowBusy);
+      const held = await hold(paths.lock, HOLD_WAIT_MS, workflowBusy);
 
       try {
-        return await work();
+        return await work(held);
       } finally {
-        await release();
+        await held.release();
       }
     });
   }
 
   /** Null when there is no `entries.json`. */
-  async function readRecords(paths: WorkflowPaths): Promise<WorkflowRecord[] | null> {
-    return (await readStored(paths.entries, ENTRIES, recordsUnreadable))?.records ?? null;
+  async function readRecords(paths: WorkflowPaths, held: Hold): Promise<WorkflowRecord[] | null> {
+    return (await readStored(paths.entries, ENTRIES, recordsUnreadable, held))?.records ?? null;
   }
 
-  async function writeRecords(paths: WorkflowPaths, records: readonly WorkflowRecord[]): Promise<void> {
+  async function writeRecords(paths: WorkflowPaths, records: readonly WorkflowRecord[], held: Hold): Promise<void> {
     await folder(paths.dir);
-    await writeWhole(paths.entries, { version: ENTRIES.length, records: [...records].sort((a, b) => (a.entry < b.entry ? -1 : a.entry > b.entry ? 1 : 0)) });
+    await writeWhole(paths.entries, { version: ENTRIES.length, records: [...records].sort((a, b) => (a.entry < b.entry ? -1 : a.entry > b.entry ? 1 : 0)) }, held);
   }
 
   const versionFile = (paths: WorkflowPaths, id: VersionId) => join(paths.versions, `${id}.json`);
@@ -313,20 +315,20 @@ export function createWorkflowStore({ home, entryExists }: WorkflowStoreOptions)
 
     // Asked outside the lock: entryExists may wait on locks of its own.
     if (entryExists) {
-      for (const record of (await locked(siteId, () => readRecords(paths))) ?? []) {
+      for (const record of (await locked(siteId, (held) => readRecords(paths, held))) ?? []) {
         if (!isOpen(record) && !(await entryExists(siteId, record.entry))) gone.add(record.entry);
       }
     }
-    return locked(siteId, async () => {
+    return locked(siteId, async (held) => {
       await removeOldTemps(paths);
-      const records = await readRecords(paths);
+      const records = await readRecords(paths, held);
 
       // Without entries.json there is no telling which versions a record points at.
       if (records === null) return { dropped: [], deleted: [] };
       const drop = (record: WorkflowRecord) => !isOpen(record) && gone.has(record.entry);
       const kept = records.filter((record) => !drop(record));
 
-      if (kept.length < records.length) await writeRecords(paths, kept);
+      if (kept.length < records.length) await writeRecords(paths, kept, held);
       return { dropped: records.filter(drop).map((record) => record.entry), deleted: await deleteUnused(paths, kept) };
     });
   }
@@ -350,7 +352,7 @@ export function createWorkflowStore({ home, entryExists }: WorkflowStoreOptions)
   async function list(siteId: string): Promise<WorkflowRecord[]> {
     const paths = await ready(siteId);
 
-    return locked(siteId, async () => (await readRecords(paths)) ?? []);
+    return locked(siteId, async (held) => (await readRecords(paths, held)) ?? []);
   }
 
   return {
@@ -359,8 +361,8 @@ export function createWorkflowStore({ home, entryExists }: WorkflowStoreOptions)
     async update(siteId, entry, change) {
       const paths = await ready(siteId);
 
-      return locked(siteId, async () => {
-        const records = (await readRecords(paths)) ?? [];
+      return locked(siteId, async (held) => {
+        const records = (await readRecords(paths, held)) ?? [];
         const current = records.find((record) => record.entry === entry) ?? null;
         const next = change(current);
 
@@ -384,7 +386,7 @@ export function createWorkflowStore({ home, entryExists }: WorkflowStoreOptions)
           }
         }
 
-        await writeRecords(paths, written === null ? rest : [...rest, written]);
+        await writeRecords(paths, written === null ? rest : [...rest, written], held);
         return written;
       });
     },
@@ -392,7 +394,7 @@ export function createWorkflowStore({ home, entryExists }: WorkflowStoreOptions)
       const paths = await ready(siteId);
       const id = versionIdOf(files);
 
-      return locked(siteId, async () => {
+      return locked(siteId, async (held) => {
         const file = versionFile(paths, id);
         const now = new Date();
 
@@ -405,21 +407,21 @@ export function createWorkflowStore({ home, entryExists }: WorkflowStoreOptions)
         }
         await folder(paths.dir);
         await folder(paths.versions);
-        await writeWhole(file, { version: VERSION_FILES.length, files: [...files].map(([path, bytes]) => ({ path, base64: Buffer.from(bytes).toString("base64") })) });
+        await writeWhole(file, { version: VERSION_FILES.length, files: [...files].map(([path, bytes]) => ({ path, base64: Buffer.from(bytes).toString("base64") })) }, held);
         return id;
       });
     },
     async readVersion(siteId, id) {
       const paths = await ready(siteId);
 
-      return locked(siteId, async () => {
+      return locked(siteId, async (held) => {
         const file = versionFile(paths, id);
-        const stored = await readStored(file, VERSION_FILES, versionUnreadable);
+        const stored = await readStored(file, VERSION_FILES, versionUnreadable, held);
 
         if (stored === null) return null;
         const files = new Map(stored.files.map((item) => [item.path, Buffer.from(item.base64, "base64")]));
 
-        if (versionIdOf(files) !== id) throw await setAside(file, versionUnreadable);
+        if (versionIdOf(files) !== id) throw await setAside(file, versionUnreadable, held);
         return files;
       });
     },

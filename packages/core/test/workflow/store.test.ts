@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import { PRODUCT } from "../../src/brand";
 import { workflowPaths } from "../../src/workflow/paths";
 import { createWorkflowStore } from "../../src/workflow/store";
@@ -170,7 +170,7 @@ describe("a workflow file the store can't use", () => {
 
     await expect(fresh.get(SITE, entry("a.md"))).rejects.toMatchObject({
       code: "internal",
-      message: expect.stringMatching(/^This site's review requests and approvals couldn't be read, so they were set aside as entries\.json\.unreadable-[0-9TZ-]+\.$/),
+      message: expect.stringMatching(/^This site's review requests and approvals couldn't be read, so they were set aside as entries\.json\.unreadable-[0-9TZ-]+-[0-9a-f]{8}\.$/),
     });
     expect(existsSync(paths.entries)).toBe(false);
     expect(asides(paths.dir)).toHaveLength(1);
@@ -238,6 +238,24 @@ describe("the records files that were set aside", () => {
     expect(await fresh.list(SITE)).toEqual([]);
     tidy(join(paths.dir, must(names[0] ?? null)), paths.entries);
     expect(await fresh.setAside(SITE)).toEqual([]);
+  });
+
+  it("keep their own names when two are set aside in the same millisecond", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-17T09:30:00.000Z"));
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const { paths, store } = setup();
+
+    await store.update(SITE, entry("a.md"), () => record("a.md"));
+    for (const damaged of ["{", "["]) {
+      writeFileSync(paths.entries, damaged);
+      await expect(store.list(SITE)).rejects.toMatchObject({ code: "internal" });
+    }
+    const names = await store.setAside(SITE);
+
+    expect(names.map((name) => readFileSync(join(paths.dir, name), "utf8")).sort()).toEqual(["[", "{"]);
   });
 });
 
@@ -374,7 +392,7 @@ describe("a site's saved versions", () => {
     writeFileSync(file, readFileSync(file, "utf8").replace(Buffer.from("approved words").toString("base64"), Buffer.from("changed words!").toString("base64")));
     await expect(store.readVersion(SITE, id)).rejects.toMatchObject({
       code: "internal",
-      message: expect.stringMatching(new RegExp(`^A version saved for review couldn't be read, so it was set aside as ${id}\\.json\\.unreadable-[0-9TZ-]+\\.$`)),
+      message: expect.stringMatching(new RegExp(`^A version saved for review couldn't be read, so it was set aside as ${id}\\.json\\.unreadable-[0-9TZ-]+-[0-9a-f]{8}\\.$`)),
     });
     expect(existsSync(file)).toBe(false);
     expect(asides(paths.versions)).toHaveLength(1);
