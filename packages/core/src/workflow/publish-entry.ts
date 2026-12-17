@@ -312,6 +312,30 @@ export async function goingLive(site: SiteService, post: VersionFile): Promise<V
 }
 
 /**
+ * An entry release's own file as it went live, its draft field off, for
+ * telling whether a release a stop cut short is live: `sealed` is that
+ * file's id. The file as it was scheduled when nothing in it changes.
+ */
+export async function asWentLive<File extends { path: string; status: string; contentBase64?: string; sealed?: string | null }>(site: SiteService, file: File): Promise<File> {
+  if (file.status === "deleted" || file.contentBase64 === undefined) return file;
+  const collection = collectionForPath(await site.model(), file.path);
+
+  if (!collection || collection.kind !== "entries") return file;
+  const text = Buffer.from(file.contentBase64, "base64").toString("utf8");
+  let live: string;
+
+  try {
+    live = withoutDraft(collection, await draftFieldOf(site, collection), file.path, text);
+  } catch {
+    return file;
+  }
+  if (live === text) return file;
+  const sealed = await releasesOf(site).files((files) => files.idOf(file.path, Buffer.from(live)));
+
+  return { ...file, sealed };
+}
+
+/**
  * What an entry release puts live when it fires: the post as `goingLive`
  * makes it, and each media file it was scheduled with, read from the working
  * copy now. Refused in a sentence when one changed or is gone. One already

@@ -87,6 +87,31 @@ describe("scheduling one post", () => {
     expect((await site.changes()).files.map((file) => file.path).sort()).toEqual(["public/images/blog/unused.png", ROOF]);
   });
 
+  it("settles a release a stop cut short as published when its post went live with the draft field off", async () => {
+    const { home, site, write } = await makeSite();
+
+    write(ROOF, post("As scheduled."));
+    write(IMAGE, Buffer.from("a png, more or less"));
+    const schedules = createScheduleService({ home, now: () => new Date(DAY) });
+    const release = await schedules.createEntry(site, { entry: ROOF, expect: (await readEntryVersion(site, key(ROOF))).id, scheduledAt: LATER });
+
+    await schedules.runDueForSite(site, new Date("2026-12-02T09:01:00.000Z"));
+    // As a stop right after the version went live leaves it: still publishing, its version not noted, and no process holding it.
+    const list = join(home, "state", "site-entry", "releases.json");
+    const stored = JSON.parse(readFileSync(list, "utf8")) as { schedules: Array<Record<string, unknown>> };
+
+    for (const item of stored.schedules) {
+      item.state = "publishing";
+      delete item.commit;
+      delete item.publishedAt;
+      delete item.claimedBy;
+    }
+    writeFileSync(list, JSON.stringify(stored));
+    await createScheduleService({ home, now: () => new Date("2026-12-02T09:02:00.000Z") }).runDueForSite(site);
+
+    expect(await schedules.list(site)).toMatchObject([{ id: release.id, state: "published", commit: expect.stringMatching(/^[0-9a-f]{40}$/) }]);
+  });
+
   it("fails the release in a sentence when its image changed after it was scheduled, and publishes nothing", async () => {
     const { home, site, git, write } = await makeSite();
 

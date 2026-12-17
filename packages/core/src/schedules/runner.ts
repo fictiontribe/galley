@@ -30,7 +30,7 @@ import { adoptReleases, bytesOf } from "./upgrade";
 import { setupScheduleWorkflow } from "./workflow";
 import { english, say, type Said } from "../messages/said";
 import { inSharedLanguage, speak } from "../messages/language";
-import { changedSince, entryReleaseFiles, idOf, needsDirectPublish, pendingPost, publishMessage, sha256Of } from "../workflow/publish-entry";
+import { asWentLive, changedSince, entryReleaseFiles, idOf, needsDirectPublish, pendingPost, publishMessage, sha256Of } from "../workflow/publish-entry";
 import { parseEntryKey } from "../workflow/types";
 
 /**
@@ -342,8 +342,9 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
     const settled: ScheduledRelease[] = [];
 
     for (const item of (await store.list(siteId)).filter(orphaned)) {
-      // A publish that went through just before the stop, its version not noted yet.
-      const live = !item.commit && site ? await releasesOf(site).live(item.files).catch(() => null) : null;
+      // A publish that went through just before the stop, its version not noted yet. A post went live with its draft field off.
+      const going = item.entry && site ? await Promise.all(item.files.map((file) => asWentLive(site, file))).catch(() => item.files) : item.files;
+      const live = !item.commit && site ? await releasesOf(site).live(going).catch(() => null) : null;
 
       // A stop after the branch moved may have left the index behind. Set before it is recorded, so a stop here leaves it to the next tick.
       if (live && site) {
