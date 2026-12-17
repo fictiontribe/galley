@@ -117,8 +117,9 @@ export function normalizeSlug(input: string): string {
       segment
         .replace(/&/g, " and ")
         .replace(/['’]/g, "")
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "")
+        .replace(/[^a-z0-9.]+/g, "-")
+        .replace(/[-.]+/g, (run) => (run === "." ? "." : "-"))
+        .replace(/^[-.]+|[-.]+$/g, "")
     )
     .filter((segment) => segment !== "");
 
