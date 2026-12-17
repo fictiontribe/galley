@@ -287,6 +287,44 @@ describe("publishing one post", () => {
     });
   });
 
+  it("refuses a draft field that says neither true nor false, quoting it, and takes True as true", async () => {
+    const root = makeSite();
+    const { site } = await openSite(root);
+    const head = sh(root, "rev-parse", "HEAD");
+    const publish = async () => publishEntry(site, { entry: key(ROOF), expect: (await readEntryVersion(site, key(ROOF))).id });
+
+    for (const [written, says] of [['"true"', "true"], ["yes", "yes"]] as const) {
+      write(root, ROOF, post().replace("---\n\n", `draft: ${written}\n---\n\n`));
+      await expect(publish()).rejects.toMatchObject({ code: "invalid", message: `This post's draft field says “${says}”. Set it to true or false, then publish.` });
+    }
+    expect(sh(root, "rev-parse", "HEAD")).toBe(head);
+    write(root, ROOF, post().replace("---\n\n", "draft: True\n---\n\n"));
+    expect(await publish()).toMatchObject({ ok: true });
+    expect(sh(root, "show", `HEAD:${ROOF}`)).toContain("draft: false");
+  });
+
+  it("reads an entry whose draft or hidden field says neither true nor false as not live, and refuses publishing it", async () => {
+    const root = withHiddenAuthors(makeSite(), { draftField: "hidden" });
+
+    write(root, ANA, readFileSync(join(root, ANA), "utf8").replace("hidden: true", "hidden: yes"));
+    sh(root, "commit", "-q", "-am", "Ana says yes");
+    const { site } = await openSite(root);
+
+    write(root, ROOF, post({ author: "ana-ruiz" }));
+    await expect(publishEntry(site, { entry: key(ROOF), expect: (await readEntryVersion(site, key(ROOF))).id })).rejects.toMatchObject({
+      message: "It links to “Ana Ruiz” in Authors, which isn't published yet. Publish that first.",
+    });
+
+    const guessed = withHiddenAuthors(makeSite());
+    const other = (await openSite(guessed)).site;
+
+    write(guessed, ANA, readFileSync(join(guessed, ANA), "utf8").replace("hidden: true", 'hidden: "no"'));
+    await expect(publishEntry(other, { entry: key(ANA), expect: (await readEntryVersion(other, key(ANA))).id })).rejects.toMatchObject({
+      code: "invalid",
+      message: "This post's hidden field says “no”. Set it to true or false, then publish.",
+    });
+  });
+
   it("refuses a post with nothing waiting", async () => {
     const root = makeSite();
     const { site } = await openSite(root);

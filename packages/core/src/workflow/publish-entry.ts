@@ -143,6 +143,18 @@ function markedOff(field: string): GalleyError {
   return new GalleyError("invalid", say({ id: "8xsa1tz2", defaultMessage: "This post is marked {field}. Turn that off first, then publish." }, { field }));
 }
 
+function notTrueOrFalse(field: string, value: JsonValue): GalleyError {
+  // i18n: Publishing one post was refused because its draft field holds something other than true or false, which the site's build would refuse. {field} is the field's name, such as draft; {value} what it says, such as yes.
+  return new GalleyError("invalid", say({ id: "1rd5bzqa", defaultMessage: "This post's {field} field says “{value}”. Set it to true or false, then publish." }, { field, value: typeof value === "string" ? value : JSON.stringify(value) }));
+}
+
+/** Refused when the field holds something other than true or false, as `draft: yes` or `draft: "true"` would: the site's build refuses those. Absent or empty is off. */
+function onOrOff(field: string, value: JsonValue | undefined): boolean {
+  if (value === undefined || value === null) return false;
+  if (typeof value !== "boolean") throw notTrueOrFalse(field, value);
+  return value;
+}
+
 function draftStuck(field: string): GalleyError {
   // i18n: Publishing one post was refused because its draft field couldn't be turned off in what goes live. {field} is the field's name in the post, such as draft.
   return new GalleyError("invalid", say({ id: "ripjsfg0", defaultMessage: "This post is marked as a draft in its {field} field, and that couldn't be turned off for publishing. Turn it off, then publish." }, { field }));
@@ -285,7 +297,7 @@ async function draftFieldOf(site: SiteService, collection: Collection): Promise<
   return config?.collections?.some((item) => item.id === collection.id && item.draftField === field) ? field : null;
 }
 
-/** Whether the entry at `path` is live: in the last commit, and not marked draft there. */
+/** Whether the entry at `path` is live: in the last commit, with its draft field off there. A draft field that says neither true nor false doesn't build, so it isn't live. */
 async function liveAtHead(site: SiteService, collection: Collection, path: string): Promise<boolean> {
   const head = await site.readBase(path);
 
@@ -293,7 +305,9 @@ async function liveAtHead(site: SiteService, collection: Collection, path: strin
   const field = await draftFieldOf(site, collection);
 
   if (field === null) return true;
-  return parseDocument(Buffer.from(head).toString("utf8"), formatForPath(path) ?? collection.format).data[field] !== true;
+  const value = parseDocument(Buffer.from(head).toString("utf8"), formatForPath(path) ?? collection.format).data[field];
+
+  return value === undefined || value === null || value === false;
 }
 
 async function refuseUnpublishedLinks(site: SiteService, model: SiteModel, collection: Collection, data: { [key: string]: JsonValue }): Promise<void> {
@@ -324,7 +338,7 @@ async function refuseUnpublishedLinks(site: SiteService, model: SiteModel, colle
 function withoutDraft(collection: Collection, field: string | null, path: string, text: string): string {
   const format = formatForPath(path) ?? collection.format;
 
-  if (!field || parseDocument(text, format).data[field] !== true) return text;
+  if (!field || !onOrOff(field, parseDocument(text, format).data[field])) return text;
   const result = applyEdits(text, format, [{ op: "set", path: [field], value: false }]);
 
   if (result.refused.length > 0 || result.applied === 0) throw draftStuck(field);
@@ -432,7 +446,7 @@ export async function goingLive(site: SiteService, post: VersionFile): Promise<V
   const data = parseDocument(text, formatForPath(post.path) ?? collection.format).data;
   const draft = await draftFieldOf(site, collection);
 
-  if (collection.draftField && draft === null && data[collection.draftField] === true) throw markedOff(collection.draftField);
+  if (collection.draftField && draft === null && onOrOff(collection.draftField, data[collection.draftField])) throw markedOff(collection.draftField);
   await refuseUnpublishedLinks(site, model, collection, data);
   return { path: post.path, base: post.base, bytes: Buffer.from(withoutDraft(collection, draft, post.path, text)) };
 }
