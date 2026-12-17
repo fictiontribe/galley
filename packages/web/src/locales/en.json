@@ -49,8 +49,8 @@
     ]
   },
   "a08v5y9g": {
-    "message": "Draft page → Proof",
-    "description": "Button in a Search & AI table: the assistant drafts a new page for the search query, which waits in Proof (the screen of changes waiting to be published; glossary term). Keep it short.",
+    "message": "Write a page",
+    "description": "Button in a Search & AI table: the assistant writes a new page for the search query, which then waits to be published from its own page. Keep it short.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
     ]
@@ -2212,8 +2212,8 @@
     ]
   },
   "bbsh4yye": {
-    "message": "{path} was drafted for “{keyword}”. Review and publish from Proof.",
-    "description": "Toast after the assistant drafted a new page for a search query (Search & AI). {path} is the new page's file; {keyword} is the search query. Proof is a screen (glossary term).",
+    "message": "{path} was written for “{keyword}”. Review it, then publish it from its own page.",
+    "description": "Toast after the assistant wrote a new page for a search query (Search & AI). {path} is the new page's file; {keyword} is the search query. A page is published from its own page.",
     "files": [
       "src/features/seo/VisibilityScreen.tsx"
     ]
@@ -9499,8 +9499,8 @@
     ]
   },
   "fok4ieg2": {
-    "message": "Drafting…",
-    "description": "A Draft page button in a Search & AI table while the assistant drafts the page.",
+    "message": "Writing…",
+    "description": "A Write a page button in a Search & AI table while the assistant writes the page.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
     ]
@@ -23395,8 +23395,8 @@
     ]
   },
   "o160agol": {
-    "message": "Draft page staged in Proof",
-    "description": "Toast title after the assistant drafted a new page for a search query (Search & AI). Proof is the screen of changes waiting to be published. Glossary term.",
+    "message": "New page written",
+    "description": "Toast title after the assistant wrote a new page for a search query (Search & AI).",
     "files": [
       "src/features/seo/VisibilityScreen.tsx"
     ]
@@ -25019,8 +25019,8 @@
     ]
   },
   "p14elfi1": {
-    "message": "Couldn’t draft page",
-    "description": "Toast title when the assistant couldn't draft a new page for a search query (Search & AI). The toast's text is the error, from the server.",
+    "message": "Couldn’t write the page",
+    "description": "Toast title when the assistant couldn't write a new page for a search query (Search & AI). The toast's text is the error, from the server.",
     "files": [
       "src/features/seo/VisibilityScreen.tsx"
     ]
@@ -29121,8 +29121,8 @@
     ]
   },
   "rg1emi41": {
-    "message": "Create a schema-valid draft in Proof",
-    "description": "Tooltip on the Draft page button (Search & AI): the draft fits the site's content model. Proof is the screen of changes waiting to be published. Glossary term.",
+    "message": "Write a new page that fits the site's content model, to review and publish from its own page",
+    "description": "Tooltip on the Write a page button (Search & AI): the new page fits the site's content model, and is published from its own page.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
     ]
@@ -30088,8 +30088,8 @@
     ]
   },
   "s2xtvwts": {
-    "message": "Create {language} draft",
-    "description": "Tooltip of a language button above a page's fields, when the page has no version in that language yet: pressing it makes a draft. {language} is the language's name as the site gives it (for example “Español”).",
+    "message": "Create the {language} version",
+    "description": "Tooltip of a language button above a page's fields, when the page has no version in that language yet: pressing it makes one, which waits to be published. {language} is the language's name as the site gives it (for example “Español”).",
     "files": [
       "src/features/i18n/EditorLocaleBar.tsx"
     ]
@@ -36046,8 +36046,8 @@
     ]
   },
   "vk1bmjww": {
-    "message": "Connect the assistant in App settings to draft pages",
-    "description": "Tooltip on the Draft page button (Search & AI) when no assistant is connected. App settings is a screen.",
+    "message": "Connect the assistant in App settings to write pages",
+    "description": "Tooltip on the Write a page button (Search & AI) when no assistant is connected. App settings is a screen.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
     ]

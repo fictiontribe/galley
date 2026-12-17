@@ -950,7 +950,7 @@ export interface ApiRoutes {
     query: { path: string };
     response: import("./i18n/types").I18nEntryDetail;
   };
-  /** Create a manual translation draft for a source page in a target language, applying exact TM matches and linking it in galley/i18n/manifest.json. */
+  /** Create a manual translation of a source page in a target language, applying exact TM matches and linking it in galley/i18n/manifest.json. */
   "POST /api/sites/:siteId/i18n/entry/create": {
     body: import("./i18n/types").I18nCreateEntryInput;
     response: import("./i18n/types").I18nCreateEntryResult;

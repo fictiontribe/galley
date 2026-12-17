@@ -1794,8 +1794,8 @@
     ]
   },
   "bzjnyv0m": {
-    "message": "Drafted {path} in Proof.",
-    "description": "Search & AI, after the assistant drafted a new page for a search topic. {path} is the new page's file. Proof is a product term (where changes wait).",
+    "message": "Wrote {path}. Review it, then publish it from its own page.",
+    "description": "Search & AI, after the assistant wrote a new page for a search topic. {path} is the new page's file. A page is published from its own page.",
     "files": [
       "src/seo/intelligence.ts"
     ]

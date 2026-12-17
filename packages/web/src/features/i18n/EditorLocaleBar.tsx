@@ -110,8 +110,8 @@ export function EditorLocaleBar({
                         )
                       : missing
                         ? intl.formatMessage(
-                            // i18n: Tooltip of a language button above a page's fields, when the page has no version in that language yet: pressing it makes a draft. {language} is the language's name as the site gives it (for example “Español”).
-                            { id: "s2xtvwts", defaultMessage: "Create {language} draft" },
+                            // i18n: Tooltip of a language button above a page's fields, when the page has no version in that language yet: pressing it makes one, which waits to be published. {language} is the language's name as the site gives it (for example “Español”).
+                            { id: "s2xtvwts", defaultMessage: "Create the {language} version" },
                             { language: cp.label },
                           )
                         : intl.formatMessage(

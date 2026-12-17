@@ -104,10 +104,10 @@ const ACTION = {
   tuneInProof: message({ id: "cwrcjnu1", defaultMessage: "Tune in Proof" }),
   // i18n: A Tune button in a Search & AI table while the assistant works on the page.
   tuning: message({ id: "gx5d56ki", defaultMessage: "Tuning…" }),
-  // i18n: Button in a Search & AI table: the assistant drafts a new page for the search query, which waits in Proof (the screen of changes waiting to be published; glossary term). Keep it short.
-  draft: message({ id: "a08v5y9g", defaultMessage: "Draft page → Proof" }),
-  // i18n: A Draft page button in a Search & AI table while the assistant drafts the page.
-  drafting: message({ id: "fok4ieg2", defaultMessage: "Drafting…" }),
+  // i18n: Button in a Search & AI table: the assistant writes a new page for the search query, which then waits to be published from its own page. Keep it short.
+  draft: message({ id: "a08v5y9g", defaultMessage: "Write a page" }),
+  // i18n: A Write a page button in a Search & AI table while the assistant writes the page.
+  drafting: message({ id: "fok4ieg2", defaultMessage: "Writing…" }),
 };
 
 const INTENT_TONE: Record<SearchIntent, "accent" | "success" | "warning" | "neutral"> = {
@@ -1092,8 +1092,8 @@ export function CompetitorGapsPanel({
                         busyLabel={intl.formatMessage(ACTION.drafting)}
                         title={
                           aiConnected
-                            ? /* i18n: Tooltip on the Draft page button (Search & AI): the draft fits the site's content model. Proof is the screen of changes waiting to be published. Glossary term. */ intl.formatMessage({ id: "rg1emi41", defaultMessage: "Create a schema-valid draft in Proof" })
-                            : /* i18n: Tooltip on the Draft page button (Search & AI) when no assistant is connected. App settings is a screen. */ intl.formatMessage({ id: "vk1bmjww", defaultMessage: "Connect the assistant in App settings to draft pages" })
+                            ? /* i18n: Tooltip on the Write a page button (Search & AI): the new page fits the site's content model, and is published from its own page. */ intl.formatMessage({ id: "rg1emi41", defaultMessage: "Write a new page that fits the site's content model, to review and publish from its own page" })
+                            : /* i18n: Tooltip on the Write a page button (Search & AI) when no assistant is connected. App settings is a screen. */ intl.formatMessage({ id: "vk1bmjww", defaultMessage: "Connect the assistant in App settings to write pages" })
                         }
                         onClick={() => onDraftGap(gap.keyword, gap.suggestedCollection)}
                       >

@@ -372,11 +372,11 @@ function Body({ siteId, audit, refetch }: { siteId: string; audit: SiteAudit; re
 
       notify({
         tone: "success",
-        // i18n: Toast title after the assistant drafted a new page for a search query (Search & AI). Proof is the screen of changes waiting to be published. Glossary term.
-        title: intl.formatMessage({ id: "o160agol", defaultMessage: "Draft page staged in Proof" }),
+        // i18n: Toast title after the assistant wrote a new page for a search query (Search & AI).
+        title: intl.formatMessage({ id: "o160agol", defaultMessage: "New page written" }),
         body: intl.formatMessage(
-          // i18n: Toast after the assistant drafted a new page for a search query (Search & AI). {path} is the new page's file; {keyword} is the search query. Proof is a screen (glossary term).
-          { id: "bbsh4yye", defaultMessage: "{path} was drafted for “{keyword}”. Review and publish from Proof." },
+          // i18n: Toast after the assistant wrote a new page for a search query (Search & AI). {path} is the new page's file; {keyword} is the search query. A page is published from its own page.
+          { id: "bbsh4yye", defaultMessage: "{path} was written for “{keyword}”. Review it, then publish it from its own page." },
           { path: result.path, keyword: result.keyword },
         ),
       });
@@ -384,8 +384,8 @@ function Body({ siteId, audit, refetch }: { siteId: string; audit: SiteAudit; re
     } catch (caught) {
       notify({
         tone: "danger",
-        // i18n: Toast title when the assistant couldn't draft a new page for a search query (Search & AI). The toast's text is the error, from the server.
-        title: intl.formatMessage({ id: "p14elfi1", defaultMessage: "Couldn’t draft page" }),
+        // i18n: Toast title when the assistant couldn't write a new page for a search query (Search & AI). The toast's text is the error, from the server.
+        title: intl.formatMessage({ id: "p14elfi1", defaultMessage: "Couldn’t write the page" }),
         body: errorShape(caught).message,
       });
     } finally {

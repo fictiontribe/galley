@@ -351,7 +351,7 @@ Read the post's version first, and send its `version` back as `expect`. The vers
 | `GET /api/sites/:siteId/i18n` | Configured languages, per-locale translation coverage, page variant matrix, and TM/glossary counts. | — | `I18nOverview` | Any signed-in person |
 | `PUT /api/sites/:siteId/i18n/config` | Update the site's languages, default locale, file strategy, URL slug settings, and optionally sync astro.config.*. | `I18nConfigUpdate` | `I18nOverview` | Owners |
 | `GET /api/sites/:siteId/i18n/entry` | Locale counterpart map, default-locale source fields and body for side-by-side manual editing, outdated state, and TM suggestions. | `?path` | `I18nEntryDetail` | Any signed-in person |
-| `POST /api/sites/:siteId/i18n/entry/create` | Create a manual translation draft for a source page in a target language, applying exact TM matches and linking it in galley/i18n/manifest.json. | `I18nCreateEntryInput` | `I18nCreateEntryResult` | Any signed-in person |
+| `POST /api/sites/:siteId/i18n/entry/create` | Create a manual translation of a source page in a target language, applying exact TM matches and linking it in galley/i18n/manifest.json. | `I18nCreateEntryInput` | `I18nCreateEntryResult` | Any signed-in person |
 | `GET /api/sites/:siteId/i18n/glossary` | Read the site's Git-tracked terminology glossary (galley/i18n/glossary.json). | — | `GlossaryFile` | Any signed-in person |
 | `PUT /api/sites/:siteId/i18n/glossary` | Replace the site's terminology glossary (lands in Proof). | `GlossaryFile` | `GlossaryFile` | Any signed-in person |
 | `GET /api/sites/:siteId/i18n/memory` | Read the site's Git-tracked Translation Memory (galley/i18n/memory.json). | — | `TranslationMemoryFile` | Any signed-in person |
