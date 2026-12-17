@@ -32,9 +32,27 @@ export const API_REVISION = "2026-05-20";
 
 export type BaseUrlOption = string | (() => string);
 
+const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
+const INVALID_BASE_URL = "The configured Gemini API address isn't valid. Use an https:// address without embedded credentials.";
+
 /** The address requests go to: the option (an operator's gateway), else Google's own. Takes a base with or without the path. */
 export function interactionsUrl(baseUrl?: BaseUrlOption): string {
   const raw = (typeof baseUrl === "function" ? baseUrl() : baseUrl)?.trim();
+
+  if (raw) {
+    let url: URL;
+
+    try {
+      url = new URL(raw);
+    } catch {
+      throw new ProviderError("invalid", INVALID_BASE_URL, "invalid baseUrl");
+    }
+    const allowedScheme = url.protocol === "https:" || (url.protocol === "http:" && LOCAL_HOSTS.has(url.hostname));
+
+    if (url.username || url.password || !allowedScheme) {
+      throw new ProviderError("invalid", INVALID_BASE_URL, "invalid baseUrl");
+    }
+  }
   const clean = (raw || GEMINI_API).replace(/\/+$/, "");
 
   return `${clean.endsWith(INTERACTIONS_PATH) ? clean : `${clean}${INTERACTIONS_PATH}`}?alt=sse`;
@@ -147,11 +165,35 @@ export function requestBody(request: AssistantRequest): JsonObject {
 
 // ─────────────────────────────────────────────────────────────── errors
 
+const PROXY_ERROR_CODES: ReadonlySet<string> = new Set([
+  "galley_ai_allowance_used",
+  "galley_ai_paused_unpaid",
+  "galley_ai_switched_off",
+]);
+
 interface GoogleError {
   code?: number | string;
   status?: string;
   message?: string;
-  details?: Array<{ reason?: string }>;
+  details?: Array<{ reason?: string; error_code?: string }> | { error_code?: string };
+}
+
+function proxyErrorCode(error: GoogleError): string | null {
+  const candidates: unknown[] = [];
+  const { details } = error;
+
+  if (Array.isArray(details)) {
+    for (const item of details) {
+      if (item && typeof item === "object") candidates.push(item.reason, item.error_code);
+    }
+  } else if (details && typeof details === "object") {
+    candidates.push(details.error_code);
+  }
+  candidates.push(error.code, error.status);
+  for (const candidate of candidates) {
+    if (typeof candidate === "string" && PROXY_ERROR_CODES.has(candidate)) return candidate;
+  }
+  return null;
 }
 
 /** The error object of a failed response: Google sends `{ error }`, and for a refused key the same inside a one-item list. */
@@ -179,6 +221,14 @@ export function classify(status: number, body: unknown, model: string, key?: str
   const reasons = (Array.isArray(error.details) ? error.details : []).map((detail) => detail?.reason);
   const code = String(error.code ?? "");
   const fail = (kind: ProviderErrorKind, plain: string) => new ProviderError(kind, plain, detailOf(status, error, key));
+  const proxyCode = proxyErrorCode(error);
+  const rawMessage = typeof error.message === "string" ? error.message.trim() : "";
+
+  if (proxyCode && rawMessage) {
+    const scrubbedMessage = key ? rawMessage.split(key).join("[key]") : rawMessage;
+
+    return fail(proxyCode === "galley_ai_switched_off" ? "auth" : "quota", scrubbedMessage);
+  }
 
   if (status === 401 || status === 403 || reasons.includes("API_KEY_INVALID") || error.status === "PERMISSION_DENIED" || error.status === "UNAUTHENTICATED") {
     return fail("auth", "Google didn't accept the Google AI API key in Settings. Check the key at aistudio.google.com, under API keys, then save it again.");
@@ -264,13 +314,16 @@ const INTERRUPTED = "The reply from Google stopped part-way. Try again.";
 
 /** Sends one request and reads its stream into a reply. */
 export async function reply(request: AssistantRequest, ctx: ProviderCallContext, baseUrl?: BaseUrlOption): Promise<AssistantReply> {
+  const url = interactionsUrl(baseUrl);
   let response: Response;
 
   try {
-    response = await ctx.fetch(interactionsUrl(baseUrl), {
+    response = await ctx.fetch(url, {
       method: "POST",
       headers: { "x-goog-api-key": ctx.key ?? "", "api-revision": API_REVISION, "content-type": "application/json", accept: "text/event-stream" },
       body: JSON.stringify(requestBody(request)),
+      // Never send x-goog-api-key across an HTTP redirect.
+      redirect: "error",
       ...(ctx.signal ? { signal: ctx.signal } : {}),
     });
   } catch (error) {
