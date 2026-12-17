@@ -9,10 +9,9 @@
 // raw HTTP. The starter's installed packages are linked into the site, so the
 // preview starts without installing. The page's hero is seeded with a `_key`
 // and one other version of the section (`_variants`), written by hand, with
-// the `writtenAgainst` packages/core computes for it. The seeded site renders
-// versions the way docs "Personalized sections" says: personalized() in its
-// content config, each section rendered through <Variants>, and the section
-// key on each section's root.
+// the `writtenAgainst` packages/core computes for it. The starter renders
+// versions on its own, the way docs "Personalized sections" says, so only the
+// page's content is seeded.
 //
 //   GALLEY_PLAYWRIGHT_CORE=<a playwright-core package folder> npx tsx scripts/rehearse-personalization.mjs [--step <name>] [--keep]
 //
@@ -92,28 +91,6 @@ function withKeyedHero(text) {
   ].join("\n");
 
   return text.replace("\n  - type: hero\n", `\n${keyed}\n`);
-}
-
-/** `text` with `from` replaced by `to`; the setup stops if `from` isn't there. */
-function patched(text, from, to, file) {
-  check(text.includes(from), `${STARTER}/${file} has changed: the rehearsal can't make it render other versions`);
-  return text.replace(from, to);
-}
-
-/** The starter's files changed to render each section's other versions. */
-function rendersVersions(files) {
-  const edit = (file, from, to) => (files[file] = Buffer.from(patched(String(files[file]), from, to, file)));
-
-  edit("src/content.config.ts", 'import { formSchema } from "./galley/schema.js";', 'import { formSchema, personalized } from "./galley/schema.js";');
-  edit("src/content.config.ts", "sections: z.array(z.union([section, unknownSection])).default([]),", "sections: z.array(personalized(z.union([section, unknownSection]))).default([]),");
-  edit("src/components/Sections.astro", 'import { plain } from "../lib/site";', 'import { plain } from "../lib/site";\nimport { Variants } from "../galley/components/variants.js";');
-  edit("src/components/Sections.astro", "const block = { key: `${field}.${index}`, type: section.type };", "const block = { key: `${field}.${index}`, type: section.type, section: section._key as string | undefined };");
-  edit(
-    "src/components/Sections.astro",
-    "<Component {...section} index={index} level={level(index)} block={block} />",
-    "<Variants section={section} component={Component} index={index} level={level(index)} block={block} />",
-  );
-  edit("src/components/Section.astro", "data-galley-block-type={block?.type}", "data-galley-block-type={block?.type}\n  data-galley-section={(block as { section?: string } | undefined)?.section}");
 }
 
 /** Where each section of the preview's page is, in the page's own coordinates, once fonts and pictures stop moving them. */
@@ -369,12 +346,20 @@ const STEPS = [
   },
   {
     name: "section-root-is-the-default",
-    async run({ page }) {
+    async run({ page, sections }) {
       const frame = page("ben").frame({ name: "galley-preview" });
-      const roots = await frame.evaluate(() => [...document.querySelectorAll("[data-galley-section]")].map((element) => `${element.getAttribute("data-galley-section")} ${element.getAttribute("data-galley-block")}`));
+      const { index } = await keyedHero(sections);
+      const found = await frame.evaluate((key) => ({
+        roots: [...document.querySelectorAll("[data-galley-block]")].map((element) => [element.getAttribute("data-galley-block"), element.getAttribute("data-galley-section")]),
+        hero: document.querySelectorAll(`[data-galley-section="${key}"]`).length,
+      }), HERO_KEY);
+      const unmarked = found.roots.filter(([, key]) => key === null).map(([block]) => block);
+      const keyed = found.roots.filter(([, key]) => key);
 
-      check(roots.join() === `${HERO_KEY} sections.0`, `document.querySelectorAll('[data-galley-section]') finds ${roots.length ? roots.join(", ") : "nothing"}, expected the hero at sections.0`);
-      return `document.querySelectorAll('[data-galley-section]') finds ${roots[0]}`;
+      check(unmarked.length === 0, `section roots without data-galley-section: ${unmarked.join(", ")}`);
+      check(found.hero === 1, `document.querySelectorAll('[data-galley-section="${HERO_KEY}"]') finds ${found.hero} elements, expected the hero's root alone`);
+      check(keyed.length === 1 && keyed[0][0] === `sections.${index}` && keyed[0][1] === HERO_KEY, `the section roots with a key are ${JSON.stringify(keyed)}, expected only the hero at sections.${index}`);
+      return `the hero's root at sections.${index} carries ${HERO_KEY}, and the other ${found.roots.length - 1} section roots an empty key`;
     },
   },
   {
@@ -395,6 +380,47 @@ const STEPS = [
       check(found.tag === "SECTION" && found.version === found.root, `the "returning" version's first element is ${found.tag} with ${found.version}, expected a SECTION with the hero's ${found.root}`);
       check(found.text.includes(VERSION_HEADING), `the "returning" version doesn't hold its heading "${VERSION_HEADING}"`);
       return `the "returning" version's root is a section with ${found.root}`;
+    },
+  },
+  {
+    name: "click-to-edit-default-heading",
+    async run({ siteId, owner, page, sections }) {
+      const ben = page("ben");
+      const { index, hero } = await keyedHero(sections);
+      const root = ben.frameLocator('iframe[name="galley-preview"]').locator(`[data-galley-section="${HERO_KEY}"]`);
+      // The heading, and the hero's text, which the "returning" version repeats word for word in its template.
+      const targets = [
+        ["heading", root.locator("h1, h2").first()],
+        ["text", root.locator("p").filter({ hasText: String(hero.text).slice(0, 40) }).first()],
+      ];
+      const resolvedFor = (field) => `${PAGE.file} ${JSON.stringify(["sections", index, field])}`;
+      const popover = ben.getByRole("dialog", { name: "Edit on the page" });
+      const said = [];
+
+      await ben.getByRole("radiogroup", { name: "On the page" }).getByRole("radio", { name: "Click to edit" }).click();
+      for (const [field, target] of targets) {
+        const answer = ben.waitForResponse((response) => response.request().method() === "POST" && new URL(response.url()).pathname === `/api/sites/${siteId}/resolve`, { timeout: 30_000 });
+
+        // Near the corner, off the heading's emphasis: the click names the whole element.
+        await target.click({ position: { x: 4, y: 4 } });
+        const result = await (await answer).json();
+        const places = (result.matches ?? []).map((match) => `${match.path} ${JSON.stringify(match.location?.field ?? match.location?.kind)}`);
+
+        check(result.status === "unique" && places.join() === resolvedFor(field), `clicking the hero's ${field} resolved ${result.status} to ${places.join("; ") || "nothing"}${result.reason ? ` (${result.reason})` : ""}, expected ${resolvedFor(field)}`);
+        // Text the page shows as stored is edited in place; text with marks the page doesn't show, in the popover.
+        const open = async () => (await popover.count()) + (await root.locator("[contenteditable]").count());
+
+        await waitFor(async () => (await open()) > 0, 10_000, `the edit opening on the hero's ${field}`);
+        const how = (await popover.count()) > 0 ? "in the popover" : "in place";
+
+        await ben.keyboard.press("Escape");
+        await waitFor(async () => (await open()) === 0, 10_000, `the edit on the hero's ${field} closing`);
+        said.push(`${field} to ${places[0]}, edited ${how}`);
+      }
+      const left = expectStatus(await owner.call("GET", `/api/sites/${siteId}/changes`), 200, "the pending changes").body.files;
+
+      check(left.length === 0, `clicking the hero left changes in ${left.map((file) => file.path).join(", ")}`);
+      return `the hero's ${said.join("; its ")}`;
     },
   },
   {
@@ -666,7 +692,6 @@ async function setup() {
   const files = Object.fromEntries(tracked.map((path) => [path.slice(STARTER.length + 1), readFileSync(join(ROOT, path))]));
 
   files[PAGE.file] = withKeyedHero(String(files[PAGE.file]));
-  rendersVersions(files);
   const bare = harness.siteRepository(files);
   const home = join(harness.scratch, "install");
   const port = await freePort();
