@@ -74,7 +74,7 @@ import type { PluginConflict, PluginInfo, VideoGenRequest, VideoJobStatus, Video
 import type { FormProviderInfo, ScriptIntegrationInfo } from "./kit";
 import type { CloudflareCheck, CloudflarePlan, ImportMode, ImportResolutions, ImportReview, Redirect, RedirectExportFormat, RedirectHealth, RedirectHostId, RedirectsOverview, RedirectTrace } from "./redirects/types";
 import type { AddSitesRequest, AddSitesResult, ScanSitesRequest, ScanSitesResult, SiteConnections, SiteGroup, SiteGroupInput, SitePatch, SiteUsageTotals, UndoResult } from "./types";
-import type { DeployKeyInfo, InstallInfo, RestoreUpload, SetupHandover, SetupStatus, SiteAccessCheck, SiteConnectRequest } from "./install/types";
+import type { DeployKeyInfo, InstallInfo, InstallUpdateInfo, RestoreUpload, SetupHandover, SetupStatus, SiteAccessCheck, SiteConnectRequest } from "./install/types";
 import type { Account, AccountRole, AccountSession, CustomRole, CustomRoleBase, Invitation, LinkPreview, OneTimeLink, OperatorAccount, PendingLinkView, People, SidebarPreference } from "./install/accounts";
 import type { AppLanguage } from "./app-language";
 import type { MediaCreatedRecord, MediaCheckResult, MediaConnectRequest, MediaConnectResult, MediaImagesConnectRequest, MediaImagesConnectResult, MediaLibraryAnswer, MediaMovePlan, MediaMoveRequest, MediaStorageStatus, MediaStoreDeleteResult, MediaStoreInfo, MediaUsage } from "./media-storage/contract";
@@ -1089,6 +1089,8 @@ export interface ApiRoutes {
 
   // ── the hosted install: the Install page ───────────────────────────────
   "GET /api/install": { response: InstallInfo };
+  /** Check the release feed for a newer version right now (rate-limited). */
+  "POST /api/install/updates/check": { response: InstallUpdateInfo };
   /** The older name for `POST /api/account/password`: change your own password. */
   "POST /api/install/password": { body: { current: string; next: string }; response: Ok };
   /** Sign yourself out everywhere, this browser included. Other people stay signed in. */

@@ -33,6 +33,7 @@ type InstallRouteKey = Extract<
   | "POST /api/setup/handover"
   | "POST /api/setup/finish"
   | "GET /api/install"
+  | "POST /api/install/updates/check"
   | "POST /api/install/password"
   | "POST /api/auth/logout-all"
   | "POST /api/install/backup"
@@ -193,6 +194,8 @@ export const installRoutes: Pick<RouteTable, InstallRouteKey> = {
 
     return ops.info(caller?.kind === "person" ? caller.account.id : undefined);
   },
+
+  "POST /api/install/updates/check": async (_c, ctx) => opsOf(ctx).checkUpdates(),
 
   /**
    * The ONLY route whose answer carries the install's secrets — the password's
