@@ -1,9 +1,58 @@
 {
+  "0g1me0ss": {
+    "message": "Scheduled for {when}",
+    "description": "Toast after one post was scheduled. {when} is its day and time, such as Fri 18 Dec, 09:00.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
+  "43zem7jf": {
+    "message": "Published now",
+    "description": "Toast after a scheduled post was published now instead of at its time.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
+  "4hvpaldn": {
+    "message": "Publish it now?",
+    "description": "Title of the dialog that publishes a scheduled post now, before its time.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
+  "4mioz1l1": {
+    "message": "Publish",
+    "description": "Button that publishes one post now.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
+  "4vphio41": {
+    "message": "Published",
+    "description": "Toast after one post was published from its own page.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
+  "8x79jtj1": {
+    "message": "Goes live {when} ({zone}).",
+    "description": "First line of the dialog that schedules one post. {when} is a day and time such as Fri 18 Dec, 09:00; {zone} the time zone and its offset, such as Europe/Berlin, UTC+1.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
   "a08v5y9g": {
     "message": "Draft page → Proof",
     "description": "Button in a Search & AI table: the assistant drafts a new page for the search query, which waits in Proof (the screen of changes waiting to be published; glossary term). Keep it short.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "a0faigbi": {
+    "message": "Publish now",
+    "description": "Button that publishes a scheduled post now.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
     ]
   },
   "a0qwuox5": {
@@ -844,6 +893,13 @@
     "description": "Title of the setup dialog once the site is online.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "ak7pgppd": {
+    "message": "Goes live now.",
+    "description": "First line of the dialog that publishes one post now, when its address isn't known.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
     ]
   },
   "akbp0jm3": {
@@ -6593,6 +6649,13 @@
       "src/features/install/logic.ts"
     ]
   },
+  "e1zi9ud5": {
+    "message": "Schedule this post",
+    "description": "Title of the dialog that schedules one post.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
   "e2161wb2": {
     "message": "The assistant isn’t connected. <link>Connect it</link>",
     "description": "Site home, under the site's name, when no AI key is connected for the assistant. The text between <link> and </link> is a link to App settings where the key is added; “it” is the assistant. For someone whose role can't open App settings, the link is replaced by “Ask an owner to connect it.”.",
@@ -8341,6 +8404,13 @@
     "description": "What a plugin adds, counted: on its card and in its details (then followed by their names). A kind of site is a framework the app can open and edit, like Astro.",
     "files": [
       "src/features/plugins/words.ts"
+    ]
+  },
+  "f2y7nmms": {
+    "message": "Publish now",
+    "description": "Top bar button on a scheduled post's screen that publishes it now, before its time.",
+    "files": [
+      "src/features/workflow/PostPublishButtons.tsx"
     ]
   },
   "f301rv6u": {
@@ -11081,6 +11151,13 @@
       "src/features/redirects/CloudflareDialog.tsx"
     ]
   },
+  "gol8vcgp": {
+    "message": "Goes live now at {address}.",
+    "description": "First line of the dialog that publishes one post now. {address} is where it goes live, such as lowfield.studio/blog/roof/.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
   "gotcvbf4": {
     "message": "Positive",
     "description": "Brand screen, color role label: the color for success.",
@@ -11590,6 +11667,13 @@
     "description": "Field settings: label of the rule that shows the field only when another field has a given answer.",
     "files": [
       "src/features/forms/inspector/FieldInspector.tsx"
+    ]
+  },
+  "h08gogr5": {
+    "message": "Publish this post?",
+    "description": "Title of the dialog that publishes one post now.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
     ]
   },
   "h09o11rk": {
@@ -17542,6 +17626,13 @@
       "src/features/forms/list/FormList.tsx"
     ]
   },
+  "kl46cig4": {
+    "message": "Day",
+    "description": "Label of the day select when scheduling a post.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
   "kl69rcok": {
     "message": "Couldn’t read the site again",
     "description": "Toast title when Detect again in Site settings fails.",
@@ -18975,6 +19066,13 @@
     "description": "On the Online screen's history, for a preview link: what it shows.",
     "files": [
       "src/features/deploy/Online.tsx"
+    ]
+  },
+  "lfhktnxu": {
+    "message": "Publish",
+    "description": "Top bar button (a verb) on a post's screen that publishes that post alone, with the new images it uses.",
+    "files": [
+      "src/features/workflow/PostPublishButtons.tsx"
     ]
   },
   "lfkau8fw": {
@@ -21756,6 +21854,13 @@
       "src/features/media/storage/ConnectBucketDialog.tsx"
     ]
   },
+  "n2wtpeez": {
+    "message": "Time zone",
+    "description": "Label of the time zone select when scheduling a post.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
   "n2xlyx4i": {
     "message": "Steps",
     "description": "Screen reader name of first run's numbered list of steps.",
@@ -23161,6 +23266,13 @@
     "description": "Site home, in Waiting to publish, when no change is waiting. Nothing to publish is a glossary term.",
     "files": [
       "src/screens/site-home/SiteHomeScreen.tsx"
+    ]
+  },
+  "o01zwdw9": {
+    "message": "Moved to {when}",
+    "description": "Toast after a scheduled post was moved to another time. {when} is the new day and time.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
     ]
   },
   "o02e66z5": {
@@ -27846,6 +27958,13 @@
       "src/features/scripts/WhatLoadsWhere.tsx"
     ]
   },
+  "qtkwyyej": {
+    "message": "Reschedule…",
+    "description": "Top bar button on a scheduled post's screen that moves it to another time.",
+    "files": [
+      "src/features/workflow/PostPublishButtons.tsx"
+    ]
+  },
   "qttntfgz": {
     "message": "Choose the folder your site lives in. Nothing changes until you publish.",
     "description": "Under the title “Open a site” in the folder browser. Publish is a glossary term.",
@@ -28075,6 +28194,13 @@
     "description": "Forms and Scripts: button that adds the site kit to the site, as changes waiting in Proof.",
     "files": [
       "src/features/forms/file/SetupState.tsx"
+    ]
+  },
+  "qyg435io": {
+    "message": "If this post replaces “{title}”, publish that deletion too. Until then its old address stays live.",
+    "description": "In the dialog that publishes a new post, when a post of the same collection was deleted and isn't published yet, as a rename leaves it. {title} is that post's title.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
     ]
   },
   "qyghb05w": {
@@ -30654,6 +30780,13 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "sihb59uz": {
+    "message": "Schedule for {when}",
+    "description": "Button that schedules one post. {when} is its day and time, such as Fri 18 Dec, 09:00.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
   "sivqrdz5": {
     "message": "What to do with the list already here",
     "description": "Add many: label of the choice between adding to the redirects already here and replacing them.",
@@ -31198,6 +31331,13 @@
     "description": "Item in a site's menu on the Sites screen, in the desktop app: opens the site in a window of its own.",
     "files": [
       "src/screens/sites/SiteViews.tsx"
+    ]
+  },
+  "su8q0l45": {
+    "message": "Nothing in this post waits to be published",
+    "description": "Tooltip of the disabled Publish and Schedule buttons on a post's screen when nothing in the post waits to be published.",
+    "files": [
+      "src/features/workflow/PostPublishButtons.tsx"
     ]
   },
   "sun0gv79": {
@@ -32215,6 +32355,13 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "te2azfri": {
+    "message": "Move to {when}",
+    "description": "Button that moves a scheduled post. {when} is the new day and time, such as Wed 23 Dec, 09:00.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
   "te5cdlp5": {
     "message": "Loading pages…",
     "description": "Forms, Use this form: the page menu while the site's pages load.",
@@ -32565,6 +32712,13 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
+  "tkk8kwgk": {
+    "message": "Schedule…",
+    "description": "Top bar button on a post's screen that schedules that post alone.",
+    "files": [
+      "src/features/workflow/PostPublishButtons.tsx"
+    ]
+  },
   "tklpixt4": {
     "message": "Custom pattern…",
     "description": "Field settings, Checks, Must look like: a regular expression of one's own, typed in below.",
@@ -32647,6 +32801,13 @@
     "description": "Heading of the box at the top of the form listing what the site's checks found: how many are worth checking (warnings). It may follow “N things to fix ·”.",
     "files": [
       "src/features/content/form/IssueSummary.tsx"
+    ]
+  },
+  "tmohp9uc": {
+    "message": "Pick a time at least a minute from now.",
+    "description": "In the dialog that schedules a post, when the chosen time has passed or is less than a minute away.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
     ]
   },
   "tmpz8wcw": {
@@ -33095,6 +33256,13 @@
     "description": "Search & AI, label of the field for the domain whose search data is fetched (such as example.com).",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "tv8bucsa": {
+    "message": "Note for version history",
+    "description": "Label of the note saved with the published version, shown in Version history.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
     ]
   },
   "tv8l42cz": {
@@ -35926,6 +36094,13 @@
       "src/features/redirects/words.ts"
     ]
   },
+  "vlngpkk8": {
+    "message": "Cancel",
+    "description": "Button that closes the dialog without publishing or scheduling.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
   "vlpwxxke": {
     "message": "That change couldn't be made.",
     "description": "Error under the Brand screen's \"Ask for a change\" field when the assistant couldn't change the brand.",
@@ -36953,6 +37128,13 @@
     "description": "Field settings, Checks: hint under “Custom pattern”.",
     "files": [
       "src/features/forms/inspector/ValidationEditor.tsx"
+    ]
+  },
+  "w7gluwft": {
+    "message": "{count, plural, =1 {1 other item with unpublished work stays as it is.} other {# other items with unpublished work stay as they are.}}",
+    "description": "In the dialog that publishes or schedules one post: other posts and files with unpublished work don't go with it. {count} is how many.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
     ]
   },
   "w87lohne": {
@@ -40217,6 +40399,13 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "yazxambv": {
+    "message": "Time",
+    "description": "Label of the time select when scheduling a post, in steps of 15 minutes.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
   "yb6f85js": {
     "message": "E-mail",
     "description": "Field label in the forgotten-password form: the e-mail the person signs in with.",
@@ -40551,6 +40740,13 @@
     "description": "Search & AI button and dialog title: the assistant drafts questions and answers (an FAQ) for several pages. {count} is how many pages.",
     "files": [
       "src/features/seo/logic.ts"
+    ]
+  },
+  "yh4ikxka": {
+    "message": "Now: {when}.",
+    "description": "In the dialog for a scheduled post: when it goes live now. {when} is a day and time, such as Fri 18 Dec, 09:00.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
     ]
   },
   "yh8su7aw": {
@@ -40903,6 +41099,13 @@
       "src/features/sites/QuickSwitcher.tsx"
     ]
   },
+  "yp45b2um": {
+    "message": "{count, plural, =0 {Publishes it, nothing else.} =1 {Publishes it and the 1 {kind, select, images {image} other {file}} it uses, nothing else.} other {Publishes it and the # {kind, select, images {images} other {files}} it uses, nothing else.}}",
+    "description": "In the dialog that publishes or schedules one post: what goes with it. {count} is how many new images (or files, when {kind} is files) its text uses.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
   "yp880kx6": {
     "message": "Search and sharing",
     "description": "Screen reader name of the folding card, on a page built from sections, with the fields for search results and shared links.",
@@ -40999,6 +41202,13 @@
     "description": "Link at the foot of Search & AI that opens the site's Search & AI settings file in the editor. Search & AI is a screen (glossary term).",
     "files": [
       "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
+  "yrc0u1xq": {
+    "message": "Only editors publish posts.",
+    "description": "Where a post's Publish button would be on its screen, for a Contributor (who may not publish). Editors and owners are the roles that publish.",
+    "files": [
+      "src/app/TopBar.tsx"
     ]
   },
   "yrfklzbf": {
@@ -41398,6 +41608,13 @@
     "description": "Add a script dialog, custom script: why Code is off, for a Contributor (whose role doesn't include build mode). Editor and owner are roles. No full stop in English.",
     "files": [
       "src/features/scripts/AddScriptDialog.tsx"
+    ]
+  },
+  "z2glyv0x": {
+    "message": "Reschedule this post",
+    "description": "Title of the dialog that moves a scheduled post to another time.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
     ]
   },
   "z2rqylva": {

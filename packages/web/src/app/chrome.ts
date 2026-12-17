@@ -20,6 +20,8 @@ export interface TopBarConfig {
   crumbs: TopBarCrumb[];
   /** Contextual status beside the breadcrumbs, e.g. "Edited". */
   tag?: TopBarTag;
+  /** On a post's own screen: the top bar's Publish is that post's, with Schedule… beside it. `url` is its address on the site. */
+  entry?: { path: string; url?: string | null };
 }
 
 interface ChromeStore {

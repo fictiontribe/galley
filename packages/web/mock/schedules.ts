@@ -24,7 +24,22 @@ function tomorrowMorningIso(daysAhead = 2): string {
   return date.toISOString();
 }
 
-export function createMockSchedules(mock: MockBackend): { handlers: Pick<Handlers, ScheduleRouteKey>; held: (siteId: string) => HeldChange[] } {
+/** One post's release, as the post's own Schedule… makes it: the post's file, sealed as it is now, and the new media its text uses. */
+export interface MockEntrySchedule {
+  entry: string;
+  version: string;
+  media: string[];
+  scheduledAt: string;
+  timezone?: string;
+  message: string;
+  deployAfterPublish?: boolean;
+}
+
+export function createMockSchedules(mock: MockBackend): {
+  handlers: Pick<Handlers, ScheduleRouteKey>;
+  held: (siteId: string) => HeldChange[];
+  scheduleEntry: (siteId: string, input: MockEntrySchedule) => ScheduledRelease;
+} {
   const bySite = new Map<string, ScheduledRelease[]>();
   const firstSite = [...mock.sites.values()][0];
 
@@ -82,6 +97,33 @@ export function createMockSchedules(mock: MockBackend): { handlers: Pick<Handler
     else list.push(item);
     bySite.set(siteId, list);
     return item;
+  }
+
+  /** Hold the post's file as it is now. Its media is read when the release fires, as in the engine. */
+  function scheduleEntry(siteId: string, input: MockEntrySchedule): ScheduledRelease {
+    const site = mock.site(siteId);
+    const ms = Date.parse(input.scheduledAt);
+    if (!Number.isFinite(ms) || ms <= Date.now() + 30_000) throw new MockError("invalid", "Choose a publish time in the future.");
+    const change = site.changes().files.find((file) => file.path === input.entry);
+    if (!change) throw new MockError("conflict", "Nothing in this post is waiting to be published.");
+    const bytes = site.read(input.entry);
+    const file: ScheduledFileSnapshot =
+      change.status === "deleted" || bytes === null
+        ? { path: input.entry, status: "deleted", summary: change.summary }
+        : { path: input.entry, status: change.status === "added" ? "added" : "modified", summary: change.summary, contentBase64: bytes.toString("base64") };
+    return upsert(site.id, {
+      id: `sched-${Math.random().toString(36).slice(2, 10)}`,
+      siteId: site.id,
+      createdAt: new Date().toISOString(),
+      scheduledAt: new Date(ms).toISOString(),
+      ...(input.timezone ? { timezone: input.timezone } : {}),
+      message: input.message,
+      author: mock.settings.author,
+      deployAfterPublish: input.deployAfterPublish ?? true,
+      state: "scheduled",
+      files: [file],
+      entry: { path: input.entry, version: input.version, media: input.media.map((path) => ({ path, sha256: "" })) },
+    });
   }
 
   const handlers: Pick<Handlers, ScheduleRouteKey> = {
@@ -167,7 +209,8 @@ export function createMockSchedules(mock: MockBackend): { handlers: Pick<Handler
         if (file.status === "deleted") site.write(file.path, null);
         else site.write(file.path, Buffer.from(file.contentBase64 ?? "", "base64"));
       }
-      const paths = existing.files.map((file) => file.path);
+      // A post's release takes the new media its text uses along, from the working copy.
+      const paths = [...existing.files.map((file) => file.path), ...(existing.entry?.media.map((file) => file.path) ?? [])];
       const result = site.publish({ message: existing.message, paths }, existing.author);
       for (const file of later) {
         const same = file.bytes === null ? file.published === null : file.published !== null && file.bytes.equals(file.published);
@@ -207,5 +250,5 @@ export function createMockSchedules(mock: MockBackend): { handlers: Pick<Handler
     },
   };
 
-  return { handlers, held };
+  return { handlers, held, scheduleEntry };
 }

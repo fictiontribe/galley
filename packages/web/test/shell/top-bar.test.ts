@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { byText, renderApp, startServer, until, type Rendered } from "../install/harness";
+import { byText, click, renderApp, startServer, until, type Rendered } from "../install/harness";
 
 let page: Rendered | null = null;
 afterEach(async () => {
@@ -41,6 +41,45 @@ describe("the top bar inside a site", () => {
     const proof = document.querySelector(`nav.app-sidebar a[href="/sites/${siteId}/proof"]`);
     await until(() => expect(proof?.querySelector(".g-nav__meta")).not.toBeNull());
     expect(proof?.querySelector(".g-count")).toBeNull();
+  });
+});
+
+const POST = "src/content/blog/notes-from-a-site-visit.md";
+const IMAGE = "public/images/projects/loft-dormer.svg";
+
+async function openPost(role?: "contributor"): Promise<void> {
+  const server = await startServer(role ? { mode: "hosted", setup: "done", role } : { mode: "local" });
+  const id = role ? server.install?.site.id : [...server.backend.sites.values()][0]?.id;
+  if (!id) throw new Error("The mock has no site");
+  page = await renderApp(server, `/sites/${id}/edit?path=${encodeURIComponent(POST)}`);
+}
+
+describe("the top bar on a post's own screen", () => {
+  it("publishes that post with the image it uses, and nothing else that waits", async () => {
+    await openPost();
+    await until(() => expect(byText(topBar(), "button", "Schedule…")).not.toBeNull());
+    const publish = byText<HTMLButtonElement>(topBar(), "button", "Publish");
+    await until(() => expect(publish?.disabled).toBe(false));
+    await click(publish);
+    const dialog = () => document.querySelector<HTMLElement>("dialog[open]");
+    await until(() => expect(dialog()?.textContent).toContain("Publishes it and the 1 image it uses, nothing else."));
+    expect(dialog()?.textContent).toMatch(/other items with unpublished work stay as they are/);
+    const confirm = () => byText<HTMLButtonElement>(dialog() ?? document, "button", "Publish");
+    await until(() => expect(confirm()?.disabled).toBe(false));
+    await click(confirm());
+    await until(() => expect(dialog()).toBeNull());
+    const routes = page?.server.log.map((entry) => entry.route) ?? [];
+    expect(routes.filter((route) => route === "POST /api/sites/:siteId/entries/publish")).toHaveLength(1);
+    expect(routes).not.toContain("POST /api/sites/:siteId/publish");
+    const site = [...(page?.server.backend.sites.values() ?? [])][0] as unknown as { history: Array<{ files: string[] }> };
+    expect(site.history[0]?.files.sort()).toEqual([IMAGE, POST].sort());
+  });
+
+  it("says a contributor doesn't publish posts, in place of the buttons", async () => {
+    await openPost("contributor");
+    await until(() => expect(topBar().textContent).toContain("Only editors publish posts."));
+    expect(byText(topBar(), "button", "Publish")).toBeNull();
+    expect(byText(topBar(), "button", "Schedule…")).toBeNull();
   });
 });
 

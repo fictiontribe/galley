@@ -11,6 +11,7 @@ import { useMay } from "@/lib/may";
 import { Badge, Breadcrumbs, Button, ConfirmDialog, Count, IconButton, keyName } from "@/ui";
 import { AccountMenu } from "@/features/accounts/AccountMenu";
 import { TopBarAdditions } from "@/additions/places";
+import { PostPublishButtons } from "@/features/workflow/PostPublishButtons";
 import { useChrome } from "./chrome";
 
 // The publish dialog (and Proof's helpers it brings) loads the first time it's wanted.
@@ -89,6 +90,12 @@ export const NO_PUBLISH_SHORT = message({
   id: "lt3mh738",
   defaultMessage: "An editor or owner publishes.",
 });
+/* i18n: Where a post's Publish button would be on its screen, for a Contributor (who may not
+   publish). Editors and owners are the roles that publish. */
+export const NO_POST_PUBLISH = message({
+  id: "yrc0u1xq",
+  defaultMessage: "Only editors publish posts.",
+});
 
 /**
  * Top bar inside a site: breadcrumbs, status tag, then Proof n · Publish. The
@@ -104,7 +111,9 @@ export function SiteTopBar({ siteId }: { siteId: string }) {
   const files = useProofChanges()?.files ?? NO_FILES;
   const discard = useChanges((s) => s.discard);
   const { publishOpen, setPublishOpen, discardOpen, setDiscardOpen } = useChrome();
+  const entry = useChrome((s) => s.topBar.entry);
   const mayPublish = useMay()("POST /api/sites/:siteId/publish");
+  const mayPublishPost = useMay()("POST /api/sites/:siteId/entries/publish");
 
   const [publishMounted, setPublishMounted] = useState(false);
   useEffect(() => {
@@ -133,7 +142,14 @@ export function SiteTopBar({ siteId }: { siteId: string }) {
           />
         </Button>
       )}
-      {mayPublish ? (
+      {entry ? (
+        // A post's own screen: its Publish replaces the site-wide one, which is on every other screen.
+        mayPublishPost ? (
+          <PostPublishButtons siteId={siteId} path={entry.path} url={entry.url} />
+        ) : (
+          <span className="accounts-no-publish">{intl.formatMessage(NO_POST_PUBLISH)}</span>
+        )
+      ) : mayPublish ? (
         <Button
           variant="primary"
           size="sm"

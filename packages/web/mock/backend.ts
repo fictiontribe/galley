@@ -363,6 +363,17 @@ function introspectForm(provider: string, settings: { [key: string]: unknown }):
 }
 const num = (value: string | undefined) => (value === undefined || value === "" ? undefined : Number(value));
 
+/** A version's id from its files: 64 hex digits, as the engine's are, though not its SHA-256 (the demo has no hashing). */
+function versionOf(text: string): string {
+  let out = "";
+  for (let round = 0; out.length < 64; round++) {
+    let hash = 2166136261 ^ round;
+    for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 16777619);
+    out += (hash >>> 0).toString(16).padStart(8, "0");
+  }
+  return out;
+}
+
 /** The settings file's version, made as a file's is when it is read here (null: the site has no settings file). */
 function settingsVersion(site: { read(path: string): Buffer | null }): string | null {
   const bytes = site.read("galley.config.json");
@@ -416,6 +427,21 @@ export function createHandlers(mock: MockBackend): Handlers {
     if (split.site.files.length === 0) throw new MockError("conflict", "Nothing but posts is waiting. Posts publish from their own page.");
     return split.site.files.map((file) => file.path);
   };
+  /** A waiting post's version: its file and the new media its text uses, named by their bytes now. */
+  const entryVersionOf = async (siteId: string, entry: string) => {
+    const site = mock.site(siteId);
+    const post = (await splitOf(siteId)).posts.get(entry as EntryKey);
+    if (!post) throw new MockError("conflict", "Nothing in this post is waiting to be published.");
+    if (post.file.kind === "held") throw new MockError("conflict", "This post is scheduled already. Publish it from its release, or unschedule it first.");
+    const files = [entry, ...post.uses.map((file) => file.path)];
+    let title = entry;
+    try {
+      title = site.readEntry(entry).title;
+    } catch {
+      title = post.file.change.title ?? entry;
+    }
+    return { entry, title, files, version: versionOf(files.map((path) => `${path}\n${site.read(path)?.toString("base64") ?? "-"}`).join("\n")) };
+  };
   const plugins = createMockPlugins(mock);
   const siteBrand = createMockBrand(mock);
   const wordpress = createMockImport(mock);
@@ -432,15 +458,39 @@ export function createHandlers(mock: MockBackend): Handlers {
     ...visibility.handlers,
     ...i18n.handlers,
     ...schedules.handlers,
-    // Nothing in the app calls these yet: the demo says publishing one post isn't here.
-    "GET /api/sites/:siteId/entries/version": () => {
-      throw new MockError("unconfigured", "Publishing one post isn't in the demo yet.");
+    // One post at a time, as the engine does it, without the engine's link checks.
+    "GET /api/sites/:siteId/entries/version": async ({ params, query }) => {
+      const version = await entryVersionOf(params.siteId, query.entry ?? "");
+      return { entry: version.entry, version: version.version, title: version.title, files: version.files };
     },
-    "POST /api/sites/:siteId/entries/publish": () => {
-      throw new MockError("unconfigured", "Publishing one post isn't in the demo yet.");
+    "POST /api/sites/:siteId/entries/publish": async ({ params, body }) => {
+      const site = mock.site(params.siteId);
+      const version = await entryVersionOf(site.id, body.entry);
+      if (version.version !== body.expect) throw new MockError("conflict", "This post changed while you were looking at it. Look at it again, then publish.");
+      await sleep(600);
+      // Its draft field goes off in what goes live and in the working copy, as the engine's does.
+      const draftField = site.collectionOf(body.entry)?.draftField;
+      if (draftField && site.readEntry(body.entry).data[draftField] === true) site.updateEntry(body.entry, [{ op: "set", path: [draftField], value: false }]);
+      const result = site.publish({ message: body.message?.trim() || `Publish “${version.title}”`, paths: version.files }, author());
+      if (!result.ok) return { ok: false, reason: "refused", sentence: result.error ?? "Nothing was published." };
+      mediaStorage.afterPublish(site.id);
+      mock.changed(site.id, result.files, "publish");
+      mock.emit({ type: "site.updated", siteId: site.id });
+      deploy.afterPublish(site.id);
+      return { ok: true, commit: result.commit ?? "", branch: result.branch ?? "main", files: result.files, unchanged: false, index: "set", pushed: result.pushed };
     },
-    "POST /api/sites/:siteId/entries/schedule": () => {
-      throw new MockError("unconfigured", "Publishing one post isn't in the demo yet.");
+    "POST /api/sites/:siteId/entries/schedule": async ({ params, body }) => {
+      const version = await entryVersionOf(params.siteId, body.entry);
+      if (version.version !== body.expect) throw new MockError("conflict", "This post changed while you were looking at it. Look at it again, then publish.");
+      return schedules.scheduleEntry(params.siteId, {
+        entry: version.entry,
+        version: version.version,
+        media: version.files.filter((path) => path !== version.entry),
+        scheduledAt: body.scheduledAt,
+        message: body.message?.trim() || `Publish “${version.title}”`,
+        ...(body.timezone ? { timezone: body.timezone } : {}),
+        ...(body.deployAfterPublish !== undefined ? { deployAfterPublish: body.deployAfterPublish } : {}),
+      });
     },
     ...plugins.handlers,
     ...siteBrand.handlers,
