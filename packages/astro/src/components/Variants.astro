@@ -42,8 +42,8 @@ const propsOf = (version: Version) => {
 const locals = Astro.locals as Record<string, any>;
 // Written in page order (forms/numbering.js): `end` tells whether a form was
 // written since `start`, and only then does the forms script render.
-const start = regionStart(locals);
-const end = regionEnd(locals);
+const start = show ? regionStart(locals) : null;
+const end = show ? regionEnd(locals) : null;
 ---
 
 {show ? (
@@ -64,7 +64,7 @@ const end = regionEnd(locals);
       {versionsEnd(locals)}
     </template>
     {end}
-    {end.formsScript.then((needed) => needed && <FormsScript />)}
+    {end!.formsScript.then((needed) => needed && <FormsScript />)}
   </>
 ) : (
   <Component {...section} {...rest} />
