@@ -181,3 +181,24 @@ describe("scheduling one post", () => {
     });
   });
 });
+
+describe("deleting an entry while scheduled releases take its links away", () => {
+  it("refuses while live posts link to it until their scheduled deletions go live, naming them and that time", async () => {
+    const { root, home, site, git } = await makeSite();
+    const schedules = createScheduleService({ home, now: () => new Date(DAY) });
+    const tomas = "src/content/authors/tomas-reyes.md";
+
+    for (const linker of ["src/content/blog/measured-survey.md", "src/content/blog/permitted-development.md"]) {
+      rmSync(join(root, linker));
+      await schedules.createEntry(site, { entry: linker, expect: (await readEntryVersion(site, key(linker))).id, scheduledAt: LATER, timezone: "Europe/London" });
+    }
+    const head = git("rev-parse", "HEAD");
+
+    rmSync(join(root, tomas));
+    await expect(publishEntry(site, { entry: key(tomas), expect: (await readEntryVersion(site, key(tomas))).id })).rejects.toMatchObject({
+      code: "invalid",
+      message: expect.stringMatching(/^It can't be deleted yet: “.+”, “.+” link to it on the live site until Wednesday, December 2 at 9:00\sAM GMT, when a scheduled release takes the link away\. Schedule this deletion for then or later\.$/),
+    });
+    expect(git("rev-parse", "HEAD")).toBe(head);
+  });
+});

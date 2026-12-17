@@ -16,11 +16,13 @@
 import { createHash } from "node:crypto";
 import { formatForPath, parseDocument } from "../content/document/parse";
 import { applyEdits } from "../content/edit/apply";
+import { entryTitle } from "../content/schema/samples";
 import { collectionForPath, slugForPath } from "../content/entries/paths";
 import { GalleyError } from "../errors";
 import { requireLevel, currentCaller } from "../install/caller";
 import { inSharedLanguage, speak } from "../messages/language";
 import { say } from "../messages/said";
+import { releaseTime } from "../schedules/dates";
 import { heldInTheWay } from "../schedules/held";
 import type { EntryOfRelease } from "../schedules/types";
 import { releasesOf, type SealedFile } from "../site/releases";
@@ -120,6 +122,17 @@ function stillLinked(titles: readonly string[]): GalleyError {
     say(
       { id: "tw3r9u6i", defaultMessage: "It can't be deleted yet: {titles} {count, plural, =1 {still links} other {still link}} to it on the live site. Publish {count, plural, =1 {it} other {them}} without the link first." },
       { titles: titles.join(", "), count: titles.length }
+    )
+  );
+}
+
+function linkedUntil(titles: readonly string[], until: Pick<HeldChange, "scheduledAt" | "timezone">): GalleyError {
+  // i18n: Publishing the deletion of an entry was refused because entries on the live site link to it until scheduled releases take those links away. {titles} lists their titles, each in quotes, joined by commas; {count} is how many; {time} is when the last of those releases goes live (a weekday, date and time with its zone).
+  return new GalleyError(
+    "invalid",
+    say(
+      { id: "qk8enbx3", defaultMessage: "It can't be deleted yet: {titles} {count, plural, =1 {links} other {link}} to it on the live site until {time}, when a scheduled release takes the link away. Schedule this deletion for then or later." },
+      { titles: titles.join(", "), count: titles.length, time: releaseTime(until) }
     )
   );
 }
@@ -344,27 +357,48 @@ async function dataAtHead(site: SiteService, collection: Collection, path: strin
   return head === null ? null : parseDocument(Buffer.from(head).toString("utf8"), formatForPath(path) ?? collection.format).data;
 }
 
-/** Refuses the deletion of an entry while an entry live on the site links to it, naming those entries. */
+/**
+ * Refuses the deletion of an entry while an entry live on the site links to
+ * it, naming those entries. What is live is what the last commit has, so an
+ * entry deleted here, or held by a release, links until that goes live. When
+ * the only links left are ones scheduled releases take away, by deleting the
+ * entry or by an edit, the sentence says when the last of them goes live.
+ */
 async function refuseLinkedDeletion(site: SiteService, model: SiteModel, changes: ChangeSet, target: Collection, path: string): Promise<void> {
   const slugs = slugsOf(target, path, await dataAtHead(site, target, path));
+  const held = new Map((changes.held ?? []).map((file) => [file.path, file]));
   const titles: string[] = [];
+  const scheduled: string[] = [];
+  let until: HeldChange | null = null;
 
   for (const collection of model.collections) {
     if (collection.kind !== "entries" || !refersInto(collection.fields, target.id)) continue;
-    const listed = (await site.listEntries(collection.id)).items.map((item) => ({ path: item.path, title: item.title }));
-    // An entry deleted here is still live until its deletion is published.
-    const gone = changes.files.filter((change) => change.status === "deleted" && collectionForPath(model, change.path)?.id === collection.id);
+    const inside = (candidate: string) => collectionForPath(model, candidate)?.id === collection.id;
+    const listed = (await site.listEntries(collection.id)).items.map((item) => item.path);
+    const gone = changes.files.filter((change) => change.status === "deleted" && inside(change.path)).map((change) => change.path);
+    const links = (data: { [key: string]: JsonValue }) => referencesIn(collection.fields, data).some((ref) => ref.collection === target.id && slugs.has(ref.slug.toLowerCase()));
     const draft = await draftFieldOf(site, collection);
 
-    for (const entry of [...listed, ...gone.map((change) => ({ path: change.path, title: change.title ?? change.path }))]) {
-      if (entry.path === path) continue;
-      const data = await dataAtHead(site, collection, entry.path);
+    for (const entry of new Set([...listed, ...gone, ...[...held.keys()].filter(inside)])) {
+      if (entry === path) continue;
+      const data = await dataAtHead(site, collection, entry);
 
-      if (data === null || (draft !== null && data[draft] === true)) continue;
-      if (referencesIn(collection.fields, data).some((ref) => ref.collection === target.id && slugs.has(ref.slug.toLowerCase()))) titles.push(`“${entry.title}”`);
+      if (data === null || (draft !== null && data[draft] === true) || !links(data)) continue;
+      const title = `“${entryTitle(data, entry, collection.titleField)}”`;
+      const release = held.get(entry);
+      // While the working file is still the one scheduled, it is what the release puts live.
+      const text = release && !release.changed ? await textOf(site, entry) : null;
+      const takenAway = release !== undefined && !release.changed && (text === null || !links(parseDocument(text, formatForPath(entry) ?? collection.format).data));
+
+      if (!takenAway) titles.push(title);
+      else {
+        scheduled.push(title);
+        if (until === null || Date.parse(release.scheduledAt) > Date.parse(until.scheduledAt)) until = release;
+      }
     }
   }
   if (titles.length > 0) throw stillLinked(titles);
+  if (until !== null) throw linkedUntil(scheduled, until);
 }
 
 /**

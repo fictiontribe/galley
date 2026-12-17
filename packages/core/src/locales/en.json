@@ -14144,6 +14144,13 @@
       "src/site/registry.ts"
     ]
   },
+  "qk8enbx3": {
+    "message": "It can't be deleted yet: {titles} {count, plural, =1 {links} other {link}} to it on the live site until {time}, when a scheduled release takes the link away. Schedule this deletion for then or later.",
+    "description": "Publishing the deletion of an entry was refused because entries on the live site link to it until scheduled releases take those links away. {titles} lists their titles, each in quotes, joined by commas; {count} is how many; {time} is when the last of those releases goes live (a weekday, date and time with its zone).",
+    "files": [
+      "src/workflow/publish-entry.ts"
+    ]
+  },
   "qk8tcwnq": {
     "message": "That backup file is damaged or incomplete, so it can't be restored. Download it again or use another backup. {nothingChanged}",
     "files": [
