@@ -49,6 +49,14 @@ describe("mergeVariant", () => {
     expect(merged).toMatchObject({ type: "hero", id: "top", _key: "kherokey", heading: "Changed" });
   });
 
+  it("drops _key and _variants at any depth in fields, so a version's nested sections have no keys of their own", () => {
+    const grid: Json = { type: "grid", _key: "kgridkey", items: [{ type: "card", _key: "kcardone", title: "One" }], cta: { label: "Go", href: "/go" } };
+    const items = [{ type: "card", _key: "kcardone", title: "One, again", _variants: [], badge: { _key: "kbadgeky", text: "New" } }];
+    const merged = mergeVariant(grid, version({ items, cta: { _key: "kzzzzzzz", label: "Again" } }));
+
+    expect(merged).toEqual({ type: "grid", _key: "kgridkey", items: [{ type: "card", title: "One, again", badge: { text: "New" } }], cta: { label: "Again", href: "/go" } });
+  });
+
   it("ignores the discriminator it is given, and treats type as a field then", () => {
     const section: Json = { _component: "hero", type: "wide", heading: "Hello" };
     const merged = mergeVariant(section, version({ _component: "banner", type: "narrow" }), "_component");

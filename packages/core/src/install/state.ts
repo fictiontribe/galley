@@ -19,7 +19,7 @@ import { join } from "node:path";
 import { z } from "zod";
 import { GalleyError } from "../errors";
 import { isAppLanguage, type AppLanguage } from "../app-language";
-import { CUSTOM_ROLE_BASES, CUSTOM_ROLE_LIMITS, SCREEN_ID, readSidebarPreference, type AccountRole, type CustomRole, type SidebarPreference } from "./accounts";
+import { ACCOUNT_ID, CUSTOM_ROLE_BASES, CUSTOM_ROLE_LIMITS, SCREEN_ID, readSidebarPreference, type AccountRole, type CustomRole, type SidebarPreference } from "./accounts";
 import { migrate, type MigrationContext } from "./migrate";
 import { tidyName } from "./names";
 import { INSTALL_SCHEMA_VERSION, type SiteAccess } from "./types";
@@ -202,7 +202,7 @@ export const PROVIDER_LOGOUT_KEPT_MS = (10 + 10 + 5) * 60_000;
 const SPENT_CODES_KEPT = 50;
 
 const ROLE = z.enum(["owner", "editor", "contributor"]);
-const ID = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
+const ID = z.string().regex(ACCOUNT_ID);
 const AccountSchema = z.object({
   id: ID,
   name: z.string().max(200),

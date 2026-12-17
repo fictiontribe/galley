@@ -32,6 +32,24 @@ const KEEPS_KEY = "A section keeps its _key, so a site can keep finding it. Add 
 const BAD_KEY = "A section's _key has to be text that isn't empty, such as k7mq2xab.";
 const FEATURE_VARIANTS = [{ audience: "new", fields: { heading: "Start here" }, writtenAgainst: "def456" }];
 const pageOf = (sections: Json[]) => `---\n${stringify({ title: "Home", sections })}---\n\nBody.\n`;
+/** A hero with cards, and a version whose own cards are copies of them, keyed the same. */
+const CARD = { type: "card", _key: "kcard001", label: "One" };
+const CARD_2 = { type: "card", _key: "kcard002", label: "Two" };
+const CARDS_HERO = {
+  type: "hero",
+  _key: "kherokey",
+  heading: "Hello",
+  items: [CARD, CARD_2],
+  _variants: [{ audience: "returning", fields: { heading: "Welcome back", items: [{ ...CARD, label: "Uno" }] }, writtenAgainst: "abc123" }],
+};
+/** Two columns without a _key, each with a card keyed the same and versions of its own. */
+const CARD_ONE = { type: "card", _key: "kchild01", label: "One", _variants: VARIANTS };
+const CARD_TWO = { type: "card", _key: "kchild01", label: "Two", _variants: FEATURE_VARIANTS };
+const COLUMNS = pageOf([{ type: "columns", items: [CARD_ONE] }, { type: "columns", items: [CARD_TWO] }]);
+/** Two columns without a _key, each with a card keyed the same: one with versions, one without. */
+const ALPHA = { type: "card", _key: "kchild01", label: "Alpha", _variants: [{ audience: "returning", fields: { label: "Alpha for returning" }, writtenAgainst: "abc123" }] };
+const BETA = { type: "card", _key: "kchild01", label: "Beta" };
+const SHARED = pageOf([{ type: "columns", items: [ALPHA] }, { type: "columns", items: [BETA] }]);
 
 const PAGE = [
   "---",
@@ -113,6 +131,57 @@ describe("updateEntry and section keys", () => {
     expect((entry.data.sections as Json[])[0]!._key).toBe("kfeature");
     expect(aside[0]!._key).toMatch(KEY);
     expect(aside[0]!._key).not.toBe("kfeature");
+  });
+
+  it("keeps the _key of a section moved to another list by an insert, then a remove", async () => {
+    const { edit } = await siteWith(`---\n${stringify({ title: "Home", sections: [HERO, FEATURES], aside: [FAQ] })}---\n\nBody.\n`);
+    const result = await edit([{ op: "insert", path: ["aside"], index: 1, value: HERO }, { op: "remove", path: ["sections"], index: 0 }]);
+
+    expect(result.refused).toEqual([]);
+    expect(result.sections).toEqual([FEATURES]);
+    expect(result.entry.data.aside).toEqual([FAQ, HERO]);
+  });
+
+  it("keeps the _key of a section moved within its list by an insert, then a remove", async () => {
+    const { edit } = await siteWith(PAGE);
+    const result = await edit([{ op: "insert", path: ["sections"], index: 3, value: HERO }, { op: "remove", path: ["sections"], index: 0 }]);
+
+    expect(result.refused).toEqual([]);
+    expect(result.sections).toEqual([FEATURES, FAQ, HERO]);
+  });
+
+  it("gives a copy inserted before its original a fresh _key, and the original keeps its own", async () => {
+    const { edit } = await siteWith(PAGE);
+    const result = await edit([{ op: "insert", path: ["sections"], index: 0, value: HERO }]);
+
+    expect(result.refused).toEqual([]);
+    expect(result.sections[1]).toEqual(HERO);
+    expect(result.sections[0]).toEqual({ ...HERO, _key: expect.stringMatching(KEY) });
+    expect(result.sections[0]!._key).not.toBe("kherokey");
+  });
+
+  it("gives the card of a copied column without a _key a fresh one, and the original card keeps its own", async () => {
+    const card = { type: "card", _key: "kchild01", label: "One", _variants: VARIANTS };
+    const { edit } = await siteWith(pageOf([{ type: "columns", items: [card] }, FAQ]));
+    const result = await edit([{ op: "insert", path: ["sections"], index: 0, value: { type: "columns", items: [card] } }]);
+    const [copy, original] = result.sections.map((section) => (section.items as Json[] | undefined)?.[0]);
+
+    expect(result.refused).toEqual([]);
+    expect(original).toEqual(card);
+    expect(copy).toEqual({ ...card, _key: expect.stringMatching(KEY) });
+    expect(copy!._key).not.toBe("kchild01");
+  });
+
+  it("gives only the new holder a fresh _key when a batch repeats a _key the page already repeated", async () => {
+    const twice = [{ type: "faq", _key: "krepeat1", heading: "One" }, { type: "faq", _key: "krepeat1", heading: "Two" }];
+    const { edit } = await siteWith(`---\n${stringify({ title: "Home", sections: twice, aside: [FAQ] })}---\n\nBody.\n`);
+    const result = await edit([{ op: "set", path: ["aside"], value: [FAQ, { type: "faq", _key: "krepeat1", heading: "Three" }] }]);
+    const aside = result.entry.data.aside as Json[];
+
+    expect(result.refused).toEqual([]);
+    expect(result.sections).toEqual(twice);
+    expect(aside[1]!._key).toMatch(KEY);
+    expect(aside[1]!._key).not.toBe("krepeat1");
   });
 
   it("gives an appended copy its own _key, through set as through insert", async () => {
@@ -316,6 +385,94 @@ describe("updateEntry and section keys", () => {
     expect(moved.sections[1]!.items).toEqual([{ ...card, label: "Uno" }]);
   });
 
+  it("refuses a set that drops one card's versions when another card shares its _key under a parent without one", async () => {
+    const { edit, text } = await siteWith(COLUMNS);
+    const nulled: EditOp = { op: "set", path: ["sections", 1, "items", 0], value: { type: "card", _key: "kchild01", label: "Deux", _variants: null } };
+
+    expect((await edit([nulled])).refused).toEqual([{ index: 0, op: nulled, ...DROPPED }]);
+    expect(text()).toBe(COLUMNS);
+    const inserted = await edit([{ op: "insert", path: ["sections"], index: 0, value: { type: "faq", heading: "First" } }]);
+
+    expect(inserted.refused).toEqual([]);
+    expect(inserted.sections.slice(1)).toEqual([{ type: "columns", items: [CARD_ONE] }, { type: "columns", items: [CARD_TWO] }]);
+  });
+
+  it("refuses a list rewritten without its card's versions when another card shares the card's _key", async () => {
+    const { edit, text } = await siteWith(COLUMNS);
+    const rewritten: EditOp = { op: "set", path: ["sections", 1, "items"], value: [{ type: "card", _key: "kchild01", label: "Deux" }] };
+
+    expect((await edit([rewritten])).refused).toEqual([{ index: 0, op: rewritten, ...DROPPED }]);
+    expect(text()).toBe(COLUMNS);
+  });
+
+  it("refuses that rewrite, and applies an edit of the other card's versions in the same batch", async () => {
+    const { edit } = await siteWith(COLUMNS);
+    const rewritten: EditOp = { op: "set", path: ["sections", 1, "items"], value: [{ type: "card", _key: "kchild01", label: "Deux" }] };
+    const result = await edit([rewritten, { op: "set", path: ["sections", 0, "items", 0, "_variants", 0, "fields", "heading"], value: "Good to see you" }]);
+
+    expect(result.refused).toEqual([{ index: 0, op: rewritten, ...DROPPED }]);
+    expect(result.sections).toEqual([
+      { type: "columns", items: [{ ...CARD_ONE, _variants: [{ ...VARIANTS[0]!, fields: { heading: "Good to see you" } }] }] },
+      { type: "columns", items: [CARD_TWO] },
+    ]);
+  });
+
+  it("refuses a set that drops a card's versions when the batch also inserts a copy of it", async () => {
+    const { edit } = await siteWith(COLUMNS);
+    const nulled: EditOp = { op: "set", path: ["sections", 0, "items", 0], value: { type: "card", _key: "kchild01", label: "Uno", _variants: null } };
+    const result = await edit([{ op: "insert", path: ["sections"], index: 2, value: { type: "columns", items: [CARD_ONE] } }, nulled]);
+
+    expect(result.refused).toEqual([{ index: 1, op: nulled, ...DROPPED }]);
+    // The copy's card can't share the original's _key anywhere on the page, so it gets its own.
+    expect(result.sections).toEqual([{ type: "columns", items: [CARD_ONE] }, { type: "columns", items: [CARD_TWO] }, { type: "columns", items: [{ ...CARD_ONE, _key: expect.stringMatching(KEY) }] }]);
+    expect((result.sections[2]!.items as Json[])[0]!._key).not.toBe("kchild01");
+  });
+
+  it("refuses a set that removes a card with versions when another card shares its _key but has none", async () => {
+    const { edit, text } = await siteWith(SHARED);
+    const emptied: EditOp = { op: "set", path: ["sections", 0, "items"], value: [] };
+
+    expect((await edit([emptied])).refused).toEqual([{ index: 0, op: emptied, ...DROPPED }]);
+    expect(text()).toBe(SHARED);
+  });
+
+  it("refuses a list rewritten with a copy of the card that shares its _key, when the batch then edits that card", async () => {
+    const { edit } = await siteWith(SHARED);
+    const copied: EditOp = { op: "set", path: ["sections", 0, "items"], value: [BETA] };
+    const result = await edit([copied, { op: "set", path: ["sections", 1, "items", 0, "heading"], value: "Beta edited" }]);
+
+    expect(result.refused).toEqual([{ index: 0, op: copied, ...DROPPED }]);
+    expect(result.sections).toEqual([{ type: "columns", items: [ALPHA] }, { type: "columns", items: [{ ...BETA, heading: "Beta edited" }] }]);
+  });
+
+  it("refuses a list rewritten with a copy of the card that shares its _key, when the batch gives that card versions of its own", async () => {
+    const { edit } = await siteWith(SHARED);
+    const own: EditOp = { op: "set", path: ["sections", 1, "items", 0], value: { ...BETA, _variants: FEATURE_VARIANTS } };
+    const copied: EditOp = { op: "set", path: ["sections", 0, "items"], value: [BETA] };
+    const result = await edit([own, copied]);
+
+    expect(result.refused).toEqual([{ index: 1, op: copied, ...DROPPED }]);
+    expect(result.sections).toEqual([{ type: "columns", items: [ALPHA] }, { type: "columns", items: [{ ...BETA, _variants: FEATURE_VARIANTS }] }]);
+  });
+
+  it("refuses a set that removes a card with versions when a card that has none would take its place in the count", async () => {
+    const gamma = { type: "card", _key: "kchild01", label: "Gamma" };
+    const page = pageOf([{ type: "columns", items: [CARD_ONE] }, { type: "columns", items: [CARD_TWO] }, { type: "columns", items: [gamma] }]);
+    const { edit, text } = await siteWith(page);
+    const emptied: EditOp = { op: "set", path: ["sections", 0, "items"], value: [] };
+
+    expect((await edit([emptied])).refused).toEqual([{ index: 0, op: emptied, ...DROPPED }]);
+    expect(text()).toBe(page);
+  });
+
+  it("refuses a list rewritten without its card's versions when a card without versions shares the card's _key", async () => {
+    const { edit, text } = await siteWith(SHARED);
+    const rewritten: EditOp = { op: "set", path: ["sections", 0, "items"], value: [{ type: "card", _key: "kchild01", label: "Uno" }] };
+
+    expect((await edit([rewritten])).refused).toEqual([{ index: 0, op: rewritten, ...DROPPED }]);
+    expect(text()).toBe(SHARED);
+  });
+
   it("lets a batch drop versions it removes or unsets on purpose", async () => {
     const first = await siteWith(PAGE);
     const removed = await first.edit([{ op: "remove", path: ["sections"], index: 0 }]);
@@ -388,6 +545,29 @@ describe("updateEntry and section keys", () => {
     expect(sections.map((section) => section._key)).toEqual(["kherokey", expect.stringMatching(KEY), "kfeature"]);
     expect(sections[1]!._key).not.toBe("kherokey");
     expect(sections[1]).toMatchObject({ heading: "Again", _variants: VARIANTS });
+  });
+
+  it("never counts or re-keys a section inside a version: its keys stay as written", async () => {
+    const { edit } = await siteWith(pageOf([CARDS_HERO, FAQ]));
+    const set = await edit([{ op: "set", path: ["sections", 0], value: { type: "hero", _key: "kherokey", heading: "Hi", items: [CARD, CARD_2] } }]);
+
+    expect(set.refused).toEqual([]);
+    expect(set.sections[0]).toEqual({ ...CARDS_HERO, heading: "Hi" });
+    const inserted = await edit([
+      { op: "insert", path: ["sections"], index: 2, value: { type: "faq", heading: "More" } },
+      { op: "insert", path: ["sections", 0, "_variants", 0, "fields", "items"], index: 1, value: { ...CARD_2, label: "Dos" } },
+    ]);
+
+    expect(inserted.refused).toEqual([]);
+    expect(inserted.sections[0]!._variants).toEqual([{ ...CARDS_HERO._variants[0]!, fields: { heading: "Welcome back", items: [{ ...CARD, label: "Uno" }, { ...CARD_2, label: "Dos" }] } }]);
+    expect(inserted.sections[0]!.items).toEqual([CARD, CARD_2]);
+  });
+
+  it("leaves the keys inside a version of a new entry's section as written", async () => {
+    const { site } = await siteWith(PAGE);
+    const entry = await site.createEntry({ collection: "pages", slug: "cards", data: { title: "Cards", sections: [CARDS_HERO] } });
+
+    expect(entry.data.sections).toEqual([CARDS_HERO]);
   });
 
   it("never writes a _key where there was none", async () => {

@@ -163,7 +163,7 @@ describe("scheduled publishing HTTP routes", () => {
 
     writeFileSync(join(siteRoot, target), `${readFileSync(join(siteRoot, target), "utf8")}\nDeployed later.\n`, "utf8");
     const created = await api<ScheduledRelease>("POST", `/api/sites/${siteId}/schedules`, { paths: [target], scheduledAt: new Date(Date.now() + 86_400_000).toISOString() });
-    const file = join(tmp, "home", "schedules", `${siteId}.json`);
+    const file = join(tmp, "home", "state", siteId, "releases.json");
     const stored = JSON.parse(readFileSync(file, "utf8")) as { schedules: Array<Record<string, unknown>> };
 
     Object.assign(stored.schedules.find((item) => item.id === created.body.id)!, { state: "failed", failedStep: "deploy", commit: "0123456789abcdef0123456789abcdef01234567", deployAfterPublish: true, error: "The site's build failed." });
@@ -178,7 +178,7 @@ describe("scheduled publishing HTTP routes", () => {
 
     writeFileSync(join(siteRoot, target), `${readFileSync(join(siteRoot, target), "utf8")}\nGoing live elsewhere.\n`, "utf8");
     const created = await api<ScheduledRelease>("POST", `/api/sites/${siteId}/schedules`, { paths: [target], scheduledAt: new Date(Date.now() + 86_400_000).toISOString() });
-    const file = join(tmp, "home", "schedules", `${siteId}.json`);
+    const file = join(tmp, "home", "state", siteId, "releases.json");
     const stored = JSON.parse(readFileSync(file, "utf8")) as { schedules: Array<Record<string, unknown>> };
 
     // On another machine, so this server takes it for running and leaves it publishing.

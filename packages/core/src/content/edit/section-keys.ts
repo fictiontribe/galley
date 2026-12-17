@@ -6,7 +6,8 @@
  * its `_key`.
  *
  * Each op is judged on the file as it is when that op runs:
- * - An inserted section gets a `_key` no other section of the entry has.
+ * - An inserted section, or one inside it, whose `_key` another section of
+ *   the entry has gets a fresh one, which stands in for it until the end.
  * - A whole section written over another keeps its `_key`, and its
  *   `_variants` when it is the same section (carrySectionKeys).
  * - A `_key` is an identity: a section that has one keeps it, unless the
@@ -19,16 +20,34 @@
  * its `_key` in its own list, so a repeat in another list (which validation
  * flags) is still another section. A list inside an item is named by the
  * item's `_key`, not its place, so an insert higher up doesn't change which
- * section is which.
- * - The batch knows which versions it means each section to have. At the
- *   start, that is the versions each section has. An op that edits inside a
- *   section's `_variants`, or removes or unsets the section, or repairs its
- *   `_key`, changes that on purpose: after it runs, the section's versions
- *   are read again, and a section left without any is let go.
- * - At the end, each section keeps those versions under its `_key`.
- *   Versions a new value left out are carried onto it. A set that loses
- *   them is refused, and the batch runs again without it.
+ * section is which. Items without a `_key` share a place, so their sections
+ * can share an id.
+ * - The batch knows what it means the sections of each id to be: how many
+ *   there are, and the set of versions of each one that has them. At the
+ *   start, that is the sections as they are. An op changes that on purpose
+ *   for the sections it touches only: an edit inside a section's
+ *   `_variants` or a repair of its `_key` (the section as it was becomes the
+ *   section as it is after the op), a remove or unset (the sections it takes
+ *   away go), and an insert (the sections it brings come, under the stand-in
+ *   keys it gave them).
+ * - At the end, each id still has every set. If not, the id lost versions:
+ *   a set that wrote over them is refused, and the batch runs again without
+ *   it. The one exception is an id that had at most one section at the start
+ *   and means to have one at the end: that section was written with versions
+ *   of its own, or it gets the set back when it left `_variants` out. When
+ *   more than one section had the id at the start, nothing says which is
+ *   which, so no set is carried back.
+ *   A known limit, where nothing is lost: a batch that drops a section's
+ *   versions with a set the batch doesn't count as on purpose, then removes
+ *   the section, then writes a new section with the old `_key` (by an insert
+ *   or a set) carries those versions onto the new section.
  * - A repeat of a `_key` the batch made, in any list, gets a fresh one.
+ * - A stand-in `_key` an insert gave goes back to the `_key` it stood in for
+ *   when no other section has that any more: the insert and a remove were a
+ *   move. Otherwise the insert was a copy, and the fresh one stays.
+ *
+ * A section's `_variants` are data it owns: nothing in them is a section,
+ * and their keys are copies of the section's, kept as written.
  *
  * Nothing gets a `_key` it didn't have. A batch with a source edit (raw) is
  * judged op by op only: the person is writing the file themselves.
@@ -38,7 +57,7 @@ import { say, type Said } from "../../messages/said";
 import { carrySectionKeys, newSectionKey, SECTION_KEY, SECTION_VARIANTS } from "../../sections";
 import type { EditOp, EditRefusal, EditRefusalKind, EntryFormat, FieldPath, JsonValue } from "../../types";
 import { parseDocument } from "../document/parse";
-import { getIn, isObject, type JsonObject } from "../util/json";
+import { deepEqual, getIn, isObject, type JsonObject } from "../util/json";
 import { applyEdits, type ApplyResult } from "./apply";
 import type { DataOp } from "./expected";
 
@@ -68,12 +87,32 @@ interface Found {
   section: JsonObject;
 }
 
+/** A fresh `_key` an insert gave a section, and the `_key` it stands in for. */
+interface StandIn {
+  fresh: string;
+  original: string;
+}
+
+/** What the batch means the sections of one id to be: how many there are, and the set of versions of each one that has them. */
+interface Meant {
+  count: number;
+  sets: JsonValue[];
+}
+
 /**
- * An op as it is applied, the sections whose versions it changes on purpose
- * (`pending`, read again once it has run), and the sections with versions it
- * writes over (`replaced`), by id.
+ * What an op changes on purpose in what the batch means sections to be:
+ * the sections it takes away (`gone`), the ones it changes in place
+ * (`changed`: read again at `at` once it has run; `before`, as it found
+ * them), and the sections it brings (`brought`).
  */
-type Judged = { op: EditOp; pending: string[]; replaced: string[] } | { refuse: Said };
+interface Purpose {
+  gone: Found[];
+  changed: Array<{ at: FieldPath; before: Found | undefined }>;
+  brought: Found[];
+}
+
+/** An op as it is applied, what it changes on purpose, the sections with versions it writes over (`replaced`, by id), and the stand-in keys it gave. */
+type Judged = { op: EditOp; purpose: Purpose; replaced: string[]; stand: StandIn[] } | { refuse: Said };
 
 function keyOf(value: JsonValue | undefined): string | null {
   const key = isObject(value) ? value[SECTION_KEY] : undefined;
@@ -96,36 +135,41 @@ function hasVersions(value: JsonValue | undefined): boolean {
   return Array.isArray(versions) && versions.length > 0;
 }
 
-/** `value` with a fresh `_key` when another section already has its own. */
-function ownKey(value: JsonValue, taken: Set<string>): JsonValue {
-  const key = keyOf(value);
+/**
+ * A copy of `value` (an item of a list when `listed`) in which no section's
+ * `_key` is held twice, or held in `others`: each repeat after the first,
+ * and each section with a `_key` of `others`, gets a fresh one. `stand`
+ * names the `_key` of `others` each fresh one stands in for.
+ */
+function freshKeyed(value: JsonValue, others: ReadonlySet<string>, listed: boolean): { value: JsonValue; stand: StandIn[] } {
+  const taken = new Set([...others, ...sectionsIn(value).map((found) => found.key)]);
+  const seen = new Set<string>();
+  const stand: StandIn[] = [];
+  const copy = (item: JsonValue, inList: boolean): JsonValue => {
+    if (Array.isArray(item)) return item.map((inner) => copy(inner, true));
+    if (!isObject(item)) return item;
+    const key = inList ? keyOf(item) : null;
+    const repeat = key !== null && seen.has(key);
 
-  return isObject(value) && key !== null && taken.has(key) ? { ...value, [SECTION_KEY]: newSectionKey(taken) } : value;
+    if (key !== null) seen.add(key);
+    const out = Object.fromEntries(Object.entries(item).map(([name, inner]) => [name, name === SECTION_VARIANTS ? inner : copy(inner, false)]));
+
+    if (key === null || (!repeat && !others.has(key))) return out;
+    const fresh = newSectionKey(taken);
+
+    taken.add(fresh);
+    if (others.has(key)) stand.push({ fresh, original: key });
+    return { ...out, [SECTION_KEY]: fresh };
+  };
+
+  return { value: copy(value, listed), stand };
 }
 
 /** A copy of `value` in which no `_key` is held twice, in one list or across lists: each repeat after the first gets a fresh one. */
 export function unrepeated(value: JsonObject): JsonObject;
 export function unrepeated(value: JsonValue): JsonValue;
 export function unrepeated(value: JsonValue): JsonValue {
-  const taken = new Set(sectionsIn(value).map((found) => found.key));
-  const seen = new Set<string>();
-  const copy = (item: JsonValue, listed: boolean): JsonValue => {
-    if (Array.isArray(item)) return item.map((inner) => copy(inner, true));
-    if (!isObject(item)) return item;
-    const key = keyOf(item);
-    const repeat = listed && key !== null && seen.has(key);
-
-    if (listed && key !== null) seen.add(key);
-    const out = Object.fromEntries(Object.entries(item).map(([name, inner]) => [name, copy(inner, false)]));
-
-    if (!repeat) return out;
-    const fresh = newSectionKey(taken);
-
-    taken.add(fresh);
-    return { ...out, [SECTION_KEY]: fresh };
-  };
-
-  return copy(value, false);
+  return freshKeyed(value, new Set(), false).value;
 }
 
 function isListed(data: JsonObject, path: FieldPath): boolean {
@@ -135,6 +179,10 @@ function isListed(data: JsonObject, path: FieldPath): boolean {
 /** Whether `path` is `prefix` or inside it. */
 function within(path: FieldPath, prefix: FieldPath): boolean {
   return prefix.length <= path.length && prefix.every((segment, index) => path[index] === segment);
+}
+
+function samePath(a: FieldPath, b: FieldPath): boolean {
+  return a.length === b.length && within(a, b);
 }
 
 function sectionId(list: Place, key: string): string {
@@ -149,7 +197,7 @@ function placeOf(data: JsonObject, path: FieldPath): Place {
   });
 }
 
-/** Every section in `value`, which sits at `at` (`place`, as ids name it). */
+/** Every section in `value`, which sits at `at` (`place`, as ids name it), but none inside a section's `_variants`. */
 function sectionsIn(value: JsonValue | undefined, at: FieldPath = [], place: Place = [], out: Found[] = []): Found[] {
   if (Array.isArray(value)) {
     value.forEach((item, index) => {
@@ -158,7 +206,9 @@ function sectionsIn(value: JsonValue | undefined, at: FieldPath = [], place: Pla
       if (isObject(item) && key !== null) out.push({ path: [...at, index], key, id: sectionId(place, key), section: item });
       sectionsIn(item, [...at, index], [...place, key === null ? [] : [key]], out);
     });
-  } else if (isObject(value)) for (const [name, item] of Object.entries(value)) sectionsIn(item, [...at, name], [...place, name], out);
+  } else if (isObject(value)) {
+    for (const [name, item] of Object.entries(value)) if (name !== SECTION_VARIANTS) sectionsIn(item, [...at, name], [...place, name], out);
+  }
   return out;
 }
 
@@ -169,18 +219,49 @@ function keysIn(data: JsonObject, except?: FieldPath): Set<string> {
   return new Set(sectionsIn(data).flatMap((found) => (JSON.stringify(found.path) === other ? [] : [found.key])));
 }
 
-/** The ids of the sections at `path` and inside it; `versioned`: only those with other versions. */
-function idsAt(data: JsonObject, path: FieldPath, versioned = false): string[] {
-  return sectionsIn(data)
-    .filter((found) => within(found.path, path) && (!versioned || hasVersions(found.section)))
-    .map((found) => found.id);
+/** The sections at `path` and inside it. */
+function sectionsAt(data: JsonObject, path: FieldPath): Found[] {
+  return sectionsIn(data).filter((found) => within(found.path, path));
 }
 
-/** The ids of the sections whose `_variants` `path` goes through: an edit there changes their versions on purpose. */
-function versionsOn(data: JsonObject, path: FieldPath): string[] {
-  return sectionsIn(data)
-    .filter((found) => path[found.path.length] === SECTION_VARIANTS && within(path, found.path))
-    .map((found) => found.id);
+/** What an op at `path` changes on purpose, as an edit there: the sections whose `_variants` it goes through, and the section at `self`. */
+function inPlace(data: JsonObject, path: FieldPath, self?: FieldPath): Purpose {
+  const all = sectionsIn(data);
+  const on = all.filter((found) => path[found.path.length] === SECTION_VARIANTS && within(path, found.path)).map((found) => found.path);
+  const at = self ? [...on, self] : on;
+
+  return { gone: [], changed: at.map((place) => ({ at: place, before: all.find((found) => samePath(found.path, place)) })), brought: [] };
+}
+
+/** `expected` with one section fewer under `found`'s id, and without `found`'s versions; false when it has no such section or versions. */
+function take(expected: Map<string, Meant>, found: Found): boolean {
+  const meant = expected.get(found.id);
+  const index = hasVersions(found.section) ? (meant?.sets.findIndex((set) => deepEqual(set, found.section[SECTION_VARIANTS])) ?? -1) : null;
+
+  if (!meant || meant.count === 0 || index === -1) return false;
+  if (index !== null) meant.sets.splice(index, 1);
+  meant.count -= 1;
+  return true;
+}
+
+function bring(expected: Map<string, Meant>, found: Found): void {
+  const meant = expected.get(found.id) ?? { count: 0, sets: [] };
+
+  meant.count += 1;
+  if (hasVersions(found.section)) meant.sets.push(found.section[SECTION_VARIANTS]!);
+  expected.set(found.id, meant);
+}
+
+/** Those of `items` left once each of `against` takes away one equal to it. */
+function unmatched(items: JsonValue[], against: JsonValue[]): JsonValue[] {
+  const left = [...items];
+
+  for (const value of against) {
+    const index = left.findIndex((item) => deepEqual(item, value));
+
+    if (index >= 0) left.splice(index, 1);
+  }
+  return left;
 }
 
 /** One op, on the file's data as it is when the op runs. */
@@ -189,25 +270,31 @@ function judge(op: DataOp, data: JsonObject): Judged {
   const at = op.path.slice(0, -1);
   const owner = isListed(data, at) ? getIn(data, at) : undefined;
   const ownerKey = keyOf(owner);
-  const onPurpose = versionsOn(data, op.path);
+  const edit = inPlace(data, op.path);
 
+  // Inside a section's versions: their data, with no keys of a section to keep.
+  if (edit.changed.length > 0) return { op, purpose: edit, replaced: [], stand: [] };
   switch (op.op) {
     case "move":
-      return { op, pending: onPurpose, replaced: [] };
-    case "insert":
+      return { op, purpose: edit, replaced: [], stand: [] };
+    case "insert": {
       if (hasBadKey(op.value)) return { refuse: BAD_KEY };
-      return { op: { ...op, value: ownKey(unrepeated(op.value), keysIn(data)) }, pending: onPurpose, replaced: [] };
+      const { value, stand } = freshKeyed(op.value, keysIn(data), true);
+
+      // Brought under the stand-in keys, as the end check finds them.
+      return { op: { ...op, value }, purpose: { ...edit, brought: sectionsIn([value], op.path, placeOf(data, op.path)) }, replaced: [], stand };
+    }
     case "remove":
-      return { op, pending: [...idsAt(data, [...op.path, op.index]), ...onPurpose], replaced: [] };
+      return { op, purpose: { ...edit, gone: sectionsAt(data, [...op.path, op.index]) }, replaced: [], stand: [] };
     case "unset":
       if (last === SECTION_KEY && hasVersions(owner)) return { refuse: UNSET_VERSIONS_FIRST };
-      return { op, pending: [...idsAt(data, op.path), ...onPurpose], replaced: [] };
+      return { op, purpose: { ...edit, gone: sectionsAt(data, op.path) }, replaced: [], stand: [] };
     case "set": {
       const outer = getIn(data, op.path.slice(0, -2));
       const index = op.path.at(-2);
       const old = getIn(data, op.path);
       const whole = isListed(data, op.path);
-      let keyed: string[] = [];
+      let purpose = edit;
 
       if (whole && hasBadKey(op.value)) return { refuse: BAD_KEY };
       if (last === SECTION_KEY && typeof index === "number" && Array.isArray(outer)) {
@@ -215,36 +302,41 @@ function judge(op: DataOp, data: JsonObject): Judged {
         // A key is an identity: it changes only to repair one the entry repeats.
         if (isUsableKey(ownerKey) && ownerKey !== op.value && sectionsIn(data).filter((found) => found.key === ownerKey).length < 2) return { refuse: KEEPS_KEY };
         if (keysIn(data, at).has(op.value)) return { refuse: KEY_TAKEN };
-        const list = placeOf(data, op.path.slice(0, -2));
-
         // The section's versions go to its new key; the other holder of a repaired one keeps only its own.
-        keyed = isUsableKey(ownerKey) ? [sectionId(list, ownerKey), sectionId(list, op.value)] : [sectionId(list, op.value)];
+        purpose = inPlace(data, op.path, at);
       }
-      return { op: { ...op, value: unrepeated(whole ? carrySectionKeys(old, op.value) : op.value) }, pending: [...onPurpose, ...keyed], replaced: idsAt(data, op.path, true) };
+      return { op: { ...op, value: unrepeated(whole ? carrySectionKeys(old, op.value) : op.value) }, purpose, replaced: sectionsAt(data, op.path).flatMap((found) => (hasVersions(found.section) ? [found.id] : [])), stand: [] };
     }
   }
 }
 
 /**
- * One run of the batch, with the ops in `skipped` refused: the versions it
- * means each section to have, starting from `start`, and the sections with
- * versions each op that applied wrote over.
+ * One run of the batch, with the ops in `skipped` refused: what it means
+ * the sections of each id to be, starting from `start`, the sections with
+ * versions each op that applied wrote over, and the stand-in keys its
+ * inserts gave.
  */
-function run(raw: string, format: EntryFormat, ops: EditOp[], skipped: ReadonlySet<number>, start: ReadonlyMap<string, JsonValue>) {
-  const expected = new Map(start);
+function run(raw: string, format: EntryFormat, ops: EditOp[], skipped: ReadonlySet<number>, start: ReadonlyMap<string, Meant>) {
+  const expected = new Map<string, Meant>();
+
+  for (const [id, meant] of start) expected.set(id, { count: meant.count, sets: [...meant.sets] });
   const replaced = new Map<number, string[]>();
-  let pending: { content: string; ids: string[] } | null = null;
+  const stands = new Map<number, StandIn[]>();
+  let pending: { content: string; purpose: Purpose } | null = null;
   // applyEdits shows each op the content the op before left; an op that changed nothing (refused, or a no-op) changed no versions.
   const settle = (content: string) => {
     if (pending && pending.content !== content) {
       const found = sectionsIn(parseDocument(content, format).data);
 
-      for (const id of pending.ids) {
-        const kept = found.find((item) => item.id === id && hasVersions(item.section))?.section[SECTION_VARIANTS];
+      for (const item of pending.purpose.gone) take(expected, item);
+      for (const { at, before } of pending.purpose.changed) {
+        const after = found.find((item) => samePath(item.path, at));
 
-        if (kept === undefined) expected.delete(id);
-        else expected.set(id, kept);
+        // A section this batch wrote outright, not as it started: the end check judges it.
+        if (before && !take(expected, before)) continue;
+        if (after) bring(expected, after);
       }
+      for (const item of pending.purpose.brought) bring(expected, item);
     }
     pending = null;
   };
@@ -256,19 +348,23 @@ function run(raw: string, format: EntryFormat, ops: EditOp[], skipped: ReadonlyS
 
     if ("refuse" in outcome) return outcome;
     replaced.set(index, outcome.replaced);
-    pending = { content, ids: outcome.pending };
+    stands.set(index, outcome.stand);
+    pending = { content, purpose: outcome.purpose };
     return { op: outcome.op };
   });
 
   settle(result.content);
-  for (const refusal of result.refused) replaced.delete(refusal.index);
-  return { result, expected, replaced };
+  for (const refusal of result.refused) {
+    replaced.delete(refusal.index);
+    stands.delete(refusal.index);
+  }
+  return { result, expected, replaced, stand: [...stands.values()].flat() };
 }
 
 /**
  * The sections of `end` that repeat a `_key` in the entry more often than
- * `start` did, each with a fresh one. The section at the place that held the
- * `_key` at the start keeps it, if it still does; otherwise the first does.
+ * `start` did, each with a fresh one. As many sections as held the `_key` at
+ * the start keep it: those at the places that held it, then the first others.
  */
 function repeatsMade(start: Found[], end: Found[]): Array<{ path: FieldPath; key: string }> {
   const taken = new Set(end.map((item) => item.key));
@@ -276,13 +372,14 @@ function repeatsMade(start: Found[], end: Found[]): Array<{ path: FieldPath; key
 
   for (const key of new Set(taken)) {
     const holders = end.filter((item) => item.key === key);
-    const held = start.filter((item) => item.key === key);
+    const places = new Set(start.filter((item) => item.key === key).map((item) => JSON.stringify(item.path)));
 
-    if (holders.length <= Math.max(1, held.length)) continue;
-    const keeper = holders.find((item) => JSON.stringify(item.path) === JSON.stringify(held[0]?.path)) ?? holders[0];
+    if (holders.length <= Math.max(1, places.size)) continue;
+    const stayed = (item: Found) => places.has(JSON.stringify(item.path));
+    const keepers = [...holders.filter(stayed), ...holders.filter((item) => !stayed(item))].slice(0, Math.max(1, places.size));
 
     for (const item of holders) {
-      if (item === keeper) continue;
+      if (keepers.includes(item)) continue;
       const next = newSectionKey(taken);
 
       taken.add(next);
@@ -290,6 +387,21 @@ function repeatsMade(start: Found[], end: Found[]): Array<{ path: FieldPath; key
     }
   }
   return fresh;
+}
+
+/** The sections of `end` holding a stand-in `_key`, each with the `_key` it stood in for when no other section holds that any more. */
+function movedBack(end: Found[], stand: StandIn[]): Array<{ path: FieldPath; key: string }> {
+  const held = new Set(end.map((found) => found.key));
+  const back: Array<{ path: FieldPath; key: string }> = [];
+
+  for (const { fresh, original } of stand) {
+    const holder = end.find((found) => found.key === fresh);
+
+    if (!holder || held.has(original)) continue;
+    held.add(original);
+    back.push({ path: holder.path, key: original });
+  }
+  return back;
 }
 
 /** The batch refused as a whole, beside the ops already refused on their own. */
@@ -303,13 +415,13 @@ function refuseAll(raw: string, ops: EditOp[], refused: EditRefusal[], reason: s
 /** applyEdits for a file in `format`, keeping its sections' reserved keys safe (see the top of this file). Refusals name each op as sent, at its index in `ops`. */
 export function applyEditsKeepingSectionKeys(raw: string, format: EntryFormat, ops: EditOp[]): ApplyResult {
   const start = sectionsIn(parseDocument(raw, format).data);
-  const versions = new Map<string, JsonValue>();
+  const meant = new Map<string, Meant>();
   const skipped = new Set<number>();
 
-  for (const found of start) if (hasVersions(found.section) && !versions.has(found.id)) versions.set(found.id, found.section[SECTION_VARIANTS]!);
+  for (const found of start) bring(meant, found);
   // Each round refuses at least one more op, or ends.
   for (;;) {
-    const { result, expected, replaced } = run(raw, format, ops, skipped, versions);
+    const { result, expected, replaced, stand } = run(raw, format, ops, skipped, meant);
 
     if (result.applied === 0 || ops.some((op) => op?.op === "raw")) return result;
     const end = sectionsIn(parseDocument(result.content, format).data);
@@ -318,15 +430,20 @@ export function applyEditsKeepingSectionKeys(raw: string, format: EntryFormat, o
     const fixes: EditOp[] = fresh.map((item) => ({ op: "set", path: [...item.path, SECTION_KEY], value: item.key }));
     const lost = new Set<string>();
 
-    for (const [id, kept] of expected) {
+    for (const [id, { count, sets }] of expected) {
       const holders = end.filter((found) => found.id === id && !rekeyed.has(JSON.stringify(found.path)));
-      const bare = holders.find((found) => !Object.hasOwn(found.section, SECTION_VARIANTS));
+      const missing = unmatched(sets, holders.flatMap((found) => (hasVersions(found.section) ? [found.section[SECTION_VARIANTS]!] : [])));
+      const only = holders.length === 1 && count === 1 && (meant.get(id)?.count ?? 0) <= 1 ? holders[0] : undefined;
 
-      if (holders.some((found) => hasVersions(found.section))) continue;
-      if (bare) fixes.push({ op: "set", path: [...bare.path, SECTION_VARIANTS], value: kept });
-      else lost.add(id);
+      if (missing.length === 0 || (only && hasVersions(only.section))) continue;
+      if (only && !Object.hasOwn(only.section, SECTION_VARIANTS)) {
+        fixes.push({ op: "set", path: [...only.path, SECTION_VARIANTS], value: missing[0]! });
+        continue;
+      }
+      lost.add(id);
     }
     if (lost.size === 0) {
+      for (const item of movedBack(end, stand)) fixes.push({ op: "set", path: [...item.path, SECTION_KEY], value: item.key });
       const fixed = applyEdits(result.content, format, fixes);
 
       return fixed.refused.length > 0 ? refuseAll(raw, ops, result.refused, fixed.refused[0]!.reason) : { ...result, content: fixed.content };

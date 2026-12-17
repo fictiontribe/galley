@@ -18,6 +18,9 @@ import { ASTRO } from "./helpers";
 type Json = { [key: string]: JsonValue };
 
 const text = (key: string, label: string, required = false): Field => ({ key, label, type: "string", required, source: "schema" });
+const number = (key: string, label: string): Field => ({ key, label, type: "number", required: false, source: "schema" });
+const object = (key: string, label: string, fields?: Field[]): Field => ({ key, label, type: "object", required: false, source: "schema", ...(fields ? { fields } : {}) });
+const CARD: BlockType = { type: "card", label: "Card", count: 1, fields: [text("title", "Title"), number("rating", "Rating")] };
 const BLOCKS: BlockType[] = [
   {
     type: "hero",
@@ -29,7 +32,21 @@ const BLOCKS: BlockType[] = [
       { key: "cta", label: "Call to action", type: "object", required: false, source: "schema", fields: [text("label", "Label"), { key: "href", label: "Link", type: "url", required: false, source: "schema" }] },
     ],
   },
-  { type: "plan", label: "Plan", count: 1, fields: [text("name", "Name"), text("monthlyPrice", "Monthly price"), { key: "seats", label: "Seats", type: "number", required: false, source: "schema" }] },
+  {
+    type: "plan",
+    label: "Plan",
+    count: 1,
+    fields: [
+      text("name", "Name"),
+      text("monthlyPrice", "Monthly price"),
+      number("seats", "Seats"),
+      object("offer", "Offer", [text("label", "Label"), text("price", "Price"), number("amount", "Amount")]),
+      { key: "tiers", label: "Tiers", type: "list", required: false, source: "schema", of: object("tier", "Tier", [text("name", "Name"), text("price", "Price"), number("seats", "Seats")]) },
+      { key: "cards", label: "Cards", type: "blocks", required: false, source: "schema", discriminator: "type", blocks: [CARD] },
+      object("meta", "Details"),
+    ],
+  },
+  { type: "grid", label: "Grid", count: 1, fields: [text("heading", "Heading"), { key: "items", label: "Items", type: "blocks", required: false, source: "schema", discriminator: "type", blocks: [CARD] }] },
 ];
 const blocks = (key: string, label: string): Field => ({ key, label, type: "blocks", required: false, source: "schema", discriminator: "type", blocks: BLOCKS });
 
@@ -46,6 +63,7 @@ const ctx: ValidationContext = { mediaExists: (url) => url === "/images/hero.png
 
 const HERO: Json = { type: "hero", _key: "kherokey", heading: "Welcome", image: "/images/hero.png", cta: { label: "Start", href: "/start/" } };
 const PLAN: Json = { type: "plan", _key: "kplankey", name: "Team", monthlyPrice: "$10", seats: 5 };
+const GRID: Json = { type: "grid", _key: "kgridkey", heading: "Our work", items: [{ type: "card", _key: "kcardone", title: "One" }, { type: "card", _key: "kcardtwo", title: "Two" }] };
 
 /** A version of `section` for `audience`, written against the section as it is. */
 function version(section: Json, audience: string, fields?: Json, extra: Partial<SectionVariant> = {}): Json {
@@ -93,7 +111,7 @@ describe("validating a section's other versions", () => {
       "Version 1 of Sections › 2 should be a group of lines, such as audience and fields.",
       "The fields of version 2 of Sections › 2 should be a group of lines, one for each field it changes.",
       "Version 2 of Sections › 2 has a hidden line that isn't true. Write hidden: true, or remove the line.",
-      "Version 2 of Sections › 2 has no writtenAgainst text. It holds a hash of the parts of the section the version changes.",
+      "Version 2 of Sections › 2 has no writtenAgainst text. It holds a hash of the parts of the section the version changes. See “How writtenAgainst is computed” on the docs page “What Arrange needs from a site”.",
     ]);
   });
 
@@ -112,10 +130,20 @@ describe("validating a section's other versions", () => {
     expect(issues[3]?.message).toBe("Version 5 of Sections › 2 is for “teams”, like version 4. Give each version its own audience.");
   });
 
-  it("flags a field the section doesn't have, and the keys a version can't change", () => {
+  it("takes audiences that differ only in case, or in spaces at the ends, for the same", () => {
+    const issues = issuesOf({ sections: [HERO, { ...PLAN, _variants: ["Teams", " teams ", "TEAMS", "startups"].map((audience) => ({ audience, writtenAgainst: "" })) }] });
+
+    expect(rows(issues)).toEqual([1, 2].map((index) => ["error", "variant-audience", at(index, "audience")]));
+    expect(issues[1]?.message).toBe("Version 3 of Sections › 2 is for “TEAMS”, like version 1. Give each version its own audience.");
+  });
+
+  it("flags a field the section doesn't have, and warns about the keys a version can't change, which the merge ignores", () => {
     const issues = issuesOf({ sections: [HERO, { ...PLAN, _variants: [version(PLAN, "teams", { tagline: "For teams", type: "hero", id: "plan", _key: "kzzzzzzz", _variants: [] })] }] });
 
-    expect(rows(issues)).toEqual(["tagline", "type", "id", "_key", "_variants"].map((key) => ["error", "variant-field", at(0, "fields", key)]));
+    expect(rows(issues)).toEqual([
+      ["error", "variant-field", at(0, "fields", "tagline")],
+      ...["type", "id", "_key", "_variants"].map((key) => ["warning", "variant-field", at(0, "fields", key)]),
+    ]);
     expect(issues[0]?.message).toBe("Version 1 of Sections › 2 changes “tagline”, which isn't a field of this section.");
     expect(issues[1]?.message).toBe("Version 1 of Sections › 2 changes “type”, which a version can't change, so it is ignored.");
   });
@@ -130,6 +158,26 @@ describe("validating a section's other versions", () => {
     expect(issues[0]?.message).toBe("Version 1 of Sections › 2 changes “seats”, but versions never change numbers or prices. Remove it from the version.");
   });
 
+  it("flags a number field, or a line named for a price, at any depth of a field a version changes, at its own place", () => {
+    const fields: Json = {
+      offer: { label: "First month free", price: "$0", amount: 0 },
+      tiers: [{ name: "Team", price: "Free" }, { name: "Solo", seats: 1 }],
+      cards: [{ type: "card", title: "Rated", rating: 5 }],
+      meta: { listPrice: "$9" },
+    };
+    const issues = issuesOf({ sections: [HERO, { ...PLAN, _variants: [version(PLAN, "teams", fields)] }] });
+
+    expect(rows(issues)).toEqual([
+      ["error", "variant-price", at(0, "fields", "offer", "price")],
+      ["error", "variant-price", at(0, "fields", "offer", "amount")],
+      ["error", "variant-price", at(0, "fields", "tiers", 0, "price")],
+      ["error", "variant-price", at(0, "fields", "tiers", 1, "seats")],
+      ["error", "variant-price", at(0, "fields", "cards", 0, "rating")],
+      ["error", "variant-price", at(0, "fields", "meta", "listPrice")],
+    ]);
+    expect(issues[2]?.message).toBe("Version 1 of Sections › 2 changes “tiers › 1 › price”, but versions never change numbers or prices. Remove it from the version.");
+  });
+
   it("checks each other field of a version as the section's own, at its place in the version", () => {
     const fields = { image: "/images/missing.png", cta: "Go", heading: "" };
     const issues = issuesOf({ sections: [PLAN, { ...HERO, _variants: [version(HERO, "returning", fields)] }] });
@@ -140,6 +188,27 @@ describe("validating a section's other versions", () => {
       ["error", "required", at(0, "fields", "heading")],
     ]);
     expect(issues[0]?.message).toBe("“Sections › 2 (Hero) › Version 1 › Image” uses /images/missing.png, which isn't in the site's media folders.");
+  });
+
+  it("takes nothing a version holds for a section, so a version that copies the section's own nested sections clashes with nothing", () => {
+    const items = [{ type: "card", _key: "kcardone", title: "One, again" }, { type: "card", _key: "kcardtwo", title: "Two" }];
+    const issues = issuesOf({ sections: [HERO, { ...GRID, _variants: [version(GRID, "returning", { items })] }] });
+
+    expect(issues).toEqual([]);
+  });
+
+  it("applies no _key or _variants rule inside a version, and still checks its nested sections as content", () => {
+    const items: Json[] = [
+      { type: "card", _key: "", title: "An empty _key" },
+      { type: "card", title: "Versions and no _key", _variants: [{ audience: "a", fields: { title: "A" }, writtenAgainst: "" }] },
+      { type: "card", _key: "kcardthr", title: "Versions that aren't a list", _variants: "teams" },
+      { type: "card", _key: "kherokey", title: "The hero's _key" },
+      { type: "card", _key: "kcardfiv", title: "A price in its versions", _variants: [{ audience: "a", fields: { price: "$1" }, writtenAgainst: "" }] },
+      { type: "banner", title: "A type the site doesn't define" },
+    ];
+    const issues = issuesOf({ sections: [HERO, { ...GRID, _variants: [version(GRID, "returning", { items })] }, { ...PLAN, _key: "kcardthr" }] });
+
+    expect(rows(issues)).toEqual([["error", "unknown-block", at(0, "fields", "items", 5)]]);
   });
 
   it("flags a hidden version of the first section of a top-level list, and of no other", () => {

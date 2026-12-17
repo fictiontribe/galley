@@ -100,7 +100,7 @@ describe("translating a page with sections that have other versions", () => {
     expect(item.jobState).toBe("failed");
     expect(readFileSync(join(root, TARGET))).toEqual(bytes);
     expect(item.reason).toBe(
-      "This page has other versions of sections that the British English page doesn't, so translating it again would drop them. Nothing was changed."
+      "This page has other versions of sections that the British English page doesn't, so translating it again would drop them. Nothing was changed. Remove those versions here."
     );
     expect((await readManifest(site)).links[TARGET]).toEqual(before);
     service.dispose();
