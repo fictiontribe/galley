@@ -507,7 +507,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       const posts = await inSharedLanguage(() => Promise.all(wanted.map((item) => pendingPost(site, item.entry!))));
 
       if (wanted.length > 1) {
-        const linked = new Set<string>(await linkedNotLive(site, wanted[0]!.entry!));
+        const linked = new Set<string>((await linkedNotLive(site, wanted[0]!.entry!)).map((link) => link.entry));
 
         if (wanted.slice(1).some((item) => !linked.has(item.entry!))) throw onlyLinkedTogether();
       }

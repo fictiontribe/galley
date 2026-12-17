@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { PRODUCT } from "../../src/brand";
 import { withCaller } from "../../src/install/caller";
-import { publishEntry, readEntryVersion } from "../../src/workflow/publish-entry";
+import { groupOf, publishEntry, readEntryVersion } from "../../src/workflow/publish-entry";
 import type { WorkflowStore } from "../../src/workflow/store";
 import { parseEntryKey, type EntryKey } from "../../src/workflow/types";
 import { cleanupAll, disposeAll, makeSite, openSite, pngHeader, POST, sh } from "../site/helpers";
@@ -346,5 +346,54 @@ describe("publishing one post", () => {
     const { site } = await openSite(root);
 
     await expect(readEntryVersion(site, key(POST))).rejects.toMatchObject({ code: "conflict", message: "Nothing in this post is waiting to be published." });
+  });
+});
+
+describe("publishing a post with the posts it links to that aren't live", () => {
+  const NEW_ANA = "---\nname: Ana Ruiz\nrole: Site lead\nphoto: /images/team/nell-okafor.webp\nbio: Ana runs the site visits.\n---\n";
+
+  it("offers the new author it names, then puts both live in one version, its draft field off there and where it waits", async () => {
+    const root = makeSite();
+    const { site } = await openSite(root);
+
+    write(root, ANA, NEW_ANA);
+    write(root, ROOF, post({ author: "ana-ruiz", draft: true }));
+    const version = await readEntryVersion(site, key(ROOF));
+    const ana = await readEntryVersion(site, key(ANA));
+
+    expect(await groupOf(site, version)).toEqual({ together: [{ entry: ANA, version: ana.id, title: "Ana Ruiz", files: [ANA] }] });
+    const result = await publishEntry(site, { entry: key(ROOF), expect: version.id, together: [{ entry: key(ANA), expect: ana.id }] });
+
+    expect(result.ok).toBe(true);
+    expect(committed(root)).toEqual([ANA, ROOF]);
+    expect(sh(root, "log", "-1", "--format=%s")).toBe("Publish “A new roof for an old barn”, “Ana Ruiz”");
+    expect(sh(root, "show", `HEAD:${ROOF}`)).toContain("draft: false");
+    expect(pending(root)).toEqual([]);
+  });
+
+  it("names the author that can't go with it, and refuses one it doesn't link to, publishing nothing", async () => {
+    const root = makeSite();
+    const { site } = await openSite(root);
+    const head = sh(root, "rev-parse", "HEAD");
+
+    write(root, ANA, NEW_ANA);
+    write(root, "src/content/authors/lena-park.md", NEW_ANA.replace("Ana Ruiz", "Lena Park"));
+    write(root, ROOF, post({ author: "ana-ruiz" }));
+    // Ana's photo is deleted, so she can't go live as she is.
+    rmSync(join(root, "public/images/team/nell-okafor.webp"));
+    const version = await readEntryVersion(site, key(ROOF));
+    const ana = await readEntryVersion(site, key(ANA));
+
+    expect(await groupOf(site, version)).toEqual({
+      together: [],
+      blocked: { entry: ANA, title: "Ana Ruiz", sentence: "It links to “Ana Ruiz” in Authors, which isn't published yet. Publish that first." },
+    });
+    await expect(publishEntry(site, { entry: key(ROOF), expect: version.id, together: [{ entry: key(ANA), expect: ana.id }] })).rejects.toMatchObject({ code: "invalid" });
+    const lena = await readEntryVersion(site, key("src/content/authors/lena-park.md"));
+
+    await expect(publishEntry(site, { entry: key(ROOF), expect: version.id, together: [{ entry: lena.entry, expect: lena.id }] })).rejects.toMatchObject({
+      message: "Only posts this one links to that aren't live yet can go live with it.",
+    });
+    expect(sh(root, "rev-parse", "HEAD")).toBe(head);
   });
 });

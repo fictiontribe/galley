@@ -656,24 +656,34 @@ export interface ApiRoutes {
   /**
    * The version of one post waiting in Proof: its own file and the new media its text uses, and their id. Send the id
    * back as `expect` to publish or schedule exactly what was read. Refused (409) when nothing in the post waits, or a
-   * scheduled release holds it.
+   * scheduled release holds it. When it links to posts that aren't live, `together` lists those that can go live with
+   * it, each with its own version, or `blocked` names the first that can't and the sentence its link gets.
    */
   "GET /api/sites/:siteId/entries/version": {
     query: { entry: string };
-    response: { entry: string; version: string; title: string; files: string[] };
+    response: {
+      entry: string;
+      version: string;
+      title: string;
+      files: string[];
+      together: Array<{ entry: string; version: string; title: string; files: string[] }>;
+      blocked?: { entry: string; title: string; sentence: string };
+    };
   };
   /**
    * Put one post live now, as `expect` names its version, and nothing else that waits. Its draft field is turned off in
-   * what goes live; the working copy is left as it is. Refused (409) when the post or a file it uses changed since, and
-   * in a sentence when it can't go live as it is (docs/reference/api.md, One post at a time).
+   * what goes live and where it waits. Posts it links to that aren't live go in the same version when listed in
+   * `together`, each with the version read. Refused (409) when the post or a file it uses changed since, and in a
+   * sentence when it can't go live as it is (docs/reference/api.md, One post at a time).
    */
   "POST /api/sites/:siteId/entries/publish": {
-    body: { entry: string; expect: string; message?: string };
+    body: { entry: string; expect: string; together?: Array<{ entry: string; expect: string }>; message?: string };
     response: SiteVersionResult;
   };
   /**
-   * Schedule one post, as `expect` names its version. Reschedule, unschedule and publish now use the schedule routes.
-   * Refused on a site that sends changes for review.
+   * Schedule one post, as `expect` names its version, with the posts it links to that aren't live when listed in
+   * `together`. Reschedule, unschedule and publish now use the schedule routes. Refused on a site that sends changes for
+   * review.
    */
   "POST /api/sites/:siteId/entries/schedule": {
     body: import("./schedules/types").CreateEntryScheduleInput;

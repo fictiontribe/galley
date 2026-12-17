@@ -47,7 +47,17 @@ export interface PublishEntryInput {
   entry: EntryKey;
   /** The version the person was looking at. */
   expect: VersionId;
+  /** Posts it links to that aren't live, to go live with it in the same version: each with the version the person was looking at. */
+  together?: ReadonlyArray<{ entry: EntryKey; expect: VersionId }>;
   message?: string;
+}
+
+/** What a post's Publish can put live with it. */
+export interface PostGroup {
+  /** The posts it links to that aren't live, each able to go live with it, with its version now and the files of that version. */
+  together: Array<{ entry: EntryKey; version: VersionId; title: string; files: string[] }>;
+  /** Set when one of them can't go live with it: that post, and the sentence its link gets. Then none goes with it. */
+  blocked?: { entry: EntryKey; title: string; sentence: string };
 }
 
 export interface PublishEntryDeps {
@@ -381,17 +391,24 @@ async function refuseUnpublishedLinks(site: SiteService, model: SiteModel, colle
   }
 }
 
+/** An entry a post links to that isn't live: its file, its title and its collection's name. */
+export interface NotLiveLink {
+  entry: EntryKey;
+  title: string;
+  collection: string;
+}
+
 /**
  * The entries that can go live with the post: those it links to that aren't
  * live, then those they link to that aren't, read from the working copy.
  * Whether each can go live is for publishing it to say.
  */
-export async function linkedNotLive(site: SiteService, entry: EntryKey): Promise<EntryKey[]> {
+export async function linkedNotLive(site: SiteService, entry: EntryKey): Promise<NotLiveLink[]> {
   const model = await site.model();
   const listed: Listed = new Map();
   const seen = new Set<string>([entry]);
   const next: EntryKey[] = [entry];
-  const found: EntryKey[] = [];
+  const found: NotLiveLink[] = [];
 
   for (let path = next.shift(); path !== undefined; path = next.shift()) {
     const collection = collectionForPath(model, path);
@@ -406,7 +423,7 @@ export async function linkedNotLive(site: SiteService, entry: EntryKey): Promise
       if (key === null || seen.has(key)) continue;
       seen.add(key);
       if (await liveAtHead(site, link.target, key)) continue;
-      found.push(key);
+      found.push({ entry: key, title: link.found!.title, collection: link.target.label });
       next.push(key);
     }
   }
@@ -620,34 +637,105 @@ export function versionFileOf(file: SealedFile): VersionFile {
   return file.bytes === null ? { path: file.path, base: file.base, deleted: true } : { path: file.path, base: file.base, bytes: file.bytes };
 }
 
-/** Puts the post live as `expect` names it. Refused, changing nothing, when it changed since or can't go live as it is. */
+/**
+ * The posts that can go live with `post` when it links to posts that aren't
+ * live: each waiting, held by no release, and able to go live as it is, its
+ * links to the others counting as live. When one can't, it is named instead,
+ * with the sentence its link gets. None when the post itself can't go live
+ * for another reason, which its own Publish says.
+ */
+export async function groupOf(site: SiteService, post: EntryVersion): Promise<PostGroup> {
+  const linked = await linkedNotLive(site, post.entry);
+
+  if (linked.length === 0) return { together: [] };
+  const group = new Set<string>([post.entry, ...linked.map((link) => link.entry)]);
+  const together: PostGroup["together"] = [];
+
+  for (const link of linked) {
+    try {
+      const pending = await pendingPost(site, link.entry);
+
+      if (pending.held.length > 0) throw usesHeld(pending.held);
+      const version = await versionOfPost(site, link.entry, pending);
+      const [own] = version.files.map(versionFileOf);
+
+      if (own === undefined) throw notWaiting();
+      await goingLive(site, own, group);
+      together.push({ entry: link.entry, version: version.id, title: version.title, files: version.files.map((file) => file.path) });
+    } catch (error) {
+      if (!(error instanceof GalleyError)) throw error;
+      return { together: [], blocked: { entry: link.entry, title: link.title, sentence: linksToUnpublished(link.title, link.collection).message } };
+    }
+  }
+  const [own] = post.files.map(versionFileOf);
+
+  try {
+    if (own !== undefined) await goingLive(site, own, group);
+  } catch (error) {
+    if (error instanceof GalleyError) return { together: [] };
+    throw error;
+  }
+  return { together };
+}
+
+/**
+ * Puts the post live as `expect` names it, with the posts it links to that
+ * aren't live when they are given as `together`, all in one version. Refused,
+ * changing nothing, when one changed since or can't go live as it is.
+ */
 export async function publishEntry(site: SiteService, input: PublishEntryInput, deps: PublishEntryDeps = {}): Promise<SiteVersionResult> {
   requireLevel("publish");
-  const pending = await pendingPost(site, input.entry);
+  const wanted = [{ entry: input.entry, expect: input.expect }, ...(input.together ?? [])];
 
-  if (pending.held.length > 0) throw usesHeld(pending.held);
-  const version = await versionOfPost(site, input.entry, pending);
+  if (new Set(wanted.map((item) => item.entry)).size !== wanted.length) throw onlyLinkedTogether();
+  const pendings = await Promise.all(wanted.map((item) => pendingPost(site, item.entry)));
 
-  if (version.id !== input.expect) throw await changedSince(site, input.expect, version.files);
-  const [post, ...media] = version.files.map(versionFileOf);
+  for (const pending of pendings) if (pending.held.length > 0) throw usesHeld(pending.held);
+  if (wanted.length > 1) {
+    const linked = new Set<string>((await linkedNotLive(site, input.entry)).map((link) => link.entry));
 
-  if (post === undefined) throw notWaiting();
-  const files = [await goingLive(site, post), ...media];
+    if (wanted.slice(1).some((item) => !linked.has(item.entry))) throw onlyLinkedTogether();
+  }
+  const versions: EntryVersion[] = [];
+
+  for (const [index, pending] of pendings.entries()) {
+    const { entry, expect } = wanted[index]!;
+    const version = await versionOfPost(site, entry, pending);
+
+    if (version.id !== expect) throw await changedSince(site, expect, version.files);
+    versions.push(version);
+  }
+  const group = new Set<string>(wanted.map((item) => item.entry));
+  const posts: VersionFile[] = [];
+
+  for (const version of versions) {
+    const [own] = version.files.map(versionFileOf);
+
+    if (own === undefined) throw notWaiting();
+    posts.push(await goingLive(site, own, group));
+  }
+  // Two posts may use one new file: it goes once.
+  const media = [...new Map(versions.flatMap((version) => version.files.slice(1).map(versionFileOf)).map((file) => [file.path, file])).values()];
   const author = await versionAuthor(site, deps.settings);
-  const result = await site.publishVersion({ files, message: input.message?.trim() || publishMessage(version.title), author, entry: input.entry });
+  const message = input.message?.trim() || publishMessage(versions.map((version) => version.title).join("”, “"));
+  const result = await site.publishVersion({ files: [...posts, ...media], message, author, entry: input.entry });
   const person = parsePersonId(currentCaller()?.accountId);
   const at = parseIsoTime((deps.now?.() ?? new Date()).toISOString());
 
-  // The post is live already: what follows can't fail the publish.
-  if (result.ok && !result.sentForReview && !("deleted" in post)) await draftOffInWorkingCopy(site, input.entry).catch(() => undefined);
-  // A deletion takes the post off the site: there is no version of it to have published.
-  if (result.ok && !result.unchanged && !result.sentForReview && !("deleted" in post) && deps.workflow && person !== null && at !== null) {
-    await deps.workflow
-      .update(site.id, input.entry, (current) => ({
-        ...(current ?? { entry: input.entry, clientApprovals: [], pendingAuthors: [] }),
-        history: [...(current?.history ?? []), { kind: "published", by: { kind: "person", person }, at, version: version.id }],
-      }))
-      .catch(() => undefined);
+  for (const [index, post] of posts.entries()) {
+    const { entry } = wanted[index]!;
+
+    // The post is live already: what follows can't fail the publish.
+    if (result.ok && !result.sentForReview && !("deleted" in post)) await draftOffInWorkingCopy(site, entry).catch(() => undefined);
+    // A deletion takes the post off the site: there is no version of it to have published.
+    if (result.ok && !result.unchanged && !result.sentForReview && !("deleted" in post) && deps.workflow && person !== null && at !== null) {
+      await deps.workflow
+        .update(site.id, entry, (current) => ({
+          ...(current ?? { entry, clientApprovals: [], pendingAuthors: [] }),
+          history: [...(current?.history ?? []), { kind: "published", by: { kind: "person", person }, at, version: versions[index]!.id }],
+        }))
+        .catch(() => undefined);
+    }
   }
   return result;
 }

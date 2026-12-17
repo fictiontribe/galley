@@ -8,6 +8,7 @@ import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ROUTE_ACCESS, roleMayCall } from "@galley/core/install/route-access";
+import type { RouteResponse } from "@galley/core/api";
 import type { ScheduledReleaseResponse } from "@galley/core/schedules/types";
 import type { PendingResponse } from "@galley/core/workflow/types";
 import type { SiteDetail } from "@galley/core/types";
@@ -41,7 +42,7 @@ describe("one post at a time over HTTP", () => {
     return { status: response.status, body: (text ? JSON.parse(text) : null) as T };
   }
 
-  const version = (entry: string) => api<{ version: string; title: string; files: string[] }>("GET", `/api/sites/${siteId}/entries/version?entry=${encodeURIComponent(entry)}`);
+  const version = (entry: string) => api<RouteResponse<"GET /api/sites/:siteId/entries/version">>("GET", `/api/sites/${siteId}/entries/version?entry=${encodeURIComponent(entry)}`);
 
   beforeAll(async () => {
     tmp = realpathSync(mkdtempSync(join(tmpdir(), "galley-srv-entries-")));
@@ -145,6 +146,37 @@ describe("one post at a time over HTTP", () => {
     expect(made).toMatchObject({ status: 200 });
     expect(made.body.files.map((file) => file.path)).toEqual(["public/later.txt"]);
     expect(await api("POST", schedules, { scheduledAt })).toMatchObject({ status: 409, body: { error: { message: "Nothing but posts is waiting. Posts are scheduled from their own page." } } });
+  });
+
+  it("offers the new author a post names, and publishes or schedules the two together", async () => {
+    const author = (name: string) => `---\nname: ${name}\nrole: Guest writer\nbio: ${name} writes about barns.\n---\n`;
+    const [barn, ana, kiln, lena] = ["src/content/blog/new-barn.md", "src/content/authors/ana-ruiz.md", "src/content/blog/new-kiln.md", "src/content/authors/lena-park.md"];
+
+    writeFileSync(join(root, ana), author("Ana Ruiz"));
+    writeFileSync(join(root, barn), post("A new barn", "Oak.").replace("author: tomas-reyes", "author: ana-ruiz"));
+    const read = await version(barn);
+    const anas = await version(ana);
+
+    expect(read.body).toMatchObject({ files: [barn], together: [{ entry: ana, version: anas.body.version, title: "Ana Ruiz", files: [ana] }] });
+    expect(read.body).not.toHaveProperty("blocked");
+    const scheduled = await api<ScheduledReleaseResponse>("POST", `/api/sites/${siteId}/entries/schedule`, {
+      entry: barn,
+      expect: read.body.version,
+      together: [{ entry: ana, expect: anas.body.version }],
+      scheduledAt: new Date(Date.now() + 86_400_000).toISOString(),
+    });
+
+    expect(scheduled).toMatchObject({ status: 200, body: { entry: { path: barn }, together: [{ path: ana, version: anas.body.version }] } });
+    expect(scheduled.body.files.map((file) => file.path)).toEqual([barn, ana]);
+
+    writeFileSync(join(root, lena), author("Lena Park"));
+    writeFileSync(join(root, kiln), post("A new kiln", "Clay.").replace("author: tomas-reyes", "author: lena-park"));
+    const kilns = await version(kiln);
+    const published = await api<{ ok: boolean }>("POST", `/api/sites/${siteId}/entries/publish`, { entry: kiln, expect: kilns.body.version, together: [{ entry: lena, expect: kilns.body.together[0]!.version }] });
+
+    expect(published).toMatchObject({ status: 200, body: { ok: true } });
+    expect(git("show", "--name-only", "--format=", "HEAD").split("\n").sort()).toEqual([lena, kiln]);
+    expect(git("log", "-1", "--format=%s")).toBe("Publish “A new kiln”, “Lena Park”");
   });
 
   it("treats a page written on disk a moment ago as a page, in Proof's publish and in what waits", async () => {

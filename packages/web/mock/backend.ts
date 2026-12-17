@@ -464,7 +464,7 @@ export function createHandlers(mock: MockBackend): Handlers {
     // One post at a time, as the engine does it, without the engine's link checks.
     "GET /api/sites/:siteId/entries/version": async ({ params, query }) => {
       const version = await entryVersionOf(params.siteId, query.entry ?? "");
-      return { entry: version.entry, version: version.version, title: version.title, files: version.files };
+      return { entry: version.entry, version: version.version, title: version.title, files: version.files, together: [] };
     },
     "POST /api/sites/:siteId/entries/publish": async ({ params, body }) => {
       const site = mock.site(params.siteId);
