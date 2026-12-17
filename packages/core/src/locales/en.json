@@ -9730,6 +9730,13 @@
       "src/hosting/gcp-api.ts"
     ]
   },
+  "lhj3t4fx": {
+    "message": "{name}, which this post uses, changed while you were looking at it. Look at the post again, then publish.",
+    "description": "Publishing or scheduling one post was refused because a media file it uses changed after the person opened the post. {name} is the file's name, such as roof.png.",
+    "files": [
+      "src/workflow/publish-entry.ts"
+    ]
+  },
   "lhma8p5d": {
     "message": "{service, select, compatible {{count, plural, =1 {{files} still points at S3-compatible storage: a move doesn't change the site's code, so change it by hand.} other {{files} still point at S3-compatible storage: a move doesn't change the site's code, so change them by hand.}}} unknown {{count, plural, =1 {{files} still points at the storage service: a move doesn't change the site's code, so change it by hand.} other {{files} still point at the storage service: a move doesn't change the site's code, so change them by hand.}}} other {{count, plural, =1 {{files} still points at {name}: a move doesn't change the site's code, so change it by hand.} other {{files} still point at {name}: a move doesn't change the site's code, so change them by hand.}}}}",
     "description": "In the summary of a move of media back to the repository: files of the site's code that still use the store's addresses. {count} is how many; {files} lists them. {service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the store's product name, such as Cloudflare R2.",

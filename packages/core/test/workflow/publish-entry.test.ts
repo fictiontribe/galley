@@ -151,8 +151,27 @@ describe("publishing one post", () => {
     const version = await readEntryVersion(site, key(ROOF));
 
     write(root, ROOF, post({ body: "Changed while you read it." }));
-    await expect(publishEntry(site, { entry: key(ROOF), expect: version.id })).rejects.toMatchObject({ code: "conflict", status: 409 });
+    await expect(publishEntry(site, { entry: key(ROOF), expect: version.id })).rejects.toMatchObject({
+      code: "conflict",
+      status: 409,
+      message: "This post changed while you were looking at it. Look at it again, then publish.",
+    });
     expect(sh(root, "rev-parse", "HEAD")).toBe(head);
+  });
+
+  it("names the image when only an image the post uses changed since the person looked", async () => {
+    const root = makeSite();
+    const { site } = await openSite(root);
+
+    write(root, ROOF, post({ image: "/images/blog/new-roof.png" }));
+    write(root, "public/images/blog/new-roof.png", pngHeader(4, 3));
+    const version = await readEntryVersion(site, key(ROOF));
+
+    write(root, "public/images/blog/new-roof.png", pngHeader(8, 6));
+    await expect(publishEntry(site, { entry: key(ROOF), expect: version.id })).rejects.toMatchObject({
+      code: "conflict",
+      message: "new-roof.png, which this post uses, changed while you were looking at it. Look at the post again, then publish.",
+    });
   });
 
   it("doesn't count an author marked hidden as unpublished, since hidden may not mean draft", async () => {

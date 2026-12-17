@@ -512,7 +512,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
         change(site.id, id, (_, all) => {
           const [file, ...media] = sealed;
 
-          if (idOf(sealed) !== input.expect) throw changedSince();
+          if (idOf(sealed) !== input.expect) throw changedSince(site, input.expect, sealed);
           if (!file || file.sealed === file.base) throw nothingSelected();
           const release: ScheduledRelease = {
             id,

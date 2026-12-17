@@ -65,7 +65,40 @@ function scheduled(): GalleyError {
   return new GalleyError("conflict", say({ id: "hvs1mi2e", defaultMessage: "This post is scheduled already. Publish it from its release, or unschedule it first." }));
 }
 
-export function changedSince(): GalleyError {
+/** What each version read lately held, file id by path, per open site: the last 100, so a refusal can say which file changed. */
+const lately = new WeakMap<SiteService, Map<string, Map<string, string | null>>>();
+const LATELY = 100;
+
+function remember(site: SiteService, id: VersionId, files: readonly SealedFile[]): void {
+  const seen = lately.get(site) ?? new Map<string, Map<string, string | null>>();
+
+  seen.delete(id);
+  seen.set(id, new Map(files.map((file) => [file.path, file.sealed])));
+  for (const old of seen.keys()) {
+    if (seen.size <= LATELY) break;
+    seen.delete(old);
+  }
+  lately.set(site, seen);
+}
+
+/**
+ * Refused because the post's version isn't `expect`, the one the person
+ * read. When that version was read here lately and only a media file the
+ * post uses differs, the sentence names that file; otherwise it says the
+ * post changed.
+ */
+export function changedSince(site: SiteService, expect: string, files: readonly SealedFile[]): GalleyError {
+  const before = lately.get(site)?.get(expect);
+  const [post, ...media] = files;
+
+  if (before && post && before.get(post.path) === post.sealed) {
+    const changed = media.find((file) => before.get(file.path) !== file.sealed)?.path ?? [...before.keys()].find((path) => !files.some((file) => file.path === path));
+
+    if (changed !== undefined) {
+      // i18n: Publishing or scheduling one post was refused because a media file it uses changed after the person opened the post. {name} is the file's name, such as roof.png.
+      return new GalleyError("conflict", say({ id: "lhj3t4fx", defaultMessage: "{name}, which this post uses, changed while you were looking at it. Look at the post again, then publish." }, { name: changed.slice(changed.lastIndexOf("/") + 1) }));
+    }
+  }
   // i18n: Publishing or scheduling one post was refused because it changed after the person opened it.
   return new GalleyError("conflict", say({ id: "xflxcrsh", defaultMessage: "This post changed while you were looking at it. Look at it again, then publish." }));
 }
@@ -158,8 +191,10 @@ export async function pendingPost(site: SiteService, entry: EntryKey): Promise<P
 
 async function versionOfPost(site: SiteService, entry: EntryKey, post: PendingPost): Promise<EntryVersion> {
   const files = await releasesOf(site).seal(post.paths, async (sealed) => sealed);
+  const id = idOf(files);
 
-  return { entry, id: idOf(files), title: post.title, files };
+  remember(site, id, files);
+  return { entry, id, title: post.title, files };
 }
 
 /** The post's version as it is now. Refused when nothing in it waits, or when a release holds it. */
@@ -398,7 +433,7 @@ export async function publishEntry(site: SiteService, input: PublishEntryInput, 
   if (pending.held.length > 0) throw usesHeld(pending.held);
   const version = await versionOfPost(site, input.entry, pending);
 
-  if (version.id !== input.expect) throw changedSince();
+  if (version.id !== input.expect) throw changedSince(site, input.expect, version.files);
   const [post, ...media] = version.files.map(versionFileOf);
 
   if (post === undefined) throw notWaiting();
