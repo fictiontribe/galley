@@ -30,6 +30,9 @@
  *   them is refused, and the batch runs again without it.
  * - A repeat of a `_key` the batch made, in any list, gets a fresh one.
  *
+ * A section's `_variants` are data it owns: nothing in them is a section,
+ * and their keys are copies of the section's, kept as written.
+ *
  * Nothing gets a `_key` it didn't have. A batch with a source edit (raw) is
  * judged op by op only: the person is writing the file themselves.
  */
@@ -116,7 +119,7 @@ export function unrepeated(value: JsonValue): JsonValue {
     const repeat = listed && key !== null && seen.has(key);
 
     if (listed && key !== null) seen.add(key);
-    const out = Object.fromEntries(Object.entries(item).map(([name, inner]) => [name, copy(inner, false)]));
+    const out = Object.fromEntries(Object.entries(item).map(([name, inner]) => [name, name === SECTION_VARIANTS ? inner : copy(inner, false)]));
 
     if (!repeat) return out;
     const fresh = newSectionKey(taken);
@@ -149,7 +152,7 @@ function placeOf(data: JsonObject, path: FieldPath): Place {
   });
 }
 
-/** Every section in `value`, which sits at `at` (`place`, as ids name it). */
+/** Every section in `value`, which sits at `at` (`place`, as ids name it), but none inside a section's `_variants`. */
 function sectionsIn(value: JsonValue | undefined, at: FieldPath = [], place: Place = [], out: Found[] = []): Found[] {
   if (Array.isArray(value)) {
     value.forEach((item, index) => {
@@ -158,7 +161,9 @@ function sectionsIn(value: JsonValue | undefined, at: FieldPath = [], place: Pla
       if (isObject(item) && key !== null) out.push({ path: [...at, index], key, id: sectionId(place, key), section: item });
       sectionsIn(item, [...at, index], [...place, key === null ? [] : [key]], out);
     });
-  } else if (isObject(value)) for (const [name, item] of Object.entries(value)) sectionsIn(item, [...at, name], [...place, name], out);
+  } else if (isObject(value)) {
+    for (const [name, item] of Object.entries(value)) if (name !== SECTION_VARIANTS) sectionsIn(item, [...at, name], [...place, name], out);
+  }
   return out;
 }
 
@@ -191,6 +196,8 @@ function judge(op: DataOp, data: JsonObject): Judged {
   const ownerKey = keyOf(owner);
   const onPurpose = versionsOn(data, op.path);
 
+  // Inside a section's versions: their data, with no keys of a section to keep.
+  if (onPurpose.length > 0) return { op, pending: onPurpose, replaced: [] };
   switch (op.op) {
     case "move":
       return { op, pending: onPurpose, replaced: [] };

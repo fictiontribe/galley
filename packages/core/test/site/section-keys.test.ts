@@ -32,6 +32,16 @@ const KEEPS_KEY = "A section keeps its _key, so a site can keep finding it. Add 
 const BAD_KEY = "A section's _key has to be text that isn't empty, such as k7mq2xab.";
 const FEATURE_VARIANTS = [{ audience: "new", fields: { heading: "Start here" }, writtenAgainst: "def456" }];
 const pageOf = (sections: Json[]) => `---\n${stringify({ title: "Home", sections })}---\n\nBody.\n`;
+/** A hero with cards, and a version whose own cards are copies of them, keyed the same. */
+const CARD = { type: "card", _key: "kcard001", label: "One" };
+const CARD_2 = { type: "card", _key: "kcard002", label: "Two" };
+const CARDS_HERO = {
+  type: "hero",
+  _key: "kherokey",
+  heading: "Hello",
+  items: [CARD, CARD_2],
+  _variants: [{ audience: "returning", fields: { heading: "Welcome back", items: [{ ...CARD, label: "Uno" }] }, writtenAgainst: "abc123" }],
+};
 
 const PAGE = [
   "---",
@@ -388,6 +398,29 @@ describe("updateEntry and section keys", () => {
     expect(sections.map((section) => section._key)).toEqual(["kherokey", expect.stringMatching(KEY), "kfeature"]);
     expect(sections[1]!._key).not.toBe("kherokey");
     expect(sections[1]).toMatchObject({ heading: "Again", _variants: VARIANTS });
+  });
+
+  it("never counts or re-keys a section inside a version: its keys stay as written", async () => {
+    const { edit } = await siteWith(pageOf([CARDS_HERO, FAQ]));
+    const set = await edit([{ op: "set", path: ["sections", 0], value: { type: "hero", _key: "kherokey", heading: "Hi", items: [CARD, CARD_2] } }]);
+
+    expect(set.refused).toEqual([]);
+    expect(set.sections[0]).toEqual({ ...CARDS_HERO, heading: "Hi" });
+    const inserted = await edit([
+      { op: "insert", path: ["sections"], index: 2, value: { type: "faq", heading: "More" } },
+      { op: "insert", path: ["sections", 0, "_variants", 0, "fields", "items"], index: 1, value: { ...CARD_2, label: "Dos" } },
+    ]);
+
+    expect(inserted.refused).toEqual([]);
+    expect(inserted.sections[0]!._variants).toEqual([{ ...CARDS_HERO._variants[0]!, fields: { heading: "Welcome back", items: [{ ...CARD, label: "Uno" }, { ...CARD_2, label: "Dos" }] } }]);
+    expect(inserted.sections[0]!.items).toEqual([CARD, CARD_2]);
+  });
+
+  it("leaves the keys inside a version of a new entry's section as written", async () => {
+    const { site } = await siteWith(PAGE);
+    const entry = await site.createEntry({ collection: "pages", slug: "cards", data: { title: "Cards", sections: [CARDS_HERO] } });
+
+    expect(entry.data.sections).toEqual([CARDS_HERO]);
   });
 
   it("never writes a _key where there was none", async () => {
