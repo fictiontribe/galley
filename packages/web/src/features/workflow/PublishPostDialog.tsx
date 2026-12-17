@@ -97,6 +97,8 @@ export function PublishPostDialog({ siteId, path, url, mode, open, onClose }: Pu
   const production = useSite((s) => s.detail?.model.urls.production);
   const post = pending?.posts.find((item) => item.entry === path) ?? null;
   const held: HeldChange | null = post?.file.kind === "held" ? post.file.held : null;
+  // Publishing a deletion takes the post off the site.
+  const deleting = post?.file.kind === "waiting" && post.file.change.status === "deleted";
   const [group, setGroup] = useState<Group | null>(null);
   const together = group?.together ?? [];
   const going = new Set([path, ...together.map((item) => item.entry)]);
@@ -154,8 +156,19 @@ export function PublishPostDialog({ siteId, path, url, mode, open, onClose }: Pu
   const zoneLine = at ? `${zone}, ${offsetLabel(new Date(at), zone)}` : zone;
   const address = addressOf(production, url);
 
-  const lead =
-    mode === "now"
+  const lead = deleting
+    ? mode === "now"
+      ? intl.formatMessage(
+          // i18n: First line of the dialog that publishes a post's deletion now. {address} is where it is live, such as lowfield.studio/blog/roof/; none when that isn't known.
+          { id: "qhl00ga6", defaultMessage: "{known, select, yes {Comes off the site now: {address}.} other {Comes off the site now.}}" },
+          { known: address ? "yes" : "no", address: address ?? "" },
+        )
+      : intl.formatMessage(
+          // i18n: First line of the dialog that schedules a post's deletion. {when} is a day and time such as Fri 18 Dec, 09:00; {zone} the time zone and its offset, such as Europe/Berlin, UTC+1.
+          { id: "v4t54gtj", defaultMessage: "Comes off the site {when} ({zone})." },
+          { when, zone: zoneLine },
+        )
+    : mode === "now"
       ? address
         ? intl.formatMessage(
             // i18n: First line of the dialog that publishes one post now. {address} is where it goes live, such as lowfield.studio/blog/roof/.

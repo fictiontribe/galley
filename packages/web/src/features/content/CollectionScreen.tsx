@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Navigate, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { useIntl } from "react-intl";
 import type { ChangeStatus, Collection, EntryQuery, EntrySummary } from "@galley/core/types";
+import type { PostPendingView } from "@galley/core/workflow/types";
 import "@/styles/content.css";
 import { useTopBar } from "@/app/chrome";
 import { api, errorShape } from "@/lib/api";
@@ -13,7 +14,7 @@ import { usePreviewStatus } from "@/lib/stores/preview";
 import { useSite } from "@/lib/stores/site";
 import { notify } from "@/lib/stores/toasts";
 import { keys } from "@/lib/sync";
-import { Button, ConfirmDialog, EmptyState, ErrorState, Icon, Input, PageHeader, SegmentedControl, Select, Skeleton } from "@/ui";
+import { Badge, Button, ConfirmDialog, EmptyState, ErrorState, Icon, Input, PageHeader, SegmentedControl, Select, Skeleton } from "@/ui";
 import { EntryRows, PAGE_SIZE } from "./collection/EntryRows";
 import { collectionSiteTarget, openPreviewTarget } from "@/features/hosting/previewLinks";
 import { needsEntry } from "@/features/preview/entry";
@@ -49,6 +50,33 @@ function sortOptions(collection: Collection): Array<{ value: Sort; label: Descri
     { value: "title", label: /* i18n: Sort choice for a collection's list of entries: by title, alphabetically. */ message({ id: "cjgbncd5", defaultMessage: "Title A–Z" }) },
     { value: "modified", label: /* i18n: Sort choice for a collection's list of entries: the last changed first. */ message({ id: "ij4nzvbm", defaultMessage: "Recently changed" }) },
   ];
+}
+
+const NO_POSTS: PostPendingView[] = [];
+
+/** This collection's deletions waiting to be published, marked deleted: each opens on its own screen, as what is live, to publish or discard. */
+function DeletedEntries({ siteId, collection }: { siteId: string; collection: Collection }) {
+  const intl = useIntl();
+  const posts = useChanges((s) => s.pending?.posts ?? NO_POSTS);
+  const deleted = posts.filter((post) => post.file.kind === "waiting" && post.file.change.status === "deleted" && post.file.change.collection === collection.id);
+  if (deleted.length === 0) return null;
+  // i18n: Heading over a collection's entries that are deleted but not published yet. {many} is what many entries are called, from the site's config, such as “posts”.
+  const label = intl.formatMessage({ id: "waev8rx2", defaultMessage: "Deleted {many}, not published yet" }, { many: collectionNouns(collection).many });
+  return (
+    <section className="app-card app-collection__deleted" aria-label={label}>
+      <h2 className="g-eyebrow app-collection__deleted-title">{label}</h2>
+      <ul className="app-collection__deleted-list">
+        {deleted.map((post) => (
+          <li key={post.entry} className="app-collection__deleted-item">
+            <Badge tone="delete">{/* i18n: Chip on a deleted entry in a collection's list, until the deletion is published. Short. */ intl.formatMessage({ id: "htt1uqkf", defaultMessage: "Deleted" })}</Badge>
+            <Link className="g-link" to={`/sites/${siteId}/edit?path=${encodeURIComponent(post.entry)}`}>
+              {post.title}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }
 
 function CollectionList({ siteId, collection }: { siteId: string; collection: Collection }) {
@@ -283,6 +311,7 @@ function CollectionList({ siteId, collection }: { siteId: string; collection: Co
             </span>
           </div>
         ) : null}
+        <DeletedEntries siteId={siteId} collection={collection} />
         {body}
       </div>
       <NewEntryDialog

@@ -13076,6 +13076,13 @@
       "src/features/proof/PublishDialog.tsx"
     ]
   },
+  "htt1uqkf": {
+    "message": "Deleted",
+    "description": "Chip on a deleted entry in a collection's list, until the deletion is published. Short.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
+    ]
+  },
   "htu8vxf7": {
     "message": "Each time an editor or owner publishes, a version appears here.",
     "description": "Text under “Nothing published yet.” for a Contributor, who may not publish. Editor and owner are roles.",
@@ -16709,6 +16716,13 @@
       "src/features/seo/IntelligencePanels.tsx"
     ]
   },
+  "k1j4v79v": {
+    "message": "This {one} is deleted.",
+    "description": "Heading in the editor's form pane when the page open is deleted and the deletion isn't published yet. {one} is what one entry is called, from the site's config, such as “page” or “post”.",
+    "files": [
+      "src/features/editor/EditorScreen.tsx"
+    ]
+  },
   "k1mvtnks": {
     "message": "A complete sample site, sent to an empty repository as its first version.",
     "description": "Under the choice “Start from a starter”.",
@@ -17134,6 +17148,13 @@
     "description": "Screen reader name of the palette's list of section types.",
     "files": [
       "src/features/builder/PaletteList.tsx"
+    ]
+  },
+  "ka6ohw0v": {
+    "message": "It comes off the site when {publisher, select, you {you publish} other {an editor or owner publishes}}. The preview shows it as it is live now.",
+    "description": "Under “This page is deleted.” in the editor. {publisher} is you when the person may publish, other when an editor or owner (roles) has to. The preview beside it shows the page as it is live now.",
+    "files": [
+      "src/features/editor/EditorScreen.tsx"
     ]
   },
   "kaaobhui": {
@@ -22554,6 +22575,13 @@
       "src/features/deploy/Online.tsx"
     ]
   },
+  "nic1v5v3": {
+    "message": "The pages below wait to be published, each from its own page.",
+    "description": "Under that heading on Proof, over the list of pages and posts that wait.",
+    "files": [
+      "src/features/proof/ProofScreen.tsx"
+    ]
+  },
   "nicq5lvc": {
     "message": "Discard {name}",
     "description": "Screen reader name of the Discard button on a row in Proof. {name} is the page or file's name.",
@@ -25649,6 +25677,13 @@
       "src/features/brand/Start.tsx"
     ]
   },
+  "pexy3p9p": {
+    "message": "Each one is published from its own page. Open it there.",
+    "description": "Under “Waiting on their own pages” on Proof.",
+    "files": [
+      "src/features/proof/WaitingOnPages.tsx"
+    ]
+  },
   "pf15ni0x": {
     "message": "Analytics, tags and widgets the site loads. Adding or changing one is powerful, so every change waits in Proof like any other until {publisher, select, you {you publish} other {an editor or owner publishes}}.",
     "description": "Under the Scripts heading. Proof is the screen of changes waiting to be published. {publisher} is you for someone who may publish, other for a Contributor; editor and owner are roles.",
@@ -27502,6 +27537,13 @@
     "description": "Button that ends first run's last step. Short.",
     "files": [
       "src/features/install/setup/DetailsStep.tsx"
+    ]
+  },
+  "qhl00ga6": {
+    "message": "{known, select, yes {Comes off the site now: {address}.} other {Comes off the site now.}}",
+    "description": "First line of the dialog that publishes a post's deletion now. {address} is where it is live, such as lowfield.studio/blog/roof/; none when that isn't known.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
     ]
   },
   "qhq6tspg": {
@@ -30949,6 +30991,13 @@
       "src/features/forms/inspector/FormSettings.tsx"
     ]
   },
+  "slg5x86o": {
+    "message": "Waiting on their own pages",
+    "description": "Heading on Proof over the pages and posts that wait to be published, each from its own page (not from Proof).",
+    "files": [
+      "src/features/proof/WaitingOnPages.tsx"
+    ]
+  },
   "slj347xj": {
     "message": "Not connected yet",
     "description": "People and server, beside Site, when no site is connected yet.",
@@ -33245,6 +33294,13 @@
       "src/screens/site-settings/ConnectionsSection.tsx"
     ]
   },
+  "ttx7hzpf": {
+    "message": "{state, select, added {New} deleted {Deleted} held {Scheduled} other {Edited}}",
+    "description": "Chip on a row of “Waiting on their own pages” on Proof: the page is new, edited, deleted, or in a scheduled release. Short.",
+    "files": [
+      "src/features/proof/WaitingOnPages.tsx"
+    ]
+  },
   "ttyqya7s": {
     "message": "Delete the redirect from {from}",
     "description": "Redirects: icon button on a row that deletes it, and its tooltip. {from} is the redirect's old address, such as /old-page/.",
@@ -35458,6 +35514,13 @@
       "src/features/media/MediaScreen.tsx"
     ]
   },
+  "v4t54gtj": {
+    "message": "Comes off the site {when} ({zone}).",
+    "description": "First line of the dialog that schedules a post's deletion. {when} is a day and time such as Fri 18 Dec, 09:00; {zone} the time zone and its offset, such as Europe/Berlin, UTC+1.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
   "v4tgucvg": {
     "message": "Changed {when}",
     "description": "Tooltip of an entry's status in a collection's list. {when} is a date and time, such as “12 Mar, 14:05”.",
@@ -37325,6 +37388,13 @@
     "description": "In the list of edits that weren't saved, beside a list the person changed: how many items it has. English says “items” even for one, as it always has.",
     "files": [
       "src/features/content/form/labels.ts"
+    ]
+  },
+  "waev8rx2": {
+    "message": "Deleted {many}, not published yet",
+    "description": "Heading over a collection's entries that are deleted but not published yet. {many} is what many entries are called, from the site's config, such as “posts”.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
     ]
   },
   "wagkwy2x": {
@@ -42673,6 +42743,13 @@
     "description": "Redirects: column heading: the address visitors come from. Short.",
     "files": [
       "src/features/redirects/RedirectTable.tsx"
+    ]
+  },
+  "zmi2qku6": {
+    "message": "None of the site’s files are waiting",
+    "description": "Proof's heading when none of the site's own files (settings, code, data, forms) waits, but pages or posts wait on their own pages.",
+    "files": [
+      "src/features/proof/ProofScreen.tsx"
     ]
   },
   "zmo9kkna": {

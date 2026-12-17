@@ -447,7 +447,8 @@ export const routes: RouteTable = {
   "GET /api/sites/:siteId/entry": async (c, ctx) => {
     const site = await siteOf(c, ctx);
 
-    return site.readEntry(v.query(c, v.pathQuery).path);
+    // A deletion waiting to be published opens on its own screen as what is live.
+    return site.readEntry(v.query(c, v.pathQuery).path, { deleted: true });
   },
   "PATCH /api/sites/:siteId/entry": async (c, ctx) => {
     const site = await siteOf(c, ctx);

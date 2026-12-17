@@ -18,6 +18,11 @@
 .proof-group__title { margin: 0; padding: 0 var(--space-4) var(--space-1-5); display: flex; gap: var(--space-2); }
 .proof-group__count { color: var(--ink-tertiary); }
 .proof-group__rows { list-style: none; margin: 0; padding: 0; border-block-start: var(--border-hair) solid var(--border-subtle); }
+.proof-posts { padding-block-end: var(--space-8); }
+.proof--scroll > .proof-posts { margin-block-start: var(--space-4); padding-block-end: 0; }
+.proof-posts__note { margin: 0; padding: 0 var(--space-4) var(--space-2); font-size: var(--text-xs); color: var(--ink-secondary); line-height: var(--leading-body); }
+.proof-post { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-3); min-block-size: 52px; padding: var(--space-1-5) var(--space-4); }
+.proof-post > .g-badge { min-inline-size: 66px; }
 
 .proof-row { grid-template-columns: minmax(0, 1fr); grid-auto-flow: column; grid-auto-columns: auto; padding: 0 var(--space-2) 0 0; gap: var(--space-1); }
 .proof-row__select {

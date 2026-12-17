@@ -19,12 +19,14 @@ When it links to new posts that aren't live yet, such as an author you have just
 
 Forms publish from Proof, with the site's other files. A page that shows a new form can't go live before it: publish the form from Proof first. An edit to a form that is live already stays in Proof when a page that shows it goes live.
 
+A deleted page or post still opens on its own screen, from its collection, from site home or from Proof. It shows the page as it is live now, read-only, with its **Publish**: publishing takes it off the site.
+
 If the post changed while the window was open, or another release holds an image it uses, nothing goes live and the window says why. Only editors and owners publish: a contributor sees **Only editors publish posts.** where the buttons would be. [Schedule a publish](/docs/editing/scheduling/) covers **Schedule…**.
 
 ## Check your changes
 
 1. Press **Proof** in the top bar (its number is how many changes are waiting).
-2. The list on the left has one row per file: **Edited**, **New** or **Deleted**, and for a code file how many lines changed. Choose one.
+2. The list on the left has one row per file: **Edited**, **New** or **Deleted**, and for a code file how many lines changed. Choose one. Under it, **Waiting on their own pages** lists the pages and posts that wait, each a link to its own page, where it is published. Proof's **Publish** leaves them as they are.
 3. **What changed** shows each field in the site's own words — the section and field, the old words struck through and the new ones written in.
 
 <figure class="frame" style="padding: clamp(12px, 3vw, 28px); margin-block: 0 1.15em"><img src="/docs/proof-what-changed@1x.webp" srcset="/docs/proof-what-changed@1x.webp 1x, /docs/proof-what-changed.webp 2x" alt="Proof's detail for The atelier, Edited — Changed the heading: under What changed, Photo and text › Heading with the word three struck through and two written in, beside the Show as stored and Put back buttons." width="870" height="260" loading="lazy" decoding="async"></figure>

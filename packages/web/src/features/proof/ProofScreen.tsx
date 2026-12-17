@@ -16,6 +16,7 @@ import { useChangeName, useCollections } from "./useNames";
 import { ValidationSummary } from "./ValidationSummary";
 import { StoreUploads } from "./StoreUploads";
 import { ScheduledList } from "./ScheduledList";
+import { WaitingOnPages } from "./WaitingOnPages";
 import { activeSchedules, useSchedules } from "./useSchedules";
 import { savesHereOnly } from "./publishOutcome";
 import "./proof.css";
@@ -50,8 +51,26 @@ function NothingWaiting({ siteId, hasScheduled }: { siteId: string; hasScheduled
   const intl = useIntl();
   const last = useSite((s) => s.detail?.git.lastCommit);
   const showsHistory = useShows()("history");
+  const posts = useChanges((s) => s.pending?.posts.length ?? 0);
   // i18n: Link on Proof, when nothing is waiting, to the site's editor.
   const openEditor = intl.formatMessage({ id: "i49nen16", defaultMessage: "Open the editor" });
+  if (posts > 0) {
+    // None of the site's files wait, but pages do, each on its own page: Proof says where.
+    return (
+      <div className="proof proof--scroll">
+        <header className="proof-head">
+          <div>
+            <h1 className="g-title proof-head__title">{/* i18n: Proof's heading when none of the site's own files (settings, code, data, forms) waits, but pages or posts wait on their own pages. */ intl.formatMessage({ id: "zmi2qku6", defaultMessage: "None of the site’s files are waiting" })}</h1>
+            <p className="proof-head__lede">
+              {/* i18n: Under that heading on Proof, over the list of pages and posts that wait. */ intl.formatMessage({ id: "nic1v5v3", defaultMessage: "The pages below wait to be published, each from its own page." })}
+            </p>
+          </div>
+        </header>
+        <WaitingOnPages siteId={siteId} />
+        <ScheduledList siteId={siteId} />
+      </div>
+    );
+  }
   if (hasScheduled) {
     return (
       <div className="proof proof--scroll">
@@ -222,6 +241,7 @@ export function ProofScreen() {
       <div className="proof-main">
         <nav className="proof-nav" aria-label={/* i18n: Screen reader name of the list of changes on Proof (a noun). */ intl.formatMessage({ id: "iavxkf6w", defaultMessage: "Changes" })}>
           <ChangeList groups={groups} selected={selected} onSelect={select} />
+          <WaitingOnPages siteId={siteId} />
         </nav>
         {change ? <ChangeDetail siteId={siteId} change={change} view={view} onView={setView} /> : null}
       </div>

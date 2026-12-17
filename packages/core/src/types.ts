@@ -2326,7 +2326,8 @@ export interface SiteService {
 
   // content
   listEntries(collectionId: string, query?: EntryQuery): Promise<EntryList>;
-  readEntry(path: string): Promise<Entry>;
+  /** With `deleted`, a deletion waiting to be published reads as what is live, marked deleted: for its own screen. Otherwise it isn't found. */
+  readEntry(path: string, options?: { deleted?: boolean }): Promise<Entry>;
   /** `allOrNothing`: when any op is refused, none is written. */
   updateEntry(
     path: string,

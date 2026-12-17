@@ -521,7 +521,7 @@ export function createHandlers(mock: MockBackend): Handlers {
       // Each draft field goes off in what goes live and in the working copy, as the engine's does.
       for (const version of versions) {
         const draftField = site.collectionOf(version.entry)?.draftField;
-        if (draftField && site.readEntry(version.entry).data[draftField] === true) site.updateEntry(version.entry, [{ op: "set", path: [draftField], value: false }]);
+        if (draftField && site.read(version.entry) && site.readEntry(version.entry).data[draftField] === true) site.updateEntry(version.entry, [{ op: "set", path: [draftField], value: false }]);
       }
       const paths = [...new Set(versions.flatMap((version) => version.files))];
       const result = site.publish({ message: body.message?.trim() || `Publish “${versions.map((version) => version.title).join("”, “")}”`, paths }, author());
@@ -706,7 +706,7 @@ export function createHandlers(mock: MockBackend): Handlers {
       };
       return mock.site(params.siteId).listEntries(query.collection ?? "", entryQuery);
     },
-    "GET /api/sites/:siteId/entry": ({ params, query }) => mock.site(params.siteId).readEntry(query.path ?? ""),
+    "GET /api/sites/:siteId/entry": ({ params, query }) => mock.site(params.siteId).readEntry(query.path ?? "", { deleted: true }),
     "PATCH /api/sites/:siteId/entry": ({ params, query, body }) => {
       const site = mock.site(params.siteId);
       const path = query.path ?? "";

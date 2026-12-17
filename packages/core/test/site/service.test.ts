@@ -361,6 +361,25 @@ describe("creating and deleting", () => {
   });
 });
 
+describe("a deleted entry", () => {
+  it("reads as its live version, marked deleted, until the deletion is published or discarded", async () => {
+    const root = makeSite();
+    const { site } = await openSite(root);
+    const live = await site.readEntry(POST);
+
+    await site.deleteEntry(POST);
+    const deleted = await site.readEntry(POST, { deleted: true });
+
+    expect(deleted).toMatchObject({ path: POST, title: live.title, status: "deleted", raw: live.raw });
+    // Everything else that reads an entry still finds it gone.
+    expect((await rejects(site.readEntry(POST))).code).toBe("not-found");
+    const created = await site.createEntry({ collection: "blog", slug: "never-live", data: { title: "Never live" } });
+
+    await site.deleteEntry(created.path);
+    expect((await rejects(site.readEntry(created.path, { deleted: true }))).code).toBe("not-found");
+  });
+});
+
 describe("search and click-to-edit", () => {
   it("searches the site's content", async () => {
     const root = makeSite();

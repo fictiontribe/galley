@@ -1318,10 +1318,19 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
       return listEntries(root, model, collectionId, query, statusOf);
     },
 
-    async readEntry(path) {
+    async readEntry(path, options = {}) {
       const target = requireCollection(path);
 
-      return entryFromText(target.path, await readEntryText(target.path));
+      try {
+        return await entryFromText(target.path, await readEntryText(target.path));
+      } catch (error) {
+        // Asked for its own screen, a deletion waiting to be published reads as what is live, marked deleted, to publish or discard there.
+        if (!options.deleted || !(error instanceof GalleyError && error.code === "not-found") || statusOf(target.path) !== "deleted") throw error;
+        const live = await workspace.readBase(target.path);
+
+        if (!live) throw error;
+        return entryFromText(target.path, Buffer.from(live).toString("utf8"), false);
+      }
     },
 
     async updateEntry(path, ops, options = {}) {

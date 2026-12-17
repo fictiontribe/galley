@@ -211,7 +211,8 @@ function PendingSection({ siteId }: { siteId: string }) {
           </p>
           <div className="app-card" role="list">
             {files.slice(0, 5).map((file) => {
-              const canOpen = file.kind === "content" && file.status !== "deleted";
+              // A deleted page opens too: its own screen shows what is live, to publish or discard the deletion.
+              const canOpen = file.kind === "content";
               return (
                 <FileChangeRow
                   key={file.path}

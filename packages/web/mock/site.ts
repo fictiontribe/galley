@@ -365,9 +365,10 @@ export class MockSite {
     return null;
   }
 
-  readEntry(path: string): Entry {
+  /** With `deleted`, a deletion waiting to be published reads as what is live, marked deleted, as the real server does for its own screen. */
+  readEntry(path: string, options: { deleted?: boolean } = {}): Entry {
     const collection = this.collectionOf(path);
-    const bytes = this.read(path);
+    const bytes = this.read(path) ?? (options.deleted && this.statusOf(path) === "deleted" ? this.read(path, "base") : null);
     if (!collection || !bytes) throw new MockError("not-found", "This page no longer exists. It may have been deleted or renamed.", path);
     const raw = bytes.toString("utf8");
     const doc = parseDoc(raw, collection.format);

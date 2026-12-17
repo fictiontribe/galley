@@ -160,7 +160,8 @@ const happy: Row[] = [
     url: `${S}/entries?collection=blog&sort=date&order=desc&limit=10&offset=5`,
     call: ["listEntries", ["blog", { sort: "date", order: "desc", limit: 10, offset: 5 }]],
   },
-  { key: "GET /api/sites/:siteId/entry", url: `${S}/entry?path=src/content/blog/a.md`, call: ["readEntry", ["src/content/blog/a.md"]] },
+  // A deletion waiting to be published opens on its own screen as what is live.
+  { key: "GET /api/sites/:siteId/entry", url: `${S}/entry?path=src/content/blog/a.md`, call: ["readEntry", ["src/content/blog/a.md", { deleted: true }]] },
   {
     key: "PATCH /api/sites/:siteId/entry",
     url: `${S}/entry?path=src/content/blog/a.md`,
