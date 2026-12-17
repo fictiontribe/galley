@@ -4781,8 +4781,8 @@
     ]
   },
   "fh38gose": {
-    "message": "Version {number} of {field} has no writtenAgainst text. It holds a hash of the parts of the section the version changes.",
-    "description": "A problem with an entry, shown in the editor and in Proof. {number} is the place of one version of a section among its other versions, counted from 1; {field} names the section, such as “Sections › 2”. writtenAgainst is the name of a line in the page's file, kept as written.",
+    "message": "Version {number} of {field} has no writtenAgainst text. It holds a hash of the parts of the section the version changes. See “How writtenAgainst is computed” on the docs page “What Arrange needs from a site”.",
+    "description": "A problem with an entry, shown in the editor and in Proof. {number} is the place of one version of a section among its other versions, counted from 1; {field} names the section, such as “Sections › 2”. writtenAgainst is the name of a line in the page's file, kept as written. “How writtenAgainst is computed” is a part of the documentation page “What Arrange needs from a site”. The documentation is in English, so keep both names as written.",
     "files": [
       "src/content/validate/variants.ts"
     ]
@@ -19745,7 +19745,7 @@
   },
   "xvo8fam6": {
     "message": "Version {number} of {field} changes “{key}”, which a version can't change, so it is ignored.",
-    "description": "A problem with an entry, shown in the editor and in Proof. {number} is the place of one version of a section among its other versions, counted from 1; {field} names the section, such as “Sections › 2”. {key} is a name in the page's file (the section's type, id, _key or _variants).",
+    "description": "A warning about an entry, shown in the editor and in Proof. {number} is the place of one version of a section among its other versions, counted from 1; {field} names the section, such as “Sections › 2”. {key} is a name in the page's file (the section's type, id, _key or _variants).",
     "files": [
       "src/content/validate/variants.ts"
     ]

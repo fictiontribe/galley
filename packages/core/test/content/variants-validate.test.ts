@@ -111,7 +111,7 @@ describe("validating a section's other versions", () => {
       "Version 1 of Sections › 2 should be a group of lines, such as audience and fields.",
       "The fields of version 2 of Sections › 2 should be a group of lines, one for each field it changes.",
       "Version 2 of Sections › 2 has a hidden line that isn't true. Write hidden: true, or remove the line.",
-      "Version 2 of Sections › 2 has no writtenAgainst text. It holds a hash of the parts of the section the version changes.",
+      "Version 2 of Sections › 2 has no writtenAgainst text. It holds a hash of the parts of the section the version changes. See “How writtenAgainst is computed” on the docs page “What Arrange needs from a site”.",
     ]);
   });
 
@@ -130,10 +130,20 @@ describe("validating a section's other versions", () => {
     expect(issues[3]?.message).toBe("Version 5 of Sections › 2 is for “teams”, like version 4. Give each version its own audience.");
   });
 
-  it("flags a field the section doesn't have, and the keys a version can't change", () => {
+  it("takes audiences that differ only in case, or in spaces at the ends, for the same", () => {
+    const issues = issuesOf({ sections: [HERO, { ...PLAN, _variants: ["Teams", " teams ", "TEAMS", "startups"].map((audience) => ({ audience, writtenAgainst: "" })) }] });
+
+    expect(rows(issues)).toEqual([1, 2].map((index) => ["error", "variant-audience", at(index, "audience")]));
+    expect(issues[1]?.message).toBe("Version 3 of Sections › 2 is for “TEAMS”, like version 1. Give each version its own audience.");
+  });
+
+  it("flags a field the section doesn't have, and warns about the keys a version can't change, which the merge ignores", () => {
     const issues = issuesOf({ sections: [HERO, { ...PLAN, _variants: [version(PLAN, "teams", { tagline: "For teams", type: "hero", id: "plan", _key: "kzzzzzzz", _variants: [] })] }] });
 
-    expect(rows(issues)).toEqual(["tagline", "type", "id", "_key", "_variants"].map((key) => ["error", "variant-field", at(0, "fields", key)]));
+    expect(rows(issues)).toEqual([
+      ["error", "variant-field", at(0, "fields", "tagline")],
+      ...["type", "id", "_key", "_variants"].map((key) => ["warning", "variant-field", at(0, "fields", key)]),
+    ]);
     expect(issues[0]?.message).toBe("Version 1 of Sections › 2 changes “tagline”, which isn't a field of this section.");
     expect(issues[1]?.message).toBe("Version 1 of Sections › 2 changes “type”, which a version can't change, so it is ignored.");
   });

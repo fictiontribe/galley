@@ -30,8 +30,14 @@ const FIELDS_NOT_A_GROUP = message({ id: "vwuuhpal", defaultMessage: "The fields
    counted from 1; {field} names the section, such as “Sections › 2”. hidden and “hidden: true” are written in the page's file, kept as written. */
 const HIDDEN_NOT_TRUE = message({ id: "s8uzbjio", defaultMessage: "Version {number} of {field} has a hidden line that isn't true. Write hidden: true, or remove the line." });
 /* i18n: A problem with an entry, shown in the editor and in Proof. {number} is the place of one version of a section among its other versions,
-   counted from 1; {field} names the section, such as “Sections › 2”. writtenAgainst is the name of a line in the page's file, kept as written. */
-const NO_WRITTEN_AGAINST = message({ id: "fh38gose", defaultMessage: "Version {number} of {field} has no writtenAgainst text. It holds a hash of the parts of the section the version changes." });
+   counted from 1; {field} names the section, such as “Sections › 2”. writtenAgainst is the name of a line in the page's file, kept as written.
+   “How writtenAgainst is computed” is a part of the documentation page “What Arrange needs from a site”. The documentation is in English, so keep
+   both names as written. */
+const NO_WRITTEN_AGAINST = message({
+  id: "fh38gose",
+  defaultMessage:
+    "Version {number} of {field} has no writtenAgainst text. It holds a hash of the parts of the section the version changes. See “How writtenAgainst is computed” on the docs page “What Arrange needs from a site”.",
+});
 /* i18n: A problem with an entry, shown in the editor and in Proof. {number} is the place of one version of a section among its other versions,
    counted from 1; {field} names the section, such as “Sections › 2”. The audience is who the version is for; audience is also the name of the
    line in the page's file, kept as written. */
@@ -42,7 +48,7 @@ const SAME_AUDIENCE = message({ id: "uja7hczt", defaultMessage: "Version {number
 /* i18n: A problem with an entry, shown in the editor and in Proof. {number} is the place of one version of a section among its other versions,
    counted from 1; {field} names the section, such as “Sections › 2”. {key} is the name of a field, as written in the page's file. */
 const NOT_A_FIELD = message({ id: "idfahtgp", defaultMessage: "Version {number} of {field} changes “{key}”, which isn't a field of this section." });
-/* i18n: A problem with an entry, shown in the editor and in Proof. {number} is the place of one version of a section among its other versions,
+/* i18n: A warning about an entry, shown in the editor and in Proof. {number} is the place of one version of a section among its other versions,
    counted from 1; {field} names the section, such as “Sections › 2”. {key} is a name in the page's file (the section's type, id, _key or _variants). */
 const IGNORED = message({ id: "xvo8fam6", defaultMessage: "Version {number} of {field} changes “{key}”, which a version can't change, so it is ignored." });
 /* i18n: A problem with an entry, shown in the editor and in Proof. {number} is the place of one version of a section among its other versions,
@@ -137,6 +143,7 @@ export function checkVariants({ section, block, discriminator, at, name, first, 
     return;
   }
   if (versions.length > MAX_VARIANTS) error("variant-count", say(TOO_MANY, { field: name, count: versions.length, max: MAX_VARIANTS }), at);
+  // Each audience, trimmed and in lower case, with the first version for it: “Teams” and “ teams ” are one audience.
   const audiences = new Map<string, number>();
 
   versions.forEach((item, index) => {
@@ -148,18 +155,19 @@ export function checkVariants({ section, block, discriminator, at, name, first, 
       return;
     }
     const { audience, fields } = item;
-    const seen = typeof audience === "string" ? audiences.get(audience) : undefined;
+    const same = typeof audience === "string" ? audience.trim().toLowerCase() : "";
+    const seen = audiences.get(same);
 
-    if (typeof audience !== "string" || audience.trim() === "") error("variant-audience", say(NO_AUDIENCE, { field: name, number }), [...here, "audience"]);
+    if (typeof audience !== "string" || same === "") error("variant-audience", say(NO_AUDIENCE, { field: name, number }), [...here, "audience"]);
     else if (seen !== undefined) error("variant-audience", say(SAME_AUDIENCE, { field: name, number, audience, first: seen + 1 }), [...here, "audience"]);
-    else audiences.set(audience, index);
+    else audiences.set(same, index);
 
     if (fields !== undefined && !isObject(fields)) error("variant-shape", say(FIELDS_NOT_A_GROUP, { field: name, number }), [...here, "fields"]);
     for (const [key, value] of Object.entries(isObject(fields) ? fields : {})) {
       const where = [...here, "fields", key];
       const field = block.fields.find((candidate) => candidate.key === key);
 
-      if (isIgnoredField(key, discriminator)) error("variant-field", say(IGNORED, { field: name, number, key }), where);
+      if (isIgnoredField(key, discriminator)) report({ severity: "warning", code: "variant-field", message: speak(say(IGNORED, { field: name, number, key })), field: where });
       else if (!field) error("variant-field", say(NOT_A_FIELD, { field: name, number, key }), where);
       else if (field.type === "number" || /price/i.test(key)) error("variant-price", say(PRICE, { field: name, number, key }), where);
       else {
