@@ -258,6 +258,26 @@ describe("updateEntry and section keys", () => {
     expect(edited.sections[0]).toEqual({ ...bare, _variants: [{ ...VARIANTS[0], fields: { heading: "Good to see you" } }] });
   });
 
+  it("judges a section's versions in its own list, not by its _key elsewhere in the file", async () => {
+    const page = `---\n${stringify({ title: "Home", sections: [HERO, FEATURES, FAQ], footer: [{ type: "links", heading: "More" }] })}---\n\nBody.\n`;
+    const { edit, site } = await siteWith(page);
+    const dropped: EditOp = { op: "set", path: ["sections", 0], value: { type: "hero", _key: "kherokey", heading: "Hi", _variants: null } };
+    const result = await edit([{ op: "insert", path: ["footer"], index: 1, value: HERO }, dropped]);
+
+    expect(result.refused).toEqual([{ index: 1, op: dropped, reason: DROPS }]);
+    expect(result.sections[0]).toEqual(HERO);
+    expect((await site.readEntry(HOME)).data.footer).toEqual([{ type: "links", heading: "More" }, HERO]);
+    const card = { type: "card", _key: "kcardkey", label: "One", _variants: VARIANTS };
+    const nested = await siteWith(pageOf([{ type: "grid", heading: "Cards", items: [card] }, FAQ]));
+    const moved = await nested.edit([
+      { op: "insert", path: ["sections"], index: 0, value: { type: "faq", heading: "First" } },
+      { op: "set", path: ["sections", 1, "items", 0], value: { type: "card", _key: "kcardkey", label: "Uno" } },
+    ]);
+
+    expect(moved.refused).toEqual([]);
+    expect(moved.sections[1]!.items).toEqual([{ ...card, label: "Uno" }]);
+  });
+
   it("lets a batch drop versions it removes or unsets on purpose", async () => {
     const first = await siteWith(PAGE);
     const removed = await first.edit([{ op: "remove", path: ["sections"], index: 0 }]);
