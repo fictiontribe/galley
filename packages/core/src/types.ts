@@ -393,6 +393,12 @@ export interface SiteModel {
   i18n?: I18nConfig;
   /** The site kit (forms, managed scripts), when the site has it. */
   kit?: SiteKitInfo;
+  /**
+   * Folders where a new file can begin a new collection: the adapter's
+   * content, page and data folders, which detection scans, site-relative.
+   * "." is the whole site. Absent: src/content, src/data, content, data and _data.
+   */
+  contentHomes?: string[];
 }
 
 /** The site kit as detection found it in a site. */

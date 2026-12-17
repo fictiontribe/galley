@@ -225,6 +225,40 @@ describe("one post at a time over HTTP", () => {
     expect(git("status", "--porcelain", "--", shed)).toBe("");
   });
 
+  it("treats a new folder of pages in an Eleventy site's input folder as a collection of pages", async () => {
+    // Eleventy reads its pages from src/ here, a folder the usual content folders don't include.
+    const bakery = join(tmp, "bakery");
+    const inBakery = (...args: string[]) => execFileSync("git", args, { cwd: bakery, encoding: "utf8" }).trim();
+    const page = (title: string) => `---\ntitle: ${title}\n---\nFresh.\n`;
+
+    mkdirSync(join(bakery, "src/posts"), { recursive: true });
+    writeFileSync(join(bakery, "package.json"), `${JSON.stringify({ name: "bakery", devDependencies: { "@11ty/eleventy": "^3.0.0" } })}\n`);
+    writeFileSync(join(bakery, "eleventy.config.js"), 'export default function (eleventyConfig) {\n  eleventyConfig.setInputDirectory("src");\n}\n');
+    writeFileSync(join(bakery, "src/posts/rye.md"), page("Rye"));
+    writeFileSync(join(bakery, "src/posts/spelt.md"), page("Spelt"));
+    inBakery("init", "-q");
+    inBakery("symbolic-ref", "HEAD", "refs/heads/main");
+    inBakery("add", "-A");
+    inBakery("-c", "user.name=Bakery", "-c", "user.email=bakery@example.invalid", "commit", "-q", "-m", "Initial");
+    const id = (await api<SiteDetail>("POST", "/api/sites/open", { path: bakery })).body.id;
+    const head = inBakery("rev-parse", "HEAD");
+
+    mkdirSync(join(bakery, "src/notes"));
+    writeFileSync(join(bakery, "src/notes/starter.md"), page("Starter"));
+    writeFileSync(join(bakery, "src/notes/proving.md"), page("Proving"));
+    const published = await api<{ error?: { message: string } }>("POST", `/api/sites/${id}/publish`, {});
+
+    expect(published).toMatchObject({ status: 409, body: { error: { message: "Nothing but posts is waiting. Posts publish from their own page." } } });
+    expect(inBakery("rev-parse", "HEAD")).toBe(head);
+    const pending = await api<PendingResponse>("GET", `/api/sites/${id}/pending`);
+
+    expect(pending.body.posts.map((item) => [item.entry, item.title])).toEqual([
+      ["src/notes/proving.md", "Proving"],
+      ["src/notes/starter.md", "Starter"],
+    ]);
+    expect(pending.body.site.files).toEqual([]);
+  });
+
   it("refuses an entry outside the site", async () => {
     expect(await api("POST", `/api/sites/${siteId}/entries/publish`, { entry: "../outside.md", expect: "ab".repeat(32) })).toMatchObject({ status: 400 });
   });

@@ -21,6 +21,13 @@ const SKIP_DIRS = new Set([
 ]);
 
 const MAX_DEPTH = 5;
+
+/** Whether the scan below can reach `path` from the site root: no folder or file in it is hidden or one the scan skips. */
+export function scanReaches(path: string): boolean {
+  const parts = normalizePath(path).split("/");
+
+  return parts.every((part) => !part.startsWith(".")) && parts.slice(0, -1).every((part, index) => !SKIP_DIRS.has(part) && !SKIP_DIRS.has(parts.slice(0, index + 1).join("/")));
+}
 /** Data files bigger than this are lookup tables (redirects, exports), not something to edit in a form. */
 export const MAX_DATA_FILE_BYTES = 1_000_000;
 

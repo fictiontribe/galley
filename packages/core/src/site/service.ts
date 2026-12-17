@@ -101,7 +101,7 @@ import { heldInTheWay, type HoldingRelease } from "../schedules/held";
 import { asPublishResult } from "../workspace/commit-version";
 import { readOnly } from "./read-only";
 import { createEnricher, describeChanges, sortChanges } from "./enrich";
-import { shapesModel } from "./model-files";
+import { changedSince, shapesModel } from "./model-files";
 import { resolvePublishConfig, type PublishFacts } from "./publish-config";
 import { createKeyedLock, folderName, prettifyName } from "./util";
 import { isStoreAddress, type SiteMediaRouter } from "../media-storage/router";
@@ -603,7 +603,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
       if (file.status === "deleted" || !shapesModel(model, file.path, true)) continue;
       const changed = await stat(join(root, ...file.path.split("/"))).then((info) => info.ctimeMs, () => Number.POSITIVE_INFINITY);
 
-      if (changed >= modelStarted) return true;
+      if (changedSince(changed, modelStarted)) return true;
     }
     return false;
   }
