@@ -100,7 +100,7 @@ export function publishMessage(title: string): string {
   return inSharedLanguage(() => speak(say({ id: "ycpdvb6n", defaultMessage: "Publish “{title}”" }, { title })));
 }
 
-async function textOf(site: SiteService, path: string): Promise<string | null> {
+export async function textOf(site: SiteService, path: string): Promise<string | null> {
   try {
     const file = await site.readFile(path);
 

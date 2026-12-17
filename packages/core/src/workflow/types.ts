@@ -12,6 +12,7 @@
  * returns null for anything it refuses.
  */
 import { ACCOUNT_ID } from "../install/accounts";
+import type { ChangeSet, FileChange, HeldChange } from "../types";
 
 type Brand<T, Name extends string> = T & { readonly __brand: Name };
 
@@ -149,4 +150,38 @@ export interface WorkflowRecord {
   pendingAuthors: readonly PersonId[];
   /** Oldest first. Keeps no version alive. */
   history: readonly WorkflowEvent[];
+}
+
+// ─────────────────────────────────────────────────────────────── pending work by post (workflow/split.ts)
+
+/** A post's own file: waiting in Proof, or held by a scheduled release until it goes live. */
+export type PendingFile = { kind: "waiting"; change: FileChange } | { kind: "held"; held: HeldChange };
+
+export interface PostPending {
+  entry: EntryKey;
+  file: PendingFile;
+  /** The new media counted with this post, so each pending path is in one place. Not what publishing the post ships: that is `uses`. */
+  media: readonly FileChange[];
+  /** Every new media file waiting in Proof that the post's text uses, wherever it is counted. Publishing the post ships them. */
+  uses: readonly FileChange[];
+}
+
+export interface SitePending {
+  /** In path order. */
+  posts: ReadonlyMap<EntryKey, PostPending>;
+  /** What is left, as a ChangeSet of its own, with its totals counted again. */
+  site: ChangeSet;
+}
+
+/** A post's pending work as the API sends it, with the post's title. */
+export interface PostPendingView extends PostPending {
+  title: string;
+}
+
+/** Pending work split by post, as `GET /api/sites/:siteId/pending` answers. */
+export interface PendingResponse {
+  /** In path order. */
+  posts: PostPendingView[];
+  /** What Proof shows and the site-wide Publish puts live. */
+  site: ChangeSet;
 }

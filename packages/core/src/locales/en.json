@@ -1,9 +1,23 @@
 {
+  "1kj9k5xa": {
+    "message": "Nothing but posts is waiting. Posts publish from their own page.",
+    "description": "Publishing from Proof was refused because everything waiting is posts, which are published from their own page.",
+    "files": [
+      "src/workflow/proof.ts"
+    ]
+  },
   "7evkkn2a": {
     "message": "A saved version this change needs is gone, so nothing was changed. Try again.",
     "description": "When a review request, send-back or approval points at a saved copy of a post that is no longer there. Nothing was saved.",
     "files": [
       "src/workflow/store.ts"
+    ]
+  },
+  "8nbh8yjw": {
+    "message": "Posts publish from their own page.",
+    "description": "Publishing from Proof was refused because one of the files named is a post. Posts are published from their own page.",
+    "files": [
+      "src/workflow/proof.ts"
     ]
   },
   "9dtcyb5f": {

@@ -1,0 +1,70 @@
+/**
+ * Proof's side of the split (workflow/split.ts): what waits outside posts,
+ * which the site-wide Publish puts live. Posts publish from their own page
+ * (workflow/publish-entry.ts), so a post's file is never in Proof's publish,
+ * and another writer's half-done post never goes out with it.
+ */
+import { GalleyError } from "../errors";
+import { say } from "../messages/said";
+import type { SiteService } from "../types";
+import { normalizeRepoPath } from "../workspace/paths";
+import { textOf } from "./publish-entry";
+import { splitPending } from "./split";
+import { parseEntryKey, type PendingResponse, type SitePending } from "./types";
+
+function postsOwnPage(path: string): GalleyError {
+  // i18n: Publishing from Proof was refused because one of the files named is a post. Posts are published from their own page.
+  return new GalleyError("invalid", say({ id: "8nbh8yjw", defaultMessage: "Posts publish from their own page." }), path);
+}
+
+function onlyPosts(): GalleyError {
+  // i18n: Publishing from Proof was refused because everything waiting is posts, which are published from their own page.
+  return new GalleyError("conflict", say({ id: "1kj9k5xa", defaultMessage: "Nothing but posts is waiting. Posts publish from their own page." }));
+}
+
+function normalizedOrSame(path: string): string {
+  try {
+    return normalizeRepoPath(path);
+  } catch {
+    return path;
+  }
+}
+
+export async function splitOf(site: SiteService): Promise<SitePending> {
+  const [changes, model] = await Promise.all([site.changes(), site.model()]);
+
+  return splitPending(changes, model, (path) => textOf(site, path));
+}
+
+/** Pending work split by post, each post with its title. */
+export async function pendingOf(site: SiteService): Promise<PendingResponse> {
+  const split = await splitOf(site);
+  const posts = await Promise.all(
+    [...split.posts.values()].map(async (post) => ({
+      ...post,
+      title: post.file.kind === "waiting" ? (post.file.change.title ?? post.entry) : await site.readEntry(post.entry).then((entry) => entry.title, () => post.entry),
+    }))
+  );
+
+  return { posts, site: split.site };
+}
+
+/**
+ * The paths Proof's publish puts live: those named, or with none named every
+ * pending file that isn't a post's. Refused when one named is a post's own
+ * file, and when nothing but posts waits, since publishing no paths would
+ * put everything live.
+ */
+export async function proofPaths(site: SiteService, paths?: readonly string[]): Promise<string[]> {
+  const split = await splitOf(site);
+
+  for (const path of paths ?? []) {
+    // As publish reads it: a path written another way still names the post.
+    const key = parseEntryKey(normalizedOrSame(path));
+
+    if (key !== null && split.posts.has(key)) throw postsOwnPage(path);
+  }
+  if (paths && paths.length > 0) return [...paths];
+  if (split.site.files.length === 0) throw onlyPosts();
+  return split.site.files.map((file) => file.path);
+}

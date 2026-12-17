@@ -4,7 +4,7 @@
  * scheduled releases and the workflow record can't disagree about it.
  */
 import type { ScheduledReleaseResponse } from "../schedules/types";
-import type { PostPending } from "./split";
+import type { PostPending } from "./types";
 import type { Actor, EntryKey, IsoDate, IsoTime, ReviewTarget, TeamReview, WorkflowRecord } from "./types";
 
 export type PostState = "draft" | "in_review" | "scheduled" | "published";

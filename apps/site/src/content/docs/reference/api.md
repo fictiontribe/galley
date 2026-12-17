@@ -200,9 +200,10 @@ Addresses outside `/api` have their own rules: `/mcp` (the [MCP endpoint](/docs/
 | Route | Does | Takes | Returns | Who |
 | --- | --- | --- | --- | --- |
 | `GET /api/sites/:siteId/changes` | Everything pending, per file, with field-level changes ([example](/docs/concepts/working-tree/#what-a-change-looks-like)). | — | `ChangeSet` | Any signed-in person |
+| `GET /api/sites/:siteId/pending` | Everything pending, split by post: each post's own file and the new media its text uses, and the rest, which is what Proof shows and its Publish puts live. | — | `PendingResponse` | Any signed-in person |
 | `GET /api/sites/:siteId/diff` | One file's before and after, with hunks. | `?path` | `FileDiff` | Any signed-in person |
 | `POST /api/sites/:siteId/discard` | Discard these files' changes, or everything pending. | `{ paths? }` | `ChangeSet` | Any signed-in person |
-| `POST /api/sites/:siteId/publish` | Publish: commit (and push), or a branch and pull request ([Publishing](/docs/configuration/publishing/)). | `PublishRequest` | `PublishResult` | Editors and owners |
+| `POST /api/sites/:siteId/publish` | Publish: commit (and push), or a branch and pull request ([Publishing](/docs/configuration/publishing/)). With no `paths` it puts live everything pending that isn't a post's; a post's own file is refused, since posts publish from their own page. | `PublishRequest` | `PublishResult` | Editors and owners |
 | `GET /api/sites/:siteId/history` | Published versions, newest first. | `?limit?` | `{ items }` | Any signed-in person |
 | `POST /api/sites/:siteId/revert` | Undo a publish with a new version that reverses it. | `{ commit }` | `PublishResult` | Editors and owners |
 | `POST /api/sites/:siteId/send` | Send versions published on this computer that have not reached the remote yet. | — | `PublishResult` | Editors and owners |
@@ -210,7 +211,7 @@ Addresses outside `/api` have their own rules: `/mcp` (the [MCP endpoint](/docs/
 | `POST /api/sites/:siteId/git/check` | Ask the code host what is new (a fetch), changing no file: the status as of now, or why it couldn't look (`checkProblem`). | — | `GitStatus` | Any signed-in person |
 | `POST /api/sites/:siteId/pull` | Bring the site up to date: fetch, then `git merge --ff-only`. A running preview is stopped first and started again on the new files. | — | `GitStatus` | Editors and owners |
 | `POST /api/sites/:siteId/publish/message` | Suggest a one-line note for Version history. Uses the assistant (one request) when a key is set. | `{ paths? }` | `{ message }` | Editors and owners |
-| `POST /api/sites/:siteId/publish/check` | What the plugins' publish checks say about publishing these changes (all pending when `paths` is absent): warnings to show first, and whether one would stop the publish. | `{ paths? }` | `PublishCheck` | Any signed-in person |
+| `POST /api/sites/:siteId/publish/check` | What the plugins' publish checks say about publishing these changes (everything pending that isn't a post's when `paths` is absent): warnings to show first, and whether one would stop the publish. | `{ paths? }` | `PublishCheck` | Any signed-in person |
 
 ## One post at a time
 

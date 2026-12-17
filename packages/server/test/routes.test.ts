@@ -57,6 +57,8 @@ function recordingSite(calls: Calls): SiteService {
     listMedia: [],
     saveMedia: { path: "public/images/up.png" },
     changes: changeSet,
+    // No collections, so nothing pending is a post and Proof sees every file.
+    model: { collections: [], templates: [], media: { dir: "public/images", publicPath: "/images", roots: [{ dir: "public/images", publicPath: "/images" }] }, urls: {} },
     diff: { path: "src/content/blog/a.md", status: "modified", binary: false, before: "a", after: "b", hunks: [] },
     discard: { ...changeSet, files: [], totals: { files: 0, additions: 0, deletions: 0 } },
     publish: { ok: true, commit: "def5678", files: ["src/content/blog/a.md"], pushed: false },
@@ -266,6 +268,7 @@ const coveredElsewhere: ApiRouteKey[] = [
   "GET /api/sites/:siteId/i18n/translate/:jobId", // i18n.test.ts (real engine)
   "POST /api/sites/:siteId/i18n/translate/:jobId/cancel", // i18n.test.ts (real engine)
   // entries-publish.test.ts (real engine + git repo)
+  "GET /api/sites/:siteId/pending",
   "GET /api/sites/:siteId/entries/version",
   "POST /api/sites/:siteId/entries/publish",
   "POST /api/sites/:siteId/entries/schedule",
@@ -539,7 +542,7 @@ describe("happy paths", () => {
     expect((described[1] as ChangeSet).totals).toEqual({ files: 1, additions: 0, deletions: 0 });
   });
 
-  it("POST publish/message with no paths describes everything", async () => {
+  it("POST publish/message with no paths describes everything that isn't a post", async () => {
     const calls: Calls = [];
     const { call } = testApp(services(calls));
 

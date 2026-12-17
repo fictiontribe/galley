@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ROUTE_ACCESS, roleMayCall } from "@galley/core/install/route-access";
 import type { ScheduledReleaseResponse } from "@galley/core/schedules/types";
+import type { PendingResponse } from "@galley/core/workflow/types";
 import type { SiteDetail } from "@galley/core/types";
 import { startServer } from "../src/server";
 import type { RunningServer } from "../src/types";
@@ -72,7 +73,7 @@ describe("one post at a time over HTTP", () => {
     }
   });
 
-  it("publishes one of two waiting posts, its draft field off, and leaves the other waiting", async () => {
+  it("publishes one of two waiting posts, its draft field off there and where it waits, and leaves the other waiting", async () => {
     writeFileSync(join(root, ROOF), post("A new roof", "Slates."));
     writeFileSync(join(root, LOFT), post("A new loft", "Wool."));
     const read = await version(ROOF);
@@ -83,7 +84,7 @@ describe("one post at a time over HTTP", () => {
     expect(published).toMatchObject({ status: 200, body: { ok: true } });
     expect(git("show", "--name-only", "--format=", "HEAD")).toBe(ROOF);
     expect(git("show", `HEAD:${ROOF}`)).toContain("draft: false");
-    expect(readFileSync(join(root, ROOF), "utf8")).toContain("draft: true");
+    expect(readFileSync(join(root, ROOF), "utf8")).toContain("draft: false");
     expect(git("status", "--porcelain", "--", LOFT)).toBe(`?? ${LOFT}`);
   });
 
@@ -110,6 +111,26 @@ describe("one post at a time over HTTP", () => {
     expect(scheduled).toMatchObject({ status: 200, body: { state: "scheduled", entry: { path: LOFT, version: read.body.version, media: [] } } });
     expect(scheduled.body.files.every((file) => !("contentBase64" in file))).toBe(true);
     expect(await version(LOFT)).toMatchObject({ status: 409 });
+  });
+
+  it("splits pending work by post, and Proof's publish puts live only what isn't a post", async () => {
+    const publish = `/api/sites/${siteId}/publish`;
+
+    writeFileSync(join(root, "public/hello.txt"), "Hello.\n");
+    writeFileSync(join(root, ROOF), post("A new roof", "Slates, and more slates."));
+    const pending = await api<PendingResponse>("GET", `/api/sites/${siteId}/pending`);
+
+    expect(pending.body.posts.map((item) => [item.entry, item.title, item.file.kind])).toEqual([
+      [LOFT, "A new loft", "held"],
+      [ROOF, "A new roof", "waiting"],
+    ]);
+    expect(pending.body.site.files.map((file) => file.path)).toEqual(["public/hello.txt"]);
+    expect(await api("POST", publish, { paths: [ROOF] })).toMatchObject({ status: 400, body: { error: { message: "Posts publish from their own page." } } });
+    expect(await api("POST", publish, { paths: [`./${ROOF}`] })).toMatchObject({ status: 400 });
+    expect(await api("POST", publish, { message: "Say hello" })).toMatchObject({ status: 200, body: { ok: true } });
+    expect(git("show", "--name-only", "--format=", "HEAD")).toBe("public/hello.txt");
+    expect(git("status", "--porcelain", "--", ROOF)).toBe(`M ${ROOF}`);
+    expect(await api("POST", publish, {})).toMatchObject({ status: 409, body: { error: { message: "Nothing but posts is waiting. Posts publish from their own page." } } });
   });
 
   it("refuses an entry outside the site", async () => {

@@ -3,12 +3,12 @@
  * putting exactly that live, now or at a time (workflow/publish-entry.ts).
  */
 import { z } from "zod";
-import { parseEntryKey, parseVersionId, publishEntry, readEntryVersion, type EntryKey, type VersionId } from "@galley/core/workflow";
+import { parseEntryKey, parseVersionId, pendingOf, publishEntry, readEntryVersion, type EntryKey, type VersionId } from "@galley/core/workflow";
 import type { RouteTable } from "./routes";
 import { redactSchedule, schedulesOf, siteOf } from "./schedules";
 import * as v from "./validate";
 
-type EntryRouteKey = "GET /api/sites/:siteId/entries/version" | "POST /api/sites/:siteId/entries/publish" | "POST /api/sites/:siteId/entries/schedule";
+type EntryRouteKey = "GET /api/sites/:siteId/pending" | "GET /api/sites/:siteId/entries/version" | "POST /api/sites/:siteId/entries/publish" | "POST /api/sites/:siteId/entries/schedule";
 
 function branded<T>(parse: (value: unknown) => T | null, problem: string) {
   return z.string().transform((value, ctx) => {
@@ -39,6 +39,7 @@ export const scheduleEntryBody = z
   .strict();
 
 export const entryRoutes: Pick<RouteTable, EntryRouteKey> = {
+  "GET /api/sites/:siteId/pending": async (c, ctx) => pendingOf(await siteOf(c, ctx)),
   "GET /api/sites/:siteId/entries/version": async (c, ctx) => {
     const site = await siteOf(c, ctx);
     const read = await readEntryVersion(site, v.query(c, entryVersionQuery).entry);

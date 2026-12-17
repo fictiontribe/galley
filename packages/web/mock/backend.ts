@@ -22,6 +22,8 @@ import type {
   UsageTotals,
 } from "@galley/core/types";
 import type { ChangeSet as MockChangeSet } from "@galley/core/types";
+import { splitPending } from "@galley/core/workflow/split";
+import type { EntryKey } from "@galley/core/workflow/types";
 import { DEFAULT_BRAND, VERSION } from "@galley/core/brand";
 import { runTurn, seedThread, undoTurn } from "./chat.ts";
 import { HOME, SITES_DIR, createSites, newSiteFrom, starterDescription } from "./fixtures.ts";
@@ -399,6 +401,21 @@ export function createHandlers(mock: MockBackend): Handlers {
   };
   /** What a change set lists now, held paths left out. */
   const pendingOf = (siteId: string) => withHeld(siteId, mock.site(siteId).changes());
+  /** Pending work split by post, as the engine splits it. */
+  const splitOf = (siteId: string) => {
+    const site = mock.site(siteId);
+
+    return splitPending(withUploads(siteId, pendingOf(siteId)), site.model(), async (path) => site.read(path)?.toString("utf8") ?? null);
+  };
+  /** As the engine's Proof publishes: the files named, or every pending file that isn't a post's. */
+  const proofPathsOf = async (siteId: string, paths?: string[]) => {
+    const split = await splitOf(siteId);
+
+    if (paths?.some((path) => split.posts.has(path as EntryKey))) throw new MockError("invalid", "Posts publish from their own page.");
+    if (paths && paths.length > 0) return paths;
+    if (split.site.files.length === 0) throw new MockError("conflict", "Nothing but posts is waiting. Posts publish from their own page.");
+    return split.site.files.map((file) => file.path);
+  };
   const plugins = createMockPlugins(mock);
   const siteBrand = createMockBrand(mock);
   const wordpress = createMockImport(mock);
@@ -709,6 +726,20 @@ export function createHandlers(mock: MockBackend): Handlers {
     },
 
     "GET /api/sites/:siteId/changes": ({ params }) => withUploads(params.siteId, pendingOf(params.siteId)),
+    "GET /api/sites/:siteId/pending": async ({ params }) => {
+      const site = mock.site(params.siteId);
+      const split = await splitOf(site.id);
+      const titleOf = (path: string) => {
+        try {
+          return site.readEntry(path).title;
+        } catch {
+          return path;
+        }
+      };
+      const posts = [...split.posts.values()].map((post) => ({ ...post, title: post.file.kind === "waiting" ? (post.file.change.title ?? post.entry) : titleOf(post.entry) }));
+
+      return { posts, site: split.site };
+    },
     "GET /api/sites/:siteId/diff": ({ params, query }) => {
       const path = query.path ?? "";
       return mock.site(params.siteId).diff(path, (rev) => `/api/sites/${encodeURIComponent(params.siteId)}/raw?path=${encodeURIComponent(path)}${rev ? `&rev=${rev}` : ""}`);
@@ -723,7 +754,7 @@ export function createHandlers(mock: MockBackend): Handlers {
     "POST /api/sites/:siteId/publish": async ({ params, body }) => {
       const site = mock.site(params.siteId);
       await sleep(900);
-      const result = site.publish(body.paths ? body : { ...body, paths: pendingOf(site.id).files.map((f) => f.path) }, author());
+      const result = site.publish({ ...body, paths: await proofPathsOf(site.id, body.paths) }, author());
       if (result.ok) {
         mediaStorage.afterPublish(site.id);
         mock.changed(site.id, result.files, "publish");
@@ -757,15 +788,19 @@ export function createHandlers(mock: MockBackend): Handlers {
       mock.changed(params.siteId, [], "external");
       return status;
     },
-    "POST /api/sites/:siteId/publish/message": ({ params, body }) => {
+    "POST /api/sites/:siteId/publish/message": async ({ params, body }) => {
       const site = mock.site(params.siteId);
-      const files = site.changes().files.filter((f) => !body.paths || body.paths.includes(f.path));
+      // With no paths named, Proof's publish covers what isn't a post.
+      const paths = body.paths;
+      const files = paths ? site.changes().files.filter((f) => paths.includes(f.path)) : (await splitOf(site.id)).site.files;
       // The engine's note when no assistant writes one: "Update Home page", never the home page's whole title.
       return { message: suggestedNote(files) };
     },
-    "POST /api/sites/:siteId/publish/check": ({ params, body }) => {
+    "POST /api/sites/:siteId/publish/check": async ({ params, body }) => {
       const site = mock.site(params.siteId);
-      const files = site.changes().files.filter((f) => !body.paths || body.paths.includes(f.path));
+      // With no paths named, Proof's publish covers what isn't a post.
+      const paths = body.paths;
+      const files = paths ? site.changes().files.filter((f) => paths.includes(f.path)) : (await splitOf(site.id)).site.files;
       // The first site's own plugin (mock/plugins.ts) has a publish check: a new post shows what its warning looks like.
       const namesThePlugin = [...mock.sites.values()][0]?.id === params.siteId;
       const added = namesThePlugin ? files.filter((f) => f.status === "added" && f.kind === "content") : [];

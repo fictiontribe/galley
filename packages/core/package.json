@@ -54,6 +54,7 @@
     "./schedules": "./src/schedules/index.ts",
     "./schedules/types": "./src/schedules/types.ts",
     "./workflow": "./src/workflow/index.ts",
+    "./workflow/split": "./src/workflow/split.ts",
     "./workflow/types": "./src/workflow/types.ts",
     "./redirects": "./src/redirects/index.ts",
     "./redirects-info": "./src/redirects/info.ts",

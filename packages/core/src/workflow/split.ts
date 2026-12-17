@@ -32,26 +32,9 @@ import { formatForPath } from "../content/document/parse";
 import { collectionForPath } from "../content/entries/paths";
 import type { ChangeSet, FileChange, HeldChange, SiteModel } from "../types";
 import { publicUrlsOf } from "../workspace/media";
-import { parseEntryKey, type EntryKey } from "./types";
+import { parseEntryKey, type EntryKey, type PendingFile, type PostPending, type SitePending } from "./types";
 
-/** A post's own file: waiting in Proof, or held by a scheduled release until it goes live. */
-export type PendingFile = { kind: "waiting"; change: FileChange } | { kind: "held"; held: HeldChange };
-
-export interface PostPending {
-  entry: EntryKey;
-  file: PendingFile;
-  /** The new media counted with this post, so each pending path is in one place. Not what publishing the post ships: that is `uses`. */
-  media: readonly FileChange[];
-  /** Every new media file waiting in Proof that the post's text uses, wherever it is counted. Publishing the post ships them. */
-  uses: readonly FileChange[];
-}
-
-export interface SitePending {
-  /** In path order. */
-  posts: ReadonlyMap<EntryKey, PostPending>;
-  /** What is left, as a ChangeSet of its own, with its totals counted again. */
-  site: ChangeSet;
-}
+export type { PendingFile, PostPending, SitePending } from "./types";
 
 export type SplitModel = Pick<SiteModel, "collections" | "templates" | "media" | "urls">;
 

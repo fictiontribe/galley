@@ -619,6 +619,8 @@ export interface ApiRoutes {
 
   // ── proof & publish ────────────────────────────────────────────────────
   "GET /api/sites/:siteId/changes": { response: ChangeSet };
+  /** Everything pending, split by post: each post's own file and the new media its text uses, and the rest, which is what Proof shows and its Publish puts live. */
+  "GET /api/sites/:siteId/pending": { response: import("./workflow/types").PendingResponse };
   "GET /api/sites/:siteId/diff": { query: { path: string }; response: FileDiff };
   /** Absent `paths` discards everything pending. */
   "POST /api/sites/:siteId/discard": { body: { paths?: string[] }; response: ChangeSet };
@@ -641,9 +643,9 @@ export interface ApiRoutes {
     response: { message: string };
   };
   /**
-   * What the plugins' publish checks say about publishing these changes (all
-   * pending when `paths` is absent): warnings to show first, and whether one
-   * would stop the publish. Changes nothing.
+   * What the plugins' publish checks say about publishing these changes
+   * (everything pending that isn't a post's when `paths` is absent): warnings
+   * to show first, and whether one would stop the publish. Changes nothing.
    */
   "POST /api/sites/:siteId/publish/check": {
     body: { paths?: string[] };
