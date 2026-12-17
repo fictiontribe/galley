@@ -38,6 +38,7 @@ const KITS = [
       "src/index.js",
       "src/index.d.ts",
       "src/schema.js",
+      "src/personalization.js",
       "types/schema.d.ts",
       "src/catalog.js",
       "types/catalog.d.ts",

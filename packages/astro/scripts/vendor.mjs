@@ -32,6 +32,7 @@ const FILES = [
   "catalog-data.js",
   "catalog.js",
   "schema.js",
+  "personalization.js",
   "components/Form.astro",
   "components/Scripts.astro",
   "components/ConsentBanner.astro",
