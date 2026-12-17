@@ -57,6 +57,7 @@ const releaseFields = {
       outOfProof: z.literal(true).optional(),
     })
   ),
+  entry: z.object({ path: z.string(), version: z.string(), media: z.array(z.object({ path: z.string(), sha256: z.string() })) }).optional(),
   publishedAt: z.string().optional(),
   commit: z.string().optional(),
   pullRequestUrl: z.string().optional(),

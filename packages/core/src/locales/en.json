@@ -6,6 +6,13 @@
       "src/workflow/store.ts"
     ]
   },
+  "9dtcyb5f": {
+    "message": "Scheduling needs Publish to go live directly. This site sends changes for review on the code host.",
+    "description": "Scheduling one post was refused on a site whose changes go to the code host for review as pull requests.",
+    "files": [
+      "src/workflow/publish-entry.ts"
+    ]
+  },
   "a00f6dgy": {
     "message": "Shown as",
     "description": "Proof names where a problem is in a form file with the form builder's words, joined by ›: a choice's text, the one visitors see. Short.",
@@ -20885,6 +20892,13 @@
     "description": "The WordPress import's plan: the name of an entry's sections, in the list of this site's fields. Sections are the blocks a page is built from.",
     "files": [
       "../import-wordpress/src/plan.ts"
+    ]
+  },
+  "zjkbwwr3": {
+    "message": "{file} changed or was removed after this post was scheduled, so the post wasn't published. Put the file back as it was, or unschedule the post and schedule it again.",
+    "description": "Why a scheduled post wasn't published: a new media file it uses was changed or removed after it was scheduled. {file} is the file's path in the site.",
+    "files": [
+      "src/workflow/publish-entry.ts"
     ]
   },
   "zk349efa": {

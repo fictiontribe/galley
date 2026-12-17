@@ -3,6 +3,7 @@ import type { MessageValue } from "../messages/said";
 
 export interface MessageValues {
   "7evkkn2a": {};
+  "9dtcyb5f": {};
   "a00f6dgy": {};
   "a0i28qo7": {};
   "a0o2uslc": {};
@@ -3103,6 +3104,7 @@ export interface MessageValues {
   "ziw7bscj": { project: MessageValue };
   "zj3iw9or": { count: number };
   "zji0bi6d": {};
+  "zjkbwwr3": { file: MessageValue };
   "zk349efa": { at: string; place: MessageValue };
   "zkdx3cui": {};
   "zkeg55kf": {};

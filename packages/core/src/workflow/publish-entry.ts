@@ -13,6 +13,7 @@
  * media file deleted here, is refused in a sentence that says what to do
  * first. Entry releases go live through the same checks when they fire.
  */
+import { createHash } from "node:crypto";
 import { formatForPath, parseDocument } from "../content/document/parse";
 import { applyEdits } from "../content/edit/apply";
 import { collectionForPath } from "../content/entries/paths";
@@ -20,6 +21,7 @@ import { GalleyError } from "../errors";
 import { requireLevel, currentCaller } from "../install/caller";
 import { inSharedLanguage, speak } from "../messages/language";
 import { say } from "../messages/said";
+import type { EntryOfRelease } from "../schedules/types";
 import { releasesOf, type SealedFile } from "../site/releases";
 import type { Collection, Field, JsonValue, SettingsService, SiteModel, SiteService, SiteVersionResult } from "../types";
 import { versionAuthor } from "../workspace/author";
@@ -82,6 +84,16 @@ function draftStuck(field: string): GalleyError {
   return new GalleyError("invalid", say({ id: "ripjsfg0", defaultMessage: "This post is marked as a draft in its {field} field, and that couldn't be turned off for publishing. Turn it off, then publish." }, { field }));
 }
 
+export function needsDirectPublish(): GalleyError {
+  // i18n: Scheduling one post was refused on a site whose changes go to the code host for review as pull requests.
+  return new GalleyError("invalid", say({ id: "9dtcyb5f", defaultMessage: "Scheduling needs Publish to go live directly. This site sends changes for review on the code host." }));
+}
+
+function mediaChanged(file: string): GalleyError {
+  // i18n: Why a scheduled post wasn't published: a new media file it uses was changed or removed after it was scheduled. {file} is the file's path in the site.
+  return new GalleyError("conflict", say({ id: "zjkbwwr3", defaultMessage: "{file} changed or was removed after this post was scheduled, so the post wasn't published. Put the file back as it was, or unschedule the post and schedule it again." }, { file }));
+}
+
 /** The commit message when one post is published with no note. */
 export function publishMessage(title: string): string {
   // i18n: The commit message when one post is published and no note was written. {title} is the post's title.
@@ -110,16 +122,26 @@ export function idOf(files: readonly SealedFile[]): VersionId {
   return versionIdOf(bytes);
 }
 
-/** The post's version as it is now. Refused when nothing in it waits, or when a release holds it. */
-export async function readEntryVersion(site: SiteService, entry: EntryKey): Promise<EntryVersion> {
+/** The post waiting in Proof: its title and the paths of its version, its own file first. Refused when nothing in it waits, or when a release holds it. */
+export async function pendingPost(site: SiteService, entry: EntryKey): Promise<{ title: string; summary: string; paths: string[] }> {
   const [changes, model] = await Promise.all([site.changes(), site.model()]);
   const post = (await splitPending(changes, model, (path) => textOf(site, path))).posts.get(entry);
 
   if (post === undefined) throw notWaiting();
   if (post.file.kind === "held") throw scheduled();
-  const files = await releasesOf(site).seal([entry, ...post.uses.map((file) => file.path)], async (sealed) => sealed);
+  return { title: post.file.change.title ?? entry, summary: post.file.change.summary, paths: [entry, ...post.uses.map((file) => file.path)] };
+}
 
-  return { entry, id: idOf(files), title: post.file.change.title ?? entry, files };
+/** The post's version as it is now. Refused when nothing in it waits, or when a release holds it. */
+export async function readEntryVersion(site: SiteService, entry: EntryKey): Promise<EntryVersion> {
+  const post = await pendingPost(site, entry);
+  const files = await releasesOf(site).seal(post.paths, async (sealed) => sealed);
+
+  return { entry, id: idOf(files), title: post.title, files };
+}
+
+export function sha256Of(bytes: Uint8Array): string {
+  return createHash("sha256").update(bytes).digest("hex");
 }
 
 /** Each slug a reference field holds, with the collection it points into, read through lists, objects and blocks. */
@@ -198,6 +220,33 @@ export async function goingLive(site: SiteService, post: VersionFile): Promise<V
   }
   await refuseUnpublishedLinks(site, model, collection, parseDocument(text, formatForPath(post.path) ?? collection.format).data);
   return { path: post.path, base: post.base, bytes: Buffer.from(withoutDraft(collection, post.path, text)) };
+}
+
+/**
+ * What an entry release puts live when it fires: the post as `goingLive`
+ * makes it, and each media file it was scheduled with, read from the working
+ * copy now. Refused in a sentence when one changed or is gone. One already
+ * live is left out.
+ */
+export async function entryReleaseFiles(site: SiteService, entry: EntryOfRelease, files: readonly VersionFile[]): Promise<VersionFile[]> {
+  const [post, ...rest] = files;
+
+  if (post === undefined) throw notWaiting();
+  const going = await goingLive(site, post);
+  const now = await releasesOf(site).seal(
+    entry.media.map((file) => file.path),
+    async (sealed) => sealed
+  );
+  const media: VersionFile[] = [];
+
+  for (const wanted of entry.media) {
+    const found = now.find((file) => file.path === wanted.path);
+
+    if (!found?.bytes || sha256Of(found.bytes) !== wanted.sha256) throw mediaChanged(wanted.path);
+    // A new file: anything published at its path since is in the way, unless it is this file.
+    if (found.base !== found.sealed) media.push({ path: found.path, base: null, bytes: found.bytes });
+  }
+  return [going, ...rest, ...media];
 }
 
 export function versionFileOf(file: SealedFile): VersionFile {

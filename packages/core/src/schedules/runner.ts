@@ -18,6 +18,7 @@ import { alreadyScheduled, heldPaths, holdRefusal } from "./held";
 import { claimStands, stoppedGoingLive, takingLive, underClaim, type Claimant } from "./claims";
 import { createScheduleStore, type ScheduleStore } from "./store";
 import type {
+  CreateEntryScheduleInput,
   CreateScheduleInput,
   ScheduledFileSnapshot,
   ScheduledRelease,
@@ -29,6 +30,8 @@ import { bytesOf, upgradeReleases } from "./upgrade";
 import { setupScheduleWorkflow } from "./workflow";
 import { english, say, type Said } from "../messages/said";
 import { inSharedLanguage, speak } from "../messages/language";
+import { changedSince, entryReleaseFiles, idOf, needsDirectPublish, pendingPost, publishMessage, sha256Of } from "../workflow/publish-entry";
+import { parseEntryKey } from "../workflow/types";
 
 /**
  * Optional authorization check evaluated before executing a scheduled release.
@@ -43,6 +46,13 @@ export interface ScheduleRunOptions {
 export interface ScheduleService {
   list(site: SiteService): Promise<ScheduledRelease[]>;
   create(site: SiteService, input: CreateScheduleInput): Promise<ScheduledRelease>;
+  /**
+   * Schedules one post, as `expect` names its version: its own file, held as
+   * any scheduled file is, and the new media its text uses, read again when
+   * it fires (workflow/publish-entry.ts). Refused on a site that sends its
+   * changes for review.
+   */
+  createEntry(site: SiteService, input: CreateEntryScheduleInput): Promise<ScheduledRelease>;
   update(site: SiteService, scheduleId: string, input: UpdateScheduleInput): Promise<ScheduledRelease>;
   /**
    * Unschedule: lets the release's paths go, and writes no file but those
@@ -396,7 +406,13 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       const files = versionOf(schedule);
 
       if (!files) return settle(site.id, schedule.id, claim, { state: "failed", failedStep: "publish", error: speak(CANT_RUN) });
-      result = await site.publishVersion({ files, message: schedule.message, author: schedule.author, release: schedule.id });
+      result = await site.publishVersion({
+        files: schedule.entry ? await entryReleaseFiles(site, schedule.entry, files) : files,
+        message: schedule.message,
+        author: schedule.author,
+        release: schedule.id,
+        ...(schedule.entry ? { entry: schedule.entry.path } : {}),
+      });
     } catch (error) {
       return settle(site.id, schedule.id, claim, { state: "failed", failedStep: "publish", error: sentenceOf(error), ...(error instanceof GalleyError && error.detail ? { detail: error.detail } : {}) });
     }
@@ -473,6 +489,54 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
             deployAfterPublish: input.deployAfterPublish ?? Boolean(model.deploy?.autoDeploy ?? model.deploy),
             state: "scheduled",
             files: files.map((file) => snapshotOf(file, summaries.get(file.path))),
+          };
+          const refusal = holdRefusal(release, all, claimStands);
+
+          if (refusal) throw new GalleyError("conflict", refusal);
+          return release;
+        })
+      );
+    },
+
+    async createEntry(site, input) {
+      requireLevel("publish");
+      const checkedTime = normalizeFutureSchedule(input.scheduledAt, now());
+
+      if (!checkedTime.ok) throw new GalleyError("invalid", checkedTime.message);
+      const entry = parseEntryKey(input.entry);
+
+      if (entry === null) throw nothingSelected();
+      await ready(site);
+      const model = await site.model();
+
+      // A pull request has no time of its own to go live: it goes live when someone merges it.
+      if (model.publish.mode === "pull-request") throw needsDirectPublish();
+      const post = await inSharedLanguage(() => pendingPost(site, entry));
+
+      guardVersionPaths(post.paths, model.writable);
+      const author = await versionAuthor(site, options.settings);
+      const caller = currentCaller();
+      const id = `sched-${randomUUID().slice(0, 8)}`;
+
+      return releasesOf(site).seal(post.paths, (sealed) =>
+        change(site.id, id, (_, all) => {
+          const [file, ...media] = sealed;
+
+          if (idOf(sealed) !== input.expect) throw changedSince();
+          if (!file || file.sealed === file.base) throw nothingSelected();
+          const release: ScheduledRelease = {
+            id,
+            siteId: site.id,
+            createdAt: now().toISOString(),
+            scheduledAt: checkedTime.iso,
+            ...(input.timezone?.trim() ? { timezone: input.timezone.trim() } : {}),
+            message: input.message?.trim() || publishMessage(post.title),
+            author,
+            ...(caller?.accountId ? { createdByAccountId: caller.accountId } : {}),
+            deployAfterPublish: input.deployAfterPublish ?? Boolean(model.deploy?.autoDeploy ?? model.deploy),
+            state: "scheduled",
+            files: [snapshotOf(file, post.summary)],
+            entry: { path: entry, version: input.expect, media: media.flatMap((item) => (item.bytes ? [{ path: item.path, sha256: sha256Of(item.bytes) }] : [])) },
           };
           const refusal = holdRefusal(release, all, claimStands);
 
