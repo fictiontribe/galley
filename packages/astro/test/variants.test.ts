@@ -6,7 +6,8 @@
 // carry their own CSS, and keep a forms script outside what a host swaps
 // when the section's data names a form or the loop passes `forms`.
 // The same pages built with every version taken out, and the loop rendering
-// each component itself, are the pages above without their templates.
+// each component itself, are the pages above without their templates, and
+// load the forms code as one module.
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -100,6 +101,9 @@ function afterVersions(page: Element, key: string): Element | undefined {
 }
 const FORMS_SCRIPT = /^<script type="module" src="[^"]*FormsScript[^"]*"><\/script>/;
 
+/** A page with the content hash taken out of each component script's file name: a site without versions builds <Form>'s script into a file of its own. */
+const unhashed = (html: string) => html.replace(/(_astro\/[\w.-]+?_lang)\.[\w-]+\.js/g, "$1.js");
+
 /** The page with each section's versions taken out, nested templates and all, and the forms script a section's versions bring. */
 function withoutVersions(html: string): string {
   let out = html;
@@ -133,7 +137,8 @@ beforeAll(() => {
   log = build("dist");
   build("dist-again");
   // The same pages with every version taken out, and each loop rendering
-  // the section's component itself, as a site without <Variants> does.
+  // the section's component itself, as a site without <Variants> does: it
+  // never imports <Variants> either.
   const withoutKeys = (sections: Array<Record<string, any>>) => {
     for (const section of sections) {
       delete section._variants;
@@ -151,9 +156,10 @@ beforeAll(() => {
   for (const name of ["Sections.astro", "Group.astro"]) {
     const path = join(root, "src/components", name);
     const loop = readFileSync(path, "utf8");
-    const plain = loop.replace('return <Variants section={section} component={Component} forms={section.type === "signup"} block={block} />;', "return <Component {...section} block={block} />;");
+    const IMPORT = 'import { Variants } from "../galley/components/variants.js";\n';
+    const plain = loop.replace('return <Variants section={section} component={Component} forms={section.type === "signup"} block={block} />;', "return <Component {...section} block={block} />;").replace(IMPORT, "");
 
-    if (plain === loop) throw new Error(`${name} has no <Variants> loop to take out`);
+    if (/<Variants |\{ Variants \}/.test(plain)) throw new Error(`${name} still has a <Variants> import or loop to take out`);
     writeFileSync(path, plain);
   }
   build("dist-plain");
@@ -348,7 +354,17 @@ describe("a section's other versions in a real build", () => {
   });
 
   it("builds the same pages without versions as the pages with versions, less their templates, and writes no _galley folder", () => {
-    for (const file of ["index.html", "forms/index.html", "plain/index.html", "version-form/index.html", "nested/index.html", "string/index.html", "drawn-form/index.html", "unused-form/index.html", "default-form/index.html"]) expect(withoutVersions(read("dist", file)), file).toBe(read("dist-plain", file));
+    for (const file of ["index.html", "forms/index.html", "plain/index.html", "version-form/index.html", "nested/index.html", "string/index.html", "drawn-form/index.html", "unused-form/index.html", "default-form/index.html"]) expect(unhashed(withoutVersions(read("dist", file))), file).toBe(unhashed(read("dist-plain", file)));
     expect(existsSync(join(root, "dist-plain/_galley"))).toBe(false);
+  });
+
+  it("builds the forms code as one module on a site that renders forms and never imports <Variants>", () => {
+    const page = parseHtml(read("dist-plain", "forms/index.html"));
+    const scripts = findAll(page, (el) => el.name === "script" && el.attrs.src !== undefined);
+
+    expect(scripts).toHaveLength(1);
+    // The forms code is in the file the page asks for, not in a chunk that file imports.
+    expect(read("dist-plain", scripts[0]!.attrs.src!.replace(/^\/site\//, ""))).toContain("data-galley-ready");
+    expect(readdirSync(join(root, "dist-plain/_astro")).filter((file) => file.includes("FormsScript"))).toEqual([]);
   });
 });

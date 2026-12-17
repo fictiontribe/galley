@@ -42,6 +42,7 @@ const FILES = [
   "components/LocaleHead.astro",
   "components/Variants.astro",
   "components/index.js",
+  "components/variants.js",
   "i18n/index.js",
   "schedules/index.js",
   "forms/forms.css",

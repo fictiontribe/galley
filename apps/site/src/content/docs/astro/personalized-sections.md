@@ -9,7 +9,7 @@ This page is for developers. A section can carry up to five other versions, each
 
 ## Set up a site
 
-Three changes, all in the site's own files. The examples use the vendored kit in `src/galley/`. With the package, import from `@galleycms/astro/schema` and `@galleycms/astro/components`.
+Three changes, all in the site's own files. The examples use the vendored kit in `src/galley/`. With the package, import from `@galleycms/astro/schema` and `@galleycms/astro/variants`.
 
 **1. Read the versions in the content schema.** Wrap the item of the sections list in `personalized`:
 
@@ -27,7 +27,7 @@ sections: z.array(personalized(section)).default([]),
 
 ```astro
 ---
-import { Variants } from "../galley/components/index.js";
+import { Variants } from "../galley/components/variants.js";
 ---
 
 {sections.map((section, index) => {

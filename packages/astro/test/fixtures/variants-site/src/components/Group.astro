@@ -5,7 +5,7 @@ import Section from "./Section.astro";
 import Hero from "./Hero.astro";
 import Box from "./Box.astro";
 import FormSection from "./FormSection.astro";
-import { Variants } from "../galley/components/index.js";
+import { Variants } from "../galley/components/variants.js";
 
 const components: Record<string, (props: any) => any> = { hero: Hero, box: Box, form: FormSection };
 const { heading, sections = [], block: group } = Astro.props as { heading: string; sections?: Array<Record<string, any>>; block?: { key: string } };

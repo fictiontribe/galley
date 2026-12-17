@@ -105,7 +105,8 @@ integration (tested on the starter in `test/astro.test.ts`).
 | | |
 | --- | --- |
 | `@galleycms/astro` | the integration, `galley(options)` |
-| `@galleycms/astro/components` | `Form`, `Scripts`, `ConsentBanner`, `Variants` |
+| `@galleycms/astro/components` | `Form`, `Scripts`, `ConsentBanner` |
+| `@galleycms/astro/variants` | `Variants`, in a module of its own so a site without versions builds the forms code as one module |
 | `@galleycms/astro/schema` | `formSchema`, `scriptsSchema`, `personalized`, `personalizable` (zod, from `astro/zod`) |
 | `@galleycms/astro/catalog` | `scriptIntegrations`, `formProviders`, `aiCrawlers` (each AI crawler's token, what it is for — training, search, fetching for a person — and what blocking it does) — JSON-able, for an app to list |
 | `@galleycms/astro/client` | `registerFormProvider(id, submitter)`, `initForms()` |

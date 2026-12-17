@@ -39,6 +39,7 @@ export interface LanguageSelectorProps {
   root?: string;
 }
 
+/** The props of <Variants>, from `@galleycms/astro/variants`. */
 export interface VariantsProps {
   /** The section as the loop has it, with `_key` and `_variants`. */
   section: Record<string, unknown>;
@@ -59,4 +60,3 @@ export declare const Scripts: AstroComponent<{ placement?: "head" | "body-start"
 export declare const ConsentBanner: AstroComponent<Record<string, never>>;
 export declare const LanguageSelector: AstroComponent<LanguageSelectorProps>;
 export declare const LocaleHead: AstroComponent<LocaleHeadProps>;
-export declare const Variants: AstroComponent<VariantsProps>;

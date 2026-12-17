@@ -7,7 +7,7 @@ import FormSection from "./FormSection.astro";
 import Group from "./Group.astro";
 import SignUp from "./SignUp.astro";
 import SlotForm from "./SlotForm.astro";
-import { Variants } from "../galley/components/index.js";
+import { Variants } from "../galley/components/variants.js";
 
 const components: Record<string, (props: any) => any> = { hero: Hero, box: Box, form: FormSection, newsletter: FormSection, signup: SignUp, slotform: SlotForm, group: Group };
 const { sections } = Astro.props as { sections: Array<Record<string, any>> };

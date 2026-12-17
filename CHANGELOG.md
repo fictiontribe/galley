@@ -26,13 +26,15 @@ entry says how.
   is now unique on the whole page, not just in its list, and the form shows
   a problem with a whole section on its card.
 - The site kit renders the other versions of a section. A site renders each
-  section through `<Variants>` in its loop, which renders the section and
-  builds each version with the section's own component, inside an inert
-  template next to it. A browser shows only the section. The build writes
-  `_galley/variants.json`, which lists the pages and sections that have
-  versions and their audiences, so a host can choose between them. In the content schema, `personalized()` reads
-  a section's `_key` and `_variants` and parses each version with the
-  section's own schema, and `personalizable` only accepts them. The guide is
+  section through `<Variants>` (from `@galleycms/astro/variants`, or
+  `src/galley/components/variants.js` in a vendored kit) in its loop, which
+  renders the section and builds each version with the section's own
+  component, inside an inert template next to it. A browser shows only the
+  section. The build writes `_galley/variants.json`, which lists the pages
+  and sections that have versions and their audiences, so a host can choose
+  between them. In the content schema, `personalized()` reads a section's
+  `_key` and `_variants` and parses each version with the section's own
+  schema, and `personalizable` only accepts them. The guide is
   "Personalized sections" in the docs.
 
 ### Changed

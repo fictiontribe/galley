@@ -106,7 +106,7 @@ function rendersVersions(files) {
 
   edit("src/content.config.ts", 'import { formSchema } from "./galley/schema.js";', 'import { formSchema, personalized } from "./galley/schema.js";');
   edit("src/content.config.ts", "sections: z.array(z.union([section, unknownSection])).default([]),", "sections: z.array(personalized(z.union([section, unknownSection]))).default([]),");
-  edit("src/components/Sections.astro", 'import { plain } from "../lib/site";', 'import { plain } from "../lib/site";\nimport { Variants } from "../galley/components/index.js";');
+  edit("src/components/Sections.astro", 'import { plain } from "../lib/site";', 'import { plain } from "../lib/site";\nimport { Variants } from "../galley/components/variants.js";');
   edit("src/components/Sections.astro", "const block = { key: `${field}.${index}`, type: section.type };", "const block = { key: `${field}.${index}`, type: section.type, section: section._key as string | undefined };");
   edit(
     "src/components/Sections.astro",
