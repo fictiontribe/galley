@@ -126,6 +126,10 @@ entry says how.
 - **Try again after a failed deploy always deploys.** On a site that deploys
   itself after each publish, or that no longer has a host, it said Published
   without deploying. Now it deploys, or says why it can't.
+- **A slow save no longer loses a change to scheduled releases.** A save that
+  took more than 10 seconds could lose its lock to another save, and one of
+  the two changes was lost. A save now keeps its lock while it works. One
+  that loses it anyway saves nothing and says to try again.
 
 ## 0.5.3 — 2026-12-16
 
