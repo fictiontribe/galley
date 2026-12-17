@@ -124,6 +124,24 @@ async function measure(absolute: string, size: number): Promise<{ width?: number
   return attempt(await readHead(absolute, size)) ?? {};
 }
 
+/**
+ * The addresses a repository file is served at, one under each media root it
+ * sits in, as written: not encoded, so decode a reference before comparing.
+ * None when it sits in no root.
+ */
+export function publicUrlsOf(media: MediaConfig, path: string): string[] {
+  const file = normalizeRepoPath(path);
+  const urls = new Set<string>();
+
+  for (const root of rootsOf(media)) {
+    const dir = normalizeRepoPath(root.dir);
+    const rest = dir === "" ? file : file.startsWith(`${dir}/`) ? file.slice(dir.length + 1) : "";
+
+    if (rest !== "") urls.add(`${root.publicPath.endsWith("/") ? root.publicPath.slice(0, -1) : root.publicPath}/${rest}`);
+  }
+  return [...urls];
+}
+
 function rootsOf(media: MediaConfig): Array<{ dir: string; publicPath: string }> {
   const roots = [...media.roots];
 
