@@ -12722,6 +12722,13 @@
       "src/redirects/parse.ts"
     ]
   },
+  "osa5gbaj": {
+    "message": "Stopped. Nothing was added to Proof.",
+    "description": "Languages, translating pages after it was stopped before any page finished. Proof is a product term (where changes wait to be published).",
+    "files": [
+      "src/i18n/translate.ts"
+    ]
+  },
   "oszeoarm": {
     "message": "The starting picture couldn't be found in the site's media.",
     "files": [
@@ -18896,6 +18903,13 @@
     "description": "The note under the answer “2 GB (e2-small)”.",
     "files": [
       "src/hosting/gcp.ts"
+    ]
+  },
+  "ws7ekzhp": {
+    "message": "{total, plural, other {0 of # translated. Nothing was added to Proof.}}",
+    "description": "Languages, translating pages when none of the requested pages succeeded. {total} is how many pages were asked for. Proof is a product term (where changes wait to be published).",
+    "files": [
+      "src/i18n/translate.ts"
     ]
   },
   "wtl1uxmo": {

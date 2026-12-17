@@ -40,6 +40,7 @@ import { modelForEditor } from "../content/schema/editor";
 import type { ContentIndex, ValidationContext } from "../content/index";
 import { GalleyError, saidOf } from "../errors";
 import type {
+  AgentMode,
   CatchUpResult,
   ChangeOrigin,
   ChangeSet,
@@ -103,7 +104,7 @@ import { shapesModel } from "./model-files";
 import { resolvePublishConfig, type PublishFacts } from "./publish-config";
 import { createKeyedLock, folderName, prettifyName } from "./util";
 import { isStoreAddress, type SiteMediaRouter } from "../media-storage/router";
-import { guardVersionPaths, mayBeShown } from "../workspace/policy";
+import { guardVersionPaths, mayBeShown, writeRefusal } from "../workspace/policy";
 import { english, say, type Said } from "../messages/said";
 import { inSharedLanguage, speak } from "../messages/language";
 
@@ -309,6 +310,89 @@ function rawRefusal(value: string, format: Entry["format"]): string | null {
     return "The fields at the top of the page start but never end (the closing --- line is missing). Nothing was changed.";
   }
   return null;
+}
+
+export const CHECK_ENTRY_WRITE: unique symbol = Symbol("site check entry write");
+
+export interface EntryWriteCheck {
+  create(input: CreateEntryInput, options?: { origin?: ChangeOrigin; mode?: AgentMode; checkExists?: boolean }): Promise<void>;
+  update(path: string, options?: { origin?: ChangeOrigin; mode?: AgentMode }): Promise<void>;
+}
+
+export function resolveCreateEntryTarget(
+  model: SiteModel,
+  collectionId: string | undefined,
+  rawSlug: string
+): { collection: Collection; slug: string; path: string } {
+  const collection = model.collections.find((candidate) => candidate.id === collectionId);
+
+  if (!collection) throw new GalleyError("not-found", say({ id: "a8g84toj", defaultMessage: "That collection doesn't exist on this site." }), String(collectionId));
+  if (collection.kind === "data" || !collection.create) {
+    throw new GalleyError("forbidden", say({ id: "zpy7m49v", defaultMessage: "New items can't be added to {label} from here." }, { label: collection.label }), collection.id);
+  }
+  const slug = normalizeSlug(String(rawSlug ?? ""));
+  const path = pathForSlug(collection, slug);
+
+  // A slug the collection's pattern doesn't cover (a nested slug in a flat
+  // folder) would write a file the site never shows.
+  if (collectionForPath(model, path)?.id !== collection.id) {
+    throw new GalleyError("invalid", say({ id: "lcckr4ir", defaultMessage: "That address can't be used for a {singular}. Use plain words without slashes." }, { singular: collection.singular }), path);
+  }
+  return { collection, slug, path };
+}
+
+function entryTakenError(collection: Collection, path: string): GalleyError {
+  return new GalleyError("conflict", say({ id: "kcshl19h", defaultMessage: "A {singular} with that address already exists. Choose a different name." }, { singular: collection.singular }), path);
+}
+
+/** Runs `createEntry`'s writeability checks without writing to disk. */
+export async function assertCanCreateEntry(
+  site: SiteService,
+  model: SiteModel,
+  input: CreateEntryInput,
+  options: { origin?: ChangeOrigin; mode?: AgentMode; checkExists?: boolean } = {}
+): Promise<void> {
+  const checker = (site as unknown as { [CHECK_ENTRY_WRITE]?: EntryWriteCheck })[CHECK_ENTRY_WRITE];
+
+  if (checker) {
+    await checker.create(input, options);
+    return;
+  }
+  const { collection, path } = resolveCreateEntryTarget(model, input?.collection, String(input?.slug ?? ""));
+  const write = { origin: options.origin ?? "user", ...(options.mode ? { mode: options.mode } : {}) };
+  const codeRefusal = contentWriteRefusal(path, model, write);
+
+  if (codeRefusal) throw new GalleyError("forbidden", codeRefusal, path);
+  if (options.checkExists) {
+    const exists = await site.readFile(path).then(() => true, () => false);
+
+    if (exists) throw entryTakenError(collection, path);
+  }
+  const writableRefusal = writeRefusal(path, model.writable, "content");
+
+  if (writableRefusal) throw new GalleyError("forbidden", writableRefusal, path);
+}
+
+/** Runs `updateEntry`'s writeability checks without writing to disk. */
+export async function assertCanUpdateEntry(
+  site: SiteService,
+  model: SiteModel,
+  path: string,
+  options: { origin?: ChangeOrigin; mode?: AgentMode } = {}
+): Promise<void> {
+  const checker = (site as unknown as { [CHECK_ENTRY_WRITE]?: EntryWriteCheck })[CHECK_ENTRY_WRITE];
+
+  if (checker) {
+    await checker.update(path, options);
+    return;
+  }
+  const write = { origin: options.origin ?? "user", ...(options.mode ? { mode: options.mode } : {}) };
+  const codeRefusal = contentWriteRefusal(path, model, write);
+
+  if (codeRefusal) throw new GalleyError("forbidden", codeRefusal, path);
+  const writableRefusal = writeRefusal(path, model.writable, "content");
+
+  if (writableRefusal) throw new GalleyError("forbidden", writableRefusal, path);
 }
 
 export async function openSiteService(rootInput: string, deps: SiteDeps): Promise<OpenSite> {
@@ -1039,6 +1123,45 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
     await settled();
   }
 
+  async function prepareCreateEntry(
+    input: CreateEntryInput,
+    options: { origin?: ChangeOrigin; mode?: AgentMode; checkExists?: boolean; checkWritable?: boolean } = {}
+  ): Promise<{ collection: Collection; path: string; text: string; taken: GalleyError }> {
+    if (options.mode === "build") requireBuildMode();
+    const { collection, path } = resolveCreateEntryTarget(model, input?.collection, String(input?.slug ?? ""));
+    const text = input.template !== undefined ? await fromTemplate(collection, path, input) : serializeEntry(collection, unrepeated(input.data ?? {}), input.body);
+    const codeRefusal = heldWriteRefusal({ path, collection, before: null, after: text, write: { origin: options.origin ?? "user", ...(options.mode ? { mode: options.mode } : {}) } });
+
+    if (codeRefusal) throw new GalleyError("forbidden", codeRefusal, path);
+    const taken = entryTakenError(collection, path);
+
+    if (options.checkExists && (await workspace.exists(path))) throw taken;
+    if (options.checkWritable) {
+      const writable = workspace.canWrite(path, "content");
+
+      if (!writable.ok) throw new GalleyError("forbidden", writable.reason, path);
+    }
+    return { collection, path, text, taken };
+  }
+
+  async function checkUpdateEntry(path: string, options: { origin?: ChangeOrigin; mode?: AgentMode } = {}): Promise<void> {
+    if (options.mode === "build") requireBuildMode();
+    const target = requireCollection(path);
+    const raw = await readEntryText(target.path);
+    const reason = heldWriteRefusal({
+      path: target.path,
+      collection: target.collection,
+      before: raw,
+      after: raw,
+      write: { origin: options.origin ?? "user", ...(options.mode ? { mode: options.mode } : {}) },
+    });
+
+    if (reason) throw new GalleyError("forbidden", reason, target.path);
+    const writable = workspace.canWrite(target.path, "content");
+
+    if (!writable.ok) throw new GalleyError("forbidden", writable.reason, target.path);
+  }
+
   const service: OpenSite = {
     id: deps.id,
     root,
@@ -1226,26 +1349,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
     },
 
     async createEntry(input, options = {}) {
-      if (options.mode === "build") requireBuildMode();
-      const collection = model.collections.find((candidate) => candidate.id === input?.collection);
-
-      if (!collection) throw new GalleyError("not-found", say({ id: "a8g84toj", defaultMessage: "That collection doesn't exist on this site." }), String(input?.collection));
-      if (collection.kind === "data" || !collection.create) {
-        throw new GalleyError("forbidden", say({ id: "zpy7m49v", defaultMessage: "New items can't be added to {label} from here." }, { label: collection.label }), collection.id);
-      }
-      const slug = normalizeSlug(String(input.slug ?? ""));
-      const path = pathForSlug(collection, slug);
-
-      // A slug the collection's pattern doesn't cover (a nested slug in a flat
-      // folder) would write a file the site never shows.
-      if (collectionForPath(model, path)?.id !== collection.id) {
-        throw new GalleyError("invalid", say({ id: "lcckr4ir", defaultMessage: "That address can't be used for a {singular}. Use plain words without slashes." }, { singular: collection.singular }), path);
-      }
-      const text = input.template !== undefined ? await fromTemplate(collection, path, input) : serializeEntry(collection, unrepeated(input.data ?? {}), input.body);
-      const codeRefusal = heldWriteRefusal({ path, collection, before: null, after: text, write: { origin: options.origin ?? "user", ...(options.mode ? { mode: options.mode } : {}) } });
-
-      if (codeRefusal) throw new GalleyError("forbidden", codeRefusal, path);
-      const taken = new GalleyError("conflict", say({ id: "kcshl19h", defaultMessage: "A {singular} with that address already exists. Choose a different name." }, { singular: collection.singular }), path);
+      const { path, text, taken } = await prepareCreateEntry(input, options);
 
       return pathLock(path, async () => {
         if (await workspace.exists(path)) throw taken;
@@ -1779,9 +1883,17 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
     return model;
   }
 
+  const entryWriteCheck: EntryWriteCheck = {
+    async create(input, options = {}) {
+      await prepareCreateEntry(input, { ...options, checkWritable: true });
+    },
+    update: checkUpdateEntry,
+  };
+
   // Configurable and writable: the wrappers sites are handed out in (plugin hooks, a plugin's scoped site) are proxies, which may only bind it then.
   Object.defineProperty(service, RECORD_SETTINGS, { value: record, enumerable: false, configurable: true, writable: true });
   Object.defineProperty(service, RELEASES, { value: createReleases(workspace, git(root)), enumerable: false, configurable: true, writable: true });
+  Object.defineProperty(service, CHECK_ENTRY_WRITE, { value: entryWriteCheck, enumerable: false, configurable: true, writable: true });
 
   // Publishing and the rest of SITE_METHOD_ACCESS: checked here, once, for every caller of the site.
   for (const method of Object.keys(SITE_METHOD_ACCESS) as GuardedSiteMethod[]) {
