@@ -1,0 +1,39 @@
+/* A post's own Publish and Schedule… dialog. */
+.publish-post {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.publish-post__scope,
+.publish-post__now {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.publish-post__scope p {
+  margin: 0;
+}
+
+.publish-post__when {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.publish-post__when > :nth-child(3),
+.publish-post__when > .publish-post__warning {
+  grid-column: 1 / -1;
+}
+
+.publish-post__warning {
+  margin: 0;
+  color: var(--warning-ink);
+  font-size: var(--text-sm);
+}
+
+.publish-post__problem {
+  margin: 0;
+  color: var(--danger-ink);
+  font-size: var(--text-sm);
+}

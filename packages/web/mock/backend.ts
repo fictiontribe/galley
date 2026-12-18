@@ -22,11 +22,13 @@ import type {
   UsageTotals,
 } from "@galley/core/types";
 import type { ChangeSet as MockChangeSet } from "@galley/core/types";
+import type { EntryKey } from "@galley/core/workflow/types";
 import { DEFAULT_BRAND, VERSION } from "@galley/core/brand";
 import { runTurn, seedThread, undoTurn } from "./chat.ts";
 import { HOME, SITES_DIR, createSites, newSiteFrom, starterDescription } from "./fixtures.ts";
 import { startPreviewServers, type PreviewServers } from "./preview.ts";
 import { MockError, MockSite, imageSize } from "./site.ts";
+import { splitPending } from "./split.ts";
 import { inboxHandlers } from "./inbox.ts";
 import { siteKitHandlers } from "./sitekit.ts";
 import { createMockDeploy } from "./deploy.ts";
@@ -361,6 +363,17 @@ function introspectForm(provider: string, settings: { [key: string]: unknown }):
 }
 const num = (value: string | undefined) => (value === undefined || value === "" ? undefined : Number(value));
 
+/** A version's id from its files: 64 hex digits, as the engine's are, though not its SHA-256 (the demo has no hashing). */
+function versionOf(text: string): string {
+  let out = "";
+  for (let round = 0; out.length < 64; round++) {
+    let hash = 2166136261 ^ round;
+    for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 16777619);
+    out += (hash >>> 0).toString(16).padStart(8, "0");
+  }
+  return out;
+}
+
 /** The settings file's version, made as a file's is when it is read here (null: the site has no settings file). */
 function settingsVersion(site: { read(path: string): Buffer | null }): string | null {
   const bytes = site.read("galley.config.json");
@@ -399,6 +412,85 @@ export function createHandlers(mock: MockBackend): Handlers {
   };
   /** What a change set lists now, held paths left out. */
   const pendingOf = (siteId: string) => withHeld(siteId, mock.site(siteId).changes());
+  /** Pending work split by post, as the engine splits it. */
+  const splitOf = (siteId: string) => {
+    const site = mock.site(siteId);
+
+    return splitPending(site, withUploads(siteId, pendingOf(siteId)));
+  };
+  /** As the engine's Proof publishes: the files named, or every pending file that isn't a post's. */
+  const proofPathsOf = async (siteId: string, paths?: string[], action: "publish" | "schedule" = "publish") => {
+    const split = await splitOf(siteId);
+    const ownPage = action === "publish" ? "Posts publish from their own page." : "Posts are scheduled from their own page.";
+
+    if (paths?.some((path) => split.posts.has(path as EntryKey))) throw new MockError("invalid", ownPage);
+    if (paths && paths.length > 0) return paths;
+    if (split.site.files.length === 0) throw new MockError("conflict", `Nothing but posts is waiting. ${ownPage}`);
+    return split.site.files.map((file) => file.path);
+  };
+  /** A waiting post's version: its file and the new media its text uses, named by their bytes now. */
+  const entryVersionOf = async (siteId: string, entry: string) => {
+    const site = mock.site(siteId);
+    const post = (await splitOf(siteId)).posts.get(entry as EntryKey);
+    if (!post) throw new MockError("conflict", "Nothing in this post is waiting to be published.");
+    if (post.file.kind === "held") throw new MockError("conflict", "This post is scheduled already. Publish it from its release, or unschedule it first.");
+    const files = [entry, ...post.uses.map((file) => file.path)];
+    let title = entry;
+    try {
+      title = site.readEntry(entry).title;
+    } catch {
+      title = post.file.change.title ?? entry;
+    }
+    return { entry, title, files, version: versionOf(files.map((path) => `${path}\n${site.read(path)?.toString("base64") ?? "-"}`).join("\n")) };
+  };
+  /** The new entry a post's author field names, as the mock reads a link: a slug in another collection, not yet live. */
+  const linkedNotLiveOf = (siteId: string, entry: string): Array<{ entry: string; title: string; label: string }> => {
+    const site = mock.site(siteId);
+    const from = site.collectionOf(entry);
+    let slug: unknown;
+    try {
+      slug = site.readEntry(entry).data.author;
+    } catch {
+      return [];
+    }
+    if (!from || typeof slug !== "string" || !/^[a-z0-9-]+$/.test(slug)) return [];
+    for (const other of site.model().collections) {
+      if (other.id === from.id || other.kind !== "entries") continue;
+      const path = `${other.path.replace(/\/$/, "")}/${slug}.md`;
+      if (site.read(path) === null || site.read(path, "base") !== null) continue;
+      return [{ entry: path, title: site.summary(path).title, label: other.label }];
+    }
+    return [];
+  };
+  const linkRefusal = (link: { title: string; label: string }) => `It links to “${link.title}” in ${link.label}, which isn't published yet. Publish that first.`;
+  /** What goes live with a post, as the engine's group: each new entry it links to that is waiting, or the first that can't go. */
+  const groupOf = async (siteId: string, entry: string) => {
+    const together: Array<{ entry: string; version: string; title: string; files: string[] }> = [];
+    for (const link of linkedNotLiveOf(siteId, entry)) {
+      try {
+        const version = await entryVersionOf(siteId, link.entry);
+        together.push({ entry: version.entry, version: version.version, title: version.title, files: version.files });
+      } catch {
+        return { together: [], blocked: { entry: link.entry, title: link.title, sentence: linkRefusal(link) } };
+      }
+    }
+    return { together };
+  };
+  /** The post and the posts sent with it, each as the version the person read. Refused as the engine refuses a missing or a stray one. */
+  const groupVersions = async (siteId: string, body: { entry: string; expect: string; together?: Array<{ entry: string; expect: string }> }) => {
+    const linked = linkedNotLiveOf(siteId, body.entry);
+    const sent = body.together ?? [];
+    const missing = linked.find((link) => !sent.some((item) => item.entry === link.entry));
+    if (missing) throw new MockError("invalid", linkRefusal(missing));
+    if (sent.some((item) => !linked.some((link) => link.entry === item.entry))) throw new MockError("invalid", "Only posts this one links to that aren't live yet can go live with it.");
+    const versions = [];
+    for (const item of [{ entry: body.entry, expect: body.expect }, ...sent]) {
+      const version = await entryVersionOf(siteId, item.entry);
+      if (version.version !== item.expect) throw new MockError("conflict", "This post changed while you were looking at it. Look at it again, then publish.");
+      versions.push(version);
+    }
+    return versions;
+  };
   const plugins = createMockPlugins(mock);
   const siteBrand = createMockBrand(mock);
   const wordpress = createMockImport(mock);
@@ -415,15 +507,42 @@ export function createHandlers(mock: MockBackend): Handlers {
     ...visibility.handlers,
     ...i18n.handlers,
     ...schedules.handlers,
-    // Nothing in the app calls these yet: the demo says publishing one post isn't here.
-    "GET /api/sites/:siteId/entries/version": () => {
-      throw new MockError("unconfigured", "Publishing one post isn't in the demo yet.");
+    // As the engine's: posts are scheduled from their own page.
+    "POST /api/sites/:siteId/schedules": async (request) => schedules.handlers["POST /api/sites/:siteId/schedules"]({ ...request, body: { ...request.body, paths: await proofPathsOf(request.params.siteId, request.body.paths, "schedule") } }),
+    // One post at a time, as the engine does it, with only the link an author field makes checked.
+    "GET /api/sites/:siteId/entries/version": async ({ params, query }) => {
+      const version = await entryVersionOf(params.siteId, query.entry ?? "");
+      return { entry: version.entry, version: version.version, title: version.title, files: version.files, ...(await groupOf(params.siteId, version.entry)) };
     },
-    "POST /api/sites/:siteId/entries/publish": () => {
-      throw new MockError("unconfigured", "Publishing one post isn't in the demo yet.");
+    "POST /api/sites/:siteId/entries/publish": async ({ params, body }) => {
+      const site = mock.site(params.siteId);
+      const versions = await groupVersions(site.id, body);
+      await sleep(600);
+      // Each draft field goes off in what goes live and in the working copy, as the engine's does.
+      for (const version of versions) {
+        const draftField = site.collectionOf(version.entry)?.draftField;
+        if (draftField && site.read(version.entry) && site.readEntry(version.entry).data[draftField] === true) site.updateEntry(version.entry, [{ op: "set", path: [draftField], value: false }]);
+      }
+      const paths = [...new Set(versions.flatMap((version) => version.files))];
+      const result = site.publish({ message: body.message?.trim() || `Publish “${versions.map((version) => version.title).join("”, “")}”`, paths }, author());
+      if (!result.ok) return { ok: false, reason: "refused", sentence: result.error ?? "Nothing was published." };
+      mediaStorage.afterPublish(site.id);
+      mock.changed(site.id, result.files, "publish");
+      mock.emit({ type: "site.updated", siteId: site.id });
+      deploy.afterPublish(site.id);
+      return { ok: true, commit: result.commit ?? "", branch: result.branch ?? "main", files: result.files, unchanged: false, index: "set", pushed: result.pushed };
     },
-    "POST /api/sites/:siteId/entries/schedule": () => {
-      throw new MockError("unconfigured", "Publishing one post isn't in the demo yet.");
+    "POST /api/sites/:siteId/entries/schedule": async ({ params, body }) => {
+      const [version, ...together] = await groupVersions(params.siteId, body);
+      const ofRelease = (item: { entry: string; title: string; version: string; files: string[] }) => ({ entry: item.entry, title: item.title, version: item.version, media: item.files.filter((path) => path !== item.entry) });
+      return schedules.scheduleEntry(params.siteId, {
+        ...ofRelease(version!),
+        ...(together.length > 0 ? { together: together.map(ofRelease) } : {}),
+        scheduledAt: body.scheduledAt,
+        message: body.message?.trim() || `Publish “${[version!, ...together].map((item) => item.title).join("”, “")}”`,
+        ...(body.timezone ? { timezone: body.timezone } : {}),
+        ...(body.deployAfterPublish !== undefined ? { deployAfterPublish: body.deployAfterPublish } : {}),
+      });
     },
     ...plugins.handlers,
     ...siteBrand.handlers,
@@ -587,7 +706,7 @@ export function createHandlers(mock: MockBackend): Handlers {
       };
       return mock.site(params.siteId).listEntries(query.collection ?? "", entryQuery);
     },
-    "GET /api/sites/:siteId/entry": ({ params, query }) => mock.site(params.siteId).readEntry(query.path ?? ""),
+    "GET /api/sites/:siteId/entry": ({ params, query }) => mock.site(params.siteId).readEntry(query.path ?? "", { deleted: true }),
     "PATCH /api/sites/:siteId/entry": ({ params, query, body }) => {
       const site = mock.site(params.siteId);
       const path = query.path ?? "";
@@ -709,13 +828,28 @@ export function createHandlers(mock: MockBackend): Handlers {
     },
 
     "GET /api/sites/:siteId/changes": ({ params }) => withUploads(params.siteId, pendingOf(params.siteId)),
+    "GET /api/sites/:siteId/pending": async ({ params }) => {
+      const site = mock.site(params.siteId);
+      const split = await splitOf(site.id);
+      const titleOf = (path: string) => {
+        try {
+          return site.readEntry(path).title;
+        } catch {
+          return path;
+        }
+      };
+      const posts = [...split.posts.values()].map((post) => ({ ...post, title: post.file.kind === "waiting" ? (post.file.change.title ?? post.entry) : titleOf(post.entry) }));
+
+      return { posts, site: split.site };
+    },
     "GET /api/sites/:siteId/diff": ({ params, query }) => {
       const path = query.path ?? "";
       return mock.site(params.siteId).diff(path, (rev) => `/api/sites/${encodeURIComponent(params.siteId)}/raw?path=${encodeURIComponent(path)}${rev ? `&rev=${rev}` : ""}`);
     },
-    "POST /api/sites/:siteId/discard": ({ params, body }) => {
+    "POST /api/sites/:siteId/discard": async ({ params, body }) => {
       const site = mock.site(params.siteId);
-      const paths = body.paths ?? pendingOf(site.id).files.map((f) => f.path);
+      // As on the server: with none named, what Proof lists. A post's work goes only when named.
+      const paths = body.paths ?? (await splitOf(site.id)).site.files.map((f) => f.path);
       site.discard(paths);
       mock.changed(site.id, paths, "discard");
       return withUploads(site.id, pendingOf(site.id));
@@ -723,7 +857,7 @@ export function createHandlers(mock: MockBackend): Handlers {
     "POST /api/sites/:siteId/publish": async ({ params, body }) => {
       const site = mock.site(params.siteId);
       await sleep(900);
-      const result = site.publish(body.paths ? body : { ...body, paths: pendingOf(site.id).files.map((f) => f.path) }, author());
+      const result = site.publish({ ...body, paths: await proofPathsOf(site.id, body.paths) }, author());
       if (result.ok) {
         mediaStorage.afterPublish(site.id);
         mock.changed(site.id, result.files, "publish");
@@ -757,15 +891,19 @@ export function createHandlers(mock: MockBackend): Handlers {
       mock.changed(params.siteId, [], "external");
       return status;
     },
-    "POST /api/sites/:siteId/publish/message": ({ params, body }) => {
+    "POST /api/sites/:siteId/publish/message": async ({ params, body }) => {
       const site = mock.site(params.siteId);
-      const files = site.changes().files.filter((f) => !body.paths || body.paths.includes(f.path));
+      // With no paths named, Proof's publish covers what isn't a post.
+      const paths = body.paths;
+      const files = paths ? site.changes().files.filter((f) => paths.includes(f.path)) : (await splitOf(site.id)).site.files;
       // The engine's note when no assistant writes one: "Update Home page", never the home page's whole title.
       return { message: suggestedNote(files) };
     },
-    "POST /api/sites/:siteId/publish/check": ({ params, body }) => {
+    "POST /api/sites/:siteId/publish/check": async ({ params, body }) => {
       const site = mock.site(params.siteId);
-      const files = site.changes().files.filter((f) => !body.paths || body.paths.includes(f.path));
+      // With no paths named, Proof's publish covers what isn't a post.
+      const paths = body.paths;
+      const files = paths ? site.changes().files.filter((f) => paths.includes(f.path)) : (await splitOf(site.id)).site.files;
       // The first site's own plugin (mock/plugins.ts) has a publish check: a new post shows what its warning looks like.
       const namesThePlugin = [...mock.sites.values()][0]?.id === params.siteId;
       const added = namesThePlugin ? files.filter((f) => f.status === "added" && f.kind === "content") : [];

@@ -1,7 +1,8 @@
 {
   "a08v5y9g": {
-    "message": "Brouillon de page → Relecture",
-    "source": "7ba7183d"
+    "message": "Rédiger une page",
+    "source": "e4b6f1b0",
+    "draft": true
   },
   "a0qwuox5": {
     "message": "Spam",
@@ -1236,8 +1237,9 @@
     "source": "1131eebc"
   },
   "bbsh4yye": {
-    "message": "Brouillon créé pour « {keyword} » : {path}. Vérifiez-le et publiez-le depuis Relecture.",
-    "source": "b5cc8e35"
+    "message": "{path} a été rédigée pour « {keyword} ». Relisez-la, puis publiez-la depuis sa propre page.",
+    "source": "ff283ef6",
+    "draft": true
   },
   "bbx10kxv": {
     "message": "Actifs en même temps",
@@ -2490,8 +2492,9 @@
     "source": "b4dc66dd"
   },
   "cnsl0gmj": {
-    "message": "{count, plural, =1 {Cette page a été modifiée de nouveau après la correction : la correction reste en place. Vérifiez-la dans Relecture.} one {Cette page a été modifiée de nouveau après la correction : la correction reste en place. Vérifiez-la dans Relecture.} other {Ces pages ont été modifiées de nouveau après la correction : la correction reste en place. Vérifiez-les dans Relecture.}}",
-    "source": "0ed41e69"
+    "message": "{count, plural, =1 {Cette page a été modifiée de nouveau après la correction : la correction reste en place. Vérifiez-la avant sa mise en ligne.} one {Cette page a été modifiée de nouveau après la correction : la correction reste en place. Vérifiez-la avant sa mise en ligne.} other {Ces pages ont été modifiées de nouveau après la correction : la correction reste en place. Vérifiez-les avant leur mise en ligne.}}",
+    "source": "7ed9045b",
+    "draft": true
   },
   "cntjnpmw": {
     "message": "Formulaire",
@@ -2702,8 +2705,9 @@
     "source": "60a53d52"
   },
   "cwrcjnu1": {
-    "message": "Ajuster dans Relecture",
-    "source": "5992ee8c"
+    "message": "Ajuster la page",
+    "source": "683dd7f6",
+    "draft": true
   },
   "cx12julx": {
     "message": "Utilisés",
@@ -3816,8 +3820,9 @@
     "source": "2a24b21e"
   },
   "e4ydvlup": {
-    "message": "Section {name} ajoutée {place, select, empty {sur cette page} end {à la fin de la page} top {en haut de la page} other {après « {after} »}}. Elle attend dans Relecture.",
-    "source": "b72718e2"
+    "message": "Section {name} ajoutée {place, select, empty {sur cette page} end {à la fin de la page} top {en haut de la page} other {après « {after} »}}. Elle attend d’être publiée avec la page.",
+    "source": "5cf80363",
+    "draft": true
   },
   "e4yvgxuf": {
     "message": "En ligne",
@@ -5371,7 +5376,7 @@
   },
   "fok4ieg2": {
     "message": "Rédaction…",
-    "source": "bafe3bfa"
+    "source": "e52fe93b"
   },
   "fowfc3zs": {
     "message": "Champ piège caché",
@@ -6523,8 +6528,9 @@
     "source": "48d61c50"
   },
   "gx431h5l": {
-    "message": "En mode conception, l’assistant peut aussi modifier le design du site (mises en page, composants et styles) et lancer le build du site pour vérifier son travail. Chaque modification attend toujours dans Relecture tant {publisher, select, you {que vous n’avez pas publié} other {qu’un rédacteur ou un propriétaire n’a pas publié}}.",
-    "source": "b4c3434c"
+    "message": "En mode conception, l’assistant peut aussi modifier le design du site (mises en page, composants et styles) et lancer le build du site pour vérifier son travail. Rien de ce qu’il modifie n’est mis en ligne tant {publisher, select, you {que vous n’avez pas publié} other {qu’un rédacteur ou un propriétaire n’a pas publié}}.",
+    "source": "b1a21369",
+    "draft": true
   },
   "gx5d56ki": {
     "message": "Ajustement…",
@@ -6747,8 +6753,9 @@
     "source": "efc2fb3f"
   },
   "h4zo7lw5": {
-    "message": "Comparer avec les 3 premiers résultats actuels et préparer des améliorations dans Relecture",
-    "source": "134ac0bd"
+    "message": "Comparer avec les 3 premiers résultats actuels et rédiger des améliorations dans la page, à publier quand vous êtes prêt",
+    "source": "62ed23f3",
+    "draft": true
   },
   "h54aaemx": {
     "message": "Relecture compare vos modifications avec cette adresse.",
@@ -8834,8 +8841,9 @@
     "source": "d2a6a0f5"
   },
   "jerfg5ma": {
-    "message": "{count, plural, one {# d’entre eux n’est pas encore publié : une fois copié, il est public à son adresse et attend dans Relecture.} other {# d’entre eux ne sont pas encore publiés : une fois copiés, ils sont publics à leurs adresses et attendent dans Relecture.}}",
-    "source": "668b372a"
+    "message": "{count, plural, one {# d’entre eux n’est pas encore publié : une fois copié, il est public à son adresse et attend d’être publié.} other {# d’entre eux ne sont pas encore publiés : une fois copiés, ils sont publics à leurs adresses et attendent d’être publiés.}}",
+    "source": "0f3e2347",
+    "draft": true
   },
   "jetddesr": {
     "message": "Ramener les fichiers dans le dépôt ?",
@@ -9248,8 +9256,9 @@
     "source": "658bc32b"
   },
   "jsqi0plt": {
-    "message": "Le coût et les économies dues à la mémoire de traduction sont calculés avant tout envoi. Chaque traduction arrive dans Relecture pour être vérifiée.",
-    "source": "c7e3a566"
+    "message": "Le coût et les économies dues à la mémoire de traduction sont calculés avant tout envoi. Chaque traduction attend que vous la vérifiiez et la publiiez.",
+    "source": "1b92043a",
+    "draft": true
   },
   "jsy6nycp": {
     "message": "Rétablissement…",
@@ -9272,8 +9281,9 @@
     "source": "7e238085"
   },
   "jtqfnjtt": {
-    "message": "L’élément quittera le site dès {publisher, select, you {que vous publierez} other {qu’un rédacteur ou un propriétaire publiera}}. D’ici là, vous pouvez revenir en arrière : la suppression de cet élément ({one}) reste dans Relecture, et vous pouvez l’abandonner.",
-    "source": "f86fdefe"
+    "message": "L’élément quittera le site dès {publisher, select, you {que vous publierez} other {qu’un rédacteur ou un propriétaire publiera}} la suppression. D’ici là, il s’ouvre sur sa propre page ({one}), où la suppression peut aussi être abandonnée.",
+    "source": "d2d61472",
+    "draft": true
   },
   "jtqhecnb": {
     "message": "Paramètres de collecte enregistrés",
@@ -9432,8 +9442,9 @@
     "source": "6bb1de39"
   },
   "k04yrl53": {
-    "message": "Des modifications sont en attente dans Relecture.",
-    "source": "afd078e2"
+    "message": "Des modifications attendent d’être publiées.",
+    "source": "0a6f814e",
+    "draft": true
   },
   "k06dodnf": {
     "message": "Supprimer cette discussion…",
@@ -12567,8 +12578,9 @@
     "source": "ca8f6f42"
   },
   "n8tftmz4": {
-    "message": "Plus rien n’attend dans Relecture : {total, plural, one {# élément} other {# éléments}}, dont {published, plural, one {# publié} other {# publiés}} et {discarded, plural, one {# abandonné} other {# abandonnés}}.",
-    "source": "359bfec6"
+    "message": "Plus rien n’attend d’être publié : {total, plural, one {# élément} other {# éléments}}, dont {published, plural, one {# publié} other {# publiés}} et {discarded, plural, one {# abandonné} other {# abandonnés}}.",
+    "source": "ff1f79b5",
+    "draft": true
   },
   "n8to1khu": {
     "message": "Création",
@@ -12679,8 +12691,9 @@
     "source": "2ed50858"
   },
   "ne9dox0v": {
-    "message": "L’élément attend dans Relecture tant {publisher, select, you {que vous n’avez pas publié} other {qu’un rédacteur ou un propriétaire n’a pas publié}}.",
-    "source": "747316d3"
+    "message": "L’élément n’est pas en ligne tant {publisher, select, you {que vous ne l’avez pas publié} other {qu’un rédacteur ou un propriétaire ne l’a pas publié}}.",
+    "source": "370f83a3",
+    "draft": true
   },
   "neb788lr": {
     "message": "Désormais, connectez-vous avec votre e-mail et votre mot de passe.",
@@ -13268,8 +13281,9 @@
     "source": "f56b8d11"
   },
   "o160agol": {
-    "message": "Brouillon de page en attente dans Relecture",
-    "source": "7bd49e85"
+    "message": "Nouvelle page rédigée",
+    "source": "00f81333",
+    "draft": true
   },
   "o1co7qkn": {
     "message": "Générez des images avec FLUX, Gemini, GPT Image ou Recraft et des clips vidéo avec Veo ou Kling, avec une seule clé API OpenRouter.",
@@ -14168,8 +14182,9 @@
     "source": "9709fc3d"
   },
   "p0hdhbvx": {
-    "message": "Comment les moteurs de recherche et les assistants d’IA trouvent, lisent et citent ce site : ce qui est à corriger, et des idées à étudier. Les corrections attendent dans Relecture comme toute autre modification.",
-    "source": "5ac76309"
+    "message": "Comment les moteurs de recherche et les assistants d’IA trouvent, lisent et citent ce site : ce qui est à corriger, et des idées à étudier. Les corrections attendent d’être publiées comme toute autre modification.",
+    "source": "f9f4ea99",
+    "draft": true
   },
   "p0hn6oav": {
     "message": "Là où le site est hébergé sur Internet. Ce qui est en ligne, c’est ce qu’un rédacteur ou un propriétaire a publié.",
@@ -14201,7 +14216,7 @@
   },
   "p14elfi1": {
     "message": "Impossible de rédiger la page",
-    "source": "0500e8da"
+    "source": "e559ccad"
   },
   "p1j5ruhv": {
     "message": "Impossible de charger les services connectés de ce site",
@@ -15833,8 +15848,9 @@
     "source": "47bd2907"
   },
   "qqjk8ze3": {
-    "message": "Le texte est rédigé uniquement à partir de ce que chaque page dit déjà. Tout attend dans Relecture ; rien n’est publié.",
-    "source": "e40a8c93"
+    "message": "Le texte est rédigé uniquement à partir de ce que chaque page dit déjà. Rien n’est publié : chaque modification attend que vous la vérifiiez et la publiiez.",
+    "source": "6535d1e3",
+    "draft": true
   },
   "qqxaxn2k": {
     "message": "Utilisé · {note}",
@@ -16533,8 +16549,9 @@
     "source": "c4fc0197"
   },
   "rg1emi41": {
-    "message": "Créer dans Relecture un brouillon conforme à la structure du site",
-    "source": "165ef17c"
+    "message": "Rédiger une nouvelle page conforme à la structure du site, à relire et à publier depuis sa propre page",
+    "source": "0d8d8be3",
+    "draft": true
   },
   "rgvbaw7b": {
     "message": "Code",
@@ -17085,8 +17102,9 @@
     "source": "117adf01"
   },
   "s2xtvwts": {
-    "message": "Créer un brouillon ({language})",
-    "source": "448d4f19"
+    "message": "Créer la version en {language}",
+    "source": "be90aa0d",
+    "draft": true
   },
   "s3150fgy": {
     "message": "Cette application crée une liste de redirections et une règle, nommées d’après ce site, et ne change rien d’autre chez Cloudflare.",
@@ -17221,8 +17239,9 @@
     "source": "b6e0aef2"
   },
   "s8psqxdf": {
-    "message": "Elles ont été rapatriées en texte brut pour que rien ne soit perdu. L’assistant les reconstruit une à une d’après la structure de l’ancienne mise en page, en reprenant exactement ses textes ; chaque résultat attend dans Relecture à côté de l’original.",
-    "source": "c29c2c51"
+    "message": "Elles ont été rapatriées en texte brut pour que rien ne soit perdu. L’assistant les reconstruit une à une d’après la structure de l’ancienne mise en page, en reprenant exactement ses textes. Chaque résultat attend que vous le compariez à l’original et le publiiez.",
+    "source": "62874a86",
+    "draft": true
   },
   "s91e3xrj": {
     "message": "L’IA est désactivée pour ce site.",
@@ -18611,8 +18630,9 @@
     "source": "1ec2fec4"
   },
   "tlc9p2y5": {
-    "message": "Enregistré. La modification attend dans Relecture.",
-    "source": "d524a75d"
+    "message": "Enregistré. La modification attend d’être publiée.",
+    "source": "47180f8c",
+    "draft": true
   },
   "tlk2mt3x": {
     "message": "Rien à corriger.",
@@ -20469,7 +20489,7 @@
   },
   "vk1bmjww": {
     "message": "Connectez l’assistant dans Paramètres de l’application pour rédiger des pages",
-    "source": "ead07eb9"
+    "source": "6d3ff8ca"
   },
   "vk44z2t0": {
     "message": "Échec",
@@ -20588,8 +20608,9 @@
     "source": "7adcbfed"
   },
   "voazy91s": {
-    "message": "Rien n’attend dans Relecture",
-    "source": "8c407f2c"
+    "message": "Rien n’attend d’être publié",
+    "source": "93fbd8fb",
+    "draft": true
   },
   "voh3rjde": {
     "message": "Exemple et enregistrement",
@@ -20912,8 +20933,9 @@
     "source": "5f3359a0"
   },
   "w0t84m95": {
-    "message": "La discussion disparaît. Les modifications qu’elle a apportées restent où elles sont : dans Relecture, ou publiées.",
-    "source": "f66b52d0"
+    "message": "La discussion disparaît. Les modifications qu’elle a apportées restent où elles sont : en attente de publication, ou publiées.",
+    "source": "8133996a",
+    "draft": true
   },
   "w0tgfb4z": {
     "message": "{name} copie",
@@ -21592,8 +21614,9 @@
     "source": "e0e49270"
   },
   "wrea4kck": {
-    "message": "{count, plural, =1 {La modification est en attente dans Relecture.} one {La modification est en attente dans Relecture.} other {Les modifications sont en attente dans Relecture.}} Rien n’est mis en ligne tant {publisher, select, you {que vous n’avez pas publié} other {qu’un rédacteur ou un propriétaire n’a pas publié}}.",
-    "source": "4a748224"
+    "message": "{count, plural, =1 {La modification attend d’être publiée.} one {La modification attend d’être publiée.} other {Les modifications attendent d’être publiées.}} Rien n’est mis en ligne tant {publisher, select, you {que vous n’avez pas publié} other {qu’un rédacteur ou un propriétaire n’a pas publié}}.",
+    "source": "ab570c47",
+    "draft": true
   },
   "wrfx7qk8": {
     "message": "Langues de la page",
@@ -21616,8 +21639,9 @@
     "source": "df0764e9"
   },
   "wrt0m2ck": {
-    "message": "Rapatriez un site WordPress depuis son adresse en ligne ou un fichier d’exportation XML, directement sous forme de modifications en attente à vérifier dans Relecture.",
-    "source": "66fae1c0"
+    "message": "Rapatriez un site WordPress depuis son adresse en ligne ou un fichier d’exportation XML, directement sous forme de modifications qui attendent que vous les vérifiiez et les publiiez.",
+    "source": "d527591b",
+    "draft": true
   },
   "wrz5qatf": {
     "message": "Impossible de la renvoyer",
@@ -22768,8 +22792,9 @@
     "source": "ff35de86"
   },
   "y3er9n0e": {
-    "message": "{siteNamed, select, yes {Dans {site}, sous forme de modifications en attente que vous vérifiez dans Relecture.} other {Dans ce site, sous forme de modifications en attente que vous vérifiez dans Relecture.}} Rien n’est écrit tant que vous n’avez pas lancé le rapatriement.",
-    "source": "39eabec9"
+    "message": "{siteNamed, select, yes {Dans {site}, sous forme de modifications qui attendent que vous les vérifiiez et les publiiez.} other {Dans ce site, sous forme de modifications qui attendent que vous les vérifiiez et les publiiez.}} Rien n’est écrit tant que vous n’avez pas lancé le rapatriement.",
+    "source": "26e190fe",
+    "draft": true
   },
   "y3fkvs8i": {
     "message": "Réessayer",
@@ -23048,8 +23073,9 @@
     "source": "3a495eb5"
   },
   "ye8v0ia1": {
-    "message": "Tout ce qui a été rapatrié a été abandonné dans Relecture : plus rien n’est en attente. Recommencez pour rapatrier votre site WordPress.",
-    "source": "92b8581c"
+    "message": "Tout ce qui a été rapatrié a été abandonné : plus rien n’est en attente. Recommencez pour rapatrier votre site WordPress.",
+    "source": "457ac038",
+    "draft": true
   },
   "yed77d1w": {
     "message": "L’adresse de cet éditeur, <code>{address}</code>, n’est pas joignable par les navigateurs des visiteurs : les formulaires du site en ligne ne peuvent donc pas envoyer à cette boîte de réception.",
@@ -23072,8 +23098,9 @@
     "source": "8799e335"
   },
   "yeife8j9": {
-    "message": "Ce qui est en ligne, c’est ce que vous avez publié. Les modifications en attente dans Relecture restent ici tant que vous ne les avez pas publiées.",
-    "source": "13918e39"
+    "message": "Ce qui est en ligne, c’est ce que vous avez publié. Les modifications en attente de publication restent ici tant que vous ne les avez pas publiées.",
+    "source": "f3ad8f2f",
+    "draft": true
   },
   "yejg4w2h": {
     "message": "Modifier…",
@@ -23808,8 +23835,9 @@
     "source": "eb9177bb"
   },
   "z8mdh9x7": {
-    "message": "Dites-le simplement. L’assistant lit la page, fait la modification et la place dans Relecture, où vous pouvez la vérifier.",
-    "source": "1cfb6767"
+    "message": "Dites-le simplement. L’assistant lit la page, fait la modification et la laisse en attente : vous la vérifiez, puis la publiez.",
+    "source": "73f50380",
+    "draft": true
   },
   "z8r3cbi6": {
     "message": "Ajoute une intégration de script pour Plausible Analytics, avec un paramètre de domaine obligatoire et un extrait de script différé dans le head de la page.",
@@ -24344,8 +24372,9 @@
     "source": "89853bc6"
   },
   "zrusemg3": {
-    "message": "Chaque page a sa propre discussion avec l’assistant, l’une après l’autre. Chaque résultat arrive dans Relecture pour que vous le vérifiiez.",
-    "source": "c251fb37"
+    "message": "Chaque page a sa propre discussion avec l’assistant, l’une après l’autre. Chaque résultat attend que vous le vérifiiez et le publiiez.",
+    "source": "04d20c14",
+    "draft": true
   },
   "zs1qmqar": {
     "message": "Rétablir le texte principal ?",

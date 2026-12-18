@@ -124,7 +124,11 @@ describe.skipIf(!ready)("smoke: real engine over HTTP", () => {
   });
 
   it("publishes, shows it in history, and leaves no changes", async () => {
-    const { status, body: result } = await api<PublishResult>("POST", `/api/sites/${siteId}/publish`, { message: "Smoke test publish" });
+    // An entry publishes from its own page: the version read, then that version.
+    const { body: version } = await api<{ version: string; files: string[] }>("GET", `/api/sites/${siteId}/entries/version?entry=${encodeURIComponent(entryPath)}`);
+
+    expect(version.files).toEqual([entryPath]);
+    const { status, body: result } = await api<PublishResult>("POST", `/api/sites/${siteId}/entries/publish`, { entry: entryPath, expect: version.version, message: "Smoke test publish" });
 
     expect(status).toBe(200);
     expect(result.ok).toBe(true);

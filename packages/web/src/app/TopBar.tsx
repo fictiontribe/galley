@@ -5,12 +5,14 @@ import { formatList } from "@galley/core/lists";
 import type { FileChange } from "@galley/core/types";
 import { message } from "@/lib/intl";
 import { useNameOf } from "@/lib/names";
-import { useChanges, usePendingCount } from "@/lib/stores/changes";
+import { useChanges, useProofChanges, useProofCount } from "@/lib/stores/changes";
 import { notify } from "@/lib/stores/toasts";
 import { useMay } from "@/lib/may";
 import { Badge, Breadcrumbs, Button, ConfirmDialog, Count, IconButton, keyName } from "@/ui";
 import { AccountMenu } from "@/features/accounts/AccountMenu";
 import { TopBarAdditions } from "@/additions/places";
+import { PostDiscardButton } from "@/features/workflow/PostDiscardButton";
+import { PostPublishButtons } from "@/features/workflow/PostPublishButtons";
 import { useChrome } from "./chrome";
 
 // The publish dialog (and Proof's helpers it brings) loads the first time it's wanted.
@@ -89,6 +91,12 @@ export const NO_PUBLISH_SHORT = message({
   id: "lt3mh738",
   defaultMessage: "An editor or owner publishes.",
 });
+/* i18n: Where a post's Publish button would be on its screen, for a Contributor (who may not
+   publish). Editors and owners are the roles that publish. */
+export const NO_POST_PUBLISH = message({
+  id: "yrc0u1xq",
+  defaultMessage: "Only editors and owners publish posts.",
+});
 
 /**
  * Top bar inside a site: breadcrumbs, status tag, then Proof n · Publish. The
@@ -100,11 +108,15 @@ export function SiteTopBar({ siteId }: { siteId: string }) {
   const intl = useIntl();
   const navigate = useNavigate();
   const onProof = useMatch("/sites/:siteId/proof") !== null;
-  const pending = usePendingCount();
-  const files = useChanges((s) => s.changes?.files) ?? NO_FILES;
+  const pending = useProofCount();
+  const files = useProofChanges()?.files ?? NO_FILES;
   const discard = useChanges((s) => s.discard);
   const { publishOpen, setPublishOpen, discardOpen, setDiscardOpen } = useChrome();
+  const entry = useChrome((s) => s.topBar.entry);
   const mayPublish = useMay()("POST /api/sites/:siteId/publish");
+  const mayPublishPost = useMay()("POST /api/sites/:siteId/entries/publish");
+  // The same as Proof's Discard.
+  const mayDiscard = useMay()("POST /api/sites/:siteId/discard");
 
   const [publishMounted, setPublishMounted] = useState(false);
   useEffect(() => {
@@ -133,7 +145,13 @@ export function SiteTopBar({ siteId }: { siteId: string }) {
           />
         </Button>
       )}
-      {mayPublish ? (
+      {entry ? (
+        // A post's own screen: its Discard changes… and Publish replace the site-wide ones, which are on every other screen.
+        <>
+          {mayDiscard ? <PostDiscardButton siteId={siteId} path={entry.path} /> : null}
+          {mayPublishPost ? <PostPublishButtons siteId={siteId} path={entry.path} url={entry.url} /> : <span className="accounts-no-publish">{intl.formatMessage(NO_POST_PUBLISH)}</span>}
+        </>
+      ) : mayPublish ? (
         <Button
           variant="primary"
           size="sm"
@@ -187,13 +205,14 @@ export function SiteTopBar({ siteId }: { siteId: string }) {
         // i18n: Title of the error in the Discard all dialog when discarding fails.
         errorTitle={intl.formatMessage({ id: "p41o91fa", defaultMessage: "Couldn’t discard" })}
         onConfirm={async () => {
-          await discard();
+          // What Proof lists: a post's work, someone else's perhaps, is discarded from its own page.
+          if (files.length > 0) await discard(files.map((file) => file.path));
           notify({
             tone: "neutral",
             // i18n: Toast title after Discard all.
             title: intl.formatMessage({ id: "yjb9bm2f", defaultMessage: "Changes discarded" }),
-            // i18n: Toast body after Discard all.
-            body: intl.formatMessage({ id: "n68m9b36", defaultMessage: "The site is back to its last published version." }),
+            // i18n: Toast body after Discard all on Proof, which discards what Proof lists. Posts waiting to publish from their own page are left as they are.
+            body: intl.formatMessage({ id: "i5r1wjri", defaultMessage: "Those changes are back to their last published version." }),
           });
         }}
       />

@@ -109,8 +109,8 @@ export async function planWrite(site: SiteService, kind: WriteKind, deps: Pick<W
     requests: Math.min(items.length, WRITE_MAX_BATCH),
     model: await deps.model(),
     connected: client !== null,
-    // i18n: Search & AI, in the dialog before the assistant writes for several pages. Proof is a product term (where changes wait to be published).
-    note: speak(say({ id: "lbkfgzvu", defaultMessage: "One request per page. The assistant uses only what the page already says; anything it can't write from the page is left as it is and the reason is listed. Everything lands in Proof for review; nothing is published." })),
+    // i18n: Search & AI, in the dialog before the assistant writes for several pages.
+    note: speak(say({ id: "lbkfgzvu", defaultMessage: "One request per page. The assistant uses only what the page already says; anything it can't write from the page is left as it is and the reason is listed. Nothing is published: every change waits for you to review and publish it." })),
   };
 }
 
@@ -394,8 +394,8 @@ export function createWriteBatches(deps: WriterDeps): WriteBatches {
         const written = items.filter((item) => item.state === "written").length;
 
         const detail = controller.signal.aborted
-          ? /* i18n: Search & AI, the assistant's writing batch after it was stopped. {count} is how many pages it wrote. Proof is a product term (where changes wait to be published). */ say({ id: "yxv8xfu4", defaultMessage: "{count, plural, other {Stopped. # written; they're in Proof.}}" }, { count: written })
-          : /* i18n: Search & AI, the assistant's writing batch when it is done. {count} is how many pages it wrote, {total} how many it tried. Proof is a product term (where changes wait to be published). */ say({ id: "efl67yst", defaultMessage: "{total, plural, other {{count} of # written. They're waiting in Proof.}}" }, { count: written, total: items.length });
+          ? /* i18n: Search & AI, the assistant's writing batch after it was stopped. {count} is how many pages it wrote. */ say({ id: "yxv8xfu4", defaultMessage: "{count, plural, other {Stopped. # written; they're waiting to be published.}}" }, { count: written })
+          : /* i18n: Search & AI, the assistant's writing batch when it is done. {count} is how many pages it wrote, {total} how many it tried. */ say({ id: "efl67yst", defaultMessage: "{total, plural, other {{count} of # written. They're waiting to be published.}}" }, { count: written, total: items.length });
 
         job.finish(controller.signal.aborted ? "error" : "done", { progress: 1, siteId: site.id, detail: speak(detail) });
         status.job = { ...job.snapshot(), siteId: site.id };

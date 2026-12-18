@@ -2,7 +2,7 @@
  * The MCP server driven through the SDK's own client (in-memory transport)
  * against a real, git-initialised copy of the starter site.
  */
-import { readFileSync, symlinkSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, rmSync, symlinkSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { toolByName, type ToolContext } from "@galley/core/ai";
@@ -36,7 +36,7 @@ describe("which tools a connection offers", () => {
     const list = await names(engine);
 
     expect(list).toEqual(
-      expect.arrayContaining(["get_site", "list_entries", "read_entry", "search_content", "find_text", "update_entry", "create_entry", "delete_entry", "list_media", "add_media", "validate", "get_changes", "get_diff", "discard_changes", "publish", "get_history", "undo_publish", "start_preview", "stop_preview"])
+      expect.arrayContaining(["get_site", "list_entries", "read_entry", "search_content", "find_text", "update_entry", "create_entry", "delete_entry", "list_media", "add_media", "validate", "get_changes", "get_diff", "discard_changes", "publish", "publish_post", "get_history", "undo_publish", "start_preview", "stop_preview"])
     );
     for (const name of ["write_file", "edit_file", "read_file", "list_files", "run_build", "save_site_config", "list_sites", "ask_user", "list_collections", "generate_image"]) {
       expect(list).not.toContain(name);
@@ -86,12 +86,14 @@ describe("which tools a connection offers", () => {
     );
   });
 
-  it("with publishing off, publish, undo_publish, schedule_publish and cancel_schedule are not listed (history, git_status and list_schedules are)", async () => {
+  it("with publishing off, publish, publish_post, undo_publish, schedule_publish, schedule_post and cancel_schedule are not listed (history, git_status and list_schedules are)", async () => {
     const list = await names(engine, { allowPublish: false });
 
     expect(list).not.toContain("publish");
+    expect(list).not.toContain("publish_post");
     expect(list).not.toContain("undo_publish");
     expect(list).not.toContain("schedule_publish");
+    expect(list).not.toContain("schedule_post");
     expect(list).not.toContain("cancel_schedule");
     expect(list).toContain("get_history");
     expect(list).toContain("git_status");
@@ -284,8 +286,10 @@ describe("prompt → proof → publish, end to end", () => {
     // The edit went through the engine as the agent's.
     expect(engine.events.events).toContainEqual(expect.objectContaining({ type: "changes.updated", origin: "agent", paths: [HOME_PAGE] }));
 
-    // Publish.
-    const published = await callTool(client, "publish", {});
+    // Publish. A page goes live on its own, never with the site's other changes.
+    expect((await callTool(client, "publish", {})).text).toBe("Only pages and posts are waiting. Publish each with publish_post.");
+    expect((await callTool(client, "publish", { paths: [HOME_PAGE] })).text).toBe(`Pages and posts go live one at a time with publish_post, so nothing was published: ${HOME_PAGE}.`);
+    const published = await callTool(client, "publish_post", { path: HOME_PAGE });
 
     expect(published.isError).toBe(false);
     expect(published.text).toContain("no remote");
@@ -312,6 +316,146 @@ describe("prompt → proof → publish, end to end", () => {
 
     expect((await callTool(client, "publish", {})).text).toBe("There's nothing waiting to be published.");
     await close();
+  });
+
+  it("publish leaves pages and posts waiting, and publish_post puts one live with the new image it uses", async () => {
+    const root = makeSite("split");
+    const about = "src/content/pages/about.md";
+
+    writeFileSync(join(root, "public/robots.txt"), "User-agent: *\n");
+    writeFileSync(join(root, "public/images/new-roof.png"), "png");
+    writeFileSync(join(root, about), `${readFileSync(join(root, about), "utf8")}\n![The new roof](/images/new-roof.png)\n`);
+    const split = await openEngine(root);
+
+    try {
+      const { client, close } = await connect(split);
+      const committed = () => git(root, "show", "--name-only", "--format=", "HEAD").trim().split("\n").sort();
+
+      expect((await callTool(client, "publish", {})).isError).toBe(false);
+      expect(committed()).toEqual(["public/robots.txt"]);
+      expect((await callTool(client, "publish_post", { path: "public/robots.txt" })).text).toContain("isn't a page or post with a change waiting");
+      expect((await callTool(client, "publish_post", { path: about })).isError).toBe(false);
+      expect(committed()).toEqual(["public/images/new-roof.png", about]);
+      await close();
+    } finally {
+      await split.site.dispose();
+    }
+  });
+
+  it("publish and schedule_publish refuse a form's deletion while a live page uses it, as Proof does", async () => {
+    const root = makeSite("form-gone");
+    const scheduledAt = new Date(Date.now() + 86_400_000).toISOString();
+    const refused = "It can't be deleted yet: “Contact”, “Pricing” still link to it on the live site. Publish them without the link first.";
+
+    rmSync(join(root, "src/content/forms/contact.json"));
+    const engine = await openEngine(root);
+
+    try {
+      const { client, close } = await connect(engine);
+      const published = await callTool(client, "publish", {});
+      const scheduled = await callTool(client, "schedule_publish", { scheduledAt });
+
+      expect([published.isError, scheduled.isError]).toEqual([true, true]);
+      expect(published.text).toContain(refused);
+      expect(scheduled.text).toContain(refused);
+      expect(git(root, "status", "--porcelain")).toBe(" D src/content/forms/contact.json\n");
+      expect((await callTool(client, "list_schedules", {})).text).not.toContain("contact.json");
+      await close();
+    } finally {
+      await engine.site.dispose();
+    }
+  });
+
+  it("schedule_publish leaves pages and posts waiting, and schedule_post schedules one with the new image it uses", async () => {
+    const root = makeSite("split-schedule");
+    const about = "src/content/pages/about.md";
+    const scheduledAt = new Date(Date.now() + 86_400_000).toISOString();
+
+    writeFileSync(join(root, "public/robots.txt"), "User-agent: *\n");
+    writeFileSync(join(root, "public/images/new-roof.png"), "png");
+    writeFileSync(join(root, about), `${readFileSync(join(root, about), "utf8")}\n![The new roof](/images/new-roof.png)\n`);
+    const split = await openEngine(root);
+
+    try {
+      const { client, close } = await connect(split);
+      const refused = await callTool(client, "schedule_publish", { scheduledAt, paths: [about] });
+
+      expect(refused.isError).toBe(true);
+      expect(refused.text).toBe(`Pages and posts are scheduled one at a time with schedule_post, so nothing was scheduled: ${about}.`);
+      const site = (await callTool(client, "schedule_publish", { scheduledAt })).json().schedule;
+
+      expect(site.files.map((file: { path: string }) => file.path)).toEqual(["public/robots.txt"]);
+      expect((await callTool(client, "schedule_publish", { scheduledAt })).text).toBe("Only pages and posts are waiting. Schedule each with schedule_post.");
+      expect((await callTool(client, "schedule_post", { path: "public/robots.txt", scheduledAt })).text).toContain("isn't a page or post with a change waiting");
+      const post = await callTool(client, "schedule_post", { path: about, scheduledAt, timezone: "UTC" });
+
+      expect(post.isError).toBe(false);
+      expect(post.json().schedule).toMatchObject({ state: "scheduled", timezone: "UTC", files: [{ path: about }], entry: { path: about, media: [{ path: "public/images/new-roof.png" }] } });
+      expect(git(root, "status", "--porcelain", "--", about).trim()).toBe(`M ${about}`);
+      await close();
+    } finally {
+      await split.site.dispose();
+    }
+  });
+
+  it("discard_changes with all: true leaves pages and posts waiting, which go only when named", async () => {
+    const root = makeSite("split-discard");
+    const about = "src/content/pages/about.md";
+    const roof = "public/images/new-roof.png";
+
+    writeFileSync(join(root, "public/robots.txt"), "User-agent: *\n");
+    writeFileSync(join(root, roof), "png");
+    writeFileSync(join(root, about), `${readFileSync(join(root, about), "utf8")}\n![The new roof](/images/new-roof.png)\n`);
+    const split = await openEngine(root);
+
+    try {
+      const { client, close } = await connect(split);
+      const all = await callTool(client, "discard_changes", { all: true });
+      const waiting = async () => (await split.site.changes()).files.map((file) => file.path).sort();
+
+      expect(all.text).toBe("Discarded the changes to 1 file. 2 files still have pending changes.");
+      expect(await waiting()).toEqual([roof, about].sort());
+      const again = await callTool(client, "discard_changes", { all: true });
+
+      expect(again.isError).toBe(true);
+      expect(again.text).toBe("Only pages and posts are waiting. Discard one by naming its file in paths.");
+      expect((await callTool(client, "discard_changes", { paths: [about, roof] })).isError).toBe(false);
+      expect(await waiting()).toEqual([]);
+      await close();
+    } finally {
+      await split.site.dispose();
+    }
+  });
+
+  it("publish_post and schedule_post take along the new author a post names, in together", async () => {
+    const root = makeSite("together");
+    const author = (name: string) => `---\nname: ${name}\nrole: Guest writer\nbio: ${name} writes about barns.\n---\n`;
+    const post = (title: string, slug: string) => `---\ntitle: ${title}\ndescription: A short one.\ndate: 2026-12-10\nauthor: ${slug}\nimage: /images/blog/planning.webp\n---\n\nOak.\n`;
+    const [barn, ana, kiln, lena] = ["src/content/blog/new-barn.md", "src/content/authors/ana-ruiz.md", "src/content/blog/new-kiln.md", "src/content/authors/lena-park.md"];
+
+    writeFileSync(join(root, ana), author("Ana Ruiz"));
+    writeFileSync(join(root, barn), post("A new barn", "ana-ruiz"));
+    writeFileSync(join(root, lena), author("Lena Park"));
+    writeFileSync(join(root, kiln), post("A new kiln", "lena-park"));
+    const opened = await openEngine(root);
+
+    try {
+      const { client, close } = await connect(opened);
+      const alone = await callTool(client, "publish_post", { path: barn });
+
+      expect(alone.isError).toBe(true);
+      expect(alone.text).toContain("It links to “Ana Ruiz” in Authors, which isn't published yet.");
+      expect((await callTool(client, "publish_post", { path: barn, together: ["public/robots.txt"] })).text).toBe("public/robots.txt isn't a page or post with a change waiting, so nothing was published.");
+      expect((await callTool(client, "publish_post", { path: barn, together: [ana] })).isError).toBe(false);
+      expect(git(root, "show", "--name-only", "--format=", "HEAD").trim().split("\n").sort()).toEqual([ana, barn]);
+      const scheduled = await callTool(client, "schedule_post", { path: kiln, together: [lena], scheduledAt: new Date(Date.now() + 86_400_000).toISOString() });
+
+      expect(scheduled.isError).toBe(false);
+      expect(scheduled.json().schedule).toMatchObject({ files: [{ path: kiln }, { path: lena }], entry: { path: kiln }, together: [{ path: lena }] });
+      await close();
+    } finally {
+      await opened.site.dispose();
+    }
   });
 
   it("discard_changes needs paths or all, and puts files back", async () => {
@@ -715,7 +859,7 @@ describe("content, media & git utilities", () => {
 });
 
 describe("scheduled publishing over MCP", () => {
-  it("schedule_publish, list_schedules, and cancel_schedule leave the files as they are", async () => {
+  it("schedule_post, list_schedules, and cancel_schedule leave the files as they are", async () => {
     const root = makeSite();
     const engine = await openEngine(root);
     const { client, close } = await connect(engine);
@@ -731,7 +875,8 @@ describe("scheduled publishing over MCP", () => {
     });
 
     const future = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
-    const scheduled = await callTool(client, "schedule_publish", {
+    const scheduled = await callTool(client, "schedule_post", {
+      path: about.path,
       scheduledAt: future,
       message: "Launch updated About page",
       timezone: "UTC",
@@ -777,7 +922,7 @@ describe("scheduled publishing over MCP", () => {
 
     await callTool(client, "update_entry", { path, baseHash: about.hash, ops: [{ op: "set", path: "title", value: "Scheduled About Title" }] });
     const scheduledAt = new Date(Date.now() + 86_400_000).toISOString();
-    const sched = (await callTool(client, "schedule_publish", { scheduledAt, message: "Launch updated About page", timezone: "UTC" })).json().schedule;
+    const sched = (await callTool(client, "schedule_post", { path, scheduledAt, message: "Launch updated About page", timezone: "UTC" })).json().schedule;
     const waiting = await callTool(client, "get_changes");
 
     expect(waiting.result.structuredContent).toMatchObject({ files: [], held: [{ path, releaseId: sched.id, scheduledAt, timezone: "UTC", changed: false }] });
@@ -809,7 +954,7 @@ describe("scheduled publishing over MCP", () => {
     const about = (await callTool(client, "read_entry", { path: "src/content/pages/about.md" })).json();
 
     await callTool(client, "update_entry", { path: about.path, baseHash: about.hash, ops: [{ op: "set", path: "title", value: "Sent for review" }] });
-    const sched = (await callTool(client, "schedule_publish", { scheduledAt: new Date(Date.now() + 86_400_000).toISOString(), message: "Sent for review" })).json().schedule;
+    const sched = (await callTool(client, "schedule_post", { path: about.path, scheduledAt: new Date(Date.now() + 86_400_000).toISOString(), message: "Sent for review" })).json().schedule;
     const file = join(engine.home, "state", "test-site", "releases.json");
     const stored = JSON.parse(readFileSync(file, "utf8")) as { schedules: Array<Record<string, unknown>> };
     const sent = { pullRequestUrl: "https://code.example.com/site/pull/7", detail: "The code host answered slowly." };
@@ -832,7 +977,7 @@ describe("scheduled publishing over MCP", () => {
     const about = (await callTool(client, "read_entry", { path: "src/content/pages/about.md" })).json();
 
     await callTool(client, "update_entry", { path: about.path, baseHash: about.hash, ops: [{ op: "set", path: "title", value: "Going live elsewhere" }] });
-    const sched = (await callTool(client, "schedule_publish", { scheduledAt: new Date(Date.now() + 86_400_000).toISOString(), message: "Going live elsewhere" })).json().schedule;
+    const sched = (await callTool(client, "schedule_post", { path: about.path, scheduledAt: new Date(Date.now() + 86_400_000).toISOString(), message: "Going live elsewhere" })).json().schedule;
     const file = join(engine.home, "state", "test-site", "releases.json");
     const stored = JSON.parse(readFileSync(file, "utf8")) as { schedules: Array<Record<string, unknown>> };
 

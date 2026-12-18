@@ -9,7 +9,7 @@ import { api } from "@/lib/api";
 import { collectionIcon, visibleCollections } from "@/lib/collections";
 import { collectionNouns, count } from "@/lib/format";
 import { message, type Descriptor } from "@/lib/intl";
-import { usePendingCount } from "@/lib/stores/changes";
+import { useProofCount } from "@/lib/stores/changes";
 import { usePreview } from "@/lib/stores/preview";
 import { useHostedInstall } from "@/lib/stores/meta";
 import { useEditorHostingUi } from "@/features/hosting/useHosting";
@@ -128,7 +128,7 @@ export function CommandPalette() {
   useEffect(() => {
     if (open && !hosted && !useGroups.getState().groups) void useGroups.getState().load();
   }, [open, hosted]);
-  const pending = usePendingCount();
+  const pending = useProofCount();
   const runPreview = usePreview((s) => s.run);
   const previewState = usePreview((s) => (siteId ? s.bySite[siteId]?.state : undefined));
   const [query, setQuery] = useState("");

@@ -150,8 +150,8 @@ describe("i18n translation pre-flight writeability and failure status", () => {
     expect(final.items[0]?.reason).toBe("That address can't be used for a page. Use plain words without slashes.");
 
     expect(final.job.state).toBe("error");
-    expect(final.job.detail).toBe("0 of 1 translated. Nothing was added to Proof.");
-    expect(final.job.detail).not.toContain("Ready to review in Proof");
+    expect(final.job.detail).toBe("0 of 1 translated. Nothing was changed.");
+    expect(final.job.detail).not.toContain("Ready to review and publish");
 
     service.dispose();
   });
@@ -190,7 +190,7 @@ describe("i18n translation pre-flight writeability and failure status", () => {
     expect(final.items[0]?.jobState).toBe("failed");
     expect(final.items[0]?.reason).toBe("New items can't be added to Pages from here.");
     expect(final.job.state).toBe("error");
-    expect(final.job.detail).toBe("0 of 1 translated. Nothing was added to Proof.");
+    expect(final.job.detail).toBe("0 of 1 translated. Nothing was changed.");
 
     service.dispose();
   });
@@ -232,7 +232,7 @@ describe("i18n translation pre-flight writeability and failure status", () => {
     expect(final.items[0]?.jobState).toBe("failed");
     expect(final.items[0]?.reason).toContain("Outside build mode");
     expect(final.job.state).toBe("error");
-    expect(final.job.detail).toBe("0 of 1 translated. Nothing was added to Proof.");
+    expect(final.job.detail).toBe("0 of 1 translated. Nothing was changed.");
 
     service.dispose();
   });
@@ -287,7 +287,7 @@ describe("i18n translation pre-flight writeability and failure status", () => {
     expect(final.items[0]?.jobState).toBe("failed");
     expect(final.items[0]?.reason).toBe("A page with that address already exists. Choose a different name.");
     expect(final.job.state).toBe("error");
-    expect(final.job.detail).toBe("0 of 1 translated. Nothing was added to Proof.");
+    expect(final.job.detail).toBe("0 of 1 translated. Nothing was changed.");
 
     service.dispose();
   });
@@ -340,7 +340,7 @@ describe("i18n translation pre-flight writeability and failure status", () => {
     expect(bySource["src/content/locked/about.md"]?.jobState).toBe("failed");
     expect(bySource["src/content/blog/launch.md"]?.jobState).toBe("translated");
     expect(final.job.state).toBe("done");
-    expect(final.job.detail).toBe("1 of 2 translated. Ready to review in Proof.");
+    expect(final.job.detail).toBe("1 of 2 translated. Ready to review and publish.");
 
     service.dispose();
   });
@@ -376,7 +376,7 @@ describe("i18n translation pre-flight writeability and failure status", () => {
     expect(getAiCalls()).toBe(1);
     expect(final.items[0]?.jobState).toBe("failed");
     expect(final.job.state).toBe("error");
-    expect(final.job.detail).toBe("0 of 1 translated. Nothing was added to Proof.");
+    expect(final.job.detail).toBe("0 of 1 translated. Nothing was changed.");
 
     service.dispose();
   });

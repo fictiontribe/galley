@@ -86,7 +86,7 @@ async function siteOf(c: Parameters<RouteTable["GET /api/sites/:siteId"]>[0], ct
 function batchOf(ctx: RouteContext, siteId: string, jobId: string) {
   const status = visibilityOf(ctx).writeStatus(jobId);
 
-  if (!status || status.job.siteId !== siteId) throw notFound(say({ id: "sk1rlwye", defaultMessage: "That batch isn't known here. It may have finished before the app restarted; its results are in Proof." }));
+  if (!status || status.job.siteId !== siteId) throw notFound(say({ id: "sk1rlwye", defaultMessage: "That batch isn't known here. It may have finished before the app restarted; its results are waiting to be published." }));
   return status;
 }
 

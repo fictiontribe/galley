@@ -12,6 +12,7 @@
  */
 import { AsyncLocalStorage } from "node:async_hooks";
 import { existsSync, lstatSync, readFileSync, statSync } from "node:fs";
+import { stat } from "node:fs/promises";
 import { join } from "node:path";
 import { PRODUCT } from "../brand";
 import {
@@ -100,7 +101,7 @@ import { heldInTheWay, type HoldingRelease } from "../schedules/held";
 import { asPublishResult } from "../workspace/commit-version";
 import { readOnly } from "./read-only";
 import { createEnricher, describeChanges, sortChanges } from "./enrich";
-import { shapesModel } from "./model-files";
+import { changedSince, movedPages, shapesModel } from "./model-files";
 import { resolvePublishConfig, type PublishFacts } from "./publish-config";
 import { createKeyedLock, folderName, prettifyName } from "./util";
 import { isStoreAddress, type SiteMediaRouter } from "../media-storage/router";
@@ -509,6 +510,9 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
     return readOnly({ ...detected, urls, name: siteName(root, detected, config), publish: facts.config });
   }
 
+  /** When detection last started, by the clock files are stamped with: a file that shapes the model and changed since may not be in it. */
+  let modelStarted = Date.now();
+
   try {
     [model] = await Promise.all([loadModel(), refreshAuthor()]);
   } catch (error) {
@@ -580,10 +584,28 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
   const settled = () => queue;
 
   async function remodel(): Promise<void> {
+    modelStarted = Date.now();
     model = await loadModel();
     modelVersion += 1;
     index = null;
     changedDuringBuild.clear();
+  }
+
+  /**
+   * Whether a waiting file that can reshape the model changed on disk after
+   * detection last started, before the watcher reported it. Its status
+   * change time is read, which copying a file's times can't set back. A
+   * deletion is left to the watcher: a model that still counts the file
+   * only takes its file for a post's, never a post's for the site's.
+   */
+  async function outdatedBy(changes: ChangeSet): Promise<boolean> {
+    for (const file of changes.files) {
+      if (file.status === "deleted" || !shapesModel(model, file.path, true)) continue;
+      const changed = await stat(join(root, ...file.path.split("/"))).then((info) => info.ctimeMs, () => Number.POSITIVE_INFINITY);
+
+      if (changedSince(changed, modelStarted)) return true;
+    }
+    return false;
   }
 
   async function processChange(paths: string[], origin: ChangeOrigin): Promise<void> {
@@ -731,8 +753,8 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
     return { path: normalized, collection };
   }
 
-  /** `onDisk`: `raw` is the working file's text, so the parse cache may keep it. Otherwise (a version's text) nothing is cached. */
-  async function entryFromText(path: string, raw: string, onDisk = true): Promise<Entry> {
+  /** `onDisk`: `raw` is the working file's text, so the parse cache may keep it. Otherwise (a version's text) nothing is cached. `read`: the model it is read with, the site's as it is now unless said. */
+  async function entryFromText(path: string, raw: string, onDisk = true, read: SiteModel = model): Promise<Entry> {
     const info = onDisk ? await workspace.stat(path) : null;
 
     // The parse cache keys on mtime and size; recording what we just wrote
@@ -745,7 +767,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
     const context = await validationContext();
     const live = await ensureIndex();
 
-    return buildEntry(model, path, raw, info ?? { mtimeMs: Date.now() }, statusOf(path), context, (id, slug) => live.titleOf(id, slug));
+    return buildEntry(read, path, raw, info ?? { mtimeMs: Date.now() }, statusOf(path), context, (id, slug) => live.titleOf(id, slug));
   }
 
   async function readEntryBytes(path: string): Promise<Uint8Array> {
@@ -1232,6 +1254,13 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
       return model;
     },
 
+    async modelFor(changes) {
+      await settled();
+      // The watcher reports the file a moment later, and tells the app then.
+      if (await outdatedBy(changes)) await enqueue(remodel);
+      return model;
+    },
+
     async refresh() {
       await enqueue(async () => {
         await remodel();
@@ -1289,10 +1318,28 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
       return listEntries(root, model, collectionId, query, statusOf);
     },
 
-    async readEntry(path) {
+    async readEntry(path, options = {}) {
+      const normalized = normalizeRepoPath(path);
+      // Asked for its own screen, a deletion waiting to be published reads as what is live, marked deleted, to publish or discard there. A page that moved with its collection's folder is still that collection's.
+      const moved = options.deleted && statusOf(normalized) === "deleted" && !collectionForPath(model, normalized) ? movedPages(model, await service.changes()).live : null;
+      const wasIn = moved && collectionForPath(moved, normalized) ? moved : null;
+
+      if (wasIn && formatForPath(normalized) !== null) {
+        const live = await workspace.readBase(normalized);
+
+        if (live) return entryFromText(normalized, Buffer.from(live).toString("utf8"), false, wasIn);
+      }
       const target = requireCollection(path);
 
-      return entryFromText(target.path, await readEntryText(target.path));
+      try {
+        return await entryFromText(target.path, await readEntryText(target.path));
+      } catch (error) {
+        if (!options.deleted || !(error instanceof GalleyError && error.code === "not-found") || statusOf(target.path) !== "deleted") throw error;
+        const live = await workspace.readBase(target.path);
+
+        if (!live) throw error;
+        return entryFromText(target.path, Buffer.from(live).toString("utf8"), false);
+      }
     },
 
     async updateEntry(path, ops, options = {}) {

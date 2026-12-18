@@ -136,7 +136,7 @@ function loadStarter(): SiteSeed {
     { id: "team", label: "Team", singular: "team member", kind: "entries", path: "src/content/team", pattern: "*.md", format: "markdown", body: true, url: null, titleField: "name", imageField: "photo", create: true, ...override("team") },
     { id: "site", label: "Site details", singular: "site details", kind: "data", path: "src/data/site.json", format: "json", body: false, url: null, create: false, source: "inferred" },
     { id: "navigation", label: "Navigation", singular: "navigation", kind: "data", path: "src/data/navigation.json", format: "json", body: false, url: null, create: false, source: "inferred" },
-    { id: "forms", label: "Forms", singular: "form", kind: "entries", path: "src/content/forms", pattern: "*.json", format: "json", body: false, url: null, titleField: "name", create: true, source: "schema" },
+    { id: "forms", label: "Forms", singular: "form", kind: "entries", path: "src/content/forms", pattern: "*.json", format: "json", body: false, url: null, titleField: "name", create: true, source: "schema", kit: "forms" },
     { id: "scripts", label: "Scripts", singular: "scripts", kind: "data", path: "src/data/scripts.json", format: "json", body: false, url: null, create: false, source: "inferred" },
   ];
 
@@ -194,6 +194,8 @@ function seedEdits(site: MockSite): void {
   ]);
   site.write("public/images/projects/loft-dormer.svg", Buffer.from(NEW_IMAGE));
   site.write("src/content/blog/notes-from-a-site-visit.md", Buffer.from(NEW_POST));
+  // Pages and posts publish from their own page, so Proof lists this one change of the site's own.
+  site.updateEntry("src/data/navigation.json", [{ op: "set", path: ["cta", "label"], value: "Book a site visit" }]);
 }
 
 const doc = (data: Record<string, unknown>, body: string) => Buffer.from(`---\n${YAML.stringify(data)}---\n\n${body}\n`);

@@ -6,7 +6,7 @@ import { api, errorShape } from "@/lib/api";
 import { spaceAfter } from "@/lib/format";
 import { currentIntl } from "@/lib/intl";
 import { invalidate } from "@/lib/query";
-import { useChanges } from "@/lib/stores/changes";
+import { useChanges, useProofChanges } from "@/lib/stores/changes";
 import { useHostedInstall } from "@/lib/stores/meta";
 import { useSite } from "@/lib/stores/site";
 import { notify, useToasts } from "@/lib/stores/toasts";
@@ -129,7 +129,8 @@ export function PublishDialog({ siteId, open, onClose }: PublishDialogProps) {
   const intl = useIntl();
   const showsHistory = useShows()("history");
   const navigate = useNavigate();
-  const files = useChanges((s) => s.changes?.files) ?? NO_FILES;
+  // Proof's bucket: a post publishes from its own page, never with the site's other changes.
+  const files = useProofChanges()?.files ?? NO_FILES;
   const config = useSite((s) => s.detail?.model.publish);
   const author = useSite((s) => s.detail?.git.author);
   const hosted = useHostedInstall();
@@ -162,9 +163,8 @@ export function PublishDialog({ siteId, open, onClose }: PublishDialogProps) {
 
   const chosen = files.filter((file) => !left.has(file.path));
   const chosenKey = chosen.map((file) => file.path).join("\n");
-  const all = chosen.length === files.length;
   // Asked only while the dialog is open: what the plugins' checks say about exactly what is ticked.
-  const check = usePublishCheck(siteId, open && !outcome ? files : NO_FILES, all ? undefined : chosen.map((file) => file.path));
+  const check = usePublishCheck(siteId, open && !outcome ? files : NO_FILES, chosen.map((file) => file.path));
 
   // The success toast's Undo belongs to the site it was published on: it goes when another site opens (or none).
   useEffect(
@@ -196,7 +196,7 @@ export function PublishDialog({ siteId, open, onClose }: PublishDialogProps) {
     const controller = new AbortController();
     setSuggesting(true);
     const timer = setTimeout(() => {
-      api("POST /api/sites/:siteId/publish/message", { params: { siteId }, body: all ? {} : { paths: chosen.map((file) => file.path) }, signal: controller.signal })
+      api("POST /api/sites/:siteId/publish/message", { params: { siteId }, body: { paths: chosen.map((file) => file.path) }, signal: controller.signal })
         .then(({ message: suggested }) => {
           if (!touched.current) setMessage(suggested.split("\n")[0] ?? "");
         })
@@ -219,7 +219,7 @@ export function PublishDialog({ siteId, open, onClose }: PublishDialogProps) {
           params: { siteId },
           body: {
             ...(text ? { message: text } : {}),
-            ...(all ? {} : { paths: chosen.map((file) => file.path) }),
+            paths: chosen.map((file) => file.path),
             scheduledAt: scheduledIso,
             timezone: tz,
             deployAfterPublish: online ? deployScheduled : false,
@@ -250,7 +250,8 @@ export function PublishDialog({ siteId, open, onClose }: PublishDialogProps) {
       }
       const result = await api("POST /api/sites/:siteId/publish", {
         params: { siteId },
-        body: { ...(text ? { message: text } : {}), ...(all ? {} : { paths: chosen.map((file) => file.path) }) },
+        // Always named: with none, the server would publish what waits then, which may not be what was shown.
+        body: { ...(text ? { message: text } : {}), paths: chosen.map((file) => file.path) },
       });
       const done = publishOutcome(result, { message: text, mode, hosted, online });
       invalidate(["site", siteId, "history"]);

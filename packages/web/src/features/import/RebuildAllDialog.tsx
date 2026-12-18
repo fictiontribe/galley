@@ -57,8 +57,8 @@ export function RebuildAllDialog({ siteId, open, onClose, onFinished }: { siteId
       onClose={onClose}
       // i18n: Title of the dialog that rebuilds every imported page made with a page builder (a WordPress layout plugin).
       title={intl.formatMessage({ id: "a1kzgyx8", defaultMessage: "Rebuild every page-builder page" })}
-      // i18n: Under the title of the dialog that rebuilds every page-builder page. Proof is the screen of changes waiting to be published (glossary term).
-      description={intl.formatMessage({ id: "zrusemg3", defaultMessage: "Each page gets its own conversation with the assistant, one after another. Every result lands in Proof for you to check." })}
+      // i18n: Under the title of the dialog that rebuilds every page-builder page.
+      description={intl.formatMessage({ id: "zrusemg3", defaultMessage: "Each page gets its own conversation with the assistant, one after another. Every result waits for you to check and publish." })}
       size="md"
       footer={
         status ? (

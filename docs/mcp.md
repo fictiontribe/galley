@@ -14,8 +14,9 @@ tool:
   site's own collections, fields and section types to work within;
 - **add images** from your computer, or generate them;
 - **proof** what changed, in plain words and field by field, or line by line;
-- **publish** (a git commit, and a push when the site has a remote), look at
-  version history, and undo a publish;
+- **publish** one page or post with the new images it uses, or everything
+  else that waits (a git commit, and a push when the site has a remote), look
+  at version history, and undo a publish;
 - **preview** the site with its own dev server.
 
 The tools are not a second implementation: names, descriptions, input
@@ -727,12 +728,12 @@ Show exactly which lines of one file changed since the last publish, as a unifie
 
 *destructive, idempotent*
 
-Throw away pending changes, putting files back the way they were at the last publish (new files are removed). Name the files with paths, or pass all: true to discard everything. This can't be undone, and it also throws away changes the person made themselves in those files — only do it when they asked.
+Throw away pending changes, putting files back the way they were at the last publish (new files are removed). Name the files with paths, or pass all: true to discard every pending change that isn't a page's or a post's: data files, settings, and new images no waiting page or post uses. A page's or post's changes, perhaps someone else's, are discarded only by naming its file. This can't be undone. It also throws away changes the person made themselves in those files, so only do it when they asked.
 
 | Argument | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `paths` | list of string | no | The files to put back, as get_changes lists them. |
-| `all` | boolean | no | Discard every pending change. |
+| `all` | boolean | no | Discard every pending change that isn't a page's or a post's. |
 
 ### Publish
 
@@ -746,12 +747,24 @@ Return the site repository's current git status: branch, whether HEAD is detache
 
 *destructive* · not listed with publishing turned off
 
-Publish pending changes: save them as a new version of the site (a git commit) and send it on, which makes them live for everyone visiting the site. Call this only when the person has asked to publish, after they have seen what will change (get_changes). Publishes everything pending unless paths are given. Returns the new version, whether it was sent, and — if it was saved but couldn't be sent — why, in plain words.
+Publish pending changes that aren't a page's or a post's: data files, settings, and new images no waiting page or post uses. They are saved as a new version of the site (a git commit) and sent on, which makes them live for everyone visiting the site. Pages and posts go live one at a time with publish_post. Call this only when the person has asked to publish, after they have seen what will change (get_changes). Publishes all of those unless paths are given. Returns the new version, whether it was sent, and why if it was saved but couldn't be sent, in plain words.
 
 | Argument | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `message` | string | no | One plain sentence saying what changed, e.g. "Update the opening hours on the Contact page". Written for you when left out. |
-| `paths` | list of string | no | Publish only these files (as get_changes lists them). |
+| `paths` | list of string | no | Publish only these files (as get_changes lists them). A page's or post's own file is refused: use publish_post. |
+
+#### `publish_post` — Publish one page or post
+
+*destructive* · not listed with publishing turned off
+
+Publish one page or post on its own: its waiting change and every new image or file its text uses, and nothing else that waits. Call this only when the person has asked to publish it, after they have seen what will change (get_changes). A draft field that is on is turned off in what goes live. Refused, with nothing published, when it links to something that isn't live yet, or uses a file that was deleted or is in a scheduled release. When what it links to is a new page or post waiting too, name it in together, and both go live in the same version. Returns the new version and whether it was sent.
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `path` | string | yes | The page's or post's file, as get_changes lists it. |
+| `together` | list of string | no | New pages or posts it links to that aren't live yet, as get_changes lists them, to go live with it in the same version. Only those it links to can go with it. |
+| `message` | string | no | One plain sentence saying what changed. Written for you when left out. |
 
 #### `get_history` — Show version history
 
@@ -787,16 +800,31 @@ List scheduled publishes for the site (upcoming, publishing, published, failed o
 
 *writes* · not listed with publishing turned off
 
-Schedule pending changes (or specific pending files) to publish automatically at a future ISO-8601 date-time. The files stay as they are, and the release goes live as they were when it was scheduled. Later edits to them wait for the next publish, and other changes can still be published now. Call this only when the person has asked to schedule a publish.
+Schedule pending changes that aren't a page's or a post's (or specific pending files) to publish automatically at a future ISO-8601 date-time. The files stay as they are, and the release goes live as they were when it was scheduled. Later edits to them wait for the next publish, and other changes can still be published now. Pages and posts are scheduled one at a time with schedule_post. Call this only when the person has asked to schedule a publish.
 
 | Argument | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `scheduledAt` | string | yes | Future ISO-8601 date-time when the changes should publish, e.g. "2026-12-15T09:00:00Z" or "2026-12-15T09:00:00-08:00". |
 | `message` | string | no | One plain sentence saying what changes. Generated from the pending changes when left out. |
-| `paths` | list of string | no | Schedule only these pending files (as get_changes lists them). Leave out to schedule every pending change. |
+| `paths` | list of string | no | Schedule only these pending files (as get_changes lists them). Leave out to schedule every pending change that isn't a page's or a post's. A page's or post's own file is refused: use schedule_post. |
 | `timezone` | string | no | Optional IANA timezone for display, e.g. "America/Los_Angeles". |
 | `deployAfterPublish` | boolean | no | Also trigger a deploy after publishing when hosting is configured. |
 | `holdOutOfWorkingTree` | boolean | no | Ignored. Kept so older clients still work: scheduling never changes a file. |
+
+#### `schedule_post` — Schedule one page or post
+
+*writes* · not listed with publishing turned off
+
+Schedule one page or post to go live on its own at a future ISO-8601 date-time: its waiting change as it is now, and every new image or file its text uses, read when it goes live. Nothing else that waits goes with it, and later edits to it wait for the next publish. Call this only when the person has asked to schedule it. When it goes live, a draft field that is on is turned off. It fails then when it links to something that isn't live, and is refused now when it uses a file another release holds or deletes. When what it links to is a new page or post waiting too, name it in together, and both go live at that time in the same version.
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `path` | string | yes | The page's or post's file, as get_changes lists it. |
+| `together` | list of string | no | New pages or posts it links to that aren't live yet, as get_changes lists them, to go live with it in the same version. Only those it links to can go with it. |
+| `scheduledAt` | string | yes | Future ISO-8601 date-time when it should go live, e.g. "2026-12-15T09:00:00Z" or "2026-12-15T09:00:00-08:00". |
+| `message` | string | no | One plain sentence saying what changes. Written for you when left out. |
+| `timezone` | string | no | Optional IANA timezone for display, e.g. "America/Los_Angeles". |
+| `deployAfterPublish` | boolean | no | Also trigger a deploy after it goes live when hosting is configured. |
 
 #### `cancel_schedule` — Cancel a scheduled publish
 

@@ -79,7 +79,7 @@ export function useClickToEdit({ siteId, currentPath, send, onSelection }: Click
         storeWrittenEntry(siteId, result.entry);
         say(
           result.applied > 0
-            ? { tone: "done", text: /* i18n: Status line under the preview after an edit made by clicking on the page saved. Proof is the screen of changes waiting to be published. */ intl.formatMessage({ id: "tlc9p2y5", defaultMessage: "Saved. It’s waiting in Proof." }) }
+            ? { tone: "done", text: /* i18n: Status line under the preview after an edit made by clicking on the page saved. */ intl.formatMessage({ id: "tlc9p2y5", defaultMessage: "Saved. It waits to be published." }) }
             : { tone: "done", text: /* i18n: Status line under the preview when an edit made by clicking on the page left the stored text as it was. */ intl.formatMessage({ id: "d8qngh4r", defaultMessage: "Nothing changed." }) },
         );
         return null;

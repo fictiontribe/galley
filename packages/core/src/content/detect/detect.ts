@@ -805,6 +805,8 @@ export async function runDetection(root: string, options: DetectOptions = {}): P
   if (conventions.homeUrl) result.homeUrl = conventions.homeUrl;
   if (siteKit.kit) result.kit = siteKit.kit;
   if (conventions.routesDir && isDir(root, conventions.routesDir)) result.routesDir = conventions.routesDir;
+  // Where the scans look, so a file landing there later is known to be able to begin a collection. Conventional discovery's default is the whole site.
+  result.contentHomes = [...new Set([...(conventions.contentDirs ?? ["."]), ...(conventions.pageDirs ?? []), ...(conventions.dataDirs ?? [])].map((dir) => normalizePath(dir) || "."))];
   return { model: result, adapter, match, drafts: declared, candidates, problems };
 }
 

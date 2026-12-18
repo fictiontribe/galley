@@ -1286,7 +1286,7 @@ export function createSearchIntelligence(deps: SearchIntelligenceDeps): SearchIn
           parsed.summary ||
           speak(
             applied
-              ? /* i18n: Search & AI, after the assistant tuned a page for a search query. {count} is how many fields changed. Proof is a product term (where changes wait). */ say({ id: "ljlft6yz", defaultMessage: "{count, plural, one {Updated # field in Proof.} other {Updated # fields in Proof.}}" }, { count: applied })
+              ? /* i18n: Search & AI, after the assistant tuned a page for a search query. {count} is how many fields changed. */ say({ id: "ljlft6yz", defaultMessage: "{count, plural, one {Updated # field, waiting to be published.} other {Updated # fields, waiting to be published.}}" }, { count: applied })
               : /* i18n: Search & AI, after the assistant looked at tuning a page for a search query and changed nothing. */ say({ id: "je11m83b", defaultMessage: "No changes needed." }),
           ),
       };
@@ -1295,7 +1295,7 @@ export function createSearchIntelligence(deps: SearchIntelligenceDeps): SearchIn
     async draftGapPage(site, request) {
       const keyword = request.keyword.trim();
 
-      if (!keyword) throw new GalleyError("invalid", say({ id: "m5h1gbm5", defaultMessage: "Name the topic or keyword you want to draft a page for." }));
+      if (!keyword) throw new GalleyError("invalid", say({ id: "m5h1gbm5", defaultMessage: "Name the topic or keyword you want to write a page for." }));
       const client = await deps.writer.client();
 
       if (!client) throw noKeyError();
@@ -1304,7 +1304,7 @@ export function createSearchIntelligence(deps: SearchIntelligenceDeps): SearchIn
       const collectionId = request.collection ?? suggested.collection;
       const collection = model.collections.find((c) => c.id === collectionId && c.kind === "entries" && c.create);
 
-      if (!collection) throw new GalleyError("invalid", say({ id: "c50u3m1y", defaultMessage: "No writable collection is available to draft a new page in." }));
+      if (!collection) throw new GalleyError("invalid", say({ id: "c50u3m1y", defaultMessage: "No writable collection is available to write a new page in." }));
       const { config } = await loadConfig(site, model);
       const locationCode = request.locationCode ?? config.locationCode ?? DEFAULT_LOCATION_CODE;
       const [serpTop, brandVoice, existingList] = await Promise.all([
@@ -1397,7 +1397,7 @@ export function createSearchIntelligence(deps: SearchIntelligenceDeps): SearchIn
         url: created.url,
         keyword,
         serpTop,
-        summary: parsed.summary || /* i18n: Search & AI, after the assistant drafted a new page for a search topic. {path} is the new page's file. Proof is a product term (where changes wait). */ speak(say({ id: "bzjnyv0m", defaultMessage: "Drafted {path} in Proof." }, { path: created.path })),
+        summary: parsed.summary || /* i18n: Search & AI, after the assistant wrote a new page for a search topic. {path} is the new page's file. A page is published from its own page. */ speak(say({ id: "bzjnyv0m", defaultMessage: "Wrote {path}. Review it, then publish it from its own page." }, { path: created.path })),
       };
     },
   };

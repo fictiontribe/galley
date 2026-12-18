@@ -22,6 +22,20 @@ describe("scheduled publishing HTTP routes", () => {
   let server: RunningServer;
   let siteId = "";
 
+  // Proof publishes and schedules what isn't a page or post, such as a data file. Pages and posts have their own routes.
+  const NAVIGATION = "src/data/navigation.json";
+  const SITE = "src/data/site.json";
+
+  /** Where in each data file an edit adds its words. */
+  const EDITED: Record<string, string> = { [NAVIGATION]: '"label": "Book a visit', [SITE]: '"tagline": "Architecture for the homes people already love' };
+
+  /** The data file's text with `words` added to one of its values, as an edit leaves it. */
+  function withWords(target: string, words: string): string {
+    const at = EDITED[target]!;
+
+    return readFileSync(join(siteRoot, target), "utf8").replace(at, `${at}. ${words}`);
+  }
+
   async function api<T>(method: string, path: string, body?: unknown): Promise<{ status: number; body: T }> {
     const response = await fetch(`${server.url}${path}`, {
       method,
@@ -95,10 +109,9 @@ describe("scheduled publishing HTTP routes", () => {
     expect(empty.status).toBe(200);
     expect(empty.body.items).toEqual([]);
 
-    const target = "src/content/pages/about.md";
-    const original = readFileSync(join(siteRoot, target), "utf8");
+    const target = NAVIGATION;
 
-    writeFileSync(join(siteRoot, target), `${original}\nHTTP scheduled update.\n`, "utf8");
+    writeFileSync(join(siteRoot, target), withWords(target, "HTTP scheduled update."), "utf8");
 
     const future1 = new Date(Date.now() + 86_400_000).toISOString();
     const created = await api<ScheduledRelease>("POST", `/api/sites/${siteId}/schedules`, {
@@ -159,9 +172,9 @@ describe("scheduled publishing HTTP routes", () => {
   });
 
   it("says why Try again can't deploy a release whose deploy failed, instead of calling it published", async () => {
-    const target = "src/content/pages/contact.md";
+    const target = SITE;
 
-    writeFileSync(join(siteRoot, target), `${readFileSync(join(siteRoot, target), "utf8")}\nDeployed later.\n`, "utf8");
+    writeFileSync(join(siteRoot, target), withWords(target, "Deployed later."), "utf8");
     const created = await api<ScheduledRelease>("POST", `/api/sites/${siteId}/schedules`, { paths: [target], scheduledAt: new Date(Date.now() + 86_400_000).toISOString() });
     const file = join(tmp, "home", "state", siteId, "releases.json");
     const stored = JSON.parse(readFileSync(file, "utf8")) as { schedules: Array<Record<string, unknown>> };
@@ -174,9 +187,10 @@ describe("scheduled publishing HTTP routes", () => {
   });
 
   it("never shows which process is taking a release live", async () => {
-    const target = "src/content/pages/services.md";
+    // Published by the first test, so nothing holds it.
+    const target = NAVIGATION;
 
-    writeFileSync(join(siteRoot, target), `${readFileSync(join(siteRoot, target), "utf8")}\nGoing live elsewhere.\n`, "utf8");
+    writeFileSync(join(siteRoot, target), withWords(target, "Going live elsewhere."), "utf8");
     const created = await api<ScheduledRelease>("POST", `/api/sites/${siteId}/schedules`, { paths: [target], scheduledAt: new Date(Date.now() + 86_400_000).toISOString() });
     const file = join(tmp, "home", "state", siteId, "releases.json");
     const stored = JSON.parse(readFileSync(file, "utf8")) as { schedules: Array<Record<string, unknown>> };
@@ -192,8 +206,9 @@ describe("scheduled publishing HTTP routes", () => {
   });
 
   it("accepts the old fields as no-ops", async () => {
-    const target = "src/content/pages/pricing.md";
-    const edited = `${readFileSync(join(siteRoot, target), "utf8")}\nOld client copy.\n`;
+    // Its release above failed, so nothing holds it.
+    const target = SITE;
+    const edited = withWords(target, "Old client copy.");
 
     for (const value of [true, false]) {
       writeFileSync(join(siteRoot, target), edited, "utf8");
@@ -201,7 +216,7 @@ describe("scheduled publishing HTTP routes", () => {
 
       expect(created.status).toBe(200);
       expect(readFileSync(join(siteRoot, target), "utf8")).toBe(edited);
-      const later = `${edited}Later, with ${value}.\n`;
+      const later = edited.replace("Old client copy.", `Old client copy. Later, with ${value}.`);
 
       writeFileSync(join(siteRoot, target), later, "utf8");
       const cancelled = await api<ScheduledRelease>("POST", `/api/sites/${siteId}/schedules/${created.body.id}/cancel`, { restoreToProof: value });

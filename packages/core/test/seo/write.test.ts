@@ -91,7 +91,7 @@ describe("writing missing descriptions", () => {
     expect(first.body.output_config).toMatchObject({ effort: "low", format: { type: "json_schema" } });
     expect(first.body.messages[0].content[0].text).toMatch(/converted net loft/);
     expect(done.job.state).toBe("done");
-    expect(done.job.detail).toBe("1 of 3 written. They're waiting in Proof.");
+    expect(done.job.detail).toBe("1 of 3 written. They're waiting to be published.");
     const byPath = Object.fromEntries(done.items.map((item) => [item.path.split("/").pop(), item]));
 
     expect(byPath["about.md"]).toMatchObject({ state: "written" });

@@ -52,8 +52,9 @@
     "source": "0c7c54a0"
   },
   "a2s0nyle": {
-    "message": "这已无法在此撤销：由于站点已关闭，或一小时内没有使用，撤销所需的记录已被释放。你仍可以在“校对”中放弃这些更改。",
-    "source": "901c56a9"
+    "message": "这已无法在此撤销：由于站点已关闭，或一小时内没有使用，撤销所需的记录已被释放。你仍可以在各页面或“校对”中放弃这些更改。",
+    "source": "024a7e8f",
+    "draft": true
   },
   "a2tpblke": {
     "message": "密码不正确。请检查后重试。",
@@ -1012,8 +1013,9 @@
     "source": "baaddf70"
   },
   "bzjnyv0m": {
-    "message": "已在“校对”中起草 {path}。",
-    "source": "386e59cb"
+    "message": "已撰写 {path}。请先审阅，再在其自己的页面上发布。",
+    "source": "59ff5609",
+    "draft": true
   },
   "c02c89uz": {
     "message": "选项 {number}",
@@ -1076,8 +1078,9 @@
     "source": "ecc80ea0"
   },
   "c50u3m1y": {
-    "message": "没有可写入的集合可用于起草新页面。",
-    "source": "0fffd4cb"
+    "message": "没有可写入的集合可用于撰写新页面。",
+    "source": "61b8c216",
+    "draft": true
   },
   "c53wa8s6": {
     "message": "OpenAI 暂时限制了请求频率。请过一分钟再试。",
@@ -1132,8 +1135,9 @@
     "source": "183b7536"
   },
   "c93wabu7": {
-    "message": "{total, plural, other {已翻译 {count} 个页面，共 # 个。可以在“校对”中查看了。}}",
-    "source": "cf377235"
+    "message": "{total, plural, other {已翻译 {count} 个页面，共 # 个。可以检查并发布了。}}",
+    "source": "887b48ac",
+    "draft": true
   },
   "c9bigbd9": {
     "message": "已停止。",
@@ -1496,8 +1500,9 @@
     "source": "7b333e0d"
   },
   "cx6f17pz": {
-    "message": "每个需要新译文的页面和语言各发送一次 AI 请求。翻译记忆库中的完全匹配会免费应用。所有内容都会在“校对”中等待，不会自动发布。",
-    "source": "298959be"
+    "message": "每个需要新译文的页面和语言各发送一次 AI 请求。翻译记忆库中的完全匹配会免费应用。每份译文都会等待你检查并发布，不会自动发布。",
+    "source": "72e50269",
+    "draft": true
   },
   "cxmtp1yl": {
     "message": "{at, select, file {此文件没有说明操作类型。} other {“{place}”没有说明操作类型。}}",
@@ -2277,8 +2282,9 @@
     "source": "9244d9d9"
   },
   "efl67yst": {
-    "message": "{total, plural, other {已撰写 {count} 个，共 # 个，正在“校对”中等待。}}",
-    "source": "0dfc7eec"
+    "message": "{total, plural, other {已撰写 {count} 个，共 # 个，正在等待发布。}}",
+    "source": "611f8951",
+    "draft": true
   },
   "eh6atcfn": {
     "message": "申请 {host} 的证书",
@@ -3237,8 +3243,9 @@
     "source": "fc5709c5"
   },
   "gcak00rl": {
-    "message": "已完成。{posts, plural, other {# 篇文章}}、{pages, plural, other {# 个页面}}和 {images, plural, other {# 张图片}}正在“校对”中等待。{left, plural, other {# 个条目}}被排除，报告中说明了原因。",
-    "source": "ba073980"
+    "message": "已完成。{posts, plural, other {# 篇文章}}、{pages, plural, other {# 个页面}}和 {images, plural, other {# 张图片}}正在等待发布。{left, plural, other {# 个条目}}被排除，报告中说明了原因。",
+    "source": "8b860767",
+    "draft": true
   },
   "gcak2l6k": {
     "message": "“{adapter}”不是可用的适配器：其 ID 应由小写字母、数字和连字符组成，并以字母开头（例如“eleventy”），而不是 {given}。",
@@ -3867,8 +3874,9 @@
     "source": "26385e4c"
   },
   "hp2dhemo": {
-    "message": "此处找不到该翻译任务。已完成的页面正在“校对”中等待。",
-    "source": "d945a141"
+    "message": "此处找不到该翻译任务。已完成的页面正在等待发布。",
+    "source": "3ed4ba04",
+    "draft": true
   },
   "hpe5jggk": {
     "message": "为编辑器的固定 IP 地址添加标签",
@@ -4296,8 +4304,9 @@
     "source": "ec749c8b"
   },
   "imz68lzq": {
-    "message": "所有句段都匹配了翻译记忆库：0 AI 积分，US$0.00。译文会进入“校对”，等待你查看。",
-    "source": "fb319059"
+    "message": "所有句段都匹配了翻译记忆库：0 AI 积分，US$0.00。译文会等待你检查并发布。",
+    "source": "49636570",
+    "draft": true
   },
   "in3i5t71": {
     "message": "Google Cloud 不接受该密钥。它可能已被删除或停用，或者服务账号已被删除。请为服务账号创建新密钥（“IAM & Admin › Service accounts › Keys › Add key”），然后在这里粘贴完整文件。",
@@ -4764,8 +4773,9 @@
     "source": "5115fd20"
   },
   "jkgv3kkv": {
-    "message": "每个页面都会在单独的对话中依次重建，然后进入“校对”等你检查。费用是按标价估算的；实际花费显示在“应用设置 › 用量”中。",
-    "source": "ca873e70"
+    "message": "每个页面都会在单独的对话中依次重建，然后等待你检查并发布。费用是按标价估算的；实际花费显示在“应用设置 › 用量”中。",
+    "source": "64ba1790",
+    "draft": true
   },
   "jm4kuyql": {
     "message": "Google Cloud 没有列出 {region} 中的任何可用区。请选择其他地区。",
@@ -5564,8 +5574,9 @@
     "source": "c39d410c"
   },
   "lbkfgzvu": {
-    "message": "每个页面发送一次请求。助手只使用页面中已有的内容；无法根据页面撰写的内容会保持原样，并列出原因。所有内容都会进入“校对”等待查看，不会发布任何内容。",
-    "source": "501610cd"
+    "message": "每个页面发送一次请求。助手只使用页面中已有的内容；无法根据页面撰写的内容会保持原样，并列出原因。不会发布任何内容：每项更改都会等待你检查并发布。",
+    "source": "411c0792",
+    "draft": true
   },
   "lcckr4ir": {
     "message": "该地址不能用于 {singular}。请使用不含斜杠的普通词语。",
@@ -5584,8 +5595,9 @@
     "source": "417c402a"
   },
   "lcxlijfb": {
-    "message": "每个页面都在“校对”中等待。",
-    "source": "862bbcdb"
+    "message": "每个页面都在等待发布。",
+    "source": "846d37f4",
+    "draft": true
   },
   "ldbul4og": {
     "message": "{service, select, compatible {无法在这里更改 S3 兼容存储中的地址。} unknown {无法在这里更改该存储服务的地址。} other {无法在这里更改 {name} 的地址。}}",
@@ -5700,8 +5712,9 @@
     "source": "7dbda567"
   },
   "ljlft6yz": {
-    "message": "{count, plural, other {已在“校对”中更新 # 个字段。}}",
-    "source": "5982589c"
+    "message": "{count, plural, other {已更新 # 个字段，正在等待发布。}}",
+    "source": "0a667441",
+    "draft": true
   },
   "ljtih5u8": {
     "message": "主题、菜单和小工具",
@@ -6040,8 +6053,9 @@
     "source": "d0db8b5e"
   },
   "m5h1gbm5": {
-    "message": "请说明你想为哪个话题或关键词起草页面。",
-    "source": "2b67ad12"
+    "message": "请说明你想为哪个话题或关键词撰写页面。",
+    "source": "9a9fb0d4",
+    "draft": true
   },
   "m63mapei": {
     "message": "必须是域名，例如“www.example.com”。",
@@ -6324,8 +6338,9 @@
     "source": "5bf0ccc8"
   },
   "mojttnmn": {
-    "message": "这条回复已无法在此撤销：只有对话中最近的 {undoDepth} 条回复可以撤销，且应用重启后就不能再撤销。你仍可以在“校对”中放弃它的更改。",
-    "source": "453b97a9"
+    "message": "这条回复已无法在此撤销：只有对话中最近的 {undoDepth} 条回复可以撤销，且应用重启后就不能再撤销。你仍可以在各页面或“校对”中放弃它的更改。",
+    "source": "60f386aa",
+    "draft": true
   },
   "mokzxbwu": {
     "message": "{count, plural, other {正在用版块重建 # 个页面}}",
@@ -9182,8 +9197,9 @@
     "source": "0ae912a5"
   },
   "sk1rlwye": {
-    "message": "此处找不到该批次。它可能在应用重启前就已完成；结果在“校对”中。",
-    "source": "c1b249f4"
+    "message": "此处找不到该批次。它可能在应用重启前就已完成；结果正在等待发布。",
+    "source": "6041e04e",
+    "draft": true
   },
   "skbgewbm": {
     "message": "请至少选择一个要添加的站点。",
@@ -10596,8 +10612,9 @@
     "source": "45daf611"
   },
   "vvouzut9": {
-    "message": "这些修复已无法在此撤销。你仍可以在“校对”中放弃它们。",
-    "source": "132983e9"
+    "message": "这些修复已无法在此撤销。你仍可以在各页面中放弃它们。",
+    "source": "c9086f5f",
+    "draft": true
   },
   "vw0dog05": {
     "message": "正在 {name} 上创建预览…",
@@ -10664,8 +10681,9 @@
     "source": "bfdfbc36"
   },
   "w4i1b2nq": {
-    "message": "已完成。{posts, plural, other {# 篇文章}}、{pages, plural, other {# 个页面}}和 {images, plural, other {# 张图片}}正在“校对”中等待。",
-    "source": "16ed1a44"
+    "message": "已完成。{posts, plural, other {# 篇文章}}、{pages, plural, other {# 个页面}}和 {images, plural, other {# 张图片}}正在等待发布。",
+    "source": "ae62beb3",
+    "draft": true
   },
   "w4ubbbww": {
     "message": "{form, select, start {仅修改了格式。} other {仅修改了格式。}}",
@@ -11688,8 +11706,9 @@
     "source": "c0ff5937"
   },
   "yb7hbeo9": {
-    "message": "{count, plural, other {已停止。已翻译 # 个页面，正在“校对”中等待。}}",
-    "source": "bd0aa8b7"
+    "message": "{count, plural, other {已停止。已翻译 # 个页面，正在等待发布。}}",
+    "source": "c72fedce",
+    "draft": true
   },
   "yb8dfq5a": {
     "message": "该编辑没有指明要修改哪个字段。",
@@ -11956,8 +11975,9 @@
     "source": "b8fd6c39"
   },
   "yxv8xfu4": {
-    "message": "{count, plural, other {已停止。已撰写 # 个，正在“校对”中等待。}}",
-    "source": "988fce2f"
+    "message": "{count, plural, other {已停止。已撰写 # 个，正在等待发布。}}",
+    "source": "afc7c6e5",
+    "draft": true
   },
   "yycycexj": {
     "message": "无法读取此表单的文件。",

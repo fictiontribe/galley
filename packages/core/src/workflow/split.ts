@@ -5,9 +5,9 @@
  *
  * A post is an entry of an entries collection. It gets its own file, waiting
  * in Proof or held by a scheduled release, and the new media its text uses.
- * Everything else belongs to the site: data collection files, settings and
- * code, media changed in place or deleted, new media no pending post uses,
- * and files held by a release that aren't a post's own. A held file says
+ * Everything else belongs to the site: data collection files, the site kit's
+ * forms, settings and code, media changed in place or deleted, new media no
+ * pending post uses, and files held by a release that aren't a post's own. A held file says
  * nothing about whether it is new, and its release puts it live anyway.
  *
  * New media is counted in one place, but a post's `uses` lists every new
@@ -30,28 +30,12 @@
 import { posix } from "node:path";
 import { formatForPath } from "../content/document/parse";
 import { collectionForPath } from "../content/entries/paths";
+import { movedPages } from "../site/model-files";
 import type { ChangeSet, FileChange, HeldChange, SiteModel } from "../types";
 import { publicUrlsOf } from "../workspace/media";
-import { parseEntryKey, type EntryKey } from "./types";
+import { parseEntryKey, type EntryKey, type PendingFile, type PostPending, type SitePending } from "./types";
 
-/** A post's own file: waiting in Proof, or held by a scheduled release until it goes live. */
-export type PendingFile = { kind: "waiting"; change: FileChange } | { kind: "held"; held: HeldChange };
-
-export interface PostPending {
-  entry: EntryKey;
-  file: PendingFile;
-  /** The new media counted with this post, so each pending path is in one place. Not what publishing the post ships: that is `uses`. */
-  media: readonly FileChange[];
-  /** Every new media file waiting in Proof that the post's text uses, wherever it is counted. Publishing the post ships them. */
-  uses: readonly FileChange[];
-}
-
-export interface SitePending {
-  /** In path order. */
-  posts: ReadonlyMap<EntryKey, PostPending>;
-  /** What is left, as a ChangeSet of its own, with its totals counted again. */
-  site: ChangeSet;
-}
+export type { PendingFile, PostPending, SitePending } from "./types";
 
 export type SplitModel = Pick<SiteModel, "collections" | "templates" | "media" | "urls">;
 
@@ -60,7 +44,10 @@ const BEFORE = "(?<![A-Za-z0-9._~%/+-])";
 const AFTER = "(?![A-Za-z0-9_~%/+-]|\\.[A-Za-z0-9_~%/+-])";
 
 function entryOf(model: SplitModel, path: string): EntryKey | null {
-  return collectionForPath(model, path)?.kind === "entries" && formatForPath(path) !== null ? parseEntryKey(path) : null;
+  const collection = collectionForPath(model, path);
+
+  // The site kit's forms are the site's, as its settings are: they publish from Proof. The kit marks its collection.
+  return collection?.kind === "entries" && collection.kit !== "forms" && formatForPath(path) !== null ? parseEntryKey(path) : null;
 }
 
 /** The site's own hosts, from its production and staging addresses, each as `//host`, the part every absolute address on it holds. */
@@ -113,15 +100,22 @@ function totalsOf(files: readonly FileChange[]): ChangeSet["totals"] {
  * Splits the pending changes. `readText` gives a file's text as it is now, or
  * null when the file is gone or isn't text. It is asked about posts and the
  * site's waiting text files, and only while there is new media they might use.
+ *
+ * A page that moved with its collection's folder is a post at both places, as
+ * it was on the live site (site/model-files.ts). While a file that can say
+ * where collections are waits, the moved pages are the site's: the live site
+ * may read them where they were until that file goes live, so they go with it.
  */
 export async function splitPending(changes: ChangeSet, model: SplitModel, readText: (path: string) => Promise<string | null>): Promise<SitePending> {
   const found: Array<{ entry: EntryKey; file: PendingFile }> = [];
   const siteHeld: HeldChange[] = [];
   const newMedia: FileChange[] = [];
   const siteTexts: string[] = [];
+  const moves = movedPages(model, changes);
+  const withPlacing = new Set(moves.placing.length > 0 ? moves.moved.flatMap((page) => [page.from, page.to]) : []);
 
   for (const change of changes.files) {
-    const entry = entryOf(model, change.path);
+    const entry = withPlacing.has(change.path) ? null : entryOf(change.status === "deleted" ? moves.live : model, change.path);
 
     if (entry !== null) found.push({ entry, file: { kind: "waiting", change } });
     // A name that can't be a path here (a backslash, say) has no address to look for.

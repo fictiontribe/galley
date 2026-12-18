@@ -99,7 +99,7 @@ export type ScheduledReleaseResponse = Omit<ScheduledRelease, "claimedBy" | "fil
 
 export interface CreateScheduleInput {
   message?: string;
-  /** Paths from Proof to include. Omit to schedule every pending file. */
+  /** Paths from Proof to include. Over HTTP, omit to schedule every pending file that isn't a page's or a post's; a page's or post's own file is refused there. */
   paths?: string[];
   /** Target publish time (ISO-8601 date-time string, must be in the future). */
   scheduledAt: string;

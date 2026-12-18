@@ -264,8 +264,8 @@ export const PICK_A_SECTION = message({
 });
 
 /* i18n: Read out by screen readers in the Arrange panel after a section is added on the page. {name} is the section
-   type's label (“Hero”); {after} is the label of the section before it. Proof is the screen of changes waiting to be published. */
+   type's label (“Hero”); {after} is the label of the section before it. */
 export const SECTION_ADDED = message({
   id: "e4ydvlup",
-  defaultMessage: "{name} added {place, select, empty {on this page} end {at the end of the page} top {at the top of the page} other {after “{after}”}}. It’s waiting in Proof.",
+  defaultMessage: "{name} added {place, select, empty {on this page} end {at the end of the page} top {at the top of the page} other {after “{after}”}}. It waits to be published with the page.",
 });

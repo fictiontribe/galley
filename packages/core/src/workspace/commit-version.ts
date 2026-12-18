@@ -77,6 +77,8 @@ export interface CommitVersionInput {
   message: string;
   /** The entry the version is of (site-relative), recorded in a trailer. */
   entry?: string;
+  /** The entries that go live with it, a group of posts, each recorded in a trailer of its own after `entry`'s. */
+  together?: string[];
   /** The scheduled release the version is of (its id), recorded in a trailer: run again, it finds the review branch it sent. */
   release?: string;
 }
@@ -129,6 +131,8 @@ export interface PreparedVersion {
   release?: string;
   /** The entry the version is of, as its trailer names it. */
   entry?: string;
+  /** The entries that go with it, a group of posts, as their trailers name them. */
+  together?: string[];
 }
 
 /** A version file placed in the repository: `top` is its path from the top level; `bytes` null for a deletion. */
@@ -391,6 +395,9 @@ export async function prepareVersion(host: RepoHost, config: PublishConfig, inpu
   const entry = input.entry === undefined ? null : cleanEntry(input.entry);
 
   if (input.entry !== undefined && entry === null) return refusal("refused", CANT_PUBLISH, `not a clean entry path: ${JSON.stringify(input.entry)}`);
+  const together = (input.together ?? []).map(cleanEntry);
+
+  if (together.some((item) => item === null)) return refusal("refused", CANT_PUBLISH, `not a clean entry path: ${JSON.stringify(input.together)}`);
   if (input.release !== undefined && (CONTROL.test(input.release) || !input.release.trim())) return refusal("refused", CANT_PUBLISH, `not a clean release id: ${JSON.stringify(input.release)}`);
   if (!plainNote(input.message)) return refusal("refused", CANT_PUBLISH, "the version has no message");
   if (existsSync(join(info.gitDir, "index.lock"))) return refusal("refused", INDEX_LOCKED, join(info.gitDir, "index.lock"));
@@ -453,7 +460,7 @@ export async function prepareVersion(host: RepoHost, config: PublishConfig, inpu
       return inTheWay.length > 0 ? { ...refusal("behind", behindWithChangesInTheWay(inTheWay)), inTheWay } : refusal("behind", BEHIND);
     }
     if (tree === parentTree) return { ok: true, branch, parent, commit: parent, files: paths };
-    const message = withTrailer(input.message, input.author, [...(entry ? [`${PRODUCT.entryTrailer}: ${entry}`] : []), ...(input.release !== undefined ? [releaseLine(input.release)] : [])]);
+    const message = withTrailer(input.message, input.author, [...[entry, ...together].flatMap((item) => (item ? [`${PRODUCT.entryTrailer}: ${item}`] : [])), ...(input.release !== undefined ? [releaseLine(input.release)] : [])]);
 
     return {
       ok: true,
@@ -463,6 +470,7 @@ export async function prepareVersion(host: RepoHost, config: PublishConfig, inpu
       files: paths,
       ...(input.release !== undefined ? { release: input.release } : {}),
       ...(entry ? { entry } : {}),
+      ...(together.length > 0 ? { together: together as string[] } : {}),
     };
   } catch (error) {
     const problem = buildProblem(error);
@@ -583,10 +591,10 @@ export async function landVersion(host: RepoHost, config: PublishConfig, version
  * stay as they are. Each working file still exactly as sent goes back to
  * the published one, with no hooks, as Send for review takes a sent change
  * out of this copy: its bytes are in the pull request, and left here they
- * would be sent again. A file changed since stays. A version of one entry
- * puts back only the entry's own file, and leaves the media it sent in this
- * copy, where another post may use it. Says why it couldn't; never throws
- * once sent.
+ * would be sent again. A file changed since stays. A version of one entry,
+ * or of a group of posts, puts back only each post's own file, and leaves
+ * the media it sent in this copy, where another post may use it. Says why
+ * it couldn't; never throws once sent.
  */
 export async function proposeVersion(host: RepoHost, config: PublishConfig, version: PreparedVersion): Promise<CommitVersionResult> {
   const { repo } = host;
@@ -602,8 +610,9 @@ export async function proposeVersion(host: RepoHost, config: PublishConfig, vers
   const sent = (await sentForReviewAlready(repo, remote, base, version)) ?? (await sendForReview(repo, remote, base, commit));
 
   if (!sent.ok) return sent;
-  // A version of one entry puts back only the entry's own file: a new image it uses may be another post's too.
-  const unsent = await sentBack(host, info, sent.commit, version.entry === undefined ? files : files.filter((path) => path === version.entry));
+  // A version of one entry, or of a group, puts back only each post's own file: a new image it uses may be another post's too.
+  const own = new Set([version.entry, ...(version.together ?? [])]);
+  const unsent = await sentBack(host, info, sent.commit, version.entry === undefined ? files : files.filter((path) => own.has(path)));
 
   await host.changed(files, "publish");
   return { ok: true, commit: sent.commit, branch: sent.branch, files, unchanged: false, index: "set", pushed: true, sentForReview: true, ...(sent.pullRequestUrl ? { pullRequestUrl: sent.pullRequestUrl } : {}), ...(unsent ? { detail: unsent } : {}) };

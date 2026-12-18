@@ -30,7 +30,7 @@ import { adoptReleases, bytesOf } from "./upgrade";
 import { setupScheduleWorkflow } from "./workflow";
 import { english, say, type Said } from "../messages/said";
 import { inSharedLanguage, speak } from "../messages/language";
-import { asWentLive, changedSince, entryReleaseFiles, idOf, linkedNotLive, needsDirectPublish, onlyLinkedTogether, pendingPost, publishMessage, sha256Of, usesScheduledDeletion } from "../workflow/publish-entry";
+import { asWentLive, changedSince, draftOffInWorkingCopy, entryReleaseFiles, idOf, linkedNotLive, memberChanged, memberUsesHeld, needsDirectPublish, onlyLinkedTogether, pendingPost, publishMessage, sha256Of, usesScheduledDeletion } from "../workflow/publish-entry";
 import { parseEntryKey } from "../workflow/types";
 
 /**
@@ -399,6 +399,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
         author: schedule.author,
         release: schedule.id,
         ...(schedule.entry ? { entry: schedule.entry.path } : {}),
+        ...(schedule.entry && schedule.together?.length ? { together: schedule.together.map((item) => item.path) } : {}),
       });
     } catch (error) {
       return settle(site.id, schedule.id, claim, { state: "failed", failedStep: "publish", error: sentenceOf(error), ...(error instanceof GalleyError && error.detail ? { detail: error.detail } : {}) });
@@ -409,6 +410,10 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       return settle(site.id, schedule.id, claim, { state: "failed", failedStep: "publish", error, ...(result.detail ? { detail: result.detail } : {}) });
     }
     if (result.detail) log(`${schedule.id} went live as ${result.commit}: ${result.detail}`);
+    // Its posts went live with their draft fields off. Turned off where they wait too, they aren't offered to be put back to draft; this can't fail the release.
+    if (schedule.entry && !result.sentForReview) {
+      for (const post of [schedule.entry, ...(schedule.together ?? [])]) await draftOffInWorkingCopy(site, post.path).catch(() => undefined);
+    }
     return wentLive(site, schedule, claim, result);
   }
 
@@ -500,18 +505,21 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
 
       // A pull request has no time of its own to go live: it goes live when someone merges it.
       if (model.publish.mode === "pull-request") throw needsDirectPublish();
-      const posts = await inSharedLanguage(() => Promise.all(wanted.map((item) => pendingPost(site, item.entry!))));
+      const own = await inSharedLanguage(() => pendingPost(site, wanted[0]!.entry!));
 
+      // Whether each post sent along may go with it, before anything about that post: a refusal names the real cause.
       if (wanted.length > 1) {
-        const linked = new Set<string>(await linkedNotLive(site, wanted[0]!.entry!));
+        const linked = new Set<string>((await linkedNotLive(site, wanted[0]!.entry!)).map((link) => link.entry));
 
         if (wanted.slice(1).some((item) => !linked.has(item.entry!))) throw onlyLinkedTogether();
       }
+      const posts = [own, ...(await inSharedLanguage(() => Promise.all(wanted.slice(1).map((item) => pendingPost(site, item.entry!)))))];
 
-      for (const post of posts) {
+      for (const [index, post] of posts.entries()) {
         // Its release would go live without a file another release holds.
         const deletion = post.held.find((file) => file.deleted);
 
+        if (index > 0 && post.held.length > 0) throw memberUsesHeld(post.title, post.held, "schedule");
         if (deletion) throw usesScheduledDeletion(deletion);
         if (post.held[0]) throw new GalleyError("conflict", alreadyScheduled(post.held[0].path, post.held[0]));
       }
@@ -530,7 +538,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
         for (const [index, post] of posts.entries()) {
           const expect = wanted[index]!.expect;
 
-          if (idOf(filesOf(post)) !== expect) throw await changedSince(site, expect, filesOf(post));
+          if (idOf(filesOf(post)) !== expect) throw index === 0 ? await changedSince(site, expect, filesOf(post)) : memberChanged(post.title);
         }
         return change(site.id, id, (_, all) => {
           const own = posts.map((post) => byPath.get(post.paths[0]!));

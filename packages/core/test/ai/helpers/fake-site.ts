@@ -180,6 +180,9 @@ export function createFakeSite(options: { id?: string; files?: Record<string, st
     async model() {
       return model;
     },
+    async modelFor() {
+      return model;
+    },
     async refresh() {
       return model;
     },

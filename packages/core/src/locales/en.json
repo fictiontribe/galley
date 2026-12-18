@@ -6,6 +6,13 @@
       "src/workflow/publish-entry.ts"
     ]
   },
+  "1kj9k5xa": {
+    "message": "Nothing but posts is waiting. Posts publish from their own page.",
+    "description": "Publishing from Proof was refused because everything waiting is posts, which are published from their own page.",
+    "files": [
+      "src/workflow/proof.ts"
+    ]
+  },
   "1rd5bzqa": {
     "message": "This post's {field} field says “{value}”. Set it to true or false, then publish.",
     "description": "Publishing one post was refused because its draft field holds something other than true or false, which the site's build would refuse. {field} is the field's name, such as draft; {value} what it says, such as yes.",
@@ -20,11 +27,25 @@
       "src/workflow/publish-entry.ts"
     ]
   },
+  "4kxf1gqt": {
+    "message": "This post uses the form “{name}”, which isn't published yet. Publish it from Proof first.",
+    "description": "Publishing one post was refused because it shows a form of the site's that isn't live yet. {name} is the form's name. Proof is the screen where the site's own changes, forms among them, are published.",
+    "files": [
+      "src/workflow/publish-entry.ts"
+    ]
+  },
   "7evkkn2a": {
     "message": "A saved version this change needs is gone, so nothing was changed. Try again.",
     "description": "When a review request, send-back or approval points at a saved copy of a post that is no longer there. Nothing was saved.",
     "files": [
       "src/workflow/store.ts"
+    ]
+  },
+  "8nbh8yjw": {
+    "message": "Posts publish from their own page.",
+    "description": "Publishing from Proof was refused because one of the files named is a post. Posts are published from their own page.",
+    "files": [
+      "src/workflow/proof.ts"
     ]
   },
   "8xsa1tz2": {
@@ -131,7 +152,7 @@
     ]
   },
   "a2s0nyle": {
-    "message": "That can't be undone from here any more: what Undo kept was let go, because the site was closed or nothing used it for an hour. You can still discard the changes in Proof.",
+    "message": "That can't be undone from here any more: what Undo kept was let go, because the site was closed or nothing used it for an hour. You can still discard the changes, from each page or from Proof.",
     "files": [
       "src/workspace/checkpoint.ts"
     ]
@@ -1120,6 +1141,13 @@
       "src/seo/content-checks.ts"
     ]
   },
+  "b6xxxcxo": {
+    "message": "Nothing but posts is waiting. Posts are scheduled from their own page.",
+    "description": "Scheduling from Proof was refused because everything waiting is posts, which are scheduled from their own page.",
+    "files": [
+      "src/workflow/proof.ts"
+    ]
+  },
   "b700qhkm": {
     "message": "(untitled)",
     "description": "The WordPress import: the name shown for a WordPress item that has no title.",
@@ -1780,8 +1808,8 @@
     ]
   },
   "bzjnyv0m": {
-    "message": "Drafted {path} in Proof.",
-    "description": "Search & AI, after the assistant drafted a new page for a search topic. {path} is the new page's file. Proof is a product term (where changes wait).",
+    "message": "Wrote {path}. Review it, then publish it from its own page.",
+    "description": "Search & AI, after the assistant wrote a new page for a search topic. {path} is the new page's file. A page is published from its own page.",
     "files": [
       "src/seo/intelligence.ts"
     ]
@@ -1886,7 +1914,7 @@
     ]
   },
   "c50u3m1y": {
-    "message": "No writable collection is available to draft a new page in.",
+    "message": "No writable collection is available to write a new page in.",
     "files": [
       "src/seo/intelligence.ts"
     ]
@@ -1979,8 +2007,8 @@
     ]
   },
   "c93wabu7": {
-    "message": "{total, plural, other {{count} of # translated. Ready to review in Proof.}}",
-    "description": "Languages, translating pages when it is done. {count} is how many pages were translated, {total} how many were asked for. Proof is a product term (where changes wait to be published).",
+    "message": "{total, plural, other {{count} of # translated. Ready to review and publish.}}",
+    "description": "Languages, translating pages when it is done. {count} is how many pages were translated, {total} how many were asked for.",
     "files": [
       "src/i18n/translate.ts"
     ]
@@ -2413,6 +2441,13 @@
       "src/content/edit/expected.ts"
     ]
   },
+  "col70uaw": {
+    "message": "“{title}” uses {file}, which is scheduled to go live {time}, so nothing was published. Use Publish now on the scheduled release, or unschedule it first.",
+    "description": "Publishing posts together was refused because a post that goes with the open one uses a file in a scheduled release. {title} is that post's title; {file} the file's name, such as roof.png; {time} when that release goes live (a weekday, date and time with its zone). Publish now and Unschedule are buttons on a scheduled release.",
+    "files": [
+      "src/workflow/publish-entry.ts"
+    ]
+  },
   "cooajl0n": {
     "message": "Bucket names are 3 to 63 lowercase letters, digits, dots and dashes.",
     "files": [
@@ -2613,8 +2648,8 @@
     ]
   },
   "cx6f17pz": {
-    "message": "One AI request per page and language needing new translations. Exact Translation Memory matches are applied free. Everything waits in Proof; nothing is published automatically.",
-    "description": "Languages, in the dialog before translating pages. Translation Memory is the store of earlier translations; Proof is a product term (where changes wait to be published).",
+    "message": "One AI request per page and language needing new translations. Exact Translation Memory matches are applied free. Every translation waits for you to review and publish; nothing is published automatically.",
+    "description": "Languages, in the dialog before translating pages. Translation Memory is the store of earlier translations.",
     "files": [
       "src/i18n/translate.ts"
     ]
@@ -3952,8 +3987,8 @@
     ]
   },
   "efl67yst": {
-    "message": "{total, plural, other {{count} of # written. They're waiting in Proof.}}",
-    "description": "Search & AI, the assistant's writing batch when it is done. {count} is how many pages it wrote, {total} how many it tried. Proof is a product term (where changes wait to be published).",
+    "message": "{total, plural, other {{count} of # written. They're waiting to be published.}}",
+    "description": "Search & AI, the assistant's writing batch when it is done. {count} is how many pages it wrote, {total} how many it tried.",
     "files": [
       "src/seo/write.ts"
     ]
@@ -4809,6 +4844,20 @@
       "src/media-storage/info.ts"
     ]
   },
+  "ffw37b68": {
+    "message": "“{title}” uses {file}, which is scheduled to be deleted {time}. Take it out of that post, or unschedule that deletion first.",
+    "description": "Publishing or scheduling posts together was refused because a post that goes with the open one uses a file a scheduled release deletes. {title} is that post's title; {file} the file's name, such as roof.png; {time} when that release goes live (a weekday, date and time with its zone).",
+    "files": [
+      "src/workflow/publish-entry.ts"
+    ]
+  },
+  "fg2a2qqt": {
+    "message": "Posts are scheduled from their own page.",
+    "description": "Scheduling from Proof was refused because one of the files named is a post. Posts are scheduled from their own page.",
+    "files": [
+      "src/workflow/proof.ts"
+    ]
+  },
   "fg38qwl4": {
     "message": "This Apache line isn't a redirect.",
     "description": "Redirects, Add many: why a line of an Apache configuration wasn't read as a redirect.",
@@ -5624,8 +5673,8 @@
     ]
   },
   "gcak00rl": {
-    "message": "Done. {posts, plural, one {# post} other {# posts}}, {pages, plural, one {# page} other {# pages}} and {images, plural, one {# image} other {# images}} are waiting in Proof. {left, plural, one {# entry was} other {# entries were}} left out; the report says why.",
-    "description": "How a WordPress import ended when some entries were left out. {posts}, {pages} and {images} are how many arrived; {left} is how many were left out. Proof is where changes wait to be checked.",
+    "message": "Done. {posts, plural, one {# post} other {# posts}}, {pages, plural, one {# page} other {# pages}} and {images, plural, one {# image} other {# images}} are waiting to be published. {left, plural, one {# entry was} other {# entries were}} left out; the report says why.",
+    "description": "How a WordPress import ended when some entries were left out. {posts}, {pages} and {images} are how many arrived; {left} is how many were left out.",
     "files": [
       "../server/src/import.ts"
     ]
@@ -6705,7 +6754,7 @@
     ]
   },
   "hp2dhemo": {
-    "message": "That translation run isn't known here. Finished pages are waiting in Proof.",
+    "message": "That translation run isn't known here. Finished pages are waiting to be published.",
     "files": [
       "../server/src/i18n.ts"
     ]
@@ -6897,6 +6946,13 @@
     "files": [
       "../server/src/fs-list.ts",
       "../server/src/routes.ts"
+    ]
+  },
+  "hyrxgdbj": {
+    "message": "“{title}”, which goes live with this post, changed while you were looking at it. Look at the post again, then publish.",
+    "description": "Publishing or scheduling posts together was refused because a post that goes with the open one changed after the person opened the dialog. {title} is that post's title.",
+    "files": [
+      "src/workflow/publish-entry.ts"
     ]
   },
   "i0p2qem2": {
@@ -7455,8 +7511,8 @@
     ]
   },
   "imz68lzq": {
-    "message": "Every segment matched Translation Memory — 0 AI credits and $0.00. Translations land in Proof for review.",
-    "description": "Languages, in the dialog before translating pages, when every piece of text was translated before. Translation Memory is the store of earlier translations; Proof is a product term (where changes wait to be published).",
+    "message": "Every segment matched Translation Memory: 0 AI credits and $0.00. Translations wait for you to review and publish.",
+    "description": "Languages, in the dialog before translating pages, when every piece of text was translated before. Translation Memory is the store of earlier translations.",
     "files": [
       "src/i18n/translate.ts"
     ]
@@ -8244,8 +8300,8 @@
     ]
   },
   "jkgv3kkv": {
-    "message": "Each page is rebuilt in its own conversation, one after another, and lands in Proof for you to check. The cost is an estimate at list prices; what was really spent shows in App settings › Usage.",
-    "description": "In the Rebuild all dialog of the WordPress import: how rebuilding pages with the assistant works. Proof is where changes wait to be checked; “App settings › Usage” is a place in the app: use its names there.",
+    "message": "Each page is rebuilt in its own conversation, one after another, and waits for you to check and publish. The cost is an estimate at list prices; what was really spent shows in App settings › Usage.",
+    "description": "In the Rebuild all dialog of the WordPress import: how rebuilding pages with the assistant works. “App settings › Usage” is a place in the app: use its names there.",
     "files": [
       "../server/src/import.ts"
     ]
@@ -9633,8 +9689,8 @@
     ]
   },
   "lbkfgzvu": {
-    "message": "One request per page. The assistant uses only what the page already says; anything it can't write from the page is left as it is and the reason is listed. Everything lands in Proof for review; nothing is published.",
-    "description": "Search & AI, in the dialog before the assistant writes for several pages. Proof is a product term (where changes wait to be published).",
+    "message": "One request per page. The assistant uses only what the page already says; anything it can't write from the page is left as it is and the reason is listed. Nothing is published: every change waits for you to review and publish it.",
+    "description": "Search & AI, in the dialog before the assistant writes for several pages.",
     "files": [
       "src/seo/write.ts"
     ]
@@ -9665,8 +9721,8 @@
     ]
   },
   "lcxlijfb": {
-    "message": "Each page is waiting in Proof.",
-    "description": "Under the job line when rebuilding pages with the assistant ended. Proof is where changes wait to be checked.",
+    "message": "Each page is waiting to be published.",
+    "description": "Under the job line when rebuilding pages with the assistant ended.",
     "files": [
       "../server/src/import.ts"
     ]
@@ -9877,8 +9933,8 @@
     ]
   },
   "ljlft6yz": {
-    "message": "{count, plural, one {Updated # field in Proof.} other {Updated # fields in Proof.}}",
-    "description": "Search & AI, after the assistant tuned a page for a search query. {count} is how many fields changed. Proof is a product term (where changes wait).",
+    "message": "{count, plural, one {Updated # field, waiting to be published.} other {Updated # fields, waiting to be published.}}",
+    "description": "Search & AI, after the assistant tuned a page for a search query. {count} is how many fields changed.",
     "files": [
       "src/seo/intelligence.ts"
     ]
@@ -10471,7 +10527,7 @@
     ]
   },
   "m5h1gbm5": {
-    "message": "Name the topic or keyword you want to draft a page for.",
+    "message": "Name the topic or keyword you want to write a page for.",
     "files": [
       "src/seo/intelligence.ts"
     ]
@@ -10956,7 +11012,7 @@
     ]
   },
   "mojttnmn": {
-    "message": "That reply can't be undone from here any more — only the last {undoDepth} replies in a conversation can, and not after the app restarts. You can still discard its changes in Proof.",
+    "message": "That reply can't be undone from here any more. Only the last {undoDepth} replies in a conversation can, and not after the app restarts. You can still discard its changes, from each page or from Proof.",
     "files": [
       "src/ai/runtime.ts"
     ]
@@ -12793,8 +12849,8 @@
     ]
   },
   "osa5gbaj": {
-    "message": "Stopped. Nothing was added to Proof.",
-    "description": "Languages, translating pages after it was stopped before any page finished. Proof is a product term (where changes wait to be published).",
+    "message": "Stopped. Nothing was translated.",
+    "description": "Languages, translating pages after it was stopped before any page finished.",
     "files": [
       "src/i18n/translate.ts"
     ]
@@ -14213,6 +14269,13 @@
     "description": "Proof names where a problem is in a form file with the form builder's words, joined by ›: after sending, a thank-you message on the page. Short.",
     "files": [
       "src/site-kit/fields.ts"
+    ]
+  },
+  "qirr7tfg": {
+    "message": "The pages in {from} moved to {to} while {file} waits. Schedule them together.",
+    "description": "Scheduling from Proof was refused because the files named split a collection's move. {from} and {to} are folders, {file} is a settings file such as the content config. Live, the site reads the pages where they were until that file goes live.",
+    "files": [
+      "src/workflow/proof.ts"
     ]
   },
   "qj427mep": {
@@ -15891,7 +15954,7 @@
     ]
   },
   "sk1rlwye": {
-    "message": "That batch isn't known here. It may have finished before the app restarted; its results are in Proof.",
+    "message": "That batch isn't known here. It may have finished before the app restarted; its results are waiting to be published.",
     "files": [
       "../server/src/visibility.ts"
     ]
@@ -17365,6 +17428,13 @@
       "src/redirects/check.ts"
     ]
   },
+  "ug4d31w4": {
+    "message": "The pages in {from} moved to {to} while {file} waits. Publish them together.",
+    "description": "Publishing from Proof was refused because the files named split a collection's move. {from} and {to} are folders, {file} is a settings file such as the content config. Live, the site reads the pages where they were until that file goes live.",
+    "files": [
+      "src/workflow/proof.ts"
+    ]
+  },
   "ug6cgyfj": {
     "message": "It went with the app, which is already gone.",
     "description": "Why removing the hosted editor on Fly.io leaves something alone: the app holding it was deleted already.",
@@ -18344,7 +18414,7 @@
     ]
   },
   "vvouzut9": {
-    "message": "Those fixes can't be undone from here any more. You can still discard them in Proof.",
+    "message": "Those fixes can't be undone from here any more. You can still discard them from each page.",
     "files": [
       "src/seo/fixes.ts"
     ]
@@ -18467,8 +18537,8 @@
     ]
   },
   "w4i1b2nq": {
-    "message": "Done. {posts, plural, one {# post} other {# posts}}, {pages, plural, one {# page} other {# pages}} and {images, plural, one {# image} other {# images}} are waiting in Proof.",
-    "description": "How a WordPress import ended. {posts}, {pages} and {images} are how many arrived. Proof is where changes wait to be checked.",
+    "message": "Done. {posts, plural, one {# post} other {# posts}}, {pages, plural, one {# page} other {# pages}} and {images, plural, one {# image} other {# images}} are waiting to be published.",
+    "description": "How a WordPress import ended. {posts}, {pages} and {images} are how many arrived.",
     "files": [
       "../server/src/import.ts"
     ]
@@ -19011,8 +19081,8 @@
     ]
   },
   "ws7ekzhp": {
-    "message": "{total, plural, other {0 of # translated. Nothing was added to Proof.}}",
-    "description": "Languages, translating pages when none of the requested pages succeeded. {total} is how many pages were asked for. Proof is a product term (where changes wait to be published).",
+    "message": "{total, plural, other {0 of # translated. Nothing was changed.}}",
+    "description": "Languages, translating pages when none of the requested pages succeeded. {total} is how many pages were asked for.",
     "files": [
       "src/i18n/translate.ts"
     ]
@@ -20250,8 +20320,8 @@
     ]
   },
   "yb7hbeo9": {
-    "message": "{count, plural, other {Stopped. # translated; waiting in Proof.}}",
-    "description": "Languages, translating pages after it was stopped. {count} is how many pages were translated. Proof is a product term (where changes wait to be published).",
+    "message": "{count, plural, other {Stopped. # translated; waiting to be published.}}",
+    "description": "Languages, translating pages after it was stopped. {count} is how many pages were translated.",
     "files": [
       "src/i18n/translate.ts"
     ]
@@ -20705,8 +20775,8 @@
     ]
   },
   "yxv8xfu4": {
-    "message": "{count, plural, other {Stopped. # written; they're in Proof.}}",
-    "description": "Search & AI, the assistant's writing batch after it was stopped. {count} is how many pages it wrote. Proof is a product term (where changes wait to be published).",
+    "message": "{count, plural, other {Stopped. # written; they're waiting to be published.}}",
+    "description": "Search & AI, the assistant's writing batch after it was stopped. {count} is how many pages it wrote.",
     "files": [
       "src/seo/write.ts"
     ]
@@ -21232,6 +21302,13 @@
     "description": "Redirects, Add many: the title of a group of Apache RewriteRule lines with R and no status number. {count} is how many lines.",
     "files": [
       "src/redirects/words.ts"
+    ]
+  },
+  "zmq6evg5": {
+    "message": "“{title}” uses {file}, which is already in a release scheduled for {time}. Unschedule that release first, or publish it now.",
+    "description": "Scheduling posts together was refused because a post that goes with the open one uses a file another scheduled release already has. {title} is that post's title; {file} the file's name, such as roof.png; {time} when that release goes live (a weekday, date and time with its zone). Unschedule is a button on a scheduled release.",
+    "files": [
+      "src/workflow/publish-entry.ts"
     ]
   },
   "zn8fchx0": {

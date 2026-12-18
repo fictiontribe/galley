@@ -304,8 +304,8 @@ export function ChatPanel({ siteId, context, initialMessage }: ChatPanelProps) {
         mark="caret"
         // i18n: Heading of an empty chat.
         title={intl.formatMessage({ id: "mf9j5w6m", defaultMessage: "Ask for a change." })}
-        // i18n: Under “Ask for a change.” in an empty chat. Proof is the screen of changes waiting to be published.
-        body={intl.formatMessage({ id: "z8mdh9x7", defaultMessage: "Say it in plain words. The assistant reads the page, makes the change, and leaves it in Proof for you to check." })}
+        // i18n: Under “Ask for a change.” in an empty chat.
+        body={intl.formatMessage({ id: "z8mdh9x7", defaultMessage: "Say it in plain words. The assistant reads the page, makes the change, and leaves it waiting for you to check and publish." })}
       >
         {earlier && line ? (
           <button type="button" className="chat-continue" onClick={() => setThread(siteId, earlier.id)}>
@@ -456,13 +456,12 @@ export function ChatPanel({ siteId, context, initialMessage }: ChatPanelProps) {
         // i18n: Title of the dialog shown the first time someone switches chat to Build mode.
         title={intl.formatMessage({ id: "ffnlhnnn", defaultMessage: "Let the assistant change the site’s code?" })}
         body={intl.formatMessage(
-          /* i18n: Body of the dialog shown the first time someone switches chat to Build mode. Proof is the
-             screen of changes waiting to be published. {publisher} is you when the person may publish,
-             other when an editor or owner (roles) publishes for them. */
+          /* i18n: Body of the dialog shown the first time someone switches chat to Build mode. {publisher} is
+             you when the person may publish, other when an editor or owner (roles) publishes for them. */
           {
             id: "gx431h5l",
             defaultMessage:
-              "In build mode the assistant can also change the site’s design — its layouts, components and styles — and run the site’s build to check its work. Every change still waits in Proof until {publisher, select, you {you publish} other {an editor or owner publishes}}.",
+              "In build mode the assistant can also change the site’s design — its layouts, components and styles — and run the site’s build to check its work. Nothing it changes is live until {publisher, select, you {you publish} other {an editor or owner publishes}}.",
           },
           { publisher: mayPublish ? "you" : "other" },
         )}

@@ -1,17 +1,28 @@
 ---
 title: Schedule a publish
 navTitle: Schedule a publish
-description: Pick a future date and time in the Publish window. A scheduled release goes live as it was when you scheduled it, and later edits wait in Proof. Or filter future-dated posts automatically with @galleycms/astro.
+description: Schedule a page or post from its own page, or the rest from the Publish window. A scheduled release goes live as it was when you scheduled it, and later edits wait. Or filter future-dated posts automatically with @galleycms/astro.
 group: editing
 order: 7.5
 ---
 
 For people who edit a site. You can publish changes straight away or choose a future date and time so a launch, announcement or campaign goes live on schedule.
 
-## Schedule changes from Publish
+## Schedule a page or post
 
-1. Make your edits as usual — every change lands in **Proof**.
-2. Press **Publish** in the top bar.
+1. Open the page or post, and press **Schedule…** beside **Publish** in its top bar.
+2. Pick a **Day**, a **Time** in steps of 15 minutes, and a **Time zone** (your browser's, to start with). A time less than a minute away is refused.
+3. The window says when it goes live and what goes: *Goes live Fri 18 Dec, 09:00 (Europe/Berlin, UTC+1). Publishes it and the 1 image it uses, nothing else.*
+4. Press **Schedule for Fri 18 Dec, 09:00**.
+
+It goes live as it is now, with the new images it uses, read at that time. When it links to new posts that aren't live yet, the window offers **Schedule both** for the same time, and they go live together. Open a scheduled post and its buttons read **Publish now** and **Reschedule…**. The window shows *Now: Fri 18 Dec, 09:00.* and offers **Move to** a new time.
+
+## Schedule the rest from Publish
+
+Proof's Schedule covers what isn't a page's or a post's own file: data files, forms, settings, code and new images no waiting page or post uses.
+
+1. Make your edits as usual. Each change that isn't a page or post lands in **Proof**.
+2. Press **Publish** in the top bar, on any screen but a page's or a post's.
 3. Press **Schedule…** at the bottom left of the window. **Back** returns to publishing now.
 4. Pick a **Publish date** and **Publish time** (shown in your browser's local timezone).
 5. Check the note for Version history. With more than one change, untick any under **What goes** that you want to leave in Proof.
@@ -28,7 +39,7 @@ While a release is scheduled, its files are its own. **Publish** and **Discard a
 
 ## Manage scheduled releases
 
-Upcoming scheduled releases appear in a **Scheduled** section on both **Proof** (even when no draft changes are waiting) and **Version history**. Each release shows its note, local publish time and timezone, author, and the list of included files.
+Upcoming scheduled releases appear in a **Scheduled** section on both **Proof** (even when no other changes are waiting) and **Version history**. A page's or post's release is named by its title, and links to it. Each release shows its note, local publish time and timezone, author, and the list of included files.
 
 - **Publish now** puts the release live straight away, as it was when you scheduled it.
 - **Reschedule** opens a dialog to pick a new future date and time.

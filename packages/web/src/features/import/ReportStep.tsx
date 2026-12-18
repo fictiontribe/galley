@@ -140,9 +140,9 @@ export function ReportStep({ siteId, report, onAgain, onRebuild, onRebuildAll, r
             ) : null}
           </div>
           <p className="imp-block__lede">
-            {/* i18n: Under the heading over the pages to rebuild, on the WordPress import's report. Proof is the screen of changes waiting to be published (glossary term). */ intl.formatMessage({
+            {/* i18n: Under the heading over the pages to rebuild, on the WordPress import's report. */ intl.formatMessage({
               id: "s8psqxdf",
-              defaultMessage: "They came across as plain text so nothing was lost. The assistant rebuilds one page at a time from the old layout’s outline, using its words exactly; each result waits in Proof beside the original.",
+              defaultMessage: "They came across as plain text so nothing was lost. The assistant rebuilds one page at a time from the old layout’s outline, using its words exactly. Each result waits for you to check it against the original and publish it.",
             })}
             {mayRebuild ? null : ` ${intl.formatMessage(REBUILD_BY_OTHERS)}`}
           </p>

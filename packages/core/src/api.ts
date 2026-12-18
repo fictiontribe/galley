@@ -619,6 +619,8 @@ export interface ApiRoutes {
 
   // ── proof & publish ────────────────────────────────────────────────────
   "GET /api/sites/:siteId/changes": { response: ChangeSet };
+  /** Everything pending, split by post: each post's own file and the new media its text uses, and the rest, which is what Proof shows and its Publish puts live. */
+  "GET /api/sites/:siteId/pending": { response: import("./workflow/types").PendingResponse };
   "GET /api/sites/:siteId/diff": { query: { path: string }; response: FileDiff };
   /** Absent `paths` discards everything pending. */
   "POST /api/sites/:siteId/discard": { body: { paths?: string[] }; response: ChangeSet };
@@ -641,9 +643,9 @@ export interface ApiRoutes {
     response: { message: string };
   };
   /**
-   * What the plugins' publish checks say about publishing these changes (all
-   * pending when `paths` is absent): warnings to show first, and whether one
-   * would stop the publish. Changes nothing.
+   * What the plugins' publish checks say about publishing these changes
+   * (everything pending that isn't a post's when `paths` is absent): warnings
+   * to show first, and whether one would stop the publish. Changes nothing.
    */
   "POST /api/sites/:siteId/publish/check": {
     body: { paths?: string[] };
@@ -654,24 +656,36 @@ export interface ApiRoutes {
   /**
    * The version of one post waiting in Proof: its own file and the new media its text uses, and their id. Send the id
    * back as `expect` to publish or schedule exactly what was read. Refused (409) when nothing in the post waits, or a
-   * scheduled release holds it.
+   * scheduled release holds it. When it links to posts that aren't live, `together` lists those that can go live with
+   * it, each with its own version, or `blocked` names the first that can't and the sentence its link gets. `refused`
+   * is set when the post itself can't go live as it is: the sentence its publish would get.
    */
   "GET /api/sites/:siteId/entries/version": {
     query: { entry: string };
-    response: { entry: string; version: string; title: string; files: string[] };
+    response: {
+      entry: string;
+      version: string;
+      title: string;
+      files: string[];
+      together: Array<{ entry: string; version: string; title: string; files: string[] }>;
+      blocked?: { entry: string; title: string; sentence: string };
+      refused?: string;
+    };
   };
   /**
    * Put one post live now, as `expect` names its version, and nothing else that waits. Its draft field is turned off in
-   * what goes live; the working copy is left as it is. Refused (409) when the post or a file it uses changed since, and
-   * in a sentence when it can't go live as it is (docs/reference/api.md, One post at a time).
+   * what goes live and where it waits. Posts it links to that aren't live go in the same version when listed in
+   * `together`, each with the version read. Refused (409) when the post or a file it uses changed since, and in a
+   * sentence when it can't go live as it is (docs/reference/api.md, One post at a time).
    */
   "POST /api/sites/:siteId/entries/publish": {
-    body: { entry: string; expect: string; message?: string };
+    body: { entry: string; expect: string; together?: Array<{ entry: string; expect: string }>; message?: string };
     response: SiteVersionResult;
   };
   /**
-   * Schedule one post, as `expect` names its version. Reschedule, unschedule and publish now use the schedule routes.
-   * Refused on a site that sends changes for review.
+   * Schedule one post, as `expect` names its version, with the posts it links to that aren't live when listed in
+   * `together`. Reschedule, unschedule and publish now use the schedule routes. Refused on a site that sends changes for
+   * review.
    */
   "POST /api/sites/:siteId/entries/schedule": {
     body: import("./schedules/types").CreateEntryScheduleInput;
@@ -686,6 +700,8 @@ export interface ApiRoutes {
   /**
    * Seal selected pending changes into a release that goes live at `scheduledAt`, as they are now. The files stay
    * where they are, listed under Scheduled in Proof, and nothing else publishes or discards them until it goes live.
+   * With no `paths`, every pending file that isn't a page's or a post's. A page's or post's own file is refused (400):
+   * posts are scheduled from their own page (`POST /entries/schedule`). Releases saved before still go live as saved.
    */
   "POST /api/sites/:siteId/schedules": {
     body: import("./schedules/types").CreateScheduleInput;
@@ -936,7 +952,7 @@ export interface ApiRoutes {
     query: { path: string };
     response: import("./i18n/types").I18nEntryDetail;
   };
-  /** Create a manual translation draft for a source page in a target language, applying exact TM matches and linking it in galley/i18n/manifest.json. */
+  /** Create a manual translation of a source page in a target language, applying exact TM matches and linking it in galley/i18n/manifest.json. */
   "POST /api/sites/:siteId/i18n/entry/create": {
     body: import("./i18n/types").I18nCreateEntryInput;
     response: import("./i18n/types").I18nCreateEntryResult;

@@ -135,7 +135,7 @@ async function siteOf(c: Parameters<RouteTable["GET /api/sites/:siteId"]>[0], ct
 function jobOf(ctx: RouteContext, siteId: string, jobId: string) {
   const status = i18nOf(ctx).translationStatus(jobId);
 
-  if (!status || status.job.siteId !== siteId) throw notFound(say({ id: "hp2dhemo", defaultMessage: "That translation run isn't known here. Finished pages are waiting in Proof." }));
+  if (!status || status.job.siteId !== siteId) throw notFound(say({ id: "hp2dhemo", defaultMessage: "That translation run isn't known here. Finished pages are waiting to be published." }));
   return status;
 }
 

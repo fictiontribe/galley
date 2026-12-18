@@ -3,7 +3,7 @@ import { useEffect, useId, useState, type MouseEvent as ReactMouseEvent, type Po
 import { useIntl } from "react-intl";
 import type { Collection } from "@galley/core/types";
 import { collectionForPath, collectionIcon, visibleCollections } from "@/lib/collections";
-import { usePendingCount } from "@/lib/stores/changes";
+import { useProofCount } from "@/lib/stores/changes";
 import { useHostedInstall, useInstallSiteId, useMeta } from "@/lib/stores/meta";
 import { useSite } from "@/lib/stores/site";
 import { useSites } from "@/lib/stores/sites";
@@ -302,7 +302,7 @@ function SettingsGroup({ siteId, children, screens, forceOpen }: { siteId: strin
 export function SiteSidebar({ siteId }: { siteId: string }) {
   const intl = useIntl();
   const detail = useSite((s) => s.detail);
-  const pending = usePendingCount();
+  const pending = useProofCount();
   const location = useLocation();
   const [params] = useSearchParams();
   const editingPath = location.pathname.endsWith("/edit") ? params.get("path") : null;

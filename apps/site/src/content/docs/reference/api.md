@@ -200,9 +200,10 @@ Addresses outside `/api` have their own rules: `/mcp` (the [MCP endpoint](/docs/
 | Route | Does | Takes | Returns | Who |
 | --- | --- | --- | --- | --- |
 | `GET /api/sites/:siteId/changes` | Everything pending, per file, with field-level changes ([example](/docs/concepts/working-tree/#what-a-change-looks-like)). | — | `ChangeSet` | Any signed-in person |
+| `GET /api/sites/:siteId/pending` | Everything pending, split by post: each post's own file and the new media its text uses, and the rest, which is what Proof shows and its Publish puts live. | — | `PendingResponse` | Any signed-in person |
 | `GET /api/sites/:siteId/diff` | One file's before and after, with hunks. | `?path` | `FileDiff` | Any signed-in person |
-| `POST /api/sites/:siteId/discard` | Discard these files' changes, or everything pending. | `{ paths? }` | `ChangeSet` | Any signed-in person |
-| `POST /api/sites/:siteId/publish` | Publish: commit (and push), or a branch and pull request ([Publishing](/docs/configuration/publishing/)). | `PublishRequest` | `PublishResult` | Editors and owners |
+| `POST /api/sites/:siteId/discard` | Discard these files' changes. With no `paths`, everything pending that isn't a post's, the same as Proof's Discard all. A post's own file is discarded only by naming it. | `{ paths? }` | `ChangeSet` | Any signed-in person |
+| `POST /api/sites/:siteId/publish` | Publish: commit (and push), or a branch and pull request ([Publishing](/docs/configuration/publishing/)). With no `paths` it puts live everything pending that isn't a post's; a post's own file is refused, since posts publish from their own page. | `PublishRequest` | `PublishResult` | Editors and owners |
 | `GET /api/sites/:siteId/history` | Published versions, newest first. | `?limit?` | `{ items }` | Any signed-in person |
 | `POST /api/sites/:siteId/revert` | Undo a publish with a new version that reverses it. | `{ commit }` | `PublishResult` | Editors and owners |
 | `POST /api/sites/:siteId/send` | Send versions published on this computer that have not reached the remote yet. | — | `PublishResult` | Editors and owners |
@@ -210,22 +211,23 @@ Addresses outside `/api` have their own rules: `/mcp` (the [MCP endpoint](/docs/
 | `POST /api/sites/:siteId/git/check` | Ask the code host what is new (a fetch), changing no file: the status as of now, or why it couldn't look (`checkProblem`). | — | `GitStatus` | Any signed-in person |
 | `POST /api/sites/:siteId/pull` | Bring the site up to date: fetch, then `git merge --ff-only`. A running preview is stopped first and started again on the new files. | — | `GitStatus` | Editors and owners |
 | `POST /api/sites/:siteId/publish/message` | Suggest a one-line note for Version history. Uses the assistant (one request) when a key is set. | `{ paths? }` | `{ message }` | Editors and owners |
-| `POST /api/sites/:siteId/publish/check` | What the plugins' publish checks say about publishing these changes (all pending when `paths` is absent): warnings to show first, and whether one would stop the publish. | `{ paths? }` | `PublishCheck` | Any signed-in person |
+| `POST /api/sites/:siteId/publish/check` | What the plugins' publish checks say about publishing these changes (everything pending that isn't a post's when `paths` is absent): warnings to show first, and whether one would stop the publish. | `{ paths? }` | `PublishCheck` | Any signed-in person |
 
 ## One post at a time
 
 | Route | Does | Takes | Returns | Who |
 | --- | --- | --- | --- | --- |
-| `GET /api/sites/:siteId/entries/version` | The version of one post waiting in Proof: its own file and the new media its text uses, and their id. | `?entry` | `{ entry, version, title, files }` | Any signed-in person |
-| `POST /api/sites/:siteId/entries/publish` | Put one post live now, as `expect` names its version, and nothing else that waits. | `{ entry, expect, message? }` | `SiteVersionResult` | Editors and owners |
-| `POST /api/sites/:siteId/entries/schedule` | Schedule one post, as `expect` names its version. | `CreateEntryScheduleInput` | `ScheduledReleaseResponse` | Editors and owners |
+| `GET /api/sites/:siteId/entries/version` | The version of one post waiting in Proof: its own file and the new media its text uses, and their id. | `?entry` | `{ entry, version, title, files, together, blocked?, refused? }` | Any signed-in person |
+| `POST /api/sites/:siteId/entries/publish` | Put one post live now, as `expect` names its version, and nothing else that waits. | `{ entry, expect, together?, message? }` | `SiteVersionResult` | Editors and owners |
+| `POST /api/sites/:siteId/entries/schedule` | Schedule one post, as `expect` names its version, with the posts it links to that aren't live when listed in `together`. | `CreateEntryScheduleInput` | `ScheduledReleaseResponse` | Editors and owners |
 
 Read the post's version first, and send its `version` back as `expect`. The version is the post's own file and every new media file its text uses, and nothing else that waits goes with it.
 
 - **Out of date.** When the post or one of those files changed since it was read, the answer is `409` and nothing goes live. The sentence names the file when only a media file changed: *roof.png, which this post uses, changed while you were looking at it. Look at the post again, then publish.* When the site's Publish put that file live meanwhile, it says so: *roof.png, which this post uses, went live while you were looking at it.*
 - **Draft.** A draft field that is on is turned off in what goes live. Only a field called `draft`, one the site's settings name as the collection's draft field, or one its framework declares is turned off. A field Galley only guessed from its name, such as `hidden`, `private` or `unpublished`, is left alone, and a post with one of them on is refused: *This post is marked private. Turn that off first, then publish.* A draft field that says neither true nor false, such as `draft: yes`, would break the site's build, so it is refused too: *This post's draft field says “yes”. Set it to true or false, then publish.*
 - **Refused in a sentence**, with nothing published, when the post links to an entry that isn't live (*It links to “Ana Ruiz” in Authors, which isn't published yet. Publish that first.*), uses a media file deleted here, uses a file a scheduled release holds (or deletes: *It uses roof.png, which is scheduled to be deleted Wednesday, December 9 at 9:00 AM GMT. Take it out of the post, or unschedule that deletion first.*), or is a deletion that live entries still link to (*It can't be deleted yet: “A new roof” still links to it on the live site. Publish it without the link first.*). Entries count as live until their deletion is published, even when a release holds it. When scheduled releases are all that take the links away, the sentence says when the last of them goes live, so the deletion can be scheduled for then or later.
-- **The working copy** is left as it is: what goes live is written straight into the new version. On a site that sends changes for review, the version goes to a pull request, and only the post's own file is put back to the published one, when it is still as sent. The media it sent stay, since another post may use them.
+- **Posts it links to that aren't live.** A post that links to a post that isn't live can't go live alone. `GET …/entries/version` lists the ones that can go with it in `together`, each with its own `version`, or names the first that can't in `blocked`, with the sentence its link gets. Send them back in `together`, each with its version as `expect`, to publish or schedule them all in one version. Only posts it links to that aren't live, directly or through each other, can go with it: *Only posts this one links to that aren't live yet can go live with it.*
+- **The working copy** keeps its edits: what goes live is written straight into the new version. A draft field turned off in what goes live is turned off where the post waits too, so the post isn't left waiting to be put back to draft. On a site that sends changes for review, the version goes to a pull request, and only the post's own file is put back to the published one, when it is still as sent. The media it sent stay, since another post may use them.
 - **Scheduling** is refused on a site that sends changes for review: a pull request goes live when someone merges it, not at a time of its own.
 
 ## Scheduled publishing
@@ -233,7 +235,7 @@ Read the post's version first, and send its `version` back as `expect`. The vers
 | Route | Does | Takes | Returns | Who |
 | --- | --- | --- | --- | --- |
 | `GET /api/sites/:siteId/schedules` | Scheduled releases for this site, newest scheduled time first. | — | `{ items }` | Any signed-in person |
-| `POST /api/sites/:siteId/schedules` | Seal selected pending changes into a release that goes live at `scheduledAt`, as they are now. | `CreateScheduleInput` | `ScheduledReleaseResponse` | Editors and owners |
+| `POST /api/sites/:siteId/schedules` | Seal selected pending changes into a release that goes live at `scheduledAt`, as they are now. With no `paths` it takes everything pending that isn't a post's; a post's own file is refused, since posts are scheduled from their own page. Releases saved before still go live as saved. | `CreateScheduleInput` | `ScheduledReleaseResponse` | Editors and owners |
 | `PATCH /api/sites/:siteId/schedules/:scheduleId` | Reschedule an upcoming or failed release, or update its note and deploy setting. | `UpdateScheduleInput` | `ScheduledReleaseResponse` | Editors and owners |
 | `POST /api/sites/:siteId/schedules/:scheduleId/run` | Publish a scheduled release immediately instead of waiting for its scheduled time. | — | `ScheduledReleaseResponse` | Editors and owners |
 | `POST /api/sites/:siteId/schedules/:scheduleId/cancel` | Unschedule a release. | `CancelScheduleInput` | `ScheduledReleaseResponse` | Editors and owners |
@@ -349,7 +351,7 @@ Read the post's version first, and send its `version` back as `expect`. The vers
 | `GET /api/sites/:siteId/i18n` | Configured languages, per-locale translation coverage, page variant matrix, and TM/glossary counts. | — | `I18nOverview` | Any signed-in person |
 | `PUT /api/sites/:siteId/i18n/config` | Update the site's languages, default locale, file strategy, URL slug settings, and optionally sync astro.config.*. | `I18nConfigUpdate` | `I18nOverview` | Owners |
 | `GET /api/sites/:siteId/i18n/entry` | Locale counterpart map, default-locale source fields and body for side-by-side manual editing, outdated state, and TM suggestions. | `?path` | `I18nEntryDetail` | Any signed-in person |
-| `POST /api/sites/:siteId/i18n/entry/create` | Create a manual translation draft for a source page in a target language, applying exact TM matches and linking it in galley/i18n/manifest.json. | `I18nCreateEntryInput` | `I18nCreateEntryResult` | Any signed-in person |
+| `POST /api/sites/:siteId/i18n/entry/create` | Create a manual translation of a source page in a target language, applying exact TM matches and linking it in galley/i18n/manifest.json. | `I18nCreateEntryInput` | `I18nCreateEntryResult` | Any signed-in person |
 | `GET /api/sites/:siteId/i18n/glossary` | Read the site's Git-tracked terminology glossary (galley/i18n/glossary.json). | — | `GlossaryFile` | Any signed-in person |
 | `PUT /api/sites/:siteId/i18n/glossary` | Replace the site's terminology glossary (lands in Proof). | `GlossaryFile` | `GlossaryFile` | Any signed-in person |
 | `GET /api/sites/:siteId/i18n/memory` | Read the site's Git-tracked Translation Memory (galley/i18n/memory.json). | — | `TranslationMemoryFile` | Any signed-in person |

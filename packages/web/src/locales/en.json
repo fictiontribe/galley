@@ -1,9 +1,72 @@
 {
+  "0g1me0ss": {
+    "message": "Scheduled for {when}",
+    "description": "Toast after one post was scheduled. {when} is its day and time, such as Fri 18 Dec, 09:00.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
+  "3478br9z": {
+    "message": "{count, plural, =2 {Publish both} other {Publish all #}}",
+    "description": "Button that publishes a post with the posts it links to that aren't live yet. {count} is how many posts, 2 or more.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
+  "43zem7jf": {
+    "message": "Published now",
+    "description": "Toast after a scheduled post was published now instead of at its time.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
+  "4hvpaldn": {
+    "message": "Publish it now?",
+    "description": "Title of the dialog that publishes a scheduled post now, before its time.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
+  "4lbub9l0": {
+    "message": "{count, plural, =1 {{titles} won’t go live. It waits to be published from its own page.} other {{titles} won’t go live. They wait to be published from their own pages.}}",
+    "description": "Toast body under “Unscheduled”, for the release of a page or post (with the new posts it links to, when there are some). {titles} names them, such as “Notes from Mill Lane” and “Ana Ruiz”; {count} is how many. Each is published from its own page.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
+    ]
+  },
+  "4mioz1l1": {
+    "message": "Publish",
+    "description": "Button that publishes one post now.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
+  "4vphio41": {
+    "message": "Published",
+    "description": "Toast after one post was published from its own page.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
+  "8x79jtj1": {
+    "message": "Goes live {when} ({zone}).",
+    "description": "First line of the dialog that schedules one post. {when} is a day and time such as Fri 18 Dec, 09:00; {zone} the time zone and its offset, such as Europe/Berlin, UTC+1.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
   "a08v5y9g": {
-    "message": "Draft page → Proof",
-    "description": "Button in a Search & AI table: the assistant drafts a new page for the search query, which waits in Proof (the screen of changes waiting to be published; glossary term). Keep it short.",
+    "message": "Write a page",
+    "description": "Button in a Search & AI table: the assistant writes a new page for the search query, which then waits to be published from its own page. Keep it short.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "a0faigbi": {
+    "message": "Publish now",
+    "description": "Button that publishes a scheduled post now.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
     ]
   },
   "a0qwuox5": {
@@ -844,6 +907,13 @@
     "description": "Title of the setup dialog once the site is online.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "ak7pgppd": {
+    "message": "Goes live now.",
+    "description": "First line of the dialog that publishes one post now, when its address isn't known.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
     ]
   },
   "akbp0jm3": {
@@ -2099,6 +2169,13 @@
       "src/features/hosting/RemoveEditorDialog.tsx"
     ]
   },
+  "ba91rvaz": {
+    "message": "Discard",
+    "description": "Confirm button of the dialog that discards a post's unpublished work.",
+    "files": [
+      "src/features/workflow/PostDiscardButton.tsx"
+    ]
+  },
   "baf9zj3p": {
     "message": "The old address starts with “/”, like /old-page/.",
     "description": "Redirects: under a redirect being edited, when the old address doesn't start with a slash. /old-page/ is a sample address.",
@@ -2156,8 +2233,8 @@
     ]
   },
   "bbsh4yye": {
-    "message": "{path} was drafted for “{keyword}”. Review and publish from Proof.",
-    "description": "Toast after the assistant drafted a new page for a search query (Search & AI). {path} is the new page's file; {keyword} is the search query. Proof is a screen (glossary term).",
+    "message": "{path} was written for “{keyword}”. Review it, then publish it from its own page.",
+    "description": "Toast after the assistant wrote a new page for a search query (Search & AI). {path} is the new page's file; {keyword} is the search query. A page is published from its own page.",
     "files": [
       "src/features/seo/VisibilityScreen.tsx"
     ]
@@ -4262,6 +4339,13 @@
       "src/features/seo/IntelligencePanels.tsx"
     ]
   },
+  "clwydot4": {
+    "message": "Nothing in this post waits to be published",
+    "description": "Tooltip of the disabled Discard changes button on a post's screen when nothing in the post waits to be published.",
+    "files": [
+      "src/features/workflow/PostDiscardButton.tsx"
+    ]
+  },
   "clxihtoz": {
     "message": "Search data settings",
     "description": "Screen reader label of the bar of search data settings on Search & AI (domain, region, fetch button).",
@@ -4375,8 +4459,8 @@
     ]
   },
   "cnsl0gmj": {
-    "message": "{count, plural, =1 {It was changed again after the fix, so the fix is still there. Check it in Proof.} other {They were changed again after the fix, so the fix is still there. Check them in Proof.}}",
-    "description": "Toast after Undo of a Search & AI fix, when some pages couldn't be put back. {count} is how many pages. Proof is the screen of changes waiting to be published. Glossary term.",
+    "message": "{count, plural, =1 {It was changed again after the fix, so the fix is still there. Check it before it goes live.} other {They were changed again after the fix, so the fix is still there. Check them before they go live.}}",
+    "description": "Toast after Undo of a Search & AI fix, when some pages couldn't be put back. {count} is how many pages.",
     "files": [
       "src/features/seo/useVisibility.ts"
     ]
@@ -4746,8 +4830,8 @@
     ]
   },
   "cwrcjnu1": {
-    "message": "Tune in Proof",
-    "description": "Button in a Search & AI table: the assistant improves the page's title, description and opening for the search query, and the changes wait in Proof (the screen of changes waiting to be published; glossary term). Keep it short.",
+    "message": "Tune the page",
+    "description": "Button in a Search & AI table: the assistant improves the page's title, description and opening for the search query, and the changes wait to be published. Keep it short.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
     ]
@@ -6607,6 +6691,13 @@
       "src/features/install/logic.ts"
     ]
   },
+  "e1zi9ud5": {
+    "message": "Schedule this post",
+    "description": "Title of the dialog that schedules one post.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
   "e2161wb2": {
     "message": "The assistant isn’t connected. <link>Connect it</link>",
     "description": "Site home, under the site's name, when no AI key is connected for the assistant. The text between <link> and </link> is a link to App settings where the key is added; “it” is the assistant. For someone whose role can't open App settings, the link is replaced by “Ask an owner to connect it.”.",
@@ -6713,8 +6804,8 @@
     ]
   },
   "e4ydvlup": {
-    "message": "{name} added {place, select, empty {on this page} end {at the end of the page} top {at the top of the page} other {after “{after}”}}. It’s waiting in Proof.",
-    "description": "Read out by screen readers in the Arrange panel after a section is added on the page. {name} is the section type's label (“Hero”); {after} is the label of the section before it. Proof is the screen of changes waiting to be published.",
+    "message": "{name} added {place, select, empty {on this page} end {at the end of the page} top {at the top of the page} other {after “{after}”}}. It waits to be published with the page.",
+    "description": "Read out by screen readers in the Arrange panel after a section is added on the page. {name} is the section type's label (“Hero”); {after} is the label of the section before it.",
     "files": [
       "src/features/builder/model.ts"
     ]
@@ -8364,6 +8455,13 @@
       "src/features/plugins/words.ts"
     ]
   },
+  "f2y7nmms": {
+    "message": "Publish now",
+    "description": "Top bar button on a scheduled post's screen that publishes it now, before its time.",
+    "files": [
+      "src/features/workflow/PostPublishButtons.tsx"
+    ]
+  },
   "f301rv6u": {
     "message": "A real address for the site, with Cloudflare or Vercel.",
     "description": "Site home, in Set up: text under “Put it online”. Cloudflare and Vercel are hosts' names.",
@@ -9302,6 +9400,13 @@
       "src/screens/site-settings/ConnectionsSection.tsx"
     ]
   },
+  "flqo1qj4": {
+    "message": "{state, select, added {It isn’t live, so it goes{count, plural, =0 {.} =1 {, with the 1 new file only it uses.} other {, with the # new files only it uses.}}} deleted {The deletion is undone. It stays on the site as it is live now.} other {It goes back to its live version{count, plural, =0 {.} =1 {, and the 1 new file only it uses goes.} other {, and the # new files only it uses go.}}}}{kept, plural, =0 {} =1 { 1 new file it shares with other work stays.} other { # new files it shares with other work stay.}}",
+    "description": "Body of that dialog: what goes and what stays. {count} is how many new images or files only this post uses, which go with it; {kept} how many new ones it uses that another page, post or site file uses too, which stay.",
+    "files": [
+      "src/features/workflow/PostDiscardButton.tsx"
+    ]
+  },
   "flsjedbu": {
     "message": "Where to find these in {name}",
     "description": "Forms: a link under a destination's settings to the provider's help on where to find them. {name} is the provider, such as HubSpot.",
@@ -9443,8 +9548,8 @@
     ]
   },
   "fok4ieg2": {
-    "message": "Drafting…",
-    "description": "A Draft page button in a Search & AI table while the assistant drafts the page.",
+    "message": "Writing…",
+    "description": "A Write a page button in a Search & AI table while the assistant writes the page.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
     ]
@@ -10549,6 +10654,13 @@
       "src/features/redirects/CloudflareDialog.tsx"
     ]
   },
+  "gf1efp54": {
+    "message": "{state, select, added {Discard “{title}”?} deleted {Bring back “{title}”?} other {Discard the changes to “{title}”?}}",
+    "description": "Title of the dialog that discards a post's unpublished work. {state} is added (the post is new), deleted (it was deleted) or modified. {title} is the post's title.",
+    "files": [
+      "src/features/workflow/PostDiscardButton.tsx"
+    ]
+  },
   "gf5i3x98": {
     "message": "Couldn’t make the preview link",
     "description": "Status bar line after making a preview link failed.",
@@ -11102,6 +11214,13 @@
       "src/features/redirects/CloudflareDialog.tsx"
     ]
   },
+  "gol8vcgp": {
+    "message": "Goes live now at {address}.",
+    "description": "First line of the dialog that publishes one post now. {address} is where it goes live, such as lowfield.studio/blog/roof/.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
   "gotcvbf4": {
     "message": "Positive",
     "description": "Brand screen, color role label: the color for success.",
@@ -11460,8 +11579,8 @@
     ]
   },
   "gx431h5l": {
-    "message": "In build mode the assistant can also change the site’s design — its layouts, components and styles — and run the site’s build to check its work. Every change still waits in Proof until {publisher, select, you {you publish} other {an editor or owner publishes}}.",
-    "description": "Body of the dialog shown the first time someone switches chat to Build mode. Proof is the screen of changes waiting to be published. {publisher} is you when the person may publish, other when an editor or owner (roles) publishes for them.",
+    "message": "In build mode the assistant can also change the site’s design — its layouts, components and styles — and run the site’s build to check its work. Nothing it changes is live until {publisher, select, you {you publish} other {an editor or owner publishes}}.",
+    "description": "Body of the dialog shown the first time someone switches chat to Build mode. {publisher} is you when the person may publish, other when an editor or owner (roles) publishes for them.",
     "files": [
       "src/features/chat/ChatPanel.tsx"
     ]
@@ -11611,6 +11730,13 @@
     "description": "Field settings: label of the rule that shows the field only when another field has a given answer.",
     "files": [
       "src/features/forms/inspector/FieldInspector.tsx"
+    ]
+  },
+  "h08gogr5": {
+    "message": "Publish this post?",
+    "description": "Title of the dialog that publishes one post now.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
     ]
   },
   "h09o11rk": {
@@ -11859,8 +11985,8 @@
     ]
   },
   "h4zo7lw5": {
-    "message": "Compare against top 3 live results and stage improvements in Proof",
-    "description": "Tooltip on the Tune in Proof button (Search & AI). Proof is the screen of changes waiting to be published. Glossary term.",
+    "message": "Compare against the top 3 live results and write improvements into the page, to publish when you’re ready",
+    "description": "Tooltip on the Tune the page button (Search & AI).",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
     ]
@@ -12999,6 +13125,13 @@
       "src/features/proof/PublishDialog.tsx"
     ]
   },
+  "htt1uqkf": {
+    "message": "Deleted",
+    "description": "Chip on a deleted entry in a collection's list, until the deletion is published. Short.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
+    ]
+  },
   "htu8vxf7": {
     "message": "Each time an editor or owner publishes, a version appears here.",
     "description": "Text under “Nothing published yet.” for a Contributor, who may not publish. Editor and owner are roles.",
@@ -13543,6 +13676,13 @@
     "description": "Redirects: the kind of a redirect, beside its status code (301, 302…) in the list, the Add many preview and Try an address. Short.",
     "files": [
       "src/features/redirects/words.ts"
+    ]
+  },
+  "i5r1wjri": {
+    "message": "Those changes are back to their last published version.",
+    "description": "Toast body after Discard all on Proof, which discards what Proof lists. Posts waiting to publish from their own page are left as they are.",
+    "files": [
+      "src/app/TopBar.tsx"
     ]
   },
   "i5u5j32g": {
@@ -14595,6 +14735,13 @@
       "src/features/install/setup/SiteStep.tsx"
     ]
   },
+  "iqz579g9": {
+    "message": "Bring it back",
+    "description": "Confirm button of the dialog that undoes a post's deletion.",
+    "files": [
+      "src/features/workflow/PostDiscardButton.tsx"
+    ]
+  },
   "ir2xxvk7": {
     "message": "{place, select, server {<strong>A plugin is code that runs inside this app</strong> with the same access the app has on this server — its files and its keys. Add only plugins you trust, as you would any program.} other {<strong>A plugin is code that runs inside this app</strong> with the same access the app has on this computer — its files and its keys. Add only plugins you trust, as you would any program.}}",
     "description": "About plugins, on the Plugins screen and in the Install a plugin dialog. <strong> is in bold. server: in a hosted editor (the app runs on a server); other: the app runs on this computer.",
@@ -15218,6 +15365,13 @@
       "src/features/redirects/AddManyDialog.tsx"
     ]
   },
+  "j7yc0ymk": {
+    "message": "{count, plural, =0 {Publishes the {posts} posts, nothing else.} =1 {Publishes the {posts} posts and the 1 {kind, select, images {image} other {file}} they use, nothing else.} other {Publishes the {posts} posts and the # {kind, select, images {images} other {files}} they use, nothing else.}}",
+    "description": "In the dialog that publishes or schedules a post with the posts it links to that aren't live yet: what goes. {posts} is how many posts, 2 or more; {count} how many new images (or files, when {kind} is files) they use.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
   "j810kgzh": {
     "message": "Documented",
     "description": "Search & AI, after a finding's explanation: the advice is documented (by the search engine or AI provider).",
@@ -15520,8 +15674,8 @@
     ]
   },
   "jerfg5ma": {
-    "message": "{count, plural, one {# of them isn’t published yet: once copied, it is public at its address, and waits in Proof.} other {# of them aren’t published yet: once copied, they are public at their addresses, and wait in Proof.}}",
-    "description": "In the dialog before a move of the site's files. {count} is how many of the files aren't published yet. Proof is the screen of changes waiting to be published.",
+    "message": "{count, plural, one {# of them isn’t published yet: once copied, it is public at its address, and waits to be published.} other {# of them aren’t published yet: once copied, they are public at their addresses, and wait to be published.}}",
+    "description": "In the dialog before a move of the site's files. {count} is how many of the files aren't published yet.",
     "files": [
       "src/features/media/storage/moveWords.ts"
     ]
@@ -16248,8 +16402,8 @@
     ]
   },
   "jsqi0plt": {
-    "message": "Upfront cost and Translation Memory savings are calculated before anything is sent. Every translation lands in Proof for review.",
-    "description": "Under the translate dialog's title. Translation Memory (saved translations, reused for free) and Proof (the screen of changes waiting to be published) are glossary terms.",
+    "message": "Upfront cost and Translation Memory savings are calculated before anything is sent. Every translation waits for you to review and publish.",
+    "description": "Under the translate dialog's title. Translation Memory (saved translations, reused for free) is a glossary term.",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
     ]
@@ -16283,8 +16437,8 @@
     ]
   },
   "jtqfnjtt": {
-    "message": "It comes off the site when {publisher, select, you {you publish} other {an editor or owner publishes}}. Until then you can undo this — the {one} stays in Proof as a deletion you can discard.",
-    "description": "Body of the dialog that confirms deleting an entry. Proof is the screen of changes waiting to be published. {publisher} is you when the person may publish, other when an editor or owner (roles) has to. {one} is what one entry is called, from the site's config, such as “post”.",
+    "message": "It comes off the site when {publisher, select, you {you publish} other {an editor or owner publishes}} the deletion. Until then the {one} opens on its own page, where the deletion can also be discarded.",
+    "description": "Body of the dialog that confirms deleting an entry. {publisher} is you when the person may publish, other when an editor or owner (roles) has to. {one} is what one entry is called, from the site's config, such as “post”.",
     "files": [
       "src/features/content/CollectionScreen.tsx"
     ]
@@ -16563,8 +16717,8 @@
     ]
   },
   "k04yrl53": {
-    "message": "Changes are waiting in Proof.",
-    "description": "In the dialog after the assistant tuned a page (Search & AI), after the page's file. Proof is the screen of changes waiting to be published. Glossary term.",
+    "message": "Changes are waiting to be published.",
+    "description": "In the dialog after the assistant tuned a page (Search & AI), after the page's file.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
     ]
@@ -16616,6 +16770,13 @@
     "description": "Search & AI's rankings table before search data was fetched.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "k1j4v79v": {
+    "message": "This {one} is deleted.",
+    "description": "Heading in the editor's form pane when the page open is deleted and the deletion isn't published yet. {one} is what one entry is called, from the site's config, such as “page” or “post”.",
+    "files": [
+      "src/features/editor/EditorScreen.tsx"
     ]
   },
   "k1mvtnks": {
@@ -17045,6 +17206,13 @@
       "src/features/builder/PaletteList.tsx"
     ]
   },
+  "ka6ohw0v": {
+    "message": "It comes off the site when {publisher, select, you {you publish} other {an editor or owner publishes}}. The preview shows it as it is live now.",
+    "description": "Under “This page is deleted.” in the editor. {publisher} is you when the person may publish, other when an editor or owner (roles) has to. The preview beside it shows the page as it is live now.",
+    "files": [
+      "src/features/editor/EditorScreen.tsx"
+    ]
+  },
   "kaaobhui": {
     "message": "All forms",
     "description": "Forms: link back to the list of forms. Short.",
@@ -17246,6 +17414,13 @@
     "description": "Inbox: button on an opened spam submission that moves it back to the inbox. Short.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "ke3t4w6y": {
+    "message": "Couldn’t discard",
+    "description": "Error heading in that dialog when discarding failed.",
+    "files": [
+      "src/features/workflow/PostDiscardButton.tsx"
     ]
   },
   "ke7myhyc": {
@@ -17561,6 +17736,13 @@
     "description": "Forms: toast body after Duplicate. {id} is the copy's form id, such as contact-copy.",
     "files": [
       "src/features/forms/list/FormList.tsx"
+    ]
+  },
+  "kl46cig4": {
+    "message": "Day",
+    "description": "Label of the day select when scheduling a post.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
     ]
   },
   "kl69rcok": {
@@ -17932,6 +18114,13 @@
     "description": "Toast title after Get the latest brought in newer published versions.",
     "files": [
       "src/features/proof/PublishDialog.tsx"
+    ]
+  },
+  "ktr6dzey": {
+    "message": "{count, plural, =1 {{titles} isn't live yet. This post links to it, so they go live together.} other {{titles} aren't live yet. This post links to them, so they all go live together.}}",
+    "description": "In the dialog that publishes or schedules a post that links to posts that aren't live yet, so they go together. {titles} names them, such as “Ana Ruiz” and “Lena Park”; {count} is how many.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
     ]
   },
   "ktsmrb31": {
@@ -18996,6 +19185,13 @@
     "description": "On the Online screen's history, for a preview link: what it shows.",
     "files": [
       "src/features/deploy/Online.tsx"
+    ]
+  },
+  "lfhktnxu": {
+    "message": "Publish",
+    "description": "Top bar button (a verb) on a post's screen that publishes that post alone, with the new images it uses.",
+    "files": [
+      "src/features/workflow/PostPublishButtons.tsx"
     ]
   },
   "lfkau8fw": {
@@ -21294,6 +21490,13 @@
       "src/features/redirects/CloudflareDialog.tsx"
     ]
   },
+  "msrkxd5m": {
+    "message": "Open “{title}”",
+    "description": "Link in the dialog that publishes a post, to the post it links to that can't go live yet. {title} is that post's title.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
   "mt4vx6f1": {
     "message": "Where it is online is kept with the site, so anyone else who works on it uses the same host and address. Publish the settings to keep them; nothing else goes with them.",
     "description": "Under “The site’s online settings are a change waiting in Proof”, beside the button Publish the settings.",
@@ -21791,6 +21994,13 @@
       "src/features/media/storage/ConnectBucketDialog.tsx"
     ]
   },
+  "n2wtpeez": {
+    "message": "Time zone",
+    "description": "Label of the time zone select when scheduling a post.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
   "n2xlyx4i": {
     "message": "Steps",
     "description": "Screen reader name of first run's numbered list of steps.",
@@ -21952,13 +22162,6 @@
       "src/screens/sites/SiteViews.tsx"
     ]
   },
-  "n68m9b36": {
-    "message": "The site is back to its last published version.",
-    "description": "Toast body after Discard all.",
-    "files": [
-      "src/app/TopBar.tsx"
-    ]
-  },
   "n6bdtpxn": {
     "message": "Changed",
     "description": "Add many: badge on a preview row that changes a redirect already in the list. Short.",
@@ -22072,8 +22275,8 @@
     ]
   },
   "n8tftmz4": {
-    "message": "None of it is waiting in Proof any more: {total, plural, one {# entry} other {# entries}}, {published, plural, other {# published}} and {discarded, plural, other {# discarded}}.",
-    "description": "Under the heading of the WordPress import's report once nothing it brought waits in Proof (the screen of changes waiting to be published; glossary term). {total} is how many entries (posts and pages) it brought; {published} and {discarded} split them.",
+    "message": "None of it is waiting to be published any more: {total, plural, one {# entry} other {# entries}}, {published, plural, other {# published}} and {discarded, plural, other {# discarded}}.",
+    "description": "Under the heading of the WordPress import's report once nothing it brought waits to be published. {total} is how many entries (posts and pages) it brought; {published} and {discarded} split them.",
     "files": [
       "src/features/import/logic.ts"
     ]
@@ -22268,8 +22471,8 @@
     ]
   },
   "ne9dox0v": {
-    "message": "It’s waiting in Proof until {publisher, select, you {you publish} other {an editor or owner publishes}}.",
-    "description": "Toast body after creating an entry. Proof is the screen of changes waiting to be published. {publisher} is you when the person may publish, other when an editor or owner (roles) has to.",
+    "message": "It isn’t live until {publisher, select, you {you publish it} other {an editor or owner publishes it}}.",
+    "description": "Toast body after creating an entry. {publisher} is you when the person may publish, other when an editor or owner (roles) has to.",
     "files": [
       "src/features/content/CollectionScreen.tsx"
     ]
@@ -22447,6 +22650,13 @@
     "description": "Button beside the newest version in Version history: puts it on the live site. Short.",
     "files": [
       "src/features/deploy/Online.tsx"
+    ]
+  },
+  "nic1v5v3": {
+    "message": "The pages below wait to be published, each from its own page.",
+    "description": "Under that heading on Proof, over the list of pages and posts that wait.",
+    "files": [
+      "src/features/proof/ProofScreen.tsx"
     ]
   },
   "nicq5lvc": {
@@ -23213,6 +23423,13 @@
       "src/screens/site-home/SiteHomeScreen.tsx"
     ]
   },
+  "o01zwdw9": {
+    "message": "Moved to {when}",
+    "description": "Toast after a scheduled post was moved to another time. {when} is the new day and time.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
   "o02e66z5": {
     "message": "Privacy policy page",
     "description": "Scripts, Consent: the field for the address of the site's privacy policy page, linked from the banner.",
@@ -23305,8 +23522,8 @@
     ]
   },
   "o160agol": {
-    "message": "Draft page staged in Proof",
-    "description": "Toast title after the assistant drafted a new page for a search query (Search & AI). Proof is the screen of changes waiting to be published. Glossary term.",
+    "message": "New page written",
+    "description": "Toast title after the assistant wrote a new page for a search query (Search & AI).",
     "files": [
       "src/features/seo/VisibilityScreen.tsx"
     ]
@@ -24873,8 +25090,8 @@
     ]
   },
   "p0hdhbvx": {
-    "message": "How search engines and AI assistants find, read and quote this site — what needs fixing, and ideas worth a look. Fixes wait in Proof like any other change.",
-    "description": "Under the Search & AI screen's heading. Proof is the screen of changes waiting to be published. Glossary term.",
+    "message": "How search engines and AI assistants find, read and quote this site — what needs fixing, and ideas worth a look. Fixes wait to be published like any other change.",
+    "description": "Under the Search & AI screen's heading.",
     "files": [
       "src/features/seo/VisibilityScreen.tsx"
     ]
@@ -24929,8 +25146,8 @@
     ]
   },
   "p14elfi1": {
-    "message": "Couldn’t draft page",
-    "description": "Toast title when the assistant couldn't draft a new page for a search query (Search & AI). The toast's text is the error, from the server.",
+    "message": "Couldn’t write the page",
+    "description": "Toast title when the assistant couldn't write a new page for a search query (Search & AI). The toast's text is the error, from the server.",
     "files": [
       "src/features/seo/VisibilityScreen.tsx"
     ]
@@ -25549,6 +25766,13 @@
     "description": "Screen reader label of the note field beside a file being added to the brand. {name} is the file's name.",
     "files": [
       "src/features/brand/Start.tsx"
+    ]
+  },
+  "pexy3p9p": {
+    "message": "Each one is published from its own page. Open it there.",
+    "description": "Under “Waiting on their own pages” on Proof.",
+    "files": [
+      "src/features/proof/WaitingOnPages.tsx"
     ]
   },
   "pf15ni0x": {
@@ -27406,6 +27630,13 @@
       "src/features/install/setup/DetailsStep.tsx"
     ]
   },
+  "qhl00ga6": {
+    "message": "{known, select, yes {Comes off the site now: {address}.} other {Comes off the site now.}}",
+    "description": "First line of the dialog that publishes a post's deletion now. {address} is where it is live, such as lowfield.studio/blog/roof/; none when that isn't known.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
   "qhq6tspg": {
     "message": "Video saved",
     "description": "Toast title after a generated video was saved into media.",
@@ -27806,8 +28037,8 @@
     ]
   },
   "qqjk8ze3": {
-    "message": "Written only from what each page already says. Everything waits in Proof; nothing is published.",
-    "description": "Under the title of the assistant's writing dialog (Search & AI). Proof is the screen of changes waiting to be published. Glossary term.",
+    "message": "Written only from what each page already says. Nothing is published: every change waits for you to check and publish it.",
+    "description": "Under the title of the assistant's writing dialog (Search & AI).",
     "files": [
       "src/features/seo/BatchDialog.tsx"
     ]
@@ -27917,6 +28148,13 @@
       "src/features/scripts/WhatLoadsWhere.tsx"
     ]
   },
+  "qtkwyyej": {
+    "message": "Reschedule…",
+    "description": "Top bar button on a scheduled post's screen that moves it to another time.",
+    "files": [
+      "src/features/workflow/PostPublishButtons.tsx"
+    ]
+  },
   "qttntfgz": {
     "message": "Choose the folder your site lives in. Nothing changes until you publish.",
     "description": "Under the title “Open a site” in the folder browser. Publish is a glossary term.",
@@ -27964,6 +28202,13 @@
     "description": "In the media storage form for a key already saved. {label} is the key's name, such as Secret access key; {hint} is its last characters.",
     "files": [
       "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
+  "quzcgr9p": {
+    "message": "Now: {when}, with {titles}.",
+    "description": "In the dialog for a scheduled post that goes live with other posts in the same release: when they go live now. {when} is a day and time, such as Fri 18 Dec, 09:00; {titles} the other posts' titles in quotes, such as “Ana Ruiz” and “Lena Park”.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
     ]
   },
   "qv3m7er6": {
@@ -28146,6 +28391,13 @@
     "description": "Forms and Scripts: button that adds the site kit to the site, as changes waiting in Proof.",
     "files": [
       "src/features/forms/file/SetupState.tsx"
+    ]
+  },
+  "qyg435io": {
+    "message": "If this post replaces “{title}”, publish that deletion too. Until then its old address stays live.",
+    "description": "In the dialog that publishes a new post, when a post of the same collection was deleted and isn't published yet, as a rename leaves it. {title} is that post's title.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
     ]
   },
   "qyghb05w": {
@@ -29045,8 +29297,8 @@
     ]
   },
   "rg1emi41": {
-    "message": "Create a schema-valid draft in Proof",
-    "description": "Tooltip on the Draft page button (Search & AI): the draft fits the site's content model. Proof is the screen of changes waiting to be published. Glossary term.",
+    "message": "Write a new page that fits the site's content model, to review and publish from its own page",
+    "description": "Tooltip on the Write a page button (Search & AI): the new page fits the site's content model, and is published from its own page.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
     ]
@@ -30012,8 +30264,8 @@
     ]
   },
   "s2xtvwts": {
-    "message": "Create {language} draft",
-    "description": "Tooltip of a language button above a page's fields, when the page has no version in that language yet: pressing it makes a draft. {language} is the language's name as the site gives it (for example “Español”).",
+    "message": "Create the {language} version",
+    "description": "Tooltip of a language button above a page's fields, when the page has no version in that language yet: pressing it makes one, which waits to be published. {language} is the language's name as the site gives it (for example “Español”).",
     "files": [
       "src/features/i18n/EditorLocaleBar.tsx"
     ]
@@ -30250,8 +30502,8 @@
     ]
   },
   "s8psqxdf": {
-    "message": "They came across as plain text so nothing was lost. The assistant rebuilds one page at a time from the old layout’s outline, using its words exactly; each result waits in Proof beside the original.",
-    "description": "Under the heading over the pages to rebuild, on the WordPress import's report. Proof is the screen of changes waiting to be published (glossary term).",
+    "message": "They came across as plain text so nothing was lost. The assistant rebuilds one page at a time from the old layout’s outline, using its words exactly. Each result waits for you to check it against the original and publish it.",
+    "description": "Under the heading over the pages to rebuild, on the WordPress import's report.",
     "files": [
       "src/features/import/ReportStep.tsx"
     ]
@@ -30732,6 +30984,13 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "sihb59uz": {
+    "message": "Schedule for {when}",
+    "description": "Button that schedules one post. {when} is its day and time, such as Fri 18 Dec, 09:00.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
   "sivqrdz5": {
     "message": "What to do with the list already here",
     "description": "Add many: label of the choice between adding to the redirects already here and replacing them.",
@@ -30835,6 +31094,13 @@
     "description": "Form settings, Spam protection: under the Turnstile secret key box once one is saved. {ending} is the secret's last few characters. “The check” is Turnstile's invisible check on the form.",
     "files": [
       "src/features/forms/inspector/FormSettings.tsx"
+    ]
+  },
+  "slg5x86o": {
+    "message": "Waiting on their own pages",
+    "description": "Heading on Proof over the pages and posts that wait to be published, each from its own page (not from Proof).",
+    "files": [
+      "src/features/proof/WaitingOnPages.tsx"
     ]
   },
   "slj347xj": {
@@ -31278,6 +31544,13 @@
       "src/screens/sites/SiteViews.tsx"
     ]
   },
+  "su8q0l45": {
+    "message": "Nothing in this post waits to be published",
+    "description": "Tooltip of the disabled Publish and Schedule buttons on a post's screen when nothing in the post waits to be published.",
+    "files": [
+      "src/features/workflow/PostPublishButtons.tsx"
+    ]
+  },
   "sun0gv79": {
     "message": "Paste the address of the site’s home page. It’s checked as you type.",
     "description": "Under Bring your WordPress site's address box before an address is typed.",
@@ -31542,6 +31815,13 @@
     "description": "Note in the image generator on a Galley Cloud site whose AI a workspace manager switched off. Galley Cloud is a product name; <link> opens its dashboard. A workspace manager is a Cloud role.",
     "files": [
       "src/features/media/GeneratePanel.tsx"
+    ]
+  },
+  "szowmxo3": {
+    "message": "It is in a scheduled release. Unschedule it first, then discard its changes.",
+    "description": "Tooltip of the disabled Discard changes button on a post that is in a scheduled release. Unschedule is the button on Proof's list of scheduled releases.",
+    "files": [
+      "src/features/workflow/PostDiscardButton.tsx"
     ]
   },
   "t02v12e1": {
@@ -32300,6 +32580,13 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "te2azfri": {
+    "message": "Move to {when}",
+    "description": "Button that moves a scheduled post. {when} is the new day and time, such as Wed 23 Dec, 09:00.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
   "te5cdlp5": {
     "message": "Loading pages…",
     "description": "Forms, Use this form: the page menu while the site's pages load.",
@@ -32650,6 +32937,13 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
+  "tkk8kwgk": {
+    "message": "Schedule…",
+    "description": "Top bar button on a post's screen that schedules that post alone.",
+    "files": [
+      "src/features/workflow/PostPublishButtons.tsx"
+    ]
+  },
   "tklpixt4": {
     "message": "Custom pattern…",
     "description": "Field settings, Checks, Must look like: a regular expression of one's own, typed in below.",
@@ -32686,8 +32980,8 @@
     ]
   },
   "tlc9p2y5": {
-    "message": "Saved. It’s waiting in Proof.",
-    "description": "Status line under the preview after an edit made by clicking on the page saved. Proof is the screen of changes waiting to be published.",
+    "message": "Saved. It waits to be published.",
+    "description": "Status line under the preview after an edit made by clicking on the page saved.",
     "files": [
       "src/features/preview/useClickToEdit.ts"
     ]
@@ -32734,6 +33028,13 @@
       "src/features/content/form/IssueSummary.tsx"
     ]
   },
+  "tmohp9uc": {
+    "message": "Pick a time at least a minute from now.",
+    "description": "In the dialog that schedules a post, when the chosen time has passed or is less than a minute away.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
   "tmpz8wcw": {
     "message": "Go to the folder that holds the sites you look after. The sites in it are listed before anything is added.",
     "description": "Under the title “Add sites from a folder” in the folder browser.",
@@ -32767,6 +33068,13 @@
     "description": "Heading of first run when its setup link (a link that works once) was refused.",
     "files": [
       "src/features/install/setup/SetupScreen.tsx"
+    ]
+  },
+  "tnj6ba6t": {
+    "message": "Nothing waiting to publish",
+    "description": "Proof's heading when nothing waits to be published from Proof but releases are scheduled.",
+    "files": [
+      "src/features/proof/ProofScreen.tsx"
     ]
   },
   "tnltyko4": {
@@ -32972,6 +33280,13 @@
       "src/features/inbox/CaptureSettingsDialog.tsx"
     ]
   },
+  "tqqmu2ho": {
+    "message": "{count, plural, =2 {Schedule both for {when}} other {Schedule all # for {when}}}",
+    "description": "Button that schedules a post with the posts it links to that aren't live yet, for the same time. {count} is how many posts, 2 or more; {when} the day and time, such as Fri 18 Dec, 09:00.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
   "tqv8w5py": {
     "message": "Nothing was changed.",
     "description": "Toast body when the site kit's set-up failed without saying why.",
@@ -33044,7 +33359,7 @@
   },
   "tt334aw3": {
     "message": "The import was discarded",
-    "description": "Heading of the WordPress import's report once everything it brought was discarded in Proof.",
+    "description": "Heading of the WordPress import's report once everything it brought was discarded.",
     "files": [
       "src/features/import/logic.ts"
     ]
@@ -33096,6 +33411,13 @@
     "description": "Under the Connections heading in Site settings. App settings is a screen name.",
     "files": [
       "src/screens/site-settings/ConnectionsSection.tsx"
+    ]
+  },
+  "ttx7hzpf": {
+    "message": "{state, select, added {New} deleted {Deleted} held {Scheduled} other {Edited}}",
+    "description": "Chip on a row of “Waiting on their own pages” on Proof: the page is new, edited, deleted, or in a scheduled release. Short.",
+    "files": [
+      "src/features/proof/WaitingOnPages.tsx"
     ]
   },
   "ttyqya7s": {
@@ -33173,6 +33495,13 @@
     "description": "Search & AI, label of the field for the domain whose search data is fetched (such as example.com).",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "tv8bucsa": {
+    "message": "Note for version history",
+    "description": "Label of the note saved with the published version, shown in Version history.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
     ]
   },
   "tv8l42cz": {
@@ -34212,6 +34541,13 @@
       "src/features/forms/editor/FormBuilder.tsx"
     ]
   },
+  "ufa5jyox": {
+    "message": "“{title}” is back",
+    "description": "Toast after a post's deletion was undone. {title} is its title.",
+    "files": [
+      "src/features/workflow/PostDiscardButton.tsx"
+    ]
+  },
   "ufai0wh6": {
     "message": "In a backup",
     "description": "Column heading in What is stored where: whether a downloaded backup carries it. Short.",
@@ -34546,13 +34882,6 @@
     "description": "Column heading in a Search & AI table: another site's domain, such as example.com. Keep it short.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
-    ]
-  },
-  "uoppriax": {
-    "message": "Nothing waiting in your draft",
-    "description": "Proof's heading when no change waits but releases are scheduled. The draft is the changes not yet published.",
-    "files": [
-      "src/features/proof/ProofScreen.tsx"
     ]
   },
   "uotb6win": {
@@ -35311,6 +35640,13 @@
       "src/features/media/MediaScreen.tsx"
     ]
   },
+  "v4t54gtj": {
+    "message": "Comes off the site {when} ({zone}).",
+    "description": "First line of the dialog that schedules a post's deletion. {when} is a day and time such as Fri 18 Dec, 09:00; {zone} the time zone and its offset, such as Europe/Berlin, UTC+1.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
   "v4tgucvg": {
     "message": "Changed {when}",
     "description": "Tooltip of an entry's status in a collection's list. {when} is a date and time, such as “12 Mar, 14:05”.",
@@ -35633,6 +35969,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "vbbwr0kt": {
+    "message": "Discard changes…",
+    "description": "Top bar button on a post's screen that throws away that post's unpublished work, after a confirmation.",
+    "files": [
+      "src/features/workflow/PostDiscardButton.tsx"
+    ]
+  },
   "vbcl81pk": {
     "message": "Start from…",
     "description": "Heading of the new-site step where a starter (a ready-made site to begin from) is chosen. Starter is a glossary term.",
@@ -35928,8 +36271,8 @@
     ]
   },
   "vk1bmjww": {
-    "message": "Connect the assistant in App settings to draft pages",
-    "description": "Tooltip on the Draft page button (Search & AI) when no assistant is connected. App settings is a screen.",
+    "message": "Connect the assistant in App settings to write pages",
+    "description": "Tooltip on the Write a page button (Search & AI) when no assistant is connected. App settings is a screen.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
     ]
@@ -36009,6 +36352,13 @@
     "description": "Redirects, before the first redirect: a button that reads a list of redirects already in the site: the WordPress import's (keep its name the same as the import's report gives it), or the redirects already in a host's file ({path}, such as public/_redirects). {count} is how many it has.",
     "files": [
       "src/features/redirects/words.ts"
+    ]
+  },
+  "vlngpkk8": {
+    "message": "Cancel",
+    "description": "Button that closes the dialog without publishing or scheduling.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
     ]
   },
   "vlpwxxke": {
@@ -36138,8 +36488,8 @@
     ]
   },
   "voazy91s": {
-    "message": "Nothing is waiting in Proof",
-    "description": "A next step on the WordPress import's report once nothing it brought waits in Proof (glossary term).",
+    "message": "Nothing is waiting to be published",
+    "description": "A next step on the WordPress import's report once nothing it brought waits to be published.",
     "files": [
       "src/features/import/logic.ts"
     ]
@@ -36705,8 +37055,8 @@
     ]
   },
   "w0t84m95": {
-    "message": "The conversation goes away. Changes it made stay where they are — in Proof, or published.",
-    "description": "Body of the dialog that deletes a chat conversation. Proof is the screen of changes waiting to be published.",
+    "message": "The conversation goes away. Changes it made stay where they are: waiting to be published, or published.",
+    "description": "Body of the dialog that deletes a chat conversation.",
     "files": [
       "src/features/chat/ChatHeadActions.tsx"
     ]
@@ -37040,6 +37390,13 @@
       "src/features/forms/inspector/ValidationEditor.tsx"
     ]
   },
+  "w7gluwft": {
+    "message": "{count, plural, =1 {1 other item with unpublished work stays as it is.} other {# other items with unpublished work stay as they are.}}",
+    "description": "In the dialog that publishes or schedules one post: other posts and files with unpublished work don't go with it. {count} is how many.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
   "w87lohne": {
     "message": "Sign in",
     "description": "Button on a sign-in link's page: signs in once without a password. Keep it short.",
@@ -37171,6 +37528,13 @@
     "description": "In the list of edits that weren't saved, beside a list the person changed: how many items it has. English says “items” even for one, as it always has.",
     "files": [
       "src/features/content/form/labels.ts"
+    ]
+  },
+  "waev8rx2": {
+    "message": "Deleted {many}, not published yet",
+    "description": "Heading over a collection's entries that are deleted but not published yet. {many} is what many entries are called, from the site's config, such as “posts”.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
     ]
   },
   "wagkwy2x": {
@@ -37537,6 +37901,13 @@
       "src/features/builder/ArrangePanel.tsx"
     ]
   },
+  "wj0tfuy5": {
+    "message": "Discarding…",
+    "description": "That dialog's confirm button while the work is being discarded.",
+    "files": [
+      "src/features/workflow/PostDiscardButton.tsx"
+    ]
+  },
   "wji68q1t": {
     "message": "Reschedule",
     "description": "Button on a scheduled release that opens a dialog to choose a new time. Short.",
@@ -37714,7 +38085,7 @@
   },
   "wnibtef4": {
     "message": "Connect the assistant in App settings to tune pages",
-    "description": "Tooltip on the Tune in Proof button (Search & AI) when no assistant is connected. App settings is a screen.",
+    "description": "Tooltip on the Tune the page button (Search & AI) when no assistant is connected. App settings is a screen.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
     ]
@@ -37909,8 +38280,8 @@
     ]
   },
   "wrea4kck": {
-    "message": "{count, plural, =1 {The change is waiting in Proof.} other {The changes are waiting in Proof.}} Nothing is live until {publisher, select, you {you publish} other {an editor or owner publishes}}.",
-    "description": "Toast after Search & AI fixed findings. {count} is how many changes; {publisher} is “you” for someone who may publish, else “other” (only an editor or owner, roles, may publish). Proof is the screen of changes waiting to be published. Glossary term.",
+    "message": "{count, plural, =1 {The change is waiting to be published.} other {The changes are waiting to be published.}} Nothing is live until {publisher, select, you {you publish} other {an editor or owner publishes}}.",
+    "description": "Toast after Search & AI fixed findings. {count} is how many changes; {publisher} is “you” for someone who may publish, else “other” (only an editor or owner, roles, may publish).",
     "files": [
       "src/features/seo/useVisibility.ts"
     ]
@@ -37951,8 +38322,8 @@
     ]
   },
   "wrt0m2ck": {
-    "message": "Import a WordPress site from its live address or an XML export file straight into pending changes you can inspect in Proof.",
-    "description": "What the WordPress Importer plugin does, on its card in the Plugins screen's Directory. Proof is the screen of changes waiting to be published. Glossary term.",
+    "message": "Import a WordPress site from its live address or an XML export file straight into changes that wait for you to check and publish.",
+    "description": "What the WordPress Importer plugin does, on its card in the Plugins screen's Directory.",
     "files": [
       "src/features/plugins/directory.ts"
     ]
@@ -39960,8 +40331,8 @@
     ]
   },
   "y3er9n0e": {
-    "message": "{siteNamed, select, yes {Into {site}, as pending changes you check in Proof.} other {Into this site, as pending changes you check in Proof.}} Nothing is written until you start.",
-    "description": "Under the second step's heading. {siteNamed} is yes when this site's name, {site}, is known; else the sentence says “this site”. Proof is the screen of changes waiting to be published (glossary term).",
+    "message": "{siteNamed, select, yes {Into {site}, as changes that wait for you to check and publish.} other {Into this site, as changes that wait for you to check and publish.}} Nothing is written until you start.",
+    "description": "Under the second step's heading. {siteNamed} is yes when this site's name, {site}, is known; else the sentence says “this site”.",
     "files": [
       "src/features/import/ImportScreen.tsx"
     ]
@@ -40309,6 +40680,13 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "yazxambv": {
+    "message": "Time",
+    "description": "Label of the time select when scheduling a post, in steps of 15 minutes.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
   "yb6f85js": {
     "message": "E-mail",
     "description": "Field label in the forgotten-password form: the e-mail the person signs in with.",
@@ -40450,8 +40828,8 @@
     ]
   },
   "ye8v0ia1": {
-    "message": "Everything it brought was discarded in Proof, so none of it is waiting. Start again to bring your WordPress site over.",
-    "description": "Under the heading of the WordPress import's report once everything it brought was discarded. Proof is the screen of changes waiting to be published (glossary term).",
+    "message": "Everything it brought was discarded, so none of it is waiting. Start again to bring your WordPress site over.",
+    "description": "Under the heading of the WordPress import's report once everything it brought was discarded.",
     "files": [
       "src/features/import/logic.ts"
     ]
@@ -40492,8 +40870,8 @@
     ]
   },
   "yeife8j9": {
-    "message": "What’s live is what you’ve published. Changes waiting in Proof stay here until you publish them.",
-    "description": "Note under the project name when putting the site online. Proof is the screen of changes waiting to be published.",
+    "message": "What’s live is what you’ve published. Changes waiting to be published stay here until you publish them.",
+    "description": "Note under the project name when putting the site online.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
@@ -40643,6 +41021,13 @@
     "description": "Search & AI button and dialog title: the assistant drafts questions and answers (an FAQ) for several pages. {count} is how many pages.",
     "files": [
       "src/features/seo/logic.ts"
+    ]
+  },
+  "yh4ikxka": {
+    "message": "Now: {when}.",
+    "description": "In the dialog for a scheduled post: when it goes live now. {when} is a day and time, such as Fri 18 Dec, 09:00.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
     ]
   },
   "yh8su7aw": {
@@ -40995,6 +41380,13 @@
       "src/features/sites/QuickSwitcher.tsx"
     ]
   },
+  "yp45b2um": {
+    "message": "{count, plural, =0 {Publishes it, nothing else.} =1 {Publishes it and the 1 {kind, select, images {image} other {file}} it uses, nothing else.} other {Publishes it and the # {kind, select, images {images} other {files}} it uses, nothing else.}}",
+    "description": "In the dialog that publishes or schedules one post: what goes with it. {count} is how many new images (or files, when {kind} is files) its text uses.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
   "yp880kx6": {
     "message": "Search and sharing",
     "description": "Screen reader name of the folding card, on a page built from sections, with the fields for search results and shared links.",
@@ -41091,6 +41483,13 @@
     "description": "Link at the foot of Search & AI that opens the site's Search & AI settings file in the editor. Search & AI is a screen (glossary term).",
     "files": [
       "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
+  "yrc0u1xq": {
+    "message": "Only editors and owners publish posts.",
+    "description": "Where a post's Publish button would be on its screen, for a Contributor (who may not publish). Editors and owners are the roles that publish.",
+    "files": [
+      "src/app/TopBar.tsx"
     ]
   },
   "yrfklzbf": {
@@ -41492,6 +41891,13 @@
       "src/features/scripts/AddScriptDialog.tsx"
     ]
   },
+  "z2glyv0x": {
+    "message": "Reschedule this post",
+    "description": "Title of the dialog that moves a scheduled post to another time.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
   "z2rqylva": {
     "message": "Removed {name}",
     "description": "Toast title after a site was taken off this app's list. {name} is the site's name.",
@@ -41780,8 +42186,8 @@
     ]
   },
   "z8mdh9x7": {
-    "message": "Say it in plain words. The assistant reads the page, makes the change, and leaves it in Proof for you to check.",
-    "description": "Under “Ask for a change.” in an empty chat. Proof is the screen of changes waiting to be published.",
+    "message": "Say it in plain words. The assistant reads the page, makes the change, and leaves it waiting for you to check and publish.",
+    "description": "Under “Ask for a change.” in an empty chat.",
     "files": [
       "src/features/chat/ChatPanel.tsx"
     ]
@@ -42283,6 +42689,13 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "zi9rts4d": {
+    "message": "Discarded the changes to “{title}”",
+    "description": "Toast after a post's unpublished work was discarded. {title} is its title.",
+    "files": [
+      "src/features/workflow/PostDiscardButton.tsx"
+    ]
+  },
   "zitpug7m": {
     "message": "Palette",
     "description": "Brand screen, pictures: label for the colors of the brand's pictures. Short.",
@@ -42484,6 +42897,13 @@
     "description": "Redirects: column heading: the address visitors come from. Short.",
     "files": [
       "src/features/redirects/RedirectTable.tsx"
+    ]
+  },
+  "zmi2qku6": {
+    "message": "None of the site’s files are waiting",
+    "description": "Proof's heading when none of the site's own files (settings, code, data, forms) waits, but pages or posts wait on their own pages.",
+    "files": [
+      "src/features/proof/ProofScreen.tsx"
     ]
   },
   "zmo9kkna": {
@@ -42718,8 +43138,8 @@
     ]
   },
   "zrusemg3": {
-    "message": "Each page gets its own conversation with the assistant, one after another. Every result lands in Proof for you to check.",
-    "description": "Under the title of the dialog that rebuilds every page-builder page. Proof is the screen of changes waiting to be published (glossary term).",
+    "message": "Each page gets its own conversation with the assistant, one after another. Every result waits for you to check and publish.",
+    "description": "Under the title of the dialog that rebuilds every page-builder page.",
     "files": [
       "src/features/import/RebuildAllDialog.tsx"
     ]

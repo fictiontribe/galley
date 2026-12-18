@@ -14,8 +14,10 @@ import { visibleCollections } from "@/lib/collections";
 import { entryName, friendlyLabel } from "@/lib/format";
 import { message } from "@/lib/intl";
 import { SOURCE_LANGUAGE } from "@/lib/language";
+import { useChanges } from "@/lib/stores/changes";
 import { useSite } from "@/lib/stores/site";
 import { usePreviewStatus } from "@/lib/stores/preview";
+import { useMay } from "@/lib/may";
 import { EmptyState, ErrorState, IconButton, Skeleton, SplitPane, Toggle, buttonClass, usePaneControls, type PaneSpec } from "@/ui";
 import { EditorProvider, useEditor } from "./EditorContext";
 
@@ -69,6 +71,8 @@ function PaneHead({ children, paneId, side, buttonAt = "end" }: { children: Reac
 function useEntryHeader(): void {
   const intl = useIntl();
   const { entry, path, collection, siteId } = useEditor();
+  // A deleted post whose collection's folder moved is in no collection now: the server's split still counts it a post.
+  const waitingPost = useChanges((s) => (entry ? (s.pending?.posts.some((post) => post.entry === entry.path) ?? false) : false));
   const config: TopBarConfig = {
     crumbs: [
       collection
@@ -105,6 +109,8 @@ function useEntryHeader(): void {
                 tone: "delete",
               }
             : undefined,
+    // A post publishes from here, on its own: an entry of a collection of entries, as the server splits pending work.
+    ...(entry && ((collection?.kind === "entries" && collection.kit !== "forms") || waitingPost) ? { entry: { path: entry.path, url: entry.url ?? null } } : {}),
   };
   useTopBar(config);
 }
@@ -113,6 +119,7 @@ function FormPane() {
   const intl = useIntl();
   const { siteId, path, entry, entryLoading, entryError, entryStatus, refresh, collection, unmatchedUrl } = useEditor();
   const model = useSite((s) => s.detail?.model);
+  const mayPublishPost = useMay()("POST /api/sites/:siteId/entries/publish");
   const first = visibleCollections(model)[0];
 
   const browse = first ? (
@@ -163,6 +170,25 @@ function FormPane() {
         ))}
       </div>
     );
+  } else if (entry?.status === "deleted") {
+    // A deletion waiting to be published: what is live, read-only, in the preview. It is published or discarded from the top bar.
+    body = (
+      <EmptyState
+        compact
+        title={intl.formatMessage(
+          /* i18n: Heading in the editor's form pane when the page open is deleted and the deletion isn't published yet. {one} is what one
+             entry is called, from the site's config, such as “page” or “post”. */
+          { id: "k1j4v79v", defaultMessage: "This {one} is deleted." },
+          { one: collection?.singular ?? entryName(entry.path, entry.title) },
+        )}
+        body={intl.formatMessage(
+          /* i18n: Under “This page is deleted.” in the editor. {publisher} is you when the person may publish, other when an editor or
+             owner (roles) has to. The preview beside it shows the page as it is live now. */
+          { id: "ka6ohw0v", defaultMessage: "It comes off the site when {publisher, select, you {you publish} other {an editor or owner publishes}}. The preview shows it as it is live now." },
+          { publisher: mayPublishPost ? "you" : "other" },
+        )}
+      />
+    );
   } else if (entryStatus === "error" && !entry) {
     body = (
       <ErrorState
@@ -195,6 +221,8 @@ function PreviewPaneShell() {
   const { siteId, urlPath, navigate, previewMode, setPreviewMode, setSelection, entry, formStore } = useEditor();
   const hasLive = Boolean(usePreviewStatus(siteId)?.baselineUrl);
   const compare = hasLive && previewMode === "split";
+  // A deleted page is only on the live site, so that is what shows.
+  const deleted = entry?.status === "deleted";
   const chat = usePaneControls("chat");
   const form = usePaneControls("form");
   // Text (or an image) that is part of the design goes to the assistant, with the selection as its context.
@@ -243,7 +271,7 @@ function PreviewPaneShell() {
     <section className="g-pane app-pane app-pane--preview" aria-label={intl.formatMessage(PREVIEW_NAME)}>
       <PaneHead paneId="preview" side="right">
         <WidthControl />
-        {hasLive ? (
+        {hasLive && !deleted ? (
           <span className="app-compare" title={/* i18n: Tooltip of the Compare with live site switch above the preview. */ intl.formatMessage({ id: "dnbkxy5c", defaultMessage: "Your changes beside the site visitors see now" })}>
             <Toggle
               label={/* i18n: Switch above the preview that shows the live site beside your changes. Live site is a glossary term. Keep it short. */ intl.formatMessage({ id: "pmi371iy", defaultMessage: "Compare with live site" })}
@@ -255,7 +283,7 @@ function PreviewPaneShell() {
         <span className="g-toolbar__spacer" />
       </PaneHead>
       <div className="app-pane__fill">
-        <PreviewPane siteId={siteId} urlPath={urlPath} onNavigate={navigate} mode={compare ? "split" : "proposed"} onSelection={setSelection} onAsk={ask} onShowForm={showForm} builder={builder} widths={false} />
+        <PreviewPane siteId={siteId} urlPath={urlPath} onNavigate={navigate} mode={deleted && hasLive ? "live" : compare ? "split" : "proposed"} onSelection={setSelection} onAsk={ask} onShowForm={showForm} builder={builder} widths={false} />
       </div>
     </section>
   );

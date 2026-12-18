@@ -168,10 +168,10 @@ export function reportHead(report: ImportReportView, mayPublish = true): { title
   const standing = reportStanding(report);
   if (standing === "discarded") {
     return {
-      // i18n: Heading of the WordPress import's report once everything it brought was discarded in Proof.
+      // i18n: Heading of the WordPress import's report once everything it brought was discarded.
       title: intl.formatMessage({ id: "tt334aw3", defaultMessage: "The import was discarded" }),
-      // i18n: Under the heading of the WordPress import's report once everything it brought was discarded. Proof is the screen of changes waiting to be published (glossary term).
-      lede: intl.formatMessage({ id: "ye8v0ia1", defaultMessage: "Everything it brought was discarded in Proof, so none of it is waiting. Start again to bring your WordPress site over." }),
+      // i18n: Under the heading of the WordPress import's report once everything it brought was discarded.
+      lede: intl.formatMessage({ id: "ye8v0ia1", defaultMessage: "Everything it brought was discarded, so none of it is waiting. Start again to bring your WordPress site over." }),
     };
   }
   const title = report.stopped
@@ -182,10 +182,10 @@ export function reportHead(report: ImportReportView, mayPublish = true): { title
       ? /* i18n: Under the heading of the WordPress import's report once everything it brought was published. */ intl.formatMessage({ id: "vkj9372j", defaultMessage: "Everything it brought is published." })
       : standing === "settled"
         ? intl.formatMessage(
-            /* i18n: Under the heading of the WordPress import's report once nothing it brought waits in Proof (the screen of
-               changes waiting to be published; glossary term). {total} is how many entries (posts and pages) it brought;
+            /* i18n: Under the heading of the WordPress import's report once nothing it brought waits to be published.
+               {total} is how many entries (posts and pages) it brought;
                {published} and {discarded} split them. */
-            { id: "n8tftmz4", defaultMessage: "None of it is waiting in Proof any more: {total, plural, one {# entry} other {# entries}}, {published, plural, other {# published}} and {discarded, plural, other {# discarded}}." },
+            { id: "n8tftmz4", defaultMessage: "None of it is waiting to be published any more: {total, plural, one {# entry} other {# entries}}, {published, plural, other {# published}} and {discarded, plural, other {# discarded}}." },
             { total: report.standing!.published + report.standing!.discarded, published: report.standing!.published, discarded: report.standing!.discarded },
           )
         : standing === "some-waiting"
@@ -248,8 +248,8 @@ export function nextSteps(report: ImportReportView, mayPublish = true, mayRebuil
   if (standing === "published" || standing === "settled") {
     steps.push({
       id: "published",
-      // i18n: A next step on the WordPress import's report once nothing it brought waits in Proof (glossary term).
-      title: intl.formatMessage({ id: "voazy91s", defaultMessage: "Nothing is waiting in Proof" }),
+      // i18n: A next step on the WordPress import's report once nothing it brought waits to be published.
+      title: intl.formatMessage({ id: "voazy91s", defaultMessage: "Nothing is waiting to be published" }),
       body:
         standing === "published"
           ? intl.formatMessage(

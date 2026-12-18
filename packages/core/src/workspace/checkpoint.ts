@@ -151,7 +151,7 @@ export interface WorkspaceCheckpoint extends Checkpoint {
  * There is nothing left to put back: answering "nothing was restored" as if
  * the undo had been done would be untrue.
  */
-export const UNDO_LOST = say({ id: "a2s0nyle", defaultMessage: "That can't be undone from here any more: what Undo kept was let go, because the site was closed or nothing used it for an hour. You can still discard the changes in Proof." });
+export const UNDO_LOST = say({ id: "a2s0nyle", defaultMessage: "That can't be undone from here any more: what Undo kept was let go, because the site was closed or nothing used it for an hour. You can still discard the changes, from each page or from Proof." });
 
 class CheckpointImpl implements WorkspaceCheckpoint {
   readonly id = randomUUID();

@@ -287,8 +287,8 @@ export function createAgentRuntime(options: AgentRuntimeOptions): GalleyAgentRun
     let text = outcome.text;
 
     if (!text) {
-      if (outcome.end === "cancelled") text = changedPaths.length ? `Stopped. I'd already changed ${plural(changedPaths.length, "item")}; they're in Proof, and Undo puts them back.` : "Stopped. Nothing was changed.";
-      else if (outcome.end === "done") text = changedPaths.length ? `I made changes to ${plural(changedPaths.length, "item")}. They're waiting in Proof.` : "I didn't change anything.";
+      if (outcome.end === "cancelled") text = changedPaths.length ? `Stopped. I'd already changed ${plural(changedPaths.length, "item")}; they wait to be published, and Undo puts them back.` : "Stopped. Nothing was changed.";
+      else if (outcome.end === "done") text = changedPaths.length ? `I made changes to ${plural(changedPaths.length, "item")}. They wait to be published.` : "I didn't change anything.";
     }
     const message: ChatMessage = {
       id: assistantId,
@@ -633,7 +633,7 @@ export function createAgentRuntime(options: AgentRuntimeOptions): GalleyAgentRun
                 });
           } catch (error) {
             log(`turn failed: ${safeDetail(error)}`);
-            outcome = { end: "error", text: "", question: null, error: "The assistant stopped unexpectedly. Anything it changed is in Proof.", tools: [...tools.values()], usage: emptyUsage(settings.ai.model), profile: assistant ? "plain" : (pinned ?? "full") };
+            outcome = { end: "error", text: "", question: null, error: "The assistant stopped unexpectedly. Anything it changed waits to be published.", tools: [...tools.values()], usage: emptyUsage(settings.ai.model), profile: assistant ? "plain" : (pinned ?? "full") };
           }
           turnProfiles.set(turnId, outcome.profile);
           if (turnProfiles.size > 500) turnProfiles.delete(turnProfiles.keys().next().value as string);
@@ -689,7 +689,7 @@ export function createAgentRuntime(options: AgentRuntimeOptions): GalleyAgentRun
       if (!entry) {
         throw new GalleyError(
           "not-found",
-          say({ id: "mojttnmn", defaultMessage: "That reply can't be undone from here any more — only the last {undoDepth} replies in a conversation can, and not after the app restarts. You can still discard its changes in Proof." }, { undoDepth: UNDO_DEPTH }),
+          say({ id: "mojttnmn", defaultMessage: "That reply can't be undone from here any more. Only the last {undoDepth} replies in a conversation can, and not after the app restarts. You can still discard its changes, from each page or from Proof." }, { undoDepth: UNDO_DEPTH }),
           turnId
         );
       }

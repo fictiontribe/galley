@@ -350,6 +350,7 @@ describe("routes an embedding program adds", () => {
     expect(() => open.readFile(".env")).toThrow(englishOf(UNREADABLE));
     expect(() => open.resolvePath(".git/config")).toThrow(englishOf(UNREADABLE));
     expect("dispose" in open).toBe(false);
+    expect("modelFor" in open).toBe(false);
     expect(await probe.host!.sites.get("no-such-site")).toBeNull();
   });
 

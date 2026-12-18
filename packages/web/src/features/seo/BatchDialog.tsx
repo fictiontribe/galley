@@ -202,7 +202,7 @@ export function BatchDialog({ siteId, open, onClose, kind, paths, onFinished }: 
       onClose={running ? () => undefined : onClose}
       size="lg"
       title={label && plan ? label.many(plan.requests) : /* i18n: Title of the assistant's writing dialog (Search & AI) before it knows what it will write. */ intl.formatMessage({ id: "f3kva1yq", defaultMessage: "Write with the assistant" })}
-      description={/* i18n: Under the title of the assistant's writing dialog (Search & AI). Proof is the screen of changes waiting to be published. Glossary term. */ intl.formatMessage({ id: "qqjk8ze3", defaultMessage: "Written only from what each page already says. Everything waits in Proof; nothing is published." })}
+      description={/* i18n: Under the title of the assistant's writing dialog (Search & AI). */ intl.formatMessage({ id: "qqjk8ze3", defaultMessage: "Written only from what each page already says. Nothing is published: every change waits for you to check and publish it." })}
       footer={
         status && !running ? (
           <>

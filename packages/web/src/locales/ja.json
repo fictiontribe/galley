@@ -1,7 +1,8 @@
 {
   "a08v5y9g": {
-    "message": "ページの下書き → 校正",
-    "source": "7ba7183d"
+    "message": "ページを作成",
+    "source": "e4b6f1b0",
+    "draft": true
   },
   "a0qwuox5": {
     "message": "スパム",
@@ -1236,8 +1237,9 @@
     "source": "1131eebc"
   },
   "bbsh4yye": {
-    "message": "キーワード「{keyword}」向けに {path} の下書きを作成しました。「校正」で確認して公開してください。",
-    "source": "b5cc8e35"
+    "message": "キーワード「{keyword}」向けに {path} を作成しました。確認してから、そのページで公開してください。",
+    "source": "ff283ef6",
+    "draft": true
   },
   "bbx10kxv": {
     "message": "同時実行数",
@@ -2490,8 +2492,9 @@
     "source": "b4dc66dd"
   },
   "cnsl0gmj": {
-    "message": "{count, plural, =1 {修正後にもう一度変更されたため、修正はそのまま残っています。「校正」で確認してください。} other {修正後にもう一度変更されたため、修正はそのまま残っています。「校正」で確認してください。}}",
-    "source": "0ed41e69"
+    "message": "{count, plural, =1 {修正後にもう一度変更されたため、修正はそのまま残っています。公開される前に確認してください。} other {修正後にもう一度変更されたため、修正はそのまま残っています。公開される前に確認してください。}}",
+    "source": "7ed9045b",
+    "draft": true
   },
   "cntjnpmw": {
     "message": "フォーム",
@@ -2702,8 +2705,9 @@
     "source": "60a53d52"
   },
   "cwrcjnu1": {
-    "message": "校正で調整",
-    "source": "5992ee8c"
+    "message": "ページを調整",
+    "source": "683dd7f6",
+    "draft": true
   },
   "cx12julx": {
     "message": "使用済み",
@@ -3816,8 +3820,9 @@
     "source": "2a24b21e"
   },
   "e4ydvlup": {
-    "message": "{place, select, empty {このページに} end {ページの末尾に} top {ページの先頭に} other {「{after}」の後に}}{name}を追加しました。「校正」で公開待ちです。",
-    "source": "b72718e2"
+    "message": "{place, select, empty {このページに} end {ページの末尾に} top {ページの先頭に} other {「{after}」の後に}}{name}を追加しました。ページと一緒に公開待ちです。",
+    "source": "5cf80363",
+    "draft": true
   },
   "e4yvgxuf": {
     "message": "反映完了",
@@ -5370,8 +5375,9 @@
     "source": "b879e5a4"
   },
   "fok4ieg2": {
-    "message": "下書き中…",
-    "source": "bafe3bfa"
+    "message": "作成中…",
+    "source": "e52fe93b",
+    "draft": true
   },
   "fowfc3zs": {
     "message": "隠しトラップフィールド",
@@ -6523,8 +6529,9 @@
     "source": "48d61c50"
   },
   "gx431h5l": {
-    "message": "構築モードでは、アシスタントはサイトのデザイン（レイアウト、コンポーネント、スタイル）も変更でき、サイトのビルドを実行して作業を確認できます。変更はどれも、{publisher, select, you {公開する} other {編集者またはオーナーが公開する}}まで「校正」で公開待ちになります。",
-    "source": "b4c3434c"
+    "message": "構築モードでは、アシスタントはサイトのデザイン（レイアウト、コンポーネント、スタイル）も変更でき、サイトのビルドを実行して作業を確認できます。{publisher, select, you {公開する} other {編集者またはオーナーが公開する}}まで、変更はどれもサイトに反映されません。",
+    "source": "b1a21369",
+    "draft": true
   },
   "gx5d56ki": {
     "message": "調整中…",
@@ -6747,8 +6754,9 @@
     "source": "efc2fb3f"
   },
   "h4zo7lw5": {
-    "message": "現在の検索結果の上位 3 件と比較し、改善案を校正待ちにします",
-    "source": "134ac0bd"
+    "message": "現在の検索結果の上位 3 件と比較し、改善案をページに書き込みます。準備ができたら公開できます",
+    "source": "62ed23f3",
+    "draft": true
   },
   "h54aaemx": {
     "message": "「校正」では、変更をこのアドレスと比較します。",
@@ -8834,8 +8842,9 @@
     "source": "d2a6a0f5"
   },
   "jerfg5ma": {
-    "message": "{count, plural, other {このうち # 件は未公開です。コピーすると、それぞれのアドレスから誰でもアクセスできるようになり、「校正」で公開待ちになります。}}",
-    "source": "668b372a"
+    "message": "{count, plural, other {このうち # 件は未公開です。コピーすると、それぞれのアドレスから誰でもアクセスできるようになり、公開待ちになります。}}",
+    "source": "0f3e2347",
+    "draft": true
   },
   "jetddesr": {
     "message": "ファイルをリポジトリに戻しますか？",
@@ -9248,8 +9257,9 @@
     "source": "658bc32b"
   },
   "jsqi0plt": {
-    "message": "送信前に、費用と翻訳メモリによる節約額を計算します。翻訳はすべて「校正」で公開待ちになり、そこで確認できます。",
-    "source": "c7e3a566"
+    "message": "送信前に、費用と翻訳メモリによる節約額を計算します。翻訳はどれも、確認して公開するまで公開待ちです。",
+    "source": "1b92043a",
+    "draft": true
   },
   "jsy6nycp": {
     "message": "戻しています…",
@@ -9272,8 +9282,9 @@
     "source": "7e238085"
   },
   "jtqfnjtt": {
-    "message": "{publisher, select, you {公開する} other {編集者またはオーナーが公開する}}と、サイトから削除されます。それまでは取り消せます。この{one}の削除は変更として「校正」に残り、そこで破棄できます。",
-    "source": "f86fdefe"
+    "message": "{publisher, select, you {削除を公開する} other {編集者またはオーナーが削除を公開する}}と、サイトから削除されます。それまでは、この{one}自身のページで開くことができ、そこで削除を破棄することもできます。",
+    "source": "d2d61472",
+    "draft": true
   },
   "jtqhecnb": {
     "message": "受信設定を保存しました",
@@ -9432,8 +9443,9 @@
     "source": "6bb1de39"
   },
   "k04yrl53": {
-    "message": "変更は「校正」で公開待ちです。",
-    "source": "afd078e2"
+    "message": "変更は公開待ちです。",
+    "source": "0a6f814e",
+    "draft": true
   },
   "k06dodnf": {
     "message": "このチャットを削除…",
@@ -12567,8 +12579,9 @@
     "source": "ca8f6f42"
   },
   "n8tftmz4": {
-    "message": "「校正」で公開待ちのものはなくなりました：{total, plural, other {# 件のエントリー}}のうち、{published, plural, other {# 件を公開}}、{discarded, plural, other {# 件を破棄}}しました。",
-    "source": "359bfec6"
+    "message": "公開待ちのものはなくなりました：{total, plural, other {# 件のエントリー}}のうち、{published, plural, other {# 件を公開}}、{discarded, plural, other {# 件を破棄}}しました。",
+    "source": "ff1f79b5",
+    "draft": true
   },
   "n8to1khu": {
     "message": "作成",
@@ -12679,8 +12692,9 @@
     "source": "2ed50858"
   },
   "ne9dox0v": {
-    "message": "{publisher, select, you {公開する} other {編集者またはオーナーが公開する}}まで、「校正」で公開待ちです。",
-    "source": "747316d3"
+    "message": "{publisher, select, you {公開する} other {編集者またはオーナーが公開する}}まで、サイトには反映されません。",
+    "source": "370f83a3",
+    "draft": true
   },
   "neb788lr": {
     "message": "今後は、メールアドレスとパスワードでログインしてください。",
@@ -13268,8 +13282,9 @@
     "source": "f56b8d11"
   },
   "o160agol": {
-    "message": "ページの下書きを校正待ちにしました",
-    "source": "7bd49e85"
+    "message": "新しいページを作成しました",
+    "source": "00f81333",
+    "draft": true
   },
   "o1co7qkn": {
     "message": "1 つの OpenRouter API キーで、FLUX、Gemini、GPT Image、Recraft による画像と、Veo や Kling による動画クリップを生成します。",
@@ -14168,8 +14183,9 @@
     "source": "9709fc3d"
   },
   "p0hdhbvx": {
-    "message": "検索エンジンや AI アシスタントがこのサイトをどう見つけ、読み、引用するかを示します。修正が必要な点と、検討する価値のある提案も表示します。修正はほかの変更と同じく「校正」で公開待ちになります。",
-    "source": "5ac76309"
+    "message": "検索エンジンや AI アシスタントがこのサイトをどう見つけ、読み、引用するかを示します。修正が必要な点と、検討する価値のある提案も表示します。修正はほかの変更と同じく公開待ちになります。",
+    "source": "f9f4ea99",
+    "draft": true
   },
   "p0hn6oav": {
     "message": "インターネット上でのサイトの場所です。本番の内容は、編集者またはオーナーが公開したものです。",
@@ -14200,8 +14216,9 @@
     "source": "2ec19081"
   },
   "p14elfi1": {
-    "message": "ページの下書きを作成できませんでした",
-    "source": "0500e8da"
+    "message": "ページを作成できませんでした",
+    "source": "e559ccad",
+    "draft": true
   },
   "p1j5ruhv": {
     "message": "このサイトの連携情報を読み込めませんでした",
@@ -15833,8 +15850,9 @@
     "source": "47bd2907"
   },
   "qqjk8ze3": {
-    "message": "各ページにすでに書かれている内容だけをもとに作成します。すべて「校正」で公開待ちになり、何も公開されません。",
-    "source": "e40a8c93"
+    "message": "各ページにすでに書かれている内容だけをもとに作成します。何も公開されません。変更はどれも、確認して公開するまで公開待ちです。",
+    "source": "6535d1e3",
+    "draft": true
   },
   "qqxaxn2k": {
     "message": "使用中 · {note}",
@@ -16533,8 +16551,9 @@
     "source": "c4fc0197"
   },
   "rg1emi41": {
-    "message": "サイトのコンテンツ構成に合った下書きを作成し、校正待ちにします",
-    "source": "165ef17c"
+    "message": "サイトのコンテンツ構成に合った新しいページを作成します。確認してから、そのページで公開します",
+    "source": "0d8d8be3",
+    "draft": true
   },
   "rgvbaw7b": {
     "message": "コード",
@@ -17085,8 +17104,9 @@
     "source": "117adf01"
   },
   "s2xtvwts": {
-    "message": "{language}の下書きを作成",
-    "source": "448d4f19"
+    "message": "{language}版を作成",
+    "source": "be90aa0d",
+    "draft": true
   },
   "s3150fgy": {
     "message": "このアプリは、このサイトの名前を付けたリダイレクトのリストとルールを 1 つずつ作成します。Cloudflare 上のほかのものは変更しません。",
@@ -17221,8 +17241,9 @@
     "source": "b6e0aef2"
   },
   "s8psqxdf": {
-    "message": "何も失われないよう、プレーンテキストとして引っ越しました。アシスタントが古いレイアウトの構成をもとに、文章をそのまま使って 1 ページずつ作り直します。結果はそれぞれ「校正」で元のページと並んで公開を待ちます。",
-    "source": "c29c2c51"
+    "message": "何も失われないよう、プレーンテキストとして引っ越しました。アシスタントが古いレイアウトの構成をもとに、文章をそのまま使って 1 ページずつ作り直します。結果はそれぞれ、元のページと見比べて公開するまで公開待ちです。",
+    "source": "62874a86",
+    "draft": true
   },
   "s91e3xrj": {
     "message": "このサイトでは AI がオフです。",
@@ -18611,8 +18632,9 @@
     "source": "1ec2fec4"
   },
   "tlc9p2y5": {
-    "message": "保存しました。「校正」で公開待ちです。",
-    "source": "d524a75d"
+    "message": "保存しました。公開待ちです。",
+    "source": "47180f8c",
+    "draft": true
   },
   "tlk2mt3x": {
     "message": "修正が必要な点はありません。",
@@ -20468,8 +20490,9 @@
     "source": "54df8b3d"
   },
   "vk1bmjww": {
-    "message": "ページの下書きを作成するには、「アプリ設定」でアシスタントを接続してください",
-    "source": "ead07eb9"
+    "message": "ページを作成するには、「アプリ設定」でアシスタントを接続してください",
+    "source": "6d3ff8ca",
+    "draft": true
   },
   "vk44z2t0": {
     "message": "失敗",
@@ -20588,8 +20611,9 @@
     "source": "7adcbfed"
   },
   "voazy91s": {
-    "message": "「校正」で公開待ちのものはありません",
-    "source": "8c407f2c"
+    "message": "公開待ちのものはありません",
+    "source": "93fbd8fb",
+    "draft": true
   },
   "voh3rjde": {
     "message": "見本と保存",
@@ -20912,8 +20936,9 @@
     "source": "5f3359a0"
   },
   "w0t84m95": {
-    "message": "会話は削除されます。この会話で行った変更はそのまま残ります（「校正」で公開待ち、または公開済み）。",
-    "source": "f66b52d0"
+    "message": "会話は削除されます。この会話で行った変更はそのまま残ります（公開待ち、または公開済み）。",
+    "source": "8133996a",
+    "draft": true
   },
   "w0tgfb4z": {
     "message": "{name}のコピー",
@@ -21592,8 +21617,9 @@
     "source": "e0e49270"
   },
   "wrea4kck": {
-    "message": "{count, plural, =1 {変更は「校正」で公開待ちです。} other {変更は「校正」で公開待ちです。}}{publisher, select, you {公開する} other {編集者またはオーナーが公開する}}まで、サイトには何も反映されません。",
-    "source": "4a748224"
+    "message": "{count, plural, =1 {変更は公開待ちです。} other {変更は公開待ちです。}}{publisher, select, you {公開する} other {編集者またはオーナーが公開する}}まで、サイトには何も反映されません。",
+    "source": "ab570c47",
+    "draft": true
   },
   "wrfx7qk8": {
     "message": "ページの言語",
@@ -21616,8 +21642,9 @@
     "source": "df0764e9"
   },
   "wrt0m2ck": {
-    "message": "WordPress サイトを、本番アドレスまたは XML エクスポートファイルから引っ越します。内容は公開待ちの変更になり、「校正」で確認できます。",
-    "source": "66fae1c0"
+    "message": "WordPress サイトを、本番アドレスまたは XML エクスポートファイルから引っ越します。内容は、確認して公開するまで公開待ちの変更になります。",
+    "source": "d527591b",
+    "draft": true
   },
   "wrz5qatf": {
     "message": "再送信できませんでした",
@@ -22768,8 +22795,9 @@
     "source": "ff35de86"
   },
   "y3er9n0e": {
-    "message": "{siteNamed, select, yes {「{site}」に、「校正」で確認する公開待ちの変更として取り込みます。} other {このサイトに、「校正」で確認する公開待ちの変更として取り込みます。}}開始するまで何も書き込まれません。",
-    "source": "39eabec9"
+    "message": "{siteNamed, select, yes {「{site}」に、確認して公開するまで公開待ちの変更として取り込みます。} other {このサイトに、確認して公開するまで公開待ちの変更として取り込みます。}}開始するまで何も書き込まれません。",
+    "source": "26e190fe",
+    "draft": true
   },
   "y3fkvs8i": {
     "message": "再試行",
@@ -23048,8 +23076,9 @@
     "source": "3a495eb5"
   },
   "ye8v0ia1": {
-    "message": "引っ越した内容は「校正」ですべて破棄されたため、公開待ちのものはありません。WordPress サイトを引っ越すには、「やり直す」を押してください。",
-    "source": "92b8581c"
+    "message": "引っ越した内容はすべて破棄されたため、公開待ちのものはありません。WordPress サイトを引っ越すには、「やり直す」を押してください。",
+    "source": "457ac038",
+    "draft": true
   },
   "yed77d1w": {
     "message": "このエディターのアドレス <code>{address}</code> には訪問者のブラウザーからアクセスできないため、本番サイトのフォームはこの受信トレイに送信できません。",
@@ -23072,8 +23101,9 @@
     "source": "8799e335"
   },
   "yeife8j9": {
-    "message": "本番には公開した内容が表示されます。「校正」で公開待ちの変更は、公開するまでここに残ります。",
-    "source": "13918e39"
+    "message": "本番には公開した内容が表示されます。公開待ちの変更は、公開するまでここに残ります。",
+    "source": "f3ad8f2f",
+    "draft": true
   },
   "yejg4w2h": {
     "message": "編集…",
@@ -23808,8 +23838,9 @@
     "source": "eb9177bb"
   },
   "z8mdh9x7": {
-    "message": "普段の言葉で伝えてください。アシスタントがページを読んで変更し、確認できるよう「校正」に置いておきます。",
-    "source": "1cfb6767"
+    "message": "普段の言葉で伝えてください。アシスタントがページを読んで変更し、確認と公開を待つ状態にしておきます。",
+    "source": "73f50380",
+    "draft": true
   },
   "z8r3cbi6": {
     "message": "Plausible Analytics のスクリプト連携を追加して。ドメインの必須設定と、ページの head で遅延読み込みするスクリプトスニペットを含めて。",
@@ -24344,8 +24375,9 @@
     "source": "89853bc6"
   },
   "zrusemg3": {
-    "message": "ページごとにアシスタントとの会話を 1 つずつ、順番に行います。結果はすべて「校正」で公開待ちになり、そこで確認できます。",
-    "source": "c251fb37"
+    "message": "ページごとにアシスタントとの会話を 1 つずつ、順番に行います。結果はどれも、確認して公開するまで公開待ちです。",
+    "source": "04d20c14",
+    "draft": true
   },
   "zs1qmqar": {
     "message": "本文を元に戻しますか？",

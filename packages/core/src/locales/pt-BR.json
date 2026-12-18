@@ -52,8 +52,9 @@
     "source": "0c7c54a0"
   },
   "a2s0nyle": {
-    "message": "Isso não pode mais ser desfeito por aqui: o que o Desfazer guardava foi liberado, porque o site foi fechado ou ficou uma hora sem uso. Você ainda pode descartar as alterações na Revisão.",
-    "source": "901c56a9"
+    "message": "Isso não pode mais ser desfeito por aqui: o que o Desfazer guardava foi liberado, porque o site foi fechado ou ficou uma hora sem uso. Você ainda pode descartar as alterações em cada página ou na Revisão.",
+    "source": "024a7e8f",
+    "draft": true
   },
   "a2tpblke": {
     "message": "Essa senha não está correta. Confira e tente novamente.",
@@ -1012,8 +1013,9 @@
     "source": "baaddf70"
   },
   "bzjnyv0m": {
-    "message": "Rascunho de {path} criado na Revisão.",
-    "source": "386e59cb"
+    "message": "{path} foi escrita. Revise e depois publique na própria página.",
+    "source": "59ff5609",
+    "draft": true
   },
   "c02c89uz": {
     "message": "Opção {number}",
@@ -1076,8 +1078,9 @@
     "source": "ecc80ea0"
   },
   "c50u3m1y": {
-    "message": "Não há nenhuma coleção que o app possa alterar para criar o rascunho de uma nova página.",
-    "source": "0fffd4cb"
+    "message": "Não há nenhuma coleção que o app possa alterar para escrever uma nova página.",
+    "source": "61b8c216",
+    "draft": true
   },
   "c53wa8s6": {
     "message": "A OpenAI está limitando as requisições agora. Aguarde um minuto e tente novamente.",
@@ -1132,8 +1135,9 @@
     "source": "183b7536"
   },
   "c93wabu7": {
-    "message": "{total, plural, one {Páginas traduzidas: {count} de #. Tudo aguarda na Revisão para você conferir.} other {Páginas traduzidas: {count} de #. Tudo aguarda na Revisão para você conferir.}}",
-    "source": "cf377235"
+    "message": "{total, plural, one {Páginas traduzidas: {count} de #. Prontas para você conferir e publicar.} other {Páginas traduzidas: {count} de #. Prontas para você conferir e publicar.}}",
+    "source": "887b48ac",
+    "draft": true
   },
   "c9bigbd9": {
     "message": "Interrompido.",
@@ -1496,8 +1500,9 @@
     "source": "7b333e0d"
   },
   "cx6f17pz": {
-    "message": "Uma solicitação de IA por página e idioma que precise de tradução nova. As correspondências exatas da Memória de tradução são aplicadas sem custo. Tudo aguarda na Revisão; nada é publicado automaticamente.",
-    "source": "298959be"
+    "message": "Uma solicitação de IA por página e idioma que precise de tradução nova. As correspondências exatas da Memória de tradução são aplicadas sem custo. Cada tradução aguarda você conferir e publicar; nada é publicado automaticamente.",
+    "source": "72e50269",
+    "draft": true
   },
   "cxmtp1yl": {
     "message": "{at, select, file {Este arquivo não diz que tipo de ação é.} other {“{place}” não diz que tipo de ação é.}}",
@@ -2277,8 +2282,9 @@
     "source": "9244d9d9"
   },
   "efl67yst": {
-    "message": "{total, plural, one {{count} de # página concluída. A alteração está aguardando na Revisão.} other {{count} de # páginas concluídas. As alterações estão aguardando na Revisão.}}",
-    "source": "0dfc7eec"
+    "message": "{total, plural, one {{count} de # página concluída. A alteração aguarda publicação.} other {{count} de # páginas concluídas. As alterações aguardam publicação.}}",
+    "source": "611f8951",
+    "draft": true
   },
   "eh6atcfn": {
     "message": "solicitar o certificado de {host}",
@@ -3237,8 +3243,9 @@
     "source": "fc5709c5"
   },
   "gcak00rl": {
-    "message": "Concluído. Aguardam na Revisão: {posts, plural, =0 {nenhum post} one {# post} other {# posts}}, {pages, plural, =0 {nenhuma página} one {# página} other {# páginas}} e {images, plural, =0 {nenhuma imagem} one {# imagem} other {# imagens}}. {left, plural, one {# item ficou} other {# itens ficaram}} de fora; o relatório explica por quê.",
-    "source": "ba073980"
+    "message": "Concluído. Aguardam publicação: {posts, plural, =0 {nenhum post} one {# post} other {# posts}}, {pages, plural, =0 {nenhuma página} one {# página} other {# páginas}} e {images, plural, =0 {nenhuma imagem} one {# imagem} other {# imagens}}. {left, plural, one {# item ficou} other {# itens ficaram}} de fora; o relatório explica por quê.",
+    "source": "8b860767",
+    "draft": true
   },
   "gcak2l6k": {
     "message": "{adapter} não é um adaptador válido: o ID deve ter só letras minúsculas, números e hifens e começar com uma letra (como \"eleventy\"), mas é {given}.",
@@ -3867,8 +3874,9 @@
     "source": "26385e4c"
   },
   "hp2dhemo": {
-    "message": "Essa execução de tradução não foi encontrada aqui. As páginas prontas estão aguardando na Revisão.",
-    "source": "d945a141"
+    "message": "Essa execução de tradução não foi encontrada aqui. As páginas prontas aguardam publicação.",
+    "source": "3ed4ba04",
+    "draft": true
   },
   "hpe5jggk": {
     "message": "aplicar rótulos ao endereço fixo do editor",
@@ -4296,8 +4304,9 @@
     "source": "ec749c8b"
   },
   "imz68lzq": {
-    "message": "Todos os segmentos têm correspondência na Memória de tradução: 0 créditos de IA e US$ 0,00. As traduções chegam à Revisão para você conferir.",
-    "source": "fb319059"
+    "message": "Todos os segmentos têm correspondência na Memória de tradução: 0 créditos de IA e US$ 0,00. As traduções aguardam você conferir e publicar.",
+    "source": "49636570",
+    "draft": true
   },
   "in3i5t71": {
     "message": "O Google Cloud não aceitou a chave. Ela pode ter sido excluída ou desativada, ou a conta de serviço pode ter sido removida. Crie uma nova chave para a conta de serviço (“IAM & Admin › Service accounts › Keys › Add key”) e cole o arquivo inteiro aqui.",
@@ -4764,8 +4773,9 @@
     "source": "5115fd20"
   },
   "jkgv3kkv": {
-    "message": "Cada página é recriada em uma conversa própria, uma depois da outra, e chega à Revisão para você conferir. O custo é uma estimativa pelos preços de tabela; o gasto real aparece em Configurações do app › Uso.",
-    "source": "ca873e70"
+    "message": "Cada página é recriada em uma conversa própria, uma depois da outra, e aguarda você conferir e publicar. O custo é uma estimativa pelos preços de tabela; o gasto real aparece em Configurações do app › Uso.",
+    "source": "64ba1790",
+    "draft": true
   },
   "jm4kuyql": {
     "message": "O Google Cloud não listou nenhuma zona em {region}. Escolha outra região.",
@@ -5564,8 +5574,9 @@
     "source": "c39d410c"
   },
   "lbkfgzvu": {
-    "message": "Uma solicitação por página. O assistente usa só o que a página já diz; o que não puder ser escrito a partir da página fica como está, e o motivo aparece na lista. Tudo chega à Revisão para você conferir; nada é publicado.",
-    "source": "501610cd"
+    "message": "Uma solicitação por página. O assistente usa só o que a página já diz; o que não puder ser escrito a partir da página fica como está, e o motivo aparece na lista. Nada é publicado: cada alteração aguarda você conferir e publicar.",
+    "source": "411c0792",
+    "draft": true
   },
   "lcckr4ir": {
     "message": "Esse endereço não pode ser usado para um item ({singular}). Use palavras simples, sem barras.",
@@ -5584,8 +5595,9 @@
     "source": "417c402a"
   },
   "lcxlijfb": {
-    "message": "Cada página aguarda na Revisão.",
-    "source": "862bbcdb"
+    "message": "Cada página aguarda publicação.",
+    "source": "846d37f4",
+    "draft": true
   },
   "ldbul4og": {
     "message": "{service, select, compatible {Os endereços do armazenamento compatível com S3 não podem ser alterados aqui.} unknown {Os endereços do serviço de armazenamento não podem ser alterados aqui.} other {Os endereços do {name} não podem ser alterados aqui.}}",
@@ -5700,8 +5712,9 @@
     "source": "7dbda567"
   },
   "ljlft6yz": {
-    "message": "{count, plural, one {# campo atualizado na Revisão.} other {# campos atualizados na Revisão.}}",
-    "source": "5982589c"
+    "message": "{count, plural, one {# campo atualizado, aguardando publicação.} other {# campos atualizados, aguardando publicação.}}",
+    "source": "0a667441",
+    "draft": true
   },
   "ljtih5u8": {
     "message": "Tema, menus e widgets",
@@ -6040,8 +6053,9 @@
     "source": "d0db8b5e"
   },
   "m5h1gbm5": {
-    "message": "Informe o assunto ou a palavra-chave para criar o rascunho de uma página.",
-    "source": "2b67ad12"
+    "message": "Informe o assunto ou a palavra-chave para escrever uma página.",
+    "source": "9a9fb0d4",
+    "draft": true
   },
   "m63mapei": {
     "message": "deve ser um nome de host, como “www.example.com”.",
@@ -6324,8 +6338,9 @@
     "source": "5bf0ccc8"
   },
   "mojttnmn": {
-    "message": "Essa resposta não pode mais ser desfeita por aqui: só as últimas {undoDepth} respostas de uma conversa podem, e não depois que o app reinicia. Você ainda pode descartar as alterações dela na Revisão.",
-    "source": "453b97a9"
+    "message": "Essa resposta não pode mais ser desfeita por aqui: só as últimas {undoDepth} respostas de uma conversa podem, e não depois que o app reinicia. Você ainda pode descartar as alterações dela em cada página ou na Revisão.",
+    "source": "60f386aa",
+    "draft": true
   },
   "mokzxbwu": {
     "message": "{count, plural, one {Recriando # página com seções} other {Recriando # páginas com seções}}",
@@ -9182,8 +9197,9 @@
     "source": "0ae912a5"
   },
   "sk1rlwye": {
-    "message": "Esse lote não foi encontrado aqui. Ele pode ter terminado antes de o app reiniciar; os resultados estão na Revisão.",
-    "source": "c1b249f4"
+    "message": "Esse lote não foi encontrado aqui. Ele pode ter terminado antes de o app reiniciar; os resultados aguardam publicação.",
+    "source": "6041e04e",
+    "draft": true
   },
   "skbgewbm": {
     "message": "Escolha pelo menos um site para adicionar.",
@@ -10596,8 +10612,9 @@
     "source": "45daf611"
   },
   "vvouzut9": {
-    "message": "Essas correções não podem mais ser desfeitas por aqui. Você ainda pode descartá-las na Revisão.",
-    "source": "132983e9"
+    "message": "Essas correções não podem mais ser desfeitas por aqui. Você ainda pode descartá-las em cada página.",
+    "source": "c9086f5f",
+    "draft": true
   },
   "vw0dog05": {
     "message": "Criando uma prévia em {name}…",
@@ -10664,8 +10681,9 @@
     "source": "bfdfbc36"
   },
   "w4i1b2nq": {
-    "message": "Concluído. Aguardam na Revisão: {posts, plural, =0 {nenhum post} one {# post} other {# posts}}, {pages, plural, =0 {nenhuma página} one {# página} other {# páginas}} e {images, plural, =0 {nenhuma imagem} one {# imagem} other {# imagens}}.",
-    "source": "16ed1a44"
+    "message": "Concluído. Aguardam publicação: {posts, plural, =0 {nenhum post} one {# post} other {# posts}}, {pages, plural, =0 {nenhuma página} one {# página} other {# páginas}} e {images, plural, =0 {nenhuma imagem} one {# imagem} other {# imagens}}.",
+    "source": "ae62beb3",
+    "draft": true
   },
   "w4ubbbww": {
     "message": "{form, select, start {Só fez alterações de formatação.} other {só fez alterações de formatação.}}",
@@ -11688,8 +11706,9 @@
     "source": "c0ff5937"
   },
   "yb7hbeo9": {
-    "message": "{count, plural, =0 {Tradução interrompida. Nenhuma página foi traduzida.} one {Tradução interrompida. # página traduzida, aguardando na Revisão.} other {Tradução interrompida. # páginas traduzidas, aguardando na Revisão.}}",
-    "source": "bd0aa8b7"
+    "message": "{count, plural, =0 {Tradução interrompida. Nenhuma página foi traduzida.} one {Tradução interrompida. # página traduzida, aguardando publicação.} other {Tradução interrompida. # páginas traduzidas, aguardando publicação.}}",
+    "source": "c72fedce",
+    "draft": true
   },
   "yb8dfq5a": {
     "message": "A edição não informou qual campo alterar.",
@@ -11956,8 +11975,9 @@
     "source": "b8fd6c39"
   },
   "yxv8xfu4": {
-    "message": "{count, plural, =0 {Interrompido. Nenhuma página concluída.} one {Interrompido. # página concluída; ela está na Revisão.} other {Interrompido. # páginas concluídas; elas estão na Revisão.}}",
-    "source": "988fce2f"
+    "message": "{count, plural, =0 {Interrompido. Nenhuma página concluída.} one {Interrompido. # página concluída; ela aguarda publicação.} other {Interrompido. # páginas concluídas; elas aguardam publicação.}}",
+    "source": "afc7c6e5",
+    "draft": true
   },
   "yycycexj": {
     "message": "Não é possível ler o arquivo deste formulário.",

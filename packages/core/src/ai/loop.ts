@@ -47,10 +47,10 @@ const CONTEXT_FILL_LIMIT = 0.8;
 
 export const TOO_LONG_MESSAGE = "That was too much to do in one go — ask for it in smaller pieces.";
 export const STEP_LIMIT_MESSAGE =
-  "That needed more steps than I can take in one go, so I stopped. Anything I changed so far is in Proof — ask me to carry on.";
+  "That needed more steps than I can take in one go, so I stopped. Anything I changed so far is saved and waits to be published. Ask me to carry on.";
 export const REFUSAL_MESSAGE = "I can't help with that request, so I didn't change anything for it.";
 export const CONTEXT_FULL_MESSAGE =
-  "This conversation has grown too long for me to keep track of all of it. Start a new chat to carry on — your changes so far are safe in Proof.";
+  "This conversation has grown too long for me to keep track of all of it. Start a new chat to carry on. Your changes so far are saved.";
 
 /** A 400 `invalid_request_error`: the request's shape was refused, not the credentials or capacity. */
 export function isShapeRejection(error: unknown): error is InstanceType<typeof Anthropic.BadRequestError> {

@@ -26,6 +26,7 @@ import { say } from "../messages/said";
 import { releaseTime } from "../schedules/dates";
 import { heldInTheWay } from "../schedules/held";
 import type { EntryOfRelease } from "../schedules/types";
+import { movedPages } from "../site/model-files";
 import { releasesOf, type SealedFile } from "../site/releases";
 import type { ChangeSet, Collection, Field, HeldChange, JsonValue, SettingsService, SiteModel, SiteService, SiteVersionResult } from "../types";
 import { versionAuthor } from "../workspace/author";
@@ -47,7 +48,19 @@ export interface PublishEntryInput {
   entry: EntryKey;
   /** The version the person was looking at. */
   expect: VersionId;
+  /** Posts it links to that aren't live, to go live with it in the same version: each with the version the person was looking at. */
+  together?: ReadonlyArray<{ entry: EntryKey; expect: VersionId }>;
   message?: string;
+}
+
+/** What a post's Publish can put live with it. */
+export interface PostGroup {
+  /** The posts it links to that aren't live, each able to go live with it, with its version now and the files of that version. */
+  together: Array<{ entry: EntryKey; version: VersionId; title: string; files: string[] }>;
+  /** Set when one of them can't go live with it: that post, and the sentence its link gets. Then none goes with it. */
+  blocked?: { entry: EntryKey; title: string; sentence: string };
+  /** Set when the post itself can't go live as it is: the sentence its Publish would get, to show before it is pressed. */
+  refused?: string;
 }
 
 export interface PublishEntryDeps {
@@ -123,6 +136,11 @@ function linksToUnpublished(title: string, collection: string): GalleyError {
   return new GalleyError("invalid", say({ id: "g8e5qx59", defaultMessage: "It links to “{title}” in {collection}, which isn't published yet. Publish that first." }, { title, collection }));
 }
 
+function usesUnpublishedForm(name: string): GalleyError {
+  // i18n: Publishing one post was refused because it shows a form of the site's that isn't live yet. {name} is the form's name. Proof is the screen where the site's own changes, forms among them, are published.
+  return new GalleyError("invalid", say({ id: "4kxf1gqt", defaultMessage: "This post uses the form “{name}”, which isn't published yet. Publish it from Proof first." }, { name }));
+}
+
 function stillLinked(titles: readonly string[]): GalleyError {
   // i18n: Publishing the deletion of an entry was refused because entries on the live site still link to it. {titles} lists their titles, each in quotes, joined by commas; {count} is how many.
   return new GalleyError(
@@ -168,6 +186,34 @@ function draftStuck(field: string): GalleyError {
 }
 
 /** Refused: only the posts a post links to that aren't live can go live with it. Any other publishes on its own. */
+/**
+ * Why a post sent along with this one can't go, naming it: a file it uses is
+ * in a scheduled release. `action` is what was asked, to publish now or to
+ * schedule.
+ */
+export function memberUsesHeld(title: string, held: readonly HeldChange[], action: "publish" | "schedule"): GalleyError {
+  const file = held.find((item) => item.deleted) ?? held[0]!;
+  const name = file.path.slice(file.path.lastIndexOf("/") + 1);
+  const time = releaseTime(file);
+
+  if (file.deleted) {
+    // i18n: Publishing or scheduling posts together was refused because a post that goes with the open one uses a file a scheduled release deletes. {title} is that post's title; {file} the file's name, such as roof.png; {time} when that release goes live (a weekday, date and time with its zone).
+    return new GalleyError("conflict", say({ id: "ffw37b68", defaultMessage: "“{title}” uses {file}, which is scheduled to be deleted {time}. Take it out of that post, or unschedule that deletion first." }, { title, file: name, time }));
+  }
+  if (action === "publish") {
+    // i18n: Publishing posts together was refused because a post that goes with the open one uses a file in a scheduled release. {title} is that post's title; {file} the file's name, such as roof.png; {time} when that release goes live (a weekday, date and time with its zone). Publish now and Unschedule are buttons on a scheduled release.
+    return new GalleyError("conflict", say({ id: "col70uaw", defaultMessage: "“{title}” uses {file}, which is scheduled to go live {time}, so nothing was published. Use Publish now on the scheduled release, or unschedule it first." }, { title, file: name, time }));
+  }
+  // i18n: Scheduling posts together was refused because a post that goes with the open one uses a file another scheduled release already has. {title} is that post's title; {file} the file's name, such as roof.png; {time} when that release goes live (a weekday, date and time with its zone). Unschedule is a button on a scheduled release.
+  return new GalleyError("conflict", say({ id: "zmq6evg5", defaultMessage: "“{title}” uses {file}, which is already in a release scheduled for {time}. Unschedule that release first, or publish it now." }, { title, file: name, time }));
+}
+
+/** Why posts can't go together: one sent along with this one changed after the person read it, named. */
+export function memberChanged(title: string): GalleyError {
+  // i18n: Publishing or scheduling posts together was refused because a post that goes with the open one changed after the person opened the dialog. {title} is that post's title.
+  return new GalleyError("conflict", say({ id: "hyrxgdbj", defaultMessage: "“{title}”, which goes live with this post, changed while you were looking at it. Look at the post again, then publish." }, { title }));
+}
+
 export function onlyLinkedTogether(): GalleyError {
   // i18n: Publishing or scheduling posts together was refused because one of them isn't a post this one links to that isn't live yet.
   return new GalleyError("invalid", say({ id: "0m3h6f2g", defaultMessage: "Only posts this one links to that aren't live yet can go live with it." }));
@@ -189,7 +235,7 @@ export function publishMessage(title: string): string {
   return inSharedLanguage(() => speak(say({ id: "ycpdvb6n", defaultMessage: "Publish “{title}”" }, { title })));
 }
 
-async function textOf(site: SiteService, path: string): Promise<string | null> {
+export async function textOf(site: SiteService, path: string): Promise<string | null> {
   try {
     const file = await site.readFile(path);
 
@@ -221,9 +267,24 @@ export interface PendingPost {
   held: HeldChange[];
 }
 
+/**
+ * What waits, and the model that says which of it is a post's. A file just
+ * written outside the app may change the model, so the model is read for
+ * these changes, and the changes again when it moved, so each is described
+ * by the model it is split by.
+ */
+export async function readPending(site: SiteService): Promise<{ changes: ChangeSet; model: SiteModel }> {
+  const before = await site.model();
+  const read = await site.changes();
+  const model = await site.modelFor(read);
+  const changes = model === before ? read : await site.changes();
+
+  return { changes, model };
+}
+
 /** The post waiting in Proof. Refused when nothing in it waits, or when a release holds it. */
 export async function pendingPost(site: SiteService, entry: EntryKey): Promise<PendingPost> {
-  const [changes, model] = await Promise.all([site.changes(), site.model()]);
+  const { changes, model } = await readPending(site);
   const post = (await splitPending(changes, model, (path) => textOf(site, path))).posts.get(entry);
 
   if (post === undefined) throw notWaiting();
@@ -276,10 +337,16 @@ function slugIn(value: JsonValue): string | null {
   return typeof named === "string" ? named : null;
 }
 
-/** Each slug a reference field holds, with the collection it points into, read through lists, objects and blocks. */
+/**
+ * Each slug a reference field holds, with the collection it points into, read
+ * through lists, objects and blocks. A field left out holds its schema's
+ * default, as the site's build reads it.
+ */
 function referencesIn(fields: readonly Field[], data: { [key: string]: JsonValue }): Array<{ collection: string; slug: string }> {
   const found: Array<{ collection: string; slug: string }> = [];
-  const visit = (field: Field, value: JsonValue | undefined): void => {
+  const visit = (field: Field, given: JsonValue | undefined): void => {
+    const value = given === undefined ? field.default : given;
+
     if (value === undefined || value === null) return;
     const slug = field.type === "reference" ? slugIn(value) : null;
 
@@ -363,8 +430,18 @@ async function linksIn(site: SiteService, model: SiteModel, collection: Collecti
 async function refuseUnpublishedLinks(site: SiteService, model: SiteModel, collection: Collection, data: { [key: string]: JsonValue }, together: ReadonlySet<string>): Promise<void> {
   for (const { target, slug, found } of await linksIn(site, model, collection, data, new Map())) {
     if (found !== undefined && together.has(found.path)) continue;
-    if (found === undefined || !(await liveAtHead(site, target, found.path))) throw linksToUnpublished(found?.title ?? slug, target.label);
+    if (found !== undefined && (await liveAtHead(site, target, found.path))) continue;
+    // The site kit's forms publish from Proof, with the site's files, never with a post.
+    if (target.kit === "forms") throw usesUnpublishedForm(found?.title ?? slug);
+    throw linksToUnpublished(found?.title ?? slug, target.label);
   }
+}
+
+/** An entry a post links to that isn't live: its file, its title and its collection's name. */
+export interface NotLiveLink {
+  entry: EntryKey;
+  title: string;
+  collection: string;
 }
 
 /**
@@ -372,12 +449,12 @@ async function refuseUnpublishedLinks(site: SiteService, model: SiteModel, colle
  * live, then those they link to that aren't, read from the working copy.
  * Whether each can go live is for publishing it to say.
  */
-export async function linkedNotLive(site: SiteService, entry: EntryKey): Promise<EntryKey[]> {
+export async function linkedNotLive(site: SiteService, entry: EntryKey): Promise<NotLiveLink[]> {
   const model = await site.model();
   const listed: Listed = new Map();
   const seen = new Set<string>([entry]);
   const next: EntryKey[] = [entry];
-  const found: EntryKey[] = [];
+  const found: NotLiveLink[] = [];
 
   for (let path = next.shift(); path !== undefined; path = next.shift()) {
     const collection = collectionForPath(model, path);
@@ -389,10 +466,11 @@ export async function linkedNotLive(site: SiteService, entry: EntryKey): Promise
     for (const link of await linksIn(site, model, collection, data, listed)) {
       const key = link.found ? parseEntryKey(link.found.path) : null;
 
-      if (key === null || seen.has(key)) continue;
+      // A form of the site kit's goes live from Proof, never with a post.
+      if (key === null || seen.has(key) || link.target.kit === "forms") continue;
       seen.add(key);
       if (await liveAtHead(site, link.target, key)) continue;
-      found.push(key);
+      found.push({ entry: key, title: link.found!.title, collection: link.target.label });
       next.push(key);
     }
   }
@@ -451,6 +529,40 @@ async function dataAtHead(site: SiteService, collection: Collection, path: strin
  * entry or by an edit, the sentence says when the last of them goes live.
  */
 async function refuseLinkedDeletion(site: SiteService, model: SiteModel, changes: ChangeSet, target: Collection, path: string): Promise<void> {
+  const { titles, scheduled, until } = await linksToDeletion(site, model, changes, target, path);
+
+  if (titles.length > 0) throw stillLinked(titles);
+  if (until !== null) throw linkedUntil(scheduled, until);
+}
+
+/**
+ * Refuses a form's deletion from Proof while a page live on the site uses
+ * the form, with the sentence a post's deletion gets. A deletion scheduled
+ * for `at` is refused while a page no scheduled release takes the form away
+ * from uses it, and before the last release that does: at that time or
+ * later it goes after them.
+ */
+export async function refuseFormDeletion(
+  site: SiteService,
+  model: SiteModel,
+  changes: ChangeSet,
+  form: Collection,
+  path: string,
+  when: { action: "publish" } | { action: "schedule"; at: string }
+): Promise<void> {
+  if (when.action === "publish") return refuseLinkedDeletion(site, model, changes, form, path);
+  const { titles, scheduled, until } = await linksToDeletion(site, model, changes, form, path);
+
+  if (titles.length > 0) throw stillLinked(titles);
+  if (until !== null && Date.parse(when.at) < Date.parse(until.scheduledAt)) throw linkedUntil(scheduled, until);
+}
+
+/**
+ * The live entries that link to the entry at `path`: in `titles` those that
+ * keep the link, and in `scheduled` those a scheduled release takes it away
+ * from, with the last of those releases in `until`.
+ */
+async function linksToDeletion(site: SiteService, model: SiteModel, changes: ChangeSet, target: Collection, path: string): Promise<{ titles: string[]; scheduled: string[]; until: HeldChange | null }> {
   const slugs = slugsOf(target, path, await dataAtHead(site, target, path));
   const held = new Map((changes.held ?? []).map((file) => [file.path, file]));
   const titles: string[] = [];
@@ -483,8 +595,7 @@ async function refuseLinkedDeletion(site: SiteService, model: SiteModel, changes
       }
     }
   }
-  if (titles.length > 0) throw stillLinked(titles);
-  if (until !== null) throw linkedUntil(scheduled, until);
+  return { titles, scheduled, until };
 }
 
 /**
@@ -496,7 +607,8 @@ async function refuseLinkedDeletion(site: SiteService, model: SiteModel, changes
  */
 export async function goingLive(site: SiteService, post: VersionFile, together: ReadonlySet<string> = new Set()): Promise<VersionFile> {
   const [model, changes] = await Promise.all([site.model(), site.changes()]);
-  const collection = collectionForPath(model, post.path);
+  // A deletion is what it was when live: its collection's folder may have moved since.
+  const collection = collectionForPath(model, post.path) ?? ("deleted" in post ? collectionForPath(movedPages(model, changes).live, post.path) : null);
 
   if (!collection || collection.kind !== "entries") throw notWaiting();
   if ("deleted" in post) {
@@ -577,37 +689,137 @@ export async function entryReleaseFiles(site: SiteService, entry: EntryOfRelease
   return [...going, ...rest, ...media];
 }
 
+/**
+ * After the post went live with its draft field off, turns it off in the
+ * working copy too, while it is still on there, so the post doesn't wait in
+ * Proof to be put back to draft. Read and written in one hold of the save
+ * lock, so an edit made meanwhile is never written over. Any other edit
+ * waiting in the file stays.
+ */
+export async function draftOffInWorkingCopy(site: SiteService, path: string): Promise<void> {
+  const collection = collectionForPath(await site.model(), path);
+
+  if (!collection || collection.kind !== "entries") return;
+  const field = await draftFieldOf(site, collection);
+
+  if (field === null) return;
+  await releasesOf(site).files(async (files) => {
+    const bytes = await files.read(path);
+
+    if (bytes === null) return;
+    const text = Buffer.from(bytes).toString("utf8");
+    const next = withoutDraft(collection, field, path, text);
+
+    if (next !== text) await files.putBack(path, Buffer.from(next));
+  });
+}
+
 export function versionFileOf(file: SealedFile): VersionFile {
   return file.bytes === null ? { path: file.path, base: file.base, deleted: true } : { path: file.path, base: file.base, bytes: file.bytes };
 }
 
-/** Puts the post live as `expect` names it. Refused, changing nothing, when it changed since or can't go live as it is. */
+/**
+ * The posts that can go live with `post` when it links to posts that aren't
+ * live: each waiting, held by no release, and able to go live as it is, its
+ * links to the others counting as live. When one can't, it is named instead,
+ * with the sentence its link gets. When the post itself can't go live as it
+ * is, none goes, and the sentence its Publish would get is `refused`.
+ */
+export async function groupOf(site: SiteService, post: EntryVersion): Promise<PostGroup> {
+  const linked = await linkedNotLive(site, post.entry);
+  const group = new Set<string>([post.entry, ...linked.map((link) => link.entry)]);
+  const together: PostGroup["together"] = [];
+
+  for (const link of linked) {
+    try {
+      const pending = await pendingPost(site, link.entry);
+
+      if (pending.held.length > 0) throw usesHeld(pending.held);
+      const version = await versionOfPost(site, link.entry, pending);
+      const [own] = version.files.map(versionFileOf);
+
+      if (own === undefined) throw notWaiting();
+      await goingLive(site, own, group);
+      together.push({ entry: link.entry, version: version.id, title: version.title, files: version.files.map((file) => file.path) });
+    } catch (error) {
+      if (!(error instanceof GalleyError)) throw error;
+      return { together: [], blocked: { entry: link.entry, title: link.title, sentence: linksToUnpublished(link.title, link.collection).message } };
+    }
+  }
+  const [own] = post.files.map(versionFileOf);
+
+  try {
+    if (own !== undefined) await goingLive(site, own, group);
+  } catch (error) {
+    if (error instanceof GalleyError) return { together: [], refused: error.message };
+    throw error;
+  }
+  return { together };
+}
+
+/**
+ * Puts the post live as `expect` names it, with the posts it links to that
+ * aren't live when they are given as `together`, all in one version. Refused,
+ * changing nothing, when one changed since or can't go live as it is.
+ */
 export async function publishEntry(site: SiteService, input: PublishEntryInput, deps: PublishEntryDeps = {}): Promise<SiteVersionResult> {
   requireLevel("publish");
-  const pending = await pendingPost(site, input.entry);
+  const wanted = [{ entry: input.entry, expect: input.expect }, ...(input.together ?? [])];
 
-  if (pending.held.length > 0) throw usesHeld(pending.held);
-  const version = await versionOfPost(site, input.entry, pending);
+  if (new Set(wanted.map((item) => item.entry)).size !== wanted.length) throw onlyLinkedTogether();
+  const own = await pendingPost(site, input.entry);
 
-  if (version.id !== input.expect) throw await changedSince(site, input.expect, version.files);
-  const [post, ...media] = version.files.map(versionFileOf);
+  // Whether each post sent along may go with it, before anything about that post: a refusal names the real cause.
+  if (wanted.length > 1) {
+    const linked = new Set<string>((await linkedNotLive(site, input.entry)).map((link) => link.entry));
 
-  if (post === undefined) throw notWaiting();
-  const files = [await goingLive(site, post), ...media];
+    if (wanted.slice(1).some((item) => !linked.has(item.entry))) throw onlyLinkedTogether();
+  }
+  const pendings = [own, ...(await Promise.all(wanted.slice(1).map((item) => pendingPost(site, item.entry))))];
+
+  for (const [index, pending] of pendings.entries()) {
+    if (pending.held.length > 0) throw index === 0 ? usesHeld(pending.held) : memberUsesHeld(pending.title, pending.held, "publish");
+  }
+  const versions: EntryVersion[] = [];
+
+  for (const [index, pending] of pendings.entries()) {
+    const { entry, expect } = wanted[index]!;
+    const version = await versionOfPost(site, entry, pending);
+
+    if (version.id !== expect) throw index === 0 ? await changedSince(site, expect, version.files) : memberChanged(pending.title);
+    versions.push(version);
+  }
+  const group = new Set<string>(wanted.map((item) => item.entry));
+  const posts: VersionFile[] = [];
+
+  for (const version of versions) {
+    const [own] = version.files.map(versionFileOf);
+
+    if (own === undefined) throw notWaiting();
+    posts.push(await goingLive(site, own, group));
+  }
+  // Two posts may use one new file: it goes once.
+  const media = [...new Map(versions.flatMap((version) => version.files.slice(1).map(versionFileOf)).map((file) => [file.path, file])).values()];
   const author = await versionAuthor(site, deps.settings);
-  const result = await site.publishVersion({ files, message: input.message?.trim() || publishMessage(version.title), author, entry: input.entry });
+  const message = input.message?.trim() || publishMessage(versions.map((version) => version.title).join("”, “"));
+  const result = await site.publishVersion({ files: [...posts, ...media], message, author, entry: input.entry, ...(wanted.length > 1 ? { together: wanted.slice(1).map((item) => item.entry) } : {}) });
   const person = parsePersonId(currentCaller()?.accountId);
   const at = parseIsoTime((deps.now?.() ?? new Date()).toISOString());
 
-  // A deletion takes the post off the site: there is no version of it to have published.
-  if (result.ok && !result.unchanged && !result.sentForReview && !("deleted" in post) && deps.workflow && person !== null && at !== null) {
-    // The post is live already: a record that can't be written is not a failed publish.
-    await deps.workflow
-      .update(site.id, input.entry, (current) => ({
-        ...(current ?? { entry: input.entry, clientApprovals: [], pendingAuthors: [] }),
-        history: [...(current?.history ?? []), { kind: "published", by: { kind: "person", person }, at, version: version.id }],
-      }))
-      .catch(() => undefined);
+  for (const [index, post] of posts.entries()) {
+    const { entry } = wanted[index]!;
+
+    // The post is live already: what follows can't fail the publish.
+    if (result.ok && !result.sentForReview && !("deleted" in post)) await draftOffInWorkingCopy(site, entry).catch(() => undefined);
+    // A deletion takes the post off the site: there is no version of it to have published.
+    if (result.ok && !result.unchanged && !result.sentForReview && !("deleted" in post) && deps.workflow && person !== null && at !== null) {
+      await deps.workflow
+        .update(site.id, entry, (current) => ({
+          ...(current ?? { entry, clientApprovals: [], pendingAuthors: [] }),
+          history: [...(current?.history ?? []), { kind: "published", by: { kind: "person", person }, at, version: versions[index]!.id }],
+        }))
+        .catch(() => undefined);
+    }
   }
   return result;
 }

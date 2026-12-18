@@ -199,6 +199,7 @@ export const ROUTE_ACCESS: Record<ApiRouteKey, RouteAccess> = {
 
   // ── Proof and Publish ──────────────────────────────────────────────────
   "GET /api/sites/:siteId/changes": "edit",
+  "GET /api/sites/:siteId/pending": "edit",
   "GET /api/sites/:siteId/diff": "edit",
   "POST /api/sites/:siteId/discard": "edit",
   "GET /api/sites/:siteId/history": "edit",

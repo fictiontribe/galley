@@ -185,8 +185,8 @@ export const DIRECTORY_PLUGINS: readonly DirectoryPlugin[] = [
     name: "WordPress Importer",
     // i18n: One-line summary of the WordPress Importer plugin, on its card in the Plugins screen's Directory.
     tagline: message({ id: "ehmphqdx", defaultMessage: "Migrate posts, pages, media, and redirects in four steps." }),
-    // i18n: What the WordPress Importer plugin does, on its card in the Plugins screen's Directory. Proof is the screen of changes waiting to be published. Glossary term.
-    description: message({ id: "wrt0m2ck", defaultMessage: "Import a WordPress site from its live address or an XML export file straight into pending changes you can inspect in Proof." }),
+    // i18n: What the WordPress Importer plugin does, on its card in the Plugins screen's Directory.
+    description: message({ id: "wrt0m2ck", defaultMessage: "Import a WordPress site from its live address or an XML export file straight into changes that wait for you to check and publish." }),
     category: "importers",
     kind: "official",
     author: GALLEY,

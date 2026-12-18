@@ -820,6 +820,31 @@ describe("Workspace.commitVersion", GIT_HEAVY, () => {
     }
   });
 
+  it("sends a group of posts for review as one version and puts back each post's own file", async () => {
+    const root = makeRepo({ "src/content/a.md": "old a\n", "src/content/c.md": "old c\n" });
+    addBareRemote(root);
+    const image = "public/images/shared.png";
+    const files = [put(root, "src/content/a.md", "approved a\n"), put(root, "src/content/c.md", "approved c\n"), put(root, image, "png\n")];
+
+    writeFileSync(join(root, "src/content/a.md"), "approved a\n");
+    writeFileSync(join(root, "src/content/c.md"), "approved c\n");
+    mkdirSync(join(root, "public/images"), { recursive: true });
+    writeFileSync(join(root, image), "png\n");
+    const ws = await createWorkspace(root, { writable: () => WRITABLE, author: () => AUTHOR, watch: false });
+
+    try {
+      const result = await ws.commitVersion(version(files, { message: "Propose posts A and C", entry: "src/content/a.md", together: ["src/content/c.md"] }), { ...PUBLISH, mode: "pull-request" });
+
+      expect(result).toMatchObject({ ok: true, sentForReview: true });
+      // Both posts went in the one version, so both go back: left here, the second would be sent again.
+      expect(readFileSync(join(root, "src/content/a.md"), "utf8")).toBe("old a\n");
+      expect(readFileSync(join(root, "src/content/c.md"), "utf8")).toBe("old c\n");
+      expect(ws.pendingPaths()).toEqual([image]);
+    } finally {
+      await ws.dispose();
+    }
+  });
+
   it("records a version through the workspace under the site's own author for everyone, as Publish does", async () => {
     const root = makeRepo({ "src/content/post.md": "old\n" });
     const site = { name: "Site Author", email: "site@example.com", forAccounts: true };

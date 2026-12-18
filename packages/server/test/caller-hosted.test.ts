@@ -12,7 +12,7 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { NO_CALLER_REFUSAL } from "@galley/core/install";
 import type { PublishResult } from "@galley/core/types";
-import { call, EDITOR, git, sandbox, siteRepository, startHosted } from "./hosted-helpers";
+import { call, EDITOR, git, sandbox, siteRepository, startHosted, until } from "./hosted-helpers";
 import { englishOf } from "@galley/core";
 
 const box = sandbox("caller-hosted");
@@ -43,18 +43,26 @@ describe("guarded work on a started hosted install", () => {
     const siteId = server.install!.siteId()!;
     const folder = server.install!.siteFolder();
     const page = (name: string) => writeFileSync(join(folder, "src/content/pages", `${name}.md`), `---\ntitle: ${name}\n---\n${name}\n`);
+    // The app picks up a file written on disk a moment later: then it lists it as a page waiting to be published.
+    const waiting = (entry: string) => until(async () => ((await call<{ posts?: Array<{ entry: string }> }>(port, "GET", `/api/sites/${siteId}/pending`, { bearer: OPERATOR })).body.posts ?? []).some((post) => post.entry === entry));
 
     page("by-the-api");
-    const api = await call<PublishResult>(port, "POST", `/api/sites/${siteId}/publish`, { bearer: OPERATOR, body: { message: "Over the API", paths: ["src/content/pages/by-the-api.md"] } });
+    // A page publishes from its own page: the version read, then that version.
+    const entry = "src/content/pages/by-the-api.md";
+
+    await waiting(entry);
+    const read = await call<{ version: string }>(port, "GET", `/api/sites/${siteId}/entries/version?entry=${encodeURIComponent(entry)}`, { bearer: OPERATOR });
+    const api = await call<PublishResult>(port, "POST", `/api/sites/${siteId}/entries/publish`, { bearer: OPERATOR, body: { entry, expect: read.body.version, message: "Over the API" } });
 
     expect(api.status, api.text).toBe(200);
     expect(api.body.ok, api.text).toBe(true);
     page("over-mcp");
+    await waiting("src/content/pages/over-mcp.md");
     const client = new Client({ name: "operator-script", version: "1.0.0" });
 
     try {
       await client.connect(new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${port}/mcp`), { requestInit: { headers: { authorization: `Bearer ${OPERATOR}`, host: "cms.localhost" } } }));
-      const published = (await client.callTool({ name: "publish", arguments: { message: "Over MCP", paths: ["src/content/pages/over-mcp.md"] } })) as CallToolResult;
+      const published = (await client.callTool({ name: "publish_post", arguments: { message: "Over MCP", path: "src/content/pages/over-mcp.md" } })) as CallToolResult;
 
       expect(published.isError, JSON.stringify(published)).toBeFalsy();
     } finally {

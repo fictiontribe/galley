@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Navigate, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { useIntl } from "react-intl";
 import type { ChangeStatus, Collection, EntryQuery, EntrySummary } from "@galley/core/types";
+import type { PostPendingView } from "@galley/core/workflow/types";
 import "@/styles/content.css";
 import { useTopBar } from "@/app/chrome";
 import { api, errorShape } from "@/lib/api";
@@ -13,7 +14,7 @@ import { usePreviewStatus } from "@/lib/stores/preview";
 import { useSite } from "@/lib/stores/site";
 import { notify } from "@/lib/stores/toasts";
 import { keys } from "@/lib/sync";
-import { Button, ConfirmDialog, EmptyState, ErrorState, Icon, Input, PageHeader, SegmentedControl, Select, Skeleton } from "@/ui";
+import { Badge, Button, ConfirmDialog, EmptyState, ErrorState, Icon, Input, PageHeader, SegmentedControl, Select, Skeleton } from "@/ui";
 import { EntryRows, PAGE_SIZE } from "./collection/EntryRows";
 import { collectionSiteTarget, openPreviewTarget } from "@/features/hosting/previewLinks";
 import { needsEntry } from "@/features/preview/entry";
@@ -49,6 +50,33 @@ function sortOptions(collection: Collection): Array<{ value: Sort; label: Descri
     { value: "title", label: /* i18n: Sort choice for a collection's list of entries: by title, alphabetically. */ message({ id: "cjgbncd5", defaultMessage: "Title A–Z" }) },
     { value: "modified", label: /* i18n: Sort choice for a collection's list of entries: the last changed first. */ message({ id: "ij4nzvbm", defaultMessage: "Recently changed" }) },
   ];
+}
+
+const NO_POSTS: PostPendingView[] = [];
+
+/** This collection's deletions waiting to be published, marked deleted: each opens on its own screen, as what is live, to publish or discard. */
+function DeletedEntries({ siteId, collection }: { siteId: string; collection: Collection }) {
+  const intl = useIntl();
+  const posts = useChanges((s) => s.pending?.posts ?? NO_POSTS);
+  const deleted = posts.filter((post) => post.file.kind === "waiting" && post.file.change.status === "deleted" && post.file.change.collection === collection.id);
+  if (deleted.length === 0) return null;
+  // i18n: Heading over a collection's entries that are deleted but not published yet. {many} is what many entries are called, from the site's config, such as “posts”.
+  const label = intl.formatMessage({ id: "waev8rx2", defaultMessage: "Deleted {many}, not published yet" }, { many: collectionNouns(collection).many });
+  return (
+    <section className="app-card app-collection__deleted" aria-label={label}>
+      <h2 className="g-eyebrow app-collection__deleted-title">{label}</h2>
+      <ul className="app-collection__deleted-list">
+        {deleted.map((post) => (
+          <li key={post.entry} className="app-collection__deleted-item">
+            <Badge tone="delete">{/* i18n: Chip on a deleted entry in a collection's list, until the deletion is published. Short. */ intl.formatMessage({ id: "htt1uqkf", defaultMessage: "Deleted" })}</Badge>
+            <Link className="g-link" to={`/sites/${siteId}/edit?path=${encodeURIComponent(post.entry)}`}>
+              {post.title}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }
 
 function CollectionList({ siteId, collection }: { siteId: string; collection: Collection }) {
@@ -283,6 +311,7 @@ function CollectionList({ siteId, collection }: { siteId: string; collection: Co
             </span>
           </div>
         ) : null}
+        <DeletedEntries siteId={siteId} collection={collection} />
         {body}
       </div>
       <NewEntryDialog
@@ -299,9 +328,9 @@ function CollectionList({ siteId, collection }: { siteId: string; collection: Co
             tone: "success",
             title: `${created.charAt(0).toLocaleUpperCase(intl.locale)}${created.slice(1)}`,
             body: intl.formatMessage(
-              /* i18n: Toast body after creating an entry. Proof is the screen of changes waiting to be published. {publisher} is you
+              /* i18n: Toast body after creating an entry. {publisher} is you
                  when the person may publish, other when an editor or owner (roles) has to. */
-              { id: "ne9dox0v", defaultMessage: "It’s waiting in Proof until {publisher, select, you {you publish} other {an editor or owner publishes}}." },
+              { id: "ne9dox0v", defaultMessage: "It isn’t live until {publisher, select, you {you publish it} other {an editor or owner publishes it}}." },
               { publisher },
             ),
           });
@@ -314,9 +343,9 @@ function CollectionList({ siteId, collection }: { siteId: string; collection: Co
         // i18n: Title of the dialog that confirms deleting an entry. {title} is the entry's title.
         title={intl.formatMessage({ id: "uvxmfs62", defaultMessage: "Delete “{title}”?" }, { title: deleting?.title ?? "" })}
         body={intl.formatMessage(
-          /* i18n: Body of the dialog that confirms deleting an entry. Proof is the screen of changes waiting to be published. {publisher} is
+          /* i18n: Body of the dialog that confirms deleting an entry. {publisher} is
              you when the person may publish, other when an editor or owner (roles) has to. {one} is what one entry is called, from the site's config, such as “post”. */
-          { id: "jtqfnjtt", defaultMessage: "It comes off the site when {publisher, select, you {you publish} other {an editor or owner publishes}}. Until then you can undo this — the {one} stays in Proof as a deletion you can discard." },
+          { id: "jtqfnjtt", defaultMessage: "It comes off the site when {publisher, select, you {you publish} other {an editor or owner publishes}} the deletion. Until then the {one} opens on its own page, where the deletion can also be discarded." },
           { publisher, one: collection.singular },
         )}
         // i18n: Confirm button of the dialog that deletes an entry. {one} is what one entry is called, from the site's config, such as “post”. Short.

@@ -200,8 +200,8 @@ export function ImportScreen() {
       ),
       lede: intl.formatMessage(
         /* i18n: Under the second step's heading. {siteNamed} is yes when this site's name, {site}, is known; else the
-           sentence says “this site”. Proof is the screen of changes waiting to be published (glossary term). */
-        { id: "y3er9n0e", defaultMessage: "{siteNamed, select, yes {Into {site}, as pending changes you check in Proof.} other {Into this site, as pending changes you check in Proof.}} Nothing is written until you start." },
+           sentence says “this site”. */
+        { id: "y3er9n0e", defaultMessage: "{siteNamed, select, yes {Into {site}, as changes that wait for you to check and publish.} other {Into this site, as changes that wait for you to check and publish.}} Nothing is written until you start." },
         named,
       ),
     },

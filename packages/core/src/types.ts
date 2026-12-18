@@ -393,6 +393,12 @@ export interface SiteModel {
   i18n?: I18nConfig;
   /** The site kit (forms, managed scripts), when the site has it. */
   kit?: SiteKitInfo;
+  /**
+   * Folders where a new file can begin a new collection: the adapter's
+   * content, page and data folders, which detection scans, site-relative.
+   * "." is the whole site. Absent: src/content, src/data, content, data and _data.
+   */
+  contentHomes?: string[];
 }
 
 /** The site kit as detection found it in a site. */
@@ -2299,6 +2305,14 @@ export interface SiteService {
   detail(): Promise<SiteDetail>;
   /** The cached site model. */
   model(): Promise<SiteModel>;
+  /**
+   * The site model as it stands for `changes`, a change set just read. When
+   * one of them can reshape it (a file where a new collection may begin, or a
+   * config file) and changed on disk after detection last started, detection
+   * runs again first: a file written outside the app is on disk a moment
+   * before the app hears of it.
+   */
+  modelFor(changes: ChangeSet): Promise<SiteModel>;
   /** Re-run detection (after config or structure changes). */
   refresh(): Promise<SiteModel>;
   /**
@@ -2318,7 +2332,8 @@ export interface SiteService {
 
   // content
   listEntries(collectionId: string, query?: EntryQuery): Promise<EntryList>;
-  readEntry(path: string): Promise<Entry>;
+  /** With `deleted`, a deletion waiting to be published reads as what is live, marked deleted: for its own screen. Otherwise it isn't found. */
+  readEntry(path: string, options?: { deleted?: boolean }): Promise<Entry>;
   /** `allOrNothing`: when any op is refused, none is written. */
   updateEntry(
     path: string,

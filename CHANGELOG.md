@@ -5,6 +5,40 @@ All notable changes to Galley, newest first. Versions follow
 may change the configuration file, the HTTP API or the adapter API, and the
 entry says how.
 
+## Unreleased
+
+### Added
+
+- **A page or post publishes from its own page.** Its top bar has
+  **Publish** and **Schedule…**, which put it live with the new images it uses
+  and nothing else that waits. It publishes the version the window read, so a
+  post that changed since is refused. A draft field that is on is turned off,
+  in what goes live and in the page. When the post links to new posts that
+  aren't live yet, such as a new author, the window offers to publish or
+  schedule them together, in one version. The API does the same with
+  `POST /entries/publish` and `POST /entries/schedule`, and the assistant with
+  `publish_post` and `schedule_post`. Proof names a post's scheduled release
+  by its title, with a link to it.
+
+### Changed
+
+- **Proof holds what isn't a page or a post.** Its list, its counts and its
+  Publish cover data files, settings, code and new images no waiting page or
+  post uses. `POST /publish` and `POST /schedules` refuse a page's or post's
+  own file, and with no paths they leave pages and posts out. So do the
+  assistant's `publish` and `schedule_publish`. Releases scheduled before
+  still go live as they were saved. When the content config moves a
+  collection to another folder, the pages that moved go live with it from
+  Proof.
+- **A form a live page uses can't be deleted.** Proof's Publish and
+  Schedule, and the assistant's `publish` and `schedule_publish`, refuse the
+  deletion and name the pages. A section that leaves its form to the
+  schema's default uses that form. The deletion can be scheduled for the time
+  the last scheduled release that stops using the form goes live, or later.
+- **Releases set for the same time go live in a set order.** Those that
+  delete nothing go first, the site's before posts', so a new form is live
+  before the page that uses it. Those that delete a file go last.
+
 ## 0.5.6 — 2026-12-18
 
 **All five starters now render the other versions of a section, managed AI

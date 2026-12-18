@@ -1,12 +1,13 @@
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { PRODUCT } from "../../src/brand";
 import { withCaller } from "../../src/install/caller";
-import { publishEntry, readEntryVersion } from "../../src/workflow/publish-entry";
+import { groupOf, publishEntry, readEntryVersion } from "../../src/workflow/publish-entry";
+import { proofPaths, splitOf } from "../../src/workflow/proof";
 import type { WorkflowStore } from "../../src/workflow/store";
 import { parseEntryKey, type EntryKey } from "../../src/workflow/types";
-import { cleanupAll, disposeAll, makeSite, openSite, pngHeader, POST, sh } from "../site/helpers";
+import { cleanupAll, disposeAll, makeSite, openSite, pngHeader, POST, sh, tempDir, writeTree } from "../site/helpers";
 
 afterEach(() => disposeAll());
 afterAll(() => cleanupAll());
@@ -67,6 +68,79 @@ function withHiddenAuthors(root: string, config: Record<string, string> = {}): s
 const committed = (root: string) => sh(root, "show", "--name-only", "--format=", "HEAD").split("\n").filter(Boolean).sort();
 const pending = (root: string) => sh(root, "status", "--porcelain", "--untracked-files=all").split("\n").map((line) => line.trim()).filter(Boolean).sort();
 
+describe("publishing a page that uses one of the site kit's forms", () => {
+  const PRICING = "src/content/pages/pricing.md";
+  const CONTACT = "src/content/forms/contact.json";
+
+  it("refuses while the form is new, says to publish it from Proof, and doesn't offer it as a post that goes with it", async () => {
+    const root = makeSite();
+    const { site } = await openSite(root);
+    const head = sh(root, "rev-parse", "HEAD");
+    const quote = JSON.parse(readFileSync(join(root, CONTACT), "utf8")) as Record<string, unknown>;
+
+    write(root, "src/content/forms/quote.json", `${JSON.stringify({ ...quote, name: "Get a quote" }, null, 2)}\n`);
+    write(root, PRICING, readFileSync(join(root, PRICING), "utf8").replace("form: contact", "form: quote"));
+    const version = await readEntryVersion(site, key(PRICING));
+
+    // Said when the version is read, so the dialog shows it before Publish is pressed.
+    expect(await groupOf(site, version)).toEqual({ together: [], refused: "This post uses the form “Get a quote”, which isn't published yet. Publish it from Proof first." });
+    await expect(publishEntry(site, { entry: key(PRICING), expect: version.id })).rejects.toMatchObject({
+      message: "This post uses the form “Get a quote”, which isn't published yet. Publish it from Proof first.",
+    });
+    expect(sh(root, "rev-parse", "HEAD")).toBe(head);
+  });
+
+  it("refuses Proof's publish and schedule of a form's deletion while a live page uses it, with the sentence a post's deletion gets", async () => {
+    const root = makeSite();
+    const unused = "src/content/forms/quote.json";
+
+    write(root, unused, readFileSync(join(root, CONTACT), "utf8"));
+    sh(root, "add", "-A");
+    sh(root, "commit", "-q", "-m", "A form no page uses");
+    const { site } = await openSite(root);
+
+    rmSync(join(root, CONTACT));
+    rmSync(join(root, unused));
+    const refused = "It can't be deleted yet: “Contact”, “Pricing” still link to it on the live site. Publish them without the link first.";
+
+    await expect(proofPaths(site)).rejects.toMatchObject({ message: refused });
+    await expect(proofPaths(site, [CONTACT], "schedule")).rejects.toMatchObject({ message: refused });
+    // A form no live page uses goes.
+    expect(await proofPaths(site, [unused])).toEqual([unused]);
+  });
+
+  it("counts a section that leaves its form to the schema's default as using that form", async () => {
+    // The contact page's section names no form, and the home page's newsletter section names none: each uses its default.
+    const root = makeSite({ starter: "astro-editorial" });
+    const { site } = await openSite(root);
+    const newsletter = "src/content/forms/newsletter.json";
+
+    expect(readFileSync(join(root, "src/content/pages/contact.md"), "utf8")).not.toMatch(/^\s*form:/m);
+    rmSync(join(root, CONTACT));
+    rmSync(join(root, newsletter));
+    await expect(proofPaths(site, [CONTACT])).rejects.toMatchObject({ message: "It can't be deleted yet: “Contact” still links to it on the live site. Publish it without the link first." });
+    await expect(proofPaths(site, [newsletter], "schedule")).rejects.toMatchObject({ code: "invalid" });
+  });
+
+  it("leaves an edit to a live form waiting in Proof when the page that uses it goes live", async () => {
+    const root = makeSite();
+    const { site } = await openSite(root);
+
+    write(root, CONTACT, readFileSync(join(root, CONTACT), "utf8").replace("Send message", "Send it"));
+    write(root, PRICING, readFileSync(join(root, PRICING), "utf8").replace(/^title: .*$/m, "title: Prices for 2027"));
+    const version = await readEntryVersion(site, key(PRICING));
+
+    expect(version.files.map((file) => file.path)).toEqual([PRICING]);
+    await publishEntry(site, { entry: key(PRICING), expect: version.id });
+    expect(committed(root)).toEqual([PRICING]);
+    expect(pending(root)).toEqual([`M ${CONTACT}`]);
+    // It waits with the site's files, where Proof's Publish takes it.
+    const after = await splitOf(site);
+    expect([...after.posts.keys()]).toEqual([]);
+    expect(after.site.files.map((file) => file.path)).toEqual([CONTACT]);
+  });
+});
+
 describe("publishing one post", () => {
   it("commits the post and the new image it uses, and leaves the other post, an unused upload and the working copy as they were", async () => {
     const root = makeSite();
@@ -100,7 +174,7 @@ describe("publishing one post", () => {
     expect(committed(root)).toEqual([ROOF, "src/content/blog/new-roof-plan.png"].sort());
   });
 
-  it("turns the draft field off in what goes live and leaves it on in the working copy", async () => {
+  it("turns the draft field off in what goes live, and in the working copy, so the post waits for nothing", async () => {
     const root = makeSite();
     const { site } = await openSite(root);
 
@@ -109,7 +183,8 @@ describe("publishing one post", () => {
 
     await publishEntry(site, { entry: key(ROOF), expect: version.id });
     expect(sh(root, "show", `HEAD:${ROOF}`)).toContain("draft: false");
-    expect(readFileSync(join(root, ROOF), "utf8")).toContain("draft: true");
+    expect(readFileSync(join(root, ROOF), "utf8")).toBe(`${sh(root, "show", `HEAD:${ROOF}`)}\n`);
+    expect(pending(root)).toEqual([]);
   });
 
   it("refuses a post that links to an author who isn't published yet, and commits nothing", async () => {
@@ -345,5 +420,140 @@ describe("publishing one post", () => {
     const { site } = await openSite(root);
 
     await expect(readEntryVersion(site, key(POST))).rejects.toMatchObject({ code: "conflict", message: "Nothing in this post is waiting to be published." });
+  });
+});
+
+describe("publishing a post with the posts it links to that aren't live", () => {
+  const NEW_ANA = "---\nname: Ana Ruiz\nrole: Site lead\nphoto: /images/team/nell-okafor.webp\nbio: Ana runs the site visits.\n---\n";
+
+  it("offers the new author it names, then puts both live in one version, its draft field off there and where it waits", async () => {
+    const root = makeSite();
+    const { site } = await openSite(root);
+
+    write(root, ANA, NEW_ANA);
+    write(root, ROOF, post({ author: "ana-ruiz", draft: true }));
+    const version = await readEntryVersion(site, key(ROOF));
+    const ana = await readEntryVersion(site, key(ANA));
+
+    expect(await groupOf(site, version)).toEqual({ together: [{ entry: ANA, version: ana.id, title: "Ana Ruiz", files: [ANA] }] });
+    const result = await publishEntry(site, { entry: key(ROOF), expect: version.id, together: [{ entry: key(ANA), expect: ana.id }] });
+
+    expect(result.ok).toBe(true);
+    expect(committed(root)).toEqual([ANA, ROOF]);
+    expect(sh(root, "log", "-1", "--format=%s")).toBe("Publish “A new roof for an old barn”, “Ana Ruiz”");
+    // Each post in the version is named in a trailer, the one published first.
+    expect(sh(root, "log", "-1", "--format=%(trailers:key=Galley-Entry,valueonly)").trim().split("\n")).toEqual([ROOF, ANA]);
+    expect(sh(root, "show", `HEAD:${ROOF}`)).toContain("draft: false");
+    expect(pending(root)).toEqual([]);
+  });
+
+  it("names the author that can't go with it, and refuses one it doesn't link to, publishing nothing", async () => {
+    const root = makeSite();
+    const { site } = await openSite(root);
+    const head = sh(root, "rev-parse", "HEAD");
+
+    write(root, ANA, NEW_ANA);
+    write(root, "src/content/authors/lena-park.md", NEW_ANA.replace("Ana Ruiz", "Lena Park"));
+    write(root, ROOF, post({ author: "ana-ruiz" }));
+    // Ana's photo is deleted, so she can't go live as she is.
+    rmSync(join(root, "public/images/team/nell-okafor.webp"));
+    const version = await readEntryVersion(site, key(ROOF));
+    const ana = await readEntryVersion(site, key(ANA));
+
+    expect(await groupOf(site, version)).toEqual({
+      together: [],
+      blocked: { entry: ANA, title: "Ana Ruiz", sentence: "It links to “Ana Ruiz” in Authors, which isn't published yet. Publish that first." },
+    });
+    await expect(publishEntry(site, { entry: key(ROOF), expect: version.id, together: [{ entry: key(ANA), expect: ana.id }] })).rejects.toMatchObject({ code: "invalid" });
+    const lena = await readEntryVersion(site, key("src/content/authors/lena-park.md"));
+
+    await expect(publishEntry(site, { entry: key(ROOF), expect: version.id, together: [{ entry: lena.entry, expect: lena.id }] })).rejects.toMatchObject({
+      message: "Only posts this one links to that aren't live yet can go live with it.",
+    });
+    expect(sh(root, "rev-parse", "HEAD")).toBe(head);
+  });
+});
+
+describe("a collection whose folder moves", () => {
+  const NETS = "src/content/journal/nets.md";
+  const TIDES = "src/content/journal/tides.md";
+  const page = (title: string) => `---\ntitle: ${title}\n---\nAt the quay.\n`;
+
+  /** A site whose collections are its folders, committed, and then its journal moved to a folder of another name. */
+  function movedJournal(): string {
+    const root = tempDir("quay-");
+
+    writeTree(root, {
+      "src/content/pages/index.md": page("Home"),
+      "src/content/pages/about.md": page("About"),
+      [NETS]: page("Mending nets"),
+      [TIDES]: page("Spring tides"),
+      "galley.config.json": `${JSON.stringify({ name: "Quay Journal" })}\n`,
+    });
+    sh(root, "init", "-q", "-b", "main");
+    sh(root, "add", "-A");
+    sh(root, "commit", "-q", "-m", "Initial");
+    mkdirSync(join(root, "src/content/notes"));
+    for (const name of ["nets.md", "tides.md"]) renameSync(join(root, "src/content/journal", name), join(root, "src/content/notes", name));
+    return root;
+  }
+
+  const waiting = async (site: Awaited<ReturnType<typeof openSite>>["site"]) => {
+    const split = await splitOf(site);
+
+    return { posts: [...split.posts.keys()], site: split.site.files.map((file) => file.path) };
+  };
+
+  it("publishes a move that changes the content config from Proof, with the pages it moves, and refuses one without the other", async () => {
+    const root = makeSite();
+    const config = "src/content.config.ts";
+    const names = ["kitchen-extension-questions.md", "living-through-a-renovation.md", "measured-survey.md", "permitted-development.md"];
+    const moved = [config, ...names.flatMap((name) => [`src/content/blog/${name}`, `src/content/journal/${name}`])].sort();
+
+    writeFileSync(join(root, config), readFileSync(join(root, config), "utf8").replace('base: "./src/content/blog"', 'base: "./src/content/journal"'));
+    renameSync(join(root, "src/content/blog"), join(root, "src/content/journal"));
+    const { site } = await openSite(root);
+    const head = sh(root, "rev-parse", "HEAD");
+
+    // The live config reads the blog from its old folder, so the config and the pages it moves go live together, from Proof.
+    const now = await waiting(site);
+
+    expect(now.posts).toEqual([]);
+    expect([...now.site].sort()).toEqual(moved);
+    await expect(readEntryVersion(site, key(`src/content/journal/${names[0]}`))).rejects.toMatchObject({ code: "conflict" });
+    for (const named of [[config], [`src/content/journal/${names[0]}`], moved.filter((path) => path !== config)]) {
+      await expect(proofPaths(site, named)).rejects.toMatchObject({
+        message: "The pages in src/content/blog moved to src/content/journal while src/content.config.ts waits. Publish them together.",
+      });
+    }
+    await expect(proofPaths(site, [config], "schedule")).rejects.toMatchObject({
+      message: "The pages in src/content/blog moved to src/content/journal while src/content.config.ts waits. Schedule them together.",
+    });
+    expect((await proofPaths(site)).sort()).toEqual(moved);
+    expect((await proofPaths(site, moved, "schedule")).sort()).toEqual(moved);
+    expect(sh(root, "rev-parse", "HEAD")).toBe(head);
+  });
+
+  it("keeps its moved pages posts, read before anything else, after another version, and after a restart", async () => {
+    const root = movedJournal();
+    const first = await openSite(root);
+    const moved = { posts: [NETS, TIDES, "src/content/notes/nets.md", "src/content/notes/tides.md"], site: [] };
+
+    // Nothing read what waits before the move.
+    expect(await waiting(first.site)).toEqual(moved);
+    // Another version: the old Mending nets goes off the site from its own page.
+    const nets = await readEntryVersion(first.site, key(NETS));
+
+    await publishEntry(first.site, { entry: key(NETS), expect: nets.id });
+    expect(sh(root, "show", "--name-status", "--format=", "HEAD")).toBe(`D\t${NETS}`);
+    expect(await waiting(first.site)).toEqual({ posts: [TIDES, "src/content/notes/nets.md", "src/content/notes/tides.md"], site: [] });
+    await expect(proofPaths(first.site)).rejects.toMatchObject({ message: "Nothing but posts is waiting. Posts publish from their own page." });
+    await first.site.dispose();
+
+    // A restart reads it the same, and the old Spring tides opens on its own screen as it is live.
+    const second = await openSite(root);
+
+    expect(await waiting(second.site)).toEqual({ posts: [TIDES, "src/content/notes/nets.md", "src/content/notes/tides.md"], site: [] });
+    expect(await second.site.readEntry(TIDES, { deleted: true })).toMatchObject({ title: "Spring tides", status: "deleted" });
   });
 });

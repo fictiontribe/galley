@@ -262,6 +262,10 @@
 .app-rows__frame { flex: 1; min-block-size: 0; display: flex; flex-direction: column; }
 .app-collection .app-page-header { margin-block-end: var(--space-5); }
 .app-collection__tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-block-end: var(--space-3); }
+.app-collection__deleted { display: grid; gap: var(--space-2); margin-block-end: var(--space-3); padding: var(--space-3) var(--space-4); }
+.app-collection__deleted-title { margin: 0; }
+.app-collection__deleted-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1-5); }
+.app-collection__deleted-item { display: flex; align-items: center; gap: var(--space-3); min-inline-size: 0; overflow-wrap: anywhere; }
 .app-collection__search { position: relative; flex: 1 1 260px; max-inline-size: 420px; display: flex; align-items: center; }
 .app-collection__search > .g-icon { position: absolute; inset-inline-start: 10px; color: var(--ink-tertiary); pointer-events: none; }
 .app-collection__search .g-input { padding-inline-start: 32px; }

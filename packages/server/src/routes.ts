@@ -35,6 +35,7 @@ import { visibilityRoutes } from "./visibility";
 import { i18nRoutes } from "./i18n";
 import { scheduleRoutes } from "./schedules";
 import { entryRoutes } from "./entries";
+import { discardPaths, proofPaths, splitOf } from "@galley/core/workflow";
 import { importRoutes, importsOf } from "./import";
 import { siteBrandRoutes } from "./sitebrand";
 import { installRoutes } from "./install-routes";
@@ -446,7 +447,8 @@ export const routes: RouteTable = {
   "GET /api/sites/:siteId/entry": async (c, ctx) => {
     const site = await siteOf(c, ctx);
 
-    return site.readEntry(v.query(c, v.pathQuery).path);
+    // A deletion waiting to be published opens on its own screen as what is live.
+    return site.readEntry(v.query(c, v.pathQuery).path, { deleted: true });
   },
   "PATCH /api/sites/:siteId/entry": async (c, ctx) => {
     const site = await siteOf(c, ctx);
@@ -609,12 +611,16 @@ export const routes: RouteTable = {
   "POST /api/sites/:siteId/discard": async (c, ctx) => {
     const site = await siteOf(c, ctx);
 
-    return site.discard((await v.body(c, v.pathsBody)).paths);
+    // With none named, what Proof lists: a post's work, perhaps someone else's, is discarded only by naming it.
+    return site.discard(await discardPaths(site, (await v.body(c, v.pathsBody)).paths));
   },
   "POST /api/sites/:siteId/publish": async (c, ctx) => {
     const site = await siteOf(c, ctx);
 
-    return site.publish(await v.body(c, v.publishBody));
+    const body = await v.body(c, v.publishBody);
+
+    // Posts publish from their own page: Proof's publish is everything else.
+    return site.publish({ ...body, paths: await proofPaths(site, body.paths) });
   },
   "GET /api/sites/:siteId/history": async (c, ctx) => {
     const site = await siteOf(c, ctx);
@@ -634,15 +640,18 @@ export const routes: RouteTable = {
     const site = await siteOf(c, ctx);
     const { paths } = await v.body(c, v.pathsBody);
 
-    // A commit message is read by everyone in the site's history: written in the shared language, from changes said in it.
-    return { message: await inSharedLanguage(async () => ctx.services.agent.describeChanges(site.id, onlyPaths(await site.changes(), paths))) };
+    // A commit message is read by everyone in the site's history: written in the shared language, from changes said in it. With no paths, what Proof's publish puts live.
+    return { message: await inSharedLanguage(async () => ctx.services.agent.describeChanges(site.id, onlyPaths(await site.changes(), paths ?? (await splitOf(site)).site.files.map((file) => file.path)))) };
   },
   "POST /api/sites/:siteId/publish/check": async (c, ctx) => {
     const site = await siteOf(c, ctx);
     const { paths } = await v.body(c, v.pathsBody);
 
     if (!ctx.services.plugins) return { warnings: [], refusal: null };
-    return checkPublish(site, ctx.services.plugins, paths ? { paths } : {});
+    // With no paths, what Proof's publish puts live: never the posts, which are checked when they publish from their own page.
+    const proof = paths ?? (await splitOf(site)).site.files.map((file) => file.path);
+
+    return proof.length === 0 ? { warnings: [], refusal: null } : checkPublish(site, ctx.services.plugins, { paths: proof });
   },
 
   // ── preview & build ────────────────────────────────────────────────────

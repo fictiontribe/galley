@@ -355,8 +355,8 @@ export async function planTranslation(
     requiresConfirmation: estimatedCredits > HIGH_CREDITS_CONFIRM_THRESHOLD,
     note: speak(
       requests === 0 && capped.length > 0
-        ? /* i18n: Languages, in the dialog before translating pages, when every piece of text was translated before. Translation Memory is the store of earlier translations; Proof is a product term (where changes wait to be published). */ say({ id: "imz68lzq", defaultMessage: "Every segment matched Translation Memory — 0 AI credits and $0.00. Translations land in Proof for review." })
-        : /* i18n: Languages, in the dialog before translating pages. Translation Memory is the store of earlier translations; Proof is a product term (where changes wait to be published). */ say({ id: "cx6f17pz", defaultMessage: "One AI request per page and language needing new translations. Exact Translation Memory matches are applied free. Everything waits in Proof; nothing is published automatically." }),
+        ? /* i18n: Languages, in the dialog before translating pages, when every piece of text was translated before. Translation Memory is the store of earlier translations. */ say({ id: "imz68lzq", defaultMessage: "Every segment matched Translation Memory: 0 AI credits and $0.00. Translations wait for you to review and publish." })
+        : /* i18n: Languages, in the dialog before translating pages. Translation Memory is the store of earlier translations. */ say({ id: "cx6f17pz", defaultMessage: "One AI request per page and language needing new translations. Exact Translation Memory matches are applied free. Every translation waits for you to review and publish; nothing is published automatically." }),
     ),
   };
 }
@@ -735,11 +735,11 @@ export function createTranslationJobs(deps: TranslatorDeps): TranslationJobs {
         const finalState = aborted || (okCount === 0 && failedCount > 0) ? "error" : "done";
         const detail = aborted
           ? okCount > 0
-            ? /* i18n: Languages, translating pages after it was stopped. {count} is how many pages were translated. Proof is a product term (where changes wait to be published). */ say({ id: "yb7hbeo9", defaultMessage: "{count, plural, other {Stopped. # translated; waiting in Proof.}}" }, { count: okCount })
-            : /* i18n: Languages, translating pages after it was stopped before any page finished. Proof is a product term (where changes wait to be published). */ say({ id: "osa5gbaj", defaultMessage: "Stopped. Nothing was added to Proof." })
+            ? /* i18n: Languages, translating pages after it was stopped. {count} is how many pages were translated. */ say({ id: "yb7hbeo9", defaultMessage: "{count, plural, other {Stopped. # translated; waiting to be published.}}" }, { count: okCount })
+            : /* i18n: Languages, translating pages after it was stopped before any page finished. */ say({ id: "osa5gbaj", defaultMessage: "Stopped. Nothing was translated." })
           : okCount === 0 && items.length > 0
-            ? /* i18n: Languages, translating pages when none of the requested pages succeeded. {total} is how many pages were asked for. Proof is a product term (where changes wait to be published). */ say({ id: "ws7ekzhp", defaultMessage: "{total, plural, other {0 of # translated. Nothing was added to Proof.}}" }, { total: items.length })
-            : /* i18n: Languages, translating pages when it is done. {count} is how many pages were translated, {total} how many were asked for. Proof is a product term (where changes wait to be published). */ say({ id: "c93wabu7", defaultMessage: "{total, plural, other {{count} of # translated. Ready to review in Proof.}}" }, { count: okCount, total: items.length });
+            ? /* i18n: Languages, translating pages when none of the requested pages succeeded. {total} is how many pages were asked for. */ say({ id: "ws7ekzhp", defaultMessage: "{total, plural, other {0 of # translated. Nothing was changed.}}" }, { total: items.length })
+            : /* i18n: Languages, translating pages when it is done. {count} is how many pages were translated, {total} how many were asked for. */ say({ id: "c93wabu7", defaultMessage: "{total, plural, other {{count} of # translated. Ready to review and publish.}}" }, { count: okCount, total: items.length });
 
         job.finish(finalState, {
           progress: 1,

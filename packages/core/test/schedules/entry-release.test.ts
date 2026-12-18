@@ -7,8 +7,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createScheduleService, createScheduleStore, heldIn } from "../../src/schedules";
 import { createEventBus } from "../../src/site";
 import { openSiteService } from "../../src/site/service";
+import { proofPaths } from "../../src/workflow/proof";
 import { publishEntry, readEntryVersion } from "../../src/workflow/publish-entry";
-import { parseEntryKey, type EntryKey } from "../../src/workflow/types";
+import { parseEntryKey, type EntryKey, type VersionId } from "../../src/workflow/types";
 
 const starter = fileURLToPath(new URL("../../../../starters/astro-starter", import.meta.url));
 const dirs: string[] = [];
@@ -33,7 +34,7 @@ function post(body: string, draft = true): string {
   return `---\ntitle: A new roof for an old barn\ndescription: What we learned.\ndate: 2026-12-10\nauthor: tomas-reyes\nimage: /images/blog/new-roof.png\ndraft: ${draft}\n---\n\n${body}\n`;
 }
 
-async function makeSite(options: { sendsForReview?: boolean } = {}) {
+async function makeSite(options: { sendsForReview?: boolean; draftAuthors?: boolean } = {}) {
   const tmp = realpathSync(mkdtempSync(join(tmpdir(), "galley-entry-release-")));
   const root = join(tmp, "site");
   const home = join(tmp, "home");
@@ -44,6 +45,11 @@ async function makeSite(options: { sendsForReview?: boolean } = {}) {
     const config = JSON.parse(readFileSync(join(root, "galley.config.json"), "utf8")) as Record<string, unknown>;
 
     writeFileSync(join(root, "galley.config.json"), `${JSON.stringify({ ...config, publish: { mode: "pull-request" } }, null, 2)}\n`);
+  }
+  if (options.draftAuthors) {
+    const schema = join(root, "src/content.config.ts");
+
+    writeFileSync(schema, readFileSync(schema, "utf8").replace("    bio: z.string(),\n  }),\n});\n\nconst team", "    bio: z.string(),\n    draft: z.boolean().default(false),\n  }),\n});\n\nconst team"));
   }
   const git = (...args: string[]) => execFileSync("git", ["-c", "user.name=Entry Test", "-c", "user.email=entry@example.invalid", ...args], { cwd: root, encoding: "utf8" }).trim();
 
@@ -83,8 +89,25 @@ describe("scheduling one post", () => {
     expect(ran).toMatchObject({ id: release.id, state: "published" });
     expect(git("show", "--name-only", "--format=", "HEAD").split("\n").sort()).toEqual([IMAGE, ROOF]);
     expect(git("show", `HEAD:${ROOF}`)).toBe(post("As scheduled.", false).trimEnd());
-    expect(readFileSync(join(root, ROOF), "utf8")).toBe(post("Edited after it was scheduled."));
+    expect(readFileSync(join(root, ROOF), "utf8")).toBe(post("Edited after it was scheduled.", false));
     expect((await site.changes()).files.map((file) => file.path).sort()).toEqual(["public/images/blog/unused.png", ROOF]);
+  });
+
+  it("leaves the draft field of a later edit alone when that edit turned it off already", async () => {
+    const { root, home, site, write } = await makeSite();
+
+    write(ROOF, post("As scheduled."));
+    const schedules = createScheduleService({ home, now: () => new Date(DAY) });
+    const version = await readEntryVersion(site, key(ROOF));
+
+    await schedules.createEntry(site, { entry: ROOF, expect: version.id, scheduledAt: LATER });
+    const later = post("Edited, and no longer a draft.", false).replace("draft: false\n", "");
+
+    write(ROOF, later);
+    const [ran] = await schedules.runDueForSite(site, new Date("2026-12-02T09:01:00.000Z"));
+
+    expect(ran?.state).toBe("published");
+    expect(readFileSync(join(root, ROOF), "utf8")).toBe(later);
   });
 
   it("settles a release a stop cut short as published when its post went live with the draft field off", async () => {
@@ -200,17 +223,86 @@ describe("scheduling one post", () => {
   });
 });
 
+describe("a page and its new form scheduled for the same time", () => {
+  it("puts the form live first, so the page that uses it goes too, whichever was scheduled first", async () => {
+    const { root, home, site, git, write } = await makeSite();
+    const PRICING = "src/content/pages/pricing.md";
+    const QUOTE = "src/content/forms/quote.json";
+    const contact = JSON.parse(readFileSync(join(root, "src/content/forms/contact.json"), "utf8")) as Record<string, unknown>;
+
+    write(QUOTE, `${JSON.stringify({ ...contact, name: "Get a quote" }, null, 2)}\n`);
+    write(PRICING, readFileSync(join(root, PRICING), "utf8").replace("form: contact", "form: quote"));
+    const schedules = createScheduleService({ home, now: () => new Date(DAY) });
+    const page = await schedules.createEntry(site, { entry: PRICING, expect: (await readEntryVersion(site, key(PRICING))).id, scheduledAt: LATER });
+    const form = await schedules.create(site, { paths: [QUOTE], scheduledAt: LATER });
+    const ran = await schedules.runDueForSite(site, new Date("2026-12-02T09:01:00.000Z"));
+
+    expect(ran.map((release) => [release.id, release.state])).toEqual([
+      [form.id, "published"],
+      [page.id, "published"],
+    ]);
+    expect(git("show", "HEAD:src/content/pages/pricing.md")).toContain("form: quote");
+    expect(git("show", "HEAD~1:src/content/forms/quote.json")).toContain("Get a quote");
+  });
+});
+
+describe("a form's deletion and the page releases that stop using it", () => {
+  const CONTACT_PAGE = "src/content/pages/contact.md";
+  const PRICING = "src/content/pages/pricing.md";
+  const CONTACT = "src/content/forms/contact.json";
+  const QUOTE = "src/content/forms/quote.json";
+  const NOON = "2026-12-02T12:00:00.000Z";
+
+  /** Both pages that use the contact form scheduled to use a quote form instead: Pricing at 09:00, Contact at noon. */
+  async function scheduledAway() {
+    const made = await makeSite();
+    const { root, home, site, git, write } = made;
+
+    write(QUOTE, readFileSync(join(root, CONTACT), "utf8").replace(/"name": "[^"]*"/, '"name": "Get a quote"'));
+    git("add", "-A");
+    git("commit", "-q", "-m", "A quote form");
+    const schedules = createScheduleService({ home, now: () => new Date(DAY) });
+    const away = async (path: string, scheduledAt: string) => {
+      write(path, readFileSync(join(root, path), "utf8").replace("form: contact", "form: quote"));
+      return schedules.createEntry(site, { entry: path, expect: (await readEntryVersion(site, key(path))).id, scheduledAt });
+    };
+    const pricing = await away(PRICING, LATER);
+    const contact = await away(CONTACT_PAGE, NOON);
+
+    rmSync(join(root, CONTACT));
+    return { ...made, schedules, pricing, contact };
+  }
+
+  it("refuses the deletion scheduled before the last release that takes the form away, and takes it at that time", async () => {
+    const { site } = await scheduledAway();
+
+    await expect(proofPaths(site, [CONTACT], "schedule", LATER)).rejects.toThrow(/^It can't be deleted yet: “Contact”, “Pricing” link to it on the live site until .+, when a scheduled release takes the link away\. Schedule this deletion for then or later\.$/);
+    expect(await proofPaths(site, [CONTACT], "schedule", NOON)).toEqual([CONTACT]);
+  });
+
+  it("puts the deletion live after the page release at the same time that stops using the form, whichever was scheduled first", async () => {
+    const { site, git, schedules, pricing, contact } = await scheduledAway();
+    const deletion = await schedules.create(site, { paths: await proofPaths(site, [CONTACT], "schedule", NOON), scheduledAt: NOON });
+    const ran = await schedules.runDueForSite(site, new Date("2026-12-02T12:01:00.000Z"));
+
+    expect(ran.map((release) => release.id)).toEqual([pricing.id, contact.id, deletion.id]);
+    expect(ran.map((release) => release.state)).toEqual(["published", "published", "published"]);
+    expect(git("show", "--name-status", "--format=", "HEAD")).toBe(`D\t${CONTACT}`);
+    expect(git("show", `HEAD~1:${CONTACT_PAGE}`)).toContain("form: quote");
+  });
+});
+
 describe("scheduling a post with the new posts it links to", () => {
   const ANA = "src/content/authors/ana-ruiz.md";
   const byAna = (body: string, draft = true) => post(body, draft).replace("author: tomas-reyes", "author: ana-ruiz");
   const ana = "---\nname: Ana Ruiz\nrole: Architect\nphoto: /images/team/tomas-reyes.webp\nbio: Ana writes about barns.\n---\n";
 
   it("keeps the new author with the release and puts both posts live in one version when it fires", async () => {
-    const { root, home, site, git, write } = await makeSite();
+    const { root, home, site, git, write } = await makeSite({ draftAuthors: true });
 
     write(ROOF, byAna("As scheduled."));
     write(IMAGE, Buffer.from("a png, more or less"));
-    write(ANA, ana);
+    write(ANA, `${ana.slice(0, -4)}draft: true\n---\n`);
     const schedules = createScheduleService({ home, now: () => new Date(DAY) });
     const release = await schedules.createEntry(site, {
       entry: ROOF,
@@ -227,8 +319,12 @@ describe("scheduling a post with the new posts it links to", () => {
 
     expect(ran).toMatchObject({ id: release.id, state: "published" });
     expect(git("show", "--name-only", "--format=", "HEAD").split("\n").sort()).toEqual([IMAGE, ANA, ROOF].sort());
+    expect(git("log", "-1", "--format=%(trailers:key=Galley-Entry,valueonly)").split("\n")).toEqual([ROOF, ANA]);
     expect(git("show", `HEAD:${ROOF}`)).toBe(byAna("As scheduled.", false).trimEnd());
-    expect(readFileSync(join(root, ROOF), "utf8")).toBe(byAna("Edited after it was scheduled."));
+    expect(git("show", `HEAD:${ANA}`)).toBe(`${ana.slice(0, -4)}draft: false\n---`);
+    // Both went live with their draft fields off, so neither waits to be put back to draft.
+    expect(readFileSync(join(root, ROOF), "utf8")).toBe(byAna("Edited after it was scheduled.", false));
+    expect(readFileSync(join(root, ANA), "utf8")).toBe(`${ana.slice(0, -4)}draft: false\n---\n`);
   });
 
   it("refuses a post this one doesn't link to, or one that is live, and saves nothing", async () => {
@@ -248,6 +344,76 @@ describe("scheduling a post with the new posts it links to", () => {
       ).rejects.toMatchObject({ code: "invalid", message: "Only posts this one links to that aren't live yet can go live with it." });
     }
     expect(await schedules.list(site)).toEqual([]);
+  });
+});
+
+describe("refusing posts sent along with a post, for what is true of each", () => {
+  const ANA = "src/content/authors/ana-ruiz.md";
+  const TOMAS = "src/content/authors/tomas-reyes.md";
+  const PHOTO = "public/images/team/ana-ruiz.png";
+  const byAna = (body: string) => post(body).replace("author: tomas-reyes", "author: ana-ruiz");
+  const ana = (bio: string) => `---\nname: Ana Ruiz\nrole: Architect\nphoto: /images/team/ana-ruiz.png\nbio: ${bio}\n---\n`;
+
+  it("refuses a live post with nothing waiting as one this post doesn't link to", async () => {
+    const { home, site, git, write } = await makeSite();
+
+    write(ROOF, byAna("With Ana."));
+    write(IMAGE, Buffer.from("a png, more or less"));
+    write(ANA, ana("Ana writes about barns."));
+    write(PHOTO, Buffer.from("another png"));
+    const schedules = createScheduleService({ home, now: () => new Date(DAY) });
+    const version = (await readEntryVersion(site, key(ROOF))).id;
+    const together = [{ entry: key(ANA), expect: (await readEntryVersion(site, key(ANA))).id }, { entry: key(TOMAS), expect: "0".repeat(64) as VersionId }];
+    const head = git("rev-parse", "HEAD");
+    const refusal = { code: "invalid", message: "Only posts this one links to that aren't live yet can go live with it." };
+
+    await expect(publishEntry(site, { entry: key(ROOF), expect: version, together })).rejects.toMatchObject(refusal);
+    await expect(schedules.createEntry(site, { entry: ROOF, expect: version, together, scheduledAt: LATER })).rejects.toMatchObject(refusal);
+    expect(git("rev-parse", "HEAD")).toBe(head);
+  });
+
+  it("names the post sent along when it changed after it was read", async () => {
+    const { home, site, git, write } = await makeSite();
+
+    write(ROOF, byAna("With Ana."));
+    write(IMAGE, Buffer.from("a png, more or less"));
+    write(ANA, ana("Ana writes about barns."));
+    write(PHOTO, Buffer.from("another png"));
+    const schedules = createScheduleService({ home, now: () => new Date(DAY) });
+    const version = (await readEntryVersion(site, key(ROOF))).id;
+    const together = [{ entry: key(ANA), expect: (await readEntryVersion(site, key(ANA))).id }];
+    const head = git("rev-parse", "HEAD");
+    const refusal = { code: "conflict", message: "“Ana Ruiz”, which goes live with this post, changed while you were looking at it. Look at the post again, then publish." };
+
+    write(ANA, ana("Ana writes about barns and kilns."));
+    await expect(publishEntry(site, { entry: key(ROOF), expect: version, together })).rejects.toMatchObject(refusal);
+    await expect(schedules.createEntry(site, { entry: ROOF, expect: version, together, scheduledAt: LATER })).rejects.toMatchObject(refusal);
+    expect(git("rev-parse", "HEAD")).toBe(head);
+  });
+
+  it("names the post sent along when a new image it uses is in a scheduled release", async () => {
+    const { home, site, git, write } = await makeSite();
+
+    write(ROOF, byAna("With Ana."));
+    write(IMAGE, Buffer.from("a png, more or less"));
+    write(ANA, ana("Ana writes about barns."));
+    write(PHOTO, Buffer.from("another png"));
+    const schedules = createScheduleService({ home, now: () => new Date(DAY) });
+
+    await schedules.create(site, { paths: [PHOTO], scheduledAt: LATER, timezone: "Europe/London" });
+    const version = (await readEntryVersion(site, key(ROOF))).id;
+    const together = [{ entry: key(ANA), expect: (await readEntryVersion(site, key(ANA))).id }];
+    const head = git("rev-parse", "HEAD");
+
+    await expect(publishEntry(site, { entry: key(ROOF), expect: version, together })).rejects.toMatchObject({
+      code: "conflict",
+      message: expect.stringMatching(/^“Ana Ruiz” uses ana-ruiz\.png, which is scheduled to go live .+, so nothing was published\. Use Publish now on the scheduled release, or unschedule it first\.$/),
+    });
+    await expect(schedules.createEntry(site, { entry: ROOF, expect: version, together, scheduledAt: LATER })).rejects.toMatchObject({
+      code: "conflict",
+      message: expect.stringMatching(/^“Ana Ruiz” uses ana-ruiz\.png, which is already in a release scheduled for .+\. Unschedule that release first, or publish it now\.$/),
+    });
+    expect(git("rev-parse", "HEAD")).toBe(head);
   });
 });
 

@@ -11,10 +11,12 @@ import { lstat, readFile, realpath } from "node:fs/promises";
 import { basename, extname, isAbsolute, sep } from "node:path";
 import { z } from "zod";
 import { english, GalleyError } from "@galley/core";
+import { requireLevel } from "@galley/core/install";
 import { OFFICE_TYPES } from "@galley/core/office-files";
 import { notReadReason } from "@galley/core/workspace";
 import { buildSiteCard, loadInstructionFiles, READ_ONLY, type ToolEffect } from "@galley/core/ai";
 import { alreadyScheduled, releaseTime, type ScheduledRelease, type ScheduleService } from "@galley/core/schedules";
+import { discardPaths, parseEntryKey, proofPaths, publishEntry, readEntryVersion, splitOf, type EntryKey, type SitePending } from "@galley/core/workflow";
 import type { AgentMode, ChangeSet, Field, FileChange, HeldChange, JsonValue, PublishResult, SiteModel, SiteService, SourceLocation } from "@galley/core/types";
 
 export interface HarnessContext {
@@ -523,16 +525,16 @@ const discardChanges: HarnessTool = {
   title: "Discard pending changes",
   group: "proof",
   description:
-    "Throw away pending changes, putting files back the way they were at the last publish (new files are removed). Name the files with paths, or pass all: true to discard everything. This can't be undone, and it also throws away changes the person made themselves in those files — only do it when they asked.",
+    "Throw away pending changes, putting files back the way they were at the last publish (new files are removed). Name the files with paths, or pass all: true to discard every pending change that isn't a page's or a post's: data files, settings, and new images no waiting page or post uses. A page's or post's changes, perhaps someone else's, are discarded only by naming its file. This can't be undone. It also throws away changes the person made themselves in those files, so only do it when they asked.",
   input: z.object({
     paths: z.array(z.string().min(1)).min(1).max(200).optional().describe("The files to put back, as get_changes lists them."),
-    all: z.boolean().optional().describe("Discard every pending change."),
+    all: z.boolean().optional().describe("Discard every pending change that isn't a page's or a post's."),
   }),
   effect: { readOnly: false, destructive: true, idempotent: true, openWorld: false },
   async run(input, ctx) {
     const paths = input.paths as string[] | undefined;
 
-    if (!paths && input.all !== true) return refusal("Say which files to discard with paths, or pass all: true to discard everything.");
+    if (!paths && input.all !== true) return refusal("Say which files to discard with paths, or pass all: true to discard everything that isn't a page's or a post's.");
     if (paths && input.all === true) return refusal("Pass either paths or all: true, not both.");
     const before = await ctx.site.changes();
 
@@ -543,7 +545,10 @@ const discardChanges: HarnessTool = {
       if (unknown.length) return refusal(`These have no pending changes, so nothing was discarded: ${unknown.join(", ")}.`);
     }
     if (before.files.length === 0) return { text: "There was nothing to discard." };
-    const after = await ctx.site.discard(paths);
+    const chosen = await discardPaths(ctx.site, paths);
+
+    if (chosen.length === 0) return refusal("Only pages and posts are waiting. Discard one by naming its file in paths.");
+    const after = await ctx.site.discard(chosen);
     const discarded = before.files.length - after.files.length;
 
     return {
@@ -591,16 +596,17 @@ const publish: HarnessTool = {
   title: "Publish the changes",
   group: "publish",
   description:
-    "Publish pending changes: save them as a new version of the site (a git commit) and send it on, which makes them live for everyone visiting the site. Call this only when the person has asked to publish, after they have seen what will change (get_changes). Publishes everything pending unless paths are given. Returns the new version, whether it was sent, and — if it was saved but couldn't be sent — why, in plain words.",
+    "Publish pending changes that aren't a page's or a post's: data files, settings, and new images no waiting page or post uses. They are saved as a new version of the site (a git commit) and sent on, which makes them live for everyone visiting the site. Pages and posts go live one at a time with publish_post. Call this only when the person has asked to publish, after they have seen what will change (get_changes). Publishes all of those unless paths are given. Returns the new version, whether it was sent, and why if it was saved but couldn't be sent, in plain words.",
   input: z.object({
     message: z.string().max(200).optional().describe("One plain sentence saying what changed, e.g. \"Update the opening hours on the Contact page\". Written for you when left out."),
-    paths: z.array(z.string().min(1)).min(1).max(500).optional().describe("Publish only these files (as get_changes lists them)."),
+    paths: z.array(z.string().min(1)).min(1).max(500).optional().describe("Publish only these files (as get_changes lists them). A page's or post's own file is refused: use publish_post."),
   }),
   effect: { readOnly: false, destructive: true, idempotent: false, openWorld: false },
   async run(input, ctx) {
+    // Before saying which paths are pages or posts: someone who may not publish hears that first.
+    requireLevel("publish");
     const changes = await ctx.site.changes();
     const paths = input.paths as string[] | undefined;
-    const files = paths ? changes.files.filter((file) => paths.includes(file.path)) : changes.files;
 
     if (changes.files.length === 0) return refusal("There's nothing waiting to be published.");
     if (paths) {
@@ -608,10 +614,86 @@ const publish: HarnessTool = {
 
       if (unknown.length) return refusal(`These have no pending changes, so nothing was published: ${unknown.join(", ")}.`);
     }
+    const split = await splitOf(ctx.site);
+    const posts = (paths ?? []).filter((path) => isPost(split, path));
+
+    if (posts.length) return refusal(`Pages and posts go live one at a time with publish_post, so nothing was published: ${posts.join(", ")}.`);
+    const chosen = paths ?? split.site.files.map((file) => file.path);
+
+    if (chosen.length === 0) return refusal("Only pages and posts are waiting. Publish each with publish_post.");
+    // Proof's own refusals: a form a live page uses, part of a folder's move.
+    await proofPaths(ctx.site, chosen);
+    const files = changes.files.filter((file) => chosen.includes(file.path));
     const message = (input.message as string | undefined)?.trim() || (await ctx.describeChanges(ctx.site.id, { ...changes, files }));
-    const result = await ctx.site.publish({ message, ...(paths ? { paths } : {}) });
+    const result = await ctx.site.publish({ message, paths: chosen });
 
     return explainPublish(result, ctx.model, "Published");
+  },
+};
+
+/** Whether `path` is a waiting page's or post's own file. */
+function isPost(split: SitePending, path: string): boolean {
+  const key = parseEntryKey(path);
+
+  return key !== null && split.posts.has(key);
+}
+
+/** The pages or posts a page or post links to that aren't live, named to go live with it. */
+const TOGETHER = z
+  .array(z.string().min(1))
+  .max(50)
+  .optional()
+  .describe("New pages or posts it links to that aren't live yet, as get_changes lists them, to go live with it in the same version. Only those it links to can go with it.");
+
+/**
+ * The versions of a page or post and of those named to go with it, as they
+ * are now, and the changes they hold, for a message. A sentence when one of
+ * those named isn't a page or post with a change waiting.
+ */
+async function versionsOf(ctx: HarnessContext, entry: EntryKey, named: unknown) {
+  const paths = (named as string[] | undefined) ?? [];
+  const keys = paths.map((path) => parseEntryKey(path));
+  const split = await splitOf(ctx.site);
+  const stray = paths.find((path, index) => keys[index] === null || !isPost(split, path));
+
+  if (stray !== undefined) return `${stray} isn't a page or post with a change waiting`;
+  const [version, ...others] = await Promise.all([entry, ...keys].map((key) => readEntryVersion(ctx.site, key!)));
+  const changes = await ctx.site.changes();
+  const going = new Set([version!, ...others].flatMap((item) => item.files.map((file) => file.path)));
+
+  return { version: version!, together: others.map((item) => ({ entry: item.entry, expect: item.id })), changes: { ...changes, files: changes.files.filter((file) => going.has(file.path)) } };
+}
+
+const publishPost: HarnessTool = {
+  name: "publish_post",
+  title: "Publish one page or post",
+  group: "publish",
+  description:
+    "Publish one page or post on its own: its waiting change and every new image or file its text uses, and nothing else that waits. Call this only when the person has asked to publish it, after they have seen what will change (get_changes). A draft field that is on is turned off in what goes live. Refused, with nothing published, when it links to something that isn't live yet, or uses a file that was deleted or is in a scheduled release. When what it links to is a new page or post waiting too, name it in together, and both go live in the same version. Returns the new version and whether it was sent.",
+  input: z.object({
+    path: z.string().min(1).describe("The page's or post's file, as get_changes lists it."),
+    together: TOGETHER,
+    message: z.string().max(200).optional().describe("One plain sentence saying what changed. Written for you when left out."),
+  }),
+  effect: { readOnly: false, destructive: true, idempotent: false, openWorld: false },
+  async run(input, ctx) {
+    requireLevel("publish");
+    const path = input.path as string;
+    const entry = parseEntryKey(path);
+
+    if (entry === null || !isPost(await splitOf(ctx.site), path)) return refusal(`${path} isn't a page or post with a change waiting, so nothing was published. get_changes lists what is waiting, and publish puts live what isn't a page or post.`);
+    const group = await versionsOf(ctx, entry, input.together);
+
+    if (typeof group === "string") return refusal(`${group}, so nothing was published.`);
+    const message = (input.message as string | undefined)?.trim() || (await ctx.describeChanges(ctx.site.id, group.changes));
+    const result = await publishEntry(ctx.site, { entry, expect: group.version.id, together: group.together, message });
+
+    if (!result.ok) return { text: `${result.sentence}${result.detail ? `\n\nDetails: ${clip(result.detail, 1500)}` : ""}`, isError: true, structured: { ok: false } };
+    return explainPublish(
+      { ok: true, commit: result.commit, branch: result.branch, files: result.files, pushed: result.pushed, ...(result.pullRequestUrl ? { pullRequestUrl: result.pullRequestUrl } : {}) },
+      ctx.model,
+      "Published"
+    );
   },
 };
 
@@ -702,6 +784,9 @@ function redactSchedule(release: ScheduledRelease) {
     createdAt: release.createdAt,
     deployAfterPublish: release.deployAfterPublish,
     files: release.files.map(({ contentBase64: _contentBase64, ...meta }) => meta),
+    // One page's or post's release: its file, its version, and the new media it takes along, with the new pages or posts it links to.
+    ...(release.entry ? { entry: release.entry } : {}),
+    ...(release.together ? { together: release.together } : {}),
     ...(release.publishedAt ? { publishedAt: release.publishedAt } : {}),
     ...(release.commit ? { commit: release.commit } : {}),
     ...(release.deployUrl ? { deployUrl: release.deployUrl } : {}),
@@ -739,7 +824,7 @@ const schedulePublish: HarnessTool = {
   title: "Schedule a publish",
   group: "publish",
   description:
-    "Schedule pending changes (or specific pending files) to publish automatically at a future ISO-8601 date-time. The files stay as they are, and the release goes live as they were when it was scheduled. Later edits to them wait for the next publish, and other changes can still be published now. Call this only when the person has asked to schedule a publish.",
+    "Schedule pending changes that aren't a page's or a post's (or specific pending files) to publish automatically at a future ISO-8601 date-time. The files stay as they are, and the release goes live as they were when it was scheduled. Later edits to them wait for the next publish, and other changes can still be published now. Pages and posts are scheduled one at a time with schedule_post. Call this only when the person has asked to schedule a publish.",
   input: z.object({
     scheduledAt: z
       .string()
@@ -753,7 +838,7 @@ const schedulePublish: HarnessTool = {
       .min(1)
       .max(500)
       .optional()
-      .describe("Schedule only these pending files (as get_changes lists them). Leave out to schedule every pending change."),
+      .describe("Schedule only these pending files (as get_changes lists them). Leave out to schedule every pending change that isn't a page's or a post's. A page's or post's own file is refused: use schedule_post."),
     timezone: z.string().trim().max(100).optional().describe('Optional IANA timezone for display, e.g. "America/Los_Angeles".'),
     deployAfterPublish: z.boolean().optional().describe("Also trigger a deploy after publishing when hosting is configured."),
     holdOutOfWorkingTree: z.boolean().optional().describe("Ignored. Kept so older clients still work: scheduling never changes a file."),
@@ -763,6 +848,7 @@ const schedulePublish: HarnessTool = {
     if (ctx.readOnly || !ctx.allowPublish) {
       return refusal("Scheduling a publish isn't allowed on this connection.");
     }
+    requireLevel("publish");
     const changes = await ctx.site.changes();
     const paths = input.paths as string[] | undefined;
     // In a release already: not listed in `files`, and refused with that release's time.
@@ -775,12 +861,67 @@ const schedulePublish: HarnessTool = {
 
       if (unknown.length) return refusal(`These have no pending changes, so nothing was scheduled: ${unknown.join(", ")}.`);
     }
-    const selected = paths ? changes.files.filter((file) => paths.includes(file.path)) : changes.files;
+    const split = await splitOf(ctx.site);
+    const posts = (paths ?? []).filter((path) => isPost(split, path));
+
+    if (posts.length) return refusal(`Pages and posts are scheduled one at a time with schedule_post, so nothing was scheduled: ${posts.join(", ")}.`);
+    const chosen = paths ?? split.site.files.map((file) => file.path);
+
+    if (chosen.length === 0) return refusal("Only pages and posts are waiting. Schedule each with schedule_post.");
+    await proofPaths(ctx.site, chosen, "schedule", String(input.scheduledAt));
+    const selected = changes.files.filter((file) => chosen.includes(file.path));
     const message = (input.message as string | undefined)?.trim() || (await ctx.describeChanges(ctx.site.id, { ...changes, files: selected }));
     const created = await ctx.schedules.create(ctx.site, {
       scheduledAt: String(input.scheduledAt),
       message,
-      ...(paths ? { paths } : {}),
+      paths: chosen,
+      ...(input.timezone ? { timezone: String(input.timezone) } : {}),
+      ...(input.deployAfterPublish !== undefined ? { deployAfterPublish: Boolean(input.deployAfterPublish) } : {}),
+    });
+
+    return { text: JSON.stringify({ scheduled: true, schedule: redactSchedule(created) }) };
+  },
+};
+
+const schedulePost: HarnessTool = {
+  name: "schedule_post",
+  title: "Schedule one page or post",
+  group: "publish",
+  description:
+    "Schedule one page or post to go live on its own at a future ISO-8601 date-time: its waiting change as it is now, and every new image or file its text uses, read when it goes live. Nothing else that waits goes with it, and later edits to it wait for the next publish. Call this only when the person has asked to schedule it. When it goes live, a draft field that is on is turned off. It fails then when it links to something that isn't live, and is refused now when it uses a file another release holds or deletes. When what it links to is a new page or post waiting too, name it in together, and both go live at that time in the same version.",
+  input: z.object({
+    path: z.string().min(1).describe("The page's or post's file, as get_changes lists it."),
+    together: TOGETHER,
+    scheduledAt: z
+      .string()
+      .trim()
+      .min(1)
+      .max(64)
+      .describe('Future ISO-8601 date-time when it should go live, e.g. "2026-12-15T09:00:00Z" or "2026-12-15T09:00:00-08:00".'),
+    message: z.string().trim().max(500).optional().describe("One plain sentence saying what changes. Written for you when left out."),
+    timezone: z.string().trim().max(100).optional().describe('Optional IANA timezone for display, e.g. "America/Los_Angeles".'),
+    deployAfterPublish: z.boolean().optional().describe("Also trigger a deploy after it goes live when hosting is configured."),
+  }),
+  effect: { readOnly: false, destructive: false, idempotent: false, openWorld: false },
+  async run(input, ctx) {
+    if (ctx.readOnly || !ctx.allowPublish) {
+      return refusal("Scheduling a publish isn't allowed on this connection.");
+    }
+    requireLevel("publish");
+    const path = input.path as string;
+    const entry = parseEntryKey(path);
+
+    if (entry === null || !isPost(await splitOf(ctx.site), path)) return refusal(`${path} isn't a page or post with a change waiting, so nothing was scheduled. get_changes lists what is waiting, and schedule_publish schedules what isn't a page or post.`);
+    const group = await versionsOf(ctx, entry, input.together);
+
+    if (typeof group === "string") return refusal(`${group}, so nothing was scheduled.`);
+    const message = (input.message as string | undefined)?.trim() || (await ctx.describeChanges(ctx.site.id, group.changes));
+    const created = await ctx.schedules.createEntry(ctx.site, {
+      entry,
+      expect: group.version.id,
+      ...(group.together.length > 0 ? { together: group.together } : {}),
+      scheduledAt: String(input.scheduledAt),
+      message,
       ...(input.timezone ? { timezone: String(input.timezone) } : {}),
       ...(input.deployAfterPublish !== undefined ? { deployAfterPublish: Boolean(input.deployAfterPublish) } : {}),
     });
@@ -860,10 +1001,12 @@ export function harnessTools(transport: "stdio" | "http"): HarnessTool[] {
     discardChanges,
     gitStatusTool,
     publish,
+    publishPost,
     getHistory,
     undoPublish,
     listSchedules,
     schedulePublish,
+    schedulePost,
     cancelSchedule,
     startPreview,
     stopPreview,

@@ -75,6 +75,26 @@ describe("splitting pending work", () => {
     expect(split.site.totals).toEqual({ files: 4, additions: 8, deletions: 4 });
   });
 
+  it("reads a deleted file as what it was when live, so a post stays a post when its collection's folder moves", async () => {
+    // Live, the blog is in src/content/blog. Now it reads from src/content/journal, where its pages have moved.
+    const moved: SplitModel = { ...MODEL, collections: [collection({ id: "blog", kind: "entries", path: "src/content/journal", pattern: "**/*.{md,mdx}" }), ...MODEL.collections.slice(1)] };
+    const files = [change("src/content/blog/loft.md", "deleted"), change("src/content/journal/loft.md", "added"), change("src/data/nav.json", "deleted")];
+    const split = await splitPending(changes(files), moved, texts({}));
+
+    expect([...split.posts.keys()]).toEqual(["src/content/blog/loft.md", "src/content/journal/loft.md"]);
+    expect(paths(split.site.files)).toEqual(["src/data/nav.json"]);
+  });
+
+  it("gives the site a folder's move while a file that can say where collections are waits, so they go live together", async () => {
+    const moved: SplitModel = { ...MODEL, collections: [collection({ id: "blog", kind: "entries", path: "src/content/journal", pattern: "**/*.{md,mdx}" }), ...MODEL.collections.slice(1)] };
+    const files = [change("src/content.config.ts"), change("src/content/blog/loft.md", "deleted"), change("src/content/journal/barn.md", "added"), change("src/content/journal/loft.md", "added")];
+    const split = await splitPending(changes(files), moved, texts({}));
+
+    // A page new to the folder is a post still: the live site doesn't have it anywhere.
+    expect([...split.posts.keys()]).toEqual(["src/content/journal/barn.md"]);
+    expect(paths(split.site.files)).toEqual(["src/content.config.ts", "src/content/blog/loft.md", "src/content/journal/loft.md"]);
+  });
+
   it("keeps a held post file with its post, marked held, and other held files with the site", async () => {
     const heldPost = held("src/content/cases/mill.md", "rel-2", true);
     const heldImage = held("public/images/mill.png", "rel-2");
@@ -227,6 +247,31 @@ describe("splitting pending work", () => {
 
     expect(split.site).toMatchObject({ branch: "main", baseCommit: "c0ffee", storeUploadsProblem: "The bucket didn't answer.", heldProblem: "The releases couldn't be read." });
     expect(split.site.held).toBeUndefined();
+  });
+});
+
+describe("the site kit's forms", () => {
+  const WITH_FORMS: SplitModel = {
+    ...MODEL,
+    collections: [
+      ...MODEL.collections,
+      collection({ id: "enquiries", kind: "entries", path: "src/content/enquiries", pattern: "*.json", format: "json", body: false, kit: "forms" }),
+      // Named "forms", but not the kit's: an entries collection like any other.
+      collection({ id: "forms", kind: "entries", path: "src/content/forms", pattern: "*.json", format: "json", body: false }),
+    ],
+  };
+
+  it("wait in Proof with the site's files, new or edited, held or not, by the kit's mark and not by the folder's name", async () => {
+    const split = await splitPending(
+      changes([change("src/content/enquiries/contact.json", "added"), change("src/content/enquiries/newsletter.json"), change("src/content/forms/survey.json", "added")], [held("src/content/enquiries/quote.json")]),
+      WITH_FORMS,
+      texts({}),
+    );
+
+    expect([...split.posts.keys()]).toEqual(["src/content/forms/survey.json"]);
+    expect(paths(split.site.files)).toEqual(["src/content/enquiries/contact.json", "src/content/enquiries/newsletter.json"]);
+    expect(split.site.held?.map((item) => item.path)).toEqual(["src/content/enquiries/quote.json"]);
+    expect(split.site.totals.files).toBe(2);
   });
 });
 

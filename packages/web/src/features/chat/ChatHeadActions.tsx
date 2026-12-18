@@ -162,8 +162,8 @@ export function ChatHeadActions({ siteId }: { siteId: string }) {
             ? /* i18n: Title of the dialog that deletes a chat conversation. {title} is the conversation's title. */ intl.formatMessage({ id: "eitrj3nf", defaultMessage: "Delete “{title}”?" }, { title: deleting.title })
             : /* i18n: Title of the dialog that deletes a chat conversation, while it closes. */ intl.formatMessage({ id: "xoqit3vz", defaultMessage: "Delete “this chat”?" })
         }
-        // i18n: Body of the dialog that deletes a chat conversation. Proof is the screen of changes waiting to be published.
-        body={intl.formatMessage({ id: "w0t84m95", defaultMessage: "The conversation goes away. Changes it made stay where they are — in Proof, or published." })}
+        // i18n: Body of the dialog that deletes a chat conversation.
+        body={intl.formatMessage({ id: "w0t84m95", defaultMessage: "The conversation goes away. Changes it made stay where they are: waiting to be published, or published." })}
         // i18n: Confirm button of the dialog that deletes a chat conversation.
         confirmLabel={intl.formatMessage({ id: "fcq0jhn6", defaultMessage: "Delete chat" })}
         // i18n: The confirm button of the delete-chat dialog while it works.

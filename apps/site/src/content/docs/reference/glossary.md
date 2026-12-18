@@ -22,6 +22,8 @@ This page is for developers. Galley's interface speaks to people who may never h
 | **Preview** | The site's own dev server, behind Galley's proxy | `PreviewStatus`, `workspace/preview/` |
 | **Site** | A git checkout Galley has opened | `SiteService`, `SiteSummary` |
 | **Page**, **post**, **team member**… | An entry: one file in an entries collection | `Entry`, `EntrySummary` |
+| **Draft** | A post the site's build leaves out: its draft field is on. Publishing a post turns the field off in what goes live and where it waits | `collection.draftField` |
+| **Publish** (on a page or post) | A commit of that entry and the new media its text uses, and nothing else pending | `publishEntry()`, `POST …/entries/publish` |
 | *(the collection's own name)* | A collection: a folder of entries, or one data file | `Collection` |
 | **Field** | A key in front matter or a data file, with a type | `Field`, `FieldPath` (`["hero", "heading"]`) |
 | **Section** | One item of a blocks field, typed by its discriminator | `blocks`, `BlockType` |
