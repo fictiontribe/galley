@@ -16,7 +16,7 @@ import { OFFICE_TYPES } from "@galley/core/office-files";
 import { notReadReason } from "@galley/core/workspace";
 import { buildSiteCard, loadInstructionFiles, READ_ONLY, type ToolEffect } from "@galley/core/ai";
 import { alreadyScheduled, releaseTime, type ScheduledRelease, type ScheduleService } from "@galley/core/schedules";
-import { discardPaths, parseEntryKey, publishEntry, readEntryVersion, splitOf, type EntryKey, type SitePending } from "@galley/core/workflow";
+import { discardPaths, parseEntryKey, proofPaths, publishEntry, readEntryVersion, splitOf, type EntryKey, type SitePending } from "@galley/core/workflow";
 import type { AgentMode, ChangeSet, Field, FileChange, HeldChange, JsonValue, PublishResult, SiteModel, SiteService, SourceLocation } from "@galley/core/types";
 
 export interface HarnessContext {
@@ -621,6 +621,8 @@ const publish: HarnessTool = {
     const chosen = paths ?? split.site.files.map((file) => file.path);
 
     if (chosen.length === 0) return refusal("Only pages and posts are waiting. Publish each with publish_post.");
+    // Proof's own refusals: a form a live page uses, part of a folder's move.
+    await proofPaths(ctx.site, chosen);
     const files = changes.files.filter((file) => chosen.includes(file.path));
     const message = (input.message as string | undefined)?.trim() || (await ctx.describeChanges(ctx.site.id, { ...changes, files }));
     const result = await ctx.site.publish({ message, paths: chosen });
@@ -866,6 +868,7 @@ const schedulePublish: HarnessTool = {
     const chosen = paths ?? split.site.files.map((file) => file.path);
 
     if (chosen.length === 0) return refusal("Only pages and posts are waiting. Schedule each with schedule_post.");
+    await proofPaths(ctx.site, chosen, "schedule", String(input.scheduledAt));
     const selected = changes.files.filter((file) => chosen.includes(file.path));
     const message = (input.message as string | undefined)?.trim() || (await ctx.describeChanges(ctx.site.id, { ...changes, files: selected }));
     const created = await ctx.schedules.create(ctx.site, {

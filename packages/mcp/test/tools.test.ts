@@ -2,7 +2,7 @@
  * The MCP server driven through the SDK's own client (in-memory transport)
  * against a real, git-initialised copy of the starter site.
  */
-import { readFileSync, symlinkSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, rmSync, symlinkSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { toolByName, type ToolContext } from "@galley/core/ai";
@@ -339,6 +339,30 @@ describe("prompt → proof → publish, end to end", () => {
       await close();
     } finally {
       await split.site.dispose();
+    }
+  });
+
+  it("publish and schedule_publish refuse a form's deletion while a live page uses it, as Proof does", async () => {
+    const root = makeSite("form-gone");
+    const scheduledAt = new Date(Date.now() + 86_400_000).toISOString();
+    const refused = "It can't be deleted yet: “Contact”, “Pricing” still link to it on the live site. Publish them without the link first.";
+
+    rmSync(join(root, "src/content/forms/contact.json"));
+    const engine = await openEngine(root);
+
+    try {
+      const { client, close } = await connect(engine);
+      const published = await callTool(client, "publish", {});
+      const scheduled = await callTool(client, "schedule_publish", { scheduledAt });
+
+      expect([published.isError, scheduled.isError]).toEqual([true, true]);
+      expect(published.text).toContain(refused);
+      expect(scheduled.text).toContain(refused);
+      expect(git(root, "status", "--porcelain")).toBe(" D src/content/forms/contact.json\n");
+      expect((await callTool(client, "list_schedules", {})).text).not.toContain("contact.json");
+      await close();
+    } finally {
+      await engine.site.dispose();
     }
   });
 
