@@ -353,6 +353,7 @@ export const ROUTE_ACCESS: Record<ApiRouteKey, RouteAccess> = {
 
   // ── the Install page ───────────────────────────────────────────────────
   "GET /api/install": "manage",
+  "POST /api/install/updates/check": "manage",
   "POST /api/install/backup": "manage",
   "POST /api/install/restore/upload": "restore",
   "POST /api/install/restore": "restore",

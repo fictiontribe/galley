@@ -23,7 +23,16 @@ import { formatGlossaryPrompt, readGlossary, seedGlossaryIfEmpty } from "./gloss
 import { findLocale, isDefaultLocale, normalizeI18nConfig, type NormalizedI18nConfig } from "./locales";
 import { computeSourceHash, entryTranslationKey, readManifest, writeManifest } from "./manifest";
 import { MemoryIndex, mergeMemoryEntries, readMemory, writeMemory } from "./memory";
-import { detectSlugLocale, localizedEntryUrl, normalizeUrlKey, sanitizeLocalizedSlug, targetEntryPath, targetEntrySlug } from "./slugs";
+import {
+  collectionSupportsSubfolders,
+  detectSlugLocale,
+  effectiveConfigForCollection,
+  localizedEntryUrl,
+  normalizeUrlKey,
+  sanitizeLocalizedSlug,
+  targetEntryPath,
+  targetEntrySlug,
+} from "./slugs";
 import type {
   I18nManifest,
   TranslationJobItem,
@@ -88,9 +97,11 @@ export async function discoverSiteEntries(site: SiteService, manifest: I18nManif
 
   // First pass: index every entry and determine its locale.
   for (const { collection, list } of lists) {
+    const collectionConfig = effectiveConfigForCollection(model, collection, config);
+
     for (const summary of list.items) {
       const link = manifest.links[summary.path];
-      const detected = detectSlugLocale(summary.slug, config);
+      const detected = detectSlugLocale(summary.slug, collectionConfig);
       const locale = link?.locale ?? detected.locale;
       const isDefault = link ? isDefaultLocale(config, link.locale) : detected.isDefault;
       const baseSlug = link?.localizedSlug || detected.baseSlug;
@@ -236,6 +247,7 @@ export async function planTranslation(
     const entry = await site.readEntry(src.summary.path).catch(() => null);
 
     if (!entry) continue;
+    const collectionConfig = effectiveConfigForCollection(discovered.model, src.collection, config);
     const { segments } = extractTranslatableSegments(entry);
     const words = segments.reduce((sum, seg) => sum + countWords(seg.text), 0);
 
@@ -274,7 +286,7 @@ export async function planTranslation(
       }
 
       const localizedSlug = existing?.localizedSlug ?? src.baseSlug;
-      const computedEntrySlug = targetEntrySlug(localizedSlug, targetLocale.code, config);
+      const computedEntrySlug = targetEntrySlug(localizedSlug, targetLocale.code, collectionConfig);
       const targetPath = existing?.path ?? targetEntryPath(src.collection, src.summary.path, computedEntrySlug);
 
       items.push({
@@ -534,6 +546,7 @@ export function createTranslationJobs(deps: TranslatorDeps): TranslationJobs {
 
             if (!collection) throw new GalleyError("not-found", say(NO_COLLECTION));
 
+            const collectionConfig = effectiveConfigForCollection(model, collection, config);
             const sourceEntry = await site.readEntry(item.sourcePath);
             const existingVariant = discovered.variantsBySource.get(item.sourcePath)?.get(item.targetLocale.toLowerCase()) ?? null;
             const existingEntry = existingVariant ? await site.readEntry(existingVariant.path).catch(() => null) : null;
@@ -545,7 +558,7 @@ export function createTranslationJobs(deps: TranslatorDeps): TranslationJobs {
             if (existingEntry) {
               await assertCanUpdateEntry(site, model, existingEntry.path, { origin: "agent", mode: "content" });
             } else {
-              const previewEntrySlug = targetEntrySlug(item.localizedSlug, item.targetLocale, config);
+              const previewEntrySlug = targetEntrySlug(item.localizedSlug, item.targetLocale, collectionConfig);
 
               await assertCanCreateEntry(
                 site,
@@ -642,6 +655,9 @@ export function createTranslationJobs(deps: TranslatorDeps): TranslationJobs {
 
               if (askForSlug && parsed.localizedSlug) {
                 localizedSlug = sanitizeLocalizedSlug(parsed.localizedSlug, item.sourceSlug);
+                if (!collectionSupportsSubfolders(model, collection) && localizedSlug.includes("/")) {
+                  localizedSlug = localizedSlug.replace(/\//g, "-");
+                }
               }
               const byId = new Map(parsed.segments.map((s) => [s.id, s.text]));
 
@@ -655,7 +671,7 @@ export function createTranslationJobs(deps: TranslatorDeps): TranslationJobs {
               }
             }
 
-            const entrySlug = targetEntrySlug(localizedSlug, item.targetLocale, config);
+            const entrySlug = targetEntrySlug(localizedSlug, item.targetLocale, collectionConfig);
             const urlMap = getUrlMap(item.targetLocale);
 
             // Register this page's own localized URL so self-links and subsequent pages resolve to it.

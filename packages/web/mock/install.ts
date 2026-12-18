@@ -35,6 +35,7 @@ import {
   type InstallFixed,
   type InstallInfo,
   type InstallSite,
+  type InstallUpdateInfo,
   type SetupStatus,
   type SiteAccessCheck,
   type SiteConnectRequest,
@@ -54,6 +55,7 @@ type InstallRouteKey = Extract<
   | "POST /api/setup/handover"
   | "POST /api/setup/finish"
   | "GET /api/install"
+  | "POST /api/install/updates/check"
   | "POST /api/install/password"
   | "POST /api/auth/logout-all"
   | "POST /api/install/backup"
@@ -77,6 +79,7 @@ export function installHandlers(): Pick<Handlers, InstallRouteKey> {
     "POST /api/setup/handover": () => notHere(),
     "POST /api/setup/finish": () => notHere(),
     "GET /api/install": () => notHere(),
+    "POST /api/install/updates/check": () => notHere(),
     "POST /api/install/password": () => notHere(),
     "POST /api/auth/logout-all": () => notHere(),
     "POST /api/install/backup": () => notHere(),
@@ -187,6 +190,20 @@ export class MockInstall {
   readonly createdAt = new Date(Date.now() - 12 * 86_400_000).toISOString();
   passwordChangedAt: string | null = null;
   lastBackupAt: string | null = null;
+  update: InstallUpdateInfo = {
+    enabled: true,
+    current: VERSION,
+    latest: VERSION,
+    available: false,
+    publishedAt: null,
+    releaseUrl: null,
+    schemaVersion: INSTALL_SCHEMA_VERSION,
+    schemaUpgrade: false,
+    checkedAt: new Date(Date.now() - 30 * 60_000).toISOString(),
+    pinned: false,
+    error: null,
+  };
+  nextUpdate: InstallUpdateInfo | null = null;
   readonly uploads = new Map<string, Buffer>();
   readonly stepMs: number;
   readonly allowLocalRepositories: boolean;
@@ -334,7 +351,7 @@ export class MockInstall {
     return { ...job };
   }
 
-  private update(job: Job, patch: Partial<Job>): void {
+  private updateJob(job: Job, patch: Partial<Job>): void {
     Object.assign(job, patch);
     this.site.job = { ...job };
     this.mock.emit({ type: "job", job: { ...job } });
@@ -348,16 +365,16 @@ export class MockInstall {
       const waiting = body.access === "deploy-key" && !/missing|nowhere/.test(repository);
       if (waiting) this.keyAccepted = true;
       this.site = { ...this.site, state: waiting ? "waiting" : "failed", problem: waiting ? null : "The repository couldn’t be reached. Check the address, and that the access token can read and write it." };
-      this.update(job, { state: "error", detail: waiting ? "The repository hasn’t accepted this editor’s key yet." : "The repository couldn’t be reached.", finishedAt: Date.now() });
+      this.updateJob(job, { state: "error", detail: waiting ? "The repository hasn’t accepted this editor’s key yet." : "The repository couldn’t be reached.", finishedAt: Date.now() });
       return;
     }
     const steps = body.starter ? ["Copying the starter…", "Recording the first version…", "Sending it to the repository…", "Installing the site’s tools…"] : ["Copying the site…", "Copying the site…", "Installing the site’s tools…", "Reading the site…"];
     for (let index = 0; index < steps.length; index++) {
-      this.update(job, { progress: (index + 1) / (steps.length + 1), detail: steps[index] });
+      this.updateJob(job, { progress: (index + 1) / (steps.length + 1), detail: steps[index] });
       await sleep(this.stepMs);
       if (/fail/.test(repository) && index === 1) {
         this.site = { ...this.site, state: "failed", problem: "The site couldn’t be copied: the code host stopped answering part-way. Check that the address is right, then try again." };
-        this.update(job, { state: "error", detail: "The code host stopped answering.", output: "fatal: the remote end hung up unexpectedly\nfatal: early EOF", finishedAt: Date.now() });
+        this.updateJob(job, { state: "error", detail: "The code host stopped answering.", output: "fatal: the remote end hung up unexpectedly\nfatal: early EOF", finishedAt: Date.now() });
         return;
       }
     }
@@ -369,7 +386,7 @@ export class MockInstall {
     this.connected(site.id, site.name, repository);
     this.site.access = body.access;
     if (body.access !== "deploy-key") this.site.deployKey = null;
-    this.update(job, { state: "done", progress: 1, detail: `${site.name} is ready to edit.`, siteId: site.id, finishedAt: Date.now() });
+    this.updateJob(job, { state: "done", progress: 1, detail: `${site.name} is ready to edit.`, siteId: site.id, finishedAt: Date.now() });
     this.mock.emit({ type: "sites.updated" });
   }
 
@@ -423,7 +440,17 @@ export class MockInstall {
       passwordChangedAt: this.passwordChangedAt,
       lastBackupAt: this.lastBackupAt,
       fixed: [...this.fixed],
+      update: { ...this.update },
     };
+  }
+
+  checkUpdates(): InstallUpdateInfo {
+    if (this.nextUpdate) {
+      this.update = { ...this.nextUpdate };
+    } else if (this.update.enabled) {
+      this.update = { ...this.update, checkedAt: new Date().toISOString() };
+    }
+    return { ...this.update };
   }
 
   changePassword(current: string, next: string): void {
@@ -600,6 +627,10 @@ export function withInstall(mock: MockBackend, base: Handlers, install: MockInst
   wrap(handlers, "GET /api/install", (req) => {
     install.authorize(req, false);
     return install.info();
+  });
+  wrap(handlers, "POST /api/install/updates/check", (req) => {
+    install.authorize(req, false);
+    return install.checkUpdates();
   });
   wrap(handlers, "POST /api/install/password", (req) => {
     install.authorize(req, false);

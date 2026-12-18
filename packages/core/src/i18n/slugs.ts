@@ -8,14 +8,64 @@
  * Home pages ("index") keep their "index" filename so /es/ resolves cleanly
  * instead of inventing /es/inicio/.
  */
-import type { Collection } from "../types";
+import { collectionForPath, pathForSlug } from "../content/entries/paths";
+import type { Collection, SiteModel } from "../types";
 import { findLocale, isDefaultLocale, localePrefix, type NormalizedI18nConfig } from "./locales";
+
+/**
+ * Whether `collection` accepts entries inside locale subfolders (e.g. `fr/about.md`),
+ * checked with the same `pathForSlug` + `collectionForPath` rule `createEntry` enforces.
+ */
+export function collectionSupportsSubfolders(
+  model: Pick<SiteModel, "collections" | "templates">,
+  collection: Collection
+): boolean {
+  if (collection.kind !== "entries") return false;
+  const probePath = pathForSlug(collection, "xx/probe");
+
+  return collectionForPath(model, probePath)?.id === collection.id;
+}
+
+/**
+ * Resolves the effective i18n strategy for a collection. Collections with a flat
+ * glob (such as `*.md`) cannot hold locale subfolders, so `"folder"` automatically
+ * falls back to `"suffix"` (`about.fr.md`) for those collections.
+ */
+export function effectiveConfigForCollection(
+  model: Pick<SiteModel, "collections" | "templates">,
+  collection: Collection,
+  config: NormalizedI18nConfig
+): NormalizedI18nConfig {
+  if (config.strategy === "folder" && !collectionSupportsSubfolders(model, collection)) {
+    return { ...config, strategy: "suffix" };
+  }
+  return config;
+}
 
 export interface DetectedSlugLocale {
   locale: string;
   /** Slug with any locale folder or suffix stripped (e.g. "pricing" or "guides/start"). */
   baseSlug: string;
   isDefault: boolean;
+}
+
+function detectSuffixLocale(clean: string, config: NormalizedI18nConfig): DetectedSlugLocale | null {
+  const parts = clean.split("/");
+  const leaf = parts[parts.length - 1] ?? "";
+  const dot = leaf.lastIndexOf(".");
+
+  if (dot > 0) {
+    const candidate = leaf.slice(dot + 1);
+    const matched = findLocale(config, candidate);
+
+    if (matched && (!isDefaultLocale(config, matched.code) || config.prefixDefaultLocale)) {
+      const nextLeaf = leaf.slice(0, dot);
+      const baseSlug = [...parts.slice(0, -1), nextLeaf].join("/");
+
+      return { locale: matched.code, baseSlug, isDefault: isDefaultLocale(config, matched.code) };
+    }
+  }
+  return null;
 }
 
 /**
@@ -28,22 +78,7 @@ export function detectSlugLocale(slug: string, config: NormalizedI18nConfig): De
   const all = config.locales;
 
   if (config.strategy === "suffix") {
-    const parts = clean.split("/");
-    const leaf = parts[parts.length - 1] ?? "";
-    const dot = leaf.lastIndexOf(".");
-
-    if (dot > 0) {
-      const candidate = leaf.slice(dot + 1);
-      const matched = findLocale(config, candidate);
-
-      if (matched && (!isDefaultLocale(config, matched.code) || config.prefixDefaultLocale)) {
-        const nextLeaf = leaf.slice(0, dot);
-        const baseSlug = [...parts.slice(0, -1), nextLeaf].join("/");
-
-        return { locale: matched.code, baseSlug, isDefault: isDefaultLocale(config, matched.code) };
-      }
-    }
-    return { locale: config.defaultLocale, baseSlug: clean, isDefault: true };
+    return detectSuffixLocale(clean, config) ?? { locale: config.defaultLocale, baseSlug: clean, isDefault: true };
   }
 
   // Folder strategy: check first segment against locale prefixes / codes.
@@ -63,12 +98,9 @@ export function detectSlugLocale(slug: string, config: NormalizedI18nConfig): De
     if (def && (def.prefix === first || def.code.toLowerCase() === first)) {
       return { locale: def.code, baseSlug: segments.slice(1).join("/"), isDefault: true };
     }
-  } else if (segments.length === 1) {
-    // A file named `es.md` right at the collection root is uncommon; only treat as default locale.
-    return { locale: config.defaultLocale, baseSlug: clean, isDefault: true };
   }
 
-  return { locale: config.defaultLocale, baseSlug: clean, isDefault: true };
+  return detectSuffixLocale(clean, config) ?? { locale: config.defaultLocale, baseSlug: clean, isDefault: true };
 }
 
 /**
