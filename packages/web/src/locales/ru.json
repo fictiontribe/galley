@@ -4023,6 +4023,10 @@
     "message": "Фрейм без JavaScript",
     "source": "d80afd4a"
   },
+  "edb74xh7": {
+    "message": "На этом сервере ещё не настроен",
+    "source": "16169d8d"
+  },
   "edixgx6g": {
     "message": "Изображение {number}, {width} × {height}",
     "source": "be3a4bc9"
@@ -15845,7 +15849,7 @@
     "source": "953eba87"
   },
   "qs3mdtqi": {
-    "message": "Не входит в ваши ИИ-кредиты Galley",
+    "message": "Не оплачивается вашими ИИ-кредитами Galley",
     "source": "ed944ecb"
   },
   "qs3vgfhh": {

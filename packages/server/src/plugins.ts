@@ -60,7 +60,10 @@ export interface PluginSystemOptions {
 export function managedProviderNotices(env: NodeJS.ProcessEnv, plugins: { assistantProviders(): ReadonlyArray<{ id: string }> } | undefined): string[] {
   const config = readManagedAiConfig(env);
 
-  if (!config.managed || !plugins) return [];
+  if (!plugins) return [];
+  if (!config.managed) {
+    return config.providers.length ? ["GALLEY_AI_MANAGED_PROVIDERS is set, but managed AI mode (GALLEY_AI_MANAGED) is off, so it does nothing."] : [];
+  }
   const known = [...new Set(plugins.assistantProviders().map((handle) => handle.id.toLowerCase()))];
   const unknown = config.providers.filter((id) => !known.includes(id));
 

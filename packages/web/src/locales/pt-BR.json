@@ -4023,6 +4023,10 @@
     "message": "Frame sem JavaScript",
     "source": "d80afd4a"
   },
+  "edb74xh7": {
+    "message": "Ainda não configurada neste servidor",
+    "source": "16169d8d"
+  },
   "edixgx6g": {
     "message": "Imagem {number}, {width} × {height}",
     "source": "be3a4bc9"

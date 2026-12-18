@@ -417,7 +417,9 @@ function SelectSetting({ plugin, setting, siteId }: SettingProps) {
 /** A key managed AI mode handles: never a box to paste one into, and never any of the deployment's key. */
 function ManagedKeySetting({ setting, managed, disabled }: { setting: PluginSettingInfo; managed: NonNullable<PluginSettingInfo["managed"]>; disabled: boolean }) {
   const intl = useIntl();
-  const off = disabled || managed === "not-offered";
+  // Included but missing: the deployment hasn't supplied it (yet). Nothing here can add it.
+  const missing = managed === "included" && !disabled && !setting.configured;
+  const off = disabled || missing || managed === "not-offered";
   return (
     <div className="plg-setting">
       <div className="plg-setting__row">
@@ -427,10 +429,12 @@ function ManagedKeySetting({ setting, managed, disabled }: { setting: PluginSett
             <ProofMark kind={off ? "stet" : "reg"} className={off ? "g-faint" : "app-secret__ok"} />
             <span>
               {managed === "not-offered"
-                ? /* i18n: In place of a plugin's key (OpenRouter, Gemini), when the AI that Galley Cloud provides doesn't offer that plugin's service. Glossary: Galley AI credits ("Galley" stays English). */ intl.formatMessage({ id: "qs3mdtqi", defaultMessage: "Not included with your Galley AI credits" })
+                ? /* i18n: In place of a plugin's key (such as Gemini's), when the AI that Galley Cloud provides doesn't offer that plugin's assistant service, so the credits don't pay for it. Glossary: Galley AI credits ("Galley" stays English). */ intl.formatMessage({ id: "qs3mdtqi", defaultMessage: "Not included with your Galley AI credits" })
                 : disabled
-                ? /* i18n: In place of the OpenRouter plugin's key, when the AI that Galley Cloud provides is switched off for this site. */ intl.formatMessage({ id: "t3y528c4", defaultMessage: "Switched off for this site" })
-                : /* i18n: In place of the OpenRouter plugin's key, when Galley Cloud provides the AI. Glossary: Galley AI credits ("Galley" stays English). */ intl.formatMessage({ id: "ceexh0xv", defaultMessage: "Included with your Galley AI credits" })}
+                ? /* i18n: In place of a plugin's key that Galley Cloud provides (OpenRouter, Gemini, OpenAI, Google), when the AI it provides is switched off for this site. */ intl.formatMessage({ id: "t3y528c4", defaultMessage: "Switched off for this site" })
+                : missing
+                ? /* i18n: In place of a plugin's key that Galley Cloud provides (OpenRouter, Gemini, OpenAI, Google), when the server hasn't been given it yet: nobody here can add it. */ intl.formatMessage({ id: "edb74xh7", defaultMessage: "Not set up on this server yet" })
+                : /* i18n: In place of a plugin's key that Galley Cloud provides (OpenRouter, Gemini, OpenAI, Google): the credits pay for it. Glossary: Galley AI credits ("Galley" stays English). */ intl.formatMessage({ id: "ceexh0xv", defaultMessage: "Included with your Galley AI credits" })}
             </span>
           </span>
         </div>

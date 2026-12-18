@@ -344,6 +344,33 @@ describe("managed AI mode opt-in assistant providers", () => {
     expect((await allowlisted.plugins.info("@galley/plugin-gemini-stub"))?.settings[0]).toMatchObject({ managed: "included" });
   });
 
+  it("leaves an installed plugin's key its box when its service isn't offered", async () => {
+    const h = await setupManaged({ GALLEY_AI_MANAGED_PROVIDERS: "gemini", QUILL_API_KEY: ENV_QUILL_KEY });
+    const quill = (await h.plugins.info("galley-plugin-quill"))?.settings[0];
+
+    // Not the deployment's key: the plugin may use it for more than the assistant, so nothing hides or refuses it.
+    expect(quill).toMatchObject({ key: "apiKey", configured: true, source: "env" });
+    expect(quill).not.toHaveProperty("managed");
+  });
+
+  it("never sends the managed live search data key's last four characters", async () => {
+    const token = "managed-search-bearer-token-0001";
+    const home = tempDir("managed-search-");
+    const env = cleanEnv({ GALLEY_SEARCH_DATA_MANAGED: "1", GALLEY_SEARCH_DATA_KEY: token });
+    const settings = createSettingsService({ home, env, secretStore: createFileSecretStore(home) });
+
+    expect((await settings.get()).secrets.find((secret) => secret.name === "search_data")).toEqual({ name: "search_data", configured: true, source: "env" });
+    if (!settings.siteConnections) throw new Error("expected siteConnections");
+    const site = createFakeSite({ id: "site-managed-search" });
+    const search = (await settings.siteConnections(site.id)).secrets.find((secret) => secret.name === "search_data");
+
+    expect(search).toEqual({ name: "search_data", inUse: "env", site: { configured: false }, shared: { configured: true, source: "env" } });
+
+    const byok = createSettingsService({ home, env: cleanEnv({ GALLEY_SEARCH_DATA_KEY: token }), secretStore: createFileSecretStore(home) });
+
+    expect((await byok.get()).secrets.find((secret) => secret.name === "search_data")).toMatchObject({ hint: token.slice(-4) });
+  });
+
   it("keeps the last four characters of keys outside managed AI mode", async () => {
     const home = tempDir("unmanaged-hints-");
     const env = cleanEnv({ GOOGLE_API_KEY: ENV_GOOGLE_KEY });

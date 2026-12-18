@@ -114,7 +114,8 @@ function isManagedSecret(owner: SettingsOwner, field: PluginSettingField, env: N
 
 /**
  * How managed AI mode treats a plugin's key, for the settings screen: null when it doesn't touch it. A key for an assistant service is
- * "included" when that service is in GALLEY_AI_MANAGED_PROVIDERS and "not-offered" when it isn't; any other key the deployment
+ * "included" when that service is in GALLEY_AI_MANAGED_PROVIDERS, and "not-offered" when it isn't but the key is still the
+ * deployment's (Gemini's is the app's own Google key); an installed plugin's key keeps its box. Any other key the deployment
  * supplies is "included".
  */
 function managedKeyOf(owner: SettingsOwner, field: PluginSettingField, env: NodeJS.ProcessEnv): PluginSettingStatus["managed"] | null {
@@ -124,7 +125,8 @@ function managedKeyOf(owner: SettingsOwner, field: PluginSettingField, env: Node
   if (!config.managed) return null;
   const services = owner.assistantProviders?.filter((provider) => provider.keySetting === field.key) ?? [];
 
-  if (services.length) return services.some((provider) => config.providers.includes(provider.id.toLowerCase())) ? "included" : "not-offered";
+  if (services.some((provider) => config.providers.includes(provider.id.toLowerCase()))) return "included";
+  if (services.length) return isManagedSecret(owner, field, env) ? "not-offered" : null;
   return isManagedSecret(owner, field, env) ? "included" : null;
 }
 

@@ -94,10 +94,12 @@ entry says how.
   checks.
 - In managed AI mode, Settings, a site's connections and the plugin settings
   no longer carry any part of a key the deployment supplies, OpenRouter's
-  included, and that key can't be replaced in the app. A plugin whose service
-  isn't offered there says "Not included with your Galley AI credits"
-  instead of "Included". The refusals there are said in the person's
-  language.
+  included, and that key can't be replaced in the app. Nor does the live
+  search data key when it is managed (`GALLEY_SEARCH_DATA_MANAGED`). A plugin
+  whose service isn't offered there says "Not included with your Galley AI
+  credits" instead of "Included", and one whose key the server hasn't been
+  given says "Not set up on this server yet". The refusals there are said in
+  the person's language.
 - Google image requests refuse a redirect instead of following it with the
   key.
 

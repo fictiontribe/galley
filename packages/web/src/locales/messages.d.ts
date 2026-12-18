@@ -1015,6 +1015,7 @@ declare global {
       "ecx1821p": {};
       "ed4s5783": {};
       "ed94edv3": {};
+      "edb74xh7": {};
       "edixgx6g": { number: MessageValue; width: MessageValue; height: MessageValue };
       "ednb9wd7": {};
       "ee3koxtn": {};

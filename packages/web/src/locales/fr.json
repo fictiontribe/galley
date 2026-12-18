@@ -4023,6 +4023,10 @@
     "message": "Cadre sans JavaScript",
     "source": "d80afd4a"
   },
+  "edb74xh7": {
+    "message": "Pas encore configurée sur ce serveur",
+    "source": "16169d8d"
+  },
   "edixgx6g": {
     "message": "Image {number}, {width} × {height}",
     "source": "be3a4bc9"

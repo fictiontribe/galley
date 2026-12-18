@@ -176,10 +176,16 @@ describe("GALLEY_AI_MANAGED_PROVIDERS at start-up", () => {
     ]);
   });
 
-  it("says nothing when every id is offered, or outside managed AI mode", () => {
+  it("says when the list is set but managed AI mode is off", () => {
+    expect(managedProviderNotices({ GALLEY_AI_MANAGED_PROVIDERS: "gemini" }, plugins("gemini"))).toEqual([
+      "GALLEY_AI_MANAGED_PROVIDERS is set, but managed AI mode (GALLEY_AI_MANAGED) is off, so it does nothing.",
+    ]);
+  });
+
+  it("says nothing when every id is offered, or nothing is asked of it", () => {
     expect(managedProviderNotices({ GALLEY_AI_MANAGED: "1", GALLEY_AI_MANAGED_PROVIDERS: "Gemini" }, plugins("gemini"))).toEqual([]);
     expect(managedProviderNotices({ GALLEY_AI_MANAGED: "1" }, plugins("gemini"))).toEqual([]);
-    expect(managedProviderNotices({ GALLEY_AI_MANAGED_PROVIDERS: "gemni" }, plugins("gemini"))).toEqual([]);
+    expect(managedProviderNotices({}, plugins("gemini"))).toEqual([]);
     expect(managedProviderNotices({ GALLEY_AI_MANAGED: "1", GALLEY_AI_MANAGED_PROVIDERS: "gemni" }, undefined)).toEqual([]);
   });
 });

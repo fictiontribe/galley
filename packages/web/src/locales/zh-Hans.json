@@ -4023,6 +4023,10 @@
     "message": "noscript 框架",
     "source": "d80afd4a"
   },
+  "edb74xh7": {
+    "message": "此服务器上尚未设置",
+    "source": "16169d8d"
+  },
   "edixgx6g": {
     "message": "第 {number} 张图片，{width} × {height}",
     "source": "be3a4bc9"
@@ -15845,7 +15849,7 @@
     "source": "953eba87"
   },
   "qs3mdtqi": {
-    "message": "不包含在你的 Galley AI 积分中",
+    "message": "费用不能从你的 Galley AI 积分中扣除",
     "source": "ed944ecb"
   },
   "qs3vgfhh": {

@@ -29,7 +29,7 @@ import { tidyName } from "../install/names";
 import type { SecretName, SiteConnections, SiteSecretConnection } from "../types";
 import { isSiteId } from "../site/scope";
 import { rememberSecret } from "./errors";
-import { isDeploymentKey } from "./credits";
+import { hidesKeyHint } from "./credits";
 import { createFileSecretStore, envSecret, secretHint, type SecretStore } from "./secrets";
 import { say } from "../messages/said";
 
@@ -147,7 +147,7 @@ export async function describeConnections(
       const inUse = own ? "site" : fromEnv ? "env" : stored ? "shared" : null;
       const value = own ?? shared;
       // The deployment's key never shows, not even its last four characters.
-      const hintOf = (text: string) => (fromEnv && text === fromEnv && isDeploymentKey(name, deps.env) ? {} : { hint: secretHint(name, text) });
+      const hintOf = (text: string) => (fromEnv && text === fromEnv && hidesKeyHint(name, deps.env) ? {} : { hint: secretHint(name, text) });
 
       return {
         name,

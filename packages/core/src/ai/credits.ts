@@ -23,6 +23,18 @@ export function isDeploymentKey(name: SecretName, env: NodeJS.ProcessEnv = proce
   return MANAGED_AI_SECRETS.has(name) && readManagedAiConfig(env).managed;
 }
 
+/** Managed live search data (GALLEY_SEARCH_DATA_MANAGED): the deployment supplies the search data key as a bearer token. */
+export function isSearchDataManaged(env: NodeJS.ProcessEnv = process.env): boolean {
+  const value = env.GALLEY_SEARCH_DATA_MANAGED?.trim().toLowerCase();
+
+  return value === "1" || value === "true";
+}
+
+/** Whether key `name`'s last four characters stay on the server: it is one the deployment supplies. */
+export function hidesKeyHint(name: SecretName, env: NodeJS.ProcessEnv = process.env): boolean {
+  return isDeploymentKey(name, env) || (name === "search_data" && isSearchDataManaged(env));
+}
+
 // i18n: Said when someone tries to change or remove the key of an AI service that comes with their Galley AI credits (Settings, a site's settings, or a plugin's settings). Glossary: Galley AI credits ("Galley" stays English).
 export const DEPLOYMENT_KEY_REFUSED = message({ id: "hfy9hm1p", defaultMessage: "This key comes with your Galley AI credits, so it can't be changed here." });
 

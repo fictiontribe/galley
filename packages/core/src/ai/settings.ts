@@ -15,7 +15,7 @@ import type { AssistantProviderInfo, Effort, SecretName, SecretStatus, Settings,
 import { rememberSecret } from "./errors";
 import { builtinImageHandles } from "../plugins/defaults";
 import { keyCode, keyConfigured, providerInfo, type ImageProviderSource } from "./images/providers";
-import { DEPLOYMENT_KEY_REFUSED, isDeploymentKey, readManagedAiConfig } from "./credits";
+import { DEPLOYMENT_KEY_REFUSED, hidesKeyHint, isDeploymentKey, readManagedAiConfig } from "./credits";
 import { DEFAULT_MODEL, MODELS, isKnownModel } from "./models";
 import { BUILTIN_ASSISTANT_LABEL, BUILTIN_ASSISTANT_PROVIDER, managedKeyConfigured, type AssistantProviderHandle, type AssistantProviderSource } from "./providers";
 import { createFileSecretStore, envSecret, normalizeSecret, SECRET_ENV, statusFor, type SecretStore } from "./secrets";
@@ -170,7 +170,7 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
     const status = statusFor(name, value, source);
 
     // The deployment's key never shows, not even its last four characters.
-    if (isDeploymentKey(name, env)) delete status.hint;
+    if (hidesKeyHint(name, env)) delete status.hint;
     return status;
   }
 
