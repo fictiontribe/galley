@@ -8,7 +8,7 @@ import { createScheduleService, createScheduleStore, heldIn } from "../../src/sc
 import { createEventBus } from "../../src/site";
 import { openSiteService } from "../../src/site/service";
 import { publishEntry, readEntryVersion } from "../../src/workflow/publish-entry";
-import { parseEntryKey, type EntryKey } from "../../src/workflow/types";
+import { parseEntryKey, type EntryKey, type VersionId } from "../../src/workflow/types";
 
 const starter = fileURLToPath(new URL("../../../../starters/astro-starter", import.meta.url));
 const dirs: string[] = [];
@@ -273,6 +273,76 @@ describe("scheduling a post with the new posts it links to", () => {
       ).rejects.toMatchObject({ code: "invalid", message: "Only posts this one links to that aren't live yet can go live with it." });
     }
     expect(await schedules.list(site)).toEqual([]);
+  });
+});
+
+describe("refusing posts sent along with a post, for what is true of each", () => {
+  const ANA = "src/content/authors/ana-ruiz.md";
+  const TOMAS = "src/content/authors/tomas-reyes.md";
+  const PHOTO = "public/images/team/ana-ruiz.png";
+  const byAna = (body: string) => post(body).replace("author: tomas-reyes", "author: ana-ruiz");
+  const ana = (bio: string) => `---\nname: Ana Ruiz\nrole: Architect\nphoto: /images/team/ana-ruiz.png\nbio: ${bio}\n---\n`;
+
+  it("refuses a live post with nothing waiting as one this post doesn't link to", async () => {
+    const { home, site, git, write } = await makeSite();
+
+    write(ROOF, byAna("With Ana."));
+    write(IMAGE, Buffer.from("a png, more or less"));
+    write(ANA, ana("Ana writes about barns."));
+    write(PHOTO, Buffer.from("another png"));
+    const schedules = createScheduleService({ home, now: () => new Date(DAY) });
+    const version = (await readEntryVersion(site, key(ROOF))).id;
+    const together = [{ entry: key(ANA), expect: (await readEntryVersion(site, key(ANA))).id }, { entry: key(TOMAS), expect: "0".repeat(64) as VersionId }];
+    const head = git("rev-parse", "HEAD");
+    const refusal = { code: "invalid", message: "Only posts this one links to that aren't live yet can go live with it." };
+
+    await expect(publishEntry(site, { entry: key(ROOF), expect: version, together })).rejects.toMatchObject(refusal);
+    await expect(schedules.createEntry(site, { entry: ROOF, expect: version, together, scheduledAt: LATER })).rejects.toMatchObject(refusal);
+    expect(git("rev-parse", "HEAD")).toBe(head);
+  });
+
+  it("names the post sent along when it changed after it was read", async () => {
+    const { home, site, git, write } = await makeSite();
+
+    write(ROOF, byAna("With Ana."));
+    write(IMAGE, Buffer.from("a png, more or less"));
+    write(ANA, ana("Ana writes about barns."));
+    write(PHOTO, Buffer.from("another png"));
+    const schedules = createScheduleService({ home, now: () => new Date(DAY) });
+    const version = (await readEntryVersion(site, key(ROOF))).id;
+    const together = [{ entry: key(ANA), expect: (await readEntryVersion(site, key(ANA))).id }];
+    const head = git("rev-parse", "HEAD");
+    const refusal = { code: "conflict", message: "“Ana Ruiz”, which goes live with this post, changed while you were looking at it. Look at the post again, then publish." };
+
+    write(ANA, ana("Ana writes about barns and kilns."));
+    await expect(publishEntry(site, { entry: key(ROOF), expect: version, together })).rejects.toMatchObject(refusal);
+    await expect(schedules.createEntry(site, { entry: ROOF, expect: version, together, scheduledAt: LATER })).rejects.toMatchObject(refusal);
+    expect(git("rev-parse", "HEAD")).toBe(head);
+  });
+
+  it("names the post sent along when a new image it uses is in a scheduled release", async () => {
+    const { home, site, git, write } = await makeSite();
+
+    write(ROOF, byAna("With Ana."));
+    write(IMAGE, Buffer.from("a png, more or less"));
+    write(ANA, ana("Ana writes about barns."));
+    write(PHOTO, Buffer.from("another png"));
+    const schedules = createScheduleService({ home, now: () => new Date(DAY) });
+
+    await schedules.create(site, { paths: [PHOTO], scheduledAt: LATER, timezone: "Europe/London" });
+    const version = (await readEntryVersion(site, key(ROOF))).id;
+    const together = [{ entry: key(ANA), expect: (await readEntryVersion(site, key(ANA))).id }];
+    const head = git("rev-parse", "HEAD");
+
+    await expect(publishEntry(site, { entry: key(ROOF), expect: version, together })).rejects.toMatchObject({
+      code: "conflict",
+      message: expect.stringMatching(/^“Ana Ruiz” uses ana-ruiz\.png, which is scheduled to go live .+, so nothing was published\. Use Publish now on the scheduled release, or unschedule it first\.$/),
+    });
+    await expect(schedules.createEntry(site, { entry: ROOF, expect: version, together, scheduledAt: LATER })).rejects.toMatchObject({
+      code: "conflict",
+      message: expect.stringMatching(/^“Ana Ruiz” uses ana-ruiz\.png, which is already in a release scheduled for .+\. Unschedule that release first, or publish it now\.$/),
+    });
+    expect(git("rev-parse", "HEAD")).toBe(head);
   });
 });
 

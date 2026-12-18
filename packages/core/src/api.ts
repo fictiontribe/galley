@@ -657,7 +657,8 @@ export interface ApiRoutes {
    * The version of one post waiting in Proof: its own file and the new media its text uses, and their id. Send the id
    * back as `expect` to publish or schedule exactly what was read. Refused (409) when nothing in the post waits, or a
    * scheduled release holds it. When it links to posts that aren't live, `together` lists those that can go live with
-   * it, each with its own version, or `blocked` names the first that can't and the sentence its link gets.
+   * it, each with its own version, or `blocked` names the first that can't and the sentence its link gets. `refused`
+   * is set when the post itself can't go live as it is: the sentence its publish would get.
    */
   "GET /api/sites/:siteId/entries/version": {
     query: { entry: string };
@@ -668,6 +669,7 @@ export interface ApiRoutes {
       files: string[];
       together: Array<{ entry: string; version: string; title: string; files: string[] }>;
       blocked?: { entry: string; title: string; sentence: string };
+      refused?: string;
     };
   };
   /**

@@ -82,7 +82,8 @@ describe("publishing a page that uses one of the site kit's forms", () => {
     write(root, PRICING, readFileSync(join(root, PRICING), "utf8").replace("form: contact", "form: quote"));
     const version = await readEntryVersion(site, key(PRICING));
 
-    expect((await groupOf(site, version)).together).toEqual([]);
+    // Said when the version is read, so the dialog shows it before Publish is pressed.
+    expect(await groupOf(site, version)).toEqual({ together: [], refused: "This post uses the form “Get a quote”, which isn't published yet. Publish it from Proof first." });
     await expect(publishEntry(site, { entry: key(PRICING), expect: version.id })).rejects.toMatchObject({
       message: "This post uses the form “Get a quote”, which isn't published yet. Publish it from Proof first.",
     });

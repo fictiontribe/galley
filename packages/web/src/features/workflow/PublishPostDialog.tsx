@@ -45,7 +45,7 @@ export function whenText(intl: IntlShape, iso: string, timeZone: string): string
 }
 
 /** What reading the post's version says goes with it: the posts it links to that aren't live, or the one that can't go. */
-type Group = Pick<RouteResponse<"GET /api/sites/:siteId/entries/version">, "together" | "blocked">;
+type Group = Pick<RouteResponse<"GET /api/sites/:siteId/entries/version">, "together" | "blocked" | "refused">;
 
 /**
  * What the post's Publish or Schedule… puts live, in one sentence each: where
@@ -143,7 +143,7 @@ export function PublishPostDialog({ siteId, path, url, mode, open, onClose }: Pu
       (read) => {
         setVersion(read.version);
         setFiles(read.files);
-        setGroup({ together: read.together, ...(read.blocked ? { blocked: read.blocked } : {}) });
+        setGroup({ together: read.together, ...(read.blocked ? { blocked: read.blocked } : {}), ...(read.refused ? { refused: read.refused } : {}) });
         return api("POST /api/sites/:siteId/publish/message", { params: { siteId }, body: { paths: [...read.files, ...read.together.flatMap((item) => item.files)] }, signal: controller.signal }).then(
           (suggested) => setMessage((current) => current || suggested.message),
           () => undefined,
@@ -291,7 +291,9 @@ export function PublishPostDialog({ siteId, path, url, mode, open, onClose }: Pu
         : /* i18n: Button that schedules one post. {when} is its day and time, such as Fri 18 Dec, 09:00. */ intl.formatMessage({ id: "sihb59uz", defaultMessage: "Schedule for {when}" }, { when });
 
   const scheduling = mode === "schedule";
-  const ready = held ? !scheduling || !past : version !== null && !group?.blocked && (!scheduling || !past);
+  const ready = held ? !scheduling || !past : version !== null && !group?.blocked && !group?.refused && (!scheduling || !past);
+  // What its Publish would be refused for, said before it is pressed.
+  const shownProblem = problem ?? group?.refused ?? null;
   // Before the version is read, what Proof lists; after, what the version holds, with the posts that go with it.
   const media = version ? [...new Set([...files.slice(1), ...together.flatMap((item) => item.files.slice(1))])] : (post?.uses.map((file) => file.path) ?? []);
   const titles = intl.formatList(
@@ -385,9 +387,9 @@ export function PublishPostDialog({ siteId, path, url, mode, open, onClose }: Pu
             </Link>
           </p>
         ) : null}
-        {problem ? (
+        {shownProblem ? (
           <p className="publish-post__problem" role="alert">
-            {problem}
+            {shownProblem}
           </p>
         ) : null}
       </div>

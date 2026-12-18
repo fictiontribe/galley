@@ -2441,6 +2441,13 @@
       "src/content/edit/expected.ts"
     ]
   },
+  "col70uaw": {
+    "message": "“{title}” uses {file}, which is scheduled to go live {time}, so nothing was published. Use Publish now on the scheduled release, or unschedule it first.",
+    "description": "Publishing posts together was refused because a post that goes with the open one uses a file in a scheduled release. {title} is that post's title; {file} the file's name, such as roof.png; {time} when that release goes live (a weekday, date and time with its zone). Publish now and Unschedule are buttons on a scheduled release.",
+    "files": [
+      "src/workflow/publish-entry.ts"
+    ]
+  },
   "cooajl0n": {
     "message": "Bucket names are 3 to 63 lowercase letters, digits, dots and dashes.",
     "files": [
@@ -4837,6 +4844,13 @@
       "src/media-storage/info.ts"
     ]
   },
+  "ffw37b68": {
+    "message": "“{title}” uses {file}, which is scheduled to be deleted {time}. Take it out of that post, or unschedule that deletion first.",
+    "description": "Publishing or scheduling posts together was refused because a post that goes with the open one uses a file a scheduled release deletes. {title} is that post's title; {file} the file's name, such as roof.png; {time} when that release goes live (a weekday, date and time with its zone).",
+    "files": [
+      "src/workflow/publish-entry.ts"
+    ]
+  },
   "fg2a2qqt": {
     "message": "Posts are scheduled from their own page.",
     "description": "Scheduling from Proof was refused because one of the files named is a post. Posts are scheduled from their own page.",
@@ -6925,6 +6939,13 @@
     "files": [
       "../server/src/fs-list.ts",
       "../server/src/routes.ts"
+    ]
+  },
+  "hyrxgdbj": {
+    "message": "“{title}”, which goes live with this post, changed while you were looking at it. Look at the post again, then publish.",
+    "description": "Publishing or scheduling posts together was refused because a post that goes with the open one changed after the person opened the dialog. {title} is that post's title.",
+    "files": [
+      "src/workflow/publish-entry.ts"
     ]
   },
   "i0p2qem2": {
@@ -21253,6 +21274,13 @@
     "description": "Redirects, Add many: the title of a group of Apache RewriteRule lines with R and no status number. {count} is how many lines.",
     "files": [
       "src/redirects/words.ts"
+    ]
+  },
+  "zmq6evg5": {
+    "message": "“{title}” uses {file}, which is already in a release scheduled for {time}. Unschedule that release first, or publish it now.",
+    "description": "Scheduling posts together was refused because a post that goes with the open one uses a file another scheduled release already has. {title} is that post's title; {file} the file's name, such as roof.png; {time} when that release goes live (a weekday, date and time with its zone). Unschedule is a button on a scheduled release.",
+    "files": [
+      "src/workflow/publish-entry.ts"
     ]
   },
   "zn8fchx0": {

@@ -58,6 +58,8 @@ export interface PostGroup {
   together: Array<{ entry: EntryKey; version: VersionId; title: string; files: string[] }>;
   /** Set when one of them can't go live with it: that post, and the sentence its link gets. Then none goes with it. */
   blocked?: { entry: EntryKey; title: string; sentence: string };
+  /** Set when the post itself can't go live as it is: the sentence its Publish would get, to show before it is pressed. */
+  refused?: string;
 }
 
 export interface PublishEntryDeps {
@@ -183,6 +185,34 @@ function draftStuck(field: string): GalleyError {
 }
 
 /** Refused: only the posts a post links to that aren't live can go live with it. Any other publishes on its own. */
+/**
+ * Why a post sent along with this one can't go, naming it: a file it uses is
+ * in a scheduled release. `action` is what was asked, to publish now or to
+ * schedule.
+ */
+export function memberUsesHeld(title: string, held: readonly HeldChange[], action: "publish" | "schedule"): GalleyError {
+  const file = held.find((item) => item.deleted) ?? held[0]!;
+  const name = file.path.slice(file.path.lastIndexOf("/") + 1);
+  const time = releaseTime(file);
+
+  if (file.deleted) {
+    // i18n: Publishing or scheduling posts together was refused because a post that goes with the open one uses a file a scheduled release deletes. {title} is that post's title; {file} the file's name, such as roof.png; {time} when that release goes live (a weekday, date and time with its zone).
+    return new GalleyError("conflict", say({ id: "ffw37b68", defaultMessage: "“{title}” uses {file}, which is scheduled to be deleted {time}. Take it out of that post, or unschedule that deletion first." }, { title, file: name, time }));
+  }
+  if (action === "publish") {
+    // i18n: Publishing posts together was refused because a post that goes with the open one uses a file in a scheduled release. {title} is that post's title; {file} the file's name, such as roof.png; {time} when that release goes live (a weekday, date and time with its zone). Publish now and Unschedule are buttons on a scheduled release.
+    return new GalleyError("conflict", say({ id: "col70uaw", defaultMessage: "“{title}” uses {file}, which is scheduled to go live {time}, so nothing was published. Use Publish now on the scheduled release, or unschedule it first." }, { title, file: name, time }));
+  }
+  // i18n: Scheduling posts together was refused because a post that goes with the open one uses a file another scheduled release already has. {title} is that post's title; {file} the file's name, such as roof.png; {time} when that release goes live (a weekday, date and time with its zone). Unschedule is a button on a scheduled release.
+  return new GalleyError("conflict", say({ id: "zmq6evg5", defaultMessage: "“{title}” uses {file}, which is already in a release scheduled for {time}. Unschedule that release first, or publish it now." }, { title, file: name, time }));
+}
+
+/** Why posts can't go together: one sent along with this one changed after the person read it, named. */
+export function memberChanged(title: string): GalleyError {
+  // i18n: Publishing or scheduling posts together was refused because a post that goes with the open one changed after the person opened the dialog. {title} is that post's title.
+  return new GalleyError("conflict", say({ id: "hyrxgdbj", defaultMessage: "“{title}”, which goes live with this post, changed while you were looking at it. Look at the post again, then publish." }, { title }));
+}
+
 export function onlyLinkedTogether(): GalleyError {
   // i18n: Publishing or scheduling posts together was refused because one of them isn't a post this one links to that isn't live yet.
   return new GalleyError("invalid", say({ id: "0m3h6f2g", defaultMessage: "Only posts this one links to that aren't live yet can go live with it." }));
@@ -652,13 +682,11 @@ export function versionFileOf(file: SealedFile): VersionFile {
  * The posts that can go live with `post` when it links to posts that aren't
  * live: each waiting, held by no release, and able to go live as it is, its
  * links to the others counting as live. When one can't, it is named instead,
- * with the sentence its link gets. None when the post itself can't go live
- * for another reason, which its own Publish says.
+ * with the sentence its link gets. When the post itself can't go live as it
+ * is, none goes, and the sentence its Publish would get is `refused`.
  */
 export async function groupOf(site: SiteService, post: EntryVersion): Promise<PostGroup> {
   const linked = await linkedNotLive(site, post.entry);
-
-  if (linked.length === 0) return { together: [] };
   const group = new Set<string>([post.entry, ...linked.map((link) => link.entry)]);
   const together: PostGroup["together"] = [];
 
@@ -683,7 +711,7 @@ export async function groupOf(site: SiteService, post: EntryVersion): Promise<Po
   try {
     if (own !== undefined) await goingLive(site, own, group);
   } catch (error) {
-    if (error instanceof GalleyError) return { together: [] };
+    if (error instanceof GalleyError) return { together: [], refused: error.message };
     throw error;
   }
   return { together };
@@ -699,13 +727,18 @@ export async function publishEntry(site: SiteService, input: PublishEntryInput, 
   const wanted = [{ entry: input.entry, expect: input.expect }, ...(input.together ?? [])];
 
   if (new Set(wanted.map((item) => item.entry)).size !== wanted.length) throw onlyLinkedTogether();
-  const pendings = await Promise.all(wanted.map((item) => pendingPost(site, item.entry)));
+  const own = await pendingPost(site, input.entry);
 
-  for (const pending of pendings) if (pending.held.length > 0) throw usesHeld(pending.held);
+  // Whether each post sent along may go with it, before anything about that post: a refusal names the real cause.
   if (wanted.length > 1) {
     const linked = new Set<string>((await linkedNotLive(site, input.entry)).map((link) => link.entry));
 
     if (wanted.slice(1).some((item) => !linked.has(item.entry))) throw onlyLinkedTogether();
+  }
+  const pendings = [own, ...(await Promise.all(wanted.slice(1).map((item) => pendingPost(site, item.entry))))];
+
+  for (const [index, pending] of pendings.entries()) {
+    if (pending.held.length > 0) throw index === 0 ? usesHeld(pending.held) : memberUsesHeld(pending.title, pending.held, "publish");
   }
   const versions: EntryVersion[] = [];
 
@@ -713,7 +746,7 @@ export async function publishEntry(site: SiteService, input: PublishEntryInput, 
     const { entry, expect } = wanted[index]!;
     const version = await versionOfPost(site, entry, pending);
 
-    if (version.id !== expect) throw await changedSince(site, expect, version.files);
+    if (version.id !== expect) throw index === 0 ? await changedSince(site, expect, version.files) : memberChanged(pending.title);
     versions.push(version);
   }
   const group = new Set<string>(wanted.map((item) => item.entry));
