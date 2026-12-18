@@ -222,6 +222,29 @@ describe("scheduling one post", () => {
   });
 });
 
+describe("a page and its new form scheduled for the same time", () => {
+  it("puts the form live first, so the page that uses it goes too, whichever was scheduled first", async () => {
+    const { root, home, site, git, write } = await makeSite();
+    const PRICING = "src/content/pages/pricing.md";
+    const QUOTE = "src/content/forms/quote.json";
+    const contact = JSON.parse(readFileSync(join(root, "src/content/forms/contact.json"), "utf8")) as Record<string, unknown>;
+
+    write(QUOTE, `${JSON.stringify({ ...contact, name: "Get a quote" }, null, 2)}\n`);
+    write(PRICING, readFileSync(join(root, PRICING), "utf8").replace("form: contact", "form: quote"));
+    const schedules = createScheduleService({ home, now: () => new Date(DAY) });
+    const page = await schedules.createEntry(site, { entry: PRICING, expect: (await readEntryVersion(site, key(PRICING))).id, scheduledAt: LATER });
+    const form = await schedules.create(site, { paths: [QUOTE], scheduledAt: LATER });
+    const ran = await schedules.runDueForSite(site, new Date("2026-12-02T09:01:00.000Z"));
+
+    expect(ran.map((release) => [release.id, release.state])).toEqual([
+      [form.id, "published"],
+      [page.id, "published"],
+    ]);
+    expect(git("show", "HEAD:src/content/pages/pricing.md")).toContain("form: quote");
+    expect(git("show", "HEAD~1:src/content/forms/quote.json")).toContain("Get a quote");
+  });
+});
+
 describe("scheduling a post with the new posts it links to", () => {
   const ANA = "src/content/authors/ana-ruiz.md";
   const byAna = (body: string, draft = true) => post(body, draft).replace("author: tomas-reyes", "author: ana-ruiz");

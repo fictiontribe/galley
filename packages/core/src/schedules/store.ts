@@ -237,9 +237,13 @@ async function exists(file: string): Promise<boolean> {
 
 const stamp = () => new Date().toISOString().replace(/[:.]/g, "-");
 
-/** Earliest first, ties in the order given. */
+/**
+ * Earliest first. At the same time the site's releases come before posts',
+ * so a form or a file a post uses is live when the post goes. Other ties in
+ * the order given.
+ */
 function ordered(releases: readonly ScheduledRelease[]): ScheduledRelease[] {
-  return [...releases].sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt));
+  return [...releases].sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt) || Number(a.entry !== undefined) - Number(b.entry !== undefined));
 }
 
 /**
