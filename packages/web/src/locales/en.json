@@ -41409,7 +41409,7 @@
     ]
   },
   "yrc0u1xq": {
-    "message": "Only editors publish posts.",
+    "message": "Only editors and owners publish posts.",
     "description": "Where a post's Publish button would be on its screen, for a Contributor (who may not publish). Editors and owners are the roles that publish.",
     "files": [
       "src/app/TopBar.tsx"

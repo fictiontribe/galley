@@ -116,6 +116,6 @@ describe("Discard changes… on a post's own screen", () => {
     await until(() => expect(discardButton()).not.toBeNull());
 
     expect(byText(toolbar(), "button", /^Publish$/)).toBeNull();
-    expect(toolbar().textContent).toContain("Only editors");
+    expect(toolbar().textContent).toContain("Only editors and owners publish posts.");
   });
 });

@@ -23,7 +23,7 @@ To throw away a page or post's work, press **Discard changes…** in its top bar
 
 A deleted page or post still opens on its own screen, from its collection, from site home or from Proof. It shows the page as it is live now, read-only, with its **Publish** and **Discard changes…**: publishing takes it off the site, and discarding brings it back.
 
-If the post changed while the window was open, or another release holds an image it uses, nothing goes live and the window says why. Only editors and owners publish: a contributor sees **Only editors publish posts.** where the buttons would be. [Schedule a publish](/docs/editing/scheduling/) covers **Schedule…**.
+If the post changed while the window was open, or another release holds an image it uses, nothing goes live and the window says why. Only editors and owners publish: a contributor sees **Only editors and owners publish posts.** where the buttons would be. [Schedule a publish](/docs/editing/scheduling/) covers **Schedule…**.
 
 ## Check your changes
 

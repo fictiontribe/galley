@@ -95,7 +95,7 @@ export const NO_PUBLISH_SHORT = message({
    publish). Editors and owners are the roles that publish. */
 export const NO_POST_PUBLISH = message({
   id: "yrc0u1xq",
-  defaultMessage: "Only editors publish posts.",
+  defaultMessage: "Only editors and owners publish posts.",
 });
 
 /**
