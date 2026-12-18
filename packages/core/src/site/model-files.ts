@@ -40,7 +40,7 @@ function configShapes(path: string): boolean {
   return placesCollections(path) || path === "package.json" || LOCKFILES.test(path);
 }
 
-/** A page that moved with its collection's folder: deleted at `from`, added at `to` as it was. */
+/** A page that moved with its collection's folder: deleted at `from`, added at `to`. */
 export interface MovedPage {
   from: string;
   to: string;
@@ -52,7 +52,14 @@ export interface FolderMove {
   to: string;
   /** The collection as it is now. */
   collection: Collection;
+  /** The pages that moved as they were. */
   pages: MovedPage[];
+  /**
+   * The pages edited as they moved: the same name in the new folder, other
+   * text. Each is a post of its own, and the live site loses it if the move
+   * goes live first.
+   */
+  edited: MovedPage[];
   /**
    * The waiting files that can say where the collection is. While one waits,
    * the live site may read the pages where they were, so they go live with
@@ -103,9 +110,10 @@ export function siteReads(site: Pick<SiteService, "readBase" | "readFile">): Mov
  * owns it now moved with its folder when a page added at the same place
  * inside an entries collection's folder is what it was:
  * src/content/journal/nets.md and src/content/notes/nets.md, the same text.
- * A new page that only shares a name isn't one. Read from what waits alone,
- * it is the same after a restart and after another version. The deleted
- * pages' published text is read in one go.
+ * A new page that only shares a name isn't one, unless a page that is shows
+ * the folder moved: then it was edited as it moved. Read from what waits
+ * alone, it is the same after a restart and after another version. The
+ * deleted pages' published text is read in one go.
  */
 export async function movedPages(model: Pick<SiteModel, "collections" | "templates">, changes: Pick<ChangeSet, "files" | "baseCommit">, read: MoveReads): Promise<FolderMove[]> {
   const gone = changes.files.filter((change) => change.status === "deleted" && formatForPath(change.path) !== null && collectionForPath(model, change.path) === null);
@@ -143,6 +151,7 @@ export async function movedPages(model: Pick<SiteModel, "collections" | "templat
   const placing = changes.files.filter((change) => placesCollections(change.path)).map((change) => change.path);
   const folders = new Map<string, FolderMove>();
   const taken = new Set<string>();
+  const paired = new Set<string>();
 
   for (const path of named) {
     const text = was.get(path) ?? null;
@@ -156,11 +165,20 @@ export async function movedPages(model: Pick<SiteModel, "collections" | "templat
     }
     if (!partner) continue;
     const key = `${partner.from}\n${partner.collection.id}`;
-    const folder = folders.get(key) ?? { from: partner.from, to: normalizePath(partner.collection.path), collection: partner.collection, pages: [], placing };
+    const folder = folders.get(key) ?? { from: partner.from, to: normalizePath(partner.collection.path), collection: partner.collection, pages: [], edited: [], placing };
 
     taken.add(partner.path);
+    paired.add(path);
     folder.pages.push({ from: path, to: partner.path });
     folders.set(key, folder);
+  }
+  // Once a page shows the folder moved, another of the same name there with other text was edited as it moved.
+  for (const path of named.filter((gone) => !paired.has(gone))) {
+    const candidate = candidates.get(path)?.find((page) => !taken.has(page.path) && folders.has(`${page.from}\n${page.collection.id}`));
+
+    if (!candidate) continue;
+    taken.add(candidate.path);
+    folders.get(`${candidate.from}\n${candidate.collection.id}`)!.edited.push({ from: path, to: candidate.path });
   }
   return [...folders.values()];
 }

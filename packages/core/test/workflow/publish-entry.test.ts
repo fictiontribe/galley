@@ -549,6 +549,30 @@ describe("a collection whose folder moves", () => {
     await expect(proofPaths(site, [config, ...pages])).rejects.toMatchObject({ message: leftOut("astro.config.ts") });
   });
 
+  it("refuses a move while a page it moves was edited, until that page goes live from its own page", async () => {
+    const root = makeSite();
+    const config = "src/content.config.ts";
+    const EDITED = "src/content/journal/measured-survey.md";
+    const LEFT = "src/content/blog/measured-survey.md";
+    const pairs = ["kitchen-extension-questions.md", "living-through-a-renovation.md", "permitted-development.md"].flatMap((name) => [`src/content/blog/${name}`, `src/content/journal/${name}`]);
+    const edited = (then: string) => `“What a measured survey tells you before anything gets knocked down” was edited as it moved to src/content/journal. Publish it from its own page first, then ${then} the move.`;
+
+    writeFileSync(join(root, config), readFileSync(join(root, config), "utf8").replace('base: "./src/content/blog"', 'base: "./src/content/journal"'));
+    renameSync(join(root, "src/content/blog"), join(root, "src/content/journal"));
+    writeFileSync(join(root, EDITED), `${readFileSync(join(root, EDITED), "utf8")}\nOne more thing about measuring.\n`);
+    const { site } = await openSite(root);
+
+    // The edited page is a post. Its deletion from the old folder waits in Proof with the move.
+    expect(await waiting(site)).toEqual({ posts: [EDITED], site: [config, LEFT, ...pairs].sort() });
+    // Live, the move without the page would take it off the site.
+    for (const named of [undefined, [config, ...pairs], [LEFT]]) {
+      await expect(proofPaths(site, named)).rejects.toMatchObject({ message: edited("publish") });
+    }
+    await expect(proofPaths(site, undefined, "schedule", "2026-12-02T09:00:00.000Z")).rejects.toMatchObject({ message: edited("schedule") });
+    await publishEntry(site, { entry: key(EDITED), expect: (await readEntryVersion(site, key(EDITED))).id });
+    expect((await proofPaths(site)).sort()).toEqual([config, LEFT, ...pairs].sort());
+  });
+
   it("isn't taken from a deleted page and a new post of the same name, so the new post stays a post, even while a settings file waits", async () => {
     const root = makeSite();
     const NEW = "src/content/blog/welcome.md";

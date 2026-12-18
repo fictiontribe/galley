@@ -334,6 +334,7 @@ export interface MessageValues {
   "cfm64skw": {};
   "cfsmdn8y": { name: MessageValue };
   "cftt7i98": { host: MessageValue; wildcards: number; wildcardLimit: number };
+  "cgkmuhbe": { title: MessageValue; to: MessageValue };
   "ch05i9tk": {};
   "ch4zfrhn": {};
   "chvcme8q": { checked: number; count: MessageValue };
@@ -2503,6 +2504,7 @@ export interface MessageValues {
   "tn829ynf": { portalId: MessageValue };
   "tnbaw6i2": {};
   "tnpmnda7": {};
+  "toqbhrvr": { title: MessageValue; to: MessageValue };
   "tp7t0ksx": { time: MessageValue; files: MessageValue };
   "tpqtv48w": {};
   "tq1ac88o": { reason: MessageValue };

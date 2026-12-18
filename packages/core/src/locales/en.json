@@ -2269,6 +2269,13 @@
       "src/redirects/check.ts"
     ]
   },
+  "cgkmuhbe": {
+    "message": "“{title}” was edited as it moved to {to}. Publish it from its own page first, then schedule the move.",
+    "description": "Scheduling from Proof was refused. A collection's folder moved and one of its pages was also edited, so that page waits as a post of its own. Put live first, the move would take the page off the live site. {title} is the page's title, {to} the folder it moved to.",
+    "files": [
+      "src/workflow/proof.ts"
+    ]
+  },
   "ch05i9tk": {
     "message": "Cloudflare had a problem on its side. Try again in a minute.",
     "files": [
@@ -16876,6 +16883,13 @@
     "description": "What the host “Any server with Docker” is, in the list of hosts. Caddy is a program that gets the HTTPS certificates.",
     "files": [
       "src/hosting/own-server.ts"
+    ]
+  },
+  "toqbhrvr": {
+    "message": "“{title}” was edited as it moved to {to}. Publish it from its own page first, then publish the move.",
+    "description": "Publishing from Proof was refused. A collection's folder moved and one of its pages was also edited, so that page waits as a post of its own. Put live first, the move would take the page off the live site. {title} is the page's title, {to} the folder it moved to.",
+    "files": [
+      "src/workflow/proof.ts"
     ]
   },
   "tp7t0ksx": {

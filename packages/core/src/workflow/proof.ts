@@ -47,6 +47,18 @@ function movesTogether(action: ProofAction, move: FolderMove, file: string): Gal
   return new GalleyError("invalid", say({ id: "qirr7tfg", defaultMessage: "The pages in {from} moved to {to} while {file} waits. Schedule them together." }, values));
 }
 
+/** Proof was asked for a folder's move, or a part of it, while a page it moves was edited: that page waits as a post, and the live site would lose it. `title` is the page's, `to` the folder it moved to. */
+function editedInMove(action: ProofAction, title: string, to: string): GalleyError {
+  const values = { title, to };
+
+  if (action === "publish") {
+    // i18n: Publishing from Proof was refused. A collection's folder moved and one of its pages was also edited, so that page waits as a post of its own. Put live first, the move would take the page off the live site. {title} is the page's title, {to} the folder it moved to.
+    return new GalleyError("conflict", say({ id: "toqbhrvr", defaultMessage: "“{title}” was edited as it moved to {to}. Publish it from its own page first, then publish the move." }, values));
+  }
+  // i18n: Scheduling from Proof was refused. A collection's folder moved and one of its pages was also edited, so that page waits as a post of its own. Put live first, the move would take the page off the live site. {title} is the page's title, {to} the folder it moved to.
+  return new GalleyError("conflict", say({ id: "cgkmuhbe", defaultMessage: "“{title}” was edited as it moved to {to}. Publish it from its own page first, then schedule the move." }, values));
+}
+
 function normalizedOrSame(path: string): string {
   try {
     return normalizeRepoPath(path);
@@ -79,7 +91,8 @@ export async function pendingOf(site: SiteService): Promise<PendingResponse> {
  * or with none named every pending file that isn't a post's. Refused when
  * one named is a post's own file, when nothing but posts waits, since
  * naming no paths would take everything, when the paths split a folder's
- * move from a waiting file that can say where collections are, and for a
+ * move from a waiting file that can say where collections are, when they
+ * take part of a move one of whose pages was edited as it moved, and for a
  * form's deletion while a page live on the site uses the form. A schedule's
  * time is `at`.
  */
@@ -102,6 +115,12 @@ export async function proofPaths(site: SiteService, paths?: readonly string[], a
 
     if (moving.some((path) => named.has(path)) && !moving.every((path) => named.has(path))) {
       throw movesTogether(action, move, move.placing.find((path) => !named.has(path)) ?? move.placing[0]!);
+    }
+    // A page edited as it moved isn't live at its new place yet. The move, or its deletion from the old one, would take it off the site.
+    if (move.edited.length > 0 && [...move.placing, ...move.edited.map((page) => page.from)].some((path) => named.has(path))) {
+      const page = move.edited.find((edited) => named.has(edited.from)) ?? move.edited[0]!;
+
+      throw editedInMove(action, changes.files.find((change) => change.path === page.to)?.title ?? page.to, move.to);
     }
   }
   for (const change of changes.files) {
