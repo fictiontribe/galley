@@ -1,4 +1,4 @@
-// Vendored from @galleycms/astro 0.5.5 by scripts/vendor.mjs. Don't edit: run the script again to update.
+// Vendored from @galleycms/astro 0.5.6 by scripts/vendor.mjs. Don't edit: run the script again to update.
 // @ts-check
 // A form's number on its page: the second <Form id="contact"> gets ids that
 // end in -2, so ids stay unique. Astro renders sibling components in
