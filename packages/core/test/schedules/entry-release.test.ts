@@ -279,6 +279,17 @@ describe("a form's deletion and the page releases that stop using it", () => {
     await expect(proofPaths(site, [CONTACT], "schedule", LATER)).rejects.toThrow(/^It can't be deleted yet: “Contact”, “Pricing” link to it on the live site until .+, when a scheduled release takes the link away\. Schedule this deletion for then or later\.$/);
     expect(await proofPaths(site, [CONTACT], "schedule", NOON)).toEqual([CONTACT]);
   });
+
+  it("puts the deletion live after the page release at the same time that stops using the form, whichever was scheduled first", async () => {
+    const { site, git, schedules, pricing, contact } = await scheduledAway();
+    const deletion = await schedules.create(site, { paths: await proofPaths(site, [CONTACT], "schedule", NOON), scheduledAt: NOON });
+    const ran = await schedules.runDueForSite(site, new Date("2026-12-02T12:01:00.000Z"));
+
+    expect(ran.map((release) => release.id)).toEqual([pricing.id, contact.id, deletion.id]);
+    expect(ran.map((release) => release.state)).toEqual(["published", "published", "published"]);
+    expect(git("show", "--name-status", "--format=", "HEAD")).toBe(`D\t${CONTACT}`);
+    expect(git("show", `HEAD~1:${CONTACT_PAGE}`)).toContain("form: quote");
+  });
 });
 
 describe("scheduling a post with the new posts it links to", () => {

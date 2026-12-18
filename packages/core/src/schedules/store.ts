@@ -238,12 +238,16 @@ async function exists(file: string): Promise<boolean> {
 const stamp = () => new Date().toISOString().replace(/[:.]/g, "-");
 
 /**
- * Earliest first. At the same time the site's releases come before posts',
- * so a form or a file a post uses is live when the post goes. Other ties in
- * the order given.
+ * Earliest first. At the same time, additions go before the releases that
+ * need them and deletions after the releases that stop using what they
+ * delete: the site's releases that delete nothing first, so a form or a file
+ * a post uses is live when the post goes, then posts', then every release
+ * that deletes a file. Other ties in the order given.
  */
 function ordered(releases: readonly ScheduledRelease[]): ScheduledRelease[] {
-  return [...releases].sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt) || Number(a.entry !== undefined) - Number(b.entry !== undefined));
+  const turn = (release: ScheduledRelease) => (release.files.some((file) => file.status === "deleted") ? 2 : release.entry === undefined ? 0 : 1);
+
+  return [...releases].sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt) || turn(a) - turn(b));
 }
 
 /**
