@@ -1,18 +1,22 @@
 /**
  * Pull-based release update checker for hosted installs.
  *
- * Periodically fetches a static release feed (or GitHub Releases latest
- * endpoint) with zero telemetry, caches the parsed manifest using ETag /
- * If-None-Match, and exposes a rate-limited manual check. Image references
+ * Nothing phones home (GOVERNANCE.md): by default the feed is read only when
+ * an owner presses Check now. An operator who sets GALLEY_UPDATE_CHECK=1 has
+ * it read every six hours as well, and GALLEY_UPDATE_CHECK=0 turns it off.
+ * It fetches a static release feed (or GitHub Releases latest endpoint) with
+ * zero telemetry, caches the parsed manifest using ETag / If-None-Match, and
+ * rate-limits the manual check. Image references
  * are always constructed from `IMAGE_REPOSITORY` and a validated semver —
  * never read from the feed.
  */
 import { z } from "zod";
-import { IMAGE_REPOSITORY, SITE_URL, VERSION } from "../brand";
+import { IMAGE_REPOSITORY, VERSION } from "../brand";
 import { IMAGE_REFERENCE } from "../hosting/recipe";
 import { INSTALL_SCHEMA_VERSION, type InstallUpdateInfo } from "./types";
 
-export const DEFAULT_UPDATE_FEED_URL = `${SITE_URL}/releases.json`;
+/** The website's own feed (apps/site/src/pages/releases.json.ts). Not SITE_URL: that still names the old host, which redirects, and the check follows no redirect. */
+export const DEFAULT_UPDATE_FEED_URL = "https://galleycms.com/releases.json";
 export const UPDATE_POLL_INTERVAL_MS = 6 * 60 * 60 * 1000;
 export const UPDATE_POLL_JITTER = 0.15;
 export const UPDATE_MANUAL_COOLDOWN_MS = 60_000;
@@ -24,6 +28,7 @@ const DEFAULT_INITIAL_DELAY_MS = 5_000;
 const SEMVER_PATTERN = /^(\d+)\.(\d+)\.(\d+)$/;
 const PRERELEASE_PATTERN = /^\d+\.\d+\.\d+-.+$/;
 const DISABLED_PATTERN = /^(0|false|no|off)$/i;
+const AUTOMATIC_PATTERN = /^(1|true|yes|on)$/i;
 const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]", "::1"]);
 
 export interface Semver {
@@ -121,10 +126,22 @@ export function releaseImageRef(version: string): string {
   return ref;
 }
 
-export function isUpdateCheckDisabled(env: NodeJS.ProcessEnv = process.env): boolean {
+/**
+ * GALLEY_UPDATE_CHECK: "manual" (unset, the default) reads the feed only when an owner presses Check now, "automatic" (`1`)
+ * every six hours as well, "off" (`0`) never, and hides the update status.
+ */
+export type UpdateCheckMode = "off" | "manual" | "automatic";
+
+export function updateCheckMode(env: NodeJS.ProcessEnv = process.env): UpdateCheckMode {
   const value = env.GALLEY_UPDATE_CHECK?.trim();
 
-  return value !== undefined && DISABLED_PATTERN.test(value);
+  if (value && DISABLED_PATTERN.test(value)) return "off";
+  if (value && AUTOMATIC_PATTERN.test(value)) return "automatic";
+  return "manual";
+}
+
+export function isUpdateCheckDisabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  return updateCheckMode(env) === "off";
 }
 
 export function isCustomImagePinned(env: NodeJS.ProcessEnv = process.env): boolean {
@@ -318,8 +335,9 @@ export function createUpdateChecker(options: UpdateCheckerOptions = {}): UpdateC
   const timeoutMs = options.timeoutMs ?? UPDATE_FETCH_TIMEOUT_MS;
   const maxBytes = options.maxBytes ?? UPDATE_MAX_BYTES;
   const pinned = isCustomImagePinned(env);
+  const mode = updateCheckMode(env);
 
-  if (isUpdateCheckDisabled(env)) {
+  if (mode === "off") {
     const disabledSnapshot = (): InstallUpdateInfo => ({
       enabled: false,
       current: currentVersion,
@@ -512,7 +530,7 @@ export function createUpdateChecker(options: UpdateCheckerOptions = {}): UpdateC
 
     inFlight = promise.finally(() => {
       inFlight = null;
-      if (!disposed) schedulePoll(nextPollDelayMs());
+      if (!disposed && mode === "automatic") schedulePoll(nextPollDelayMs());
     });
     return inFlight;
   }
@@ -535,7 +553,8 @@ export function createUpdateChecker(options: UpdateCheckerOptions = {}): UpdateC
     timer.unref?.();
   }
 
-  schedulePoll(initialDelayMs);
+  // Only an operator who asked for it (GALLEY_UPDATE_CHECK=1) has the server look on its own.
+  if (mode === "automatic") schedulePoll(initialDelayMs);
 
   return {
     snapshot,

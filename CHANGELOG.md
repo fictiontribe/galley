@@ -48,6 +48,14 @@ entry says how.
   loop tells `<Variants>` which section types draw a form, so a section with a
   form left to its default keeps the forms script outside its versions. The
   "Personalized sections" guide writes the attribute the same way.
+- **A hosted install can tell its owners about a newer release.** People and
+  server shows the version it runs and a **Check now** button. Pressing it
+  reads `https://galleycms.com/releases.json` (or `GALLEY_UPDATE_FEED_URL`)
+  and, when a newer release is out, links its notes and says how to upgrade,
+  with a warning to download a backup first when the release changes the data
+  folder. Nothing is looked up on its own unless the operator sets
+  `GALLEY_UPDATE_CHECK=1`, which adds a check every six hours; `0` hides it.
+  The request carries no install identifier, site address or version.
 
 ### Changed
 
