@@ -426,6 +426,17 @@ async function linksIn(site: SiteService, model: SiteModel, collection: Collecti
   return links;
 }
 
+/** The entries the entry at `path` links to, read as `text`: each one's file and title. */
+export async function linkedEntries(site: SiteService, path: string, text: string): Promise<Array<{ path: string; title: string }>> {
+  const model = await site.model();
+  const collection = collectionForPath(model, path);
+
+  if (!collection || collection.kind !== "entries") return [];
+  const data = parseDocument(text, formatForPath(path) ?? collection.format).data;
+
+  return (await linksIn(site, model, collection, data, new Map())).flatMap((link) => (link.found ? [link.found] : []));
+}
+
 /** Refused while a reference field links to an entry that isn't live. One of `together`, the posts going live in the same version, counts as live. */
 async function refuseUnpublishedLinks(site: SiteService, model: SiteModel, collection: Collection, data: { [key: string]: JsonValue }, together: ReadonlySet<string>): Promise<void> {
   for (const { target, slug, found } of await linksIn(site, model, collection, data, new Map())) {

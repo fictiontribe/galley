@@ -280,6 +280,44 @@ describe("a form's deletion and the page releases that stop using it", () => {
     expect(await proofPaths(site, [CONTACT], "schedule", NOON)).toEqual([CONTACT]);
   });
 
+  /** A new quote form in the working copy, the contact form deleted, and a way to schedule a page's switch to the quote form. */
+  async function swapping() {
+    const made = await makeSite();
+    const { root, home, site, write } = made;
+    const schedules = createScheduleService({ home, now: () => new Date(DAY) });
+    const switchAt = async (path: string, scheduledAt: string) => {
+      write(path, readFileSync(join(root, path), "utf8").replace("form: contact", "form: quote"));
+      return schedules.createEntry(site, { entry: path, expect: (await readEntryVersion(site, key(path))).id, scheduledAt });
+    };
+
+    write(QUOTE, readFileSync(join(root, CONTACT), "utf8").replace(/"name": "[^"]*"/, '"name": "Get a quote"'));
+    rmSync(join(root, CONTACT));
+    return { ...made, schedules, switchAt };
+  }
+
+  it("refuses a release that adds a form and deletes another when a page's release at the same time needs the new form", async () => {
+    const { site, schedules, switchAt } = await swapping();
+
+    await switchAt(PRICING, LATER);
+    // It would go after the page's release, which would then go live without its form.
+    await expect(schedules.create(site, { paths: [CONTACT, QUOTE], scheduledAt: LATER })).rejects.toMatchObject({
+      message: "“Pricing” goes live at the same time and needs “Get a quote”, which this release puts live. This release also deletes a file, so it would go after that page. Schedule the deletion on its own.",
+    });
+    // Apart, the new form goes before the page.
+    expect((await schedules.create(site, { paths: [QUOTE], scheduledAt: LATER })).files.map((file) => file.path)).toEqual([QUOTE]);
+  });
+
+  it("refuses a page's release that needs a form from a release at the same time that also deletes a file", async () => {
+    const { site, schedules, switchAt } = await swapping();
+
+    await schedules.create(site, { paths: [CONTACT, QUOTE], scheduledAt: LATER });
+    await expect(switchAt(PRICING, LATER)).rejects.toMatchObject({
+      message: "This post needs “Get a quote”, which a release at the same time puts live. That release also deletes a file, so it would go after this post. Schedule the deletion on its own, or this post later.",
+    });
+    // Later, it goes after the form.
+    expect((await switchAt(PRICING, NOON)).entry).toMatchObject({ path: PRICING });
+  });
+
   it("puts the deletion live after the page release at the same time that stops using the form, whichever was scheduled first", async () => {
     const { site, git, schedules, pricing, contact } = await scheduledAway();
     const deletion = await schedules.create(site, { paths: await proofPaths(site, [CONTACT], "schedule", NOON), scheduledAt: NOON });

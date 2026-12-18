@@ -62,6 +62,13 @@
       "src/workflow/publish-entry.ts"
     ]
   },
+  "9tg5g59g": {
+    "message": "This post needs “{name}”, which a release at the same time puts live. That release also deletes a file, so it would go after this post. Schedule the deletion on its own, or this post later.",
+    "description": "Scheduling one post was refused. It uses something a release set for the same time puts live, but that release also deletes a file, and a release that deletes a file goes after the others at its time. {name} is the title of what the post uses, such as a form.",
+    "files": [
+      "src/schedules/runner.ts"
+    ]
+  },
   "a00f6dgy": {
     "message": "Shown as",
     "description": "Proof names where a problem is in a form file with the form builder's words, joined by ›: a choice's text, the one visitors see. Short.",
@@ -12899,6 +12906,13 @@
     "description": "Step 5 of making Cloudflare's access key by hand. “Add more” and Account › Account Settings › Read are Cloudflare's own names: keep them as Cloudflare shows them.",
     "files": [
       "src/deploy/info.ts"
+    ]
+  },
+  "oumfbzbg": {
+    "message": "“{post}” goes live at the same time and needs “{name}”, which this release puts live. This release also deletes a file, so it would go after that page. Schedule the deletion on its own.",
+    "description": "Scheduling a release was refused. A page's or post's release set for the same time uses a file this release puts live, but this release also deletes a file, and a release that deletes a file goes after the others at its time. {post} is that page's title, {name} the title of what it uses, such as a form.",
+    "files": [
+      "src/schedules/runner.ts"
     ]
   },
   "oux6bbjq": {

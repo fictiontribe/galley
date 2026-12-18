@@ -11,6 +11,7 @@ export interface MessageValues {
   "8nbh8yjw": {};
   "8xsa1tz2": { field: MessageValue };
   "9dtcyb5f": {};
+  "9tg5g59g": { name: MessageValue };
   "a00f6dgy": {};
   "a0i28qo7": {};
   "a0o2uslc": {};
@@ -1913,6 +1914,7 @@ export interface MessageValues {
   "ou2wegcz": {};
   "ou6py12v": {};
   "ouh5shsp": {};
+  "oumfbzbg": { post: MessageValue; name: MessageValue };
   "oux6bbjq": {};
   "ov3yjg2y": {};
   "ov5v3d27": {};
