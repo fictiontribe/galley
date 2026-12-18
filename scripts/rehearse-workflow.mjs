@@ -77,6 +77,17 @@ async function listedRelease(page, api, id) {
   return found;
 }
 
+/**
+ * Waits for a post's Publish or Schedule window to fill in its note for
+ * version history, as a person reads the window. The window calls off that
+ * request when it closes, which counts as a failed request here.
+ */
+async function noteFilled(dialog) {
+  const note = dialog.getByLabel("Note for version history", { exact: true });
+
+  await waitFor(async () => (await note.inputValue()) !== "", 10_000, "the window's note").catch(() => undefined);
+}
+
 /** The row of the scheduled release with this note, on Proof. A post's release is named by its title, with the note under it. */
 function scheduledItem(page, message) {
   return page.locator(".scheduled-item").filter({ hasText: message });
@@ -454,6 +465,7 @@ const STEPS = [
       check(said.includes(scope) && said.includes(rest), `the post's Publish window says "${said.slice(0, 400)}", expected "${scope}" and "${rest}"`);
       const confirm = dialog.getByRole("button", { name: "Publish", exact: true });
       await waitFor(async () => await confirm.isEnabled(), 15_000, "the window's Publish");
+      await noteFilled(dialog);
       await confirm.click();
       await dialog.waitFor({ state: "detached", timeout: 15_000 });
       const log = await repo.log();
@@ -514,6 +526,7 @@ const STEPS = [
       });
       const passed = times.filter((time) => time.value < now);
       check(passed.length > 0 && passed.every((time) => time.disabled), `today's times before ${now}: ${passed.filter((time) => !time.disabled).map((time) => time.value).join(", ") || "none"} can still be chosen, of ${passed.length}`);
+      await noteFilled(dialog);
       await ben.keyboard.press("Escape");
       await dialog.waitFor({ state: "detached", timeout: 10_000 });
       return `${newOnes[0].hash.slice(0, 7)} holds only the post and its image, Ana's post still waits, Proof counts ${files} site file${files === 1 ? "" : "s"}, the scheduled edit went live and the later one waits, and ${passed.length} passed times can't be chosen`;
