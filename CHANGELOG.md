@@ -19,6 +19,11 @@ entry says how.
 - The starters keep a single gap between two sections of the same tone when
   up to three templates or scripts sit between them, in any order: the first
   section's other versions, the forms script, or a component's own script.
+- The build leaves a version out of `_galley/variants.json` when its
+  component rendered nothing for it, such as a featured product that names a
+  product the shop doesn't have, and says so in a build note that names the
+  page, the section's key and the audience. A host then shows that audience
+  the section. A hidden version stays in the file.
 
 ## 0.5.5 — 2026-12-18
 
