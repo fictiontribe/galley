@@ -26,6 +26,7 @@ import { say } from "../messages/said";
 import { releaseTime } from "../schedules/dates";
 import { heldInTheWay } from "../schedules/held";
 import type { EntryOfRelease } from "../schedules/types";
+import { movedPages } from "../site/model-files";
 import { releasesOf, type SealedFile } from "../site/releases";
 import type { ChangeSet, Collection, Field, HeldChange, JsonValue, SettingsService, SiteModel, SiteService, SiteVersionResult } from "../types";
 import { versionAuthor } from "../workspace/author";
@@ -279,7 +280,7 @@ export async function readPending(site: SiteService): Promise<{ changes: ChangeS
   const changes = model === before ? read : await site.changes();
 
   // What a deleted file was when live: a post stays a post when its collection's folder moves.
-  return { changes, model, live: site.liveModelFor ? await site.liveModelFor(changes) : model };
+  return { changes, model, live: movedPages(model, changes).live };
 }
 
 /** The post waiting in Proof. Refused when nothing in it waits, or when a release holds it. */
@@ -593,7 +594,7 @@ async function linksToDeletion(site: SiteService, model: SiteModel, changes: Cha
 export async function goingLive(site: SiteService, post: VersionFile, together: ReadonlySet<string> = new Set()): Promise<VersionFile> {
   const [model, changes] = await Promise.all([site.model(), site.changes()]);
   // A deletion is what it was when live: its collection's folder may have moved since.
-  const collection = collectionForPath(model, post.path) ?? ("deleted" in post && site.liveModelFor ? collectionForPath(await site.liveModelFor(changes), post.path) : null);
+  const collection = collectionForPath(model, post.path) ?? ("deleted" in post ? collectionForPath(movedPages(model, changes).live, post.path) : null);
 
   if (!collection || collection.kind !== "entries") throw notWaiting();
   if ("deleted" in post) {

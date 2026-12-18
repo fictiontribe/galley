@@ -2313,14 +2313,6 @@ export interface SiteService {
    * before the app hears of it.
    */
   modelFor(changes: ChangeSet): Promise<SiteModel>;
-  /**
-   * The site model as it is live, at the last commit, for `changes`, a change
-   * set just read: what a deleted file was when it was there. The current
-   * model when nothing waiting can make the two differ. Otherwise the model
-   * last read when nothing could, at the same commit, or the current one
-   * when there is none. Optional for test fakes: the current model stands in.
-   */
-  liveModelFor?(changes: ChangeSet): Promise<SiteModel>;
   /** Re-run detection (after config or structure changes). */
   refresh(): Promise<SiteModel>;
   /**

@@ -52,10 +52,10 @@ export const SITE_CHANGES = [
 /**
  * Members an extension is never handed: closing the site, putting a scheduled
  * release live (the scheduler's), and reading the site again for the files
- * given, or as it was when live (the engine's own, before it splits what
- * waits by post). `model` is the read an extension has.
+ * given (the engine's own, before it splits what waits by post). `model` is
+ * the read an extension has.
  */
-export const SITE_WITHHELD = ["dispose", "publishVersion", "modelFor", "liveModelFor"] as const satisfies ReadonlyArray<keyof SiteService>;
+export const SITE_WITHHELD = ["dispose", "publishVersion", "modelFor"] as const satisfies ReadonlyArray<keyof SiteService>;
 
 /** What an open site carries for the engine's own use, beyond the site service. Never handed either. */
 export const SITE_INTERNAL = ["snapshot", "previewHandle", "liveUrl", "undoOffered", "isClosed", "letGoOfStaleCheckpoints", "withPathLock"] as const;

@@ -4,8 +4,9 @@
  */
 import { PRODUCT } from "../brand";
 import { scanReaches } from "../content/detect/generic";
+import { normalizePath } from "../content/entries/paths";
 import { collectionForPath, formatForPath } from "../content/index";
-import type { FileChange, SiteModel } from "../types";
+import type { ChangeSet, Collection, SiteModel } from "../types";
 
 const CONTENT_CONFIG = /^(?:src\/)?(?:content\.config|content\/config|contentlayer\.config|velite\.config)\.[cm]?[jt]s$/;
 const FRAMEWORK_CONFIG =
@@ -33,15 +34,57 @@ function configShapes(path: string): boolean {
   return path === PRODUCT.configFile || path === "package.json" || CONTENT_CONFIG.test(path) || FRAMEWORK_CONFIG.test(path) || LOCKFILES.test(path);
 }
 
+/** A page that moved with its collection's folder: deleted at `from`, added at `to`. */
+export interface MovedPage {
+  from: string;
+  to: string;
+}
+
 /**
- * Whether a waiting change can make the site read differently from its last
- * commit: a file that shapes the model changed, or a page or data file that
- * was there is gone from where no collection owns it now, as when a
- * collection's folder moves or its last pages are deleted.
+ * The pages that moved with their collection's folder, and the model a
+ * deleted file is read with. A page deleted where no collection owns it now,
+ * with one added at the same place inside an entries collection's folder,
+ * moved with that folder: src/content/journal/nets.md and
+ * src/content/notes/nets.md. In `live` each such collection owns its old
+ * folder too, so the deleted page is still that collection's, as it is on
+ * the live site. Read from what waits alone, it is the same after a restart
+ * and after another version.
  */
-export function readsDifferently(model: SiteModel, change: Pick<FileChange, "path" | "status">): boolean {
-  if (configShapes(change.path)) return true;
-  return change.status === "deleted" && formatForPath(change.path) !== null && collectionForPath(model, change.path) === null;
+export function movedPages(model: SiteModel, changes: Pick<ChangeSet, "files">): { live: SiteModel; moved: MovedPage[] } {
+  const gone = changes.files.filter((change) => change.status === "deleted" && formatForPath(change.path) !== null && collectionForPath(model, change.path) === null);
+
+  if (gone.length === 0) return { live: model, moved: [] };
+  // Each added page by its place inside its collection's folder.
+  const added = new Map<string, { path: string; collection: Collection }>();
+
+  for (const change of changes.files) {
+    const collection = change.status === "added" ? collectionForPath(model, change.path) : null;
+
+    if (collection?.kind !== "entries") continue;
+    const base = normalizePath(collection.path);
+    const inside = base === "" || base === "." ? change.path : change.path.slice(base.length + 1);
+
+    if (!added.has(inside)) added.set(inside, { path: change.path, collection });
+  }
+  const homes = new Map<string, Collection>();
+  const moved: MovedPage[] = [];
+
+  for (const change of gone) {
+    const parts = change.path.split("/");
+
+    // The longest place that matches, so a page keeps its subfolder.
+    for (let at = 1; at < parts.length; at += 1) {
+      const partner = added.get(parts.slice(at).join("/"));
+
+      if (!partner) continue;
+      const folder = parts.slice(0, at).join("/");
+
+      moved.push({ from: change.path, to: partner.path });
+      if (!homes.has(folder)) homes.set(folder, { ...partner.collection, path: folder });
+      break;
+    }
+  }
+  return { live: homes.size === 0 ? model : { ...model, collections: [...model.collections, ...homes.values()] }, moved };
 }
 
 /**

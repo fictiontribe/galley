@@ -101,7 +101,7 @@ import { heldInTheWay, type HoldingRelease } from "../schedules/held";
 import { asPublishResult } from "../workspace/commit-version";
 import { readOnly } from "./read-only";
 import { createEnricher, describeChanges, sortChanges } from "./enrich";
-import { changedSince, readsDifferently, shapesModel } from "./model-files";
+import { changedSince, movedPages, shapesModel } from "./model-files";
 import { resolvePublishConfig, type PublishFacts } from "./publish-config";
 import { createKeyedLock, folderName, prettifyName } from "./util";
 import { isStoreAddress, type SiteMediaRouter } from "../media-storage/router";
@@ -512,8 +512,6 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
 
   /** When detection last started, by the clock files are stamped with: a file that shapes the model and changed since may not be in it. */
   let modelStarted = Date.now();
-  /** The model as read when nothing waiting could make it differ from its commit's, and that commit: the site as it is live (`liveModelFor`). */
-  let liveRead: { commit: string; model: SiteModel } | null = null;
 
   try {
     [model] = await Promise.all([loadModel(), refreshAuthor()]);
@@ -1263,17 +1261,6 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
       return model;
     },
 
-    async liveModelFor(changes) {
-      const current = await service.modelFor(changes);
-
-      if (changes.baseCommit === null) return current;
-      if (!changes.files.some((file) => readsDifferently(current, file))) {
-        liveRead = { commit: changes.baseCommit, model: current };
-        return current;
-      }
-      return liveRead?.commit === changes.baseCommit ? liveRead.model : current;
-    },
-
     async refresh() {
       await enqueue(async () => {
         await remodel();
@@ -1333,8 +1320,9 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
 
     async readEntry(path, options = {}) {
       const normalized = normalizeRepoPath(path);
-      // Asked for its own screen, a deletion waiting to be published reads as what is live, marked deleted, to publish or discard there. Its collection is the one it was in when live, wherever that collection is now.
-      const wasIn = options.deleted && statusOf(normalized) === "deleted" && !collectionForPath(model, normalized) && liveRead && collectionForPath(liveRead.model, normalized) ? liveRead.model : null;
+      // Asked for its own screen, a deletion waiting to be published reads as what is live, marked deleted, to publish or discard there. A page that moved with its collection's folder is still that collection's.
+      const moved = options.deleted && statusOf(normalized) === "deleted" && !collectionForPath(model, normalized) ? movedPages(model, await service.changes()).live : null;
+      const wasIn = moved && collectionForPath(moved, normalized) ? moved : null;
 
       if (wasIn && formatForPath(normalized) !== null) {
         const live = await workspace.readBase(normalized);

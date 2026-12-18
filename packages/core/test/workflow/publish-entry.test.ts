@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { PRODUCT } from "../../src/brand";
@@ -7,7 +7,7 @@ import { groupOf, publishEntry, readEntryVersion } from "../../src/workflow/publ
 import { proofPaths, splitOf } from "../../src/workflow/proof";
 import type { WorkflowStore } from "../../src/workflow/store";
 import { parseEntryKey, type EntryKey } from "../../src/workflow/types";
-import { cleanupAll, disposeAll, makeSite, openSite, pngHeader, POST, sh } from "../site/helpers";
+import { cleanupAll, disposeAll, makeSite, openSite, pngHeader, POST, sh, tempDir, writeTree } from "../site/helpers";
 
 afterEach(() => disposeAll());
 afterAll(() => cleanupAll());
@@ -458,5 +458,59 @@ describe("publishing a post with the posts it links to that aren't live", () => 
       message: "Only posts this one links to that aren't live yet can go live with it.",
     });
     expect(sh(root, "rev-parse", "HEAD")).toBe(head);
+  });
+});
+
+describe("a collection whose folder moves", () => {
+  const NETS = "src/content/journal/nets.md";
+  const TIDES = "src/content/journal/tides.md";
+  const page = (title: string) => `---\ntitle: ${title}\n---\nAt the quay.\n`;
+
+  /** A site whose collections are its folders, committed, and then its journal moved to a folder of another name. */
+  function movedJournal(): string {
+    const root = tempDir("quay-");
+
+    writeTree(root, {
+      "src/content/pages/index.md": page("Home"),
+      "src/content/pages/about.md": page("About"),
+      [NETS]: page("Mending nets"),
+      [TIDES]: page("Spring tides"),
+      "galley.config.json": `${JSON.stringify({ name: "Quay Journal" })}\n`,
+    });
+    sh(root, "init", "-q", "-b", "main");
+    sh(root, "add", "-A");
+    sh(root, "commit", "-q", "-m", "Initial");
+    mkdirSync(join(root, "src/content/notes"));
+    for (const name of ["nets.md", "tides.md"]) renameSync(join(root, "src/content/journal", name), join(root, "src/content/notes", name));
+    return root;
+  }
+
+  const waiting = async (site: Awaited<ReturnType<typeof openSite>>["site"]) => {
+    const split = await splitOf(site);
+
+    return { posts: [...split.posts.keys()], site: split.site.files.map((file) => file.path) };
+  };
+
+  it("keeps its moved pages posts, read before anything else, after another version, and after a restart", async () => {
+    const root = movedJournal();
+    const first = await openSite(root);
+    const moved = { posts: [NETS, TIDES, "src/content/notes/nets.md", "src/content/notes/tides.md"], site: [] };
+
+    // Nothing read what waits before the move.
+    expect(await waiting(first.site)).toEqual(moved);
+    // Another version: the old Mending nets goes off the site from its own page.
+    const nets = await readEntryVersion(first.site, key(NETS));
+
+    await publishEntry(first.site, { entry: key(NETS), expect: nets.id });
+    expect(sh(root, "show", "--name-status", "--format=", "HEAD")).toBe(`D\t${NETS}`);
+    expect(await waiting(first.site)).toEqual({ posts: [TIDES, "src/content/notes/nets.md", "src/content/notes/tides.md"], site: [] });
+    await expect(proofPaths(first.site)).rejects.toMatchObject({ message: "Nothing but posts is waiting. Posts publish from their own page." });
+    await first.site.dispose();
+
+    // A restart reads it the same, and the old Spring tides opens on its own screen as it is live.
+    const second = await openSite(root);
+
+    expect(await waiting(second.site)).toEqual({ posts: [TIDES, "src/content/notes/nets.md", "src/content/notes/tides.md"], site: [] });
+    expect(await second.site.readEntry(TIDES, { deleted: true })).toMatchObject({ title: "Spring tides", status: "deleted" });
   });
 });

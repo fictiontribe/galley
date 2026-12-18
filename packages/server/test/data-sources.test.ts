@@ -131,7 +131,7 @@ describe("POST /api/sites/:siteId/publish/check", () => {
       { source: "user", location: "test" }
     );
     await plugins.start();
-    const app = testApp({ site: fakeSite({ readConfig: async () => null, changes: async () => changes as never, model: async () => model as never, modelFor: async () => model as never, liveModelFor: async () => model as never }), images: { providers: async () => [] } });
+    const app = testApp({ site: fakeSite({ readConfig: async () => null, changes: async () => changes as never, model: async () => model as never, modelFor: async () => model as never }), images: { providers: async () => [] } });
 
     app.services.plugins = plugins;
     return app;
