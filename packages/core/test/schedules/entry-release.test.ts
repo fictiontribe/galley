@@ -253,8 +253,8 @@ describe("a form's deletion and the page releases that stop using it", () => {
   const QUOTE = "src/content/forms/quote.json";
   const NOON = "2026-12-02T12:00:00.000Z";
 
-  /** Both pages that use the contact form scheduled to use a quote form instead: Pricing at 09:00, Contact at noon. */
-  async function scheduledAway() {
+  /** Both pages that use the contact form scheduled to use a quote form instead: Pricing at 09:00, Contact at noon or `contactAt`. */
+  async function scheduledAway(contactAt = NOON) {
     const made = await makeSite();
     const { root, home, site, git, write } = made;
 
@@ -267,7 +267,7 @@ describe("a form's deletion and the page releases that stop using it", () => {
       return schedules.createEntry(site, { entry: path, expect: (await readEntryVersion(site, key(path))).id, scheduledAt });
     };
     const pricing = await away(PRICING, LATER);
-    const contact = await away(CONTACT_PAGE, NOON);
+    const contact = await away(CONTACT_PAGE, contactAt);
 
     rmSync(join(root, CONTACT));
     return { ...made, schedules, pricing, contact };
@@ -361,6 +361,40 @@ describe("a form's deletion and the page releases that stop using it", () => {
     await expect(schedules.update(site, page.id, { scheduledAt: LATER })).rejects.toMatchObject({
       message: "This post needs “Get a quote”, which a release at the same time puts live. That release also deletes a file, so it would go after this post. Schedule the deletion on its own, or this post later.",
     });
+  });
+
+  it("fails a form's deletion at its time while a live page still uses the form, and Try again checks it again", async () => {
+    const { site, git, schedules, pricing } = await scheduledAway(LATER);
+    const TEN = "2026-12-02T10:00:00.000Z";
+    const deletion = await schedules.create(site, { paths: await proofPaths(site, [CONTACT], "schedule", TEN), scheduledAt: TEN });
+    const stillUsed = "“Tell us about your home” wasn't deleted: “Pricing” still uses it on the live site. Publish that page without the form first, then try again.";
+
+    // Unscheduled, Pricing's release no longer takes the form away.
+    await schedules.cancel(site, pricing.id);
+    const ran = await schedules.runDueForSite(site, new Date("2026-12-02T10:01:00.000Z"));
+
+    expect(ran.find((release) => release.id === deletion.id)).toMatchObject({ state: "failed", failedStep: "publish", error: stillUsed });
+    expect(git("show", `HEAD:${CONTACT}`)).toContain('"submitLabel"');
+    expect(await schedules.runNow(site, deletion.id)).toMatchObject({ state: "failed", error: stillUsed });
+    // Once Pricing is live without it, the deletion goes.
+    await publishEntry(site, { entry: key(PRICING), expect: (await readEntryVersion(site, key(PRICING))).id });
+    expect(await schedules.runNow(site, deletion.id)).toMatchObject({ state: "published" });
+    expect(git("show", "--name-status", "--format=", "HEAD")).toBe(`D\t${CONTACT}`);
+  });
+
+  it("fails a form's deletion at its time when the page release that was to stop using the form failed", async () => {
+    const { site, git, schedules, pricing, contact } = await scheduledAway(LATER);
+    const TEN = "2026-12-02T10:00:00.000Z";
+    const deletion = await schedules.create(site, { paths: await proofPaths(site, [CONTACT], "schedule", TEN), scheduledAt: TEN });
+    const ran = await schedules.runDueForSite(site, new Date("2026-12-02T10:01:00.000Z"), { canPublish: (release) => release.id !== pricing.id || "Pricing's release was refused." });
+
+    expect(ran.map((release) => [release.id, release.state])).toEqual([
+      [pricing.id, "failed"],
+      [contact.id, "published"],
+      [deletion.id, "failed"],
+    ]);
+    expect(ran[2]?.error).toBe("“Tell us about your home” wasn't deleted: “Pricing” still uses it on the live site. Publish that page without the form first, then try again.");
+    expect(git("show", `HEAD:${CONTACT}`)).toContain('"submitLabel"');
   });
 
   it("puts the deletion live after the page release at the same time that stops using the form, whichever was scheduled first", async () => {

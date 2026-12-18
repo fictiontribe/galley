@@ -152,6 +152,17 @@ function stillLinked(titles: readonly string[]): GalleyError {
   );
 }
 
+function formStillUsed(name: string, titles: readonly string[]): GalleyError {
+  // i18n: A scheduled release that deletes a form failed at its time, because pages on the live site still use the form. A page release that was to stop using it may have been unscheduled or have failed. {name} is the form's title; {titles} lists the pages' titles, each in quotes, joined by commas; {count} is how many.
+  return new GalleyError(
+    "conflict",
+    say(
+      { id: "4oeazjw3", defaultMessage: "“{name}” wasn't deleted: {titles} still {count, plural, =1 {uses} other {use}} it on the live site. Publish {count, plural, =1 {that page} other {those pages}} without the form first, then try again." },
+      { name, titles: titles.join(", "), count: titles.length }
+    )
+  );
+}
+
 function linkedUntil(titles: readonly string[], until: Pick<HeldChange, "scheduledAt" | "timezone">): GalleyError {
   // i18n: Publishing the deletion of an entry was refused because entries on the live site link to it until scheduled releases take those links away. {titles} lists their titles, each in quotes, joined by commas; {count} is how many; {time} is when the last of those releases goes live (a weekday, date and time with its zone).
   return new GalleyError(
@@ -566,6 +577,19 @@ export async function refuseFormDeletion(
 
   if (titles.length > 0) throw stillLinked(titles);
   if (until !== null && Date.parse(when.at) < Date.parse(until.scheduledAt)) throw linkedUntil(scheduled, until);
+}
+
+/**
+ * Refuses putting a form's deletion live, when a scheduled release fires,
+ * while a page live on the site uses the form. Only what is live counts:
+ * a release that was to take the form away may have been unscheduled, or
+ * have failed.
+ */
+export async function refuseFormInUse(site: SiteService, model: SiteModel, changes: ChangeSet, form: Collection, path: string): Promise<void> {
+  const { titles, scheduled } = await linksToDeletion(site, model, changes, form, path);
+  const data = await dataAtHead(site, form, path);
+
+  if (data !== null && titles.length + scheduled.length > 0) throw formStillUsed(entryTitle(data, path, form.titleField), [...titles, ...scheduled]);
 }
 
 /**

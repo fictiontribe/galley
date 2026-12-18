@@ -1,4 +1,9 @@
 {
+  "4oeazjw3": {
+    "message": "O formulário “{name}” não foi excluído: {titles} ainda {count, plural, =1 {o usa} other {o usam}} no site no ar. Publique {count, plural, =1 {essa página} other {essas páginas}} sem o formulário primeiro e tente novamente.",
+    "source": "fe6bb9e7",
+    "draft": true
+  },
   "a00f6dgy": {
     "message": "Texto exibido",
     "source": "763623d7"

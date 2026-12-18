@@ -31,7 +31,7 @@ import { adoptReleases, bytesOf } from "./upgrade";
 import { setupScheduleWorkflow } from "./workflow";
 import { english, say, type Said } from "../messages/said";
 import { inSharedLanguage, speak } from "../messages/language";
-import { asWentLive, changedSince, draftOffInWorkingCopy, entryReleaseFiles, idOf, linkedEntries, linkedNotLive, memberChanged, memberUsesHeld, needsDirectPublish, onlyLinkedTogether, pendingPost, publishMessage, refuseFormDeletion, sha256Of, stopsLinking, textOf, usesScheduledDeletion } from "../workflow/publish-entry";
+import { asWentLive, changedSince, draftOffInWorkingCopy, entryReleaseFiles, idOf, linkedEntries, linkedNotLive, memberChanged, memberUsesHeld, needsDirectPublish, onlyLinkedTogether, pendingPost, publishMessage, refuseFormDeletion, refuseFormInUse, sha256Of, stopsLinking, textOf, usesScheduledDeletion } from "../workflow/publish-entry";
 import { parseEntryKey } from "../workflow/types";
 
 /**
@@ -176,6 +176,29 @@ async function refuseOutOfOrder(site: SiteService, release: Timed, all: readonly
 
     if (link) throw needsLater(link.title);
   }
+}
+
+/**
+ * At its time, a release that deletes a form fails while a page live on the
+ * site still uses the form. Releases at the same time that go before it are
+ * live by then. One that was to stop the page using it may have been
+ * unscheduled, or have failed.
+ */
+async function refuseUsedForms(site: SiteService, release: ScheduledRelease): Promise<void> {
+  const deleted = release.files.filter((file) => file.status === "deleted");
+
+  if (deleted.length === 0) return;
+  const model = await site.model();
+  const forms = deleted.flatMap((file) => {
+    const collection = collectionForPath(model, file.path);
+
+    return collection?.kind === "entries" && collection.kit === "forms" ? [{ collection, path: file.path }] : [];
+  });
+
+  if (forms.length === 0) return;
+  const changes = await site.changes();
+
+  for (const form of forms) await refuseFormInUse(site, model, changes, form.collection, form.path);
 }
 
 /**
@@ -501,6 +524,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       const files = versionOf(schedule);
 
       if (!files) return settle(site.id, schedule.id, claim, { state: "failed", failedStep: "publish", error: speak(CANT_RUN) });
+      await refuseUsedForms(site, schedule);
       result = await site.publishVersion({
         files: schedule.entry ? await entryReleaseFiles(site, schedule.entry, files, schedule.together) : files,
         message: schedule.message,

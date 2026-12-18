@@ -1,4 +1,9 @@
 {
+  "4oeazjw3": {
+    "message": "Le formulaire « {name} » n’a pas été supprimé : {titles} {count, plural, =1 {l’utilise} other {l’utilisent}} encore sur le site en ligne. Publiez d’abord {count, plural, =1 {cette page} other {ces pages}} sans le formulaire, puis réessayez.",
+    "source": "fe6bb9e7",
+    "draft": true
+  },
   "a00f6dgy": {
     "message": "Texte affiché",
     "source": "763623d7"

@@ -1,4 +1,9 @@
 {
+  "4oeazjw3": {
+    "message": "表单“{name}”未删除：{titles} 仍在正式站点上使用它。请先发布不含该表单的{count, plural, other {页面}}，然后重试。",
+    "source": "fe6bb9e7",
+    "draft": true
+  },
   "a00f6dgy": {
     "message": "显示文字",
     "source": "763623d7"

@@ -39,7 +39,10 @@ entry says how.
   schema's default uses that form. The deletion can be scheduled for the time
   the last scheduled release that stops using the form goes live, or later.
   Rescheduling it runs the same check, and a page's release that stops using
-  the form can't be rescheduled to after the deletion.
+  the form can't be rescheduled to after the deletion. At its time, a
+  scheduled deletion fails while a live page still uses the form, such as
+  when that page's release was unscheduled or failed. It names the pages, and
+  **Try again** checks again.
 - **Releases set for the same time go live in a set order.** Those that
   delete nothing go first, the site's before posts', so a new form is live
   before the page that uses it. Those that delete a file go last. So a
