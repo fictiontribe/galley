@@ -198,9 +198,13 @@ const FormRoot = memo(function FormRoot({ siteId, entry, collection, media, setP
   const fields = useStableFields(entry.fields);
   const { main, extra } = useMemo(() => splitFields(fields, collection), [fields, collection]);
   const sharing = useMemo(() => splitSharing(main, collection), [main, collection]);
+  /** Source view's way back to the form, while it's open (SourceView's `leave`). */
+  const leaveSource = useRef<(() => Promise<void>) | null>(null);
   const switchMode = async (next: Mode) => {
     if (next === mode) return;
     if (next === "source") await store.actions.flush();
+    // Back to the form once Source view's last save is done: until then the form would show the old copy.
+    else await leaveSource.current?.();
     setMode(next);
     if (next === "form") void refresh();
   };
@@ -238,7 +242,7 @@ const FormRoot = memo(function FormRoot({ siteId, entry, collection, media, setP
         <OutsideNotice />
         {mode === "source" ? (
           <Suspense fallback={<Skeleton lines={8} />}>
-            <SourceView raw={entry.raw} format={entry.format} />
+            <SourceView raw={entry.raw} format={entry.format} leave={leaveSource} />
           </Suspense>
         ) : (
           <>

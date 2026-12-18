@@ -60,8 +60,15 @@ interface Batch {
   keys: string[];
   /** Sent marked as the previewed page's: the store was tainted by a page message when it went (see `fromPage`). */
   viaPreview?: boolean;
-  /** A whole-file save's: what the form shows while it is on its way. */
+  /** A whole-file save's: what the form shows while it is on its way. None for Source view's text: the form still shows the old copy. */
   view?: DataOp[];
+  /**
+   * The hash of the copy the form showed when this was planned, kept when a
+   * whole-file save the form couldn't show was on its way: the engine then
+   * refuses it, as it would any change made to an old copy, instead of
+   * applying it to a file it wasn't made for.
+   */
+  baseHash?: string;
 }
 
 export interface FormDeps {
@@ -127,8 +134,9 @@ export interface FormActions {
    * `view`, the ops that make the same change, is what the form shows until
    * the reply, and what is sent in its place if the engine doesn't take the
    * file: with it, the change is the queue's once begun, and it resolves true.
+   * `begin` runs as it begins, before the form shows `view`.
    */
-  restore: (raw: string, ifHash: string, view?: DataOp[]) => Promise<boolean>;
+  restore: (raw: string, ifHash: string, view?: DataOp[], begin?: () => void) => Promise<boolean>;
   /** Nothing typed, queued or on its way: the stored copy is the file. */
   idle: () => boolean;
   reapply: () => void;
@@ -263,7 +271,9 @@ export function createFormStore(entry: Entry, deps: FormDeps): FormStore {
 
   function enqueue(ops: EditOp[], keys: string[]): void {
     if (ops.length === 0) return;
-    queue.push({ ops, keys });
+    // Planned while a whole-file save the form couldn't show was on its way (see Batch.baseHash).
+    const oldCopy = inflight?.view?.length === 0;
+    queue.push({ ops, keys, ...(oldCopy ? { baseHash: store.getState().hash } : {}) });
     setSaveState(keys, "saving");
     const refusals = { ...store.getState().refusals };
     for (const key of keys) delete refusals[key];
@@ -312,12 +322,18 @@ export function createFormStore(entry: Entry, deps: FormDeps): FormStore {
       return;
     }
     const marked = tainted || queue.some((item) => item.viaPreview);
-    const batch: Batch = { ops: queue.flatMap((item) => item.ops), keys: [...new Set(queue.flatMap((item) => item.keys))], ...(marked ? { viaPreview: true } : {}) };
+    const baseHash = queue.find((item) => item.baseHash !== undefined)?.baseHash;
+    const batch: Batch = {
+      ops: queue.flatMap((item) => item.ops),
+      keys: [...new Set(queue.flatMap((item) => item.keys))],
+      ...(marked ? { viaPreview: true } : {}),
+      ...(baseHash !== undefined ? { baseHash } : {}),
+    };
     queue = [];
     inflight = batch;
     store.setState({ busy: true });
     try {
-      const result = await transportSend(batch.ops, store.getState().hash, batch.viaPreview);
+      const result = await transportSend(batch.ops, batch.baseHash ?? store.getState().hash, batch.viaPreview);
       inflight = null;
       received(result, batch);
     } catch (error) {
@@ -438,9 +454,21 @@ export function createFormStore(entry: Entry, deps: FormDeps): FormStore {
     };
     inflight = batch;
     recompute();
+    let result: EditResult;
     try {
-      const result = await transportSend(batch.ops, store.getState().hash, marked || undefined);
+      result = await transportSend(batch.ops, store.getState().hash, marked || undefined);
+    } catch (error) {
       inflight = null;
+      instead();
+      // A conflict meets the inverse ops again and is handled as any batch's is. Any other failure waits for Retry.
+      if (view.length > 0 && !isConflict(error)) store.setState({ saveError: error });
+      recompute();
+      void pump();
+      return { error };
+    }
+    // The engine answered: what it took stays taken, whatever goes wrong below.
+    inflight = null;
+    try {
       if (result.applied > 0 || result.refused.length === 0) {
         lastModified = result.entry.modifiedAt;
         store.setState({
@@ -452,17 +480,11 @@ export function createFormStore(entry: Entry, deps: FormDeps): FormStore {
         });
         deps.onEntry(result.entry);
       } else instead();
-      return { result };
-    } catch (error) {
-      inflight = null;
-      instead();
-      // A conflict meets the inverse ops again and is handled as any batch's is. Any other failure waits for Retry.
-      if (view.length > 0 && !isConflict(error)) store.setState({ saveError: error });
-      return { error };
     } finally {
       recompute();
       void pump();
     }
+    return { result };
   }
 
   const actions: FormActions = {
@@ -612,8 +634,9 @@ export function createFormStore(entry: Entry, deps: FormDeps): FormStore {
     idle() {
       return !inflight && queue.length === 0 && drafts.size === 0 && !bodyDraft;
     },
-    async restore(raw, ifHash, view = []) {
+    async restore(raw, ifHash, view = [], begin) {
       if (!actions.idle() || store.getState().hash !== ifHash) return false;
+      begin?.();
       // Marked as it is asked, as saveRaw's is.
       const sent = await sendWhole(raw, view, pageDepth > 0);
       // With the ops that make the same change, the change is the queue's now, whatever the engine said.
