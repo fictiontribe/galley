@@ -48,6 +48,11 @@ describe("paths, slugs and URLs", () => {
     expect(normalizeSlug("  Café Menu & Prices! ")).toBe("cafe-menu-and-prices");
     expect(normalizeSlug("Guides/Getting Started")).toBe("guides/getting-started");
     expect(normalizeSlug("What’s new")).toBe("whats-new");
+    expect(normalizeSlug("about.fr")).toBe("about.fr");
+    expect(normalizeSlug("precios.pt-br")).toBe("precios.pt-br");
+    expect(normalizeSlug("Mr. Smith")).toBe("mr-smith");
+    expect(normalizeSlug("..hidden..slug.")).toBe("hidden-slug");
+    expect(() => normalizeSlug("..")).toThrow(GalleyError);
     expect(() => normalizeSlug("!!!")).toThrow(GalleyError);
   });
 
