@@ -9,7 +9,7 @@ This page is for developers. A section can carry up to five other versions, each
 
 ## Set up a site
 
-Three changes, all in the site's own files. The examples use the vendored kit in `src/galley/`. With the package, import from `@galleycms/astro/schema` and `@galleycms/astro/variants`.
+Three changes, all in the site's own files. The astro-starter, astro-saas and astro-blog starters come with all three. The examples use the vendored kit in `src/galley/`. With the package, import from `@galleycms/astro/schema` and `@galleycms/astro/variants`.
 
 **1. Read the versions in the content schema.** Wrap the item of the sections list in `personalized`:
 
@@ -21,7 +21,7 @@ import { personalized } from "./galley/schema.js";
 sections: z.array(personalized(section)).default([]),
 ```
 
-`personalized` reads `_key` and `_variants`, and parses each version with the section's own schema. Images, references, coercion and defaults work in a version as they do in the section. A version that doesn't fit fails the build with its path, such as `sections.0._variants.0.fields.count: Invalid input`. To accept the two keys without parsing the versions, spread `personalizable` into each section's object instead: `z.object({ ...personalizable, type: z.literal("hero") })`.
+`personalized` reads `_key` and `_variants`, and parses each version with the section's own schema. Images, references, coercion and defaults work in a version as they do in the section. A version that doesn't fit fails the build with its path, such as `sections.0._variants.0.fields.count: Invalid input`. To accept the two keys without parsing the versions, spread `personalizable` into each section's object instead: `z.object({ ...personalizable, type: z.literal("hero") })`. `personalized` parses versions asynchronously, so a site's own code that parses the page schema, such as the starters' section gallery, must call `parseAsync`, not `parse`. Astro's content collections already do.
 
 **2. Render each section through `<Variants>`.** In the loop that renders the list, give each section's `_key` to its block marker, and render `<Variants>` in place of the section's component:
 
@@ -40,10 +40,10 @@ import { Variants } from "../galley/components/variants.js";
 
 `<Variants>` takes the section, the component that renders it, and every prop the loop gives the section. It renders the section with them, then its versions. A section without a `_key` or without versions renders as the component alone would.
 
-**3. Mark the section's root.** Where the root element gets its block attributes (the starters' `Section.astro`), add the key:
+**3. Mark the section's root.** Where the root element gets its block attributes (the starters' `Section.astro`), add the key. Write the attribute on every root that has a block marker, empty when the section has no key, so the page shows that the site can render versions of any of its sections:
 
 ```astro
-<section data-galley-block={block?.key} data-galley-block-type={block?.type} data-galley-section={block?.section}>
+<section data-galley-block={block?.key} data-galley-block-type={block?.type} data-galley-section={block ? (block.section ?? "") : undefined}>
 ```
 
 `_galley/variants.json` is written only when the Galley integration is in `astro.config`, as `integrations: [galley()]`. The starters have it there.
