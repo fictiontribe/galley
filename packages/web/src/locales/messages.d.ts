@@ -3401,6 +3401,7 @@ declare global {
       "o6y5xelx": { from: MessageValue; to: MessageValue };
       "o6zf4sq4": {};
       "o71hjknp": { count: number; place: MessageValue; more: number; morePlace: MessageValue };
+      "o7a07woz": {};
       "o7ddd7lv": { label: MessageValue; faint: MessageTag };
       "o7lq7r3w": { kind: string; name: MessageValue };
       "o7zu7ic1": {};

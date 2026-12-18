@@ -13430,6 +13430,11 @@
     "message": "Видалено {count, plural, one {# об’єкт} few {# об’єкти} many {# об’єктів} other {# об’єкта}} із сервісу {place} та {more, plural, one {# об’єкт} few {# об’єкти} many {# об’єктів} other {# об’єкта}} із сервісу {morePlace}.",
     "source": "6b5e9e7c"
   },
+  "o7a07woz": {
+    "message": "Це чекає у «Вичитці» разом зі змінами самого сайту. Опублікуйте це з «Вичитки».",
+    "source": "5da1fbe5",
+    "draft": true
+  },
   "o7ddd7lv": {
     "message": "{label}<faint> · необов’язково</faint>",
     "source": "d32a6d3d"

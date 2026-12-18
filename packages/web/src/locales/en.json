@@ -23780,6 +23780,13 @@
       "src/features/hosting/logic.ts"
     ]
   },
+  "o7a07woz": {
+    "message": "This waits in Proof with the site's own changes. Publish it from Proof.",
+    "description": "Tooltip of the disabled Publish and Schedule buttons on a page's screen when the page's file waits in Proof with the site's own changes (settings, code), so it publishes from there. Proof is a screen name (glossary term).",
+    "files": [
+      "src/features/workflow/PostPublishButtons.tsx"
+    ]
+  },
   "o7ddd7lv": {
     "message": "{label}<faint> · optional</faint>",
     "description": "The name of a plugin's optional secret setting, then a faint \"optional\". {label} is the setting's name from the plugin, like \"API key\".",

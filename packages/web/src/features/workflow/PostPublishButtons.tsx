@@ -10,14 +10,21 @@ const PublishPostDialog = lazy(() => import("./PublishPostDialog"));
 export function PostPublishButtons({ siteId, path, url }: { siteId: string; path: string; url?: string | null }) {
   const intl = useIntl();
   const post = useChanges((s) => s.pending?.posts.find((item) => item.entry === path) ?? null);
+  // Its file waits with the site's, such as a page that moved with its folder while the settings file that moves it waits.
+  const inProof = useChanges((s) => s.pending?.site.files.some((file) => file.path === path) ?? false);
   const [mode, setMode] = useState<PublishPostMode | null>(null);
   const held = post?.file.kind === "held";
   const nothing = post
     ? undefined
-    : intl.formatMessage(
-        // i18n: Tooltip of the disabled Publish and Schedule buttons on a post's screen when nothing in the post waits to be published.
-        { id: "su8q0l45", defaultMessage: "Nothing in this post waits to be published" },
-      );
+    : inProof
+      ? intl.formatMessage(
+          // i18n: Tooltip of the disabled Publish and Schedule buttons on a page's screen when the page's file waits in Proof with the site's own changes (settings, code), so it publishes from there. Proof is a screen name (glossary term).
+          { id: "o7a07woz", defaultMessage: "This waits in Proof with the site's own changes. Publish it from Proof." },
+        )
+      : intl.formatMessage(
+          // i18n: Tooltip of the disabled Publish and Schedule buttons on a post's screen when nothing in the post waits to be published.
+          { id: "su8q0l45", defaultMessage: "Nothing in this post waits to be published" },
+        );
 
   return (
     <>

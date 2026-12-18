@@ -13430,6 +13430,11 @@
     "message": "{place} から {count, plural, other {# 件}}、{morePlace} から {more, plural, other {# 件}}を削除しました。",
     "source": "6b5e9e7c"
   },
+  "o7a07woz": {
+    "message": "これはサイト自体の変更と一緒に「校正」で待機しています。「校正」から公開してください。",
+    "source": "5da1fbe5",
+    "draft": true
+  },
   "o7ddd7lv": {
     "message": "{label}<faint> · 任意</faint>",
     "source": "d32a6d3d"

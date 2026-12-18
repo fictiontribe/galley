@@ -13430,6 +13430,11 @@
     "message": "{count, plural, one {Удалён # ресурс} few {Удалено # ресурса} many {Удалено # ресурсов} other {Удалено # ресурса}} в {place} и {more, plural, one {#} few {#} many {#} other {#}} в {morePlace}.",
     "source": "6b5e9e7c"
   },
+  "o7a07woz": {
+    "message": "Это ждёт в «Проверке» вместе с изменениями самого сайта. Опубликуйте это из «Проверки».",
+    "source": "5da1fbe5",
+    "draft": true
+  },
   "o7ddd7lv": {
     "message": "{label}<faint> · необязательно</faint>",
     "source": "d32a6d3d"

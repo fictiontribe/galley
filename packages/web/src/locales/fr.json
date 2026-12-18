@@ -13429,6 +13429,11 @@
     "message": "{count, plural, one {# élément supprimé} other {# éléments supprimés}} chez {place} et {more, plural, one {# autre} other {# autres}} chez {morePlace}.",
     "source": "6b5e9e7c"
   },
+  "o7a07woz": {
+    "message": "Ceci attend dans Relecture avec les modifications propres au site. Publiez-le depuis Relecture.",
+    "source": "5da1fbe5",
+    "draft": true
+  },
   "o7ddd7lv": {
     "message": "{label}<faint> · facultatif</faint>",
     "source": "d32a6d3d"

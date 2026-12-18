@@ -48,3 +48,31 @@ describe("a post that can't go live as it is", () => {
     expect(byText<HTMLButtonElement>(dialog()!, ".g-dialog__actions button", "Publish")?.disabled).toBe(true);
   });
 });
+
+describe("a page whose file waits in Proof", () => {
+  it("points its own Publish and Schedule… to Proof", async () => {
+    const server = await startServer({
+      mode: "local",
+      // As the server answers while the page moved with its folder and the content config that moves it waits: the page is the site's.
+      handlers: (handlers) => ({
+        ...handlers,
+        "GET /api/sites/:siteId/pending": async (request: unknown) => {
+          const pending = (await handlers["GET /api/sites/:siteId/pending"]!(request)) as { posts: Array<{ entry: string; file: { kind: string; change?: unknown } }>; site: { files: unknown[] } };
+          const moved = pending.posts.find((post) => post.entry === POST);
+
+          return { ...pending, posts: pending.posts.filter((post) => post !== moved), site: { ...pending.site, files: [...pending.site.files, ...(moved?.file.change ? [moved.file.change] : [])] } };
+        },
+      }),
+    });
+    const site = [...server.backend.sites.values()][0] as unknown as MockFiles;
+
+    site.write(POST, Buffer.from(`${site.read(POST)!.toString("utf8")}\nOne more line.\n`));
+    page = await renderApp(server, `/sites/${site.id}/edit?path=${encodeURIComponent(POST)}`);
+    await until(() => expect(byText(toolbar(), "button", "Schedule…")).not.toBeNull());
+    const publish = byText<HTMLButtonElement>(toolbar(), "button", "Publish")!;
+
+    await until(() => expect(publish.title).toBe("This waits in Proof with the site's own changes. Publish it from Proof."));
+    expect(publish.disabled).toBe(true);
+    expect(byText<HTMLButtonElement>(toolbar(), "button", "Schedule…")?.title).toBe(publish.title);
+  });
+});
