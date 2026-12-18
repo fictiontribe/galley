@@ -351,6 +351,8 @@ describe("managed AI mode opt-in assistant providers", () => {
     // Not the deployment's key: the plugin may use it for more than the assistant, so nothing hides or refuses it.
     expect(quill).toMatchObject({ key: "apiKey", configured: true, source: "env" });
     expect(quill).not.toHaveProperty("managed");
+    // It still came from the deployment's environment, so its last four characters stay on the server.
+    expect(quill).not.toHaveProperty("hint");
   });
 
   it("never sends the managed live search data key's last four characters", async () => {

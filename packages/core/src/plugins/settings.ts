@@ -204,12 +204,14 @@ export function createPluginSettingsStore(options: PluginSettingsOptions): Plugi
         if (fallback !== undefined) out.default = fallback;
         if (field.type === "toggle" && field.consequence) out.consequence = field.consequence;
         const managed = managedKeyOf(owner, field, options.env);
+        // In managed AI mode the environment is the deployment's, whichever plugin's key it holds.
+        const deployment = managed !== null || (source === "env" && readManagedAiConfig(options.env).managed);
 
         // The deployment's key never shows, not even its last four characters.
         if (managed) out.managed = managed;
         if (value !== null) {
           if (!field.secret) out.value = value;
-          else if (!managed) out.hint = value.slice(-4);
+          else if (!deployment) out.hint = value.slice(-4);
         }
         return out;
       })
