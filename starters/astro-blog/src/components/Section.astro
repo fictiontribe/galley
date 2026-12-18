@@ -3,7 +3,9 @@
 // and the block markers. `block` comes from Sections.astro and becomes
 // data-galley-block="sections.<index>" and data-galley-block-type="<type>" on
 // the root element, so a visual editor can map what is on screen back to the
-// entry's list. Plain sites ignore them.
+// entry's list. Plain sites ignore them. A root with a block marker also gets
+// data-galley-section: the section's `_key`, or empty when it has none, which
+// says the site renders a section's other versions next to it (Sections.astro).
 import type { Tone } from "../lib/site";
 
 interface Props {
@@ -14,7 +16,8 @@ interface Props {
   labelledby?: string;
   /** Names the section when it has no visible heading. */
   label?: string;
-  block?: { key: string; type: string };
+  /** Where the section sits in its entry; `section` is its `_key`, when it has one. */
+  block?: { key: string; type: string; section?: string };
   class?: string;
   /** Extra classes on the inner container. */
   wrapClass?: string;
@@ -32,6 +35,7 @@ const { type, id, tone = "default", labelledby, label, block, class: className, 
   aria-label={labelledby ? undefined : label}
   data-galley-block={block?.key}
   data-galley-block-type={block?.type}
+  data-galley-section={block ? (block.section ?? "") : undefined}
 >
   {
     bare ? (

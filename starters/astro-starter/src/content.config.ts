@@ -13,7 +13,7 @@
 import { defineCollection, reference } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
-import { formSchema } from "./galley/schema.js";
+import { formSchema, personalized } from "./galley/schema.js";
 
 // ── Shared pieces ──────────────────────────────────────────────────────────
 
@@ -347,7 +347,12 @@ export const pageSchema = z.object({
   /** Social share image. Falls back to `shareImage` in site.json. */
   image: z.string().optional(),
   noindex: z.boolean().default(false),
-  sections: z.array(z.union([section, unknownSection])).default([]),
+  /**
+   * A section may also carry `_key` and up to five other versions of itself
+   * for audiences a host names (`_variants`): personalized() reads them, and
+   * checks each version against the section's own schema.
+   */
+  sections: z.array(personalized(z.union([section, unknownSection]))).default([]),
 });
 
 const pages = defineCollection({
