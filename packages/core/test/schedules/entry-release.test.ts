@@ -249,6 +249,7 @@ describe("scheduling a post with the new posts it links to", () => {
 
     expect(ran).toMatchObject({ id: release.id, state: "published" });
     expect(git("show", "--name-only", "--format=", "HEAD").split("\n").sort()).toEqual([IMAGE, ANA, ROOF].sort());
+    expect(git("log", "-1", "--format=%(trailers:key=Galley-Entry,valueonly)").split("\n")).toEqual([ROOF, ANA]);
     expect(git("show", `HEAD:${ROOF}`)).toBe(byAna("As scheduled.", false).trimEnd());
     expect(git("show", `HEAD:${ANA}`)).toBe(`${ana.slice(0, -4)}draft: false\n---`);
     // Both went live with their draft fields off, so neither waits to be put back to draft.

@@ -409,6 +409,8 @@ describe("publishing a post with the posts it links to that aren't live", () => 
     expect(result.ok).toBe(true);
     expect(committed(root)).toEqual([ANA, ROOF]);
     expect(sh(root, "log", "-1", "--format=%s")).toBe("Publish “A new roof for an old barn”, “Ana Ruiz”");
+    // Each post in the version is named in a trailer, the one published first.
+    expect(sh(root, "log", "-1", "--format=%(trailers:key=Galley-Entry,valueonly)").trim().split("\n")).toEqual([ROOF, ANA]);
     expect(sh(root, "show", `HEAD:${ROOF}`)).toContain("draft: false");
     expect(pending(root)).toEqual([]);
   });

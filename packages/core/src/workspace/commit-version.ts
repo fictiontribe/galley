@@ -77,6 +77,8 @@ export interface CommitVersionInput {
   message: string;
   /** The entry the version is of (site-relative), recorded in a trailer. */
   entry?: string;
+  /** The entries that go live with it, a group of posts, each recorded in a trailer of its own after `entry`'s. */
+  together?: string[];
   /** The scheduled release the version is of (its id), recorded in a trailer: run again, it finds the review branch it sent. */
   release?: string;
 }
@@ -391,6 +393,9 @@ export async function prepareVersion(host: RepoHost, config: PublishConfig, inpu
   const entry = input.entry === undefined ? null : cleanEntry(input.entry);
 
   if (input.entry !== undefined && entry === null) return refusal("refused", CANT_PUBLISH, `not a clean entry path: ${JSON.stringify(input.entry)}`);
+  const together = (input.together ?? []).map(cleanEntry);
+
+  if (together.some((item) => item === null)) return refusal("refused", CANT_PUBLISH, `not a clean entry path: ${JSON.stringify(input.together)}`);
   if (input.release !== undefined && (CONTROL.test(input.release) || !input.release.trim())) return refusal("refused", CANT_PUBLISH, `not a clean release id: ${JSON.stringify(input.release)}`);
   if (!plainNote(input.message)) return refusal("refused", CANT_PUBLISH, "the version has no message");
   if (existsSync(join(info.gitDir, "index.lock"))) return refusal("refused", INDEX_LOCKED, join(info.gitDir, "index.lock"));
@@ -453,7 +458,7 @@ export async function prepareVersion(host: RepoHost, config: PublishConfig, inpu
       return inTheWay.length > 0 ? { ...refusal("behind", behindWithChangesInTheWay(inTheWay)), inTheWay } : refusal("behind", BEHIND);
     }
     if (tree === parentTree) return { ok: true, branch, parent, commit: parent, files: paths };
-    const message = withTrailer(input.message, input.author, [...(entry ? [`${PRODUCT.entryTrailer}: ${entry}`] : []), ...(input.release !== undefined ? [releaseLine(input.release)] : [])]);
+    const message = withTrailer(input.message, input.author, [...[entry, ...together].flatMap((item) => (item ? [`${PRODUCT.entryTrailer}: ${item}`] : [])), ...(input.release !== undefined ? [releaseLine(input.release)] : [])]);
 
     return {
       ok: true,

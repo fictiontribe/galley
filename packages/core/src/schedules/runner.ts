@@ -399,6 +399,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
         author: schedule.author,
         release: schedule.id,
         ...(schedule.entry ? { entry: schedule.entry.path } : {}),
+        ...(schedule.entry && schedule.together?.length ? { together: schedule.together.map((item) => item.path) } : {}),
       });
     } catch (error) {
       return settle(site.id, schedule.id, claim, { state: "failed", failedStep: "publish", error: sentenceOf(error), ...(error instanceof GalleyError && error.detail ? { detail: error.detail } : {}) });

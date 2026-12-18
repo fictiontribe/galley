@@ -763,7 +763,7 @@ export async function publishEntry(site: SiteService, input: PublishEntryInput, 
   const media = [...new Map(versions.flatMap((version) => version.files.slice(1).map(versionFileOf)).map((file) => [file.path, file])).values()];
   const author = await versionAuthor(site, deps.settings);
   const message = input.message?.trim() || publishMessage(versions.map((version) => version.title).join("”, “"));
-  const result = await site.publishVersion({ files: [...posts, ...media], message, author, entry: input.entry });
+  const result = await site.publishVersion({ files: [...posts, ...media], message, author, entry: input.entry, ...(wanted.length > 1 ? { together: wanted.slice(1).map((item) => item.entry) } : {}) });
   const person = parsePersonId(currentCaller()?.accountId);
   const at = parseIsoTime((deps.now?.() ?? new Date()).toISOString());
 
