@@ -5,7 +5,17 @@ All notable changes to Galley, newest first. Versions follow
 may change the configuration file, the HTTP API or the adapter API, and the
 entry says how.
 
-## Unreleased
+## 0.5.5 — 2026-12-18
+
+**Personalized sections (`_key` and `_variants`), per-post publish and schedule
+API routes, pull-based release update checks for hosted installs, managed AI
+provider allowlisting, and translation and sidebar fixes.** Scheduled releases
+use a new list format that Galley 0.5.4 refuses, so update every copy of
+Galley that shares a site's schedule together (see the upgrade note under
+Changed).
+`galley-cms` and `create-galley` are on npm as before. The kits
+(`@galleycms/astro`, `@galleycms/adapter-kit` and `@galleycms/plugin-kit`)
+and the `galleycms` alias aren't on npm yet.
 
 ### Added
 
@@ -56,6 +66,14 @@ entry says how.
   folder. Nothing is looked up on its own unless the operator sets
   `GALLEY_UPDATE_CHECK=1`, which adds a check every six hours; `0` hides it.
   The request carries no install identifier, site address or version.
+- **Managed AI provider allowlist (`GALLEY_AI_MANAGED_PROVIDERS`).** Operators
+  running managed AI mode (`GALLEY_AI_MANAGED=1`) can allowlist installed
+  assistant provider plugins (such as `gemini`) alongside Anthropic. Keys for
+  allowlisted providers are read only from environment variables, and the
+  setup, plugins and app-settings screens follow the allowlist.
+- **Sidebar context menu and workspace view label.** Right-clicking a sidebar
+  row opens a menu to move items up or down or toggle Customize mode, and the
+  workspace view switcher shows the active view's label.
 
 ### Changed
 
@@ -79,9 +97,6 @@ entry says how.
   landing as the first start wrote it.
 - The starters keep a single gap between two sections of the same tone when
   the first has other versions, or a script follows it.
-
-### Changed
-
 - **The list of scheduled releases is saved in a new format again.** Galley
   reads a list 0.5.4 saved as it is, and saves it in the new format the next
   time one of the site's releases changes. Galley 0.5.4 refuses a list in the
@@ -96,6 +111,17 @@ entry says how.
   page refused part of a translation, Galley wrote the rest and marked the page
   current. Now nothing on the page changes, the translation fails with a
   sentence that says why, and the page stays out of date.
+- **Translation pre-flight writeability checks and flat-glob fallback.**
+  Galley now checks whether each target entry can be written before calling
+  the AI provider, so unwritable pages make no API calls or spend credits,
+  and jobs where 0 pages succeed report a failure state instead of done.
+  Flat-glob collections (such as `*.md`) fall back to the suffix layout
+  (`about.fr.md`), and `normalizeSlug` preserves single-dot suffixes.
+- **Sidebar drag-and-drop reordering.** Dragging rows in the sidebar now
+  reorders them reliably both directly and in Customize mode.
+- **Gemini plugin URL validation and error copy.** `GALLEY_GOOGLE_BASE_URL`
+  is validated more strictly, HTTP redirects are refused, and gateway errors
+  return managed-mode-safe messages.
 - A `<template>` inside another one no longer lets the text after it into
   the site kit's markdown versions of pages, `llms-full.txt` or Galley's SEO
   checks.
