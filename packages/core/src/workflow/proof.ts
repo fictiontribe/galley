@@ -6,8 +6,8 @@
  */
 import { GalleyError } from "../errors";
 import { say } from "../messages/said";
-import { movedPages, type PageMoves } from "../site/model-files";
-import type { SiteModel, SiteService } from "../types";
+import { movedFrom, type FolderMove } from "../site/model-files";
+import type { SiteService } from "../types";
 import { normalizeRepoPath } from "../workspace/paths";
 import { collectionForPath } from "../content/entries/paths";
 import { readPending, refuseFormDeletion, textOf } from "./publish-entry";
@@ -36,8 +36,8 @@ function onlyPosts(action: ProofAction): GalleyError {
 }
 
 /** Proof was asked for part of a folder's move and the file that can say where its collection is, but not all of it. */
-function movesTogether(action: ProofAction, moves: PageMoves<SiteModel>): GalleyError {
-  const values = { from: moves.folders[0]?.from ?? "", to: moves.folders[0]?.to ?? "", file: moves.placing[0] ?? "" };
+function movesTogether(action: ProofAction, move: FolderMove): GalleyError {
+  const values = { from: move.from, to: move.to, file: move.placing[0] ?? "" };
 
   if (action === "publish") {
     // i18n: Publishing from Proof was refused because the files named split a collection's move. {from} and {to} are folders, {file} is a settings file such as the content config. Live, the site reads the pages where they were until that file goes live.
@@ -56,9 +56,9 @@ function normalizedOrSame(path: string): string {
 }
 
 export async function splitOf(site: SiteService): Promise<SitePending> {
-  const { changes, model } = await readPending(site);
+  const { changes, model, moves } = await readPending(site);
 
-  return splitPending(changes, model, (path) => textOf(site, path));
+  return splitPending(changes, model, (path) => textOf(site, path), moves);
 }
 
 /** Pending work split by post, each post with its title. */
@@ -84,9 +84,8 @@ export async function pendingOf(site: SiteService): Promise<PendingResponse> {
  * time is `at`.
  */
 export async function proofPaths(site: SiteService, paths?: readonly string[], action: ProofAction = "publish", at?: string): Promise<string[]> {
-  const { changes, model } = await readPending(site);
-  const split = await splitPending(changes, model, (path) => textOf(site, path));
-  const moves = movedPages(model, changes);
+  const { changes, model, moves } = await readPending(site);
+  const split = await splitPending(changes, model, (path) => textOf(site, path), moves);
 
   for (const path of paths ?? []) {
     // As publish reads it: a path written another way still names the post.
@@ -98,13 +97,15 @@ export async function proofPaths(site: SiteService, paths?: readonly string[], a
 
   if (chosen.length === 0) throw onlyPosts(action);
   const named = new Set(chosen.map(normalizedOrSame));
-  const moving = moves.placing.length > 0 ? [...moves.placing, ...moves.moved.flatMap((page) => [page.from, page.to])] : [];
+  for (const move of moves) {
+    const moving = move.placing.length > 0 ? [...move.placing, ...move.pages.flatMap((page) => [page.from, page.to])] : [];
 
-  if (moving.some((path) => named.has(path)) && !moving.every((path) => named.has(path))) throw movesTogether(action, moves);
+    if (moving.some((path) => named.has(path)) && !moving.every((path) => named.has(path))) throw movesTogether(action, move);
+  }
   for (const change of changes.files) {
     if (change.status !== "deleted" || !named.has(change.path)) continue;
     // What the file was when live: the forms' folder may have moved since.
-    const collection = collectionForPath(model, change.path) ?? collectionForPath(moves.live, change.path);
+    const collection = collectionForPath(model, change.path) ?? movedFrom(moves, change.path);
 
     if (collection?.kind === "entries" && collection.kit === "forms") {
       await refuseFormDeletion(site, model, changes, collection, change.path, action === "publish" ? { action } : { action, at: at ?? new Date().toISOString() });

@@ -6,7 +6,7 @@ import { PRODUCT } from "../brand";
 import { scanReaches } from "../content/detect/generic";
 import { formatForPath } from "../content/document/parse";
 import { collectionForPath, normalizePath } from "../content/entries/paths";
-import type { ChangeSet, Collection, SiteModel } from "../types";
+import type { ChangeSet, Collection, SiteModel, SiteService } from "../types";
 
 const CONTENT_CONFIG = /^(?:src\/)?(?:content\.config|content\/config|contentlayer\.config|velite\.config)\.[cm]?[jt]s$/;
 const FRAMEWORK_CONFIG =
@@ -39,44 +39,67 @@ function configShapes(path: string): boolean {
   return placesCollections(path) || path === "package.json" || LOCKFILES.test(path);
 }
 
-/** A page that moved with its collection's folder: deleted at `from`, added at `to`. */
+/** A page that moved with its collection's folder: deleted at `from`, added at `to` as it was. */
 export interface MovedPage {
   from: string;
   to: string;
 }
 
-type PlacedModel = Pick<SiteModel, "collections" | "templates">;
-
-export interface PageMoves<M extends PlacedModel> {
-  /** The model a deleted file is read with: each collection that moved owns its old folder too. */
-  live: M;
-  moved: MovedPage[];
-  /** Each folder a collection moved from, with the folder it is in now. */
-  folders: Array<{ from: string; to: string }>;
+/** A collection's folder that moved: where it was, where it is now, and the pages that moved with it. */
+export interface FolderMove {
+  from: string;
+  to: string;
+  /** The collection as it is now. */
+  collection: Collection;
+  pages: MovedPage[];
   /**
-   * The waiting files that can say where collections are. While one waits,
-   * the live site may read the moved pages where they were, so they go live
-   * with it, from Proof.
+   * The waiting files that can say where the collection is. While one waits,
+   * the live site may read the pages where they were, so they go live with
+   * it, from Proof.
    */
   placing: string[];
 }
 
+/** A file's text as the last commit has it (`base`) and as it is now (`now`): null when it isn't there or isn't text. */
+export interface MoveReads {
+  base(path: string): Promise<string | null>;
+  now(path: string): Promise<string | null>;
+}
+
+/** How a site's files are read for its moves. */
+export function siteReads(site: Pick<SiteService, "readBase" | "readFile">): MoveReads {
+  return {
+    async base(path) {
+      const bytes = await site.readBase(path);
+
+      return bytes === null ? null : Buffer.from(bytes).toString("utf8");
+    },
+    async now(path) {
+      try {
+        const file = await site.readFile(path);
+
+        return file.binary ? null : file.content;
+      } catch {
+        return null;
+      }
+    },
+  };
+}
+
 /**
- * The pages that moved with their collection's folder, and the model a
- * deleted file is read with. A page deleted where no collection owns it now,
- * with one added at the same place inside an entries collection's folder,
- * moved with that folder: src/content/journal/nets.md and
- * src/content/notes/nets.md. In `live` each such collection owns its old
- * folder too, so the deleted page is still that collection's, as it is on
- * the live site. Read from what waits alone, it is the same after a restart
- * and after another version.
+ * The collections' folders that moved. A page deleted where no collection
+ * owns it now moved with its folder when a page added at the same place
+ * inside an entries collection's folder is what it was:
+ * src/content/journal/nets.md and src/content/notes/nets.md, the same text.
+ * A new page that only shares a name isn't one. Read from what waits alone,
+ * it is the same after a restart and after another version.
  */
-export function movedPages<M extends PlacedModel>(model: M, changes: Pick<ChangeSet, "files">): PageMoves<M> {
+export async function movedPages(model: Pick<SiteModel, "collections" | "templates">, changes: Pick<ChangeSet, "files">, read: MoveReads): Promise<FolderMove[]> {
   const gone = changes.files.filter((change) => change.status === "deleted" && formatForPath(change.path) !== null && collectionForPath(model, change.path) === null);
 
-  if (gone.length === 0) return { live: model, moved: [], folders: [], placing: [] };
+  if (gone.length === 0) return [];
   // Each added page by its place inside its collection's folder.
-  const added = new Map<string, { path: string; collection: Collection }>();
+  const added = new Map<string, Array<{ path: string; collection: Collection }>>();
 
   for (const change of changes.files) {
     const collection = change.status === "added" ? collectionForPath(model, change.path) : null;
@@ -85,32 +108,51 @@ export function movedPages<M extends PlacedModel>(model: M, changes: Pick<Change
     const base = normalizePath(collection.path);
     const inside = base === "" || base === "." ? change.path : change.path.slice(base.length + 1);
 
-    if (!added.has(inside)) added.set(inside, { path: change.path, collection });
+    added.set(inside, [...(added.get(inside) ?? []), { path: change.path, collection }]);
   }
-  const homes = new Map<string, Collection>();
-  const moved: MovedPage[] = [];
+  const placing = changes.files.filter((change) => placesCollections(change.path)).map((change) => change.path);
+  const folders = new Map<string, FolderMove>();
+  const taken = new Set<string>();
+  // The added page that is what the page deleted at `path` was, at the longest place that matches, so a page keeps its subfolder.
+  const partnerOf = async (path: string) => {
+    const parts = path.split("/");
+    let was: string | null | undefined;
+
+    for (let at = 1; at < parts.length; at += 1) {
+      for (const candidate of added.get(parts.slice(at).join("/")) ?? []) {
+        if (taken.has(candidate.path)) continue;
+        was ??= await read.base(path);
+        if (was === null) return null;
+        if ((await read.now(candidate.path)) === was) return { ...candidate, from: parts.slice(0, at).join("/") };
+      }
+    }
+    return null;
+  };
 
   for (const change of gone) {
-    const parts = change.path.split("/");
+    const partner = await partnerOf(change.path);
 
-    // The longest place that matches, so a page keeps its subfolder.
-    for (let at = 1; at < parts.length; at += 1) {
-      const partner = added.get(parts.slice(at).join("/"));
+    if (!partner) continue;
+    const key = `${partner.from}\n${partner.collection.id}`;
+    const folder = folders.get(key) ?? { from: partner.from, to: normalizePath(partner.collection.path), collection: partner.collection, pages: [], placing };
 
-      if (!partner) continue;
-      const folder = parts.slice(0, at).join("/");
-
-      moved.push({ from: change.path, to: partner.path });
-      if (!homes.has(folder)) homes.set(folder, partner.collection);
-      break;
-    }
+    taken.add(partner.path);
+    folder.pages.push({ from: change.path, to: partner.path });
+    folders.set(key, folder);
   }
-  return {
-    live: homes.size === 0 ? model : { ...model, collections: [...model.collections, ...[...homes].map(([path, collection]) => ({ ...collection, path }))] },
-    moved,
-    folders: [...homes].map(([from, collection]) => ({ from, to: normalizePath(collection.path) })),
-    placing: moved.length === 0 ? [] : changes.files.filter((change) => placesCollections(change.path)).map((change) => change.path),
-  };
+  return [...folders.values()];
+}
+
+/** The collection a page deleted at `path` was in on the live site when it moved with its folder: that collection, at its old folder. */
+export function movedFrom(moves: readonly FolderMove[], path: string): Collection | null {
+  const move = moves.find((folder) => folder.pages.some((page) => page.from === path));
+
+  return move ? { ...move.collection, path: move.from } : null;
+}
+
+/** The moved pages, both places, that go live with a waiting file that can say where their collection is. */
+export function movesWithPlacing(moves: readonly FolderMove[]): Set<string> {
+  return new Set(moves.filter((folder) => folder.placing.length > 0).flatMap((folder) => folder.pages.flatMap((page) => [page.from, page.to])));
 }
 
 /**

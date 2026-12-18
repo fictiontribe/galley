@@ -501,7 +501,7 @@ describe("a collection whose folder moves", () => {
   const waiting = async (site: Awaited<ReturnType<typeof openSite>>["site"]) => {
     const split = await splitOf(site);
 
-    return { posts: [...split.posts.keys()], site: split.site.files.map((file) => file.path) };
+    return { posts: [...split.posts.keys()], site: split.site.files.map((file) => file.path).sort() };
   };
 
   it("publishes a move that changes the content config from Proof, with the pages it moves, and refuses one without the other", async () => {
@@ -532,6 +532,28 @@ describe("a collection whose folder moves", () => {
     expect((await proofPaths(site)).sort()).toEqual(moved);
     expect((await proofPaths(site, moved, "schedule")).sort()).toEqual(moved);
     expect(sh(root, "rev-parse", "HEAD")).toBe(head);
+  });
+
+  it("isn't taken from a deleted page and a new post of the same name, so the new post stays a post, even while a settings file waits", async () => {
+    const root = makeSite();
+    const NEW = "src/content/blog/welcome.md";
+
+    write(root, "docs/welcome.md", "# Welcome\n\nNotes for the team.\n");
+    write(root, "docs/notes.md", "# Notes\n");
+    sh(root, "add", "-A");
+    sh(root, "commit", "-q", "-m", "Team notes");
+    const { site } = await openSite(root);
+
+    rmSync(join(root, "docs"), { recursive: true });
+    write(root, NEW, post());
+    // Nothing else is new under docs/: neither deletion is a post, and the old folder isn't the blog's.
+    expect(await waiting(site)).toEqual({ posts: [NEW], site: ["docs/notes.md", "docs/welcome.md"] });
+
+    // An edit to the framework's config waits too: the new post still publishes from its own page.
+    writeFileSync(join(root, "astro.config.ts"), `${readFileSync(join(root, "astro.config.ts"), "utf8")}\n// A note for whoever reads this next.\n`);
+    expect(await waiting(site)).toEqual({ posts: [NEW], site: ["astro.config.ts", "docs/notes.md", "docs/welcome.md"] });
+    expect((await readEntryVersion(site, key(NEW))).files.map((file) => file.path)).toEqual([NEW]);
+    expect((await proofPaths(site)).sort()).toEqual(["astro.config.ts", "docs/notes.md", "docs/welcome.md"]);
   });
 
   it("keeps its moved pages posts, read before anything else, after another version, and after a restart", async () => {

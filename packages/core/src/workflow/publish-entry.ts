@@ -26,7 +26,7 @@ import { say } from "../messages/said";
 import { releaseTime } from "../schedules/dates";
 import { heldInTheWay } from "../schedules/held";
 import type { EntryOfRelease } from "../schedules/types";
-import { movedPages } from "../site/model-files";
+import { movedFrom, movedPages, siteReads, type FolderMove } from "../site/model-files";
 import { releasesOf, type SealedFile } from "../site/releases";
 import type { ChangeSet, Collection, Field, HeldChange, JsonValue, SettingsService, SiteModel, SiteService, SiteVersionResult } from "../types";
 import { versionAuthor } from "../workspace/author";
@@ -273,19 +273,19 @@ export interface PendingPost {
  * these changes, and the changes again when it moved, so each is described
  * by the model it is split by.
  */
-export async function readPending(site: SiteService): Promise<{ changes: ChangeSet; model: SiteModel }> {
+export async function readPending(site: SiteService): Promise<{ changes: ChangeSet; model: SiteModel; moves: FolderMove[] }> {
   const before = await site.model();
   const read = await site.changes();
   const model = await site.modelFor(read);
   const changes = model === before ? read : await site.changes();
 
-  return { changes, model };
+  return { changes, model, moves: await movedPages(model, changes, siteReads(site)) };
 }
 
 /** The post waiting in Proof. Refused when nothing in it waits, or when a release holds it. */
 export async function pendingPost(site: SiteService, entry: EntryKey): Promise<PendingPost> {
-  const { changes, model } = await readPending(site);
-  const post = (await splitPending(changes, model, (path) => textOf(site, path))).posts.get(entry);
+  const { changes, model, moves } = await readPending(site);
+  const post = (await splitPending(changes, model, (path) => textOf(site, path), moves)).posts.get(entry);
 
   if (post === undefined) throw notWaiting();
   if (post.file.kind === "held") throw scheduled();
@@ -608,7 +608,7 @@ async function linksToDeletion(site: SiteService, model: SiteModel, changes: Cha
 export async function goingLive(site: SiteService, post: VersionFile, together: ReadonlySet<string> = new Set()): Promise<VersionFile> {
   const [model, changes] = await Promise.all([site.model(), site.changes()]);
   // A deletion is what it was when live: its collection's folder may have moved since.
-  const collection = collectionForPath(model, post.path) ?? ("deleted" in post ? collectionForPath(movedPages(model, changes).live, post.path) : null);
+  const collection = collectionForPath(model, post.path) ?? ("deleted" in post ? movedFrom(await movedPages(model, changes, siteReads(site)), post.path) : null);
 
   if (!collection || collection.kind !== "entries") throw notWaiting();
   if ("deleted" in post) {

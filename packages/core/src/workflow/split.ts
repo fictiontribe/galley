@@ -30,7 +30,7 @@
 import { posix } from "node:path";
 import { formatForPath } from "../content/document/parse";
 import { collectionForPath } from "../content/entries/paths";
-import { movedPages } from "../site/model-files";
+import { movedFrom, movesWithPlacing, type FolderMove } from "../site/model-files";
 import type { ChangeSet, FileChange, HeldChange, SiteModel } from "../types";
 import { publicUrlsOf } from "../workspace/media";
 import { parseEntryKey, type EntryKey, type PendingFile, type PostPending, type SitePending } from "./types";
@@ -43,8 +43,9 @@ export type SplitModel = Pick<SiteModel, "collections" | "templates" | "media" |
 const BEFORE = "(?<![A-Za-z0-9._~%/+-])";
 const AFTER = "(?![A-Za-z0-9_~%/+-]|\\.[A-Za-z0-9_~%/+-])";
 
-function entryOf(model: SplitModel, path: string): EntryKey | null {
-  const collection = collectionForPath(model, path);
+function entryOf(model: SplitModel, path: string, moves: readonly FolderMove[] = []): EntryKey | null {
+  // A deleted page that moved with its folder is what it was on the live site.
+  const collection = collectionForPath(model, path) ?? movedFrom(moves, path);
 
   // The site kit's forms are the site's, as its settings are: they publish from Proof. The kit marks its collection.
   return collection?.kind === "entries" && collection.kit !== "forms" && formatForPath(path) !== null ? parseEntryKey(path) : null;
@@ -101,21 +102,21 @@ function totalsOf(files: readonly FileChange[]): ChangeSet["totals"] {
  * null when the file is gone or isn't text. It is asked about posts and the
  * site's waiting text files, and only while there is new media they might use.
  *
- * A page that moved with its collection's folder is a post at both places, as
- * it was on the live site (site/model-files.ts). While a file that can say
- * where collections are waits, the moved pages are the site's: the live site
- * may read them where they were until that file goes live, so they go with it.
+ * `moves` are the collections' folders that moved (site/model-files.ts). A
+ * page that moved with its folder is a post at both places, as it was on the
+ * live site. While a file that can say where its collection is waits, the
+ * moved pages are the site's: the live site may read them where they were
+ * until that file goes live, so they go with it.
  */
-export async function splitPending(changes: ChangeSet, model: SplitModel, readText: (path: string) => Promise<string | null>): Promise<SitePending> {
+export async function splitPending(changes: ChangeSet, model: SplitModel, readText: (path: string) => Promise<string | null>, moves: readonly FolderMove[] = []): Promise<SitePending> {
   const found: Array<{ entry: EntryKey; file: PendingFile }> = [];
   const siteHeld: HeldChange[] = [];
   const newMedia: FileChange[] = [];
   const siteTexts: string[] = [];
-  const moves = movedPages(model, changes);
-  const withPlacing = new Set(moves.placing.length > 0 ? moves.moved.flatMap((page) => [page.from, page.to]) : []);
+  const withPlacing = movesWithPlacing(moves);
 
   for (const change of changes.files) {
-    const entry = withPlacing.has(change.path) ? null : entryOf(change.status === "deleted" ? moves.live : model, change.path);
+    const entry = withPlacing.has(change.path) ? null : entryOf(model, change.path, change.status === "deleted" ? moves : []);
 
     if (entry !== null) found.push({ entry, file: { kind: "waiting", change } });
     // A name that can't be a path here (a backslash, say) has no address to look for.
