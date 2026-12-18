@@ -4025,6 +4025,7 @@ declare global {
       "qu58t9c1": {};
       "qu6z9ucd": {};
       "quhqo3r7": { label: MessageValue; hint: MessageValue };
+      "quzcgr9p": { when: MessageValue; titles: MessageValue };
       "qv3m7er6": {};
       "qv5qlypo": { provider: MessageValue };
       "qv6z0xff": {};

@@ -97,6 +97,8 @@ export function PublishPostDialog({ siteId, path, url, mode, open, onClose }: Pu
   const production = useSite((s) => s.detail?.model.urls.production);
   const post = pending?.posts.find((item) => item.entry === path) ?? null;
   const held: HeldChange | null = post?.file.kind === "held" ? post.file.held : null;
+  // The other posts its release puts live with it.
+  const heldWith = held ? (pending?.posts ?? []).filter((item) => item.entry !== path && item.file.kind === "held" && item.file.held.releaseId === held.releaseId) : [];
   // Publishing a deletion takes the post off the site.
   const deleting = post?.file.kind === "waiting" && post.file.change.status === "deleted";
   const [group, setGroup] = useState<Group | null>(null);
@@ -321,11 +323,17 @@ export function PublishPostDialog({ siteId, path, url, mode, open, onClose }: Pu
       <div className="publish-post">
         {held ? (
           <p className="publish-post__now">
-            {intl.formatMessage(
-              // i18n: In the dialog for a scheduled post: when it goes live now. {when} is a day and time, such as Fri 18 Dec, 09:00.
-              { id: "yh4ikxka", defaultMessage: "Now: {when}." },
-              { when: whenText(intl, held.scheduledAt, held.timezone ?? browserZone) },
-            )}
+            {heldWith.length > 0
+              ? intl.formatMessage(
+                  // i18n: In the dialog for a scheduled post that goes live with other posts in the same release: when they go live now. {when} is a day and time, such as Fri 18 Dec, 09:00; {titles} the other posts' titles in quotes, such as “Ana Ruiz” and “Lena Park”.
+                  { id: "quzcgr9p", defaultMessage: "Now: {when}, with {titles}." },
+                  { when: whenText(intl, held.scheduledAt, held.timezone ?? browserZone), titles: intl.formatList(heldWith.map((item) => `“${item.title}”`), { type: "conjunction" }) },
+                )
+              : intl.formatMessage(
+                  // i18n: In the dialog for a scheduled post: when it goes live now. {when} is a day and time, such as Fri 18 Dec, 09:00.
+                  { id: "yh4ikxka", defaultMessage: "Now: {when}." },
+                  { when: whenText(intl, held.scheduledAt, held.timezone ?? browserZone) },
+                )}
           </p>
         ) : post ? (
           <div className="publish-post__scope">

@@ -2,7 +2,8 @@
 /**
  * Proof lists a post's scheduled release by the post's title, which links to
  * the post, with the new posts that go live with it. Unscheduling it says the
- * posts wait to be published from their own pages, not in Proof.
+ * posts wait to be published from their own pages, not in Proof. Each of
+ * its posts' Reschedule dialogs names the others that go live with it.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { byText, click, renderApp, startServer, until, type Rendered } from "../install/harness";
@@ -23,8 +24,8 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-/** The waiting post, naming a new team member as its author, scheduled with her for tomorrow. Then Proof. */
-async function scheduledOnProof(): Promise<string> {
+/** The waiting post, naming a new team member as its author, scheduled with her for tomorrow. Then Proof, or the screen named. */
+async function scheduledOnProof(screen = "proof"): Promise<string> {
   const server = await startServer({ mode: "local" });
   const site = [...server.backend.sites.values()][0] as unknown as MockFiles | undefined;
   if (!site) throw new Error("The local mock has no sites");
@@ -44,7 +45,7 @@ async function scheduledOnProof(): Promise<string> {
     scheduledAt: new Date(Date.now() + 86_400_000).toISOString(),
     message: "The Mill Lane notes, with Ana",
   });
-  page = await renderApp(server, `/sites/${site.id}/proof`);
+  page = await renderApp(server, `/sites/${site.id}/${screen}`);
   return site.id;
 }
 
@@ -71,5 +72,26 @@ describe("a post's scheduled release on Proof", () => {
 
     await until(() => expect(document.body.textContent).toContain("“Notes from a site visit on Mill Lane” and “Ana Ruiz” won’t go live. They wait to be published from their own pages."));
     expect(document.body.textContent).not.toContain("stay in Proof");
+  });
+});
+
+describe("a post's scheduled release on its own page", () => {
+  const dialog = () => document.querySelector<HTMLDialogElement>("dialog[open]");
+  const toolbar = () => document.querySelector<HTMLElement>(".app-toolbar")!;
+
+  it("names, on a post sent along, the post that goes live with it", async () => {
+    await scheduledOnProof(`edit?path=${encodeURIComponent(ANA)}`);
+    await until(() => expect(byText<HTMLButtonElement>(toolbar(), "button", "Reschedule…")?.disabled).toBe(false));
+    await click(byText(toolbar(), "button", "Reschedule…"));
+
+    await until(() => expect(dialog()?.querySelector(".publish-post__now")?.textContent).toMatch(/^Now: .+, with “Notes from a site visit on Mill Lane”\.$/));
+  });
+
+  it("names, on the post it was scheduled from, the post sent along with it", async () => {
+    await scheduledOnProof(`edit?path=${encodeURIComponent(POST)}`);
+    await until(() => expect(byText<HTMLButtonElement>(toolbar(), "button", "Reschedule…")?.disabled).toBe(false));
+    await click(byText(toolbar(), "button", "Reschedule…"));
+
+    await until(() => expect(dialog()?.querySelector(".publish-post__now")?.textContent).toMatch(/^Now: .+, with “Ana Ruiz”\.$/));
   });
 });

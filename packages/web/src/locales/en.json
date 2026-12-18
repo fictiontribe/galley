@@ -28148,6 +28148,13 @@
       "src/features/media/storage/ConnectBucketDialog.tsx"
     ]
   },
+  "quzcgr9p": {
+    "message": "Now: {when}, with {titles}.",
+    "description": "In the dialog for a scheduled post that goes live with other posts in the same release: when they go live now. {when} is a day and time, such as Fri 18 Dec, 09:00; {titles} the other posts' titles in quotes, such as “Ana Ruiz” and “Lena Park”.",
+    "files": [
+      "src/features/workflow/PublishPostDialog.tsx"
+    ]
+  },
   "qv3m7er6": {
     "message": "Videos",
     "description": "App settings: link to the Videos section (making videos), in the list of sections. Keep it short.",
