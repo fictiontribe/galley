@@ -1809,12 +1809,13 @@ newer version wrote rather than misread it; to go back, restore the backup
 made before the upgrade into a fresh volume. So: download a backup before
 every upgrade.
 
-A hosted install checks for newer releases every six hours (and on demand
-from the People and server page, for owners) against the release feed
-(`GALLEY_UPDATE_FEED_URL`, default
-`https://galley.fictiontribe.com/releases.json`), and shows a notice with
-release notes and upgrade commands when a newer stable version is available.
-Set `GALLEY_UPDATE_CHECK=0` to turn these checks off.
+A hosted install checks for newer releases when an owner presses **Check
+now** on the People and server page, against the release feed
+(`GALLEY_UPDATE_FEED_URL`, default `https://galleycms.com/releases.json`),
+and shows a notice with release notes and upgrade commands when a newer
+stable version is available. It never looks on its own unless you set
+`GALLEY_UPDATE_CHECK=1`, which adds a check every six hours.
+`GALLEY_UPDATE_CHECK=0` turns the check off.
 
 ### Upgrading to accounts
 
@@ -1969,9 +1970,9 @@ No telemetry, and nothing to Fiction Tribe. An install connects to:
   (`GALLEY_OIDC_ISSUER`): its discovery document and keys, and its token
   endpoint at each sign-in through it;
 - **the release feed** (`GALLEY_UPDATE_FEED_URL`, default
-  `https://galley.fictiontribe.com/releases.json`), unless
-  `GALLEY_UPDATE_CHECK=0`: a plain `GET` every six hours (with ±15% jitter)
-  and when an owner presses **Check now** on People and server. Sends only
+  `https://galleycms.com/releases.json`): a plain `GET` when an owner presses
+  **Check now** on People and server, and every six hours (with ±15% jitter)
+  only with `GALLEY_UPDATE_CHECK=1`; never with `GALLEY_UPDATE_CHECK=0`. Sends only
   `User-Agent: galley-update-check`, `Accept: application/json` and
   `If-None-Match` (when cached) — no install ID, site address or current
   version. HTTPS only (except loopback in tests), no redirects, 10-second

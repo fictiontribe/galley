@@ -313,7 +313,9 @@ What happens to such a starter:
    first push, make sure the package's visibility on GitHub Packages is set to
    Public).
 9. **The website**: build and deploy `apps/site` (`.github/workflows/site.yml`
-   can deploy it to GitHub Pages). On the first release, set `install.published`
+   can deploy it to GitHub Pages) once the release is published: its
+   `/releases.json` names the version it was built from, and hosted installs
+   read it when an owner presses **Check now**. On the first release, set `install.published`
    to `true` in `apps/site/src/data/site.json` — the site then shows
    `npm create galley@latest` and `npx galley-cms` instead of the
    from-a-clone steps — and update `status` and `statusNote`; then remove the
