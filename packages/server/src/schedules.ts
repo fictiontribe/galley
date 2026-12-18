@@ -86,7 +86,7 @@ export const scheduleRoutes: Pick<RouteTable, ScheduleRouteKey> = {
     const body = await v.body(c, createScheduleBody);
 
     // Posts are scheduled from their own page (POST /entries/schedule). Releases saved before that still go live as saved.
-    return redactSchedule(await schedulesOf(ctx).create(site, { ...body, paths: await proofPaths(site, body.paths, "schedule") }));
+    return redactSchedule(await schedulesOf(ctx).create(site, { ...body, paths: await proofPaths(site, body.paths, "schedule", body.scheduledAt) }));
   },
   "PATCH /api/sites/:siteId/schedules/:scheduleId": async (c, ctx) => {
     const site = await siteOf(c, ctx);

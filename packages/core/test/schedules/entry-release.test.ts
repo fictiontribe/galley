@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createScheduleService, createScheduleStore, heldIn } from "../../src/schedules";
 import { createEventBus } from "../../src/site";
 import { openSiteService } from "../../src/site/service";
+import { proofPaths } from "../../src/workflow/proof";
 import { publishEntry, readEntryVersion } from "../../src/workflow/publish-entry";
 import { parseEntryKey, type EntryKey, type VersionId } from "../../src/workflow/types";
 
@@ -242,6 +243,41 @@ describe("a page and its new form scheduled for the same time", () => {
     ]);
     expect(git("show", "HEAD:src/content/pages/pricing.md")).toContain("form: quote");
     expect(git("show", "HEAD~1:src/content/forms/quote.json")).toContain("Get a quote");
+  });
+});
+
+describe("a form's deletion and the page releases that stop using it", () => {
+  const CONTACT_PAGE = "src/content/pages/contact.md";
+  const PRICING = "src/content/pages/pricing.md";
+  const CONTACT = "src/content/forms/contact.json";
+  const QUOTE = "src/content/forms/quote.json";
+  const NOON = "2026-12-02T12:00:00.000Z";
+
+  /** Both pages that use the contact form scheduled to use a quote form instead: Pricing at 09:00, Contact at noon. */
+  async function scheduledAway() {
+    const made = await makeSite();
+    const { root, home, site, git, write } = made;
+
+    write(QUOTE, readFileSync(join(root, CONTACT), "utf8").replace(/"name": "[^"]*"/, '"name": "Get a quote"'));
+    git("add", "-A");
+    git("commit", "-q", "-m", "A quote form");
+    const schedules = createScheduleService({ home, now: () => new Date(DAY) });
+    const away = async (path: string, scheduledAt: string) => {
+      write(path, readFileSync(join(root, path), "utf8").replace("form: contact", "form: quote"));
+      return schedules.createEntry(site, { entry: path, expect: (await readEntryVersion(site, key(path))).id, scheduledAt });
+    };
+    const pricing = await away(PRICING, LATER);
+    const contact = await away(CONTACT_PAGE, NOON);
+
+    rmSync(join(root, CONTACT));
+    return { ...made, schedules, pricing, contact };
+  }
+
+  it("refuses the deletion scheduled before the last release that takes the form away, and takes it at that time", async () => {
+    const { site } = await scheduledAway();
+
+    await expect(proofPaths(site, [CONTACT], "schedule", LATER)).rejects.toThrow(/^It can't be deleted yet: “Contact”, “Pricing” link to it on the live site until .+, when a scheduled release takes the link away\. Schedule this deletion for then or later\.$/);
+    expect(await proofPaths(site, [CONTACT], "schedule", NOON)).toEqual([CONTACT]);
   });
 });
 

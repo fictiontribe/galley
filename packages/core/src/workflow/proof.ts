@@ -80,9 +80,10 @@ export async function pendingOf(site: SiteService): Promise<PendingResponse> {
  * one named is a post's own file, when nothing but posts waits, since
  * naming no paths would take everything, when the paths split a folder's
  * move from a waiting file that can say where collections are, and for a
- * form's deletion while a page live on the site uses the form.
+ * form's deletion while a page live on the site uses the form. A schedule's
+ * time is `at`.
  */
-export async function proofPaths(site: SiteService, paths?: readonly string[], action: ProofAction = "publish"): Promise<string[]> {
+export async function proofPaths(site: SiteService, paths?: readonly string[], action: ProofAction = "publish", at?: string): Promise<string[]> {
   const { changes, model } = await readPending(site);
   const split = await splitPending(changes, model, (path) => textOf(site, path));
   const moves = movedPages(model, changes);
@@ -105,7 +106,9 @@ export async function proofPaths(site: SiteService, paths?: readonly string[], a
     // What the file was when live: the forms' folder may have moved since.
     const collection = collectionForPath(model, change.path) ?? collectionForPath(moves.live, change.path);
 
-    if (collection?.kind === "entries" && collection.kit === "forms") await refuseFormDeletion(site, model, changes, collection, change.path, action);
+    if (collection?.kind === "entries" && collection.kit === "forms") {
+      await refuseFormDeletion(site, model, changes, collection, change.path, action === "publish" ? { action } : { action, at: at ?? new Date().toISOString() });
+    }
   }
   return chosen;
 }

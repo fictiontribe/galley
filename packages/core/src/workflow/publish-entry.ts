@@ -537,15 +537,24 @@ async function refuseLinkedDeletion(site: SiteService, model: SiteModel, changes
 
 /**
  * Refuses a form's deletion from Proof while a page live on the site uses
- * the form, with the sentence a post's deletion gets. A schedule is refused
- * only for pages no scheduled release takes the form away from: its time is
- * the one chosen.
+ * the form, with the sentence a post's deletion gets. A deletion scheduled
+ * for `at` is refused while a page no scheduled release takes the form away
+ * from uses it, and before the last release that does: at that time or
+ * later it goes after them.
  */
-export async function refuseFormDeletion(site: SiteService, model: SiteModel, changes: ChangeSet, form: Collection, path: string, action: "publish" | "schedule"): Promise<void> {
-  if (action === "publish") return refuseLinkedDeletion(site, model, changes, form, path);
-  const { titles } = await linksToDeletion(site, model, changes, form, path);
+export async function refuseFormDeletion(
+  site: SiteService,
+  model: SiteModel,
+  changes: ChangeSet,
+  form: Collection,
+  path: string,
+  when: { action: "publish" } | { action: "schedule"; at: string }
+): Promise<void> {
+  if (when.action === "publish") return refuseLinkedDeletion(site, model, changes, form, path);
+  const { titles, scheduled, until } = await linksToDeletion(site, model, changes, form, path);
 
   if (titles.length > 0) throw stillLinked(titles);
+  if (until !== null && Date.parse(when.at) < Date.parse(until.scheduledAt)) throw linkedUntil(scheduled, until);
 }
 
 /**
