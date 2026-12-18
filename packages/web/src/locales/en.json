@@ -3984,7 +3984,7 @@
   },
   "ceexh0xv": {
     "message": "Included with your Galley AI credits",
-    "description": "In place of the OpenRouter plugin's key, when Galley Cloud provides the AI. Glossary: Galley AI credits (\"Galley\" stays English).",
+    "description": "In place of a plugin's key that Galley Cloud provides (OpenRouter, Gemini, OpenAI, Google): the credits pay for it. Glossary: Galley AI credits (\"Galley\" stays English).",
     "files": [
       "src/features/plugins/PluginSettings.tsx"
     ]
@@ -7081,6 +7081,13 @@
     "description": "Scripts › Add a script, the script Google Tag Manager: the label of one of its settings. Short.",
     "files": [
       "src/features/plugins/kitWords.ts"
+    ]
+  },
+  "edb74xh7": {
+    "message": "Not set up on this server yet",
+    "description": "In place of a plugin's key that Galley Cloud provides (OpenRouter, Gemini, OpenAI, Google), when the server hasn't been given it yet: nobody here can add it.",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
     ]
   },
   "edixgx6g": {
@@ -27826,6 +27833,13 @@
       "src/features/seo/IntelligencePanels.tsx"
     ]
   },
+  "qs3mdtqi": {
+    "message": "Not included with your Galley AI credits",
+    "description": "In place of a plugin's key (such as Gemini's), when the AI that Galley Cloud provides doesn't offer that plugin's assistant service, so the credits don't pay for it. Glossary: Galley AI credits (\"Galley\" stays English).",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
+    ]
+  },
   "qs3vgfhh": {
     "message": "E-mail",
     "description": "Field label in the dialog that changes someone's e-mail: their new e-mail.",
@@ -31714,7 +31728,7 @@
   },
   "t3y528c4": {
     "message": "Switched off for this site",
-    "description": "In place of the OpenRouter plugin's key, when the AI that Galley Cloud provides is switched off for this site.",
+    "description": "In place of a plugin's key that Galley Cloud provides (OpenRouter, Gemini, OpenAI, Google), when the AI it provides is switched off for this site.",
     "files": [
       "src/features/plugins/PluginSettings.tsx"
     ]

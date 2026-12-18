@@ -15,7 +15,7 @@ import type { AssistantProviderInfo, Effort, SecretName, SecretStatus, Settings,
 import { rememberSecret } from "./errors";
 import { builtinImageHandles } from "../plugins/defaults";
 import { keyCode, keyConfigured, providerInfo, type ImageProviderSource } from "./images/providers";
-import { MANAGED_AI_SECRETS, readManagedAiConfig } from "./credits";
+import { DEPLOYMENT_KEY_REFUSED, hidesKeyHint, isDeploymentKey, readManagedAiConfig } from "./credits";
 import { DEFAULT_MODEL, MODELS, isKnownModel } from "./models";
 import { BUILTIN_ASSISTANT_LABEL, BUILTIN_ASSISTANT_PROVIDER, managedKeyConfigured, type AssistantProviderHandle, type AssistantProviderSource } from "./providers";
 import { createFileSecretStore, envSecret, normalizeSecret, SECRET_ENV, statusFor, type SecretStore } from "./secrets";
@@ -27,7 +27,7 @@ import { DEFAULT_PREVIEW_POLICY, PREVIEW_LIMITS } from "../site/preview-policy";
 import { isThemeId } from "../themes/contract";
 import { isAppLanguage, type AppLanguage } from "../app-language";
 import { runGit } from "../workspace/git";
-import { english, say } from "../messages/said";
+import { say } from "../messages/said";
 
 const SECRET_NAMES: SecretName[] = ["anthropic", "openai", "google", "cloudflare", "vercel", "fly", "gcp", "search_data"];
 const EFFORTS: Effort[] = ["low", "medium", "high", "xhigh"];
@@ -154,7 +154,7 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
   // Site's own key → environment → shared stored key (ai/site-settings.ts says why).
   // In managed AI mode, managed AI secrets come strictly from the deployment environment.
   async function secretValue(name: SecretName, siteId: string | null = null): Promise<{ value: string | null; source: SecretStatus["source"] }> {
-    if (readManagedAiConfig(env).managed && MANAGED_AI_SECRETS.has(name)) {
+    if (isDeploymentKey(name, env)) {
       const fromEnv = envSecret(env, name);
 
       if (fromEnv) rememberSecret(fromEnv);
@@ -167,8 +167,11 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
 
   async function secretStatus(name: SecretName, options?: { siteId?: string }): Promise<SecretStatus> {
     const { value, source } = await secretValue(name, siteOf(options));
+    const status = statusFor(name, value, source);
 
-    return statusFor(name, value, source);
+    // The deployment's key never shows, not even its last four characters.
+    if (hidesKeyHint(name, env)) delete status.hint;
+    return status;
   }
 
   async function sharedAuthor(): Promise<{ name: string; email: string }> {
@@ -284,7 +287,8 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
       // The built-in one is never refused here: it is what the assistant falls back to, and its own message says how to add the key.
       if (patch.ai.provider !== undefined && assistant.id !== BUILTIN_ASSISTANT_PROVIDER && !assistant.configured) {
         if (readManagedAiConfig(env).managed) {
-          throw new GalleyError("invalid", english(`${assistant.label} isn't configured in this deployment.`), assistant.id);
+          // i18n: Said when someone chooses a service for the assistant that the AI included with their Galley AI credits offers, but that isn't set up yet. {label} is the service's name, as its plugin gives it.
+          throw new GalleyError("invalid", say({ id: "rt1gdj4h", defaultMessage: "{label} isn't set up on this server yet." }, { label: assistant.label }), assistant.id);
         }
         const key = assistantKeyHandle(assistant.id)?.key ?? null;
 
@@ -423,8 +427,8 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
 
     async setSecret(name, value) {
       if (!SECRET_NAMES.includes(name)) throw new GalleyError("invalid", say({ id: "jjl5b70q", defaultMessage: "That isn't a key this app uses." }));
-      if (readManagedAiConfig(env).managed && MANAGED_AI_SECRETS.has(name)) {
-        throw new GalleyError("invalid", english("This key is managed by the deployment and can't be changed here."));
+      if (isDeploymentKey(name, env)) {
+        throw new GalleyError("invalid", say(DEPLOYMENT_KEY_REFUSED));
       }
       if (envSecret(env, name)) {
         throw new GalleyError(
@@ -487,8 +491,8 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
 
     async setSiteSecret(siteId, name, value) {
       if (!SECRET_NAMES.includes(name)) throw new GalleyError("invalid", say({ id: "jjl5b70q", defaultMessage: "That isn't a key this app uses." }));
-      if (readManagedAiConfig(env).managed && MANAGED_AI_SECRETS.has(name)) {
-        throw new GalleyError("invalid", english("This key is managed by the deployment and can't be changed here."));
+      if (isDeploymentKey(name, env)) {
+        throw new GalleyError("invalid", say(DEPLOYMENT_KEY_REFUSED));
       }
       if (!isSiteId(siteId)) throw new GalleyError("not-found", say({ id: "a2vnymyq", defaultMessage: "That site isn't in the list." }), siteId);
       // Unlike the shared key, a site's own key may be set while the environment

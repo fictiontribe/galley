@@ -110,7 +110,7 @@ describe("the Plugins page", () => {
       contributes: { adapters: [], imageProviders: [], videoProviders: [], assistantProviders: ["Gemini"], formProviders: [], scriptIntegrations: [], importers: [], deployTargets: [], tools: [], hooks: [] },
       problems: [],
       warnings: [],
-      settings: [{ key: "apiKey", label: "Google AI API key", secret: true, required: true, configured: false, source: null }],
+      settings: [{ key: "apiKey", label: "Google AI API key", secret: true, required: true, configured: true, source: "env", managed: "included" }],
       log: [],
     };
     const withGemini = (list: PluginList): PluginList => ({ ...list, plugins: [...list.plugins, geminiPlugin] });
@@ -147,7 +147,7 @@ describe("the Plugins page", () => {
     expect(byText(dialog, "button", /Add…|Replace…/)).toBeNull();
   });
 
-  it("in managed AI mode, hides env key hints on the Gemini plugin settings", async () => {
+  it("in managed AI mode, says when the credits don't include a plugin's service", async () => {
     const geminiPlugin: PluginInfo = {
       name: "@galley/plugin-gemini",
       displayName: "Gemini",
@@ -161,7 +161,7 @@ describe("the Plugins page", () => {
       contributes: { adapters: [], imageProviders: [], videoProviders: [], assistantProviders: ["Gemini"], formProviders: [], scriptIntegrations: [], importers: [], deployTargets: [], tools: [], hooks: [] },
       problems: [],
       warnings: [],
-      settings: [{ key: "apiKey", label: "Google AI API key", secret: true, required: true, configured: true, source: "env", hint: "9z9z" }],
+      settings: [{ key: "apiKey", label: "Google AI API key", secret: true, required: true, configured: true, source: "env", managed: "not-offered" }],
       log: [],
     };
     const withGemini = (list: PluginList): PluginList => ({ ...list, plugins: [...list.plugins, geminiPlugin] });
@@ -186,9 +186,56 @@ describe("the Plugins page", () => {
     await until(() => expect(document.querySelector("dialog[open]")).not.toBeNull());
 
     const dialog = document.querySelector<HTMLElement>("dialog[open]")!;
-    expect(dialog.textContent).toContain("Included with your Galley AI credits");
-    expect(dialog.textContent).not.toContain("9z9z");
+    expect(dialog.textContent).toContain("Not included with your Galley AI credits");
+    expect(dialog.textContent).not.toContain("Included with your Galley AI credits");
     expect(dialog.textContent).not.toContain("Read-only");
+    expect(dialog.textContent).not.toContain("Needs setup");
+    expect(dialog.querySelector('input[type="password"]')).toBeNull();
+  });
+
+  it("in managed AI mode, says when the server hasn't been given a key the credits include", async () => {
+    const geminiPlugin: PluginInfo = {
+      name: "@galley/plugin-gemini",
+      displayName: "Gemini",
+      description: "Run the assistant on Google’s Gemini models.",
+      version: "0.1.0",
+      source: "builtin",
+      location: "built in",
+      enabled: true,
+      active: true,
+      canDisable: true,
+      contributes: { adapters: [], imageProviders: [], videoProviders: [], assistantProviders: ["Gemini"], formProviders: [], scriptIntegrations: [], importers: [], deployTargets: [], tools: [], hooks: [] },
+      problems: [],
+      warnings: [],
+      settings: [{ key: "apiKey", label: "Google AI API key", secret: true, required: true, configured: false, source: null, managed: "included" }],
+      log: [],
+    };
+    const withGemini = (list: PluginList): PluginList => ({ ...list, plugins: [...list.plugins, geminiPlugin] });
+
+    const server = await startServer({
+      mode: "hosted",
+      role: "owner",
+      setup: "done",
+      handlers: (handlers) => ({
+        ...handlers,
+        "GET /api/meta": async (request) => ({ ...((await handlers["GET /api/meta"]!(request)) as object), ai: { managed: true, creditMillicents: 250 } }),
+        "GET /api/plugins": async (request) => withGemini((await handlers["GET /api/plugins"]!(request)) as PluginList),
+        "GET /api/sites/:siteId/plugins": async (request) => withGemini((await handlers["GET /api/sites/:siteId/plugins"]!(request)) as PluginList),
+      }),
+    });
+
+    page = await renderApp(server, "/plugins");
+    await until(() => expect(document.querySelectorAll(".plg-card").length).toBeGreaterThan(0));
+    await settle();
+
+    await click(byText<HTMLButtonElement>(card("Gemini"), "button", "Configure"));
+    await until(() => expect(document.querySelector("dialog[open]")).not.toBeNull());
+
+    const dialog = document.querySelector<HTMLElement>("dialog[open]")!;
+    expect(dialog.textContent).toContain("Not set up on this server yet");
+    expect(dialog.textContent).not.toContain("Included with your Galley AI credits");
+    expect(dialog.textContent).not.toContain("Read-only");
+    expect(dialog.textContent).not.toContain("Needs setup");
     expect(dialog.querySelector('input[type="password"]')).toBeNull();
   });
 });

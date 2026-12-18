@@ -4023,6 +4023,10 @@
     "message": "Marco sin JavaScript",
     "source": "d80afd4a"
   },
+  "edb74xh7": {
+    "message": "Aún no configurada en este servidor",
+    "source": "16169d8d"
+  },
   "edixgx6g": {
     "message": "Imagen {number}, {width} × {height}",
     "source": "be3a4bc9"
@@ -15843,6 +15847,10 @@
   "qrlor94l": {
     "message": "{count, plural, one {# roto} other {# rotos}}",
     "source": "953eba87"
+  },
+  "qs3mdtqi": {
+    "message": "No incluido en tus créditos de IA de Galley",
+    "source": "ed944ecb"
   },
   "qs3vgfhh": {
     "message": "Correo",

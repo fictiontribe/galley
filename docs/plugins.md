@@ -410,9 +410,11 @@ key is taken away the assistant goes back to the built-in service. Only a
 plugin installed for the app can add one; a site's own plugin can't. On an
 install in managed AI mode (`GALLEY_AI_MANAGED`), only the built-in service is
 offered by default; an operator can opt in additional assistant providers with
-a comma-separated allowlist in `GALLEY_AI_MANAGED_PROVIDERS` (for example
-`GALLEY_AI_MANAGED_PROVIDERS=gemini`), in which case their keys are read from
-the deployment environment only and can't be changed in Settings. Translation,
+a comma-separated list of their provider ids (not plugin package names) in
+`GALLEY_AI_MANAGED_PROVIDERS` (for example `GALLEY_AI_MANAGED_PROVIDERS=gemini`),
+in which case their keys are read from the deployment environment only and
+can't be changed in Settings. An id no enabled plugin offers does nothing, and
+the start-up log names it. Translation,
 search descriptions, publish summaries and reading a site's brand run on the
 built-in service whichever one is chosen for the assistant.
 

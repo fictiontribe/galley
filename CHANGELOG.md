@@ -9,13 +9,26 @@ entry says how.
 
 ### Added
 
+- The start-up log names any id in `GALLEY_AI_MANAGED_PROVIDERS` that no
+  enabled plugin offers, and says so when the variable is set while managed
+  AI mode (`GALLEY_AI_MANAGED`) is off.
 - The astro-editorial and astro-storefront starters render the other versions
   of a section too, so all five starters come with `personalized()`,
   `<Variants>` and `data-galley-section`. The sections of a lookbook (both
   starters) and of a product story (astro-storefront) take versions as well.
 
-### Changed
+### Fixed
 
+- In managed AI mode, Settings, a site's connections and the plugin settings
+  no longer carry any part of a key the deployment supplies, OpenRouter's
+  included, and that key can't be replaced in the app. Nor does the live
+  search data key when it is managed (`GALLEY_SEARCH_DATA_MANAGED`). A plugin
+  whose service isn't offered there says "Not included with your Galley AI
+  credits" instead of "Included", and one whose key the server hasn't been
+  given says "Not set up on this server yet". The refusals there are said in
+  the person's language.
+- Google image requests refuse a redirect instead of following it with the
+  key.
 - The starters keep a single gap between two sections of the same tone when
   up to three templates or scripts sit between them, in any order: the first
   section's other versions, the forms script, or a component's own script.
@@ -129,6 +142,14 @@ and the `galleycms` alias aren't on npm yet.
   scheduled on its own live still marked as a draft and without its new
   images. So update every copy of Galley that works on a site's schedule
   together again.
+- **`GALLEY_GOOGLE_BASE_URL` takes an `https://` address, or `http://` on
+  this machine only, and its requests don't follow a redirect.** The address
+  can't hold a user name or password either. Image and assistant requests
+  through any other address fail and say why. A gateway reached over plain
+  `http://` on another host, such as a name on a Docker network, needs
+  `https://` in front of it or has to run on the same machine. A gateway that
+  answers with a redirect has to be given the address it redirects to.
+  (The image requests still followed a redirect in 0.5.5; see Unreleased.)
 
 ### Fixed
 
@@ -144,9 +165,8 @@ and the `galleycms` alias aren't on npm yet.
   (`about.fr.md`), and `normalizeSlug` preserves single-dot suffixes.
 - **Sidebar drag-and-drop reordering.** Dragging rows in the sidebar now
   reorders them reliably both directly and in Customize mode.
-- **Gemini plugin URL validation and error copy.** `GALLEY_GOOGLE_BASE_URL`
-  is validated more strictly, HTTP redirects are refused, and gateway errors
-  return managed-mode-safe messages.
+- In managed AI mode, the Gemini plugin's errors no longer tell people to
+  change an API key in Settings, which they can't do there.
 - A `<template>` inside another one no longer lets the text after it into
   the site kit's markdown versions of pages, `llms-full.txt` or Galley's SEO
   checks.

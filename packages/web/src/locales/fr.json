@@ -4023,6 +4023,10 @@
     "message": "Cadre sans JavaScript",
     "source": "d80afd4a"
   },
+  "edb74xh7": {
+    "message": "Pas encore configurée sur ce serveur",
+    "source": "16169d8d"
+  },
   "edixgx6g": {
     "message": "Image {number}, {width} × {height}",
     "source": "be3a4bc9"
@@ -15843,6 +15847,10 @@
   "qrlor94l": {
     "message": "{count, plural, one {# adresse cassée} other {# adresses cassées}}",
     "source": "953eba87"
+  },
+  "qs3mdtqi": {
+    "message": "Non inclus dans vos crédits IA Galley",
+    "source": "ed944ecb"
   },
   "qs3vgfhh": {
     "message": "E-mail",

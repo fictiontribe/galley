@@ -4023,6 +4023,10 @@
     "message": "JavaScript 無効時のフレーム",
     "source": "d80afd4a"
   },
+  "edb74xh7": {
+    "message": "このサーバーではまだ設定されていません",
+    "source": "16169d8d"
+  },
   "edixgx6g": {
     "message": "画像 {number}、{width} × {height}",
     "source": "be3a4bc9"
@@ -15843,6 +15847,10 @@
   "qrlor94l": {
     "message": "{count, plural, other {リンク切れ # 件}}",
     "source": "953eba87"
+  },
+  "qs3mdtqi": {
+    "message": "Galley AI クレジットには含まれません",
+    "source": "ed944ecb"
   },
   "qs3vgfhh": {
     "message": "メールアドレス",
