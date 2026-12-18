@@ -587,10 +587,13 @@ async function linksToDeletion(site: SiteService, model: SiteModel, changes: Cha
     const gone = changes.files.filter((change) => change.status === "deleted" && inside(change.path)).map((change) => change.path);
     const links = (data: { [key: string]: JsonValue }) => referencesIn(collection.fields, data).some((ref) => ref.collection === target.id && slugs.has(ref.slug.toLowerCase()));
     const draft = await draftFieldOf(site, collection);
+    const entries = [...new Set([...listed, ...gone, ...[...held.keys()].filter(inside)])].filter((entry) => entry !== path);
+    // What each is live, read together.
+    const live = changes.baseCommit === null ? new Map<string, string | null>() : await siteReads(site).bases(entries, changes.baseCommit);
 
-    for (const entry of new Set([...listed, ...gone, ...[...held.keys()].filter(inside)])) {
-      if (entry === path) continue;
-      const data = await dataAtHead(site, collection, entry);
+    for (const entry of entries) {
+      const published = live.get(entry) ?? null;
+      const data = published === null ? null : parseDocument(published, formatForPath(entry) ?? collection.format).data;
 
       if (data === null || (draft !== null && data[draft] === true) || !links(data)) continue;
       const title = `“${entryTitle(data, entry, collection.titleField)}”`;
