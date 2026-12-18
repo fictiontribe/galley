@@ -4,7 +4,7 @@ import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { PRODUCT } from "../../src/brand";
 import { withCaller } from "../../src/install/caller";
 import { groupOf, publishEntry, readEntryVersion } from "../../src/workflow/publish-entry";
-import { splitOf } from "../../src/workflow/proof";
+import { proofPaths, splitOf } from "../../src/workflow/proof";
 import type { WorkflowStore } from "../../src/workflow/store";
 import { parseEntryKey, type EntryKey } from "../../src/workflow/types";
 import { cleanupAll, disposeAll, makeSite, openSite, pngHeader, POST, sh } from "../site/helpers";
@@ -88,6 +88,25 @@ describe("publishing a page that uses one of the site kit's forms", () => {
       message: "This post uses the form “Get a quote”, which isn't published yet. Publish it from Proof first.",
     });
     expect(sh(root, "rev-parse", "HEAD")).toBe(head);
+  });
+
+  it("refuses Proof's publish and schedule of a form's deletion while a live page uses it, with the sentence a post's deletion gets", async () => {
+    const root = makeSite();
+    const unused = "src/content/forms/quote.json";
+
+    write(root, unused, readFileSync(join(root, CONTACT), "utf8"));
+    sh(root, "add", "-A");
+    sh(root, "commit", "-q", "-m", "A form no page uses");
+    const { site } = await openSite(root);
+
+    rmSync(join(root, CONTACT));
+    rmSync(join(root, unused));
+    const refused = "It can't be deleted yet: “Contact”, “Pricing” still link to it on the live site. Publish them without the link first.";
+
+    await expect(proofPaths(site)).rejects.toMatchObject({ message: refused });
+    await expect(proofPaths(site, [CONTACT], "schedule")).rejects.toMatchObject({ message: refused });
+    // A form no live page uses goes.
+    expect(await proofPaths(site, [unused])).toEqual([unused]);
   });
 
   it("leaves an edit to a live form waiting in Proof when the page that uses it goes live", async () => {

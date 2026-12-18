@@ -523,6 +523,31 @@ async function dataAtHead(site: SiteService, collection: Collection, path: strin
  * entry or by an edit, the sentence says when the last of them goes live.
  */
 async function refuseLinkedDeletion(site: SiteService, model: SiteModel, changes: ChangeSet, target: Collection, path: string): Promise<void> {
+  const { titles, scheduled, until } = await linksToDeletion(site, model, changes, target, path);
+
+  if (titles.length > 0) throw stillLinked(titles);
+  if (until !== null) throw linkedUntil(scheduled, until);
+}
+
+/**
+ * Refuses a form's deletion from Proof while a page live on the site uses
+ * the form, with the sentence a post's deletion gets. A schedule is refused
+ * only for pages no scheduled release takes the form away from: its time is
+ * the one chosen.
+ */
+export async function refuseFormDeletion(site: SiteService, model: SiteModel, changes: ChangeSet, form: Collection, path: string, action: "publish" | "schedule"): Promise<void> {
+  if (action === "publish") return refuseLinkedDeletion(site, model, changes, form, path);
+  const { titles } = await linksToDeletion(site, model, changes, form, path);
+
+  if (titles.length > 0) throw stillLinked(titles);
+}
+
+/**
+ * The live entries that link to the entry at `path`: in `titles` those that
+ * keep the link, and in `scheduled` those a scheduled release takes it away
+ * from, with the last of those releases in `until`.
+ */
+async function linksToDeletion(site: SiteService, model: SiteModel, changes: ChangeSet, target: Collection, path: string): Promise<{ titles: string[]; scheduled: string[]; until: HeldChange | null }> {
   const slugs = slugsOf(target, path, await dataAtHead(site, target, path));
   const held = new Map((changes.held ?? []).map((file) => [file.path, file]));
   const titles: string[] = [];
@@ -555,8 +580,7 @@ async function refuseLinkedDeletion(site: SiteService, model: SiteModel, changes
       }
     }
   }
-  if (titles.length > 0) throw stillLinked(titles);
-  if (until !== null) throw linkedUntil(scheduled, until);
+  return { titles, scheduled, until };
 }
 
 /**

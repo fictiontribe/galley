@@ -8,7 +8,8 @@ import { GalleyError } from "../errors";
 import { say } from "../messages/said";
 import type { SiteService } from "../types";
 import { normalizeRepoPath } from "../workspace/paths";
-import { readPending, textOf } from "./publish-entry";
+import { collectionForPath } from "../content/entries/paths";
+import { readPending, refuseFormDeletion, textOf } from "./publish-entry";
 import { splitPending } from "./split";
 import { parseEntryKey, type PendingResponse, type SitePending } from "./types";
 
@@ -63,11 +64,13 @@ export async function pendingOf(site: SiteService): Promise<PendingResponse> {
 /**
  * The paths Proof's publish puts live, or its Schedule… holds: those named,
  * or with none named every pending file that isn't a post's. Refused when
- * one named is a post's own file, and when nothing but posts waits, since
- * naming no paths would take everything.
+ * one named is a post's own file, when nothing but posts waits, since
+ * naming no paths would take everything, and for a form's deletion while a
+ * page live on the site uses the form.
  */
 export async function proofPaths(site: SiteService, paths?: readonly string[], action: ProofAction = "publish"): Promise<string[]> {
-  const split = await splitOf(site);
+  const { changes, model, live } = await readPending(site);
+  const split = await splitPending(changes, model, (path) => textOf(site, path), live);
 
   for (const path of paths ?? []) {
     // As publish reads it: a path written another way still names the post.
@@ -75,9 +78,19 @@ export async function proofPaths(site: SiteService, paths?: readonly string[], a
 
     if (key !== null && split.posts.has(key)) throw postsOwnPage(action, path);
   }
-  if (paths && paths.length > 0) return [...paths];
-  if (split.site.files.length === 0) throw onlyPosts(action);
-  return split.site.files.map((file) => file.path);
+  const chosen = paths && paths.length > 0 ? [...paths] : split.site.files.map((file) => file.path);
+
+  if (chosen.length === 0) throw onlyPosts(action);
+  const named = new Set(chosen.map(normalizedOrSame));
+
+  for (const change of changes.files) {
+    if (change.status !== "deleted" || !named.has(change.path)) continue;
+    // What the file was when live: the forms' folder may have moved since.
+    const collection = collectionForPath(model, change.path) ?? collectionForPath(live, change.path);
+
+    if (collection?.kind === "entries" && collection.kit === "forms") await refuseFormDeletion(site, model, changes, collection, change.path, action);
+  }
+  return chosen;
 }
 
 /**
