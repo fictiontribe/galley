@@ -7,11 +7,14 @@ entry says how.
 
 ## 0.5.6 — 2026-12-18
 
-**All five starters now render the other versions of a section, and managed
-AI keys stay on the server.** The astro-editorial and astro-storefront
-starters join the other three. In managed AI mode, no part of a key the
-deployment supplies reaches the app, and a plugin shows "Included" only for a
-service the deployment offers. The build leaves a version that renders
+**All five starters now render the other versions of a section, managed AI
+keys stay on the server, and a change made right after an Undo is kept.** The
+astro-editorial and astro-storefront starters join the other three. In
+managed AI mode, no part of a key the deployment supplies reaches the app,
+and a plugin shows "Included" only for a service the deployment offers.
+Galley no longer refuses a change made right after an Undo as if someone else
+had edited the page, and going back to the form from Source view waits until
+what you typed is saved. The build leaves a version that renders
 nothing out of `_galley/variants.json`, and the Shopify plugin checks the
 products a version names before a publish.
 `galley-cms` and `create-galley` are on npm as before. The kits
