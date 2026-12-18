@@ -337,10 +337,16 @@ function slugIn(value: JsonValue): string | null {
   return typeof named === "string" ? named : null;
 }
 
-/** Each slug a reference field holds, with the collection it points into, read through lists, objects and blocks. */
+/**
+ * Each slug a reference field holds, with the collection it points into, read
+ * through lists, objects and blocks. A field left out holds its schema's
+ * default, as the site's build reads it.
+ */
 function referencesIn(fields: readonly Field[], data: { [key: string]: JsonValue }): Array<{ collection: string; slug: string }> {
   const found: Array<{ collection: string; slug: string }> = [];
-  const visit = (field: Field, value: JsonValue | undefined): void => {
+  const visit = (field: Field, given: JsonValue | undefined): void => {
+    const value = given === undefined ? field.default : given;
+
     if (value === undefined || value === null) return;
     const slug = field.type === "reference" ? slugIn(value) : null;
 

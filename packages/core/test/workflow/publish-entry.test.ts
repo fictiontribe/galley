@@ -109,6 +109,19 @@ describe("publishing a page that uses one of the site kit's forms", () => {
     expect(await proofPaths(site, [unused])).toEqual([unused]);
   });
 
+  it("counts a section that leaves its form to the schema's default as using that form", async () => {
+    // The contact page's section names no form, and the home page's newsletter section names none: each uses its default.
+    const root = makeSite({ starter: "astro-editorial" });
+    const { site } = await openSite(root);
+    const newsletter = "src/content/forms/newsletter.json";
+
+    expect(readFileSync(join(root, "src/content/pages/contact.md"), "utf8")).not.toMatch(/^\s*form:/m);
+    rmSync(join(root, CONTACT));
+    rmSync(join(root, newsletter));
+    await expect(proofPaths(site, [CONTACT])).rejects.toMatchObject({ message: "It can't be deleted yet: “Contact” still links to it on the live site. Publish it without the link first." });
+    await expect(proofPaths(site, [newsletter], "schedule")).rejects.toMatchObject({ code: "invalid" });
+  });
+
   it("leaves an edit to a live form waiting in Proof when the page that uses it goes live", async () => {
     const root = makeSite();
     const { site } = await openSite(root);
