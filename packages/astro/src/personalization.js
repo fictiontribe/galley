@@ -3,10 +3,11 @@
 /**
  * The names a page's markup and a site's build share with any host that
  * shows a section's versions. A section's root carries SECTION_ATTRIBUTE
- * (its `_key`). Right after it comes one inert `<template>` with
- * VARIANTS_ATTRIBUTE (the same `_key`), which holds one `<template>` per
- * version with VARIANT_ATTRIBUTE (its audience), and HIDDEN_ATTRIBUTE as
- * well when that audience doesn't see the section.
+ * (its `_key`). One inert `<template>` with VARIANTS_ATTRIBUTE (the same
+ * `_key`) follows the root, possibly after a script the section's component
+ * wrote, so a host finds both by key, not by position. It holds one
+ * `<template>` per version with VARIANT_ATTRIBUTE (its audience), and
+ * HIDDEN_ATTRIBUTE as well when that audience doesn't see the section.
  */
 
 export const SECTION_ATTRIBUTE = "data-galley-section";
