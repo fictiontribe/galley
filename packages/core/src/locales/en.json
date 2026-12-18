@@ -34,6 +34,13 @@
       "src/workflow/publish-entry.ts"
     ]
   },
+  "4oeazjw3": {
+    "message": "“{name}” wasn't deleted: {titles} still {count, plural, =1 {uses} other {use}} it on the live site. Publish {count, plural, =1 {that page} other {those pages}} without the form first, then try again.",
+    "description": "A scheduled release that deletes a form failed at its time, because pages on the live site still use the form. A page release that was to stop using it may have been unscheduled or have failed. {name} is the form's title; {titles} lists the pages' titles, each in quotes, joined by commas; {count} is how many.",
+    "files": [
+      "src/workflow/publish-entry.ts"
+    ]
+  },
   "7evkkn2a": {
     "message": "A saved version this change needs is gone, so nothing was changed. Try again.",
     "description": "When a review request, send-back or approval points at a saved copy of a post that is no longer there. Nothing was saved.",
@@ -60,6 +67,13 @@
     "description": "Scheduling one post was refused on a site whose changes go to the code host for review as pull requests.",
     "files": [
       "src/workflow/publish-entry.ts"
+    ]
+  },
+  "9tg5g59g": {
+    "message": "This post needs “{name}”, which a release at the same time puts live. That release also deletes a file, so it would go after this post. Schedule the deletion on its own, or this post later.",
+    "description": "Scheduling one post was refused. It uses something a release set for the same time puts live, but that release also deletes a file, and a release that deletes a file goes after the others at its time. {name} is the title of what the post uses, such as a form.",
+    "files": [
+      "src/schedules/runner.ts"
     ]
   },
   "a00f6dgy": {
@@ -2260,6 +2274,13 @@
     "description": "Redirects: the list is longer than the host's file takes. {host} is the host's name (Cloudflare); {wildcards} counts the list's wildcard redirects; {wildcardLimit} is the host's limit.",
     "files": [
       "src/redirects/check.ts"
+    ]
+  },
+  "cgkmuhbe": {
+    "message": "“{title}” was edited as it moved to {to}. Publish it from its own page first, then schedule the move.",
+    "description": "Scheduling from Proof was refused. A collection's folder moved and one of its pages was also edited, so that page waits as a post of its own. Put live first, the move would take the page off the live site. {title} is the page's title, {to} the folder it moved to.",
+    "files": [
+      "src/workflow/proof.ts"
     ]
   },
   "ch05i9tk": {
@@ -6850,6 +6871,13 @@
     "message": "This editor couldn't make its own key. Try again, or connect with an access key instead.",
     "files": [
       "src/install/access.ts"
+    ]
+  },
+  "hua616di": {
+    "message": "This post uses “{name}” on the live site until this release goes live, and a release at {time} deletes it. Keep this release at {time} or earlier, or move the deletion later.",
+    "description": "Moving a post's scheduled release to a later time was refused. The post on the live site uses a form until this release goes live, and a release set for before the new time deletes that form. {name} is the form's title, {time} when the deletion goes live (a weekday, date and time with its zone).",
+    "files": [
+      "src/schedules/runner.ts"
     ]
   },
   "hv9jbrn0": {
@@ -12901,6 +12929,13 @@
       "src/deploy/info.ts"
     ]
   },
+  "oumfbzbg": {
+    "message": "“{post}” goes live at the same time and needs “{name}”, which this release puts live. This release also deletes a file, so it would go after that page. Schedule the deletion on its own.",
+    "description": "Scheduling a release was refused. A page's or post's release set for the same time uses a file this release puts live, but this release also deletes a file, and a release that deletes a file goes after the others at its time. {post} is that page's title, {name} the title of what it uses, such as a form.",
+    "files": [
+      "src/schedules/runner.ts"
+    ]
+  },
   "oux6bbjq": {
     "message": "Description far longer than results show",
     "description": "Search & AI, Site checks: the title of a finding in the group about titles and descriptions (check description-long). What is wrong, in a few words.",
@@ -16862,6 +16897,13 @@
     "description": "What the host “Any server with Docker” is, in the list of hosts. Caddy is a program that gets the HTTPS certificates.",
     "files": [
       "src/hosting/own-server.ts"
+    ]
+  },
+  "toqbhrvr": {
+    "message": "“{title}” was edited as it moved to {to}. Publish it from its own page first, then publish the move.",
+    "description": "Publishing from Proof was refused. A collection's folder moved and one of its pages was also edited, so that page waits as a post of its own. Put live first, the move would take the page off the live site. {title} is the page's title, {to} the folder it moved to.",
+    "files": [
+      "src/workflow/proof.ts"
     ]
   },
   "tp7t0ksx": {

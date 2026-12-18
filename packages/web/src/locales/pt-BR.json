@@ -13430,6 +13430,11 @@
     "message": "{count, plural, one {# item excluído} other {# itens excluídos}} em {place} e {more, plural, one {# item} other {# itens}} em {morePlace}.",
     "source": "6b5e9e7c"
   },
+  "o7a07woz": {
+    "message": "Isto aguarda em Revisão com as alterações do próprio site. Publique a partir de Revisão.",
+    "source": "5da1fbe5",
+    "draft": true
+  },
   "o7ddd7lv": {
     "message": "{label}<faint> · opcional</faint>",
     "source": "d32a6d3d"

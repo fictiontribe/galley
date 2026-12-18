@@ -501,7 +501,7 @@ describe("a collection whose folder moves", () => {
   const waiting = async (site: Awaited<ReturnType<typeof openSite>>["site"]) => {
     const split = await splitOf(site);
 
-    return { posts: [...split.posts.keys()], site: split.site.files.map((file) => file.path) };
+    return { posts: [...split.posts.keys()], site: split.site.files.map((file) => file.path).sort() };
   };
 
   it("publishes a move that changes the content config from Proof, with the pages it moves, and refuses one without the other", async () => {
@@ -532,6 +532,67 @@ describe("a collection whose folder moves", () => {
     expect((await proofPaths(site)).sort()).toEqual(moved);
     expect((await proofPaths(site, moved, "schedule")).sort()).toEqual(moved);
     expect(sh(root, "rev-parse", "HEAD")).toBe(head);
+  });
+
+  it("names the settings file a selection leaves out of a move", async () => {
+    const root = makeSite();
+    const config = "src/content.config.ts";
+    const pages = ["kitchen-extension-questions.md", "living-through-a-renovation.md", "measured-survey.md", "permitted-development.md"].flatMap((name) => [`src/content/blog/${name}`, `src/content/journal/${name}`]);
+
+    writeFileSync(join(root, config), readFileSync(join(root, config), "utf8").replace('base: "./src/content/blog"', 'base: "./src/content/journal"'));
+    writeFileSync(join(root, "astro.config.ts"), `${readFileSync(join(root, "astro.config.ts"), "utf8")}\n// A note for whoever reads this next.\n`);
+    renameSync(join(root, "src/content/blog"), join(root, "src/content/journal"));
+    const { site } = await openSite(root);
+    const leftOut = (file: string) => `The pages in src/content/blog moved to src/content/journal while ${file} waits. Publish them together.`;
+
+    await expect(proofPaths(site, ["astro.config.ts", ...pages])).rejects.toMatchObject({ message: leftOut(config) });
+    await expect(proofPaths(site, [config, ...pages])).rejects.toMatchObject({ message: leftOut("astro.config.ts") });
+  });
+
+  it("refuses a move while a page it moves was edited, until that page goes live from its own page", async () => {
+    const root = makeSite();
+    const config = "src/content.config.ts";
+    const EDITED = "src/content/journal/measured-survey.md";
+    const LEFT = "src/content/blog/measured-survey.md";
+    const pairs = ["kitchen-extension-questions.md", "living-through-a-renovation.md", "permitted-development.md"].flatMap((name) => [`src/content/blog/${name}`, `src/content/journal/${name}`]);
+    const edited = (then: string) => `“What a measured survey tells you before anything gets knocked down” was edited as it moved to src/content/journal. Publish it from its own page first, then ${then} the move.`;
+
+    writeFileSync(join(root, config), readFileSync(join(root, config), "utf8").replace('base: "./src/content/blog"', 'base: "./src/content/journal"'));
+    renameSync(join(root, "src/content/blog"), join(root, "src/content/journal"));
+    writeFileSync(join(root, EDITED), `${readFileSync(join(root, EDITED), "utf8")}\nOne more thing about measuring.\n`);
+    const { site } = await openSite(root);
+
+    // The edited page is a post. Its deletion from the old folder waits in Proof with the move.
+    expect(await waiting(site)).toEqual({ posts: [EDITED], site: [config, LEFT, ...pairs].sort() });
+    // Live, the move without the page would take it off the site.
+    for (const named of [undefined, [config, ...pairs], [LEFT]]) {
+      await expect(proofPaths(site, named)).rejects.toMatchObject({ message: edited("publish") });
+    }
+    await expect(proofPaths(site, undefined, "schedule", "2026-12-02T09:00:00.000Z")).rejects.toMatchObject({ message: edited("schedule") });
+    await publishEntry(site, { entry: key(EDITED), expect: (await readEntryVersion(site, key(EDITED))).id });
+    expect((await proofPaths(site)).sort()).toEqual([config, LEFT, ...pairs].sort());
+  });
+
+  it("isn't taken from a deleted page and a new post of the same name, so the new post stays a post, even while a settings file waits", async () => {
+    const root = makeSite();
+    const NEW = "src/content/blog/welcome.md";
+
+    write(root, "docs/welcome.md", "# Welcome\n\nNotes for the team.\n");
+    write(root, "docs/notes.md", "# Notes\n");
+    sh(root, "add", "-A");
+    sh(root, "commit", "-q", "-m", "Team notes");
+    const { site } = await openSite(root);
+
+    rmSync(join(root, "docs"), { recursive: true });
+    write(root, NEW, post());
+    // Nothing else is new under docs/: neither deletion is a post, and the old folder isn't the blog's.
+    expect(await waiting(site)).toEqual({ posts: [NEW], site: ["docs/notes.md", "docs/welcome.md"] });
+
+    // An edit to the framework's config waits too: the new post still publishes from its own page.
+    writeFileSync(join(root, "astro.config.ts"), `${readFileSync(join(root, "astro.config.ts"), "utf8")}\n// A note for whoever reads this next.\n`);
+    expect(await waiting(site)).toEqual({ posts: [NEW], site: ["astro.config.ts", "docs/notes.md", "docs/welcome.md"] });
+    expect((await readEntryVersion(site, key(NEW))).files.map((file) => file.path)).toEqual([NEW]);
+    expect((await proofPaths(site)).sort()).toEqual(["astro.config.ts", "docs/notes.md", "docs/welcome.md"]);
   });
 
   it("keeps its moved pages posts, read before anything else, after another version, and after a restart", async () => {

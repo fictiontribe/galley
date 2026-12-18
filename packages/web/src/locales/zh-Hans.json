@@ -13430,6 +13430,11 @@
     "message": "已从 {place} 删除 {count, plural, other {# 项}}，从 {morePlace} 删除 {more, plural, other {# 项}}。",
     "source": "6b5e9e7c"
   },
+  "o7a07woz": {
+    "message": "此内容与网站自身的更改一起在“校对”中等待。请从“校对”发布。",
+    "source": "5da1fbe5",
+    "draft": true
+  },
   "o7ddd7lv": {
     "message": "{label}<faint> · 可选</faint>",
     "source": "d32a6d3d"

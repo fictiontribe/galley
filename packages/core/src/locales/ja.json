@@ -1,4 +1,9 @@
 {
+  "4oeazjw3": {
+    "message": "フォーム「{name}」は削除されていません。{titles} が本番サイトでまだ使っています。先にフォームを外して{count, plural, other {そのページ}}を公開してから、もう一度お試しください。",
+    "source": "fe6bb9e7",
+    "draft": true
+  },
   "a00f6dgy": {
     "message": "表示テキスト",
     "source": "763623d7"

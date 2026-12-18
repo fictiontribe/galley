@@ -237,6 +237,11 @@ async function exists(file: string): Promise<boolean> {
 
 const stamp = () => new Date().toISOString().replace(/[:.]/g, "-");
 
+/** Whether a release deletes a file, and so goes after the others at its time. */
+export function deletesAFile(release: { files: ReadonlyArray<{ status: string }> }): boolean {
+  return release.files.some((file) => file.status === "deleted");
+}
+
 /**
  * Earliest first. At the same time, additions go before the releases that
  * need them and deletions after the releases that stop using what they
@@ -245,7 +250,7 @@ const stamp = () => new Date().toISOString().replace(/[:.]/g, "-");
  * that deletes a file. Other ties in the order given.
  */
 function ordered(releases: readonly ScheduledRelease[]): ScheduledRelease[] {
-  const turn = (release: ScheduledRelease) => (release.files.some((file) => file.status === "deleted") ? 2 : release.entry === undefined ? 0 : 1);
+  const turn = (release: ScheduledRelease) => (deletesAFile(release) ? 2 : release.entry === undefined ? 0 : 1);
 
   return [...releases].sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt) || turn(a) - turn(b));
 }

@@ -253,8 +253,8 @@ describe("a form's deletion and the page releases that stop using it", () => {
   const QUOTE = "src/content/forms/quote.json";
   const NOON = "2026-12-02T12:00:00.000Z";
 
-  /** Both pages that use the contact form scheduled to use a quote form instead: Pricing at 09:00, Contact at noon. */
-  async function scheduledAway() {
+  /** Both pages that use the contact form scheduled to use a quote form instead: Pricing at 09:00, Contact at noon or `contactAt`. */
+  async function scheduledAway(contactAt = NOON) {
     const made = await makeSite();
     const { root, home, site, git, write } = made;
 
@@ -267,7 +267,7 @@ describe("a form's deletion and the page releases that stop using it", () => {
       return schedules.createEntry(site, { entry: path, expect: (await readEntryVersion(site, key(path))).id, scheduledAt });
     };
     const pricing = await away(PRICING, LATER);
-    const contact = await away(CONTACT_PAGE, NOON);
+    const contact = await away(CONTACT_PAGE, contactAt);
 
     rmSync(join(root, CONTACT));
     return { ...made, schedules, pricing, contact };
@@ -278,6 +278,123 @@ describe("a form's deletion and the page releases that stop using it", () => {
 
     await expect(proofPaths(site, [CONTACT], "schedule", LATER)).rejects.toThrow(/^It can't be deleted yet: “Contact”, “Pricing” link to it on the live site until .+, when a scheduled release takes the link away\. Schedule this deletion for then or later\.$/);
     expect(await proofPaths(site, [CONTACT], "schedule", NOON)).toEqual([CONTACT]);
+  });
+
+  /** A new quote form in the working copy, the contact form deleted, and a way to schedule a page's switch to the quote form. */
+  async function swapping() {
+    const made = await makeSite();
+    const { root, home, site, write } = made;
+    const schedules = createScheduleService({ home, now: () => new Date(DAY) });
+    const switchAt = async (path: string, scheduledAt: string) => {
+      write(path, readFileSync(join(root, path), "utf8").replace("form: contact", "form: quote"));
+      return schedules.createEntry(site, { entry: path, expect: (await readEntryVersion(site, key(path))).id, scheduledAt });
+    };
+
+    write(QUOTE, readFileSync(join(root, CONTACT), "utf8").replace(/"name": "[^"]*"/, '"name": "Get a quote"'));
+    rmSync(join(root, CONTACT));
+    return { ...made, schedules, switchAt };
+  }
+
+  it("refuses a release that adds a form and deletes another when a page's release at the same time needs the new form", async () => {
+    const { site, schedules, switchAt } = await swapping();
+
+    await switchAt(PRICING, LATER);
+    // It would go after the page's release, which would then go live without its form.
+    await expect(schedules.create(site, { paths: [CONTACT, QUOTE], scheduledAt: LATER })).rejects.toMatchObject({
+      message: "“Pricing” goes live at the same time and needs “Get a quote”, which this release puts live. This release also deletes a file, so it would go after that page. Schedule the deletion on its own.",
+    });
+    // Apart, the new form goes before the page.
+    expect((await schedules.create(site, { paths: [QUOTE], scheduledAt: LATER })).files.map((file) => file.path)).toEqual([QUOTE]);
+  });
+
+  it("refuses a page's release that needs a form from a release at the same time that also deletes a file", async () => {
+    const { site, schedules, switchAt } = await swapping();
+
+    await schedules.create(site, { paths: [CONTACT, QUOTE], scheduledAt: LATER });
+    await expect(switchAt(PRICING, LATER)).rejects.toMatchObject({
+      message: "This post needs “Get a quote”, which a release at the same time puts live. That release also deletes a file, so it would go after this post. Schedule the deletion on its own, or this post later.",
+    });
+    // Later, it goes after the form.
+    expect((await switchAt(PRICING, NOON)).entry).toMatchObject({ path: PRICING });
+  });
+
+  it("lets a release that deletes a form edit a live one a page's release at the same time uses", async () => {
+    const { root, site, schedules, write } = await scheduledAway();
+
+    // The quote form is live already, so Contact's release doesn't wait for this edit.
+    write(QUOTE, readFileSync(join(root, QUOTE), "utf8").replace('"submitLabel": "Send message"', '"submitLabel": "Ask for a quote"'));
+    const release = await schedules.create(site, { paths: await proofPaths(site, [CONTACT, QUOTE], "schedule", NOON), scheduledAt: NOON });
+
+    expect(release.files.map((file) => [file.path, file.status]).sort()).toEqual([
+      [CONTACT, "deleted"],
+      [QUOTE, "modified"],
+    ]);
+  });
+
+  it("runs a new schedule's checks when a release moves to another time", async () => {
+    const { site, schedules } = await scheduledAway();
+    const deletion = await schedules.create(site, { paths: await proofPaths(site, [CONTACT], "schedule", NOON), scheduledAt: NOON });
+
+    // Before Contact's release at noon, the form would be gone while Contact still uses it.
+    await expect(schedules.update(site, deletion.id, { scheduledAt: LATER })).rejects.toThrow(/^It can't be deleted yet: “Contact”, “Pricing” link to it on the live site until .+, when a scheduled release takes the link away\. Schedule this deletion for then or later\.$/);
+    expect((await schedules.list(site)).find((release) => release.id === deletion.id)?.scheduledAt).toBe(NOON);
+  });
+
+  it("refuses moving a page's release after a deletion of the form it stops using, naming the deletion's time", async () => {
+    const { site, schedules, pricing, contact } = await scheduledAway();
+
+    await schedules.create(site, { paths: await proofPaths(site, [CONTACT], "schedule", NOON), scheduledAt: NOON });
+    // Until its release goes live, Contact uses the form the noon release deletes.
+    await expect(schedules.update(site, contact.id, { scheduledAt: "2026-12-02T13:00:00.000Z" })).rejects.toThrow(
+      /^This post uses “Tell us about your home” on the live site until this release goes live, and a release at (.+) deletes it\. Keep this release at \1 or earlier, or move the deletion later\.$/
+    );
+    expect((await schedules.list(site)).find((release) => release.id === contact.id)?.scheduledAt).toBe(NOON);
+    // Still before the deletion, it moves.
+    expect((await schedules.update(site, pricing.id, { scheduledAt: "2026-12-02T11:00:00.000Z" })).scheduledAt).toBe("2026-12-02T11:00:00.000Z");
+  });
+
+  it("refuses moving a page's release to the time of a release that needs to go after it", async () => {
+    const { site, schedules, switchAt } = await swapping();
+    const page = await switchAt(PRICING, NOON);
+
+    await schedules.create(site, { paths: [CONTACT, QUOTE], scheduledAt: LATER });
+    await expect(schedules.update(site, page.id, { scheduledAt: LATER })).rejects.toMatchObject({
+      message: "This post needs “Get a quote”, which a release at the same time puts live. That release also deletes a file, so it would go after this post. Schedule the deletion on its own, or this post later.",
+    });
+  });
+
+  it("fails a form's deletion at its time while a live page still uses the form, and Try again checks it again", async () => {
+    const { site, git, schedules, pricing } = await scheduledAway(LATER);
+    const TEN = "2026-12-02T10:00:00.000Z";
+    const deletion = await schedules.create(site, { paths: await proofPaths(site, [CONTACT], "schedule", TEN), scheduledAt: TEN });
+    const stillUsed = "“Tell us about your home” wasn't deleted: “Pricing” still uses it on the live site. Publish that page without the form first, then try again.";
+
+    // Unscheduled, Pricing's release no longer takes the form away.
+    await schedules.cancel(site, pricing.id);
+    const ran = await schedules.runDueForSite(site, new Date("2026-12-02T10:01:00.000Z"));
+
+    expect(ran.find((release) => release.id === deletion.id)).toMatchObject({ state: "failed", failedStep: "publish", error: stillUsed });
+    expect(git("show", `HEAD:${CONTACT}`)).toContain('"submitLabel"');
+    expect(await schedules.runNow(site, deletion.id)).toMatchObject({ state: "failed", error: stillUsed });
+    // Once Pricing is live without it, the deletion goes.
+    await publishEntry(site, { entry: key(PRICING), expect: (await readEntryVersion(site, key(PRICING))).id });
+    expect(await schedules.runNow(site, deletion.id)).toMatchObject({ state: "published" });
+    expect(git("show", "--name-status", "--format=", "HEAD")).toBe(`D\t${CONTACT}`);
+  });
+
+  it("fails a form's deletion at its time when the page release that was to stop using the form failed", async () => {
+    const { site, git, schedules, pricing, contact } = await scheduledAway(LATER);
+    const TEN = "2026-12-02T10:00:00.000Z";
+    const deletion = await schedules.create(site, { paths: await proofPaths(site, [CONTACT], "schedule", TEN), scheduledAt: TEN });
+    const ran = await schedules.runDueForSite(site, new Date("2026-12-02T10:01:00.000Z"), { canPublish: (release) => release.id !== pricing.id || "Pricing's release was refused." });
+
+    expect(ran.map((release) => [release.id, release.state])).toEqual([
+      [pricing.id, "failed"],
+      [contact.id, "published"],
+      [deletion.id, "failed"],
+    ]);
+    expect(ran[2]?.error).toBe("“Tell us about your home” wasn't deleted: “Pricing” still uses it on the live site. Publish that page without the form first, then try again.");
+    expect(git("show", `HEAD:${CONTACT}`)).toContain('"submitLabel"');
   });
 
   it("puts the deletion live after the page release at the same time that stops using the form, whichever was scheduled first", async () => {

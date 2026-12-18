@@ -13430,6 +13430,11 @@
     "message": "Se eliminaron {count, plural, one {# recurso} other {# recursos}} de {place} y {more, plural, one {# más} other {# más}} de {morePlace}.",
     "source": "6b5e9e7c"
   },
+  "o7a07woz": {
+    "message": "Esto espera en Revisión con los cambios propios del sitio. Publícalo desde Revisión.",
+    "source": "5da1fbe5",
+    "draft": true
+  },
   "o7ddd7lv": {
     "message": "{label}<faint> · opcional</faint>",
     "source": "d32a6d3d"

@@ -26,7 +26,7 @@ import { say } from "../messages/said";
 import { releaseTime } from "../schedules/dates";
 import { heldInTheWay } from "../schedules/held";
 import type { EntryOfRelease } from "../schedules/types";
-import { movedPages } from "../site/model-files";
+import { movedFrom, movedPages, siteReads, type FolderMove } from "../site/model-files";
 import { releasesOf, type SealedFile } from "../site/releases";
 import type { ChangeSet, Collection, Field, HeldChange, JsonValue, SettingsService, SiteModel, SiteService, SiteVersionResult } from "../types";
 import { versionAuthor } from "../workspace/author";
@@ -152,6 +152,17 @@ function stillLinked(titles: readonly string[]): GalleyError {
   );
 }
 
+function formStillUsed(name: string, titles: readonly string[]): GalleyError {
+  // i18n: A scheduled release that deletes a form failed at its time, because pages on the live site still use the form. A page release that was to stop using it may have been unscheduled or have failed. {name} is the form's title; {titles} lists the pages' titles, each in quotes, joined by commas; {count} is how many.
+  return new GalleyError(
+    "conflict",
+    say(
+      { id: "4oeazjw3", defaultMessage: "“{name}” wasn't deleted: {titles} still {count, plural, =1 {uses} other {use}} it on the live site. Publish {count, plural, =1 {that page} other {those pages}} without the form first, then try again." },
+      { name, titles: titles.join(", "), count: titles.length }
+    )
+  );
+}
+
 function linkedUntil(titles: readonly string[], until: Pick<HeldChange, "scheduledAt" | "timezone">): GalleyError {
   // i18n: Publishing the deletion of an entry was refused because entries on the live site link to it until scheduled releases take those links away. {titles} lists their titles, each in quotes, joined by commas; {count} is how many; {time} is when the last of those releases goes live (a weekday, date and time with its zone).
   return new GalleyError(
@@ -273,19 +284,19 @@ export interface PendingPost {
  * these changes, and the changes again when it moved, so each is described
  * by the model it is split by.
  */
-export async function readPending(site: SiteService): Promise<{ changes: ChangeSet; model: SiteModel }> {
+export async function readPending(site: SiteService): Promise<{ changes: ChangeSet; model: SiteModel; moves: FolderMove[] }> {
   const before = await site.model();
   const read = await site.changes();
   const model = await site.modelFor(read);
   const changes = model === before ? read : await site.changes();
 
-  return { changes, model };
+  return { changes, model, moves: await movedPages(model, changes, siteReads(site)) };
 }
 
 /** The post waiting in Proof. Refused when nothing in it waits, or when a release holds it. */
 export async function pendingPost(site: SiteService, entry: EntryKey): Promise<PendingPost> {
-  const { changes, model } = await readPending(site);
-  const post = (await splitPending(changes, model, (path) => textOf(site, path))).posts.get(entry);
+  const { changes, model, moves } = await readPending(site);
+  const post = (await splitPending(changes, model, (path) => textOf(site, path), moves)).posts.get(entry);
 
   if (post === undefined) throw notWaiting();
   if (post.file.kind === "held") throw scheduled();
@@ -426,6 +437,17 @@ async function linksIn(site: SiteService, model: SiteModel, collection: Collecti
   return links;
 }
 
+/** The entries the entry at `path` links to, read as `text`: each one's file and title. */
+export async function linkedEntries(site: SiteService, path: string, text: string): Promise<Array<{ path: string; title: string }>> {
+  const model = await site.model();
+  const collection = collectionForPath(model, path);
+
+  if (!collection || collection.kind !== "entries") return [];
+  const data = parseDocument(text, formatForPath(path) ?? collection.format).data;
+
+  return (await linksIn(site, model, collection, data, new Map())).flatMap((link) => (link.found ? [link.found] : []));
+}
+
 /** Refused while a reference field links to an entry that isn't live. One of `together`, the posts going live in the same version, counts as live. */
 async function refuseUnpublishedLinks(site: SiteService, model: SiteModel, collection: Collection, data: { [key: string]: JsonValue }, together: ReadonlySet<string>): Promise<void> {
   for (const { target, slug, found } of await linksIn(site, model, collection, data, new Map())) {
@@ -558,6 +580,19 @@ export async function refuseFormDeletion(
 }
 
 /**
+ * Refuses putting a form's deletion live, when a scheduled release fires,
+ * while a page live on the site uses the form. Only what is live counts:
+ * a release that was to take the form away may have been unscheduled, or
+ * have failed.
+ */
+export async function refuseFormInUse(site: SiteService, model: SiteModel, changes: ChangeSet, form: Collection, path: string): Promise<void> {
+  const { titles, scheduled } = await linksToDeletion(site, model, changes, form, path);
+  const data = await dataAtHead(site, form, path);
+
+  if (data !== null && titles.length + scheduled.length > 0) throw formStillUsed(entryTitle(data, path, form.titleField), [...titles, ...scheduled]);
+}
+
+/**
  * The live entries that link to the entry at `path`: in `titles` those that
  * keep the link, and in `scheduled` those a scheduled release takes it away
  * from, with the last of those releases in `until`.
@@ -576,10 +611,13 @@ async function linksToDeletion(site: SiteService, model: SiteModel, changes: Cha
     const gone = changes.files.filter((change) => change.status === "deleted" && inside(change.path)).map((change) => change.path);
     const links = (data: { [key: string]: JsonValue }) => referencesIn(collection.fields, data).some((ref) => ref.collection === target.id && slugs.has(ref.slug.toLowerCase()));
     const draft = await draftFieldOf(site, collection);
+    const entries = [...new Set([...listed, ...gone, ...[...held.keys()].filter(inside)])].filter((entry) => entry !== path);
+    // What each is live, read together.
+    const live = changes.baseCommit === null ? new Map<string, string | null>() : await siteReads(site).bases(entries, changes.baseCommit);
 
-    for (const entry of new Set([...listed, ...gone, ...[...held.keys()].filter(inside)])) {
-      if (entry === path) continue;
-      const data = await dataAtHead(site, collection, entry);
+    for (const entry of entries) {
+      const published = live.get(entry) ?? null;
+      const data = published === null ? null : parseDocument(published, formatForPath(entry) ?? collection.format).data;
 
       if (data === null || (draft !== null && data[draft] === true) || !links(data)) continue;
       const title = `“${entryTitle(data, entry, collection.titleField)}”`;
@@ -599,6 +637,28 @@ async function linksToDeletion(site: SiteService, model: SiteModel, changes: Cha
 }
 
 /**
+ * The live title of the entry at `target` when the live entry at `path` links
+ * to it and `text`, what a release puts at `path`, doesn't: null for the
+ * release's deletion of it. Null when the live entry doesn't link to it, or
+ * the release keeps the link.
+ */
+export async function stopsLinking(site: SiteService, model: SiteModel, path: string, text: string | null, target: string): Promise<string | null> {
+  const collection = collectionForPath(model, path);
+  const into = collectionForPath(model, target);
+
+  if (collection?.kind !== "entries" || into?.kind !== "entries" || !refersInto(collection.fields, into.id)) return null;
+  const was = await dataAtHead(site, into, target);
+  const slugs = slugsOf(into, target, was);
+  const links = (data: { [key: string]: JsonValue }) => referencesIn(collection.fields, data).some((ref) => ref.collection === into.id && slugs.has(ref.slug.toLowerCase()));
+  const live = await dataAtHead(site, collection, path);
+  const draft = await draftFieldOf(site, collection);
+
+  if (was === null || live === null || (draft !== null && live[draft] === true) || !links(live)) return null;
+  if (text !== null && links(parseDocument(text, formatForPath(path) ?? collection.format).data)) return null;
+  return entryTitle(was, target, into.titleField);
+}
+
+/**
  * The post's file as it goes live: its draft field off. Refused with a
  * sentence when it links to an entry that isn't live, uses a media file
  * deleted here, or is marked with a field that keeps it off the site and
@@ -608,7 +668,7 @@ async function linksToDeletion(site: SiteService, model: SiteModel, changes: Cha
 export async function goingLive(site: SiteService, post: VersionFile, together: ReadonlySet<string> = new Set()): Promise<VersionFile> {
   const [model, changes] = await Promise.all([site.model(), site.changes()]);
   // A deletion is what it was when live: its collection's folder may have moved since.
-  const collection = collectionForPath(model, post.path) ?? ("deleted" in post ? collectionForPath(movedPages(model, changes).live, post.path) : null);
+  const collection = collectionForPath(model, post.path) ?? ("deleted" in post ? movedFrom(await movedPages(model, changes, siteReads(site)), post.path) : null);
 
   if (!collection || collection.kind !== "entries") throw notWaiting();
   if ("deleted" in post) {

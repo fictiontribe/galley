@@ -1,4 +1,9 @@
 {
+  "4oeazjw3": {
+    "message": "El formulario “{name}” no se eliminó: {titles} todavía {count, plural, =1 {lo usa} other {lo usan}} en el sitio en línea. Primero publica {count, plural, =1 {esa página} other {esas páginas}} sin el formulario y luego inténtalo de nuevo.",
+    "source": "fe6bb9e7",
+    "draft": true
+  },
   "a00f6dgy": {
     "message": "Se muestra como",
     "source": "763623d7"

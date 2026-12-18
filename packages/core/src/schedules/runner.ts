@@ -7,6 +7,7 @@
 import { randomUUID } from "node:crypto";
 import { GalleyError, saidOf } from "../errors";
 import { currentCaller, isSiteSettingsPath, requireLevel, requireSiteSettings } from "../install/caller";
+import { collectionForPath } from "../content/entries/paths";
 import { releasesOf, type ReleaseFiles, type SealedFile } from "../site/releases";
 import type { EventBus, SettingsService, SiteRegistry, SiteService, SiteVersionResult } from "../types";
 import { versionAuthor } from "../workspace/author";
@@ -16,7 +17,7 @@ import { fileList } from "../workspace/publish";
 import { normalizeFutureSchedule, releaseTime } from "./dates";
 import { alreadyScheduled, heldPaths, holdRefusal } from "./held";
 import { claimStands, stoppedGoingLive, takingLive, underClaim, type Claimant } from "./claims";
-import { createScheduleStore, EARLIER_PUBLISHING, type ScheduleStore } from "./store";
+import { createScheduleStore, deletesAFile, EARLIER_PUBLISHING, type ScheduleStore } from "./store";
 import type {
   CreateEntryScheduleInput,
   CreateScheduleInput,
@@ -30,7 +31,7 @@ import { adoptReleases, bytesOf } from "./upgrade";
 import { setupScheduleWorkflow } from "./workflow";
 import { english, say, type Said } from "../messages/said";
 import { inSharedLanguage, speak } from "../messages/language";
-import { asWentLive, changedSince, draftOffInWorkingCopy, entryReleaseFiles, idOf, linkedNotLive, memberChanged, memberUsesHeld, needsDirectPublish, onlyLinkedTogether, pendingPost, publishMessage, sha256Of, usesScheduledDeletion } from "../workflow/publish-entry";
+import { asWentLive, changedSince, draftOffInWorkingCopy, entryReleaseFiles, idOf, linkedEntries, linkedNotLive, memberChanged, memberUsesHeld, needsDirectPublish, onlyLinkedTogether, pendingPost, publishMessage, refuseFormDeletion, refuseFormInUse, sha256Of, stopsLinking, textOf, usesScheduledDeletion } from "../workflow/publish-entry";
 import { parseEntryKey } from "../workflow/types";
 
 /**
@@ -108,6 +109,136 @@ function scheduledUpdate(count: number): Said {
 
 function nothingSelected(): GalleyError {
   return new GalleyError("invalid", say({ id: "dbffgztf", defaultMessage: "There are no pending changes selected to schedule." }));
+}
+
+function neededBy(post: string, name: string): GalleyError {
+  // i18n: Scheduling a release was refused. A page's or post's release set for the same time uses a file this release puts live, but this release also deletes a file, and a release that deletes a file goes after the others at its time. {post} is that page's title, {name} the title of what it uses, such as a form.
+  return new GalleyError(
+    "conflict",
+    say({ id: "oumfbzbg", defaultMessage: "“{post}” goes live at the same time and needs “{name}”, which this release puts live. This release also deletes a file, so it would go after that page. Schedule the deletion on its own." }, { post, name })
+  );
+}
+
+function needsLater(name: string): GalleyError {
+  // i18n: Scheduling one post was refused. It uses something a release set for the same time puts live, but that release also deletes a file, and a release that deletes a file goes after the others at its time. {name} is the title of what the post uses, such as a form.
+  return new GalleyError(
+    "conflict",
+    say({ id: "9tg5g59g", defaultMessage: "This post needs “{name}”, which a release at the same time puts live. That release also deletes a file, so it would go after this post. Schedule the deletion on its own, or this post later." }, { name })
+  );
+}
+
+function usedUntilThen(name: string, deletion: Pick<ScheduledRelease, "scheduledAt" | "timezone">): GalleyError {
+  // i18n: Moving a post's scheduled release to a later time was refused. The post on the live site uses a form until this release goes live, and a release set for before the new time deletes that form. {name} is the form's title, {time} when the deletion goes live (a weekday, date and time with its zone).
+  return new GalleyError(
+    "conflict",
+    say({ id: "hua616di", defaultMessage: "This post uses “{name}” on the live site until this release goes live, and a release at {time} deletes it. Keep this release at {time} or earlier, or move the deletion later." }, { name, time: releaseTime(deletion) })
+  );
+}
+
+/** A release as the order of its time reads it: its own files, as it holds them, and its post when it has one. */
+type Timed = Pick<ScheduledRelease, "id" | "scheduledAt" | "entry"> & { state?: ScheduledRelease["state"]; files: ReadonlyArray<{ path: string; status: string; contentBase64?: string }> };
+
+/** The entries a release's posts link to, read from the files it holds. */
+async function linksOfRelease(site: SiteService, release: Timed): Promise<Array<{ path: string; title: string }>> {
+  if (release.entry === undefined) return [];
+  const links: Array<{ path: string; title: string }> = [];
+
+  for (const file of release.files) {
+    if (file.status !== "deleted" && file.contentBase64 !== undefined) links.push(...(await linkedEntries(site, file.path, Buffer.from(file.contentBase64, "base64").toString("utf8"))));
+  }
+  return links;
+}
+
+/**
+ * Refuses a release whose time would put a post's release before a file it
+ * needs. At the same time a release that deletes a file goes after posts'
+ * releases (schedules/store.ts), so a post's release can't need a file that
+ * such a release puts live: it would go live without it.
+ */
+async function refuseOutOfOrder(site: SiteService, release: Timed, all: readonly ScheduledRelease[]): Promise<void> {
+  const same = all.filter((other) => other.id !== release.id && other.state === "scheduled" && Date.parse(other.scheduledAt) === Date.parse(release.scheduledAt));
+  // Only a file that isn't live yet can be missing when the post goes first.
+  const putsLive = (other: Timed) => new Set(deletesAFile(other) ? other.files.filter((file) => file.status === "added").map((file) => file.path) : []);
+  const mine = putsLive(release);
+
+  for (const post of mine.size > 0 ? same : []) {
+    if (post.entry === undefined || deletesAFile(post)) continue;
+    const link = (await linksOfRelease(site, post)).find((candidate) => mine.has(candidate.path));
+
+    if (link) throw neededBy(post.entry.title, link.title);
+  }
+  if (release.entry === undefined || deletesAFile(release)) return;
+  const links = await linksOfRelease(site, release);
+
+  for (const other of same) {
+    const theirs = putsLive(other);
+    const link = links.find((candidate) => theirs.has(candidate.path));
+
+    if (link) throw needsLater(link.title);
+  }
+}
+
+/**
+ * At its time, a release that deletes a form fails while a page live on the
+ * site still uses the form. Releases at the same time that go before it are
+ * live by then. One that was to stop the page using it may have been
+ * unscheduled, or have failed.
+ */
+async function refuseUsedForms(site: SiteService, release: ScheduledRelease): Promise<void> {
+  const deleted = release.files.filter((file) => file.status === "deleted");
+
+  if (deleted.length === 0) return;
+  const model = await site.model();
+  const forms = deleted.flatMap((file) => {
+    const collection = collectionForPath(model, file.path);
+
+    return collection?.kind === "entries" && collection.kit === "forms" ? [{ collection, path: file.path }] : [];
+  });
+
+  if (forms.length === 0) return;
+  const changes = await site.changes();
+
+  for (const form of forms) await refuseFormInUse(site, model, changes, form.collection, form.path);
+}
+
+/**
+ * A new schedule's checks for a release moved to another time: a form's
+ * deletion before the pages stop using it, either way round, and the order
+ * of its time.
+ */
+async function refuseAtTime(site: SiteService, release: ScheduledRelease, all: readonly ScheduledRelease[]): Promise<void> {
+  const model = await site.model();
+  const isForm = (path: string) => {
+    const collection = collectionForPath(model, path);
+
+    return collection?.kind === "entries" && collection.kit === "forms" ? collection : null;
+  };
+  const deleted = release.files.filter((file) => file.status === "deleted");
+
+  if (deleted.some((file) => isForm(file.path))) {
+    const changes = await site.changes();
+
+    for (const file of deleted) {
+      const collection = isForm(file.path);
+
+      if (collection) await refuseFormDeletion(site, model, changes, collection, file.path, { action: "schedule", at: release.scheduledAt });
+    }
+  }
+  // A post's release that takes a form away from its post can't go after the form's deletion. At the same time it goes first.
+  const before = release.entry === undefined ? [] : all.filter((other) => other.id !== release.id && other.state === "scheduled" && Date.parse(other.scheduledAt) < Date.parse(release.scheduledAt));
+
+  for (const deletion of before) {
+    for (const form of deletion.files.filter((file) => file.status === "deleted" && isForm(file.path))) {
+      for (const file of release.files) {
+        // What the release puts at the file's path: nothing for its deletion.
+        const text = file.status === "deleted" ? null : file.contentBase64 === undefined ? undefined : Buffer.from(file.contentBase64, "base64").toString("utf8");
+        const name = text === undefined ? null : await stopsLinking(site, model, file.path, text, form.path);
+
+        if (name !== null) throw usedUntilThen(name, deletion);
+      }
+    }
+  }
+  await refuseOutOfOrder(site, release, all);
 }
 
 function missing(): GalleyError {
@@ -393,6 +524,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       const files = versionOf(schedule);
 
       if (!files) return settle(site.id, schedule.id, claim, { state: "failed", failedStep: "publish", error: speak(CANT_RUN) });
+      await refuseUsedForms(site, schedule);
       result = await site.publishVersion({
         files: schedule.entry ? await entryReleaseFiles(site, schedule.entry, files, schedule.together) : files,
         message: schedule.message,
@@ -455,6 +587,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
 
       // Who may change these files is asked before anything is sealed or saved.
       guardVersionPaths(paths, model.writable);
+      await refuseOutOfOrder(site, { id: "", scheduledAt: checkedTime.iso, files: selected }, await store.list(site.id));
       const author = await versionAuthor(site, options.settings);
       const caller = currentCaller();
       const id = `sched-${randomUUID().slice(0, 8)}`;
@@ -526,6 +659,15 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       const paths = [...new Set(posts.flatMap((post) => post.paths))];
 
       guardVersionPaths(paths, model.writable);
+      const files = await Promise.all(
+        posts.map(async (post) => {
+          const text = await textOf(site, post.paths[0]!);
+
+          return text === null ? { path: post.paths[0]!, status: "deleted" } : { path: post.paths[0]!, status: "modified", contentBase64: Buffer.from(text).toString("base64") };
+        })
+      );
+
+      await refuseOutOfOrder(site, { id: "", scheduledAt: checkedTime.iso, entry: { path: posts[0]!.paths[0]!, title: posts[0]!.title, version: wanted[0]!.expect, media: [] }, files }, await store.list(site.id));
       const author = await versionAuthor(site, options.settings);
       const caller = currentCaller();
       const id = `sched-${randomUUID().slice(0, 8)}`;
@@ -588,6 +730,8 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
 
         if (!checked.ok) throw new GalleyError("invalid", checked.message);
         scheduledAt = checked.iso;
+        // Only a release that can move is checked: the others are refused below, as they were.
+        if (existing.state === "scheduled" || existing.state === "failed") await refuseAtTime(site, { ...existing, scheduledAt }, await store.list(site.id));
       }
       return change(site.id, scheduleId, (current, all) => {
         if (!current) throw missing();

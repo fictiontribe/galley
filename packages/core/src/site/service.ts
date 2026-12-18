@@ -101,7 +101,7 @@ import { heldInTheWay, type HoldingRelease } from "../schedules/held";
 import { asPublishResult } from "../workspace/commit-version";
 import { readOnly } from "./read-only";
 import { createEnricher, describeChanges, sortChanges } from "./enrich";
-import { changedSince, movedPages, shapesModel } from "./model-files";
+import { changedSince, movedFrom, movedPages, shapesModel, siteReads } from "./model-files";
 import { resolvePublishConfig, type PublishFacts } from "./publish-config";
 import { createKeyedLock, folderName, prettifyName } from "./util";
 import { isStoreAddress, type SiteMediaRouter } from "../media-storage/router";
@@ -1321,8 +1321,8 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
     async readEntry(path, options = {}) {
       const normalized = normalizeRepoPath(path);
       // Asked for its own screen, a deletion waiting to be published reads as what is live, marked deleted, to publish or discard there. A page that moved with its collection's folder is still that collection's.
-      const moved = options.deleted && statusOf(normalized) === "deleted" && !collectionForPath(model, normalized) ? movedPages(model, await service.changes()).live : null;
-      const wasIn = moved && collectionForPath(moved, normalized) ? moved : null;
+      const moved = options.deleted && statusOf(normalized) === "deleted" && !collectionForPath(model, normalized) ? movedFrom(await movedPages(model, await service.changes(), siteReads(service)), normalized) : null;
+      const wasIn = moved ? { ...model, collections: [...model.collections, moved] } : null;
 
       if (wasIn && formatForPath(normalized) !== null) {
         const live = await workspace.readBase(normalized);

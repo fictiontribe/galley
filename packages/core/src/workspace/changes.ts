@@ -174,9 +174,9 @@ export function defaultSummary(status: PendingStatus, path: string, form: "start
 
 // ─────────────────────────────────────────────────────────────── base versions
 
-/** Repo object name for a site path at HEAD, independent of the process cwd. */
-function headSpec(info: RepoInfo, path: string): string {
-  return `HEAD:${info.prefix}${path}`;
+/** Repo object name for a site path at HEAD, or at the commit `rev`, independent of the process cwd. */
+function headSpec(info: RepoInfo, path: string, rev = "HEAD"): string {
+  return `${rev}:${info.prefix}${path}`;
 }
 
 /** File bytes at HEAD; null when the file did not exist there (or there is no HEAD). */
@@ -188,17 +188,21 @@ export async function readBaseBlob(repo: Git, info: RepoInfo, path: string): Pro
 
 /**
  * Many HEAD blobs through one `git cat-file --batch`, instead of one process
- * per file. Paths containing a newline cannot be expressed in batch input and
- * are fetched one at a time.
+ * per file, or the blobs of the commit `rev`. Paths containing a newline
+ * cannot be expressed in batch input and are fetched one at a time.
  */
-export async function readBaseBlobs(repo: Git, info: RepoInfo, paths: string[]): Promise<Map<string, Buffer | null>> {
+export async function readBaseBlobs(repo: Git, info: RepoInfo, paths: string[], rev = "HEAD"): Promise<Map<string, Buffer | null>> {
   const out = new Map<string, Buffer | null>();
   const batchable = paths.filter((p) => !p.includes("\n"));
 
-  for (const path of paths.filter((p) => p.includes("\n"))) out.set(path, await readBaseBlob(repo, info, path));
+  for (const path of paths.filter((p) => p.includes("\n"))) {
+    const result = await repo.run(["cat-file", "blob", headSpec(info, path, rev)], { allowFailure: true, readOnly: true });
+
+    out.set(path, result.code === 0 ? result.stdout : null);
+  }
   if (batchable.length === 0) return out;
   const result = await runGit(repo.root, ["cat-file", "--batch"], {
-    input: batchable.map((p) => `${headSpec(info, p)}\n`).join(""),
+    input: batchable.map((p) => `${headSpec(info, p, rev)}\n`).join(""),
     readOnly: true,
     timeoutMs: 120_000,
   });
