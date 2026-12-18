@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useIntl } from "react-intl";
 import type { PluginConflict, PluginInfo } from "@galley/core/types";
 import { errorShape } from "@/lib/api";
-import { useManagedAi } from "@/lib/credits";
 import { useMeta } from "@/lib/stores/meta";
 import { notify } from "@/lib/stores/toasts";
 import { Badge, Button, Icon, ProofMark, Tag, Toggle, cx } from "@/ui";
@@ -29,12 +28,11 @@ export interface PluginCardProps {
 export function PluginCard({ plugin, conflicts, linkSiteId, siteId, onFor, onInspect }: PluginCardProps) {
   const intl = useIntl();
   const hosted = useMeta((s) => s.meta?.mode === "hosted");
-  const { managed } = useManagedAi();
   const [busy, setBusy] = useState(false);
 
   const lines = contributionLines(plugin.contributes, linkSiteId, { listNames: false });
   const { lost } = conflictsOf(plugin.name, conflicts);
-  const missing = missingSettings(plugin, managed);
+  const missing = missingSettings(plugin);
   const hasSettings = plugin.settings.length > 0;
   const hasProblems = plugin.problems.length > 0;
   const needsSetup = plugin.enabled && missing.length > 0;

@@ -53,6 +53,28 @@ export interface PluginSystemOptions {
   onSecretEnv?: (names: string[]) => void;
 }
 
+/**
+ * What start-up tells the operator about GALLEY_AI_MANAGED_PROVIDERS: an id no plugin enabled now offers as an assistant
+ * service does nothing until one does, and a typo there would otherwise go unnoticed.
+ */
+export function managedProviderNotices(env: NodeJS.ProcessEnv, plugins: { assistantProviders(): ReadonlyArray<{ id: string }> } | undefined): string[] {
+  const config = readManagedAiConfig(env);
+
+  if (!plugins) return [];
+  if (!config.managed) {
+    return config.providers.length ? ["GALLEY_AI_MANAGED_PROVIDERS is set, but managed AI mode (GALLEY_AI_MANAGED) is off, so it does nothing."] : [];
+  }
+  const known = [...new Set(plugins.assistantProviders().map((handle) => handle.id.toLowerCase()))];
+  const unknown = config.providers.filter((id) => !known.includes(id));
+
+  if (unknown.length === 0) return [];
+  const named = unknown.map((id) => `"${id}"`).join(", ");
+
+  return [
+    `GALLEY_AI_MANAGED_PROVIDERS names ${named}, which no plugin enabled now offers as an assistant service, so ${unknown.length === 1 ? "it does" : "they do"} nothing. The ids it can name: ${known.length ? known.join(", ") : "none (no assistant service plugin is enabled)"}.`,
+  ];
+}
+
 /** The environment variables a plugin's secret settings are read from, when they are usable names. Read defensively: the plugin hasn't been checked yet. */
 export function secretEnvNames(plugin: unknown): string[] {
   return secretEnvNamesOf(plugin).filter((name) => /^[A-Za-z_][A-Za-z0-9_]*$/.test(name));

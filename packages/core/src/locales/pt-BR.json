@@ -3750,6 +3750,10 @@
     "message": "Chave de acesso do Fly.io",
     "source": "cd3fadc0"
   },
+  "hfy9hm1p": {
+    "message": "Esta chave vem com seus créditos de IA do Galley, então não pode ser alterada aqui.",
+    "source": "7425fe80"
+  },
   "hh4s0s1c": {
     "message": "Alguns arquivos que isso desfaria têm alterações não publicadas ({files}). Descarte essas alterações primeiro (a Revisão mostra cada uma, então dá para copiar antes o que você escreveu), atualize as versões e tente novamente.",
     "source": "9ea6c5a9"
@@ -8828,6 +8832,10 @@
   "rst8kc92": {
     "message": "{count, plural, one {# endereço novo não encontrado} other {# endereços novos não encontrados}} neste site",
     "source": "d33f9192"
+  },
+  "rt1gdj4h": {
+    "message": "O serviço {label} ainda não está configurado neste servidor.",
+    "source": "ee4cc3b5"
   },
   "rtlehed1": {
     "message": "Aparece quando a chave é criada. Sozinho, ele não é secreto.",

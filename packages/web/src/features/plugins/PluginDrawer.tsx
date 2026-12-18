@@ -3,7 +3,6 @@ import { useIntl } from "react-intl";
 import { Link } from "react-router-dom";
 import type { PluginConflict, PluginInfo } from "@galley/core/types";
 import { errorShape } from "@/lib/api";
-import { useManagedAi } from "@/lib/credits";
 import { message } from "@/lib/intl";
 import { useMeta } from "@/lib/stores/meta";
 import { notify } from "@/lib/stores/toasts";
@@ -44,7 +43,6 @@ export interface PluginDrawerProps {
 export function PluginDrawer({ plugin, conflicts, nameOf, linkSiteId, siteId, onClose }: PluginDrawerProps) {
   const intl = useIntl();
   const hosted = useMeta((s) => s.meta?.mode === "hosted");
-  const { managed } = useManagedAi();
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -52,7 +50,7 @@ export function PluginDrawer({ plugin, conflicts, nameOf, linkSiteId, siteId, on
 
   const lines = contributionLines(plugin.contributes, linkSiteId);
   const { lost, won } = conflictsOf(plugin.name, conflicts);
-  const missing = missingSettings(plugin, managed);
+  const missing = missingSettings(plugin);
   const problemItems = plugin.problems.map((problem) => plainProblem(problem, plugin));
   // Shown and copied as they are, for a bug report: the warnings and the log are the engine's own English.
   const technical = [
