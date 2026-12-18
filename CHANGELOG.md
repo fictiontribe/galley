@@ -58,14 +58,14 @@ and the `galleycms` alias aren't on npm yet.
   loop tells `<Variants>` which section types draw a form, so a section with a
   form left to its default keeps the forms script outside its versions. The
   "Personalized sections" guide writes the attribute the same way.
-- **Pull-based release update checks for hosted installs.** Hosted installs
-  poll the release feed (`GALLEY_UPDATE_FEED_URL`, default
-  `https://galley.fictiontribe.com/releases.json`) every six hours and show
-  the update status on the People and server (Install) page, with a manual
-  **Check now** trigger (`POST /api/install/updates/check`, rate-limited to
-  once a minute). Requests send no install identifier, site address or
-  current version (`User-Agent: galley-update-check`), refuse redirects, and
-  can be switched off with `GALLEY_UPDATE_CHECK=0`.
+- **A hosted install can tell its owners about a newer release.** People and
+  server shows the version it runs and a **Check now** button. Pressing it
+  reads `https://galleycms.com/releases.json` (or `GALLEY_UPDATE_FEED_URL`)
+  and, when a newer release is out, links its notes and says how to upgrade,
+  with a warning to download a backup first when the release changes the data
+  folder. Nothing is looked up on its own unless the operator sets
+  `GALLEY_UPDATE_CHECK=1`, which adds a check every six hours; `0` hides it.
+  The request carries no install identifier, site address or version.
 - **Managed AI provider allowlist (`GALLEY_AI_MANAGED_PROVIDERS`).** Operators
   running managed AI mode (`GALLEY_AI_MANAGED=1`) can allowlist installed
   assistant provider plugins (such as `gemini`) alongside Anthropic. Keys for
