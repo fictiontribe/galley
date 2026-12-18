@@ -5,7 +5,21 @@ All notable changes to Galley, newest first. Versions follow
 may change the configuration file, the HTTP API or the adapter API, and the
 entry says how.
 
-## Unreleased
+## 0.5.6 — 2026-12-18
+
+**All five starters now render the other versions of a section, managed AI
+keys stay on the server, and a change made right after an Undo is kept.** The
+astro-editorial and astro-storefront starters join the other three. In
+managed AI mode, no part of a key the deployment supplies reaches the app,
+and a plugin shows "Included" only for a service the deployment offers.
+Galley no longer refuses a change made right after an Undo as if someone else
+had edited the page, and going back to the form from Source view waits until
+what you typed is saved. The build leaves a version that renders
+nothing out of `_galley/variants.json`, and the Shopify plugin checks the
+products a version names before a publish.
+`galley-cms` and `create-galley` are on npm as before. The kits
+(`@galleycms/astro`, `@galleycms/adapter-kit` and `@galleycms/plugin-kit`)
+and the `galleycms` alias aren't on npm yet.
 
 ### Added
 
@@ -156,7 +170,7 @@ and the `galleycms` alias aren't on npm yet.
   `http://` on another host, such as a name on a Docker network, needs
   `https://` in front of it or has to run on the same machine. A gateway that
   answers with a redirect has to be given the address it redirects to.
-  (The image requests still followed a redirect in 0.5.5; see Unreleased.)
+  (The image requests still followed a redirect in 0.5.5; see 0.5.6.)
 
 ### Fixed
 
