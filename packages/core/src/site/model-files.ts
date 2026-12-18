@@ -7,6 +7,7 @@ import { scanReaches } from "../content/detect/generic";
 import { formatForPath } from "../content/document/parse";
 import { collectionForPath, normalizePath } from "../content/entries/paths";
 import type { ChangeSet, Collection, SiteModel, SiteService } from "../types";
+import { RELEASES, type Releases } from "./releases";
 
 const CONTENT_CONFIG = /^(?:src\/)?(?:content\.config|content\/config|contentlayer\.config|velite\.config)\.[cm]?[jt]s$/;
 const FRAMEWORK_CONFIG =
@@ -60,19 +61,30 @@ export interface FolderMove {
   placing: string[];
 }
 
-/** A file's text as the last commit has it (`base`) and as it is now (`now`): null when it isn't there or isn't text. */
+/** Files' text as a commit has it (`bases`, read together) and as it is now (`now`): null when it isn't there or isn't text. */
 export interface MoveReads {
-  base(path: string): Promise<string | null>;
+  bases(paths: readonly string[], commit: string): Promise<Map<string, string | null>>;
   now(path: string): Promise<string | null>;
 }
 
-/** How a site's files are read for its moves. */
-export function siteReads(site: Pick<SiteService, "readBase" | "readFile">): MoveReads {
-  return {
-    async base(path) {
-      const bytes = await site.readBase(path);
+/** An added page that may be where a deleted one moved: `from` is the folder the deleted one was in, if so. */
+interface Candidate {
+  path: string;
+  collection: Collection;
+  from: string;
+}
 
-      return bytes === null ? null : Buffer.from(bytes).toString("utf8");
+const textOf = (bytes: Uint8Array | null | undefined) => (bytes ? Buffer.from(bytes).toString("utf8") : null);
+
+/** How a site's files are read for its moves: the published text in one git process, through the engine's release support when the site has it. */
+export function siteReads(site: Pick<SiteService, "readBase" | "readFile">): MoveReads {
+  const releases = (site as unknown as Record<symbol, Releases | undefined>)[RELEASES];
+
+  return {
+    async bases(paths, commit) {
+      if (releases) return new Map([...(await releases.bases(paths, commit))].map(([path, bytes]) => [path, textOf(bytes)]));
+      // A stand-in site without release support: one at a time.
+      return new Map(await Promise.all(paths.map(async (path) => [path, textOf(await site.readBase(path))] as const)));
     },
     async now(path) {
       try {
@@ -92,12 +104,13 @@ export function siteReads(site: Pick<SiteService, "readBase" | "readFile">): Mov
  * inside an entries collection's folder is what it was:
  * src/content/journal/nets.md and src/content/notes/nets.md, the same text.
  * A new page that only shares a name isn't one. Read from what waits alone,
- * it is the same after a restart and after another version.
+ * it is the same after a restart and after another version. The deleted
+ * pages' published text is read in one go.
  */
-export async function movedPages(model: Pick<SiteModel, "collections" | "templates">, changes: Pick<ChangeSet, "files">, read: MoveReads): Promise<FolderMove[]> {
+export async function movedPages(model: Pick<SiteModel, "collections" | "templates">, changes: Pick<ChangeSet, "files" | "baseCommit">, read: MoveReads): Promise<FolderMove[]> {
   const gone = changes.files.filter((change) => change.status === "deleted" && formatForPath(change.path) !== null && collectionForPath(model, change.path) === null);
 
-  if (gone.length === 0) return [];
+  if (gone.length === 0 || changes.baseCommit === null) return [];
   // Each added page by its place inside its collection's folder.
   const added = new Map<string, Array<{ path: string; collection: Collection }>>();
 
@@ -110,34 +123,43 @@ export async function movedPages(model: Pick<SiteModel, "collections" | "templat
 
     added.set(inside, [...(added.get(inside) ?? []), { path: change.path, collection }]);
   }
+  // Each deleted page's added pages of the same name, at the longest place that matches first, so a page keeps its subfolder.
+  const candidates = new Map<string, Candidate[]>(
+    gone.map((change) => {
+      const parts = change.path.split("/");
+
+      return [change.path, parts.slice(1).flatMap((_, at) => (added.get(parts.slice(at + 1).join("/")) ?? []).map((candidate) => ({ ...candidate, from: parts.slice(0, at + 1).join("/") })))];
+    })
+  );
+  const named = [...candidates].filter(([, list]) => list.length > 0).map(([path]) => path);
+
+  if (named.length === 0) return [];
+  const was = await read.bases(named, changes.baseCommit);
+  const now = new Map<string, string | null>();
+  const nowOf = async (path: string) => {
+    if (!now.has(path)) now.set(path, await read.now(path));
+    return now.get(path) ?? null;
+  };
   const placing = changes.files.filter((change) => placesCollections(change.path)).map((change) => change.path);
   const folders = new Map<string, FolderMove>();
   const taken = new Set<string>();
-  // The added page that is what the page deleted at `path` was, at the longest place that matches, so a page keeps its subfolder.
-  const partnerOf = async (path: string) => {
-    const parts = path.split("/");
-    let was: string | null | undefined;
 
-    for (let at = 1; at < parts.length; at += 1) {
-      for (const candidate of added.get(parts.slice(at).join("/")) ?? []) {
-        if (taken.has(candidate.path)) continue;
-        was ??= await read.base(path);
-        if (was === null) return null;
-        if ((await read.now(candidate.path)) === was) return { ...candidate, from: parts.slice(0, at).join("/") };
+  for (const path of named) {
+    const text = was.get(path) ?? null;
+    let partner: Candidate | null = null;
+
+    for (const candidate of text === null ? [] : (candidates.get(path) ?? [])) {
+      if (!taken.has(candidate.path) && (await nowOf(candidate.path)) === text) {
+        partner = candidate;
+        break;
       }
     }
-    return null;
-  };
-
-  for (const change of gone) {
-    const partner = await partnerOf(change.path);
-
     if (!partner) continue;
     const key = `${partner.from}\n${partner.collection.id}`;
     const folder = folders.get(key) ?? { from: partner.from, to: normalizePath(partner.collection.path), collection: partner.collection, pages: [], placing };
 
     taken.add(partner.path);
-    folder.pages.push({ from: change.path, to: partner.path });
+    folder.pages.push({ from: path, to: partner.path });
     folders.set(key, folder);
   }
   return [...folders.values()];

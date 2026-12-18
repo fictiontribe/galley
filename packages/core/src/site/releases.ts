@@ -49,6 +49,13 @@ export interface Releases {
   indexAtHead(paths: string[]): Promise<string | null>;
   /** Runs `work` inside one hold of the save lock, with what putting a release's files back in the working copy reads and writes: upgrading an earlier version's releases, and Unschedule. */
   files<T>(work: (files: ReleaseFiles) => Promise<T>): Promise<T>;
+  /**
+   * The files' bytes in the commit `commit`, read together in one git
+   * process: null where it has none. A commit's files never change, so what
+   * was read for the last commit asked about is kept, and read again only for
+   * paths not read yet. Reads only.
+   */
+  bases(paths: readonly string[], commit: string): Promise<Map<string, Uint8Array | null>>;
 }
 
 /** What putting a release's files back in the working copy reads and writes. Each works only inside the hold it was handed in. */
@@ -83,7 +90,21 @@ export function releasesOf(site: SiteService): Releases {
 }
 
 export function createReleases(workspace: Workspace, repo: Git): Releases {
+  let read: { commit: string; files: Map<string, Uint8Array | null> } | null = null;
+
   return {
+    async bases(paths, commit) {
+      const info = await repo.info();
+
+      if (!info) return new Map(paths.map((path) => [path, null]));
+      if (read?.commit !== commit) read = { commit, files: new Map() };
+      const kept = read;
+      const missing = paths.filter((path) => !kept.files.has(path));
+
+      if (missing.length > 0) for (const [path, bytes] of await readBaseBlobs(repo, info, missing, commit)) kept.files.set(path, bytes ? new Uint8Array(bytes) : null);
+      return new Map(paths.map((path) => [path, kept.files.get(path) ?? null]));
+    },
+
     seal(paths, record) {
       return workspace.exclusive(async () => {
         const read: Array<{ path: string; bytes: Uint8Array | null }> = [];

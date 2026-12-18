@@ -50,7 +50,7 @@ function texts(entries: Record<string, string>) {
 const paths = (files: readonly FileChange[]) => files.map((file) => file.path);
 
 /** Every file reads the same as it was: a page added where one was deleted is that page, moved. */
-const AS_IT_WAS = { base: async () => "---\ntitle: Loft\n---\n", now: async () => "---\ntitle: Loft\n---\n" };
+const AS_IT_WAS = { bases: async (paths: readonly string[]) => new Map(paths.map((path) => [path, "---\ntitle: Loft\n---\n"])), now: async () => "---\ntitle: Loft\n---\n" };
 
 function postAt(split: SitePending, path: string) {
   const key = parseEntryKey(path);
