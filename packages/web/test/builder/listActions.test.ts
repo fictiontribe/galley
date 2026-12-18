@@ -228,6 +228,24 @@ describe("list actions on the entry's queue", () => {
     expect((JSON.parse(fake.raw) as typeof START).sections).toEqual(START.sections.filter((section) => section.type !== "cta"));
   });
 
+  it("Undo tells the cards how the list moved, both when the file goes back whole and when the engine refuses it", async () => {
+    for (const refused of [false, true]) {
+      const fake = engine(START);
+      if (refused) fake.refuse.add("raw");
+      const store = createFormStore(fake.entry(), fake.deps);
+      const changes: unknown[] = [];
+      onListChange(store, ["sections"], (change) => changes.push(change));
+      await listActions({ store, path: ["sections"], noun: "section", label }).move(0, 2)?.done;
+      await new Promise<void>((done) => expect(undoLastListAction(store, done)).toBe(true));
+      await store.actions.flush();
+      expect(changes, refused ? "refused" : "taken").toEqual([
+        { kind: "move", from: 0, to: 2 },
+        { kind: "move", from: 2, to: 0 },
+      ]);
+      expect((JSON.parse(fake.raw) as typeof START).sections, refused ? "refused" : "taken").toEqual(START.sections);
+    }
+  });
+
   it("Undo falls back to the inverse op when something else changed since", async () => {
     const fake = engine(START);
     const store = createFormStore(fake.entry(), fake.deps);

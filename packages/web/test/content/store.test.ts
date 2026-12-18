@@ -34,10 +34,17 @@ function fakeEngine(initial: JsonObject) {
   const refuse = new Set<string>();
   /** Set by holdReply: the next reply waits for it, after the file is written, as a slow server's does. */
   let held: Promise<void> | null = null;
+  /** Set by failNext: the next send fails with it before reaching the file, as a dropped connection does. */
+  let failure: unknown = null;
   const deps: FormDeps = {
     async send(ops, baseHash) {
       sent.push({ ops, baseHash });
       await Promise.resolve();
+      if (failure) {
+        const error = failure;
+        failure = null;
+        throw error;
+      }
       if (baseHash !== `h${version}`) throw new ApiFailure("PATCH", 409, { code: "conflict", message: "Changed" });
       const refused: EditResult["refused"] = [];
       ops.forEach((op, index) => {
@@ -65,6 +72,10 @@ function fakeEngine(initial: JsonObject) {
     deps,
     sent,
     refuse,
+    /** Fail the next send with `error`, before it reaches the file. */
+    failNext(error: unknown) {
+      failure = error;
+    },
     /** Hold the next reply until the returned function is called. */
     holdReply(): () => void {
       let release = () => {};
@@ -133,7 +144,7 @@ describe("form store", () => {
     await vi.advanceTimersByTimeAsync(0);
     // Undo puts the file back as it was. The engine writes it at once, but its reply is slow.
     const release = engine.holdReply();
-    const undone = store.actions.restore(JSON.stringify(initial), "h2");
+    const undone = store.actions.restore(JSON.stringify(initial), "h2", [{ op: "remove", path: ["sections"], index: 1 }]);
     await vi.advanceTimersByTimeAsync(0);
     // Duplicate again before the Undo's reply arrives.
     store.actions.apply({ op: "insert", path: ["sections"], index: 1, value: copy });
@@ -147,22 +158,73 @@ describe("form store", () => {
     expect(engine.data.sections).toEqual([initial.sections[0], copy, initial.sections[1]]);
   });
 
-  it("holds a change made while Source view's save is on its way, and sends it with that save's hash", async () => {
-    const engine = fakeEngine(initial);
-    const store = createFormStore(entryOf(initial, "h1"), engine.deps);
+  it("refuses a change planned on the old copy while Source view's save is on its way, as before, instead of applying it to the new file", async () => {
+    const page = { title: "Home", sections: ["hero", "features", "steps", "cta"].map((type) => ({ type })) };
+    const engine = fakeEngine(page);
+    const store = createFormStore(entryOf(page, "h1"), engine.deps);
     const release = engine.holdReply();
-    // Leaving Source view saves what was typed there.
-    const saved = store.actions.saveRaw(JSON.stringify({ ...initial, title: "From the source" }));
+    // Leaving Source view saves the page without its hero.
+    const saved = store.actions.saveRaw(JSON.stringify({ ...page, sections: page.sections.slice(1) }));
     await vi.advanceTimersByTimeAsync(0);
-    // Back in the form, a change is made before that save's reply arrives.
-    store.actions.edit(["title"], "From the form", { required: true, immediate: true });
+    // Before that save's reply, "steps" is removed where the form still shows it.
+    store.actions.apply({ op: "remove", path: ["sections"], index: 2 });
     await vi.advanceTimersByTimeAsync(0);
     expect(engine.sent).toHaveLength(1);
     release();
     await saved;
     await vi.advanceTimersByTimeAsync(0);
-    expect(engine.sent.map((call) => call.baseHash)).toEqual(["h1", "h2"]);
-    expect(engine.data.title).toBe("From the form");
+    expect(engine.data.sections).toEqual([{ type: "features" }, { type: "steps" }, { type: "cta" }]);
+    expect(store.getState().conflict?.structure.map((loss) => loss.op)).toEqual([{ op: "remove", path: ["sections"], index: 2 }]);
+  });
+
+  it("keeps an Undo the engine took when what follows its reply throws, and sends nothing in its place", async () => {
+    const engine = fakeEngine(initial);
+    const store = createFormStore(entryOf(initial, "h1"), engine.deps);
+    store.actions.apply({ op: "insert", path: ["sections"], index: 1, value: initial.sections[0]! });
+    await vi.advanceTimersByTimeAsync(0);
+    engine.deps.onEntry = vi.fn(() => {
+      throw new Error("A listener failed");
+    });
+    await store.actions.restore(JSON.stringify(initial), "h2", [{ op: "remove", path: ["sections"], index: 1 }]).catch(() => undefined);
+    engine.deps.onEntry = vi.fn();
+    expect(store.getState().saveError).toBeNull();
+    store.actions.retry();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(engine.sent.map((call) => call.ops[0]?.op)).toEqual(["insert", "raw"]);
+    expect(engine.data.sections).toEqual(initial.sections);
+    expect(store.getState().busy).toBe(false);
+  });
+
+  it("shows an Undo that couldn't be sent as a save error, keeps the list as the Undo leaves it, and sends its inverse op once on Retry", async () => {
+    const engine = fakeEngine(initial);
+    const store = createFormStore(entryOf(initial, "h1"), engine.deps);
+    store.actions.apply({ op: "insert", path: ["sections"], index: 1, value: initial.sections[0]! });
+    await vi.advanceTimersByTimeAsync(0);
+    engine.failNext(new Error("The connection dropped"));
+    expect(await store.actions.restore(JSON.stringify(initial), "h2", [{ op: "remove", path: ["sections"], index: 1 }])).toBe(true);
+    expect(store.getState().saveError).toBeInstanceOf(Error);
+    expect(store.getState().data.sections).toEqual(initial.sections);
+    store.actions.retry();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(engine.sent.slice(2).map((call) => call.ops)).toEqual([[{ op: "remove", path: ["sections"], index: 1 }]]);
+    expect(engine.data.sections).toEqual(initial.sections);
+    expect(store.getState().saveError).toBeNull();
+    expect(store.getState().busy).toBe(false);
+  });
+
+  it("meets an outside change with the conflict notice when an Undo can't put the file back, and writes nothing", async () => {
+    const engine = fakeEngine(initial);
+    const store = createFormStore(entryOf(initial, "h1"), engine.deps);
+    store.actions.apply({ op: "insert", path: ["sections"], index: 1, value: initial.sections[0]! });
+    await vi.advanceTimersByTimeAsync(0);
+    // Someone else changes the page. The form hasn't heard yet.
+    const theirs = { ...engine.data, title: "Theirs" };
+    engine.outside(theirs);
+    expect(await store.actions.restore(JSON.stringify(initial), "h2", [{ op: "remove", path: ["sections"], index: 1 }])).toBe(true);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(store.getState().conflict?.structure.map((loss) => loss.op)).toEqual([{ op: "remove", path: ["sections"], index: 1 }]);
+    expect(engine.data).toEqual(theirs);
+    expect(store.getState().busy).toBe(false);
   });
 
   it("sends the draft before a reorder so its path is still right", async () => {
