@@ -971,6 +971,7 @@ export interface MessageValues {
   "hf37qp5n": {};
   "hfvwfe6e": {};
   "hfxtj60q": {};
+  "hfy9hm1p": {};
   "hh4s0s1c": { files: MessageValue };
   "hh7jnjcq": {};
   "hhemg4ak": {};
@@ -2274,6 +2275,7 @@ export interface MessageValues {
   "rscitptc": {};
   "rst1p4nm": {};
   "rst8kc92": { count: number };
+  "rt1gdj4h": { label: MessageValue };
   "rtlehed1": {};
   "rtwmzeaq": {};
   "rucow0ao": { folder: MessageValue };

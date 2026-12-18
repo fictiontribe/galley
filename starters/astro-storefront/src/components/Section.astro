@@ -8,7 +8,10 @@
 // `block` comes from Sections.astro (the one place that renders a section
 // list) and becomes data-galley-block="sections.<index>" and
 // data-galley-block-type="<type>" on the root element, so a visual editor can
-// map what is on screen back to the entry's list. Plain sites ignore them.
+// map what is on screen back to the entry's list. Plain sites ignore them. A
+// root with a block marker also gets data-galley-section: the section's
+// `_key`, or empty when it has none, which says the site renders a section's
+// other versions next to it (Sections.astro).
 import type { Tone } from "../lib/site";
 
 interface Props {
@@ -22,7 +25,8 @@ interface Props {
   width?: "normal" | "narrow";
   /** The page's opening section: it enters once on load. */
   enter?: boolean;
-  block?: { key: string; type: string };
+  /** Where the section sits in its entry; `section` is its `_key`, when it has one. */
+  block?: { key: string; type: string; section?: string };
   class?: string;
   /** Extra classes on the .wrap. */
   wrapClass?: string;
@@ -39,6 +43,7 @@ const { type, id, tone = "default", labelledby, label, width = "normal", enter =
   data-enter={enter ? "" : undefined}
   data-galley-block={block?.key}
   data-galley-block-type={block?.type}
+  data-galley-section={block ? (block.section ?? "") : undefined}
 >
   {Astro.slots.has("layer") && <slot name="layer" />}
   <div class:list={["wrap", "container", { "container--narrow": width === "narrow" }, wrapClass]}>

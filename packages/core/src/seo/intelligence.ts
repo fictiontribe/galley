@@ -16,7 +16,7 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type Anthropic from "@anthropic-ai/sdk";
 import { noKeyError, rememberSecret, scrubSecrets } from "../ai/errors";
-import { safeAiUrl } from "../ai/credits";
+import { isSearchDataManaged, safeAiUrl } from "../ai/credits";
 import { costFor } from "../ai/models";
 import { envSecret } from "../ai/secrets";
 import { GalleyError } from "../errors";
@@ -70,7 +70,7 @@ function truthy(value: string | undefined): boolean {
 
 /** Reads live search data configuration dynamically from `env`. */
 export function readSearchDataConfig(env: NodeJS.ProcessEnv = process.env): SearchDataRuntimeConfig {
-  const managed = truthy(env.GALLEY_SEARCH_DATA_MANAGED);
+  const managed = isSearchDataManaged(env);
   const disabled = managed && truthy(env.GALLEY_SEARCH_DATA_OFF);
   const customUrl = safeAiUrl(env.GALLEY_SEARCH_DATA_BASE_URL);
   const baseUrl = (customUrl ?? DEFAULT_SEARCH_DATA_BASE_URL).replace(/\/+$/, "");

@@ -172,6 +172,11 @@ In February 2024 the boiler started locking out on cold mornings…
 [`CONTENT-GUIDE.md`](./CONTENT-GUIDE.md) lists every field, embed and
 section, with the house rules for charts.
 
+A section can also carry `_key` and `_variants`: other versions of it for
+audiences a host names, held in an inert `<template>` right after the
+section, where a browser never shows them. They are unrelated to a
+section's variants (its options, such as `layout`).
+
 Write links and images from the site root (`/blog/…`, `/images/…`); they are
 adjusted for you when the site is served under a sub-path, in front matter
 and in post bodies alike.

@@ -23,6 +23,8 @@ import {
   asEngine,
   createInstall,
   createKeyFolder,
+  createUpdateChecker,
+  INSTALL_SCHEMA_VERSION,
   readReach,
   REACH_ENV_NAMES,
   type ReachSettings,
@@ -1091,6 +1093,8 @@ export async function startServer(options: ServerOptions = {}): Promise<RunningS
           : {}),
       });
     }
+    // Loaded with the plugins themselves (compose.ts), so this costs nothing more.
+    if (services.plugins) for (const line of (await import("./plugins")).managedProviderNotices(env, services.plugins)) notice(line);
     if (store) {
       if (!isSingleSiteRegistry(services.registry)) throw new Error("A hosted install needs its one-site registry.");
       // The folder in memory where an access key waits for its one git call: with the program, a start without one is refused.
@@ -1182,6 +1186,13 @@ export async function startServer(options: ServerOptions = {}): Promise<RunningS
     }
   }
   if (install) {
+    const updateChecker = createUpdateChecker({
+      env,
+      currentVersion: VERSION,
+      currentSchemaVersion: INSTALL_SCHEMA_VERSION,
+      log: (line) => out.log(line),
+    });
+
     ops = createInstallOps({
       install,
       events: services.events,
@@ -1193,6 +1204,7 @@ export async function startServer(options: ServerOptions = {}): Promise<RunningS
       log: out,
       restoreMaxBytes: config.restoreMaxBytes,
       phase: { get: () => phase, set: (next) => (phase = next) },
+      updateChecker,
       // Made further down, once the app is: asked only when a restore runs.
       roundIdle: () => rounds?.idle() ?? Promise.resolve(),
       // What an embedding program added keeps files of its own in the data folder: stopped before it is replaced, started again after.
@@ -1203,6 +1215,7 @@ export async function startServer(options: ServerOptions = {}): Promise<RunningS
         letIn: () => void extensions?.endStreams(),
       },
     });
+    alsoStarted.push({ what: "ending the install's own operations", run: () => ops?.dispose() });
   }
   // What the program starting this server added to it (extensions/): started before the app answers anything.
   let desk: PeopleDesk | null = null;
@@ -1226,7 +1239,6 @@ export async function startServer(options: ServerOptions = {}): Promise<RunningS
       notice(`Extensions: ${extensions.list.map((extension) => `${extension.id} (${extension.routes.length} ${extension.routes.length === 1 ? "route" : "routes"})`).join(", ")}`);
     } catch (error) {
       // By now the install has started: its site may be open, its jobs subscribed to. All of it is undone, as a stop undoes it.
-      alsoStarted.push({ what: "ending the install's own operations", run: () => ops?.dispose() });
       await stop();
       throw error instanceof ExtensionError ? new StartupError(error.message) : error;
     }

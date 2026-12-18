@@ -1910,6 +1910,13 @@
       "src/features/install/setup/DetailsStep.tsx"
     ]
   },
+  "b472qbym": {
+    "message": "Release notes",
+    "description": "People and server, beside the Update available badge: opens the release notes for the newer release. Short.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "b47jyo2t": {
     "message": "Video generation isn’t available right now.",
     "description": "Heading in the video generator on a Galley Cloud site with no video plugin on.",
@@ -4054,7 +4061,7 @@
   },
   "ceexh0xv": {
     "message": "Included with your Galley AI credits",
-    "description": "In place of the OpenRouter plugin's key, when Galley Cloud provides the AI. Glossary: Galley AI credits (\"Galley\" stays English).",
+    "description": "In place of a plugin's key that Galley Cloud provides (OpenRouter, Gemini, OpenAI, Google): the credits pay for it. Glossary: Galley AI credits (\"Galley\" stays English).",
     "files": [
       "src/features/plugins/PluginSettings.tsx"
     ]
@@ -7165,6 +7172,13 @@
     "description": "Scripts › Add a script, the script Google Tag Manager: the label of one of its settings. Short.",
     "files": [
       "src/features/plugins/kitWords.ts"
+    ]
+  },
+  "edb74xh7": {
+    "message": "Not set up on this server yet",
+    "description": "In place of a plugin's key that Galley Cloud provides (OpenRouter, Gemini, OpenAI, Google), when the server hasn't been given it yet: nobody here can add it.",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
     ]
   },
   "edixgx6g": {
@@ -11905,6 +11919,13 @@
     "description": "Search & AI's Backlinks tab: how many other sites (domains) and how many links point at a missing address. {domains} and {links} are numbers.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "h3ts1y5y": {
+    "message": "Checking…",
+    "description": "The Check now button's label while checking for a newer release. Short.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "h3x6cher": {
@@ -20027,6 +20048,13 @@
       "src/features/builder/SectionOptions.tsx"
     ]
   },
+  "lxvip8ke": {
+    "message": "Up to date",
+    "description": "People and server, beside Version, when the server runs the latest release. Short.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "lxxckaos": {
     "message": "Code",
     "description": "Add a script dialog, custom script: write the script's code into the page. Short (a segmented control).",
@@ -22104,6 +22132,13 @@
     "description": "App settings: toast title after an API key is removed.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
+    ]
+  },
+  "n5puzsr2": {
+    "message": "This server runs a custom image, so whoever runs the server updates it directly.",
+    "description": "People and server, under Version, when the server runs a custom image rather than the standard release tag.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "n5ybknmw": {
@@ -25628,6 +25663,13 @@
       "src/features/hosting/EditorOnline.tsx"
     ]
   },
+  "pcvimx1c": {
+    "message": "Update available: {version}",
+    "description": "People and server, beside Version, when a newer release of the editor is available. {version} is the version number (“0.6.0”).",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "pd0u1fjp": {
     "message": "Checking…",
     "description": "The Check button beside an access key's field while it checks the key with the host. Short.",
@@ -25703,6 +25745,13 @@
     "description": "Status bar button while waiting versions are sent to the site's host.",
     "files": [
       "src/app/StatusBar.tsx"
+    ]
+  },
+  "pelvvug2": {
+    "message": "This release changes the data folder’s layout. Download a backup below before upgrading.",
+    "description": "People and server, under Version, when the newer release changes the data folder's layout.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "pesa6wjm": {
@@ -28013,6 +28062,13 @@
     "description": "Badge on Search & AI's Overview tab: how many missing addresses on the site other sites still link to. {count} is how many. Keep it short.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "qs3mdtqi": {
+    "message": "Not included with your Galley AI credits",
+    "description": "In place of a plugin's key (such as Gemini's), when the AI that Galley Cloud provides doesn't offer that plugin's assistant service, so the credits don't pay for it. Glossary: Galley AI credits (\"Galley\" stays English).",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
     ]
   },
   "qs3vgfhh": {
@@ -31952,7 +32008,7 @@
   },
   "t3y528c4": {
     "message": "Switched off for this site",
-    "description": "In place of the OpenRouter plugin's key, when the AI that Galley Cloud provides is switched off for this site.",
+    "description": "In place of a plugin's key that Galley Cloud provides (OpenRouter, Gemini, OpenAI, Google), when the AI it provides is switched off for this site.",
     "files": [
       "src/features/plugins/PluginSettings.tsx"
     ]
@@ -32333,6 +32389,13 @@
     "description": "New form dialog: how many fields a starting point has.",
     "files": [
       "src/features/forms/list/NewFormDialog.tsx"
+    ]
+  },
+  "tagqiefm": {
+    "message": "To upgrade, run <mono>{cliCommand}</mono>, or update the server with <mono>{dockerCommand}</mono> and restart.",
+    "description": "People and server, under Version, when a newer release is available. {cliCommand} (“galley host upgrade”) and {dockerCommand} (“docker compose pull”) are terminal commands shown in code type — keep them as placeholders.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "taq1j070": {
@@ -37388,6 +37451,13 @@
     "description": "App settings › Search data: screen reader name of the field for a new search data key (the key for the search data service), shown as “New search data”.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
+    ]
+  },
+  "w8y5tux8": {
+    "message": "Check now",
+    "description": "Button beside Version on People and server that checks for a newer release right now. Short.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "w8yndcdm": {

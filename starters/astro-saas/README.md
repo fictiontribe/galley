@@ -139,6 +139,11 @@ sections:
 ---
 ```
 
+A section can also carry `_key` and `_variants`: other versions of it for
+audiences a host names, held in an inert `<template>` right after the
+section, where a browser never shows them. They are unrelated to a
+section's variants (its options, such as `align`).
+
 Write links and images from the site root (in forms too) (`/contact/`,
 `/images/product/planner.svg`); they are adjusted for you when the site is
 served under a sub-path — in front matter, in `src/data/` and in Markdown

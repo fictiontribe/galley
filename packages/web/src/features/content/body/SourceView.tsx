@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import type { EntryFormat } from "@galley/core/types";
 import { useIntl } from "react-intl";
 import { errorShape } from "@/lib/api";
@@ -18,6 +18,12 @@ function languageFor(format: EntryFormat): CodeLanguage {
 export interface SourceViewProps {
   raw: string;
   format: EntryFormat;
+  /**
+   * Set while the view is open, for going back to the form: it saves what's
+   * typed and not yet saved at once, and resolves when the last save is done,
+   * so the form never shows the old copy while the new file is on its way.
+   */
+  leave?: RefObject<(() => Promise<void>) | null>;
 }
 
 type Status = { kind: "idle" } | { kind: "saving" } | { kind: "saved" } | { kind: "unreadable"; detail: string } | { kind: "failed"; error: unknown };
@@ -27,7 +33,7 @@ type Status = { kind: "idle" } | { kind: "saving" } | { kind: "saved" } | { kind
  * stops, as one replacement of the file; text the engine can't read is not
  * saved and the reason is shown.
  */
-export function SourceView({ raw, format }: SourceViewProps) {
+export function SourceView({ raw, format, leave }: SourceViewProps) {
   const intl = useIntl();
   const { store, entryPath } = useForm();
   const [text, setText] = useState(raw);
@@ -35,8 +41,10 @@ export function SourceView({ raw, format }: SourceViewProps) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latest = useRef(text);
   latest.current = text;
+  /** The last save started, done or not. */
+  const saving = useRef<Promise<void> | null>(null);
 
-  const save = async (value: string) => {
+  const send = async (value: string) => {
     setStatus({ kind: "saving" });
     try {
       const result = await store.actions.saveRaw(value);
@@ -47,6 +55,22 @@ export function SourceView({ raw, format }: SourceViewProps) {
       setStatus({ kind: "failed", error });
     }
   };
+  const save = (value: string) => (saving.current = send(value));
+
+  useEffect(() => {
+    if (!leave) return;
+    leave.current = async () => {
+      if (timer.current) {
+        clearTimeout(timer.current);
+        timer.current = null;
+        void save(latest.current);
+      }
+      await saving.current;
+    };
+    return () => {
+      leave.current = null;
+    };
+  });
 
   // Leaving source view sends what's typed, so nothing is lost on the way back to the form.
   useEffect(

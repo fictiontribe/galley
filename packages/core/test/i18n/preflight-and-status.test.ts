@@ -111,7 +111,7 @@ async function makeFixture(options: FixtureOptions) {
 }
 
 describe("i18n translation pre-flight writeability and failure status", () => {
-  it("refuses a flat collection glob before calling the AI and reports 0 translated without Proof copy", async () => {
+  it("refuses an unmatched collection pattern before calling the AI and reports 0 translated without Proof copy", async () => {
     const { site, settings, service, getAiCalls, waitForJob } = await makeFixture({
       collections: [
         {
@@ -120,7 +120,7 @@ describe("i18n translation pre-flight writeability and failure status", () => {
           singular: "page",
           kind: "entries",
           path: "src/content/pages",
-          pattern: "*.md",
+          pattern: "about.md",
           format: "markdown",
           url: "/{slug}/",
           create: true,
@@ -296,12 +296,12 @@ describe("i18n translation pre-flight writeability and failure status", () => {
     const { site, settings, service, getAiCalls, waitForJob } = await makeFixture({
       collections: [
         {
-          id: "flat",
-          label: "Flat pages",
+          id: "locked",
+          label: "Locked pages",
           singular: "page",
           kind: "entries",
-          path: "src/content/flat",
-          pattern: "*.md",
+          path: "src/content/locked",
+          pattern: "about.md",
           format: "markdown",
           url: "/{slug}/",
           create: true,
@@ -319,13 +319,13 @@ describe("i18n translation pre-flight writeability and failure status", () => {
         },
       ],
       files: {
-        "src/content/flat/about.md": "---\ntitle: About\n---\n\nWe build websites.\n",
+        "src/content/locked/about.md": "---\ntitle: About\n---\n\nWe build websites.\n",
         "src/content/blog/launch.md": "---\ntitle: Launch\n---\n\nWe launched today.\n",
       },
     });
 
     const started = await service.startTranslation(site, {
-      paths: ["src/content/flat/about.md", "src/content/blog/launch.md"],
+      paths: ["src/content/locked/about.md", "src/content/blog/launch.md"],
       targetLocales: ["fr"],
       translateSlugs: false,
     });
@@ -337,7 +337,7 @@ describe("i18n translation pre-flight writeability and failure status", () => {
 
     const bySource = Object.fromEntries(final.items.map((item) => [item.sourcePath, item]));
 
-    expect(bySource["src/content/flat/about.md"]?.jobState).toBe("failed");
+    expect(bySource["src/content/locked/about.md"]?.jobState).toBe("failed");
     expect(bySource["src/content/blog/launch.md"]?.jobState).toBe("translated");
     expect(final.job.state).toBe("done");
     expect(final.job.detail).toBe("1 of 2 translated. Ready to review and publish.");

@@ -318,12 +318,9 @@ export function settingProblem(setting: PluginSettingInfo, value: string): strin
       );
 }
 
-/** Plugins whose `apiKey` setting is supplied by managed AI mode rather than a user-pasted key. */
-export const MANAGED_KEY_PLUGINS: ReadonlySet<string> = new Set(["@galley/plugin-openrouter", "@galley/plugin-gemini"]);
-
-/** Settings the plugin needs that aren't there yet — why an enabled plugin may still do nothing. */
-export function missingSettings(plugin: Pick<PluginInfo, "settings"> & Partial<Pick<PluginInfo, "name">>, managed = false): PluginSettingInfo[] {
-  return plugin.settings.filter((setting) => setting.required && !setting.configured && !(managed && plugin.name !== undefined && MANAGED_KEY_PLUGINS.has(plugin.name) && setting.key === "apiKey"));
+/** Settings the plugin needs that aren't there yet — why an enabled plugin may still do nothing. A key managed AI mode handles never is. */
+export function missingSettings(plugin: Pick<PluginInfo, "settings">): PluginSettingInfo[] {
+  return plugin.settings.filter((setting) => setting.required && !setting.configured && !setting.managed);
 }
 
 /** Sort for the list: what needs attention first, then the built-ins, then by name. */

@@ -5,7 +5,8 @@
 //   /__gallery/templates/<id>/        one template, rendered as its page would be
 // Sections come from ./sections.md; templates from galley.config.json
 // `templates`. Both are validated against src/content.config.ts, so a
-// template that would not build as a page fails here too.
+// template that would not build as a page fails here too. The schemas parse
+// asynchronously: personalized() reads each section's versions.
 import Base from "../../src/layouts/Base.astro";
 import Sections from "../../src/components/Sections.astro";
 import LookbookEntry from "../../src/components/LookbookEntry.astro";
@@ -41,11 +42,11 @@ interface Props {
 }
 
 const { kind, sections = [], collection, frontmatter = {}, Content } = Astro.props;
-const page = kind === "template" && collection === "pages" ? pageSchema.parse(frontmatter) : undefined;
-const lookbook = kind === "template" && collection === "lookbooks" ? lookbookSchema.parse(frontmatter) : undefined;
+const page = kind === "template" && collection === "pages" ? await pageSchema.parseAsync(frontmatter) : undefined;
+const lookbook = kind === "template" && collection === "lookbooks" ? await lookbookSchema.parseAsync(frontmatter) : undefined;
 // A product story is pictured as what it adds to a product page: its sections.
-const story = kind === "template" && collection === "products" ? productStorySchema.parse(frontmatter) : undefined;
-const shown = kind === "template" ? [] : (pageSchema.parse({ title: "gallery", description: "gallery", sections }).sections as Array<{ type: string }>);
+const story = kind === "template" && collection === "products" ? await productStorySchema.parseAsync(frontmatter) : undefined;
+const shown = kind === "template" ? [] : ((await pageSchema.parseAsync({ title: "gallery", description: "gallery", sections })).sections as Array<{ type: string }>);
 const first = shown[0]?.type ?? page?.sections[0]?.type;
 ---
 

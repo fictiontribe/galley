@@ -1,4 +1,4 @@
-// Vendored from @galleycms/astro 0.5.4 by scripts/vendor.mjs. Don't edit: run the script again to update.
+// Vendored from @galleycms/astro 0.5.6 by scripts/vendor.mjs. Don't edit: run the script again to update.
 // @ts-check
 // The build's list of sections with other versions: dist/_galley/variants.json,
 // so a host can tell which pages have versions, and for which audiences,
@@ -12,11 +12,15 @@
 // order the versions are listed, which is the order a host tries them in.
 // The file is written only when some page has versions. A section is left
 // out, with a build note naming page and key, when a host couldn't swap it
-// safely: no section on the page carries the key, or more than one does.
+// safely: no section on the page carries the key, or more than one does. A
+// version is left out, with a note naming its audience too, when it isn't
+// hidden and its template holds no element: its component rendered nothing,
+// so a host would have nothing to swap in. A hidden version's template is
+// empty by design, and it stays.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { SECTION_ATTRIBUTE, VARIANT_ATTRIBUTE, VARIANTS_ATTRIBUTE, VARIANTS_INDEX } from "./personalization.js";
+import { HIDDEN_ATTRIBUTE, SECTION_ATTRIBUTE, VARIANT_ATTRIBUTE, VARIANTS_ATTRIBUTE, VARIANTS_INDEX } from "./personalization.js";
 import { findAll, parseHtml } from "./visibility/html.js";
 import { htmlFiles, pagePath, siteAddress } from "./visibility/integration.js";
 
@@ -25,7 +29,7 @@ import { htmlFiles, pagePath, siteAddress } from "./visibility/integration.js";
 
 /**
  * The sections of one built page that have versions, in page order, and a
- * note for each set of versions a host couldn't use.
+ * note for each set of versions, or single version, a host couldn't use.
  *
  * @param {string} html
  * @param {string} path  The page's address, for the notes.
@@ -57,8 +61,16 @@ export function pageVariants(html, path) {
       noted.add(key);
       continue;
     }
-    const audiences = set.children.flatMap((child) => (child.type === "element" && child.name === "template" && VARIANT_ATTRIBUTE in child.attrs ? [child.attrs[VARIANT_ATTRIBUTE] ?? ""] : []));
+    /** @type {string[]} */
+    const audiences = [];
 
+    for (const version of set.children) {
+      if (version.type !== "element" || version.name !== "template" || !(VARIANT_ATTRIBUTE in version.attrs)) continue;
+      const audience = version.attrs[VARIANT_ATTRIBUTE] ?? "";
+
+      if (HIDDEN_ATTRIBUTE in version.attrs || version.children.some((child) => child.type === "element")) audiences.push(audience);
+      else notes.push(`${path}: the “${audience}” version of section “${key}” was left out of ${VARIANTS_INDEX}. The section's component rendered nothing for it, so a host shows that audience the section as it is. Check that the version's fields name things the site has.`);
+    }
     if (audiences.length > 0) sections.push({ section: key, audiences });
   }
   return { sections, notes };

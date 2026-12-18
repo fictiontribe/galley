@@ -436,8 +436,9 @@ const coveredElsewhere: ApiRouteKey[] = [
   "POST /api/setup/finish",
   "POST /api/install/password",
   "POST /api/auth/logout-all",
-  // The Install page, backups and restores: test/install-ops.test.ts, over real HTTP against real folders and a real repository.
+  // The Install page, backups and restores: test/install-ops.test.ts and test/install-updates.test.ts, over real HTTP against real folders and a real repository.
   "GET /api/install",
+  "POST /api/install/updates/check",
   "POST /api/install/backup",
   "POST /api/install/restore/upload",
   "POST /api/install/restore",

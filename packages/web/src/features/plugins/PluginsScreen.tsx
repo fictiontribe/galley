@@ -4,7 +4,6 @@ import { useSearchParams } from "react-router-dom";
 import type { PluginList } from "@galley/core/api";
 import type { PluginInfo, PluginSource } from "@galley/core/types";
 import { useTopBar } from "@/app/chrome";
-import { useManagedAi } from "@/lib/credits";
 import { message } from "@/lib/intl";
 import { useHostedInstall, useMeta } from "@/lib/stores/meta";
 import { useSites } from "@/lib/stores/sites";
@@ -77,15 +76,14 @@ interface InstalledViewProps {
 function InstalledView({ list, siteId, linkSiteId, onFor, onInspect, onBrowseDirectory, onCreateWithAi }: InstalledViewProps) {
   const intl = useIntl();
   const hosted = useMeta((s) => s.meta?.mode === "hosted");
-  const { managed } = useManagedAi();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<InstalledFilter>("all");
   // A short list is read at a glance; search and the filter come with a long one.
   const filterable = list.plugins.length > FILTER_ABOVE;
 
   const attentionCount = useMemo(
-    () => list.plugins.filter((p) => p.problems.length > 0 || (p.enabled && missingSettings(p, managed).length > 0)).length,
-    [list.plugins, managed],
+    () => list.plugins.filter((p) => p.problems.length > 0 || (p.enabled && missingSettings(p).length > 0)).length,
+    [list.plugins],
   );
 
   const filtered = useMemo(() => {
@@ -93,12 +91,12 @@ function InstalledView({ list, siteId, linkSiteId, onFor, onInspect, onBrowseDir
     const status = filterable ? filter : "all";
     return list.plugins.filter((plugin) => {
       if (status === "active" && !plugin.active) return false;
-      if (status === "attention" && plugin.problems.length === 0 && !(plugin.enabled && missingSettings(plugin, managed).length > 0)) return false;
+      if (status === "attention" && plugin.problems.length === 0 && !(plugin.enabled && missingSettings(plugin).length > 0)) return false;
       if (!needle) return true;
       const hay = `${plugin.displayName} ${plugin.name} ${plugin.description ?? ""}`.toLowerCase();
       return hay.includes(needle);
     });
-  }, [list.plugins, managed, query, filter, filterable]);
+  }, [list.plugins, query, filter, filterable]);
 
   const groups = ORDER.map((source) => ({
     source,

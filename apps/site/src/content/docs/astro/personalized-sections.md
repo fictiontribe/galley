@@ -9,7 +9,7 @@ This page is for developers. A section can carry up to five other versions, each
 
 ## Set up a site
 
-Three changes, all in the site's own files. The examples use the vendored kit in `src/galley/`. With the package, import from `@galleycms/astro/schema` and `@galleycms/astro/variants`.
+Three changes, all in the site's own files. All five starters come with all three. The examples use the vendored kit in `src/galley/`. With the package, import from `@galleycms/astro/schema` and `@galleycms/astro/variants`.
 
 **1. Read the versions in the content schema.** Wrap the item of the sections list in `personalized`:
 
@@ -21,7 +21,7 @@ import { personalized } from "./galley/schema.js";
 sections: z.array(personalized(section)).default([]),
 ```
 
-`personalized` reads `_key` and `_variants`, and parses each version with the section's own schema. Images, references, coercion and defaults work in a version as they do in the section. A version that doesn't fit fails the build with its path, such as `sections.0._variants.0.fields.count: Invalid input`. To accept the two keys without parsing the versions, spread `personalizable` into each section's object instead: `z.object({ ...personalizable, type: z.literal("hero") })`.
+`personalized` reads `_key` and `_variants`, and parses each version with the section's own schema. Images, references, coercion and defaults work in a version as they do in the section. A version that doesn't fit fails the build with its path, such as `sections.0._variants.0.fields.count: Invalid input`. To accept the two keys without parsing the versions, spread `personalizable` into each section's object instead: `z.object({ ...personalizable, type: z.literal("hero") })`. Wrap every sections list the loop renders: the storefront starter wraps the lists of its pages, lookbooks and product stories. `personalized` parses versions asynchronously, so a site's own code that parses the page schema, such as the starters' section gallery, must call `parseAsync`, not `parse`. Astro's content collections already do.
 
 **2. Render each section through `<Variants>`.** In the loop that renders the list, give each section's `_key` to its block marker, and render `<Variants>` in place of the section's component:
 
@@ -40,10 +40,10 @@ import { Variants } from "../galley/components/variants.js";
 
 `<Variants>` takes the section, the component that renders it, and every prop the loop gives the section. It renders the section with them, then its versions. A section without a `_key` or without versions renders as the component alone would.
 
-**3. Mark the section's root.** Where the root element gets its block attributes (the starters' `Section.astro`), add the key:
+**3. Mark the section's root.** Where the root element gets its block attributes (the starters' `Section.astro`), add the key. Write the attribute on every root that has a block marker, empty when the section has no key, so the page shows that the site can render versions of any of its sections:
 
 ```astro
-<section data-galley-block={block?.key} data-galley-block-type={block?.type} data-galley-section={block?.section}>
+<section data-galley-block={block?.key} data-galley-block-type={block?.type} data-galley-section={block ? (block.section ?? "") : undefined}>
 ```
 
 `_galley/variants.json` is written only when the Galley integration is in `astro.config`, as `integrations: [galley()]`. The starters have it there.
@@ -61,12 +61,13 @@ import { Variants } from "../galley/components/variants.js";
 Each version is built by the section's own component with the version's fields laid over the section, so its root is the same element as the section's. A hidden version is an empty template. Nothing inside a template shows or runs: its images don't load and its scripts don't start. Pagefind skips the template, and the kit's markdown versions of pages and `llms-full.txt` hold only the section.
 
 - **Versions are public.** Every version is in the page's source, where anyone can read it. Don't put anything in a version you wouldn't publish.
-- **Check sibling selectors.** The template sits between a section and the next one, and so does the forms script after it (see the next point). A rule like `.section.tone-muted + .section.tone-muted` no longer matches across them. Add the two other ways the sections can meet, as the starters do:
+- **Check sibling selectors.** The template sits between a section and the next one, and so does the forms script after it (see the next point). So can a component's own script, which Astro writes after the first section built with that component, before the template. A rule like `.section.tone-muted + .section.tone-muted` no longer matches across them. Match across up to three templates or scripts in any order, as the starters do. Write the slots with `:where()`, which adds nothing to a selector's weight, so a site's own rule that wins against two adjacent sections still wins with anything between them:
 
   ```css
   .section.tone-muted + .section.tone-muted,
-  .section.tone-muted + :is(template[data-galley-variants-of], script) + .section.tone-muted,
-  .section.tone-muted + template[data-galley-variants-of] + script + .section.tone-muted
+  .section.tone-muted + :where(template[data-galley-variants-of], script) + .section.tone-muted,
+  .section.tone-muted + :where(template[data-galley-variants-of], script) + :where(template[data-galley-variants-of], script) + .section.tone-muted,
+  .section.tone-muted + :where(template[data-galley-variants-of], script) + :where(template[data-galley-variants-of], script) + :where(template[data-galley-variants-of], script) + .section.tone-muted
   ```
 
   `:last-child` and `:nth-child()` count the template and the script too.
@@ -85,6 +86,6 @@ Pages are keyed by their address, with the site's base path. Audiences are in th
 
 To show a visitor a version, find the element with `data-galley-section="<key>"` outside any template. Replace it with the first element of the `<template data-galley-variant="<audience>">` inside `<template data-galley-variants-of="<key>">`, and remove the outer template. For a hidden version, remove the section and the outer template. Leave a script right after the outer template where it is. Swap only that root element: a script or style that the component wrote next to it stays, and a copy of it inside the version is left out.
 
-A host that swaps a version in the browser after the page has loaded then calls `window.galleyForms?.init()`, which starts the forms the version brought. A page without forms has no `window.galleyForms`. A host that picks the version before the page reaches the browser needs no call: the forms script starts every form on the page when it runs.
+A host that swaps a version in the browser after the page has loaded then calls `window.galleyForms?.init()`, which starts the forms the version brought. Only the forms start again: a component's own script ran once, when the page loaded, and doesn't run for a version swapped in later. So a highlighted Statement in the editorial and storefront starters, swapped in that way, shows its sentence in ink without the words lighting up as it scrolls. A page without forms has no `window.galleyForms`. A host that picks the version before the page reaches the browser needs no call: the forms script starts every form on the page when it runs, and each component's own script runs as on any page.
 
-The build leaves a section out of the file, with a note naming the page and the key, when a host couldn't swap it safely. That is when no element on the page has its key (step 3 is missing), or when more than one section on the page has it. The page then shows as it is.
+The build leaves a section out of the file, with a note naming the page and the key, when a host couldn't swap it safely. That is when no element on the page has its key (step 3 is missing), or when more than one section on the page has it. The page then shows as it is. It leaves out a single version the same way, with a note that names its audience too, when the version isn't hidden and its template holds no element: the section's component rendered nothing for the version's fields, such as a product the shop doesn't have. A host then shows that audience the section. A hidden version's template is empty on purpose, and it stays in the file.

@@ -416,6 +416,7 @@ Read the post's version first, and send its `version` back as `expect`. The vers
 | Route | Does | Takes | Returns | Who |
 | --- | --- | --- | --- | --- |
 | `GET /api/install` | The Install page: address, version, the site's repository and how it is reached, the publishing name, what is stored where. | — | `InstallInfo` | Owners |
+| `POST /api/install/updates/check` | Check the release feed for a newer version right now (rate-limited). | — | `InstallUpdateInfo` | Owners |
 | `POST /api/install/password` | The older name for `POST /api/account/password`: change your own password. | `{ current, next }` | `Ok` | Any signed-in person |
 | `POST /api/auth/logout-all` | Sign yourself out everywhere, this browser included. | — | `Ok` | Any signed-in person |
 | `POST /api/install/backup` | Download a backup of the install's state, sealed with the passphrase (application/octet-stream). | `{ passphrase }` | a file | Owners |

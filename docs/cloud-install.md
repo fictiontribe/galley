@@ -140,7 +140,7 @@ certificates by itself. This is how this project's own website's editor runs,
 on a small Google Cloud VM.
 
 The files below pull the multi-arch image
-`ghcr.io/fictiontribe/galley:0.5.4` from GitHub Container Registry (published
+`ghcr.io/fictiontribe/galley:0.5.6` from GitHub Container Registry (published
 on each release for `linux/amd64` and `linux/arm64`). To build it locally from
 this repository instead, put your image's name on the `image:` line or pass it
 with `--image`:
@@ -184,7 +184,7 @@ are exactly the files below for the `caddy` variant at `cms.example.com`
    name: galley-acme
    services:
      editor:
-       image: "ghcr.io/fictiontribe/galley:0.5.4"
+       image: "ghcr.io/fictiontribe/galley:0.5.6"
        restart: unless-stopped
        env_file: .env
        # Hardened: an ordinary user, nothing written outside /data, /mirror and /tmp, no extra powers.
@@ -312,7 +312,7 @@ runs. It makes a fresh setup code, gives the install only its SHA-256, and
 prints the link once at the end.
 
 ```sh
-sh scripts/create-install.sh acme git@github.com:example/acme-site.git cms.example.com --image ghcr.io/fictiontribe/galley:0.5.4 --dry-run
+sh scripts/create-install.sh acme git@github.com:example/acme-site.git cms.example.com --image ghcr.io/fictiontribe/galley:0.5.6 --dry-run
 ```
 
 ```
@@ -326,13 +326,13 @@ Would create the install “acme” for git@github.com:example/acme-site.git at 
   network       galley-proxy  (created if it isn't there)
 
 Would run:
-  docker run --rm ghcr.io/fictiontribe/galley:0.5.4 host recipe --name acme --address cms.example.com --repository git@github.com:example/acme-site.git --proxy shared-proxy …
+  docker run --rm ghcr.io/fictiontribe/galley:0.5.6 host recipe --name acme --address cms.example.com --repository git@github.com:example/acme-site.git --proxy shared-proxy …
   docker network create galley-proxy            (if missing)
   docker compose -f ./galley-installs/proxy/compose.yaml up -d
   docker compose -f ./galley-installs/acme/compose.yaml up -d
   docker compose -f ./galley-installs/proxy/compose.yaml exec caddy caddy reload --config /etc/caddy/Caddyfile
 
-(The image ghcr.io/fictiontribe/galley:0.5.4 isn't on this server yet, so the files can't be shown; the real run pulls it.)
+(The image ghcr.io/fictiontribe/galley:0.5.6 isn't on this server yet, so the files can't be shown; the real run pulls it.)
 
 Then: point cms.example.com and its preview and live names at this server, and open the one-time setup link the real run prints.
 ```
@@ -1809,6 +1809,14 @@ newer version wrote rather than misread it; to go back, restore the backup
 made before the upgrade into a fresh volume. So: download a backup before
 every upgrade.
 
+A hosted install checks for newer releases when an owner presses **Check
+now** on the People and server page, against the release feed
+(`GALLEY_UPDATE_FEED_URL`, default `https://galleycms.com/releases.json`),
+and shows a notice with release notes and upgrade commands when a newer
+stable version is available. It never looks on its own unless you set
+`GALLEY_UPDATE_CHECK=1`, which adds a check every six hours.
+`GALLEY_UPDATE_CHECK=0` turns the check off.
+
 ### Upgrading to accounts
 
 An install from before accounts (data layout 1, one shared password) is
@@ -1960,7 +1968,15 @@ No telemetry, and nothing to Fiction Tribe. An install connects to:
   an account's address, when `GALLEY_SMTP_URL` is set;
 - **the identity provider** a hosted install's operator sets up
   (`GALLEY_OIDC_ISSUER`): its discovery document and keys, and its token
-  endpoint at each sign-in through it.
+  endpoint at each sign-in through it;
+- **the release feed** (`GALLEY_UPDATE_FEED_URL`, default
+  `https://galleycms.com/releases.json`): a plain `GET` when an owner presses
+  **Check now** on People and server, and every six hours (with ±15% jitter)
+  only with `GALLEY_UPDATE_CHECK=1`; never with `GALLEY_UPDATE_CHECK=0`. Sends only
+  `User-Agent: galley-update-check`, `Accept: application/json` and
+  `If-None-Match` (when cached) — no install ID, site address or current
+  version. HTTPS only (except loopback in tests), no redirects, 10-second
+  timeout, 64 KB response cap.
 
 The full list, with what is sent, is the documentation site's
 [Security model](../apps/site/src/content/docs/running/security.md).
@@ -2238,7 +2254,7 @@ Any server with Docker: the editor “acme”
   Editor:          https://cms.example.com
   Preview:         https://cms-preview.example.com
   Live comparison: https://cms-live.example.com
-  Runs:            ghcr.io/fictiontribe/galley:0.5.4
+  Runs:            ghcr.io/fictiontribe/galley:0.5.6
 
 Creates nothing on an account.
 

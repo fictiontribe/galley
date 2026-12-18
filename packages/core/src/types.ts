@@ -2625,8 +2625,13 @@ export interface PluginSettingInfo {
   source: "env" | "stored" | null;
   /** Plain settings only. */
   value?: string;
-  /** Secrets: the last four characters. */
+  /** Secrets: the last four characters. Never for a key the deployment manages. */
   hint?: string;
+  /**
+   * Managed AI mode only, on a key the deployment handles: "included" when it supplies the key, "not-offered" when the key is for
+   * an assistant service it doesn't offer (not in GALLEY_AI_MANAGED_PROVIDERS).
+   */
+  managed?: "included" | "not-offered";
 }
 
 /** What a plugin adds, by the names people read. */

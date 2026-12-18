@@ -33,7 +33,7 @@ Shopify is a trademark of Shopify Inc. Galley is not made, sponsored or endorsed
 
 ## Before publishing
 
-The plugin checks every product and collection the pending pages name. One the store no longer has is shown in Proof and the Publish window under "Shopify"; you can still publish, and the page leaves that product out.
+The plugin checks every product and collection the pending pages name, in a section's other versions too. One the store no longer has is shown in Proof and the Publish window under "Shopify"; you can still publish, and the page leaves that product out.
 
 ## Next
 

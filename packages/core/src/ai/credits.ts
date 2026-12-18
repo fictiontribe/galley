@@ -5,6 +5,7 @@
  * All env lookups are dynamic (read on call) so a host platform can toggle
  * `GALLEY_AI_OFF` or proxy URLs at runtime without restarting the server.
  */
+import { message } from "../messages/said";
 import type { AiCreditsBalance, AiCreditsInfo, AiMetaInfo, SecretName } from "../types";
 import type { GalleySettingsService } from "./settings";
 
@@ -14,6 +15,28 @@ const AI_CREDITS_TIMEOUT_MS = 5000;
 
 /** Built-in AI provider secrets controlled by the deployment in managed AI mode. */
 export const MANAGED_AI_SECRETS: ReadonlySet<SecretName> = new Set<SecretName>(["anthropic", "openai", "google"]);
+/** The shared names of built-in plugins' keys that managed AI mode supplies too (plugins/settings.ts): OpenRouter's, for images and videos. */
+export const MANAGED_PLUGIN_SECRETS: ReadonlySet<string> = new Set(["openrouter"]);
+
+/** In managed AI mode the deployment supplies these keys: they can't be changed in the app, and not even their last four characters show. */
+export function isDeploymentKey(name: SecretName, env: NodeJS.ProcessEnv = process.env): boolean {
+  return MANAGED_AI_SECRETS.has(name) && readManagedAiConfig(env).managed;
+}
+
+/** Managed live search data (GALLEY_SEARCH_DATA_MANAGED): the deployment supplies the search data key as a bearer token. */
+export function isSearchDataManaged(env: NodeJS.ProcessEnv = process.env): boolean {
+  const value = env.GALLEY_SEARCH_DATA_MANAGED?.trim().toLowerCase();
+
+  return value === "1" || value === "true";
+}
+
+/** Whether key `name`'s last four characters stay on the server: it is one the deployment supplies. */
+export function hidesKeyHint(name: SecretName, env: NodeJS.ProcessEnv = process.env): boolean {
+  return isDeploymentKey(name, env) || (name === "search_data" && isSearchDataManaged(env));
+}
+
+// i18n: Said when someone tries to change or remove the key of an AI service that comes with their Galley AI credits (Settings, a site's settings, or a plugin's settings). Glossary: Galley AI credits ("Galley" stays English).
+export const DEPLOYMENT_KEY_REFUSED = message({ id: "hfy9hm1p", defaultMessage: "This key comes with your Galley AI credits, so it can't be changed here." });
 
 export interface ManagedAiConfig {
   managed: boolean;

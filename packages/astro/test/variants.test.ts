@@ -226,6 +226,7 @@ describe("a section's other versions in a real build", () => {
         ],
         "/site/default-form/": [{ section: "default", audiences: ["returning"] }],
         "/site/drawn-form/": [{ section: "drawn", audiences: ["returning"] }],
+        "/site/empty-version/": [{ section: "pick", audiences: ["partners", "subscribers"] }],
         "/site/forms/": [{ section: "first", audiences: ["returning"] }],
         "/site/nested/": [
           { section: "inner", audiences: ["returning"] },
@@ -241,7 +242,19 @@ describe("a section's other versions in a real build", () => {
       },
     });
     expect(log).toContain("/site/: the versions of section “twice” were left out of _galley/variants.json. More than one section on the page has that key.");
-    expect(log).toContain("variants: 14 sections with other versions on 12 pages · _galley/variants.json");
+    expect(log).toContain("variants: 15 sections with other versions on 13 pages · _galley/variants.json");
+  });
+
+  it("leaves out a version its component renders nothing for, with a note naming page, key and audience, and keeps a hidden one", () => {
+    const page = parseHtml(read("dist", "empty-version/index.html"));
+    const [returning, partners, subscribers] = elements(find(page, (el) => el.attrs["data-galley-variants-of"] === "pick")!);
+
+    expect(returning!.attrs).toEqual({ "data-galley-variant": "returning" });
+    expect(elements(returning!)).toEqual([]);
+    expect(elements(partners!).map((el) => el.attrs["data-galley-section"])).toEqual(["pick"]);
+    expect(subscribers!.attrs).toEqual({ "data-galley-variant": "subscribers", "data-galley-variant-hidden": "" });
+    expect(JSON.parse(read("dist", "_galley/variants.json")).pages["/site/empty-version/"]).toEqual([{ section: "pick", audiences: ["partners", "subscribers"] }]);
+    expect(log).toContain("/site/empty-version/: the “returning” version of section “pick” was left out of _galley/variants.json. The section's component rendered nothing for it");
   });
 
   it("numbers forms in page order, the same on every build, and gives a form in a version the number of the form it replaces", () => {

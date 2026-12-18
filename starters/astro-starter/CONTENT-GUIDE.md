@@ -69,6 +69,11 @@ twice in a row.
 | `id` | short-slug | Anchor for links such as `/about/#team`. |
 | `tone` | `default`, `muted`, `inverse`, `accent` | Background. `inverse` is dark; `accent` is the brand colour — use it at most once or twice per page. |
 
+A section may also carry `_key` and `_variants`, its other versions for
+audiences a host names. They are unrelated to a section's variants (its
+options, such as `align`). Leave both as they are, and never give two
+sections the same `_key`.
+
 ### Shared field names
 
 `eyebrow` (a few words above the heading), `heading`, `text` (plain text;

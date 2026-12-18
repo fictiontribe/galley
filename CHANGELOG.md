@@ -19,6 +19,93 @@ entry says how.
   `POST /entries/publish` and `POST /entries/schedule`, and the assistant with
   `publish_post` and `schedule_post`. Proof names a post's scheduled release
   by its title, with a link to it.
+
+### Changed
+
+- **Proof holds what isn't a page or a post.** Its list, its counts and its
+  Publish cover data files, settings, code and new images no waiting page or
+  post uses. `POST /publish` and `POST /schedules` refuse a page's or post's
+  own file, and with no paths they leave pages and posts out. So do the
+  assistant's `publish` and `schedule_publish`. Releases scheduled before
+  still go live as they were saved.
+
+## 0.5.6 — 2026-12-18
+
+**All five starters now render the other versions of a section, managed AI
+keys stay on the server, and a change made right after an Undo is kept.** The
+astro-editorial and astro-storefront starters join the other three. In
+managed AI mode, no part of a key the deployment supplies reaches the app,
+and a plugin shows "Included" only for a service the deployment offers.
+Galley no longer refuses a change made right after an Undo as if someone else
+had edited the page, and going back to the form from Source view waits until
+what you typed is saved. The build leaves a version that renders
+nothing out of `_galley/variants.json`, and the Shopify plugin checks the
+products a version names before a publish.
+`galley-cms` and `create-galley` are on npm as before. The kits
+(`@galleycms/astro`, `@galleycms/adapter-kit` and `@galleycms/plugin-kit`)
+and the `galleycms` alias aren't on npm yet.
+
+### Added
+
+- The start-up log names any id in `GALLEY_AI_MANAGED_PROVIDERS` that no
+  enabled plugin offers, and says so when the variable is set while managed
+  AI mode (`GALLEY_AI_MANAGED`) is off.
+- The astro-editorial and astro-storefront starters render the other versions
+  of a section too, so all five starters come with `personalized()`,
+  `<Variants>` and `data-galley-section`. The sections of a lookbook (both
+  starters) and of a product story (astro-storefront) take versions as well.
+
+### Fixed
+
+- **A change made right after an Undo is no longer lost.** If you moved,
+  duplicated, added or removed a section or a list item, pressed Undo, and
+  made another change before the Undo had saved, Galley refused that change
+  as if someone else had edited the page. Now the form shows the list as the
+  Undo leaves it straight away, and your next change saves after the Undo.
+  Going back to the form from Source view now waits until what you typed
+  there is saved.
+- In managed AI mode, Settings, a site's connections and the plugin settings
+  no longer carry any part of a key the deployment supplies, OpenRouter's
+  included, and that key can't be replaced in the app. Nor does the live
+  search data key when it is managed (`GALLEY_SEARCH_DATA_MANAGED`). A plugin
+  whose service isn't offered there says "Not included with your Galley AI
+  credits" instead of "Included", and one whose key the server hasn't been
+  given says "Not set up on this server yet". The refusals there are said in
+  the person's language.
+- Google image requests refuse a redirect instead of following it with the
+  key.
+- The starters keep a single gap between two sections of the same tone when
+  up to three templates or scripts sit between them, in any order: the first
+  section's other versions, the forms script, or a component's own script.
+- The build leaves a version out of `_galley/variants.json` when its
+  component rendered nothing for it, such as a featured product that names a
+  product the shop doesn't have, and says so in a build note that names the
+  page, the section's key and the audience. A host then shows that audience
+  the section. A hidden version stays in the file.
+- The Shopify plugin warns about a missing product in a version too. Before a
+  publish it checks the products and collections a section's other versions
+  name, as it does the section's own, and a version that leaves the product
+  to the section gets no warning of its own. Like the section's warning, it
+  lets the publish go on.
+
+## 0.5.5 — 2026-12-18
+
+**Personalized sections (`_key` and `_variants`), per-post publish and schedule
+API routes, pull-based release update checks for hosted installs, managed AI
+provider allowlisting, and translation and sidebar fixes.** Scheduled releases
+use a new list format that Galley 0.5.4 refuses, so update every copy of
+Galley that shares a site's schedule together (see the upgrade note under
+Changed).
+`galley-cms` and `create-galley` are on npm as before. The kits
+(`@galleycms/astro`, `@galleycms/adapter-kit` and `@galleycms/plugin-kit`)
+and the `galleycms` alias aren't on npm yet.
+
+### Added
+
+- The API can publish or schedule one post on its own, with the new images
+  it uses and nothing else that waits. It publishes the version the caller
+  read, so a post that changed since is refused. Nothing in the app uses it
+  yet.
 - Sections can carry two reserved keys. `_key` is a stable id that Galley
   keeps when a section is moved or rewritten, and a copy of a section gets its
   own. `_variants` holds other versions of a section that a host can choose
@@ -46,6 +133,30 @@ entry says how.
   `_key` and `_variants` and parses each version with the section's own
   schema, and `personalizable` only accepts them. The guide is
   "Personalized sections" in the docs.
+- The astro-starter, astro-saas and astro-blog starters render the other
+  versions of a section. Their content schema reads `_key` and `_variants`
+  with `personalized()`, their section loop renders each section through
+  `<Variants>`, and the root of each section it renders carries
+  `data-galley-section`: the section's `_key`, or empty when it has none. The
+  loop tells `<Variants>` which section types draw a form, so a section with a
+  form left to its default keeps the forms script outside its versions. The
+  "Personalized sections" guide writes the attribute the same way.
+- **A hosted install can tell its owners about a newer release.** People and
+  server shows the version it runs and a **Check now** button. Pressing it
+  reads `https://galleycms.com/releases.json` (or `GALLEY_UPDATE_FEED_URL`)
+  and, when a newer release is out, links its notes and says how to upgrade,
+  with a warning to download a backup first when the release changes the data
+  folder. Nothing is looked up on its own unless the operator sets
+  `GALLEY_UPDATE_CHECK=1`, which adds a check every six hours; `0` hides it.
+  The request carries no install identifier, site address or version.
+- **Managed AI provider allowlist (`GALLEY_AI_MANAGED_PROVIDERS`).** Operators
+  running managed AI mode (`GALLEY_AI_MANAGED=1`) can allowlist installed
+  assistant provider plugins (such as `gemini`) alongside Anthropic. Keys for
+  allowlisted providers are read only from environment variables, and the
+  setup, plugins and app-settings screens follow the allowlist.
+- **Sidebar context menu and workspace view label.** Right-clicking a sidebar
+  row opens a menu to move items up or down or toggle Customize mode, and the
+  workspace view switcher shows the active view's label.
 
 ### Changed
 
@@ -69,15 +180,6 @@ entry says how.
   landing as the first start wrote it.
 - The starters keep a single gap between two sections of the same tone when
   the first has other versions, or a script follows it.
-
-### Changed
-
-- **Proof holds what isn't a page or a post.** Its list, its counts and its
-  Publish cover data files, settings, code and new images no waiting page or
-  post uses. `POST /publish` and `POST /schedules` refuse a page's or post's
-  own file, and with no paths they leave pages and posts out. So do the
-  assistant's `publish` and `schedule_publish`. Releases scheduled before
-  still go live as they were saved.
 - **The list of scheduled releases is saved in a new format again.** Galley
   reads a list 0.5.4 saved as it is, and saves it in the new format the next
   time one of the site's releases changes. Galley 0.5.4 refuses a list in the
@@ -85,6 +187,14 @@ entry says how.
   scheduled on its own live still marked as a draft and without its new
   images. So update every copy of Galley that works on a site's schedule
   together again.
+- **`GALLEY_GOOGLE_BASE_URL` takes an `https://` address, or `http://` on
+  this machine only, and its requests don't follow a redirect.** The address
+  can't hold a user name or password either. Image and assistant requests
+  through any other address fail and say why. A gateway reached over plain
+  `http://` on another host, such as a name on a Docker network, needs
+  `https://` in front of it or has to run on the same machine. A gateway that
+  answers with a redirect has to be given the address it redirects to.
+  (The image requests still followed a redirect in 0.5.5; see 0.5.6.)
 
 ### Fixed
 
@@ -92,6 +202,16 @@ entry says how.
   page refused part of a translation, Galley wrote the rest and marked the page
   current. Now nothing on the page changes, the translation fails with a
   sentence that says why, and the page stays out of date.
+- **Translation pre-flight writeability checks and flat-glob fallback.**
+  Galley now checks whether each target entry can be written before calling
+  the AI provider, so unwritable pages make no API calls or spend credits,
+  and jobs where 0 pages succeed report a failure state instead of done.
+  Flat-glob collections (such as `*.md`) fall back to the suffix layout
+  (`about.fr.md`), and `normalizeSlug` preserves single-dot suffixes.
+- **Sidebar drag-and-drop reordering.** Dragging rows in the sidebar now
+  reorders them reliably both directly and in Customize mode.
+- In managed AI mode, the Gemini plugin's errors no longer tell people to
+  change an API key in Settings, which they can't do there.
 - A `<template>` inside another one no longer lets the text after it into
   the site kit's markdown versions of pages, `llms-full.txt` or Galley's SEO
   checks.

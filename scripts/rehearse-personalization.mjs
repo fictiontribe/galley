@@ -1,20 +1,19 @@
 #!/usr/bin/env node
 // A rehearsal of the site's real preview on a hosted install: Ben Okafor
-// (editor) arranges a page's sections in a headless Chromium, on the
-// astro-starter's own dev server behind the editor, with the overlay the
-// server injects into it. The server is started the way a program that embeds
-// Galley starts it (scripts/rehearse/embedded-host.ts, through
-// scripts/rehearse/embedded.mjs), so a step can pass it ServerOptions the
-// command line can't. Cleo Martin (owner) signs in and runs first run over
+// (editor) arranges a page's sections in a headless Chromium, on a starter's
+// own dev server behind the editor (astro-starter, or the one --starter
+// names), with the overlay the server injects into it. The server is started
+// the way a program that embeds Galley starts it
+// (scripts/rehearse/embedded-host.ts, through scripts/rehearse/embedded.mjs),
+// so a step can pass it ServerOptions the command line can't. Cleo Martin (owner) signs in and runs first run over
 // raw HTTP. The starter's installed packages are linked into the site, so the
-// preview starts without installing. The page's hero is seeded with a `_key`
-// and one other version of the section (`_variants`), written by hand, with
-// the `writtenAgainst` packages/core computes for it. The seeded site renders
-// versions the way docs "Personalized sections" says: personalized() in its
-// content config, each section rendered through <Variants>, and the section
-// key on each section's root.
+// preview starts without installing. The section that opens the page (the
+// keyed section) is seeded with a `_key` and one other version of the section
+// (`_variants`), written by hand, with the `writtenAgainst` packages/core
+// computes for it. The starter renders versions on its own, the way docs
+// "Personalized sections" says, so only the page's content is seeded.
 //
-//   GALLEY_PLAYWRIGHT_CORE=<a playwright-core package folder> npx tsx scripts/rehearse-personalization.mjs [--step <name>] [--keep]
+//   GALLEY_PLAYWRIGHT_CORE=<a playwright-core package folder> npx tsx scripts/rehearse-personalization.mjs [--starter <name>] [--step <name>] [--keep]
 //
 // playwright-core comes from $GALLEY_PLAYWRIGHT_CORE, with the Chromium that
 // package already has: this never downloads a browser. The web app must be
@@ -51,12 +50,24 @@ const PEOPLE = {
   cleo: { name: "Cleo Martin", email: "cleo@example.com", role: "owner" },
   ben: { name: "Ben Okafor", email: "ben@example.com", role: "editor" },
 };
-const STARTER = "starters/astro-starter";
-const PAGE = { file: "src/content/pages/about.md", url: "/about/" };
+/**
+ * The starters this can open, by --starter: the page Ben opens, and the
+ * section that opens it, which is written by hand with a `_key` and one other
+ * version of the section. `label` is what the editor calls its type.
+ * @type {Record<string, { page: { file: string; url: string }; keyed: { type: string; label: string; key: string } }>}
+ */
+const STARTERS = {
+  "astro-starter": { page: { file: "src/content/pages/about.md", url: "/about/" }, keyed: { type: "hero", label: "Hero", key: "about-hero" } },
+  "astro-editorial": { page: { file: "src/content/pages/index.md", url: "/" }, keyed: { type: "campaign-hero", label: "Campaign hero", key: "home-hero" } },
+  "astro-storefront": { page: { file: "src/content/pages/index.md", url: "/" }, keyed: { type: "campaign-hero", label: "Campaign hero", key: "home-hero" } },
+};
+const { values } = parseArgs({ options: { starter: { type: "string", default: "astro-starter" }, step: { type: "string" }, keep: { type: "boolean", default: false } } });
+const NAME = values.starter;
+if (!Object.hasOwn(STARTERS, NAME)) quit(`There's no starter called ${NAME} here. The starters are ${Object.keys(STARTERS).join(", ")}.`);
+const STARTER = `starters/${NAME}`;
+const { page: PAGE, keyed: KEYED } = STARTERS[NAME];
 /** A cold Vite start, with nothing cached yet. */
 const PREVIEW_MS = 180_000;
-/** The page's hero, written by hand with a `_key` and one other version of the section. */
-const HERO_KEY = "about-hero";
 const VERSION_HEADING = "Welcome back to the studio.";
 /** What the form says on a section's card once it has one version too many. */
 const TOO_MANY = "has 6 other versions. A section can have at most 5.";
@@ -75,14 +86,17 @@ function versionOf(section, audience, fields) {
   return { ...version, writtenAgainst: sectionHash(section, overriddenPaths(version)) };
 }
 
-/** The seeded page, its hero given a `_key` and a version written against the hero as the starter has it. */
-function withKeyedHero(text) {
-  check(text.includes("\n  - type: hero\n"), `${PAGE.file} in ${STARTER} has no hero section to give a _key`);
-  const hero = parseDocument(text, "markdown").data.sections.find((section) => section.type === "hero");
-  const { writtenAgainst } = versionOf(hero, "returning", { heading: VERSION_HEADING });
+/** The seeded page, its first section given a `_key` and a version written against the section as the starter has it. */
+function withKeyedSection(text) {
+  const [first] = parseDocument(text, "markdown").data.sections;
+  const line = `\n  - type: ${KEYED.type}\n`;
+
+  // Steps rely on the keyed section being the first, and the first of its type.
+  check(first?.type === KEYED.type && text.includes(line), `${PAGE.file} in ${STARTER} doesn't open with a ${KEYED.type} section to give a _key`);
+  const { writtenAgainst } = versionOf(first, "returning", { heading: VERSION_HEADING });
   const keyed = [
-    "  - type: hero",
-    `    _key: ${HERO_KEY}`,
+    `  - type: ${KEYED.type}`,
+    `    _key: ${KEYED.key}`,
     "    _variants:",
     "      - audience: returning",
     "        fields:",
@@ -91,29 +105,7 @@ function withKeyedHero(text) {
     `        writtenAgainst: "${writtenAgainst}"`,
   ].join("\n");
 
-  return text.replace("\n  - type: hero\n", `\n${keyed}\n`);
-}
-
-/** `text` with `from` replaced by `to`; the setup stops if `from` isn't there. */
-function patched(text, from, to, file) {
-  check(text.includes(from), `${STARTER}/${file} has changed: the rehearsal can't make it render other versions`);
-  return text.replace(from, to);
-}
-
-/** The starter's files changed to render each section's other versions. */
-function rendersVersions(files) {
-  const edit = (file, from, to) => (files[file] = Buffer.from(patched(String(files[file]), from, to, file)));
-
-  edit("src/content.config.ts", 'import { formSchema } from "./galley/schema.js";', 'import { formSchema, personalized } from "./galley/schema.js";');
-  edit("src/content.config.ts", "sections: z.array(z.union([section, unknownSection])).default([]),", "sections: z.array(personalized(z.union([section, unknownSection]))).default([]),");
-  edit("src/components/Sections.astro", 'import { plain } from "../lib/site";', 'import { plain } from "../lib/site";\nimport { Variants } from "../galley/components/variants.js";');
-  edit("src/components/Sections.astro", "const block = { key: `${field}.${index}`, type: section.type };", "const block = { key: `${field}.${index}`, type: section.type, section: section._key as string | undefined };");
-  edit(
-    "src/components/Sections.astro",
-    "<Component {...section} index={index} level={level(index)} block={block} />",
-    "<Variants section={section} component={Component} index={index} level={level(index)} block={block} />",
-  );
-  edit("src/components/Section.astro", "data-galley-block-type={block?.type}", "data-galley-block-type={block?.type}\n  data-galley-section={(block as { section?: string } | undefined)?.section}");
+  return text.replace(line, `\n${keyed}\n`);
 }
 
 /** Where each section of the preview's page is, in the page's own coordinates, once fonts and pictures stop moving them. */
@@ -151,13 +143,13 @@ async function versionSets(page, count, what) {
   check(found === count, `${what}: the page has ${found} sets of other versions, expected ${count}`);
 }
 
-/** The keyed hero in the file's sections, and its place. */
-async function keyedHero(sections) {
+/** The keyed section in the file's sections, and its place. */
+async function keyedSection(sections) {
   const all = await sections();
-  const index = all.findIndex((section) => section._key === HERO_KEY);
+  const index = all.findIndex((section) => section._key === KEYED.key);
 
-  check(index !== -1, `no section of ${PAGE.file} has the _key ${HERO_KEY}: ${all.map((section) => section.type).join(", ")}`);
-  return { all, index, hero: all[index] };
+  check(index !== -1, `no section of ${PAGE.file} has the _key ${KEYED.key}: ${all.map((section) => section.type).join(", ")}`);
+  return { all, index, keyed: all[index] };
 }
 
 /** A section's card in Ben's form, folded. */
@@ -307,14 +299,14 @@ const STEPS = [
   {
     name: "seeded-version-is-current",
     async run({ siteId, owner, page, sections }) {
-      const { index, hero } = await keyedHero(sections);
+      const { index, keyed } = await keyedSection(sections);
       const entry = expectStatus(await owner.call("GET", `/api/sites/${siteId}/entry?path=${encodeURIComponent(PAGE.file)}`), 200, `reading ${PAGE.file}`).body;
       const found = entry.issues.filter((issue) => issue.code.startsWith("variant-"));
-      const [version] = hero._variants;
+      const [version] = keyed._variants;
 
       check(found.length === 0, `the seeded page has ${found.map((issue) => `${issue.code}: ${issue.message}`).join("; ")}`);
       await goneFrom(page("ben").locator(".app-form"), STALE, "the form at the start");
-      await goneFrom(await foldedCard(page("ben"), index), "other versions", "the hero's card at the start");
+      await goneFrom(await foldedCard(page("ben"), index), "other versions", "the keyed section's card at the start");
       return `the "${version.audience}" version was written against ${version.writtenAgainst}, and nothing about it is flagged`;
     },
   },
@@ -326,21 +318,21 @@ const STEPS = [
       const pending = async () => expectStatus(await owner.call("GET", `/api/sites/${siteId}/changes`), 200, "the pending changes").body.files;
       const before = await sections();
       const types = before.map((section) => section.type);
-      const [hero] = before;
+      const [keyed] = before;
 
-      check(hero._key === HERO_KEY && Array.isArray(hero._variants) && hero._variants.length === 1, `the hero reads back as ${JSON.stringify(hero)}`);
+      check(keyed._key === KEYED.key && Array.isArray(keyed._variants) && keyed._variants.length === 1, `the keyed section reads back as ${JSON.stringify(keyed)}`);
       const shown = await page("ben").frameLocator('iframe[name="galley-preview"]').locator("body").innerText();
 
       check(!shown.includes(VERSION_HEADING), "the preview shows the other version's heading");
       const opened = await pending();
 
       check(opened.length === 0, `opening a page with a keyed section left changes in ${opened.map((file) => file.path).join(", ")}`);
-      // A whole copy of the hero, as anything that sends a section's every key might write it.
-      expectStatus(await owner.call("PATCH", entry, { ops: [{ op: "insert", path: ["sections"], index: 1, value: hero }] }), 200, "inserting a copy of the hero");
+      // A whole copy of the keyed section, as anything that sends a section's every key might write it.
+      expectStatus(await owner.call("PATCH", entry, { ops: [{ op: "insert", path: ["sections"], index: 1, value: keyed }] }), 200, "inserting a copy of the keyed section");
       const copy = (await sections())[1];
 
-      check(typeof copy._key === "string" && copy._key !== HERO_KEY, `the copy's _key is ${JSON.stringify(copy._key)}, and the hero's is ${HERO_KEY}`);
-      check(JSON.stringify(copy._variants) === JSON.stringify(hero._variants), `the copy has _variants ${JSON.stringify(copy._variants)}`);
+      check(typeof copy._key === "string" && copy._key !== KEYED.key, `the copy's _key is ${JSON.stringify(copy._key)}, and the keyed section's is ${KEYED.key}`);
+      check(JSON.stringify(copy._variants) === JSON.stringify(keyed._variants), `the copy has _variants ${JSON.stringify(copy._variants)}`);
       await frameShows(page("ben"), [types[0], ...types], "the preview with the copy");
       const rows = (await pending()).flatMap((file) => file.fieldChanges ?? []);
       const said = rows.map((row) => `${row.kind} ${row.label}`).join("; ");
@@ -364,17 +356,25 @@ const STEPS = [
       const shown = await frame.locator("body").innerText();
 
       check(!shown.includes(VERSION_HEADING), `the preview shows the "returning" version's heading "${VERSION_HEADING}"`);
-      return `the hero's version is in the page, and the preview shows only the hero`;
+      return `the keyed section's version is in the page, and the preview shows only the keyed section`;
     },
   },
   {
     name: "section-root-is-the-default",
-    async run({ page }) {
+    async run({ page, sections }) {
       const frame = page("ben").frame({ name: "galley-preview" });
-      const roots = await frame.evaluate(() => [...document.querySelectorAll("[data-galley-section]")].map((element) => `${element.getAttribute("data-galley-section")} ${element.getAttribute("data-galley-block")}`));
+      const { index } = await keyedSection(sections);
+      const found = await frame.evaluate((key) => ({
+        roots: [...document.querySelectorAll("[data-galley-block]")].map((element) => [element.getAttribute("data-galley-block"), element.getAttribute("data-galley-section")]),
+        matching: document.querySelectorAll(`[data-galley-section="${key}"]`).length,
+      }), KEYED.key);
+      const unmarked = found.roots.filter(([, key]) => key === null).map(([block]) => block);
+      const keyed = found.roots.filter(([, key]) => key);
 
-      check(roots.join() === `${HERO_KEY} sections.0`, `document.querySelectorAll('[data-galley-section]') finds ${roots.length ? roots.join(", ") : "nothing"}, expected the hero at sections.0`);
-      return `document.querySelectorAll('[data-galley-section]') finds ${roots[0]}`;
+      check(unmarked.length === 0, `section roots without data-galley-section: ${unmarked.join(", ")}`);
+      check(found.matching === 1, `document.querySelectorAll('[data-galley-section="${KEYED.key}"]') finds ${found.matching} elements, expected the keyed section's root alone`);
+      check(keyed.length === 1 && keyed[0][0] === `sections.${index}` && keyed[0][1] === KEYED.key, `the section roots with a key are ${JSON.stringify(keyed)}, expected only the keyed section at sections.${index}`);
+      return `the keyed section's root at sections.${index} carries ${KEYED.key}, and the other ${found.roots.length - 1} section roots an empty key`;
     },
   },
   {
@@ -389,12 +389,53 @@ const STEPS = [
         const marks = (element) => ["data-galley-block", "data-galley-block-type", "data-galley-section"].map((name) => element?.getAttribute(name)).join(" ");
 
         return { root: marks(root), version: marks(first), tag: first?.tagName ?? "nothing", next: root?.nextElementSibling === set, text: first?.textContent ?? "" };
-      }, HERO_KEY);
+      }, KEYED.key);
 
-      check(found.next, "the hero's versions aren't directly after the hero");
-      check(found.tag === "SECTION" && found.version === found.root, `the "returning" version's first element is ${found.tag} with ${found.version}, expected a SECTION with the hero's ${found.root}`);
+      check(found.next, "the keyed section's versions aren't directly after the keyed section");
+      check(found.tag === "SECTION" && found.version === found.root, `the "returning" version's first element is ${found.tag} with ${found.version}, expected a SECTION with the keyed section's ${found.root}`);
       check(found.text.includes(VERSION_HEADING), `the "returning" version doesn't hold its heading "${VERSION_HEADING}"`);
       return `the "returning" version's root is a section with ${found.root}`;
+    },
+  },
+  {
+    name: "click-to-edit-default-heading",
+    async run({ siteId, owner, page, sections }) {
+      const ben = page("ben");
+      const { index, keyed } = await keyedSection(sections);
+      const root = ben.frameLocator('iframe[name="galley-preview"]').locator(`[data-galley-section="${KEYED.key}"]`);
+      // The heading, and the keyed section's text, which the "returning" version repeats word for word in its template.
+      const targets = [
+        ["heading", root.locator("h1, h2").first()],
+        ["text", root.locator("p").filter({ hasText: String(keyed.text).slice(0, 40) }).first()],
+      ];
+      const resolvedFor = (field) => `${PAGE.file} ${JSON.stringify(["sections", index, field])}`;
+      const popover = ben.getByRole("dialog", { name: "Edit on the page" });
+      const said = [];
+
+      await ben.getByRole("radiogroup", { name: "On the page" }).getByRole("radio", { name: "Click to edit" }).click();
+      for (const [field, target] of targets) {
+        const answer = ben.waitForResponse((response) => response.request().method() === "POST" && new URL(response.url()).pathname === `/api/sites/${siteId}/resolve`, { timeout: 30_000 });
+
+        // Near the corner, off the heading's emphasis: the click names the whole element.
+        await target.click({ position: { x: 4, y: 4 } });
+        const result = await (await answer).json();
+        const places = (result.matches ?? []).map((match) => `${match.path} ${JSON.stringify(match.location?.field ?? match.location?.kind)}`);
+
+        check(result.status === "unique" && places.join() === resolvedFor(field), `clicking the keyed section's ${field} resolved ${result.status} to ${places.join("; ") || "nothing"}${result.reason ? ` (${result.reason})` : ""}, expected ${resolvedFor(field)}`);
+        // Text the page shows as stored is edited in place; text with marks the page doesn't show, in the popover.
+        const open = async () => (await popover.count()) + (await root.locator("[contenteditable]").count());
+
+        await waitFor(async () => (await open()) > 0, 10_000, `the edit opening on the keyed section's ${field}`);
+        const how = (await popover.count()) > 0 ? "in the popover" : "in place";
+
+        await ben.keyboard.press("Escape");
+        await waitFor(async () => (await open()) === 0, 10_000, `the edit on the keyed section's ${field} closing`);
+        said.push(`${field} to ${places[0]}, edited ${how}`);
+      }
+      const left = expectStatus(await owner.call("GET", `/api/sites/${siteId}/changes`), 200, "the pending changes").body.files;
+
+      check(left.length === 0, `clicking the keyed section left changes in ${left.map((file) => file.path).join(", ")}`);
+      return `the keyed section's ${said.join("; its ")}`;
     },
   },
   {
@@ -402,18 +443,18 @@ const STEPS = [
     async run({ siteId, owner, page, sections }) {
       const ben = page("ben");
       const entry = `/api/sites/${siteId}/entry?path=${encodeURIComponent(PAGE.file)}`;
-      const { index, hero } = await keyedHero(sections);
+      const { index, keyed } = await keyedSection(sections);
       const withVersions = await sectionBoxes(ben);
 
-      expectStatus(await owner.call("PATCH", entry, { ops: [{ op: "unset", path: ["sections", index, "_variants"] }] }), 200, "taking the hero's versions off");
-      await versionSets(ben, 0, "the preview without the hero's versions");
+      expectStatus(await owner.call("PATCH", entry, { ops: [{ op: "unset", path: ["sections", index, "_variants"] }] }), 200, "taking the keyed section's versions off");
+      await versionSets(ben, 0, "the preview without the keyed section's versions");
       const without = await sectionBoxes(ben);
       const moved = withVersions.filter((box, at) => box !== without[at]);
 
-      check(withVersions.length === without.length && moved.length === 0, `the sections moved when the hero's versions went: with them ${moved.join("; ")}, without them ${without.filter((box) => !withVersions.includes(box)).join("; ")}`);
-      expectStatus(await owner.call("PATCH", entry, { ops: [{ op: "set", path: ["sections", index, "_variants"], value: hero._variants }] }), 200, "putting the hero's versions back");
-      await versionSets(ben, 1, "the preview with the hero's versions back");
-      return `${withVersions.length} sections in the same place with and without the hero's versions`;
+      check(withVersions.length === without.length && moved.length === 0, `the sections moved when the keyed section's versions went: with them ${moved.join("; ")}, without them ${without.filter((box) => !withVersions.includes(box)).join("; ")}`);
+      expectStatus(await owner.call("PATCH", entry, { ops: [{ op: "set", path: ["sections", index, "_variants"], value: keyed._variants }] }), 200, "putting the keyed section's versions back");
+      await versionSets(ben, 1, "the preview with the keyed section's versions back");
+      return `${withVersions.length} sections in the same place with and without the keyed section's versions`;
     },
   },
   {
@@ -462,48 +503,48 @@ const STEPS = [
     async run({ siteId, owner, page, sections }) {
       const ben = page("ben");
       const entry = `/api/sites/${siteId}/entry?path=${encodeURIComponent(PAGE.file)}`;
-      const { all, index, hero } = await keyedHero(sections);
+      const { all, index, keyed } = await keyedSection(sections);
       const types = all.map((section) => section.type);
-      const more = ["partners", "press", "students", "neighbours", "builders"].map((audience) => versionOf(hero, audience, { heading: `${hero.heading} For ${audience}.` }));
+      const more = ["partners", "press", "students", "neighbours", "builders"].map((audience) => versionOf(keyed, audience, { heading: `${keyed.heading} For ${audience}.` }));
       const card = await foldedCard(ben, index);
 
       // Five more versions, each valid on its own: only the count is wrong.
-      expectStatus(await owner.call("PATCH", entry, { ops: [{ op: "set", path: ["sections", index, "_variants"], value: [...hero._variants, ...more] }] }), 200, "giving the hero a sixth version");
-      const said = await lineWith(card, TOO_MANY, "the hero's folded card with six versions");
+      expectStatus(await owner.call("PATCH", entry, { ops: [{ op: "set", path: ["sections", index, "_variants"], value: [...keyed._variants, ...more] }] }), 200, "giving the keyed section a sixth version");
+      const said = await lineWith(card, TOO_MANY, "the keyed section's folded card with six versions");
 
-      check((await card.locator(".app-card__toggle").getAttribute("aria-expanded")) === "false", "the hero's card opened by itself");
-      expectStatus(await owner.call("PATCH", entry, { ops: [{ op: "set", path: ["sections", index, "_variants"], value: hero._variants }] }), 200, "taking the five versions off again");
-      await goneFrom(card, TOO_MANY, "the hero's folded card with one version");
-      await frameShows(ben, types, "the preview with the hero's one version");
-      return `the folded card said "${said}", and nothing once the hero was back to one version`;
+      check((await card.locator(".app-card__toggle").getAttribute("aria-expanded")) === "false", "the keyed section's card opened by itself");
+      expectStatus(await owner.call("PATCH", entry, { ops: [{ op: "set", path: ["sections", index, "_variants"], value: keyed._variants }] }), 200, "taking the five versions off again");
+      await goneFrom(card, TOO_MANY, "the keyed section's folded card with one version");
+      await frameShows(ben, types, "the preview with the keyed section's one version");
+      return `the folded card said "${said}", and nothing once the keyed section was back to one version`;
     },
   },
   {
     name: "edited-heading-marks-its-version",
     async run({ siteId, owner, page, sections }) {
       const ben = page("ben");
-      const { all, index, hero } = await keyedHero(sections);
-      const [version] = hero._variants;
+      const { all, index, keyed } = await keyedSection(sections);
+      const [version] = keyed._variants;
       const form = ben.locator(".app-form");
       const card = await foldedCard(ben, index);
       // Its name is "Heading (required)".
       const heading = card.getByLabel(/^Heading\b/);
-      const edited = `${hero.heading} Since 2013.`;
+      const edited = `${keyed.heading} Since 2013.`;
       // What Proof lists: the issues of the files waiting to publish.
       const proof = async () => expectStatus(await owner.call("POST", `/api/sites/${siteId}/validate`, {}), 200, "Proof's checks").body.issues.filter((issue) => issue.code === "variant-stale");
-      const headingIs = (text) => waitFor(async () => (await keyedHero(sections)).hero.heading === text, 15_000, `the hero's heading reaching the file as "${text}"`);
+      const headingIs = (text) => waitFor(async () => (await keyedSection(sections)).keyed.heading === text, 15_000, `the keyed section's heading reaching the file as "${text}"`);
 
-      check(version?.fields?.heading !== undefined, `the hero's first version doesn't change its heading: ${JSON.stringify(version)}`);
+      check(version?.fields?.heading !== undefined, `the keyed section's first version doesn't change its heading: ${JSON.stringify(version)}`);
       await card.locator(".app-card__toggle").click();
       await heading.fill(edited);
       await headingIs(edited);
-      const said = await lineWith(form, STALE, "the form after Ben changed the hero's heading");
+      const said = await lineWith(form, STALE, "the form after Ben changed the keyed section's heading");
       const listed = await proof();
 
       check(said.includes(`“${version.audience}”`), `the warning doesn't name the "${version.audience}" version: "${said}"`);
       check(listed.length === 1 && listed[0].message.startsWith(STALE), `Proof lists ${listed.length ? listed.map((issue) => `"${issue.message}"`).join(", ") : "no such warning"}`);
-      await heading.fill(hero.heading);
-      await headingIs(hero.heading);
+      await heading.fill(keyed.heading);
+      await headingIs(keyed.heading);
       await goneFrom(form, STALE, "the form with the heading put back");
       const left = await proof();
 
@@ -517,7 +558,7 @@ const STEPS = [
     name: "form-hides-section-keys",
     async run({ page, sections }) {
       const ben = page("ben");
-      const at = (await sections()).findIndex((section) => section._key === HERO_KEY);
+      const at = (await sections()).findIndex((section) => section._key === KEYED.key);
       const card = formCard(ben, at);
 
       await card.getByRole("button", { name: /, section \d+ of \d+\./, expanded: false }).click();
@@ -526,10 +567,10 @@ const STEPS = [
       const keyed = await card.locator(`[data-path="sections.${at}._key"], [data-path="sections.${at}._variants"]`).count();
       const values = await card.locator("input, textarea").evaluateAll((controls) => controls.map((control) => control.value));
 
-      check(others.length === 0, `the hero's card has a row "${others.join(" ").replace(/\s+/g, " ")}"`);
-      check(keyed === 0, `the hero's card has ${keyed} controls for _key or _variants`);
-      check(!values.includes(HERO_KEY) && !values.includes(VERSION_HEADING), `the hero's card has a control holding ${values.includes(HERO_KEY) ? HERO_KEY : VERSION_HEADING}`);
-      return `the hero's card shows ${values.length} controls, none for _key or _variants, and no Other fields`;
+      check(others.length === 0, `the keyed section's card has a row "${others.join(" ").replace(/\s+/g, " ")}"`);
+      check(keyed === 0, `the keyed section's card has ${keyed} controls for _key or _variants`);
+      check(!values.includes(KEYED.key) && !values.includes(VERSION_HEADING), `the keyed section's card has a control holding ${values.includes(KEYED.key) ? KEYED.key : VERSION_HEADING}`);
+      return `the keyed section's card shows ${values.length} controls, none for _key or _variants, and no Other fields`;
     },
   },
   {
@@ -537,13 +578,13 @@ const STEPS = [
     async run({ siteId, page, sections }) {
       const ben = page("ben");
       const before = await sections();
-      const at = before.findIndex((section) => section._key === HERO_KEY);
-      const hero = before[at];
+      const at = before.findIndex((section) => section._key === KEYED.key);
+      const keyed = before[at];
       const panel = ben.locator('aside[aria-label="Arrange"]');
       const frame = ben.frameLocator('iframe[name="galley-preview"]');
       const duplicateInForm = async () => {
-        await formCard(ben, at).getByRole("button", { name: "More for Hero" }).click();
-        await ben.getByRole("menu", { name: "Hero options" }).getByRole("menuitem", { name: "Duplicate" }).click();
+        await formCard(ben, at).getByRole("button", { name: `More for ${KEYED.label}` }).click();
+        await ben.getByRole("menu", { name: `${KEYED.label} options` }).getByRole("menuitem", { name: "Duplicate" }).click();
       };
 
       // The engine re-keys a copy that repeats a _key. Only what the editor sends shows that it gave the copy its own.
@@ -552,14 +593,14 @@ const STEPS = [
       await duplicateInForm();
       const sent = (await edit).postDataJSON().ops.find((op) => op.op === "insert")?.value;
 
-      check(typeof sent?._key === "string" && sent._key !== HERO_KEY, `the editor sent the copy with _key ${JSON.stringify(sent?._key)}`);
+      check(typeof sent?._key === "string" && sent._key !== KEYED.key, `the editor sent the copy with _key ${JSON.stringify(sent?._key)}`);
       const copied = await sectionsOnceThey(sections, (now) => now.length === before.length + 1, "the form's copy reaching the file");
 
-      check(copied[at]._key === HERO_KEY && typeof copied[at + 1]._key === "string" && copied[at + 1]._key !== HERO_KEY, `after Duplicate the hero's _key is ${copied[at]._key} and the copy's is ${copied[at + 1]._key}`);
+      check(copied[at]._key === KEYED.key && typeof copied[at + 1]._key === "string" && copied[at + 1]._key !== KEYED.key, `after Duplicate the keyed section's _key is ${copied[at]._key} and the copy's is ${copied[at + 1]._key}`);
       await ben.getByRole("region", { name: "Notifications" }).getByRole("button", { name: "Undo" }).click();
       const undone = await sectionsOnceThey(sections, (now) => JSON.stringify(now) === JSON.stringify(before), "Undo putting the file back");
 
-      check(undone[at]._key === HERO_KEY, `after Undo the hero's _key is ${undone[at]._key}`);
+      check(undone[at]._key === KEYED.key, `after Undo the keyed section's _key is ${undone[at]._key}`);
       await frameShows(ben, before.map((section) => section.type), "the preview after Undo");
       await duplicateInForm();
       const once = await sectionsOnceThey(sections, (now) => now.length === before.length + 1, "the second copy reaching the file");
@@ -576,17 +617,17 @@ const STEPS = [
       await frameShows(ben, twice.map((section) => section.type), "the preview with both copies");
       await ben.reload();
       const after = await sections();
-      const heroes = after.filter((section) => section.type === hero.type);
-      const keys = heroes.map((section) => section._key);
-      const copies = heroes.filter((section) => section._key !== HERO_KEY);
+      const ofType = after.filter((section) => section.type === keyed.type);
+      const keys = ofType.map((section) => section._key);
+      const copies = ofType.filter((section) => section._key !== KEYED.key);
 
-      check(heroes.length === 3 && new Set(keys).size === 3 && keys.includes(HERO_KEY), `the file holds ${heroes.length} hero sections with _keys ${keys.join(", ")}`);
-      check(copies.every((copy) => JSON.stringify(copy._variants) === JSON.stringify(hero._variants)), `the copies have _variants ${copies.map((copy) => JSON.stringify(copy._variants)).join(" and ")}`);
+      check(ofType.length === 3 && new Set(keys).size === 3 && keys.includes(KEYED.key), `the file holds ${ofType.length} ${KEYED.type} sections with _keys ${keys.join(", ")}`);
+      check(copies.every((copy) => JSON.stringify(copy._variants) === JSON.stringify(keyed._variants)), `the copies have _variants ${copies.map((copy) => JSON.stringify(copy._variants)).join(" and ")}`);
       await frameShows(ben, after.map((section) => section.type), "the reloaded preview");
       const form = await settles(() => formTypes(ben), (shown) => shown.join() === after.map((section) => section.type).join(), "the reloaded form", 10_000);
 
       check(form.ok, `the form shows ${form.seen?.join(", ") ?? "no sections"}, and the file holds ${after.map((section) => section.type).join(", ")}${form.failed ? ` (the last read failed: ${form.failed})` : ""}`);
-      return `Undo took the first copy away, the hero kept ${HERO_KEY}, and the copies got ${copies.map((copy) => copy._key).join(" and ")}`;
+      return `Undo took the first copy away, the keyed section kept ${KEYED.key}, and the copies got ${copies.map((copy) => copy._key).join(" and ")}`;
     },
   },
   {
@@ -597,20 +638,19 @@ const STEPS = [
       const form = ben.getByRole("region", { name: "Form" });
 
       await form.getByRole("button", { name: "Add section", exact: true }).click();
-      await ben.getByRole("dialog", { name: "Add a section" }).locator('[role="option"][data-block-type="hero"]').click();
+      await ben.getByRole("dialog", { name: "Add a section" }).locator(`[role="option"][data-block-type="${KEYED.type}"]`).click();
       await sectionsOnceThey(sections, (now) => now.length === before.length + 1, "the new section reaching the file");
-      await frameShows(ben, [...before.map((section) => section.type), "hero"], "the preview with the new section");
+      await frameShows(ben, [...before.map((section) => section.type), KEYED.type], "the preview with the new section");
       await ben.reload();
       const added = (await sections()).at(-1);
 
-      check(added.type === "hero" && !("_key" in added) && !("_variants" in added), `the new section reads back as ${JSON.stringify(added)}`);
-      await frameShows(ben, [...before.map((section) => section.type), "hero"], "the reloaded preview");
-      return `the new hero, added beside three with a _key, holds only ${Object.keys(added).join(" and ")}`;
+      check(added.type === KEYED.type && !("_key" in added) && !("_variants" in added), `the new section reads back as ${JSON.stringify(added)}`);
+      await frameShows(ben, [...before.map((section) => section.type), KEYED.type], "the reloaded preview");
+      return `the new ${KEYED.type}, added beside three with a _key, holds only ${Object.keys(added).join(" and ")}`;
     },
   },
 ];
 
-const { values } = parseArgs({ options: { step: { type: "string" }, keep: { type: "boolean", default: false } } });
 const last = values.step === undefined ? STEPS.length - 1 : STEPS.findIndex((step) => step.name === values.step);
 
 if (last === -1) quit(`No step is called ${values.step}. The steps are ${STEPS.map((step) => step.name).join(", ")}.`);
@@ -621,6 +661,7 @@ if (stale) quit(stale);
 const chromium = await playwright.chromium.launch().catch((error) => quit(`Chromium didn't start from the playwright-core in GALLEY_PLAYWRIGHT_CORE, and this never downloads one. ${String(error?.message).split("\n")[0]}`));
 const harness = await createHarness({ scratch: realpathSync(mkdtempSync(join(tmpdir(), "rehearse-personalization-"))), keep: values.keep ? "always" : "on-failure" });
 process.stdout.write("The server here is scripts/rehearse/embedded-host.ts, from source: a bundle in packages/cli/dist isn't used.\n");
+process.stdout.write(`The starter is ${NAME}: Ben opens ${PAGE.file}, whose ${KEYED.type} has the _key ${KEYED.key}.\n`);
 /** @type {Partial<Record<Who, import("playwright-core").Page>>} */
 const pages = {};
 /** @type {Problem[]} Everything that went wrong in any page since the last step ended. */
@@ -665,8 +706,7 @@ async function setup() {
   const tracked = harness.git(["ls-files", "-z", STARTER], ROOT).split("\0").filter(Boolean);
   const files = Object.fromEntries(tracked.map((path) => [path.slice(STARTER.length + 1), readFileSync(join(ROOT, path))]));
 
-  files[PAGE.file] = withKeyedHero(String(files[PAGE.file]));
-  rendersVersions(files);
+  files[PAGE.file] = withKeyedSection(String(files[PAGE.file]));
   const bare = harness.siteRepository(files);
   const home = join(harness.scratch, "install");
   const port = await freePort();
@@ -764,7 +804,7 @@ async function guarded(step, ctx) {
 
       mkdirSync(shots, { recursive: true });
       for (const [who, page] of open) await page.screenshot({ path: join(shots, `${step.name}-${who}.png`), fullPage: true }).catch(() => undefined);
-      throw new Failed(`${step.name}: ${error instanceof Failed ? error.message : (error?.stack ?? String(error))}${open.length ? `\nScreenshots: ${shots}` : ""}`);
+      throw new Failed(`${NAME}, ${step.name}: ${error instanceof Failed ? error.message : (error?.stack ?? String(error))}${open.length ? `\nScreenshots: ${shots}` : ""}`);
     }
   });
 }

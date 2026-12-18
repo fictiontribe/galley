@@ -119,6 +119,8 @@ export function createGoogleProvider(env?: NodeJS.ProcessEnv): ImageProvider {
             method: "POST",
             headers: { "x-goog-api-key": key, "content-type": "application/json", "api-revision": GOOGLE_API_REVISION },
             body,
+            // The key goes to this address alone: a redirect elsewhere is refused, never followed with it.
+            redirect: "error",
             signal: request.signal ?? null,
           });
         } catch (error) {

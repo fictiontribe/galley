@@ -277,6 +277,7 @@ declare global {
       "b3vs4kbz": {};
       "b3wuagbf": {};
       "b423l5bm": {};
+      "b472qbym": {};
       "b47jyo2t": {};
       "b48vg0yj": {};
       "b493328y": {};
@@ -1028,6 +1029,7 @@ declare global {
       "ecx1821p": {};
       "ed4s5783": {};
       "ed94edv3": {};
+      "edb74xh7": {};
       "edixgx6g": { number: MessageValue; width: MessageValue; height: MessageValue };
       "ednb9wd7": {};
       "ee3koxtn": {};
@@ -1705,6 +1707,7 @@ declare global {
       "h3jh899h": {};
       "h3jzjkek": {};
       "h3rg25b0": { domains: number; links: number };
+      "h3ts1y5y": {};
       "h3x6cher": {};
       "h402rva5": {};
       "h49gh6us": { count: number };
@@ -2865,6 +2868,7 @@ declare global {
       "lxha6rqr": {};
       "lxl7s8b7": {};
       "lxplj4bs": { reason: MessageValue };
+      "lxvip8ke": {};
       "lxxckaos": {};
       "lyau3ugu": {};
       "lyocp8mb": {};
@@ -3162,6 +3166,7 @@ declare global {
       "n4xcbt2i": {};
       "n50n899c": {};
       "n5corrwb": {};
+      "n5puzsr2": {};
       "n5ybknmw": { base: string };
       "n60lrpir": {};
       "n6522w9c": {};
@@ -3665,6 +3670,7 @@ declare global {
       "pcm27a94": {};
       "pcqw40i4": {};
       "pcsakzoj": { address: MessageValue };
+      "pcvimx1c": { version: MessageValue };
       "pd0u1fjp": {};
       "pd7489xa": {};
       "pdcvzbkm": {};
@@ -3676,6 +3682,7 @@ declare global {
       "pdza25an": {};
       "pea2cjiy": {};
       "pegqkhvx": {};
+      "pelvvug2": {};
       "pesa6wjm": { place: string; page: MessageValue };
       "pevu7wb8": { name: MessageValue };
       "pexy3p9p": {};
@@ -4006,6 +4013,7 @@ declare global {
       "qqxaxn2k": { note: MessageValue };
       "qr44r2zy": {};
       "qrlor94l": { count: number };
+      "qs3mdtqi": {};
       "qs3vgfhh": {};
       "qs6tyz9g": {};
       "qs7x1j58": { address: MessageValue };
@@ -4623,6 +4631,7 @@ declare global {
       "t9tirqso": {};
       "t9wga2jg": {};
       "t9z9612w": { count: number };
+      "tagqiefm": { mono: MessageTag; cliCommand: MessageValue; dockerCommand: MessageValue };
       "taq1j070": {};
       "tat4f312": {};
       "tb00jatx": {};
@@ -5345,6 +5354,7 @@ declare global {
       "w8k2padv": {};
       "w8ldaw5g": {};
       "w8uzvx6p": {};
+      "w8y5tux8": {};
       "w8yndcdm": {};
       "w9864fjs": {};
       "w98ayxak": {};

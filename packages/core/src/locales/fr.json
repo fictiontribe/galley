@@ -3756,6 +3756,10 @@
     "message": "Clé d’accès Fly.io",
     "source": "cd3fadc0"
   },
+  "hfy9hm1p": {
+    "message": "Cette clé est fournie avec vos crédits IA Galley, elle ne peut donc pas être modifiée ici.",
+    "source": "7425fe80"
+  },
   "hh4s0s1c": {
     "message": "Certains fichiers concernés par cette annulation ont des modifications non publiées ({files}). Abandonnez d’abord ces modifications (elles apparaissent dans Relecture : vous pouvez d’abord copier ce que vous avez écrit), mettez à jour cette copie, puis réessayez.",
     "source": "9ea6c5a9"
@@ -8841,6 +8845,10 @@
   "rst8kc92": {
     "message": "{count, plural, one {# nouvelle adresse introuvable} other {# nouvelles adresses introuvables}} sur ce site",
     "source": "d33f9192"
+  },
+  "rt1gdj4h": {
+    "message": "Le service {label} n’est pas encore configuré sur ce serveur.",
+    "source": "ee4cc3b5"
   },
   "rtlehed1": {
     "message": "Affiché à la création de la clé. Il n’est pas secret à lui seul.",
