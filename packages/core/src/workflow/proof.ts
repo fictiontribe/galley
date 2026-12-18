@@ -35,9 +35,9 @@ function onlyPosts(action: ProofAction): GalleyError {
   return new GalleyError("conflict", say({ id: "b6xxxcxo", defaultMessage: "Nothing but posts is waiting. Posts are scheduled from their own page." }));
 }
 
-/** Proof was asked for part of a folder's move and the file that can say where its collection is, but not all of it. */
-function movesTogether(action: ProofAction, move: FolderMove): GalleyError {
-  const values = { from: move.from, to: move.to, file: move.placing[0] ?? "" };
+/** Proof was asked for part of a folder's move and the files that can say where its collection is, but not all of it. `file` is one left out, or else one named. */
+function movesTogether(action: ProofAction, move: FolderMove, file: string): GalleyError {
+  const values = { from: move.from, to: move.to, file };
 
   if (action === "publish") {
     // i18n: Publishing from Proof was refused because the files named split a collection's move. {from} and {to} are folders, {file} is a settings file such as the content config. Live, the site reads the pages where they were until that file goes live.
@@ -100,7 +100,9 @@ export async function proofPaths(site: SiteService, paths?: readonly string[], a
   for (const move of moves) {
     const moving = move.placing.length > 0 ? [...move.placing, ...move.pages.flatMap((page) => [page.from, page.to])] : [];
 
-    if (moving.some((path) => named.has(path)) && !moving.every((path) => named.has(path))) throw movesTogether(action, move);
+    if (moving.some((path) => named.has(path)) && !moving.every((path) => named.has(path))) {
+      throw movesTogether(action, move, move.placing.find((path) => !named.has(path)) ?? move.placing[0]!);
+    }
   }
   for (const change of changes.files) {
     if (change.status !== "deleted" || !named.has(change.path)) continue;

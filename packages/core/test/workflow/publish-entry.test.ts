@@ -534,6 +534,21 @@ describe("a collection whose folder moves", () => {
     expect(sh(root, "rev-parse", "HEAD")).toBe(head);
   });
 
+  it("names the settings file a selection leaves out of a move", async () => {
+    const root = makeSite();
+    const config = "src/content.config.ts";
+    const pages = ["kitchen-extension-questions.md", "living-through-a-renovation.md", "measured-survey.md", "permitted-development.md"].flatMap((name) => [`src/content/blog/${name}`, `src/content/journal/${name}`]);
+
+    writeFileSync(join(root, config), readFileSync(join(root, config), "utf8").replace('base: "./src/content/blog"', 'base: "./src/content/journal"'));
+    writeFileSync(join(root, "astro.config.ts"), `${readFileSync(join(root, "astro.config.ts"), "utf8")}\n// A note for whoever reads this next.\n`);
+    renameSync(join(root, "src/content/blog"), join(root, "src/content/journal"));
+    const { site } = await openSite(root);
+    const leftOut = (file: string) => `The pages in src/content/blog moved to src/content/journal while ${file} waits. Publish them together.`;
+
+    await expect(proofPaths(site, ["astro.config.ts", ...pages])).rejects.toMatchObject({ message: leftOut(config) });
+    await expect(proofPaths(site, [config, ...pages])).rejects.toMatchObject({ message: leftOut("astro.config.ts") });
+  });
+
   it("isn't taken from a deleted page and a new post of the same name, so the new post stays a post, even while a settings file waits", async () => {
     const root = makeSite();
     const NEW = "src/content/blog/welcome.md";
