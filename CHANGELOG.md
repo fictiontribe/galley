@@ -9,21 +9,9 @@ entry says how.
 
 ### Added
 
-- In managed AI mode (`GALLEY_AI_MANAGED`), `GALLEY_AI_MANAGED_PROVIDERS`
-  offers more assistant services alongside the built-in one, by provider id
-  (`gemini`). Their keys come from the environment only. The start-up log
-  names an id that no enabled plugin offers.
-
-### Changed
-
-- **`GALLEY_GOOGLE_BASE_URL` takes an `https://` address, or `http://` on
-  this machine only, and its requests no longer follow a redirect.** The
-  address can't hold a user name or password either. Image and assistant
-  requests through any other address fail and say why. A gateway reached
-  over plain `http://` on another host, such as a name on a Docker network,
-  now needs `https://` in front of it or has to run on the same machine. A
-  gateway that answers with a redirect has to be given the address it
-  redirects to.
+- The start-up log names any id in `GALLEY_AI_MANAGED_PROVIDERS` that no
+  enabled plugin offers, and says so when the variable is set while managed
+  AI mode (`GALLEY_AI_MANAGED`) is off.
 
 ### Fixed
 
@@ -137,6 +125,14 @@ and the `galleycms` alias aren't on npm yet.
   scheduled on its own live still marked as a draft and without its new
   images. So update every copy of Galley that works on a site's schedule
   together again.
+- **`GALLEY_GOOGLE_BASE_URL` takes an `https://` address, or `http://` on
+  this machine only, and its requests don't follow a redirect.** The address
+  can't hold a user name or password either. Image and assistant requests
+  through any other address fail and say why. A gateway reached over plain
+  `http://` on another host, such as a name on a Docker network, needs
+  `https://` in front of it or has to run on the same machine. A gateway that
+  answers with a redirect has to be given the address it redirects to.
+  (The image requests still followed a redirect in 0.5.5; see Unreleased.)
 
 ### Fixed
 
@@ -152,9 +148,8 @@ and the `galleycms` alias aren't on npm yet.
   (`about.fr.md`), and `normalizeSlug` preserves single-dot suffixes.
 - **Sidebar drag-and-drop reordering.** Dragging rows in the sidebar now
   reorders them reliably both directly and in Customize mode.
-- **Gemini plugin URL validation and error copy.** `GALLEY_GOOGLE_BASE_URL`
-  is validated more strictly, HTTP redirects are refused, and gateway errors
-  return managed-mode-safe messages.
+- In managed AI mode, the Gemini plugin's errors no longer tell people to
+  change an API key in Settings, which they can't do there.
 - A `<template>` inside another one no longer lets the text after it into
   the site kit's markdown versions of pages, `llms-full.txt` or Galley's SEO
   checks.
