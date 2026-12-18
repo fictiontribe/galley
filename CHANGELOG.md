@@ -29,15 +29,21 @@ entry says how.
   assistant's `publish` and `schedule_publish`. Releases scheduled before
   still go live as they were saved. When the content config moves a
   collection to another folder, the pages that moved go live with it from
-  Proof.
+  Proof, and their own **Publish** points there. A page counts as moved only
+  when it reads as it did, so a new post that shares a deleted page's name
+  stays a post.
 - **A form a live page uses can't be deleted.** Proof's Publish and
   Schedule, and the assistant's `publish` and `schedule_publish`, refuse the
   deletion and name the pages. A section that leaves its form to the
   schema's default uses that form. The deletion can be scheduled for the time
   the last scheduled release that stops using the form goes live, or later.
+  Rescheduling it runs the same check.
 - **Releases set for the same time go live in a set order.** Those that
   delete nothing go first, the site's before posts', so a new form is live
-  before the page that uses it. Those that delete a file go last.
+  before the page that uses it. Those that delete a file go last. So a
+  release that deletes a file can't also put live something a page's release
+  at the same time needs: it is refused, scheduled or rescheduled, and says to
+  schedule the deletion on its own.
 
 ## 0.5.6 — 2026-12-18
 
