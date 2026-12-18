@@ -25,13 +25,15 @@ function entryOf(data: JsonObject, hash: string, body: string | null = null, mod
   };
 }
 
-/** A pretend engine: applies data ops, answers after a tick, checks baseHash. */
+/** A pretend engine: applies data ops, answers after a tick, checks baseHash. A whole-file op's text is the data as JSON. */
 function fakeEngine(initial: JsonObject) {
   let data: JsonValue = initial;
   let body: string | null = "Body";
   let version = 1;
   const sent: Array<{ ops: EditOp[]; baseHash: string }> = [];
   const refuse = new Set<string>();
+  /** Set by holdReply: the next reply waits for it, after the file is written, as a slow server's does. */
+  let held: Promise<void> | null = null;
   const deps: FormDeps = {
     async send(ops, baseHash) {
       sent.push({ ops, baseHash });
@@ -44,10 +46,15 @@ function fakeEngine(initial: JsonObject) {
           return;
         }
         if (op.op === "body") body = op.value;
+        else if (op.op === "raw") data = JSON.parse(op.value) as JsonObject;
         else if ("path" in op) data = applyOpsLocal(data as JsonObject, [op as DataOp]);
       });
       version += 1;
-      return { entry: entryOf(data as JsonObject, `h${version}`, body), applied: ops.length - refused.length, refused };
+      const result = { entry: entryOf(data as JsonObject, `h${version}`, body), applied: ops.length - refused.length, refused };
+      const reply = held;
+      held = null;
+      if (reply) await reply;
+      return result;
     },
     async reload() {
       return entryOf(data as JsonObject, `h${version}`, body);
@@ -58,6 +65,12 @@ function fakeEngine(initial: JsonObject) {
     deps,
     sent,
     refuse,
+    /** Hold the next reply until the returned function is called. */
+    holdReply(): () => void {
+      let release = () => {};
+      held = new Promise<void>((resolve) => (release = resolve));
+      return release;
+    },
     outside(next: JsonObject) {
       data = next;
       version += 1;
@@ -110,6 +123,28 @@ describe("form store", () => {
     expect(engine.sent[1]?.ops).toHaveLength(2);
     expect(engine.data).toMatchObject({ title: "One", sections: [{ type: "faq", heading: "Two" }, { type: "hero" }] });
     expect(store.getState().data).toEqual(engine.data);
+  });
+
+  it("holds a change made while an Undo is saving the whole file, and sends it with the Undo's hash", async () => {
+    const engine = fakeEngine(initial);
+    const store = createFormStore(entryOf(initial, "h1"), engine.deps);
+    const copy = initial.sections[0]!;
+    store.actions.apply({ op: "insert", path: ["sections"], index: 1, value: copy });
+    await vi.advanceTimersByTimeAsync(0);
+    // Undo puts the file back as it was. The engine writes it at once, but its reply is slow.
+    const release = engine.holdReply();
+    const undone = store.actions.restore(JSON.stringify(initial), "h2");
+    await vi.advanceTimersByTimeAsync(0);
+    // Duplicate again before the Undo's reply arrives.
+    store.actions.apply({ op: "insert", path: ["sections"], index: 1, value: copy });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(engine.sent).toHaveLength(2);
+    release();
+    expect(await undone).toBe(true);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(engine.sent.map((call) => call.baseHash)).toEqual(["h1", "h2", "h3"]);
+    expect(store.getState().conflict).toBeNull();
+    expect(engine.data.sections).toEqual([initial.sections[0], copy, initial.sections[1]]);
   });
 
   it("sends the draft before a reorder so its path is still right", async () => {
