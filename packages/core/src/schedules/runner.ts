@@ -7,6 +7,7 @@
 import { randomUUID } from "node:crypto";
 import { GalleyError, saidOf } from "../errors";
 import { currentCaller, isSiteSettingsPath, requireLevel, requireSiteSettings } from "../install/caller";
+import { collectionForPath } from "../content/entries/paths";
 import { releasesOf, type ReleaseFiles, type SealedFile } from "../site/releases";
 import type { EventBus, SettingsService, SiteRegistry, SiteService, SiteVersionResult } from "../types";
 import { versionAuthor } from "../workspace/author";
@@ -30,7 +31,7 @@ import { adoptReleases, bytesOf } from "./upgrade";
 import { setupScheduleWorkflow } from "./workflow";
 import { english, say, type Said } from "../messages/said";
 import { inSharedLanguage, speak } from "../messages/language";
-import { asWentLive, changedSince, draftOffInWorkingCopy, entryReleaseFiles, idOf, linkedEntries, linkedNotLive, memberChanged, memberUsesHeld, needsDirectPublish, onlyLinkedTogether, pendingPost, publishMessage, sha256Of, textOf, usesScheduledDeletion } from "../workflow/publish-entry";
+import { asWentLive, changedSince, draftOffInWorkingCopy, entryReleaseFiles, idOf, linkedEntries, linkedNotLive, memberChanged, memberUsesHeld, needsDirectPublish, onlyLinkedTogether, pendingPost, publishMessage, refuseFormDeletion, sha256Of, textOf, usesScheduledDeletion } from "../workflow/publish-entry";
 import { parseEntryKey } from "../workflow/types";
 
 /**
@@ -166,6 +167,22 @@ async function refuseOutOfOrder(site: SiteService, release: Timed, all: readonly
 
     if (link) throw needsLater(link.title);
   }
+}
+
+/** A new schedule's checks for a release moved to another time: a form's deletion before the pages stop using it, and the order of its time. */
+async function refuseAtTime(site: SiteService, release: ScheduledRelease, all: readonly ScheduledRelease[]): Promise<void> {
+  const deleted = release.files.filter((file) => file.status === "deleted");
+
+  if (deleted.length > 0) {
+    const [model, changes] = await Promise.all([site.model(), site.changes()]);
+
+    for (const file of deleted) {
+      const collection = collectionForPath(model, file.path);
+
+      if (collection?.kind === "entries" && collection.kit === "forms") await refuseFormDeletion(site, model, changes, collection, file.path, { action: "schedule", at: release.scheduledAt });
+    }
+  }
+  await refuseOutOfOrder(site, release, all);
 }
 
 function missing(): GalleyError {
@@ -656,6 +673,8 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
 
         if (!checked.ok) throw new GalleyError("invalid", checked.message);
         scheduledAt = checked.iso;
+        // Only a release that can move is checked: the others are refused below, as they were.
+        if (existing.state === "scheduled" || existing.state === "failed") await refuseAtTime(site, { ...existing, scheduledAt }, await store.list(site.id));
       }
       return change(site.id, scheduleId, (current, all) => {
         if (!current) throw missing();
