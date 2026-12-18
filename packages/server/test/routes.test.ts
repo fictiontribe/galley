@@ -61,6 +61,7 @@ function recordingSite(calls: Calls): SiteService {
     // No collections, so nothing pending is a post and Proof sees every file.
     model,
     modelFor: model,
+    liveModelFor: model,
     diff: { path: "src/content/blog/a.md", status: "modified", binary: false, before: "a", after: "b", hunks: [] },
     discard: { ...changeSet, files: [], totals: { files: 0, additions: 0, deletions: 0 } },
     publish: { ok: true, commit: "def5678", files: ["src/content/blog/a.md"], pushed: false },
