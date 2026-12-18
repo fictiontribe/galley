@@ -1,4 +1,4 @@
-// Vendored from @galleycms/astro 0.5.4 by scripts/vendor.mjs. Don't edit: run the script again to update.
+// Vendored from @galleycms/astro 0.5.5 by scripts/vendor.mjs. Don't edit: run the script again to update.
 // @ts-check
 // The build's list of sections with other versions: dist/_galley/variants.json,
 // so a host can tell which pages have versions, and for which audiences,
