@@ -149,7 +149,7 @@ describe("the top bar on a post's own screen", () => {
 
   it("says a contributor doesn't publish posts, in place of the buttons", async () => {
     await openPost("contributor");
-    await until(() => expect(topBar().textContent).toContain("Only editors publish posts."));
+    await until(() => expect(topBar().textContent).toContain("Only editors and owners publish posts."));
     expect(byText(topBar(), "button", "Publish")).toBeNull();
     expect(byText(topBar(), "button", "Schedule…")).toBeNull();
   });
