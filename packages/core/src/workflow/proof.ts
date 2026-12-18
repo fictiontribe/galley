@@ -6,7 +6,8 @@
  */
 import { GalleyError } from "../errors";
 import { say } from "../messages/said";
-import type { SiteService } from "../types";
+import { movedPages, type PageMoves } from "../site/model-files";
+import type { SiteModel, SiteService } from "../types";
 import { normalizeRepoPath } from "../workspace/paths";
 import { collectionForPath } from "../content/entries/paths";
 import { readPending, refuseFormDeletion, textOf } from "./publish-entry";
@@ -34,6 +35,18 @@ function onlyPosts(action: ProofAction): GalleyError {
   return new GalleyError("conflict", say({ id: "b6xxxcxo", defaultMessage: "Nothing but posts is waiting. Posts are scheduled from their own page." }));
 }
 
+/** Proof was asked for part of a folder's move and the file that can say where its collection is, but not all of it. */
+function movesTogether(action: ProofAction, moves: PageMoves<SiteModel>): GalleyError {
+  const values = { from: moves.folders[0]?.from ?? "", to: moves.folders[0]?.to ?? "", file: moves.placing[0] ?? "" };
+
+  if (action === "publish") {
+    // i18n: Publishing from Proof was refused because the files named split a collection's move. {from} and {to} are folders, {file} is a settings file such as the content config. Live, the site reads the pages where they were until that file goes live.
+    return new GalleyError("invalid", say({ id: "ug4d31w4", defaultMessage: "The pages in {from} moved to {to} while {file} waits. Publish them together." }, values));
+  }
+  // i18n: Scheduling from Proof was refused because the files named split a collection's move. {from} and {to} are folders, {file} is a settings file such as the content config. Live, the site reads the pages where they were until that file goes live.
+  return new GalleyError("invalid", say({ id: "qirr7tfg", defaultMessage: "The pages in {from} moved to {to} while {file} waits. Schedule them together." }, values));
+}
+
 function normalizedOrSame(path: string): string {
   try {
     return normalizeRepoPath(path);
@@ -43,9 +56,9 @@ function normalizedOrSame(path: string): string {
 }
 
 export async function splitOf(site: SiteService): Promise<SitePending> {
-  const { changes, model, live } = await readPending(site);
+  const { changes, model } = await readPending(site);
 
-  return splitPending(changes, model, (path) => textOf(site, path), live);
+  return splitPending(changes, model, (path) => textOf(site, path));
 }
 
 /** Pending work split by post, each post with its title. */
@@ -65,12 +78,14 @@ export async function pendingOf(site: SiteService): Promise<PendingResponse> {
  * The paths Proof's publish puts live, or its Schedule… holds: those named,
  * or with none named every pending file that isn't a post's. Refused when
  * one named is a post's own file, when nothing but posts waits, since
- * naming no paths would take everything, and for a form's deletion while a
- * page live on the site uses the form.
+ * naming no paths would take everything, when the paths split a folder's
+ * move from a waiting file that can say where collections are, and for a
+ * form's deletion while a page live on the site uses the form.
  */
 export async function proofPaths(site: SiteService, paths?: readonly string[], action: ProofAction = "publish"): Promise<string[]> {
-  const { changes, model, live } = await readPending(site);
-  const split = await splitPending(changes, model, (path) => textOf(site, path), live);
+  const { changes, model } = await readPending(site);
+  const split = await splitPending(changes, model, (path) => textOf(site, path));
+  const moves = movedPages(model, changes);
 
   for (const path of paths ?? []) {
     // As publish reads it: a path written another way still names the post.
@@ -82,11 +97,13 @@ export async function proofPaths(site: SiteService, paths?: readonly string[], a
 
   if (chosen.length === 0) throw onlyPosts(action);
   const named = new Set(chosen.map(normalizedOrSame));
+  const moving = moves.placing.length > 0 ? [...moves.placing, ...moves.moved.flatMap((page) => [page.from, page.to])] : [];
 
+  if (moving.some((path) => named.has(path)) && !moving.every((path) => named.has(path))) throw movesTogether(action, moves);
   for (const change of changes.files) {
     if (change.status !== "deleted" || !named.has(change.path)) continue;
     // What the file was when live: the forms' folder may have moved since.
-    const collection = collectionForPath(model, change.path) ?? collectionForPath(live, change.path);
+    const collection = collectionForPath(model, change.path) ?? collectionForPath(moves.live, change.path);
 
     if (collection?.kind === "entries" && collection.kit === "forms") await refuseFormDeletion(site, model, changes, collection, change.path, action);
   }

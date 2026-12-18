@@ -2115,6 +2115,7 @@ export interface MessageValues {
   "qhybpbno": {};
   "qi2ex3yi": { max: number };
   "qi9y8cjb": {};
+  "qirr7tfg": { from: MessageValue; to: MessageValue; file: MessageValue };
   "qj427mep": { number: MessageValue };
   "qjea0ckk": { section: MessageValue; file: MessageValue };
   "qjf64aee": {};
@@ -2582,6 +2583,7 @@ export interface MessageValues {
   "ufqtreyu": { role: string };
   "uft2ds2a": {};
   "ug29jxmd": { to: MessageValue; from: MessageValue };
+  "ug4d31w4": { from: MessageValue; to: MessageValue; file: MessageValue };
   "ug6cgyfj": {};
   "ug6zdcxb": {};
   "ug771cek": {};

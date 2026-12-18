@@ -14264,6 +14264,13 @@
       "src/site-kit/fields.ts"
     ]
   },
+  "qirr7tfg": {
+    "message": "The pages in {from} moved to {to} while {file} waits. Schedule them together.",
+    "description": "Scheduling from Proof was refused because the files named split a collection's move. {from} and {to} are folders, {file} is a settings file such as the content config. Live, the site reads the pages where they were until that file goes live.",
+    "files": [
+      "src/workflow/proof.ts"
+    ]
+  },
   "qj427mep": {
     "message": "Destination {number}",
     "description": "Proof names where a problem is in a form file, joined by › (“Destinations › Destination 2 › Settings”): a destination that doesn't say where it sends, by its number in the list.",
@@ -17405,6 +17412,13 @@
     "description": "Redirects: a problem with a redirect, shown on its row. {to} is its new address and {from} its old one (paths); “*” is the wildcard that matches the rest of an address.",
     "files": [
       "src/redirects/check.ts"
+    ]
+  },
+  "ug4d31w4": {
+    "message": "The pages in {from} moved to {to} while {file} waits. Publish them together.",
+    "description": "Publishing from Proof was refused because the files named split a collection's move. {from} and {to} are folders, {file} is a settings file such as the content config. Live, the site reads the pages where they were until that file goes live.",
+    "files": [
+      "src/workflow/proof.ts"
     ]
   },
   "ug6cgyfj": {

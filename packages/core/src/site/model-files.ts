@@ -4,8 +4,8 @@
  */
 import { PRODUCT } from "../brand";
 import { scanReaches } from "../content/detect/generic";
-import { normalizePath } from "../content/entries/paths";
-import { collectionForPath, formatForPath } from "../content/index";
+import { formatForPath } from "../content/document/parse";
+import { collectionForPath, normalizePath } from "../content/entries/paths";
 import type { ChangeSet, Collection, SiteModel } from "../types";
 
 const CONTENT_CONFIG = /^(?:src\/)?(?:content\.config|content\/config|contentlayer\.config|velite\.config)\.[cm]?[jt]s$/;
@@ -29,15 +29,36 @@ export function changedSince(changedMs: number, startedMs: number): boolean {
   return changedMs >= Math.floor(startedMs / 1000) * 1000;
 }
 
+/** The config file, the content config or the framework's config: a file that can say where collections are. */
+function placesCollections(path: string): boolean {
+  return path === PRODUCT.configFile || CONTENT_CONFIG.test(path) || FRAMEWORK_CONFIG.test(path);
+}
+
 /** The config file, the content config, the framework's config, package.json or a lockfile. */
 function configShapes(path: string): boolean {
-  return path === PRODUCT.configFile || path === "package.json" || CONTENT_CONFIG.test(path) || FRAMEWORK_CONFIG.test(path) || LOCKFILES.test(path);
+  return placesCollections(path) || path === "package.json" || LOCKFILES.test(path);
 }
 
 /** A page that moved with its collection's folder: deleted at `from`, added at `to`. */
 export interface MovedPage {
   from: string;
   to: string;
+}
+
+type PlacedModel = Pick<SiteModel, "collections" | "templates">;
+
+export interface PageMoves<M extends PlacedModel> {
+  /** The model a deleted file is read with: each collection that moved owns its old folder too. */
+  live: M;
+  moved: MovedPage[];
+  /** Each folder a collection moved from, with the folder it is in now. */
+  folders: Array<{ from: string; to: string }>;
+  /**
+   * The waiting files that can say where collections are. While one waits,
+   * the live site may read the moved pages where they were, so they go live
+   * with it, from Proof.
+   */
+  placing: string[];
 }
 
 /**
@@ -50,10 +71,10 @@ export interface MovedPage {
  * the live site. Read from what waits alone, it is the same after a restart
  * and after another version.
  */
-export function movedPages(model: SiteModel, changes: Pick<ChangeSet, "files">): { live: SiteModel; moved: MovedPage[] } {
+export function movedPages<M extends PlacedModel>(model: M, changes: Pick<ChangeSet, "files">): PageMoves<M> {
   const gone = changes.files.filter((change) => change.status === "deleted" && formatForPath(change.path) !== null && collectionForPath(model, change.path) === null);
 
-  if (gone.length === 0) return { live: model, moved: [] };
+  if (gone.length === 0) return { live: model, moved: [], folders: [], placing: [] };
   // Each added page by its place inside its collection's folder.
   const added = new Map<string, { path: string; collection: Collection }>();
 
@@ -80,11 +101,16 @@ export function movedPages(model: SiteModel, changes: Pick<ChangeSet, "files">):
       const folder = parts.slice(0, at).join("/");
 
       moved.push({ from: change.path, to: partner.path });
-      if (!homes.has(folder)) homes.set(folder, { ...partner.collection, path: folder });
+      if (!homes.has(folder)) homes.set(folder, partner.collection);
       break;
     }
   }
-  return { live: homes.size === 0 ? model : { ...model, collections: [...model.collections, ...homes.values()] }, moved };
+  return {
+    live: homes.size === 0 ? model : { ...model, collections: [...model.collections, ...[...homes].map(([path, collection]) => ({ ...collection, path }))] },
+    moved,
+    folders: [...homes].map(([from, collection]) => ({ from, to: normalizePath(collection.path) })),
+    placing: moved.length === 0 ? [] : changes.files.filter((change) => placesCollections(change.path)).map((change) => change.path),
+  };
 }
 
 /**

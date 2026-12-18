@@ -491,6 +491,36 @@ describe("a collection whose folder moves", () => {
     return { posts: [...split.posts.keys()], site: split.site.files.map((file) => file.path) };
   };
 
+  it("publishes a move that changes the content config from Proof, with the pages it moves, and refuses one without the other", async () => {
+    const root = makeSite();
+    const config = "src/content.config.ts";
+    const names = ["kitchen-extension-questions.md", "living-through-a-renovation.md", "measured-survey.md", "permitted-development.md"];
+    const moved = [config, ...names.flatMap((name) => [`src/content/blog/${name}`, `src/content/journal/${name}`])].sort();
+
+    writeFileSync(join(root, config), readFileSync(join(root, config), "utf8").replace('base: "./src/content/blog"', 'base: "./src/content/journal"'));
+    renameSync(join(root, "src/content/blog"), join(root, "src/content/journal"));
+    const { site } = await openSite(root);
+    const head = sh(root, "rev-parse", "HEAD");
+
+    // The live config reads the blog from its old folder, so the config and the pages it moves go live together, from Proof.
+    const now = await waiting(site);
+
+    expect(now.posts).toEqual([]);
+    expect([...now.site].sort()).toEqual(moved);
+    await expect(readEntryVersion(site, key(`src/content/journal/${names[0]}`))).rejects.toMatchObject({ code: "conflict" });
+    for (const named of [[config], [`src/content/journal/${names[0]}`], moved.filter((path) => path !== config)]) {
+      await expect(proofPaths(site, named)).rejects.toMatchObject({
+        message: "The pages in src/content/blog moved to src/content/journal while src/content.config.ts waits. Publish them together.",
+      });
+    }
+    await expect(proofPaths(site, [config], "schedule")).rejects.toMatchObject({
+      message: "The pages in src/content/blog moved to src/content/journal while src/content.config.ts waits. Schedule them together.",
+    });
+    expect((await proofPaths(site)).sort()).toEqual(moved);
+    expect((await proofPaths(site, moved, "schedule")).sort()).toEqual(moved);
+    expect(sh(root, "rev-parse", "HEAD")).toBe(head);
+  });
+
   it("keeps its moved pages posts, read before anything else, after another version, and after a restart", async () => {
     const root = movedJournal();
     const first = await openSite(root);

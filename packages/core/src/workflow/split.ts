@@ -30,6 +30,7 @@
 import { posix } from "node:path";
 import { formatForPath } from "../content/document/parse";
 import { collectionForPath } from "../content/entries/paths";
+import { movedPages } from "../site/model-files";
 import type { ChangeSet, FileChange, HeldChange, SiteModel } from "../types";
 import { publicUrlsOf } from "../workspace/media";
 import { parseEntryKey, type EntryKey, type PendingFile, type PostPending, type SitePending } from "./types";
@@ -99,17 +100,22 @@ function totalsOf(files: readonly FileChange[]): ChangeSet["totals"] {
  * Splits the pending changes. `readText` gives a file's text as it is now, or
  * null when the file is gone or isn't text. It is asked about posts and the
  * site's waiting text files, and only while there is new media they might use.
- * `live` is the model as the site is live: a deleted file is what it was
- * there, so a post stays a post when its collection's folder moves.
+ *
+ * A page that moved with its collection's folder is a post at both places, as
+ * it was on the live site (site/model-files.ts). While a file that can say
+ * where collections are waits, the moved pages are the site's: the live site
+ * may read them where they were until that file goes live, so they go with it.
  */
-export async function splitPending(changes: ChangeSet, model: SplitModel, readText: (path: string) => Promise<string | null>, live: SplitModel = model): Promise<SitePending> {
+export async function splitPending(changes: ChangeSet, model: SplitModel, readText: (path: string) => Promise<string | null>): Promise<SitePending> {
   const found: Array<{ entry: EntryKey; file: PendingFile }> = [];
   const siteHeld: HeldChange[] = [];
   const newMedia: FileChange[] = [];
   const siteTexts: string[] = [];
+  const moves = movedPages(model, changes);
+  const withPlacing = new Set(moves.placing.length > 0 ? moves.moved.flatMap((page) => [page.from, page.to]) : []);
 
   for (const change of changes.files) {
-    const entry = entryOf(change.status === "deleted" ? live : model, change.path);
+    const entry = withPlacing.has(change.path) ? null : entryOf(change.status === "deleted" ? moves.live : model, change.path);
 
     if (entry !== null) found.push({ entry, file: { kind: "waiting", change } });
     // A name that can't be a path here (a backslash, say) has no address to look for.

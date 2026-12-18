@@ -79,10 +79,20 @@ describe("splitting pending work", () => {
     // Live, the blog is in src/content/blog. Now it reads from src/content/journal, where its pages have moved.
     const moved: SplitModel = { ...MODEL, collections: [collection({ id: "blog", kind: "entries", path: "src/content/journal", pattern: "**/*.{md,mdx}" }), ...MODEL.collections.slice(1)] };
     const files = [change("src/content/blog/loft.md", "deleted"), change("src/content/journal/loft.md", "added"), change("src/data/nav.json", "deleted")];
-    const split = await splitPending(changes(files), moved, texts({}), MODEL);
+    const split = await splitPending(changes(files), moved, texts({}));
 
     expect([...split.posts.keys()]).toEqual(["src/content/blog/loft.md", "src/content/journal/loft.md"]);
     expect(paths(split.site.files)).toEqual(["src/data/nav.json"]);
+  });
+
+  it("gives the site a folder's move while a file that can say where collections are waits, so they go live together", async () => {
+    const moved: SplitModel = { ...MODEL, collections: [collection({ id: "blog", kind: "entries", path: "src/content/journal", pattern: "**/*.{md,mdx}" }), ...MODEL.collections.slice(1)] };
+    const files = [change("src/content.config.ts"), change("src/content/blog/loft.md", "deleted"), change("src/content/journal/barn.md", "added"), change("src/content/journal/loft.md", "added")];
+    const split = await splitPending(changes(files), moved, texts({}));
+
+    // A page new to the folder is a post still: the live site doesn't have it anywhere.
+    expect([...split.posts.keys()]).toEqual(["src/content/journal/barn.md"]);
+    expect(paths(split.site.files)).toEqual(["src/content.config.ts", "src/content/blog/loft.md", "src/content/journal/loft.md"]);
   });
 
   it("keeps a held post file with its post, marked held, and other held files with the site", async () => {
