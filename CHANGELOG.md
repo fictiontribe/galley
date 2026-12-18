@@ -24,6 +24,11 @@ entry says how.
   product the shop doesn't have, and says so in a build note that names the
   page, the section's key and the audience. A host then shows that audience
   the section. A hidden version stays in the file.
+- The Shopify plugin warns about a missing product in a version too. Before a
+  publish it checks the products and collections a section's other versions
+  name, as it does the section's own, and a version that leaves the product
+  to the section gets no warning of its own. Like the section's warning, it
+  lets the publish go on.
 
 ## 0.5.5 — 2026-12-18
 

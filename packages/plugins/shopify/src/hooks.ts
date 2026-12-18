@@ -1,6 +1,7 @@
 /**
  * Before a publish: every product or collection handle the changed pages
- * name (in fields that pick from this plugin's data sources) is looked up,
+ * name (in fields that pick from this plugin's data sources, in a section or
+ * in one of its other versions) is looked up,
  * and a handle the store no longer has comes back as a warning — shown in
  * Proof and in the Publish dialog under the plugin's name, and kept in the
  * plugin's log. It never refuses the publish: a page that names a gone
@@ -24,6 +25,8 @@ interface Field {
 }
 
 const SOURCES = { "shopify-products": "product", "shopify-collections": "collection" } as const;
+/** Where a section keeps its other versions: the engine's SECTION_VARIANTS. No field declares it, so the walk reads it by name. */
+const VERSIONS = "_variants";
 
 type Kind = (typeof SOURCES)[keyof typeof SOURCES];
 
@@ -54,9 +57,13 @@ export function referencedHandles(fields: readonly Field[], data: { [key: string
 
         value.forEach((block, index) => {
           if (!block || typeof block !== "object" || Array.isArray(block)) return;
-          const type = field.blocks?.find((candidate) => candidate.type === (block as { [key: string]: JsonValue })[key]);
+          const type = field.blocks?.find((candidate) => candidate.type === block[key]);
 
-          if (type) visit(type.fields, block, `${where} ${index + 1} (${type.label})`);
+          if (!type) return;
+          const at = `${where} ${index + 1} (${type.label})`;
+
+          visit(type.fields, block, at);
+          for (const version of shownVersions(block)) visit(type.fields, version.fields, `${at}, version for “${version.audience}”`);
         });
         return;
       }
@@ -68,6 +75,18 @@ export function referencedHandles(fields: readonly Field[], data: { [key: string
 
   visit(fields, data as JsonValue, "");
   return out;
+}
+
+/**
+ * A section's versions that show something, each with its own fields. A
+ * version's fields are laid over the section's, so a field it leaves out
+ * shows the section's value, which the section's own walk checks.
+ */
+function shownVersions(block: { [key: string]: JsonValue }): Array<{ audience: string; fields: JsonValue }> {
+  const versions = block[VERSIONS];
+
+  if (!Array.isArray(versions)) return [];
+  return versions.flatMap((version) => (version && typeof version === "object" && !Array.isArray(version) && version.hidden !== true && version.fields !== undefined ? [{ audience: String(version.audience ?? ""), fields: version.fields }] : []));
 }
 
 export async function beforePublish(ctx: SitePluginContext, changes: ChangeSet): Promise<BeforePublishResult | void> {
