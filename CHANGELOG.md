@@ -84,6 +84,13 @@ entry says how.
 
 ### Fixed
 
+- **A change made right after an Undo is no longer lost.** If you moved,
+  duplicated, added or removed a section or a list item, pressed Undo, and
+  made another change before the Undo had saved, Galley refused that change
+  as if someone else had edited the page. Now the form shows the list as the
+  Undo leaves it straight away, and your next change saves after the Undo. A
+  change made just after leaving Source view waits for its save in the same
+  way.
 - **A translation a page partly refused no longer counts as done.** When a
   page refused part of a translation, Galley wrote the rest and marked the page
   current. Now nothing on the page changes, the translation fails with a

@@ -147,6 +147,24 @@ describe("form store", () => {
     expect(engine.data.sections).toEqual([initial.sections[0], copy, initial.sections[1]]);
   });
 
+  it("holds a change made while Source view's save is on its way, and sends it with that save's hash", async () => {
+    const engine = fakeEngine(initial);
+    const store = createFormStore(entryOf(initial, "h1"), engine.deps);
+    const release = engine.holdReply();
+    // Leaving Source view saves what was typed there.
+    const saved = store.actions.saveRaw(JSON.stringify({ ...initial, title: "From the source" }));
+    await vi.advanceTimersByTimeAsync(0);
+    // Back in the form, a change is made before that save's reply arrives.
+    store.actions.edit(["title"], "From the form", { required: true, immediate: true });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(engine.sent).toHaveLength(1);
+    release();
+    await saved;
+    await vi.advanceTimersByTimeAsync(0);
+    expect(engine.sent.map((call) => call.baseHash)).toEqual(["h1", "h2"]);
+    expect(engine.data.title).toBe("From the form");
+  });
+
   it("sends the draft before a reorder so its path is still right", async () => {
     const engine = fakeEngine(initial);
     const store = createFormStore(entryOf(initial, "h1"), engine.deps);
