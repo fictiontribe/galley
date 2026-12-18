@@ -17,7 +17,7 @@ import { readGlossary, seedGlossaryIfEmpty, writeGlossary } from "./glossary";
 import { findLocale, isDefaultLocale, normalizeI18nConfig, type NormalizedI18nConfig } from "./locales";
 import { computeSourceHash, entryTranslationKey, readManifest, writeManifest } from "./manifest";
 import { MemoryIndex, readMemory, writeMemory } from "./memory";
-import { localizedEntryUrl, sanitizeLocalizedSlug, targetEntrySlug } from "./slugs";
+import { effectiveConfigForCollection, localizedEntryUrl, sanitizeLocalizedSlug, targetEntrySlug } from "./slugs";
 import { buildLocaleUrlMap, createTranslationJobs, discoverSiteEntries, planTranslation, variantState, type TranslatorDeps } from "./translate";
 import type {
   GlossaryFile,
@@ -471,8 +471,9 @@ export function createI18nService(options: I18nServiceOptions): I18nService {
         };
       }
 
+      const collectionConfig = effectiveConfigForCollection(discovered.model, sourceInfo.collection, config);
       const localizedSlug = sanitizeLocalizedSlug(input.localizedSlug, sourceInfo.baseSlug);
-      const entrySlug = targetEntrySlug(localizedSlug, targetLocale.code, config);
+      const entrySlug = targetEntrySlug(localizedSlug, targetLocale.code, collectionConfig);
       const urlMap = buildLocaleUrlMap(discovered, targetLocale.code);
       const translations = new Map<string, string>();
       let reusedSegments = 0;
