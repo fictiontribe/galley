@@ -292,8 +292,15 @@ describe("one post at a time over HTTP", () => {
     expect(pending.body.site.files).toEqual([]);
     expect(await api("POST", `/api/sites/${id}/publish`, {})).toMatchObject({ status: 409, body: { error: { message: "Nothing but posts is waiting. Posts publish from their own page." } } });
     expect(inQuay("rev-parse", "HEAD")).toBe(head);
-    // Its own screen opens it as it is live, deleted.
-    expect(await api("GET", `/api/sites/${id}/entry?path=${encodeURIComponent("src/content/journal/nets.md")}`)).toMatchObject({ status: 200, body: { status: "deleted", title: "Mending nets" } });
+    // Its own screen opens it as it is live, deleted, and its Publish takes it off the site.
+    const nets = "src/content/journal/nets.md";
+
+    expect(await api("GET", `/api/sites/${id}/entry?path=${encodeURIComponent(nets)}`)).toMatchObject({ status: 200, body: { status: "deleted", title: "Mending nets" } });
+    const read = await api<{ version: string; refused?: string }>("GET", `/api/sites/${id}/entries/version?entry=${encodeURIComponent(nets)}`);
+
+    expect(read.body.refused).toBeUndefined();
+    expect(await api("POST", `/api/sites/${id}/entries/publish`, { entry: nets, expect: read.body.version })).toMatchObject({ status: 200, body: { ok: true } });
+    expect(inQuay("show", "--name-status", "--format=", "HEAD")).toBe(`D\t${nets}`);
   });
 
   it("refuses an entry outside the site", async () => {

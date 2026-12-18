@@ -568,7 +568,8 @@ async function refuseLinkedDeletion(site: SiteService, model: SiteModel, changes
  */
 export async function goingLive(site: SiteService, post: VersionFile, together: ReadonlySet<string> = new Set()): Promise<VersionFile> {
   const [model, changes] = await Promise.all([site.model(), site.changes()]);
-  const collection = collectionForPath(model, post.path);
+  // A deletion is what it was when live: its collection's folder may have moved since.
+  const collection = collectionForPath(model, post.path) ?? ("deleted" in post && site.liveModelFor ? collectionForPath(await site.liveModelFor(changes), post.path) : null);
 
   if (!collection || collection.kind !== "entries") throw notWaiting();
   if ("deleted" in post) {
