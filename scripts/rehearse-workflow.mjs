@@ -68,6 +68,15 @@ function call(page, method, path, body) {
   );
 }
 
+/** A scheduled release as a person's `GET …/schedules` lists it. Fails with what the list holds when it isn't there, so a missing release says so. */
+async function listedRelease(page, api, id) {
+  const listed = await call(page, "GET", `${api}/schedules`);
+  const found = listed.body?.items?.find((item) => item.id === id);
+
+  check(found !== undefined, `the list of scheduled releases has no ${id}: ${listed.status} ${listed.text.slice(0, 600)}`);
+  return found;
+}
+
 /** The row of the scheduled release with this note, on Proof. A post's release is named by its title, with the note under it. */
 function scheduledItem(page, message) {
   return page.locator(".scheduled-item").filter({ hasText: message });
@@ -228,7 +237,7 @@ const STEPS = [
       const at = Date.now() + 65_000;
       const scheduled = await call(ben, "POST", `${api}/schedules`, { paths: [data], scheduledAt: new Date(at).toISOString(), deployAfterPublish: true, message });
       check(scheduled.status === 200 && scheduled.body.state === "scheduled" && scheduled.body.deployAfterPublish === true, `Ben scheduling the tagline: ${scheduled.status} ${scheduled.text.slice(0, 300)}`);
-      const release = async () => (await call(ben, "GET", `${api}/schedules`)).body.items.find((item) => item.id === scheduled.body.id);
+      const release = () => listedRelease(ben, api, scheduled.body.id);
       const deployJob = async () => (await call(ben, "GET", `${api}/deploy`)).body.job;
       let seen = null;
 
@@ -306,7 +315,7 @@ const STEPS = [
       await new Promise((later) => setTimeout(later, Math.max(0, at - Date.now())));
       let release;
       // The server looks for due releases every 15 s.
-      await waitFor(async () => !["scheduled", "publishing"].includes((release = (await call(ben, "GET", `${api}/schedules`)).body.items.find((item) => item.id === scheduled.body.id)).state), 45_000, "the release going out at its time");
+      await waitFor(async () => !["scheduled", "publishing"].includes((release = await listedRelease(ben, api, scheduled.body.id)).state), 45_000, "the release going out at its time");
       check(release.state === "published", `at its time the release is ${release.state}${release.error ? `, saying "${release.error}"` : ""}`);
       const log = await repo.log();
       const newOnes = log.slice(0, log.length - before.length);
@@ -343,7 +352,7 @@ const STEPS = [
       let seen = await scheduledRow(ben, message);
       await waitFor(async () => (seen = await scheduledRow(ben, message)) === null, 10_000, "the release leaving Ben's Scheduled list").catch(() => undefined);
       check(seen === null, `after Unschedule, on Ben's Proof page the release is ${shown(seen)}`);
-      const release = (await call(ben, "GET", `${api}/schedules`)).body.items.find((item) => item.id === scheduled.body.id);
+      const release = await listedRelease(ben, api, scheduled.body.id);
       check(release.state === "cancelled", `after Unschedule the release is ${release.state}`);
 
       let left;
@@ -481,7 +490,7 @@ const STEPS = [
       await new Promise((later) => setTimeout(later, Math.max(0, at - Date.now())));
       let release;
       // The server looks for due releases every 15 s.
-      await waitFor(async () => !["scheduled", "publishing"].includes((release = (await call(ben, "GET", `${api}/schedules`)).body.items.find((item) => item.id === scheduled.id)).state), 45_000, "the release going out at its time");
+      await waitFor(async () => !["scheduled", "publishing"].includes((release = await listedRelease(ben, api, scheduled.id)).state), 45_000, "the release going out at its time");
       check(release.state === "published", `at its time the release is ${release.state}${release.error ? `, saying "${release.error}"` : ""}`);
       const live = repo.file(post);
       check(live.includes(scheduledTitle) && !live.includes(laterTitle), `the published post's title isn't the scheduled one: ${live.split("\n").find((line) => line.startsWith("title:"))}`);
