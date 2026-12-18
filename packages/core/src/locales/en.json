@@ -6866,6 +6866,13 @@
       "src/install/access.ts"
     ]
   },
+  "hua616di": {
+    "message": "This post uses “{name}” on the live site until this release goes live, and a release at {time} deletes it. Keep this release at {time} or earlier, or move the deletion later.",
+    "description": "Moving a post's scheduled release to a later time was refused. The post on the live site uses a form until this release goes live, and a release set for before the new time deletes that form. {name} is the form's title, {time} when the deletion goes live (a weekday, date and time with its zone).",
+    "files": [
+      "src/schedules/runner.ts"
+    ]
+  },
   "hv9jbrn0": {
     "message": "Label",
     "description": "Proof names where a problem is in a form file with the form builder's words, joined by ›: a field's label, the words visitors see by it. Short.",

@@ -31,7 +31,7 @@ import { adoptReleases, bytesOf } from "./upgrade";
 import { setupScheduleWorkflow } from "./workflow";
 import { english, say, type Said } from "../messages/said";
 import { inSharedLanguage, speak } from "../messages/language";
-import { asWentLive, changedSince, draftOffInWorkingCopy, entryReleaseFiles, idOf, linkedEntries, linkedNotLive, memberChanged, memberUsesHeld, needsDirectPublish, onlyLinkedTogether, pendingPost, publishMessage, refuseFormDeletion, sha256Of, textOf, usesScheduledDeletion } from "../workflow/publish-entry";
+import { asWentLive, changedSince, draftOffInWorkingCopy, entryReleaseFiles, idOf, linkedEntries, linkedNotLive, memberChanged, memberUsesHeld, needsDirectPublish, onlyLinkedTogether, pendingPost, publishMessage, refuseFormDeletion, sha256Of, stopsLinking, textOf, usesScheduledDeletion } from "../workflow/publish-entry";
 import { parseEntryKey } from "../workflow/types";
 
 /**
@@ -127,6 +127,14 @@ function needsLater(name: string): GalleyError {
   );
 }
 
+function usedUntilThen(name: string, deletion: Pick<ScheduledRelease, "scheduledAt" | "timezone">): GalleyError {
+  // i18n: Moving a post's scheduled release to a later time was refused. The post on the live site uses a form until this release goes live, and a release set for before the new time deletes that form. {name} is the form's title, {time} when the deletion goes live (a weekday, date and time with its zone).
+  return new GalleyError(
+    "conflict",
+    say({ id: "hua616di", defaultMessage: "This post uses “{name}” on the live site until this release goes live, and a release at {time} deletes it. Keep this release at {time} or earlier, or move the deletion later." }, { name, time: releaseTime(deletion) })
+  );
+}
+
 /** A release as the order of its time reads it: its own files, as it holds them, and its post when it has one. */
 type Timed = Pick<ScheduledRelease, "id" | "scheduledAt" | "entry"> & { state?: ScheduledRelease["state"]; files: ReadonlyArray<{ path: string; status: string; contentBase64?: string }> };
 
@@ -170,17 +178,41 @@ async function refuseOutOfOrder(site: SiteService, release: Timed, all: readonly
   }
 }
 
-/** A new schedule's checks for a release moved to another time: a form's deletion before the pages stop using it, and the order of its time. */
+/**
+ * A new schedule's checks for a release moved to another time: a form's
+ * deletion before the pages stop using it, either way round, and the order
+ * of its time.
+ */
 async function refuseAtTime(site: SiteService, release: ScheduledRelease, all: readonly ScheduledRelease[]): Promise<void> {
+  const model = await site.model();
+  const isForm = (path: string) => {
+    const collection = collectionForPath(model, path);
+
+    return collection?.kind === "entries" && collection.kit === "forms" ? collection : null;
+  };
   const deleted = release.files.filter((file) => file.status === "deleted");
 
-  if (deleted.length > 0) {
-    const [model, changes] = await Promise.all([site.model(), site.changes()]);
+  if (deleted.some((file) => isForm(file.path))) {
+    const changes = await site.changes();
 
     for (const file of deleted) {
-      const collection = collectionForPath(model, file.path);
+      const collection = isForm(file.path);
 
-      if (collection?.kind === "entries" && collection.kit === "forms") await refuseFormDeletion(site, model, changes, collection, file.path, { action: "schedule", at: release.scheduledAt });
+      if (collection) await refuseFormDeletion(site, model, changes, collection, file.path, { action: "schedule", at: release.scheduledAt });
+    }
+  }
+  // A post's release that takes a form away from its post can't go after the form's deletion. At the same time it goes first.
+  const before = release.entry === undefined ? [] : all.filter((other) => other.id !== release.id && other.state === "scheduled" && Date.parse(other.scheduledAt) < Date.parse(release.scheduledAt));
+
+  for (const deletion of before) {
+    for (const form of deletion.files.filter((file) => file.status === "deleted" && isForm(file.path))) {
+      for (const file of release.files) {
+        // What the release puts at the file's path: nothing for its deletion.
+        const text = file.status === "deleted" ? null : file.contentBase64 === undefined ? undefined : Buffer.from(file.contentBase64, "base64").toString("utf8");
+        const name = text === undefined ? null : await stopsLinking(site, model, file.path, text, form.path);
+
+        if (name !== null) throw usedUntilThen(name, deletion);
+      }
     }
   }
   await refuseOutOfOrder(site, release, all);

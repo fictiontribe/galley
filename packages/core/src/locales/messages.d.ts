@@ -1018,6 +1018,7 @@ export interface MessageValues {
   "htsa849x": {};
   "htt783v7": {};
   "htxsrdnz": {};
+  "hua616di": { name: MessageValue; time: MessageValue };
   "hv9jbrn0": {};
   "hvbhihl7": {};
   "hvs1mi2e": {};

@@ -610,6 +610,28 @@ async function linksToDeletion(site: SiteService, model: SiteModel, changes: Cha
 }
 
 /**
+ * The live title of the entry at `target` when the live entry at `path` links
+ * to it and `text`, what a release puts at `path`, doesn't: null for the
+ * release's deletion of it. Null when the live entry doesn't link to it, or
+ * the release keeps the link.
+ */
+export async function stopsLinking(site: SiteService, model: SiteModel, path: string, text: string | null, target: string): Promise<string | null> {
+  const collection = collectionForPath(model, path);
+  const into = collectionForPath(model, target);
+
+  if (collection?.kind !== "entries" || into?.kind !== "entries" || !refersInto(collection.fields, into.id)) return null;
+  const was = await dataAtHead(site, into, target);
+  const slugs = slugsOf(into, target, was);
+  const links = (data: { [key: string]: JsonValue }) => referencesIn(collection.fields, data).some((ref) => ref.collection === into.id && slugs.has(ref.slug.toLowerCase()));
+  const live = await dataAtHead(site, collection, path);
+  const draft = await draftFieldOf(site, collection);
+
+  if (was === null || live === null || (draft !== null && live[draft] === true) || !links(live)) return null;
+  if (text !== null && links(parseDocument(text, formatForPath(path) ?? collection.format).data)) return null;
+  return entryTitle(was, target, into.titleField);
+}
+
+/**
  * The post's file as it goes live: its draft field off. Refused with a
  * sentence when it links to an entry that isn't live, uses a media file
  * deleted here, or is marked with a field that keeps it off the site and

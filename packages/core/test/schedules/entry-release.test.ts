@@ -340,6 +340,19 @@ describe("a form's deletion and the page releases that stop using it", () => {
     expect((await schedules.list(site)).find((release) => release.id === deletion.id)?.scheduledAt).toBe(NOON);
   });
 
+  it("refuses moving a page's release after a deletion of the form it stops using, naming the deletion's time", async () => {
+    const { site, schedules, pricing, contact } = await scheduledAway();
+
+    await schedules.create(site, { paths: await proofPaths(site, [CONTACT], "schedule", NOON), scheduledAt: NOON });
+    // Until its release goes live, Contact uses the form the noon release deletes.
+    await expect(schedules.update(site, contact.id, { scheduledAt: "2026-12-02T13:00:00.000Z" })).rejects.toThrow(
+      /^This post uses “Tell us about your home” on the live site until this release goes live, and a release at (.+) deletes it\. Keep this release at \1 or earlier, or move the deletion later\.$/
+    );
+    expect((await schedules.list(site)).find((release) => release.id === contact.id)?.scheduledAt).toBe(NOON);
+    // Still before the deletion, it moves.
+    expect((await schedules.update(site, pricing.id, { scheduledAt: "2026-12-02T11:00:00.000Z" })).scheduledAt).toBe("2026-12-02T11:00:00.000Z");
+  });
+
   it("refuses moving a page's release to the time of a release that needs to go after it", async () => {
     const { site, schedules, switchAt } = await swapping();
     const page = await switchAt(PRICING, NOON);
