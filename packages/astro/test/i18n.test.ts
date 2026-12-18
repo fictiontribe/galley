@@ -105,4 +105,39 @@ describe("@galleycms/astro i18n resolution (<LanguageSelector /> & <LocaleHead /
     expect(resolved.alternates.find((a) => a.code === "es")?.path).toBe("/es/precios/");
     expect(resolved.xDefaultHref).toBe("https://acme.example/en/pricing/");
   });
+
+  it("resolves suffix-named manifest entries under folder strategy for flat collections", () => {
+    const mixedManifest: I18nManifest = {
+      version: 1,
+      links: {
+        "src/content/pages/tarifs.fr.md": {
+          key: "src/content/pages/pricing.md",
+          sourcePath: "src/content/pages/pricing.md",
+          locale: "fr",
+          sourceHash: "abc123",
+          sourceSlug: "pricing",
+          localizedSlug: "tarifs",
+          updatedAt: "2026-12-17T00:00:00.000Z",
+        },
+        "src/content/blog/lancement.fr.md": {
+          key: "src/content/blog/launch.md",
+          sourcePath: "src/content/blog/launch.md",
+          locale: "fr",
+          sourceHash: "def456",
+          sourceSlug: "launch",
+          localizedSlug: "lancement",
+          updatedAt: "2026-12-17T00:00:00.000Z",
+        },
+      },
+    };
+
+    const pageEn = resolvePageLocales({ pathname: "/pricing/", config: CONFIG, manifest: mixedManifest });
+
+    expect(pageEn.alternates.find((a) => a.code === "fr")).toMatchObject({ exists: true, path: "/fr/tarifs/" });
+
+    const blogFr = resolvePageLocales({ pathname: "/fr/blog/lancement/", config: CONFIG, manifest: mixedManifest });
+
+    expect(blogFr.current.code).toBe("fr");
+    expect(blogFr.alternates.find((a) => a.code === "en")).toMatchObject({ exists: true, path: "/blog/launch/" });
+  });
 });

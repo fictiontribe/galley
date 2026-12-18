@@ -144,6 +144,27 @@ export interface InstallStorageLine {
   inBackup: boolean;
 }
 
+/** Whether a newer release of the editor is available, from the configured release feed. */
+export type InstallUpdateInfo =
+  | {
+      enabled: false;
+      current: string;
+      pinned: boolean;
+    }
+  | {
+      enabled: true;
+      current: string;
+      latest: string | null;
+      available: boolean;
+      publishedAt: string | null;
+      releaseUrl: string | null;
+      schemaVersion: number | null;
+      schemaUpgrade: boolean;
+      checkedAt: string | null;
+      pinned: boolean;
+      error: string | null;
+    };
+
 /** The Install page. */
 export interface InstallInfo {
   /** The product version running. */
@@ -164,6 +185,8 @@ export interface InstallInfo {
   passwordChangedAt: string | null;
   lastBackupAt: string | null;
   fixed: InstallFixed[];
+  /** Release update status from the background checker, when attached by the server. */
+  update?: InstallUpdateInfo;
 }
 
 /** A backup that was uploaded and is waiting for its passphrase. */

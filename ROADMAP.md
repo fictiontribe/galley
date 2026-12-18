@@ -113,6 +113,11 @@ what is built; when something here ships, it moves to the
   the edits made since, and are no longer lost or stuck; Word, Excel and
   PowerPoint files in media; one author for every version on a hosted
   editor; Gemini in a hosted editor's set-up.
+- **0.5.5**: personalized sections (`_key` and `_variants`) in core and the
+  Astro site kit, with per-form CSS and stable numbering; per-post publish
+  and schedule API routes; pull-based release update checks on hosted
+  installs; managed AI provider allowlisting; translation pre-flight and
+  flat-glob fixes; sidebar drag-and-drop and context menu.
 - **On the website**: [a tour of the app](https://galley.fictiontribe.com/tour/)
   and [fourteen how-to guides](https://galley.fictiontribe.com/how-to/), with
   pictures.

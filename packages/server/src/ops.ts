@@ -31,8 +31,10 @@ import {
   stageRestore,
   type Install,
   type InstallInfo,
+  type InstallUpdateInfo,
   type ReadyStatus,
   type RestoreUpload,
+  type UpdateChecker,
 } from "@galley/core/install";
 import { runGit } from "@galley/core/workspace";
 import type { EventBus, Job } from "@galley/core/types";
@@ -60,6 +62,8 @@ export interface InstallOps {
   restoring(): boolean;
   /** The Install page, for this person (`passwordChangedAt` is theirs). */
   info(accountId?: string): Promise<InstallInfo>;
+  /** Triggers a manual check against the release feed (rate-limited by the checker). */
+  checkUpdates(): Promise<InstallUpdateInfo>;
   /** A sealed backup, streamed: the one answer that carries the install's secrets, and it carries them sealed. */
   backup(passphrase: string): Promise<{ body: ReadableStream<Uint8Array>; filename: string }>;
   upload(body: ReadableStream<Uint8Array> | null, declaredBytes: number | null): Promise<RestoreUpload>;
@@ -87,6 +91,7 @@ export interface InstallOpsOptions {
   log: ServerLog;
   restoreMaxBytes: number;
   phase: { get(): ServerPhase; set(phase: ServerPhase): void };
+  updateChecker?: UpdateChecker | null;
   /**
    * Resolves once the editor's own round in progress, if there is one, has
    * finished (keep-up.ts). A restore waits for it before it closes the site:
@@ -253,7 +258,13 @@ export function createInstallOps(options: InstallOpsOptions): InstallOps {
         passwordChangedAt: account?.passwordChangedAt ?? null,
         lastBackupAt: state.lastBackupAt,
         fixed: status.fixed,
+        ...(options.updateChecker ? { update: options.updateChecker.snapshot() } : {}),
       };
+    },
+
+    async checkUpdates() {
+      if (options.updateChecker) return options.updateChecker.checkNow();
+      return { enabled: false, current: options.version, pinned: false };
     },
 
     async backup(passphrase) {
@@ -353,6 +364,7 @@ export function createInstallOps(options: InstallOpsOptions): InstallOps {
     restoreMaxBytes: options.restoreMaxBytes,
     stopMeasuring: () => meter.close(),
     dispose() {
+      options.updateChecker?.dispose();
       void meter.close();
       jobs.dispose();
       grants.clear();

@@ -67,6 +67,11 @@ front matter is shown after the sections as prose (policies, legal pages).
 | `id` | short-slug | Anchor for links such as `/product/#inspections`. |
 | `tone` | `default`, `muted`, `inverse`, `accent` | Background. `inverse` is the dark band; `accent` is the brand colour — at most once per page. Two neighbours with the same tone merge into one band, so alternate. |
 
+A section may also carry `_key` and `_variants`, its other versions for
+audiences a host names. They are unrelated to a section's variants (its
+options, such as `align`). Leave both as they are, and never give two
+sections the same `_key`.
+
 ### Shared field names
 
 `eyebrow` (a few words above the heading), `heading`, `text` (plain text;
