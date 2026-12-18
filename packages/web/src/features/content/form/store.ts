@@ -60,6 +60,15 @@ interface Batch {
   keys: string[];
   /** Sent marked as the previewed page's: the store was tainted by a page message when it went (see `fromPage`). */
   viaPreview?: boolean;
+  /** A whole-file save's: what the form shows while it is on its way. None for Source view's text: the form still shows the old copy. */
+  view?: DataOp[];
+  /**
+   * The hash of the copy the form showed when this was planned, kept when a
+   * whole-file save the form couldn't show was on its way: the engine then
+   * refuses it, as it would any change made to an old copy, instead of
+   * applying it to a file it wasn't made for.
+   */
+  baseHash?: string;
 }
 
 export interface FormDeps {
@@ -113,14 +122,21 @@ export interface FormActions {
   flush: () => Promise<void>;
   /** A fresh copy of the entry arrived from outside the form; `origin` when it should be announced. */
   receive: (entry: Entry, origin?: ChangeOrigin | null) => void;
-  /** Replace the whole file (source view). Resolves with the engine's result. */
+  /**
+   * Replace the whole file (source view), after what is queued; what comes
+   * after waits for it. Resolves with the engine's result.
+   */
   saveRaw: (text: string) => Promise<EditResult>;
   /**
    * Put the file back exactly as `raw`, but only when nothing has changed
    * since the copy whose hash is `ifHash` (no other edit landed or is on its
    * way). Resolves true when it did; false leaves everything as it is.
+   * `view`, the ops that make the same change, is what the form shows until
+   * the reply, and what is sent in its place if the engine doesn't take the
+   * file: with it, the change is the queue's once begun, and it resolves true.
+   * `begin` runs as it begins, before the form shows `view`.
    */
-  restore: (raw: string, ifHash: string) => Promise<boolean>;
+  restore: (raw: string, ifHash: string, view?: DataOp[], begin?: () => void) => Promise<boolean>;
   /** Nothing typed, queued or on its way: the stored copy is the file. */
   idle: () => boolean;
   reapply: () => void;
@@ -208,7 +224,7 @@ export function createFormStore(entry: Entry, deps: FormDeps): FormStore {
   let deferred: { entry: Entry; origin: ChangeOrigin | null } | null = null;
   const savedTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
-  const pendingOps = (): EditOp[] => [...(inflight?.ops ?? []), ...queue.flatMap((batch) => batch.ops)];
+  const pendingOps = (): EditOp[] => [...(inflight?.view ?? inflight?.ops ?? []), ...queue.flatMap((batch) => batch.ops)];
 
   function recompute(): void {
     const state = store.getState();
@@ -255,7 +271,9 @@ export function createFormStore(entry: Entry, deps: FormDeps): FormStore {
 
   function enqueue(ops: EditOp[], keys: string[]): void {
     if (ops.length === 0) return;
-    queue.push({ ops, keys });
+    // Planned while a whole-file save the form couldn't show was on its way (see Batch.baseHash).
+    const oldCopy = inflight?.view?.length === 0;
+    queue.push({ ops, keys, ...(oldCopy ? { baseHash: store.getState().hash } : {}) });
     setSaveState(keys, "saving");
     const refusals = { ...store.getState().refusals };
     for (const key of keys) delete refusals[key];
@@ -304,12 +322,18 @@ export function createFormStore(entry: Entry, deps: FormDeps): FormStore {
       return;
     }
     const marked = tainted || queue.some((item) => item.viaPreview);
-    const batch: Batch = { ops: queue.flatMap((item) => item.ops), keys: [...new Set(queue.flatMap((item) => item.keys))], ...(marked ? { viaPreview: true } : {}) };
+    const baseHash = queue.find((item) => item.baseHash !== undefined)?.baseHash;
+    const batch: Batch = {
+      ops: queue.flatMap((item) => item.ops),
+      keys: [...new Set(queue.flatMap((item) => item.keys))],
+      ...(marked ? { viaPreview: true } : {}),
+      ...(baseHash !== undefined ? { baseHash } : {}),
+    };
     queue = [];
     inflight = batch;
     store.setState({ busy: true });
     try {
-      const result = await transportSend(batch.ops, store.getState().hash, batch.viaPreview);
+      const result = await transportSend(batch.ops, batch.baseHash ?? store.getState().hash, batch.viaPreview);
       inflight = null;
       received(result, batch);
     } catch (error) {
@@ -411,6 +435,56 @@ export function createFormStore(entry: Entry, deps: FormDeps): FormStore {
     recompute();
     // Told once the newer copy is in place (at once, or after a save's reply).
     emitEvent({ type: "received", entry: fresh });
+  }
+
+  /**
+   * Send the whole file, alone, in the slot a batch takes: what comes after waits for its reply and goes with its hash,
+   * and a copy that arrives meanwhile waits too. Until the reply the form shows `view`, the ops that make the same
+   * change when the caller has them (an Undo's inverse ops). If the engine doesn't take the file or the save fails,
+   * those ops go first in the queue in its place, since what was done meanwhile was done to the form they showed.
+   * Without them, a failure is the caller's.
+   */
+  async function sendWhole(text: string, view: DataOp[], marked: boolean): Promise<{ result: EditResult } | { error: unknown }> {
+    const batch: Batch = { ops: [{ op: "raw", value: text }], keys: [], view, ...(marked ? { viaPreview: true } : {}) };
+    const instead = () => {
+      if (view.length === 0) return;
+      const keys = [...new Set(view.map(keyOfOp))];
+      queue.unshift({ ops: view, keys, ...(marked ? { viaPreview: true } : {}) });
+      setSaveState(keys, "saving");
+    };
+    inflight = batch;
+    recompute();
+    let result: EditResult;
+    try {
+      result = await transportSend(batch.ops, store.getState().hash, marked || undefined);
+    } catch (error) {
+      inflight = null;
+      instead();
+      // A conflict meets the inverse ops again and is handled as any batch's is. Any other failure waits for Retry.
+      if (view.length > 0 && !isConflict(error)) store.setState({ saveError: error });
+      recompute();
+      void pump();
+      return { error };
+    }
+    // The engine answered: what it took stays taken, whatever goes wrong below.
+    inflight = null;
+    try {
+      if (result.applied > 0 || result.refused.length === 0) {
+        lastModified = result.entry.modifiedAt;
+        store.setState({
+          hash: result.entry.hash,
+          stored: share(store.getState().stored, result.entry.data),
+          storedBody: result.entry.body,
+          raw: result.entry.raw,
+          issues: result.entry.issues,
+        });
+        deps.onEntry(result.entry);
+      } else instead();
+    } finally {
+      recompute();
+      void pump();
+    }
+    return { result };
   }
 
   const actions: FormActions = {
@@ -549,29 +623,26 @@ export function createFormStore(entry: Entry, deps: FormDeps): FormStore {
       // started) goes marked. The flush below sends any pending page change marked on its own; a person's source-view
       // text is theirs.
       const marked = pageDepth > 0;
-      await actions.flush();
-      const result = await transportSend([{ op: "raw", value: text }], store.getState().hash, marked || undefined);
-      if (result.applied > 0 || result.refused.length === 0) {
-        lastModified = result.entry.modifiedAt;
-        store.setState({
-          hash: result.entry.hash,
-          stored: share(store.getState().stored, result.entry.data),
-          storedBody: result.entry.body,
-          raw: result.entry.raw,
-          issues: result.entry.issues,
-        });
-        deps.onEntry(result.entry);
-        recompute();
-      }
-      return result;
+      // Wait until nothing is queued or on its way, then take the slot in the same turn as that check: nothing goes beside it.
+      do {
+        await actions.flush();
+      } while ((inflight || queue.length > 0) && !store.getState().saveError);
+      const sent = await sendWhole(text, [], marked);
+      if ("error" in sent) throw sent.error;
+      return sent.result;
     },
     idle() {
       return !inflight && queue.length === 0 && drafts.size === 0 && !bodyDraft;
     },
-    async restore(raw, ifHash) {
+    async restore(raw, ifHash, view = [], begin) {
       if (!actions.idle() || store.getState().hash !== ifHash) return false;
-      const result = await actions.saveRaw(raw);
-      return result.applied > 0 && result.refused.length === 0;
+      begin?.();
+      // Marked as it is asked, as saveRaw's is.
+      const sent = await sendWhole(raw, view, pageDepth > 0);
+      // With the ops that make the same change, the change is the queue's now, whatever the engine said.
+      if (view.length > 0) return true;
+      if ("error" in sent) throw sent.error;
+      return sent.result.applied > 0 && sent.result.refused.length === 0;
     },
     reapply() {
       const conflict = store.getState().conflict;
