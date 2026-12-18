@@ -217,7 +217,7 @@ Addresses outside `/api` have their own rules: `/mcp` (the [MCP endpoint](/docs/
 
 | Route | Does | Takes | Returns | Who |
 | --- | --- | --- | --- | --- |
-| `GET /api/sites/:siteId/entries/version` | The version of one post waiting in Proof: its own file and the new media its text uses, and their id. | `?entry` | `{ entry, version, title, files, together, blocked? }` | Any signed-in person |
+| `GET /api/sites/:siteId/entries/version` | The version of one post waiting in Proof: its own file and the new media its text uses, and their id. | `?entry` | `{ entry, version, title, files, together, blocked?, refused? }` | Any signed-in person |
 | `POST /api/sites/:siteId/entries/publish` | Put one post live now, as `expect` names its version, and nothing else that waits. | `{ entry, expect, together?, message? }` | `SiteVersionResult` | Editors and owners |
 | `POST /api/sites/:siteId/entries/schedule` | Schedule one post, as `expect` names its version, with the posts it links to that aren't live when listed in `together`. | `CreateEntryScheduleInput` | `ScheduledReleaseResponse` | Editors and owners |
 
