@@ -40,7 +40,7 @@ describe("the time zone of a post's schedule", () => {
 
     site.write(POST, Buffer.from(`${site.read(POST)!.toString("utf8")}\nOne more line.\n`));
     page = await renderApp(server, `/sites/${site.id}/edit?path=${encodeURIComponent(POST)}`);
-    await until(() => expect(byText(document, ".app-toolbar button", "Schedule…")).not.toBeNull());
+    await until(() => expect(byText<HTMLButtonElement>(document, ".app-toolbar button", "Schedule…")?.disabled).toBe(false));
     await click(byText(document, ".app-toolbar button", "Schedule…"));
     await until(() => expect(select("Time zone")).not.toBeNull());
 
