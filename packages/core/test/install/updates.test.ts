@@ -11,6 +11,7 @@ import {
   isCustomImagePinned,
   isNewerVersion,
   isUpdateCheckDisabled,
+  updateCheckMode,
   parseReleaseFeed,
   parseSemver,
   releaseImageRef,
@@ -689,7 +690,7 @@ describe("createUpdateChecker", () => {
 
     const checker = trackChecker(
       createUpdateChecker({
-        env: { GALLEY_UPDATE_FEED_URL: "https://galley.fictiontribe.com/releases.json" },
+        env: { GALLEY_UPDATE_CHECK: "1", GALLEY_UPDATE_FEED_URL: "https://galley.fictiontribe.com/releases.json" },
         currentVersion: "0.5.4",
         fetch: async () => {
           calls += 1;
@@ -715,7 +716,7 @@ describe("createUpdateChecker", () => {
 
     const checker = trackChecker(
       createUpdateChecker({
-        env: { GALLEY_UPDATE_FEED_URL: "https://galley.fictiontribe.com/releases.json" },
+        env: { GALLEY_UPDATE_CHECK: "1", GALLEY_UPDATE_FEED_URL: "https://galley.fictiontribe.com/releases.json" },
         currentVersion: "0.5.4",
         fetch: async () => {
           calls += 1;
@@ -731,6 +732,43 @@ describe("createUpdateChecker", () => {
 
     await new Promise((resolve) => setTimeout(resolve, 60));
     expect(calls).toBe(1);
+  });
+
+  it("reads GALLEY_UPDATE_CHECK as off, manual (the default) or automatic", () => {
+    expect(updateCheckMode({})).toBe("manual");
+    expect(updateCheckMode({ GALLEY_UPDATE_CHECK: "" })).toBe("manual");
+    expect(updateCheckMode({ GALLEY_UPDATE_CHECK: "maybe" })).toBe("manual");
+    for (const value of ["1", "true", "YES", " on "]) expect(updateCheckMode({ GALLEY_UPDATE_CHECK: value }), value).toBe("automatic");
+    for (const value of ["0", "false", "No", "off"]) expect(updateCheckMode({ GALLEY_UPDATE_CHECK: value }), value).toBe("off");
+  });
+
+  it("by default never reads the feed on its own: only when an owner checks, and that starts no polling", async () => {
+    const urls: string[] = [];
+
+    const checker = trackChecker(
+      createUpdateChecker({
+        env: {},
+        currentVersion: "0.5.4",
+        fetch: async (input) => {
+          urls.push(String(input));
+          return new Response(JSON.stringify({ latest: "0.5.5" }), { status: 200 });
+        },
+        initialDelayMs: 5,
+        intervalMs: 10,
+        random: () => 0.5,
+      })
+    );
+
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(urls).toEqual([]);
+    expect(checker.snapshot()).toMatchObject({ enabled: true, latest: null, checkedAt: null });
+
+    const checked = await checker.checkNow();
+
+    expect(checked).toMatchObject({ enabled: true, latest: "0.5.5", available: true });
+    expect(urls).toEqual(["https://galleycms.com/releases.json"]);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(urls).toHaveLength(1);
   });
 
   it("protects POST /api/install/updates/check at manage access level", () => {
