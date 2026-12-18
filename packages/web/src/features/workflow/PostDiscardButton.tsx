@@ -20,7 +20,7 @@ export function discardOf(pending: PendingResponse, post: PostPendingView): { pa
   return { paths: [post.entry, ...only], kept: media.length - only.length };
 }
 
-/** The top bar's Discard changes… on a post's own screen: that post's work, after a confirmation. A scheduled post is unscheduled first. */
+/** The top bar's Discard changes… on a post's own screen: that post's work, after a confirmation. It is off for a scheduled post, which is unscheduled first. */
 export function PostDiscardButton({ siteId, path }: { siteId: string; path: string }) {
   const intl = useIntl();
   const navigate = useNavigate();
