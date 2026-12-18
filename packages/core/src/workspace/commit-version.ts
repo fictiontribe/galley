@@ -131,6 +131,8 @@ export interface PreparedVersion {
   release?: string;
   /** The entry the version is of, as its trailer names it. */
   entry?: string;
+  /** The entries that go with it, a group of posts, as their trailers name them. */
+  together?: string[];
 }
 
 /** A version file placed in the repository: `top` is its path from the top level; `bytes` null for a deletion. */
@@ -468,6 +470,7 @@ export async function prepareVersion(host: RepoHost, config: PublishConfig, inpu
       files: paths,
       ...(input.release !== undefined ? { release: input.release } : {}),
       ...(entry ? { entry } : {}),
+      ...(together.length > 0 ? { together: together as string[] } : {}),
     };
   } catch (error) {
     const problem = buildProblem(error);
@@ -588,10 +591,10 @@ export async function landVersion(host: RepoHost, config: PublishConfig, version
  * stay as they are. Each working file still exactly as sent goes back to
  * the published one, with no hooks, as Send for review takes a sent change
  * out of this copy: its bytes are in the pull request, and left here they
- * would be sent again. A file changed since stays. A version of one entry
- * puts back only the entry's own file, and leaves the media it sent in this
- * copy, where another post may use it. Says why it couldn't; never throws
- * once sent.
+ * would be sent again. A file changed since stays. A version of one entry,
+ * or of a group of posts, puts back only each post's own file, and leaves
+ * the media it sent in this copy, where another post may use it. Says why
+ * it couldn't; never throws once sent.
  */
 export async function proposeVersion(host: RepoHost, config: PublishConfig, version: PreparedVersion): Promise<CommitVersionResult> {
   const { repo } = host;
@@ -607,8 +610,9 @@ export async function proposeVersion(host: RepoHost, config: PublishConfig, vers
   const sent = (await sentForReviewAlready(repo, remote, base, version)) ?? (await sendForReview(repo, remote, base, commit));
 
   if (!sent.ok) return sent;
-  // A version of one entry puts back only the entry's own file: a new image it uses may be another post's too.
-  const unsent = await sentBack(host, info, sent.commit, version.entry === undefined ? files : files.filter((path) => path === version.entry));
+  // A version of one entry, or of a group, puts back only each post's own file: a new image it uses may be another post's too.
+  const own = new Set([version.entry, ...(version.together ?? [])]);
+  const unsent = await sentBack(host, info, sent.commit, version.entry === undefined ? files : files.filter((path) => own.has(path)));
 
   await host.changed(files, "publish");
   return { ok: true, commit: sent.commit, branch: sent.branch, files, unchanged: false, index: "set", pushed: true, sentForReview: true, ...(sent.pullRequestUrl ? { pullRequestUrl: sent.pullRequestUrl } : {}), ...(unsent ? { detail: unsent } : {}) };
