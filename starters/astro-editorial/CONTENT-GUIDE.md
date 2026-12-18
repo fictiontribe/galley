@@ -88,6 +88,11 @@ Five to twelve sections. `accent` tone at most once per page; one dark band
 | `id` | short-slug | Anchor for links such as `/atelier/#people`. |
 | `tone` | `default`, `muted`, `inverse`, `accent` | The ground. `inverse` is dark in light looks (light in Night); `accent` is the brand colour. |
 
+A section may also carry `_key` and `_variants`, its other versions for
+audiences a host names. They are unrelated to a section's variants (its
+options, such as `align`). Leave both as they are, and never give two
+sections the same `_key`.
+
 ### Shared field names
 
 `eyebrow` (a few words above the heading, set in small capitals), `heading`,

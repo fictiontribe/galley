@@ -12,6 +12,10 @@ entry says how.
 - The start-up log names any id in `GALLEY_AI_MANAGED_PROVIDERS` that no
   enabled plugin offers, and says so when the variable is set while managed
   AI mode (`GALLEY_AI_MANAGED`) is off.
+- The astro-editorial and astro-storefront starters render the other versions
+  of a section too, so all five starters come with `personalized()`,
+  `<Variants>` and `data-galley-section`. The sections of a lookbook (both
+  starters) and of a product story (astro-storefront) take versions as well.
 
 ### Fixed
 
@@ -25,6 +29,19 @@ entry says how.
   the person's language.
 - Google image requests refuse a redirect instead of following it with the
   key.
+- The starters keep a single gap between two sections of the same tone when
+  up to three templates or scripts sit between them, in any order: the first
+  section's other versions, the forms script, or a component's own script.
+- The build leaves a version out of `_galley/variants.json` when its
+  component rendered nothing for it, such as a featured product that names a
+  product the shop doesn't have, and says so in a build note that names the
+  page, the section's key and the audience. A host then shows that audience
+  the section. A hidden version stays in the file.
+- The Shopify plugin warns about a missing product in a version too. Before a
+  publish it checks the products and collections a section's other versions
+  name, as it does the section's own, and a version that leaves the product
+  to the section gets no warning of its own. Like the section's warning, it
+  lets the publish go on.
 
 ## 0.5.5 — 2026-12-18
 

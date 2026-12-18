@@ -450,4 +450,38 @@ describe("the publish check", () => {
     // …and the plugin's log keeps them too.
     expect(lines.filter((line) => /doesn't have any more/.test(line))).toHaveLength(2);
   });
+
+  it("warns about a product a section's version names, as about the section's own, and not about one a version leaves to the section", async () => {
+    const versioned = {
+      title: "Home",
+      fields: sectionFields,
+      data: {
+        sections: [
+          {
+            type: "featured-product",
+            _key: "home-feature",
+            product: "field-coat",
+            _variants: [
+              { audience: "returning", fields: { product: "discontinued-smock" }, writtenAgainst: "0000000000000001" },
+              { audience: "partners", fields: { heading: "For partners" }, writtenAgainst: "0000000000000002" },
+              { audience: "subscribers", hidden: true, writtenAgainst: "0000000000000003" },
+            ],
+          },
+        ],
+      },
+    };
+    const fake = store();
+    const { registry } = await registryWith(fake, { storeDomain: ORIGIN });
+    const site = { ...fakeSite({}, { "src/content/pages/index.md": versioned }), root: "/sites/one" } as unknown as SiteService;
+    const check = await registry.checkPublish(site, { files: [{ path: "src/content/pages/index.md", status: "modified", kind: "content", binary: false, additions: 1, deletions: 1 }], totals: { files: 1, additions: 1, deletions: 1 } } as never);
+
+    expect(check.refusal).toBeNull();
+    expect(check.warnings.map((warning) => warning.message)).toEqual([
+      expect.stringMatching(/^“Home” shows the product “discontinued-smock” \(Sections 1 \(Featured product\), version for “returning” › Product\), which test-label\.myshopify\.com doesn't have any more/),
+    ]);
+    expect(referencedHandles(sectionFields as never, versioned.data as never)).toEqual([
+      { kind: "product", handle: "field-coat", field: "Sections 1 (Featured product) › Product" },
+      { kind: "product", handle: "discontinued-smock", field: "Sections 1 (Featured product), version for “returning” › Product" },
+    ]);
+  });
 });

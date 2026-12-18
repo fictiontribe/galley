@@ -2,9 +2,15 @@
 // Renders a list of `sections` in order, choosing a component by `type`.
 // To add a section type, import its component and add it to `components`.
 //
-// Each section is handed `block` — { key: "sections.<index>", type } — which
-// its component passes to Section.astro, where it becomes the root element's
-// data-galley-block and data-galley-block-type attributes.
+// Each section is handed `block`: { key: "sections.<index>", type, section },
+// which its component passes to Section.astro, where it becomes the root
+// element's data-galley-block, data-galley-block-type and data-galley-section
+// attributes. `section` is the section's `_key`, when it has one.
+//
+// Each section renders through <Variants>: the section itself, then its other
+// versions in an inert <template> that a browser never shows. A host that
+// knows who is visiting can show one of them in its place. A section without
+// versions renders as its component alone would.
 import CampaignHero from "./sections/CampaignHero.astro";
 import SplitEditorial from "./sections/SplitEditorial.astro";
 import LookbookGrid from "./sections/LookbookGrid.astro";
@@ -26,6 +32,7 @@ import Chapters from "./sections/Chapters.astro";
 import FormSection from "./sections/FormSection.astro";
 import Credits from "./sections/Credits.astro";
 import Unknown from "./sections/Unknown.astro";
+import { Variants } from "../galley/components/variants.js";
 import { plain } from "../lib/site";
 
 const components: Record<string, (props: any) => any> = {
@@ -51,8 +58,17 @@ const components: Record<string, (props: any) => any> = {
   credits: Credits,
 };
 
+/**
+ * The section types whose component draws a form even when the section names
+ * none (each has a form it shows by default). <Variants> keeps the forms
+ * script outside a section's versions when the section's data names a form,
+ * or when this says the component draws one. A new section type that draws a
+ * form goes here too.
+ */
+const FORM_TYPES: ReadonlySet<string> = new Set(["newsletter", "contact", "form"]);
+
 interface Props {
-  sections: Array<{ type: string; [key: string]: unknown }>;
+  sections: Array<{ type: string; _key?: string; [key: string]: unknown }>;
   /** The page title, used as a hidden <h1> when the first section has no heading. */
   title: string;
   /** Set false when the route has already rendered the page's <h1>. */
@@ -71,9 +87,9 @@ const level = (index: number) => (ownsHeading && index === 0 && firstHasHeading 
 {
   sections.map((section, index) => {
     const Component = components[section.type];
-    const block = { key: `${field}.${index}`, type: section.type };
+    const block = { key: `${field}.${index}`, type: section.type, section: section._key };
     return Component ? (
-      <Component {...section} index={index} level={level(index)} block={block} />
+      <Variants section={section} component={Component} forms={FORM_TYPES.has(section.type)} index={index} level={level(index)} block={block} />
     ) : (
       <Unknown type={section.type} block={block} />
     );

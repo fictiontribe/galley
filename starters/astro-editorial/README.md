@@ -155,6 +155,11 @@ sections:
 ---
 ```
 
+A section can also carry `_key` and `_variants`: other versions of it for
+audiences a host names, held in an inert `<template>` after the section,
+where a browser never shows them. They are unrelated to a section's variants
+(its options, such as `align`). Lookbooks take them in their sections too.
+
 Write links and images from the site root (`/contact/`, `/images/…`). In front
 matter and in `src/data/`, they are adjusted for you when the site is served
 under a sub-path. Markdown in the *body* of a story or page is rendered as
