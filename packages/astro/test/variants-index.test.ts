@@ -59,6 +59,23 @@ describe("pageVariants", () => {
     });
   });
 
+  it("leaves out a version that holds no element, with a note naming page, key and audience, and keeps a hidden one", () => {
+    const empty = (audience: string, inside = "") => `<template data-galley-variant="${audience}">${inside}</template>`;
+    const html = page(
+      section("pick") +
+        `<template data-galley-variants-of="pick">${empty("returning")}${empty("lapsed", " <!-- nothing --> ")}${empty("partners", section("pick"))}<template data-galley-variant="subscribers" data-galley-variant-hidden></template></template>` +
+        section("gone") +
+        `<template data-galley-variants-of="gone">${empty("returning")}</template>`,
+    );
+    const note = (audience: string, key: string) =>
+      `/shop/: the “${audience}” version of section “${key}” was left out of _galley/variants.json. The section's component rendered nothing for it, so a host shows that audience the section as it is. Check that the version's fields name things the site has.`;
+
+    expect(pageVariants(html, "/shop/")).toEqual({
+      sections: [{ section: "pick", audiences: ["partners", "subscribers"] }],
+      notes: [note("returning", "pick"), note("lapsed", "pick"), note("returning", "gone")],
+    });
+  });
+
   it("leaves out a key two sections share, or two sets of versions share, with one note", () => {
     const twoSections = page(section("hero") + versions("hero", "a") + section("hero") + versions("hero", "b"));
     const twoSets = page(section("cta") + versions("cta", "a") + versions("cta", "b"));

@@ -178,6 +178,11 @@ lets the assistant change product copy in the store. **Those product-copy
 changes go live in the store at once; they don't wait in Proof.** Everything
 else (pages, stories, the look) waits in Proof until you publish.
 
+A section of a page, a lookbook or a product story can also carry `_key` and
+`_variants`: other versions of it for audiences a host names, held in an
+inert `<template>` after the section, where a browser never shows them. They
+are unrelated to a section's variants (its options, such as `align`).
+
 ## Looks, thumbnails, sizes
 
 - Switch the look: `cp src/styles/themes/night.css src/styles/tokens.css`.

@@ -1,0 +1,15 @@
+{
+  "title": "Empty version",
+  "sections": [
+    {
+      "type": "pick",
+      "_key": "pick",
+      "item": "coat",
+      "_variants": [
+        { "audience": "returning", "fields": { "item": "gone" }, "writtenAgainst": "0000000000000001" },
+        { "audience": "partners", "fields": { "item": "smock" }, "writtenAgainst": "0000000000000002" },
+        { "audience": "subscribers", "hidden": true, "writtenAgainst": "0000000000000003" }
+      ]
+    }
+  ]
+}

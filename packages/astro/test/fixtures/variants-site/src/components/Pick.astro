@@ -1,0 +1,16 @@
+---
+// Draws nothing for an item the site doesn't have, as the storefront's
+// featured product does for a product the shop doesn't have.
+import Section from "./Section.astro";
+
+const ITEMS = ["coat", "smock"];
+const { item, block } = Astro.props;
+---
+
+{
+  ITEMS.includes(item) && (
+    <Section type="pick" block={block}>
+      <h2>{item}</h2>
+    </Section>
+  )
+}

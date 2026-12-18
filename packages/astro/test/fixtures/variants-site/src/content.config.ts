@@ -15,6 +15,8 @@ const hero = z.object({
   tone: z.enum(["default", "muted"]).default("default"),
 });
 const box = z.object({ type: z.literal("box"), heading: z.string() });
+// Its component draws nothing for an item the site doesn't have.
+const pick = z.object({ type: z.literal("pick"), item: z.string() });
 const form = z.object({
   type: z.literal("form"),
   heading: z.string(),
@@ -31,7 +33,7 @@ const signup = z.object({ type: z.literal("signup"), heading: z.string() });
 const slotform = z.object({ type: z.literal("slotform"), heading: z.string(), wait: z.number().default(0) });
 const inner = z.discriminatedUnion("type", [hero, box, form]);
 const group = z.object({ type: z.literal("group"), heading: z.string(), sections: z.array(personalized(inner)).default([]) });
-const section = z.discriminatedUnion("type", [hero, box, form, newsletter, signup, slotform, group]);
+const section = z.discriminatedUnion("type", [hero, box, form, newsletter, signup, slotform, group, pick]);
 
 export const collections = {
   forms: defineCollection({ loader: glob({ pattern: "*.json", base: "./src/content/forms" }), schema: formSchema }),

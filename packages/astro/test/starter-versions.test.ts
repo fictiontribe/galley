@@ -5,7 +5,10 @@
 // every section root the loop renders carries the section's key, or an empty
 // one; a form section whose form field is left empty keeps a forms script
 // outside what a host swaps; and the build lists the page's keyed sections in
-// _galley/variants.json. The build takes in the section gallery that
+// _galley/variants.json. Where a starter renders the sections of another
+// collection's entry on a page of their own (a lookbook, a product story),
+// one entry of each gets a keyed section with a version, which its page shows
+// the same way and the index lists. The build takes in the section gallery that
 // `npm run thumbnails` photographs, which parses the page schema itself. Each
 // loop also names every section type whose component draws a form, so
 // <Variants> hears of a form the data doesn't name.
@@ -33,30 +36,79 @@ interface Starter {
   name: string;
   /** The section type that opens a page. */
   opening: string;
+  /** What else the opening section needs beside its heading. */
+  openingFields?: Record<string, unknown>;
   /** A section type whose component draws a form, here left to show its default form. */
   form: string;
+  /** Entries of other collections whose sections render on a page of their own. */
+  entries?: Entry[];
 }
+
+/** An entry added to the copy, its sections one keyed `statement` with a version. */
+interface Entry {
+  /** What it is, for the test's name. */
+  what: string;
+  file: string;
+  /** Its front matter beside `sections`. */
+  data: Record<string, unknown>;
+  /** The page that renders its sections. */
+  url: string;
+  key: string;
+}
+
+/** Everything a lookbook needs, with a date older than the starter's own, so the newest stays the newest. */
+const lookbook = (cover: string) => ({
+  title: "Versions",
+  season: "Spring 2000",
+  summary: "A lookbook whose section has another version.",
+  date: "2000-01-01",
+  cover,
+  coverAlt: "A cover.",
+  looks: [],
+});
+const HARBOUR = { image: "/images/campaign/aw26-harbour-wall.webp", imageAlt: "A long coat against a harbour wall." };
 
 const CASES: Starter[] = [
   { name: "astro-starter", opening: "hero", form: "contact" },
   { name: "astro-saas", opening: "hero", form: "newsletter" },
   { name: "astro-blog", opening: "intro", form: "newsletter" },
+  {
+    name: "astro-editorial",
+    opening: "campaign-hero",
+    openingFields: HARBOUR,
+    form: "newsletter",
+    entries: [{ what: "a lookbook", file: "src/content/lookbooks/versions.md", data: lookbook("/images/lookbooks/aw26/cover.webp"), url: "/collections/versions/", key: "lookbook-note" }],
+  },
+  {
+    name: "astro-storefront",
+    opening: "campaign-hero",
+    openingFields: HARBOUR,
+    form: "contact",
+    entries: [
+      { what: "a lookbook", file: "src/content/lookbooks/versions.md", data: lookbook("/images/lookbooks/aw26/cover.webp"), url: "/lookbook/versions/", key: "lookbook-note" },
+      // A product the shop has, without a story of its own.
+      { what: "a product story", file: "src/content/products/overcoat.md", data: { product: "overcoat" }, url: "/products/overcoat/", key: "story-note" },
+    ],
+  },
 ];
 
 const returning = (heading: string) => [{ audience: "returning", fields: { heading }, writtenAgainst: "0000000000000000" }];
 
 /** The page: a keyed section with a version, a section without a key, and a keyed form section whose form field is empty. */
-const versionsPage = ({ opening, form }: Starter) => ({
+const versionsPage = ({ opening, openingFields, form }: Starter) => ({
   title: "Versions",
   description: "A page whose sections have other versions for audiences.",
   sections: [
-    { type: opening, _key: "welcome", heading: "Welcome", _variants: returning("Welcome back") },
+    { type: opening, _key: "welcome", heading: "Welcome", ...openingFields, _variants: returning("Welcome back") },
     { type: "cta", heading: "Talk to us", cta: { label: "Contact", href: "/contact/" } },
     { type: form, _key: "signup", heading: "Stay in touch", _variants: returning("Still with us?") },
   ],
 });
 
-/** The starter, copied into `root` with the page added, and built. */
+/** An entry whose one section has a key and a version. */
+const entryWith = ({ data, key }: Entry) => ({ ...data, sections: [{ type: "statement", _key: key, heading: "An aside", _variants: returning("Another aside") }] });
+
+/** The starter, copied into `root` with the page and its entries added, and built. */
 function build(starter: Starter, root: string): void {
   const source = join(STARTERS, starter.name);
 
@@ -65,6 +117,7 @@ function build(starter: Starter, root: string): void {
   writeFileSync(join(root, "astro.versions.config.mjs"), CONFIG);
   // Front matter is YAML, and JSON is YAML.
   writeFileSync(join(root, "src/content/pages/versions.md"), `---\n${JSON.stringify(versionsPage(starter))}\n---\n`);
+  for (const entry of starter.entries ?? []) writeFileSync(join(root, entry.file), `---\n${JSON.stringify(entryWith(entry))}\n---\n`);
   const env = { ...cleanEnv, SECTION_GALLERY: "1" };
   const run = spawnSync(join(root, "node_modules/.bin/astro"), ["build", "--config", "astro.versions.config.mjs"], { cwd: root, env, encoding: "utf8", timeout: 240_000 });
 
@@ -77,6 +130,17 @@ const next = (el: Element) => {
   const siblings = elements(el.parent!);
 
   return siblings[siblings.indexOf(el) + 1];
+};
+/**
+ * The first element after `el` that isn't a script or a style. A component's
+ * own script follows the first place it renders (the editorial starters'
+ * statement has one), which can be between a section and its template: a
+ * host leaves it where it is.
+ */
+const versionsAfter = (el: Element) => {
+  const siblings = elements(el.parent!);
+
+  return siblings.slice(siblings.indexOf(el) + 1).find((sibling) => sibling.name !== "script" && sibling.name !== "style");
 };
 const headingOf = (el: Element) => textOf(find(el, (child) => /^h[1-6]$/.test(child.name))!);
 /** The attributes a section's root and each version's root share. */
@@ -146,6 +210,25 @@ describe.each(CASES)("$name: a section's other versions in a real build", (start
     expect(headingOf(copy!)).toBe("Welcome back");
   });
 
+  for (const entry of starter.entries ?? []) {
+    it(`shows a version of a section in ${entry.what}, on its page`, () => {
+      const html = parseHtml(readFileSync(join(dist(), entry.url, "index.html"), "utf8"));
+      const section = find(html, (el) => el.attrs["data-galley-section"] === entry.key);
+
+      expect(section, `the root with data-galley-section=${entry.key} on ${entry.url}`).not.toBeNull();
+      expect(headingOf(section!)).toBe("An aside");
+      const set = versionsAfter(section!);
+
+      expect(set && { name: set.name, of: set.attrs["data-galley-variants-of"] }).toEqual({ name: "template", of: entry.key });
+      const [version] = elements(set!);
+      const [copy] = elements(version!);
+
+      expect(version?.attrs["data-galley-variant"]).toBe("returning");
+      expect(marks(copy!)).toEqual(marks(section!));
+      expect(headingOf(copy!)).toBe("Another aside");
+    });
+  }
+
   it("marks every section root the loop renders with the section's key, and with an empty one when it has none", () => {
     const roots = findAll(page, (el) => "data-galley-block" in el.attrs);
 
@@ -176,7 +259,7 @@ describe.each(CASES)("$name: a section's other versions in a real build", (start
     expect(roots.filter((el) => el.attrs["data-galley-section"] !== "").map((el) => el.attrs["data-galley-block"])).toEqual([]);
   });
 
-  it("lists the page's keyed sections in _galley/variants.json", () => {
+  it("lists the keyed sections of each page in _galley/variants.json", () => {
     const index = JSON.parse(readFileSync(join(dist(), "_galley/variants.json"), "utf8"));
 
     expect(index.pages).toEqual({
@@ -184,6 +267,7 @@ describe.each(CASES)("$name: a section's other versions in a real build", (start
         { section: "welcome", audiences: ["returning"] },
         { section: "signup", audiences: ["returning"] },
       ],
+      ...Object.fromEntries((starter.entries ?? []).map(({ url, key }) => [url, [{ section: key, audiences: ["returning"] }]])),
     });
   });
 });
