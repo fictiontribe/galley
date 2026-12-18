@@ -149,7 +149,8 @@ async function linksOfRelease(site: SiteService, release: Timed): Promise<Array<
  */
 async function refuseOutOfOrder(site: SiteService, release: Timed, all: readonly ScheduledRelease[]): Promise<void> {
   const same = all.filter((other) => other.id !== release.id && other.state === "scheduled" && Date.parse(other.scheduledAt) === Date.parse(release.scheduledAt));
-  const putsLive = (other: Timed) => new Set(deletesAFile(other) ? other.files.filter((file) => file.status !== "deleted").map((file) => file.path) : []);
+  // Only a file that isn't live yet can be missing when the post goes first.
+  const putsLive = (other: Timed) => new Set(deletesAFile(other) ? other.files.filter((file) => file.status === "added").map((file) => file.path) : []);
   const mine = putsLive(release);
 
   for (const post of mine.size > 0 ? same : []) {

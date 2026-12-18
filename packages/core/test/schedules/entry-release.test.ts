@@ -318,6 +318,19 @@ describe("a form's deletion and the page releases that stop using it", () => {
     expect((await switchAt(PRICING, NOON)).entry).toMatchObject({ path: PRICING });
   });
 
+  it("lets a release that deletes a form edit a live one a page's release at the same time uses", async () => {
+    const { root, site, schedules, write } = await scheduledAway();
+
+    // The quote form is live already, so Contact's release doesn't wait for this edit.
+    write(QUOTE, readFileSync(join(root, QUOTE), "utf8").replace('"submitLabel": "Send message"', '"submitLabel": "Ask for a quote"'));
+    const release = await schedules.create(site, { paths: await proofPaths(site, [CONTACT, QUOTE], "schedule", NOON), scheduledAt: NOON });
+
+    expect(release.files.map((file) => [file.path, file.status]).sort()).toEqual([
+      [CONTACT, "deleted"],
+      [QUOTE, "modified"],
+    ]);
+  });
+
   it("runs a new schedule's checks when a release moves to another time", async () => {
     const { site, schedules } = await scheduledAway();
     const deletion = await schedules.create(site, { paths: await proofPaths(site, [CONTACT], "schedule", NOON), scheduledAt: NOON });
