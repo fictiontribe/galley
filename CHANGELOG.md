@@ -30,6 +30,13 @@ and the `galleycms` alias aren't on npm yet.
 
 ### Fixed
 
+- **A change made right after an Undo is no longer lost.** If you moved,
+  duplicated, added or removed a section or a list item, pressed Undo, and
+  made another change before the Undo had saved, Galley refused that change
+  as if someone else had edited the page. Now the form shows the list as the
+  Undo leaves it straight away, and your next change saves after the Undo.
+  Going back to the form from Source view now waits until what you typed
+  there is saved.
 - In managed AI mode, Settings, a site's connections and the plugin settings
   no longer carry any part of a key the deployment supplies, OpenRouter's
   included, and that key can't be replaced in the app. Nor does the live

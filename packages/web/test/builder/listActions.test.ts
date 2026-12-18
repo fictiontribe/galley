@@ -13,6 +13,8 @@ function engine(initial: JsonObject) {
   let version = 1;
   const sent: EditOp[][] = [];
   const refuse = new Set<string>();
+  /** Set by holdReply: the next reply waits for it, after the file is written, as a slow server's does. */
+  let held: Promise<void> | null = null;
   const entry = (): Entry => ({
     path: "src/content/pages/index.md",
     collection: "pages",
@@ -37,17 +39,28 @@ function engine(initial: JsonObject) {
       if (baseHash !== `h${version}`) throw new Error("stale");
       const refused: EditResult["refused"] = [];
       ops.forEach((op, index) => {
-        if (op.op === "raw") data = JSON.parse(op.value) as JsonObject;
-        else if ("path" in op && refuse.has(op.op)) refused.push({ index, op, reason: "That move isn’t possible." });
+        if (refuse.has(op.op)) refused.push({ index, op, reason: "That move isn’t possible." });
+        else if (op.op === "raw") data = JSON.parse(op.value) as JsonObject;
         else if ("path" in op) data = applyOpsLocal(data, [op as DataOp]);
       });
-      version += 1;
-      return { entry: entry(), applied: ops.length - refused.length, refused };
+      // A save that changed nothing leaves the file, and its hash, as they were.
+      if (refused.length < ops.length) version += 1;
+      const result = { entry: entry(), applied: ops.length - refused.length, refused };
+      const reply = held;
+      held = null;
+      if (reply) await reply;
+      return result;
     },
     reload: async () => entry(),
     onEntry: vi.fn(),
   };
-  return { deps, sent, refuse, entry, get raw() { return JSON.stringify(data, null, 1); } };
+  /** Hold the next reply until the returned function is called. */
+  const holdReply = (): (() => void) => {
+    let release = () => {};
+    held = new Promise<void>((resolve) => (release = resolve));
+    return release;
+  };
+  return { deps, sent, refuse, entry, holdReply, get raw() { return JSON.stringify(data, null, 1); } };
 }
 
 const START = { sections: [{ type: "hero", heading: "Welcome" }, { type: "features", heading: "What we do" }, { type: "steps", heading: "How" }, { type: "cta", heading: "Call us" }] };
@@ -174,6 +187,63 @@ describe("list actions on the entry's queue", () => {
     expect(lastListAction(store)?.action).toEqual({ kind: "duplicate", noun: "section", name: "features" });
     await actions.remove(0)?.done;
     expect(lastListAction(store)?.action).toEqual({ kind: "remove", noun: "section", name: "features" });
+  });
+
+  it("shows the list as Undo leaves it while Undo is saving, so a change made then is made to that list", async () => {
+    const fake = engine(START);
+    const store = createFormStore(fake.entry(), fake.deps);
+    const actions = listActions({ store, path: ["sections"], noun: "section", label });
+    const shown = () => store.getState().data.sections as JsonObject[];
+    expect(await actions.duplicate(1)?.done).toBe(true);
+    // Undo puts the file back as it was. The engine writes it at once, but its reply is slow.
+    const release = fake.holdReply();
+    expect(undoLastListAction(store)).toBe(true);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(fake.sent.at(-1)?.[0]?.op).toBe("raw");
+    expect(shown()).toEqual(START.sections);
+    // The copy the Undo wrote arrives before its reply: it waits, and the list isn't undone twice.
+    store.actions.receive(fake.entry(), null);
+    expect(shown()).toEqual(START.sections);
+    // Remove the section after the copy, where the form shows it now.
+    const removed = actions.remove(shown().findIndex((section) => section.type === "steps"));
+    release();
+    expect(await removed?.done).toBe(true);
+    expect((JSON.parse(fake.raw) as typeof START).sections).toEqual(START.sections.filter((section) => section.type !== "steps"));
+  });
+
+  it("sends Undo's inverse ops in its place when the engine doesn't take the whole file, before a change made while it saved", async () => {
+    const fake = engine(START);
+    const store = createFormStore(fake.entry(), fake.deps);
+    const actions = listActions({ store, path: ["sections"], noun: "section", label });
+    const shown = () => store.getState().data.sections as JsonObject[];
+    expect(await actions.duplicate(1)?.done).toBe(true);
+    fake.refuse.add("raw");
+    const release = fake.holdReply();
+    expect(undoLastListAction(store)).toBe(true);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    // Remove the last section, where the form shows it while the Undo saves.
+    const removed = actions.remove(shown().findIndex((section) => section.type === "cta"));
+    release();
+    expect(await removed?.done).toBe(true);
+    expect((JSON.parse(fake.raw) as typeof START).sections).toEqual(START.sections.filter((section) => section.type !== "cta"));
+  });
+
+  it("Undo tells the cards how the list moved, both when the file goes back whole and when the engine refuses it", async () => {
+    for (const refused of [false, true]) {
+      const fake = engine(START);
+      if (refused) fake.refuse.add("raw");
+      const store = createFormStore(fake.entry(), fake.deps);
+      const changes: unknown[] = [];
+      onListChange(store, ["sections"], (change) => changes.push(change));
+      await listActions({ store, path: ["sections"], noun: "section", label }).move(0, 2)?.done;
+      await new Promise<void>((done) => expect(undoLastListAction(store, done)).toBe(true));
+      await store.actions.flush();
+      expect(changes, refused ? "refused" : "taken").toEqual([
+        { kind: "move", from: 0, to: 2 },
+        { kind: "move", from: 2, to: 0 },
+      ]);
+      expect((JSON.parse(fake.raw) as typeof START).sections, refused ? "refused" : "taken").toEqual(START.sections);
+    }
   });
 
   it("Undo falls back to the inverse op when something else changed since", async () => {
