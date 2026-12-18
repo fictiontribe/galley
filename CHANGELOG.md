@@ -9,6 +9,31 @@ entry says how.
 
 ### Added
 
+- The astro-editorial and astro-storefront starters render the other versions
+  of a section too, so all five starters come with `personalized()`,
+  `<Variants>` and `data-galley-section`. The sections of a lookbook (both
+  starters) and of a product story (astro-storefront) take versions as well.
+
+### Changed
+
+- The starters keep a single gap between two sections of the same tone when
+  up to three templates or scripts sit between them, in any order: the first
+  section's other versions, the forms script, or a component's own script.
+
+## 0.5.5 — 2026-12-18
+
+**Personalized sections (`_key` and `_variants`), per-post publish and schedule
+API routes, pull-based release update checks for hosted installs, managed AI
+provider allowlisting, and translation and sidebar fixes.** Scheduled releases
+use a new list format that Galley 0.5.4 refuses, so update every copy of
+Galley that shares a site's schedule together (see the upgrade note under
+Changed).
+`galley-cms` and `create-galley` are on npm as before. The kits
+(`@galleycms/astro`, `@galleycms/adapter-kit` and `@galleycms/plugin-kit`)
+and the `galleycms` alias aren't on npm yet.
+
+### Added
+
 - The API can publish or schedule one post on its own, with the new images
   it uses and nothing else that waits. It publishes the version the caller
   read, so a post that changed since is refused. Nothing in the app uses it
@@ -40,16 +65,30 @@ entry says how.
   `_key` and `_variants` and parses each version with the section's own
   schema, and `personalizable` only accepts them. The guide is
   "Personalized sections" in the docs.
-- All five starters render the other versions of a section. Their content
-  schema reads `_key` and `_variants` with `personalized()`, their section
-  loop renders each section through `<Variants>`, and the root of each section
-  it renders carries `data-galley-section`: the section's `_key`, or empty
-  when it has none. The sections of a lookbook (astro-editorial and
-  astro-storefront) and of a product story (astro-storefront) take versions
-  too. The loop tells `<Variants>` which section types draw a form, so a
-  section with a form left to its default keeps the forms script outside its
-  versions. The "Personalized sections" guide writes the attribute the same
-  way.
+- The astro-starter, astro-saas and astro-blog starters render the other
+  versions of a section. Their content schema reads `_key` and `_variants`
+  with `personalized()`, their section loop renders each section through
+  `<Variants>`, and the root of each section it renders carries
+  `data-galley-section`: the section's `_key`, or empty when it has none. The
+  loop tells `<Variants>` which section types draw a form, so a section with a
+  form left to its default keeps the forms script outside its versions. The
+  "Personalized sections" guide writes the attribute the same way.
+- **A hosted install can tell its owners about a newer release.** People and
+  server shows the version it runs and a **Check now** button. Pressing it
+  reads `https://galleycms.com/releases.json` (or `GALLEY_UPDATE_FEED_URL`)
+  and, when a newer release is out, links its notes and says how to upgrade,
+  with a warning to download a backup first when the release changes the data
+  folder. Nothing is looked up on its own unless the operator sets
+  `GALLEY_UPDATE_CHECK=1`, which adds a check every six hours; `0` hides it.
+  The request carries no install identifier, site address or version.
+- **Managed AI provider allowlist (`GALLEY_AI_MANAGED_PROVIDERS`).** Operators
+  running managed AI mode (`GALLEY_AI_MANAGED=1`) can allowlist installed
+  assistant provider plugins (such as `gemini`) alongside Anthropic. Keys for
+  allowlisted providers are read only from environment variables, and the
+  setup, plugins and app-settings screens follow the allowlist.
+- **Sidebar context menu and workspace view label.** Right-clicking a sidebar
+  row opens a menu to move items up or down or toggle Customize mode, and the
+  workspace view switcher shows the active view's label.
 
 ### Changed
 
@@ -72,11 +111,7 @@ entry says how.
 - Starting the forms a second time leaves a visitor's remembered campaign
   landing as the first start wrote it.
 - The starters keep a single gap between two sections of the same tone when
-  up to three templates or scripts sit between them, in any order: the first
-  section's other versions, the forms script, or a component's own script.
-
-### Changed
-
+  the first has other versions, or a script follows it.
 - **The list of scheduled releases is saved in a new format again.** Galley
   reads a list 0.5.4 saved as it is, and saves it in the new format the next
   time one of the site's releases changes. Galley 0.5.4 refuses a list in the
@@ -91,6 +126,17 @@ entry says how.
   page refused part of a translation, Galley wrote the rest and marked the page
   current. Now nothing on the page changes, the translation fails with a
   sentence that says why, and the page stays out of date.
+- **Translation pre-flight writeability checks and flat-glob fallback.**
+  Galley now checks whether each target entry can be written before calling
+  the AI provider, so unwritable pages make no API calls or spend credits,
+  and jobs where 0 pages succeed report a failure state instead of done.
+  Flat-glob collections (such as `*.md`) fall back to the suffix layout
+  (`about.fr.md`), and `normalizeSlug` preserves single-dot suffixes.
+- **Sidebar drag-and-drop reordering.** Dragging rows in the sidebar now
+  reorders them reliably both directly and in Customize mode.
+- **Gemini plugin URL validation and error copy.** `GALLEY_GOOGLE_BASE_URL`
+  is validated more strictly, HTTP redirects are refused, and gateway errors
+  return managed-mode-safe messages.
 - A `<template>` inside another one no longer lets the text after it into
   the site kit's markdown versions of pages, `llms-full.txt` or Galley's SEO
   checks.

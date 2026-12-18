@@ -48,6 +48,7 @@ export {
   isCustomImagePinned,
   isNewerVersion,
   isUpdateCheckDisabled,
+  updateCheckMode,
   parseReleaseFeed,
   parseSemver,
   releaseImageRef,
@@ -56,6 +57,7 @@ export {
   type ReleaseManifest,
   type Semver,
   type UpdateChecker,
+  type UpdateCheckMode,
   type UpdateCheckerOptions,
 } from "./updates";
 /** The install's own jobs (a restore) are tracked like every other job. */
