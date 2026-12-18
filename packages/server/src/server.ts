@@ -1093,6 +1093,8 @@ export async function startServer(options: ServerOptions = {}): Promise<RunningS
           : {}),
       });
     }
+    // Loaded with the plugins themselves (compose.ts), so this costs nothing more.
+    if (services.plugins) for (const line of (await import("./plugins")).managedProviderNotices(env, services.plugins)) notice(line);
     if (store) {
       if (!isSingleSiteRegistry(services.registry)) throw new Error("A hosted install needs its one-site registry.");
       // The folder in memory where an access key waits for its one git call: with the program, a start without one is refused.

@@ -90,9 +90,9 @@ describe("settings", () => {
 
   it("lists what an enabled plugin still needs", () => {
     expect(missingSettings(plugin({ settings: [setting(), setting({ key: "b", required: false })] })).map((item) => item.key)).toEqual(["apiKey"]);
-    expect(missingSettings(plugin({ name: "@galley/plugin-gemini", settings: [setting()] }), true)).toEqual([]);
-    expect(missingSettings(plugin({ name: "@galley/plugin-openrouter", settings: [setting()] }), true)).toEqual([]);
-    expect(missingSettings(plugin({ name: "galley-plugin-other", settings: [setting()] }), true).map((item) => item.key)).toEqual(["apiKey"]);
+    // A key managed AI mode handles is never one to add, whether its service comes with the credits or not.
+    expect(missingSettings(plugin({ settings: [setting({ managed: "included" })] }))).toEqual([]);
+    expect(missingSettings(plugin({ settings: [setting({ managed: "not-offered" })] }))).toEqual([]);
   });
 });
 

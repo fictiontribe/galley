@@ -9,12 +9,12 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { GalleyError } from "../errors";
-import { MANAGED_AI_SECRETS, readManagedAiConfig } from "../ai/credits";
+import { DEPLOYMENT_KEY_REFUSED, MANAGED_AI_SECRETS, MANAGED_PLUGIN_SECRETS, readManagedAiConfig } from "../ai/credits";
 import { rememberSecret, scrubSecrets } from "../ai/errors";
 import { SECRET_ENV, type SecretStore } from "../ai/secrets";
 import type { PluginSettingInfo, SecretName } from "../types";
 import type { PluginLogger, PluginSettingField } from "./types";
-import { english, say } from "../messages/said";
+import { say } from "../messages/said";
 
 const BUILTIN_SECRETS = Object.keys(SECRET_ENV) as SecretName[];
 const ENGINE_ENV = new Set(Object.values(SECRET_ENV).flat());
@@ -105,10 +105,29 @@ function isManagedSecret(owner: SettingsOwner, field: PluginSettingField, env: N
   const config = readManagedAiConfig(env);
 
   if (!config.managed) return false;
-  if (owner.trusted && field.secretName !== undefined && isBuiltinSecretName(field.secretName) && MANAGED_AI_SECRETS.has(field.secretName)) {
-    return true;
+  if (owner.trusted && field.secretName !== undefined) {
+    if (MANAGED_PLUGIN_SECRETS.has(field.secretName)) return true;
+    if (isBuiltinSecretName(field.secretName) && MANAGED_AI_SECRETS.has(field.secretName)) return true;
   }
   return Boolean(owner.assistantProviders?.some((provider) => provider.keySetting === field.key && config.providers.includes(provider.id.toLowerCase())));
+}
+
+/**
+ * How managed AI mode treats a plugin's key, for the settings screen: null when it doesn't touch it. A key for an assistant service is
+ * "included" when that service is in GALLEY_AI_MANAGED_PROVIDERS, and "not-offered" when it isn't but the key is still the
+ * deployment's (Gemini's is the app's own Google key); an installed plugin's key keeps its box. Any other key the deployment
+ * supplies is "included".
+ */
+function managedKeyOf(owner: SettingsOwner, field: PluginSettingField, env: NodeJS.ProcessEnv): PluginSettingStatus["managed"] | null {
+  if (!field.secret) return null;
+  const config = readManagedAiConfig(env);
+
+  if (!config.managed) return null;
+  const services = owner.assistantProviders?.filter((provider) => provider.keySetting === field.key) ?? [];
+
+  if (services.some((provider) => config.providers.includes(provider.id.toLowerCase()))) return "included";
+  if (services.length) return isManagedSecret(owner, field, env) ? "not-offered" : null;
+  return isManagedSecret(owner, field, env) ? "included" : null;
 }
 
 type Stored = Record<string, Record<string, string>>;
@@ -184,9 +203,15 @@ export function createPluginSettingsStore(options: PluginSettingsOptions): Plugi
         const fallback = defaultOf(field);
         if (fallback !== undefined) out.default = fallback;
         if (field.type === "toggle" && field.consequence) out.consequence = field.consequence;
+        const managed = managedKeyOf(owner, field, options.env);
+        // In managed AI mode the environment is the deployment's, whichever plugin's key it holds.
+        const deployment = managed !== null || (source === "env" && readManagedAiConfig(options.env).managed);
+
+        // The deployment's key never shows, not even its last four characters.
+        if (managed) out.managed = managed;
         if (value !== null) {
-          if (field.secret) out.hint = value.slice(-4);
-          else out.value = value;
+          if (!field.secret) out.value = value;
+          else if (!deployment) out.hint = value.slice(-4);
         }
         return out;
       })
@@ -228,7 +253,7 @@ export function createPluginSettingsStore(options: PluginSettingsOptions): Plugi
 
           if (!field) throw new GalleyError("invalid", say({ id: "r2r6q49m", defaultMessage: "“{key}” isn't one of this plugin's settings." }, { key: key.slice(0, 40) }));
           if (isManagedSecret(owner, field, options.env)) {
-            throw new GalleyError("invalid", english("This key is managed by the deployment and can't be changed here."));
+            throw new GalleyError("invalid", say(DEPLOYMENT_KEY_REFUSED));
           }
           if (fromEnv(owner, field)) {
             throw new GalleyError("invalid", say({ id: "itxes20a", defaultMessage: "{label} is set by the environment the app was started from, so it can't be changed here. Change it there and restart the app." }, { label: field.label }));

@@ -1,4 +1,4 @@
-// Vendored from @galleycms/astro 0.5.4 by scripts/vendor.mjs. Don't edit: run the script again to update.
+// Vendored from @galleycms/astro 0.5.5 by scripts/vendor.mjs. Don't edit: run the script again to update.
 // @ts-check
 // The site kit's build steps for a vendored kit. In astro.config:
 //
