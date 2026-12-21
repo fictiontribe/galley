@@ -758,6 +758,13 @@
       "src/workspace/preview/controller.ts"
     ]
   },
+  "aq5uz0zs": {
+    "message": "Couldn’t read the attachment. Check the file and try again.",
+    "description": "A file in an assistant request was empty, unsupported or could not be decoded.",
+    "files": [
+      "src/ai/attachments.ts"
+    ]
+  },
   "aqbyexwc": {
     "message": "{clause} and {count, plural, one {# other field} other {# other fields}}, and edited the main text.",
     "description": "A change summary on Proof: one field changed, and others, and the main text (the text below the fields). {clause} says the first (\"Changed the heading\"); {count} is how many other fields.",
@@ -902,6 +909,13 @@
     "description": "Forms › Where it goes, the destination Marketo: the label of one of its settings. Short.",
     "files": [
       "src/kit-words.ts"
+    ]
+  },
+  "axu9h2ou": {
+    "message": "Attach at most six files at a time.",
+    "description": "Assistant attachment count.",
+    "files": [
+      "src/ai/attachments.ts"
     ]
   },
   "ay7at3ux": {
@@ -6115,12 +6129,6 @@
       "src/redirects/words.ts"
     ]
   },
-  "grw50k47": {
-    "message": "An attached file arrived empty. Attach it again.",
-    "files": [
-      "src/ai/runtime.ts"
-    ]
-  },
   "gsh5iz54": {
     "message": "Open Vercel’s Account Tokens page below.",
     "description": "Step 1 of making Vercel's access key on the setup screen (the page's link is below the steps). Account Tokens is Vercel's own name: keep it as Vercel shows it.",
@@ -9400,6 +9408,13 @@
       "src/media-storage/bucket-store.ts"
     ]
   },
+  "kysvw6vo": {
+    "message": "Too much to read at once. Split the files into shorter sections and try again.",
+    "description": "The attachment previews or extracted text exceed the assistant message budget.",
+    "files": [
+      "src/ai/attachments.ts"
+    ]
+  },
   "kyuqew1r": {
     "message": "Someone else published at the same moment, so this version didn't reach the code host. It's saved here, and your work is safe. A developer needs to combine the two versions before it can be sent.",
     "description": "Publishing: git refused the version because someone else sent one to the repository first. The code host is where the site's repository is kept (GitHub, GitLab…), not where the site is served.",
@@ -9998,6 +10013,13 @@
     "description": "Why “Set it up for me” (Forms and Scripts) left connecting forms to the site's content: the content config uses one of Astro's names (defineCollection, glob) for something else. {file} is the config's path; {name} that name, as written in code. No full stop at the end: it is shown as a sentence, and said after a colon in the request for the assistant.",
     "files": [
       "src/site-kit/wiring.ts"
+    ]
+  },
+  "lk8ota11": {
+    "message": "Attach up to {limit} MB per file and 25 MB per message.",
+    "description": "Assistant upload limits. {limit} is a number in megabytes.",
+    "files": [
+      "src/ai/attachments.ts"
     ]
   },
   "lkbwqr1d": {
@@ -12260,12 +12282,6 @@
     "description": "{doing} is an action, such as “read the redirect list” (its own message). {permission} is Cloudflare's own name for a permission. “My Profile › API Tokens” is Cloudflare's own screen.",
     "files": [
       "src/redirects/cloudflare.ts"
-    ]
-  },
-  "o2uqagmt": {
-    "message": "Only images can be attached (PNG, JPG, WebP, GIF, AVIF or SVG).",
-    "files": [
-      "src/ai/runtime.ts"
     ]
   },
   "o31d5pyx": {
@@ -17599,6 +17615,13 @@
       "src/schedules/guard.ts"
     ]
   },
+  "um9sn7el": {
+    "message": "Choose a whole number from 1 to 25 MB.",
+    "description": "Assistant settings, file size in megabytes.",
+    "files": [
+      "src/ai/settings.ts"
+    ]
+  },
   "umdwtamf": {
     "message": "That branch name isn't valid.",
     "files": [
@@ -19503,12 +19526,6 @@
     "message": "That e-mail address doesn't look right. It should look like name@example.com.",
     "files": [
       "src/install/install.ts"
-    ]
-  },
-  "x91r47ul": {
-    "message": "Attach at most {maxAttachments} images at a time.",
-    "files": [
-      "src/ai/runtime.ts"
     ]
   },
   "x9er2idq": {

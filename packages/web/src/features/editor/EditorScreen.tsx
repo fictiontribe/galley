@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { useIntl } from "react-intl";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { clearOffer, offeredFiles } from "@/features/chat/Files";
+import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { useTopBar, type TopBarConfig } from "@/app/chrome";
 import type { BuilderSource } from "@/features/builder/useArrange";
 import { ChatHeadActions } from "@/features/chat/ChatHeadActions";
@@ -292,13 +293,16 @@ function PreviewPaneShell() {
 function ChatPane({ initialMessage }: { initialMessage?: string }) {
   const intl = useIntl();
   const { siteId, chatContext } = useEditor();
+  const token = useLocation().state?.offer;
+  const offer = useRef(offeredFiles(siteId, token));
+  useEffect(() => { clearOffer(token); }, [token]);
   return (
     <section className="g-pane app-pane" aria-label={intl.formatMessage(CHAT_NAME)}>
       <PaneHead paneId="chat" side="right" buttonAt="start">
         <ChatHeadActions siteId={siteId} />
       </PaneHead>
       <div className="app-pane__fill">
-        <ChatPanel siteId={siteId} context={chatContext} initialMessage={initialMessage} />
+        <ChatPanel siteId={siteId} context={chatContext} initialMessage={offer.current?.text ?? initialMessage} initialFiles={offer.current?.files} />
       </div>
     </section>
   );

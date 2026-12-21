@@ -13,6 +13,17 @@ const ANTHROPIC = "sk-ant-api03-abcdefghijklmnopqrstuvwxyz0123456789WXYZ";
 const OPENAI = "sk-proj-abcdefghijklmnopqrstuvwxyz98765";
 
 describe("settings", () => {
+  it("persists the assistant file limit and rejects invalid sizes", async () => {
+    const home = tempDir();
+    const settings = createSettingsService({ home, env: cleanEnv() });
+    expect((await settings.get()).ai.attachmentLimitMB).toBe(10);
+    await settings.update({ ai: { attachmentLimitMB: 25 } });
+    expect((await createSettingsService({ home, env: cleanEnv() }).get()).ai.attachmentLimitMB).toBe(25);
+    for (const attachmentLimitMB of [0, 3.5, 26]) {
+      await expect(settings.update({ ai: { attachmentLimitMB } })).rejects.toThrow();
+    }
+  });
+
   it("defaults to Opus 5.5 at medium effort, the system theme and the machine's git identity", async () => {
     const settings = createSettingsService({ home: tempDir(), env: cleanEnv() });
     const value = await settings.get();

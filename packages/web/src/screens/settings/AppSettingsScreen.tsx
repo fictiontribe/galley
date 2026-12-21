@@ -497,6 +497,7 @@ function AssistantSection({ settings }: { settings: Settings }) {
   const { managed, creditMillicents, disabled: aiDisabled } = useManagedAi();
   const [saving, setSaving] = useState<string | null>(null);
   const [modelMark, modelSaved] = useSavedMark();
+  const [limitMark, limitSaved] = useSavedMark();
   const [effortMark, effortSaved] = useSavedMark();
   const anthropic = settings.secrets.find((secret) => secret.name === "anthropic");
   const [serviceMark, serviceSaved] = useSavedMark();
@@ -639,6 +640,24 @@ function AssistantSection({ settings }: { settings: Settings }) {
               defaultMessage: "Prices are in US dollars per million tokens — the units the AI service bills in — for what the assistant reads and what it writes.",
             })}
       </p>
+      <Field
+        label={/* i18n: Assistant setting in megabytes. */ intl.formatMessage({ id: "xys4iw13", defaultMessage: "Maximum size per attachment (MB)" })}
+        hint={/* i18n: Assistant file limits for a single message. */ intl.formatMessage({ id: "uvqcx4oj", defaultMessage: "Choose 1 to 25 MB per file. A message can include up to six files totaling 25 MB." })}
+        aside={limitMark}
+      >
+        <Input type="number" min={1} max={25} required disabled={saving === "limit"}
+          key={settings.ai.attachmentLimitMB} defaultValue={settings.ai.attachmentLimitMB ?? 10}
+          onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); }}
+          onBlur={(event) => {
+            const input = event.currentTarget;
+            const attachmentLimitMB = input.valueAsNumber;
+            if (input.reportValidity() && attachmentLimitMB !== (settings.ai.attachmentLimitMB ?? 10)) {
+              void set({ ai: { attachmentLimitMB } }, "limit", limitSaved);
+            }
+            input.value = String(settings.ai.attachmentLimitMB ?? 10);
+          }}
+        />
+      </Field>
       <Field label={effortLabel} group aside={effortMark} hint={efforts.find((effort) => effort.value === settings.ai.effort)?.title}>
         <SegmentedControl label={effortLabel} options={efforts} value={settings.ai.effort} onChange={(effort) => void set({ ai: { effort } }, "effort", effortSaved)} />
       </Field>

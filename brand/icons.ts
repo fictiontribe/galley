@@ -36,6 +36,7 @@ export const ICONS = {
   page: `<path class="i-t" d="M3.75 2.25h5.5l3 3v8.5h-8.5z"/><path d="M3.75 2.25h5.5l3 3v8.5h-8.5z"/><path class="i-a" d="M9.25 2.25v3h3"/>`,
   posts: `<path class="i-af" d="M2 2.5h4.5V7H2z"/><path d="M8.5 3.25H14M8.5 6.25H14M2 9.75h12M2 12.75h8"/>`,
   person: `<circle class="i-t" cx="7.75" cy="5" r="2.75"/><circle class="i-a" cx="7.75" cy="5" r="2.75"/><path d="M2.5 14c0-3 2.35-5 5.25-5s5.25 2 5.25 5"/>`,
+  paperclip: `<path d="m5 8 5-5a3 3 0 0 1 4.24 4.24l-6.1 6.1a4 4 0 0 1-5.66-5.66l6-6M5 8a1.5 1.5 0 0 0 2.12 2.12l4.5-4.5"/>`,
   image: `<rect class="i-t" x="2.25" y="3.25" width="11.5" height="9.5" rx="1"/><rect x="2.25" y="3.25" width="11.5" height="9.5" rx="1"/><path d="m2.25 11.25 3.5-3.5 3.25 3.25 1.5-1.5 3.25 3.25"/><circle class="i-af" cx="10.5" cy="6.25" r="1.25"/>`,
   history: `<circle class="i-t" cx="8" cy="8" r="5.25"/><path d="M2.75 8A5.25 5.25 0 1 0 4.3 4.3"/><path d="M2.25 2.5v3h3"/><path class="i-a" d="M8.25 5v3.25l2.25 1.5"/>`,
   settings: `<path d="M2 4.75h2.5M8 4.75h6M2 11.25h6M11.5 11.25H14"/><circle class="i-t" cx="6.25" cy="4.75" r="1.75"/><circle class="i-t" cx="9.75" cy="11.25" r="1.75"/><circle class="i-a" cx="6.25" cy="4.75" r="1.75"/><circle class="i-a" cx="9.75" cy="11.25" r="1.75"/>`,

@@ -3,16 +3,16 @@ import { useIntl } from "react-intl";
 import type { AgentMode, ChatContext, SendMessageRequest } from "@galley/core/types";
 import { api, errorShape } from "@/lib/api";
 import { useManagedAi } from "@/lib/credits";
-import { currentIntl, message, type Descriptor } from "@/lib/intl";
+import { message, type Descriptor } from "@/lib/intl";
 import { invalidate, useQuery } from "@/lib/query";
 import { useSite } from "@/lib/stores/site";
 import { useHostedInstall } from "@/lib/stores/meta";
 import { keys } from "@/lib/sync";
 import { ConfirmDialog, EmptyState, ErrorState, Icon, IconButton, ProofMark, SegmentedControl, Skeleton, buttonClass } from "@/ui";
-import { checkAttachments } from "./attachments";
+import { useFiles, type PendingAttachment } from "./Files";
 import { useAssistantReady } from "./ready";
 import { useThreads } from "./ChatHeadActions";
-import { Composer, type PendingAttachment } from "./Composer";
+import { Composer } from "./Composer";
 import { MessageView } from "./MessageView";
 import { useChatUi } from "./store";
 import { promptHistory, quickReplies } from "./threadState";
@@ -28,6 +28,7 @@ export interface ChatPanelProps {
   context?: ChatContext;
   /** A request typed elsewhere (Site home), to send or place in the composer on open. */
   initialMessage?: string;
+  initialFiles?: PendingAttachment[];
 }
 
 const MODES: ReadonlyArray<{ value: AgentMode; label: Descriptor; title: Descriptor }> = [
@@ -60,17 +61,6 @@ const STARTERS = [
   // i18n: A suggested request under an empty chat; a click puts it in the text box. Addressed to the assistant.
   message({ id: "ixrkmdh9", defaultMessage: "Suggest a clearer introduction" }),
 ];
-
-let attachmentId = 0;
-const readFile = (file: File) =>
-  new Promise<PendingAttachment>((resolve, reject) => {
-    const reader = new FileReader();
-    // i18n-ignore: a pasted image's file name, which the server saves into the site's repository (image.png); a file name stays the same in every language.
-    const name = file.name || "image";
-    reader.onload = () => resolve({ id: `a${++attachmentId}`, name, mime: file.type, dataUrl: String(reader.result) });
-    reader.onerror = () => reject(reader.error ?? new Error(/* i18n: Why an image attached in chat couldn't be used, after “An image couldn’t be read.” */ currentIntl().formatMessage({ id: "xnf8tna3", defaultMessage: "The file couldn’t be read." })));
-    reader.readAsDataURL(file);
-  });
 
 function NoKey() {
   const intl = useIntl();
@@ -130,7 +120,7 @@ function NoKey() {
 }
 
 /** The assistant: a conversation per request, streamed, with every change left in Proof and one click from undone. */
-export function ChatPanel({ siteId, context, initialMessage }: ChatPanelProps) {
+export function ChatPanel({ siteId, context, initialMessage, initialFiles }: ChatPanelProps) {
   const intl = useIntl();
   const chosen = useChatUi((s) => s.threadBySite[siteId]);
   const setThread = useChatUi((s) => s.setThread);
@@ -154,8 +144,8 @@ export function ChatPanel({ siteId, context, initialMessage }: ChatPanelProps) {
   const { thread, status, error, adopt, retry } = useThread(siteId, threadId, forget);
 
   const [draft, setDraft] = useState("");
-  const [attachments, setAttachments] = useState<PendingAttachment[]>([]);
-  const [problems, setProblems] = useState<string[]>([]);
+  const files = useFiles(settings.data?.ai.attachmentLimitMB, initialFiles);
+  const { files: attachments, setFiles: setAttachments, setProblems } = files;
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
   const [mode, setMode] = useState<AgentMode>("content");
@@ -199,10 +189,10 @@ export function ChatPanel({ siteId, context, initialMessage }: ChatPanelProps) {
           id = created.id;
         }
         const request: SendMessageRequest = {
-          text: words || /* i18n: Sent as the person's own message to the assistant when they attach images without writing anything; it shows in the conversation as theirs. */ intl.formatMessage({ id: "m88n83j1", defaultMessage: "Here are some images." }),
+          text: words || /* i18n: Sent as the person's own message to the assistant when they attach files without writing anything; it shows in the conversation as theirs. */ intl.formatMessage({ id: "bybdydu1", defaultMessage: "Here are some files." }),
           mode,
           context: effective,
-          ...(attachments.length ? { attachments: attachments.map(({ name, mime, dataUrl }) => ({ name, mime, dataUrl })) } : {}),
+          ...(attachments.length ? { attachments: attachments.map(({ id: _id, size: _size, chars: _chars, ...file }) => file) } : {}),
         };
         await api("POST /api/sites/:siteId/threads/:threadId/messages", { params: { siteId, threadId: id }, body: request });
         stick.current = true;
@@ -224,11 +214,11 @@ export function ChatPanel({ siteId, context, initialMessage }: ChatPanelProps) {
   // A request typed on Site home: sent once in a fresh conversation (or left in the box until the assistant is connected).
   const initialDone = useRef(false);
   useEffect(() => {
-    if (initialDone.current || !initialMessage || keyReady === null) return;
+    if (initialDone.current || (!initialMessage && !initialFiles?.length) || keyReady === null) return;
     initialDone.current = true;
-    if (keyReady) void send(initialMessage, { fresh: true });
-    else setDraft(initialMessage);
-  }, [initialMessage, keyReady, send]);
+    if (keyReady) void send(initialMessage ?? "", { fresh: true });
+    else setDraft(initialMessage ?? "");
+  }, [initialMessage, initialFiles, keyReady, send]);
 
   // "Ask the assistant to change it" from the page.
   useEffect(() => {
@@ -265,21 +255,11 @@ export function ChatPanel({ siteId, context, initialMessage }: ChatPanelProps) {
     wasBusy.current = busy;
   }, [busy, lastMessage?.error]);
 
-  const addFiles = async (files: File[]) => {
-    const { accepted, problems: refused } = checkAttachments(files, attachments.length);
-    setProblems(refused);
-    try {
-      const read = await Promise.all(accepted.map(readFile));
-      setAttachments((current) => [...current, ...read]);
-    } catch (failure) {
-      setProblems((current) => [...current, /* i18n: Under the chat's text box when an attached image can't be read. {reason} is why, a sentence of its own. */ intl.formatMessage({ id: "t6i5n0c6", defaultMessage: "An image couldn’t be read. {reason}" }, { reason: errorShape(failure).message })]);
-    }
-  };
   const onDrop = (event: DragEvent<HTMLDivElement>) => {
     if (!event.dataTransfer.types.includes("Files")) return;
     event.preventDefault();
     setDropping(false);
-    void addFiles([...event.dataTransfer.files]);
+    if (!sending) void files.add([...event.dataTransfer.files]);
   };
 
   const options = quickReplies(thread);
@@ -332,7 +312,7 @@ export function ChatPanel({ siteId, context, initialMessage }: ChatPanelProps) {
       <div className="g-chat" role="log" aria-label={/* i18n: Screen reader name of the list of chat messages. */ intl.formatMessage({ id: "c4l8fywk", defaultMessage: "Conversation" })} aria-busy={busy}>
         {keyReady === false ? <NoKey /> : null}
         {thread.messages.map((message) => (
-          <MessageView key={message.id} siteId={siteId} threadId={thread.id} message={message} options={message === lastMessage ? options : []} onReply={(text) => void send(text)} disabled={busy || sending} />
+          <MessageView key={message.id} siteId={siteId} threadId={thread.id} message={message} options={message === lastMessage ? options : []} onReply={(text) => void send(text)} disabled={busy || sending || files.reading} />
         ))}
       </div>
     );
@@ -422,12 +402,6 @@ export function ChatPanel({ siteId, context, initialMessage }: ChatPanelProps) {
               <span>{sendError}</span>
             </p>
           ) : null}
-          {problems.map((problem) => (
-            <p key={problem} className="g-error-text" role="alert">
-              <ProofMark kind="bang" />
-              <span>{problem}</span>
-            </p>
-          ))}
           <Composer
             textareaRef={composer}
             value={draft}
@@ -435,16 +409,14 @@ export function ChatPanel({ siteId, context, initialMessage }: ChatPanelProps) {
             onSend={() => void send(draft, { fromComposer: true })}
             onStop={stop}
             busy={busy}
-            disabled={sending}
+            disabled={sending || files.reading}
             placeholder={
               busy
                 ? /* i18n: Placeholder of the chat's text box while the assistant works. */ intl.formatMessage({ id: "zgnyvku8", defaultMessage: "Working… you can type the next request" })
                 : /* i18n: Placeholder of the chat's text box. */ intl.formatMessage({ id: "f89ar1ns", defaultMessage: "Ask for a change…" })
             }
             history={promptHistory(thread)}
-            attachments={attachments}
-            onAttach={(files) => void addFiles(files)}
-            onRemoveAttachment={(id) => setAttachments((current) => current.filter((file) => file.id !== id))}
+            files={files}
             top={effective.urlPath || effective.selection ? chips : undefined}
           />
         </div>

@@ -3317,6 +3317,13 @@
       "src/features/proof/PublishDialog.tsx"
     ]
   },
+  "bybdydu1": {
+    "message": "Here are some files.",
+    "description": "Sent as the person's own message to the assistant when they attach files without writing anything; it shows in the conversation as theirs.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
+    ]
+  },
   "bydsc2q0": {
     "message": "Opening",
     "description": "The Open button's label while it checks the session link. Keep it short.",
@@ -3833,6 +3840,13 @@
     "description": "One addition that wasn't saved, in the form's notice about a file that changed while editing. {item} is the section or item's label, such as “Steps”; {list} is where, such as “Sections” or “Links › Item 2”.",
     "files": [
       "src/features/content/form/labels.ts"
+    ]
+  },
+  "c9ooeul2": {
+    "message": "Couldn’t read “{name}”. Check that it opens without a password or try a smaller file.",
+    "description": "File preparation failed in the chat composer.",
+    "files": [
+      "src/features/chat/Files.tsx"
     ]
   },
   "c9r9n2e5": {
@@ -7251,6 +7265,13 @@
       "src/features/forms/test/TestRun.tsx"
     ]
   },
+  "eeve7og0": {
+    "message": "Save to Media",
+    "description": "Save this attached image to the site's Media library when sending.",
+    "files": [
+      "src/features/chat/Files.tsx"
+    ]
+  },
   "ef45buiz": {
     "message": "Ask the assistant to change it",
     "description": "Button in the click-to-edit popover that hands the clicked text to the AI chat to change.",
@@ -8278,13 +8299,6 @@
     "description": "Redirects: under the title of the dialog comparing the host's redirect file with the list.",
     "files": [
       "src/features/redirects/WhereCard.tsx"
-    ]
-  },
-  "ezbx6fc1": {
-    "message": "Attached images",
-    "description": "Screen reader name of the list of images attached to the chat message being written.",
-    "files": [
-      "src/features/chat/Composer.tsx"
     ]
   },
   "ezdtxkpg": {
@@ -10990,6 +11004,13 @@
       "src/screens/history/sync.ts"
     ]
   },
+  "gkpmx9y2": {
+    "message": "Preparing files…",
+    "description": "Processing chat attachments.",
+    "files": [
+      "src/features/chat/Files.tsx"
+    ]
+  },
   "gkt8rech": {
     "message": "Work email, company and size, with campaign tracking.",
     "description": "New form dialog: under “Demo request”, what that starting point holds.",
@@ -11884,6 +11905,13 @@
     "description": "One of the three appearance choices (a menu item and a segmented control). Keep it short.",
     "files": [
       "src/lib/theme.ts"
+    ]
+  },
+  "h30ildxe": {
+    "message": "Check “{name}”. Attach a nonempty image, PDF, DOCX, PPTX, TXT, MD or CSV file.",
+    "description": "A chat attachment has an unsupported format or no contents.",
+    "files": [
+      "src/features/chat/attachments.ts"
     ]
   },
   "h32epief": {
@@ -18669,13 +18697,6 @@
       "src/features/redirects/AddManyDialog.tsx"
     ]
   },
-  "l4oonrbp": {
-    "message": "Only {count, plural, one {# image fits} other {# images fit}} in one message, so “{name}” wasn’t added.",
-    "description": "Chat, a file someone tried to attach is refused. {count} is how many images one message takes; {name} is the file's name.",
-    "files": [
-      "src/features/chat/attachments.ts"
-    ]
-  },
   "l4rcs8rf": {
     "message": "For a lost laptop, or a browser you signed in on and can’t reach now.",
     "description": "Under the Sign out everywhere heading in Your account: when to use it.",
@@ -20515,13 +20536,6 @@
     "description": "Scripts › Add a script, the script HubSpot tracking code: the label of one of its settings. Short.",
     "files": [
       "src/features/plugins/kitWords.ts"
-    ]
-  },
-  "m88n83j1": {
-    "message": "Here are some images.",
-    "description": "Sent as the person's own message to the assistant when they attach images without writing anything; it shows in the conversation as theirs.",
-    "files": [
-      "src/features/chat/ChatPanel.tsx"
     ]
   },
   "m8a428rm": {
@@ -23458,6 +23472,13 @@
       "src/features/preview/PreviewStates.tsx"
     ]
   },
+  "o07wkukl": {
+    "message": "Attach files (up to {limit} MB each, 25 MB total)",
+    "description": "Chat attachment picker tooltip. {limit} is a size in megabytes.",
+    "files": [
+      "src/features/chat/Files.tsx"
+    ]
+  },
   "o09b205z": {
     "message": "Take back",
     "description": "Button beside an open invitation in People: takes it back, so its link stops working. Keep it short.",
@@ -24107,6 +24128,13 @@
     "description": "Toast title after connecting your account to the identity provider. {provider} is its name (“Acme ID”).",
     "files": [
       "src/features/accounts/ConnectScreen.tsx"
+    ]
+  },
+  "odr8s1k9": {
+    "message": "Try fewer files or shorter documents.",
+    "description": "File previews exceed the per-message limit.",
+    "files": [
+      "src/features/chat/Files.tsx"
     ]
   },
   "odw514no": {
@@ -27173,13 +27201,6 @@
     "description": "Redirects: a meter of how many redirects from one exact address the host's file holds, against the host's limit. Short.",
     "files": [
       "src/features/redirects/WhereCard.tsx"
-    ]
-  },
-  "q790jxxs": {
-    "message": "“{name}” isn’t an image. Attach PNG, JPG, WebP, GIF, AVIF or SVG files.",
-    "description": "Chat, a file someone tried to attach is refused. {name} is its file name. PNG, JPG… are file formats.",
-    "files": [
-      "src/features/chat/attachments.ts"
     ]
   },
   "q7c89thp": {
@@ -31362,13 +31383,6 @@
       "src/features/content/body/BodyEditor.tsx"
     ]
   },
-  "sriep97s": {
-    "message": "That file",
-    "description": "Stands for a file to attach to a chat message that has no name, in “{name}” of the messages below.",
-    "files": [
-      "src/features/chat/attachments.ts"
-    ]
-  },
   "srkwy448": {
     "message": "Try an address",
     "description": "Redirects: heading of the card where you type an old address and see where a visitor ends up.",
@@ -32048,13 +32062,6 @@
       "src/features/accounts/AccountScreen.tsx"
     ]
   },
-  "t4f32rux": {
-    "message": "Attach images (images only — up to {count} at a time, {size} each)",
-    "description": "Tooltip and screen reader name of the chat's attach button. {count} is how many images one message takes; {size} a size such as “10 MB”.",
-    "files": [
-      "src/features/chat/Composer.tsx"
-    ]
-  },
   "t4hrrrbg": {
     "message": "Sites found",
     "description": "Screen reader name of the list of sites found in a folder, in Add sites from a folder.",
@@ -32151,13 +32158,6 @@
     "description": "Set the redirects on Cloudflare dialog: button that works out what would change on Cloudflare, before anything does. In the app, “plan” means the steps it will take.",
     "files": [
       "src/features/redirects/CloudflareDialog.tsx"
-    ]
-  },
-  "t6i5n0c6": {
-    "message": "An image couldn’t be read. {reason}",
-    "description": "Under the chat's text box when an attached image can't be read. {reason} is why, a sentence of its own.",
-    "files": [
-      "src/features/chat/ChatPanel.tsx"
     ]
   },
   "t6q5vfk2": {
@@ -35155,6 +35155,13 @@
     "description": "The Pencil theme color's name when dark mode shows. Short.",
     "files": [
       "src/features/themes/model.ts"
+    ]
+  },
+  "uvqcx4oj": {
+    "message": "Choose 1 to 25 MB per file. A message can include up to six files totaling 25 MB.",
+    "description": "Assistant file limits for a single message.",
+    "files": [
+      "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
   "uvuzrpbg": {
@@ -38216,6 +38223,13 @@
       "src/features/media/storage/MoveStatus.tsx"
     ]
   },
+  "wpfbipo7": {
+    "message": "“{name}” wasn’t added. Attach up to six files totaling 25 MB.",
+    "description": "File count and total size for an assistant message.",
+    "files": [
+      "src/features/chat/attachments.ts"
+    ]
+  },
   "wpim8p2d": {
     "message": "Couldn’t start the preview",
     "description": "Toast title when the site's preview (its own dev server) fails to start; the body is the reason. Preview is a glossary term.",
@@ -39427,6 +39441,13 @@
       "src/features/forms/inspector/FormSettings.tsx"
     ]
   },
+  "xhg6ymjr": {
+    "message": "Split the document into smaller files. Attach up to 32 pages or slides and 80,000 characters at once.",
+    "description": "A document attached in chat is too large to read.",
+    "files": [
+      "src/features/chat/renderAttachment.ts"
+    ]
+  },
   "xhjnpar6": {
     "message": "Filter installed plugins…",
     "description": "Placeholder of the box that filters the Plugins screen's Installed tab by name.",
@@ -39642,13 +39663,6 @@
     "description": "A row in the list of what is created on a host: a firewall rule that lets web traffic in (Google Cloud).",
     "files": [
       "src/features/hosting/logic.ts"
-    ]
-  },
-  "xnf8tna3": {
-    "message": "The file couldn’t be read.",
-    "description": "Why an image attached in chat couldn't be used, after “An image couldn’t be read.”",
-    "files": [
-      "src/features/chat/ChatPanel.tsx"
     ]
   },
   "xngqgvgv": {
@@ -40148,6 +40162,13 @@
       "src/features/scripts/logic/entries.ts"
     ]
   },
+  "xys4iw13": {
+    "message": "Maximum size per attachment (MB)",
+    "description": "Assistant setting in megabytes.",
+    "files": [
+      "src/screens/settings/AppSettingsScreen.tsx"
+    ]
+  },
   "xyxnwvrk": {
     "message": "Unpublished",
     "description": "Badge on the Brand screen: the brand's files have changes not yet published. Short.",
@@ -40444,9 +40465,9 @@
   },
   "y5d5u3ks": {
     "message": "Remove {name}",
-    "description": "Button (an ×) that takes an attached image off the chat message being written. {name} is its file name.",
+    "description": "Remove a chat attachment.",
     "files": [
-      "src/features/chat/Composer.tsx"
+      "src/features/chat/Files.tsx"
     ]
   },
   "y5nrej6b": {
