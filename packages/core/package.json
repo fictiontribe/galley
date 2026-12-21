@@ -11,6 +11,7 @@
     "directory": "packages/core"
   },
   "exports": {
+    "./ai/attachment-limits": "./src/ai/attachment-limits.ts",
     ".": "./src/index.ts",
     "./types": "./src/types.ts",
     "./adapter": "./src/adapter/index.ts",

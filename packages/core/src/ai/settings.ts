@@ -33,7 +33,7 @@ const SECRET_NAMES: SecretName[] = ["anthropic", "openai", "google", "cloudflare
 const EFFORTS: Effort[] = ["low", "medium", "high", "xhigh"];
 
 const StoredSettings = z.object({
-  ai: z.object({ provider: z.string().optional(), model: z.string().optional(), effort: z.enum(EFFORTS).optional() }).optional(),
+  ai: z.object({ attachmentLimitMB: z.number().int().min(1).max(25).optional(), provider: z.string().optional(), model: z.string().optional(), effort: z.enum(EFFORTS).optional() }).optional(),
   images: z.object({ provider: z.string().nullable().optional(), model: z.string().nullable().optional() }).optional(),
   videos: z.object({ provider: z.string().nullable().optional(), model: z.string().nullable().optional() }).optional(),
   author: z.object({ name: z.string().optional(), email: z.string().optional() }).optional(),
@@ -200,7 +200,7 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
     const provider = chosen?.configured ? chosen.id : null;
 
     return {
-      ai: { provider: assistant.id, model, effort: data.ai?.effort ?? "medium", models: assistant.models, providers: assistants },
+      ai: { attachmentLimitMB: data.ai?.attachmentLimitMB ?? 10, provider: assistant.id, model, effort: data.ai?.effort ?? "medium", models: assistant.models, providers: assistants },
       images: {
         provider,
         model: provider ? (data.images?.model ?? null) : null,
@@ -300,6 +300,11 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
       if (patch.ai.model !== undefined && !modelAllowed(assistant, patch.ai.model)) {
         throw new GalleyError("invalid", say({ id: "r5mhfdpu", defaultMessage: "That model isn't one of the choices in Settings." }), patch.ai.model);
       }
+    }
+    const limit = patch.ai?.attachmentLimitMB;
+    if (limit !== undefined && (!Number.isInteger(limit) || limit < 1 || limit > 25)) {
+      // i18n: Assistant settings, file size in megabytes.
+      throw new GalleyError("invalid", say({ id: "um9sn7el", defaultMessage: "Choose a whole number from 1 to 25 MB." }));
     }
     if (patch.ai?.effort !== undefined && !EFFORTS.includes(patch.ai.effort)) {
       throw new GalleyError("invalid", say({ id: "t0pcpwls", defaultMessage: "Choose low, medium, high or extra high effort." }), String(patch.ai.effort));

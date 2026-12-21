@@ -512,6 +512,20 @@ describe("undo", () => {
 });
 
 describe("models and attachments", () => {
+  it("keeps reference text and pictures out of Media and replays both", async () => {
+    const { script, site, h, thread } = await setup([stream(text("Read.")), stream(text("Again."))]);
+    await h.turn(thread.id, "Compare", { attachments: [
+      { name: "notes.md", mime: "text/markdown", dataUrl: "data:text/markdown;base64,IyBUaXRsZQ==" },
+      { name: "ref.png", mime: "image/png", dataUrl: `data:image/png;base64,${PNG_1X1}`, referenceOnly: true },
+    ] });
+    expect(site.files.has("public/images/ref.png")).toBe(false);
+    const first = script.requests[0]!.body.messages[0];
+    expect(first.content[1].text).toContain("# Title");
+    expect(first.content[3].type).toBe("image");
+    await h.turn(thread.id, "Repeat");
+    expect(script.requests[1]!.body.messages[0]).toEqual(first);
+  });
+
   it("switches model mid-thread without rewriting history, and leaves fallbacks off for Haiku", async () => {
     const { script, h, thread } = await setup([stream(text("One.")), stream(text("Two."))]);
 

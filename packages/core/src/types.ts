@@ -1394,6 +1394,10 @@ export interface VideoJobStatus {
 export type AgentMode = "content" | "build";
 
 export interface ChatAttachment {
+  /** Inbound only. Documents are always references. Legacy image clients save to Media. */
+  referenceOnly?: boolean;
+  views?: string[];
+  extractedText?: string;
   name: string;
   mime: string;
   /** Inbound only: the pasted/dropped file as a data: URL. Never stored on a message. */
@@ -1855,7 +1859,7 @@ export interface Settings {
    * `provider` is the service in use: the one chosen while its key is there,
    * else the built-in one. `models` are that service's.
    */
-  ai: { provider: string; model: string; effort: Effort; models: ModelInfo[]; providers: AssistantProviderInfo[] };
+  ai: { attachmentLimitMB?: number; provider: string; model: string; effort: Effort; models: ModelInfo[]; providers: AssistantProviderInfo[] };
   /**
    * `provider: null` means none has been chosen: the built-in placeholder
    * generator ("mock") is used, and the UI says so rather than showing an
@@ -1891,7 +1895,7 @@ export interface Settings {
 
 export interface SettingsPatch {
   /** Choosing another `provider` forgets the model chosen for the one before, unless a `model` comes with it. */
-  ai?: { provider?: string; model?: string; effort?: Effort };
+  ai?: { attachmentLimitMB?: number; provider?: string; model?: string; effort?: Effort };
   images?: { provider?: string | null; model?: string | null };
   videos?: { provider?: string | null; model?: string | null };
   author?: { name?: string; email?: string };

@@ -106,14 +106,18 @@ describe("what the panel shows", () => {
 });
 
 describe("attachments", () => {
-  it("takes images within the limits and says plainly why others were refused", () => {
+  it("takes documents and images within the limits and says plainly why others were refused", () => {
     const image = (name: string, size = 1000) => ({ name, type: "image/png", size });
     const { accepted, problems } = checkAttachments([image("a.png"), { name: "notes.pdf", type: "application/pdf", size: 10 }, image("huge.png", 50 * 1024 * 1024)], 0);
-    expect(accepted.map((file) => file.name)).toEqual(["a.png"]);
-    expect(problems).toEqual(["“notes.pdf” isn’t an image. Attach PNG, JPG, WebP, GIF, AVIF or SVG files.", "“huge.png” is 50 MB, larger than 10 MB. Make it smaller and attach it again."]);
+    expect(accepted.map((file) => file.name)).toEqual(["a.png", "notes.pdf"]);
+    expect(problems).toEqual(["“huge.png” is 50 MB, larger than 10 MB. Make it smaller and attach it again."]);
+    expect(checkAttachments([image("x.png", 1024 ** 2 + 1)], 0, 1).accepted).toHaveLength(0);
+    expect(checkAttachments([image("x.png")], 0, 10, 25 * 1024 ** 2).accepted).toHaveLength(0);
+    expect(checkAttachments([{ name: "data.csv", size: 100, type: "" }], 0).accepted).toHaveLength(1);
+    expect(checkAttachments([{ name: "data.zip", size: 100, type: "" }], 0).accepted).toHaveLength(0);
     const many = checkAttachments([image("x.png"), image("y.png")], MAX_ATTACHMENTS - 1);
     expect(many.accepted).toHaveLength(1);
-    expect(many.problems[0]).toBe(`Only ${MAX_ATTACHMENTS} images fit in one message, so “y.png” wasn’t added.`);
+    expect(many.problems[0]).toBe(`“y.png” wasn’t added. Attach up to six files totaling 25 MB.`);
   });
 });
 

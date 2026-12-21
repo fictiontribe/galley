@@ -12,7 +12,7 @@ It needs a key: someone adds the site owner's own Anthropic key in **App setting
 ## Ask for a change
 
 1. Open the page in the editor. The assistant pane is on the right; the box under it shows **Looking at** and the page you're on, so "this page" means it. Remove the page with **Don't mention this page**.
-2. Type what you want in **Ask for a change…** and press **Enter** (Shift+Enter starts a new line). You can attach pictures: images only, up to 6 at a time, 10 MB each.
+2. Type what you want in **Ask for a change…** and press **Enter** (Shift+Enter starts a new line). Use the paperclip, paste or drop files here or in the first prompt on Site home.
 3. While it works, it lists what it reads and edits. Then it says what it changed, quoting the new words, and that the change is waiting in Proof.
 
 <figure class="frame" style="padding: clamp(12px, 3vw, 28px); margin-block: 0 1.15em"><img src="/docs/assistant-reply@1x.webp" srcset="/docs/assistant-reply@1x.webp 1x, /docs/assistant-reply.webp 2x" alt="The assistant pane: the request to change the journal page's heading, the lines Read the Journal page and Edited the Journal page, the reply saying what it changed, and the buttons Review in Proof and Undo this change." width="590" height="310" loading="lazy" decoding="async"></figure>
@@ -20,6 +20,16 @@ It needs a key: someone adds the site owner's own Anthropic key in **App setting
 4. **Review in Proof** opens the change; **Undo this change** (or **Undo these 3 changes**) puts back exactly what that reply changed. A page that was changed again after the reply is left as it is, and the reply names it.
 
 Nothing it does is live until someone presses **Publish**. It never publishes.
+
+## Attach files
+
+Attach up to six files totaling 25 MB. Each file can be up to 10 MB by default. An administrator can change that limit in **App settings → Assistant** from 1 to 25 MB.
+
+- For PNG, JPEG, GIF, WebP, AVIF or SVG, leave **Save to Media** checked to use the original on the site. Clear it for a reference picture.
+- PDF pages and PowerPoint slides (PPTX) are rendered in your browser so the assistant can read scans and diagrams. Slides can look different from PowerPoint. Word files (DOCX) supply text, tables and embedded pictures. TXT, Markdown (MD) and CSV files should use UTF-8.
+- Documents stay out of Media. The editor receives your files. Text and rendered images go to the assistant service and remain in the conversation. Only attach material you can share with that service.
+
+Split long documents into smaller parts. A message can include up to 32 images or pages and 80,000 characters of attachment text. Large previews may need a smaller batch.
 
 ## Content and Build
 

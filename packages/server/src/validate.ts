@@ -181,7 +181,7 @@ export const secretName: z.ZodType<SecretName> = z.enum(SECRET_NAMES as [SecretN
 export const appLanguage = z.enum([...APP_LANGUAGES, PSEUDO_LANGUAGE]);
 
 export const settingsPatchBody: z.ZodType<SettingsPatch> = z.object({
-  ai: z.object({ provider: z.string().min(1).max(100).optional(), model: nonEmpty.optional(), effort: z.enum(["low", "medium", "high", "xhigh"]).optional() }).optional(),
+  ai: z.object({ attachmentLimitMB: z.number().int().min(1).max(25).optional(), provider: z.string().min(1).max(100).optional(), model: nonEmpty.optional(), effort: z.enum(["low", "medium", "high", "xhigh"]).optional() }).optional(),
   images: z.object({ provider: z.string().nullable().optional(), model: z.string().nullable().optional() }).optional(),
   videos: z.object({ provider: z.string().max(100).nullable().optional(), model: z.string().max(200).nullable().optional() }).optional(),
   author: z.object({ name: z.string().max(200).optional(), email: z.string().max(320).optional() }).optional(),
@@ -221,6 +221,9 @@ export const createThreadBody = z
   .transform((value) => value ?? {});
 
 const attachment: z.ZodType<ChatAttachment> = z.object({
+  referenceOnly: z.boolean().optional(),
+  views: z.array(z.string()).max(32).optional(),
+  extractedText: z.string().max(80_000).optional(),
   name: z.string().max(255),
   mime: z.string().max(255),
   dataUrl: z.string().optional(),
@@ -238,7 +241,7 @@ export const sendMessageBody: z.ZodType<SendMessageRequest> = z.object({
       selection: z.object({ text: z.string(), sourcePath: z.string().optional() }).optional(),
     })
     .optional(),
-  attachments: z.array(attachment).max(10).optional(),
+  attachments: z.array(attachment).max(6).optional(),
   brief: siteBrief.optional(),
 });
 

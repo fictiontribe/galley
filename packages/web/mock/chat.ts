@@ -90,7 +90,7 @@ export function runTurn(mock: MockBackend, site: MockSite, thread: ChatThread, r
     text: request.text,
     at: Date.now(),
     turnId,
-    attachments: request.attachments?.map(({ dataUrl: _dataUrl, ...rest }) => rest),
+    attachments: request.attachments?.map(({ name, mime }) => ({ name, mime })),
   };
   thread.messages.push(user);
   thread.busy = true;

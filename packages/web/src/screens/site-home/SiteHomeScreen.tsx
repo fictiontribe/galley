@@ -5,6 +5,7 @@ import { ListRowAdditions, useHasListRowAdditions } from "@/additions/places";
 import { useTopBar } from "@/app/chrome";
 import { FileChangeRow } from "@/components/FileChangeRow";
 import { pendingSummary } from "@/features/proof/changes";
+import { AttachButton, FileList, offerFiles, useFiles } from "@/features/chat/Files";
 import { api } from "@/lib/api";
 import { useQuery } from "@/lib/query";
 import { useChanges } from "@/lib/stores/changes";
@@ -67,20 +68,39 @@ function AskBox({ siteId }: { siteId: string }) {
   const navigate = useNavigate();
   const mayPublish = useMay()("POST /api/sites/:siteId/publish");
   const [text, setText] = useState("");
+  const settings = useQuery(keys.settings(), () => api("GET /api/settings"));
+  const files = useFiles(settings.data?.ai.attachmentLimitMB);
   const submit = (event?: FormEvent) => {
     event?.preventDefault();
+    if (files.reading) return;
     const request = text.trim();
+    if (files.files.length) {
+      navigate(`/sites/${siteId}/edit`, { state: { offer: offerFiles(siteId, request, files.files) } });
+      return;
+    }
     navigate(`/sites/${siteId}/edit${request ? `?ask=${encodeURIComponent(request)}` : ""}`);
   };
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === "Enter" && !event.shiftKey) submit();
+    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) submit();
   };
   return (
     <form className="app-ask" onSubmit={submit}>
       <label className="app-ask__label" htmlFor="home-ask">
         {/* i18n: Site home: label of the box where a change is asked of the assistant. */ intl.formatMessage({ id: "rvknp6e7", defaultMessage: "What would you like to change?" })}
       </label>
-      <div className="g-composer">
+      <div className="g-composer"
+        onDragOver={(event) => { if (event.dataTransfer.types.includes("Files")) event.preventDefault(); }}
+        onDrop={(event) => {
+          event.preventDefault();
+          void files.add(Array.from(event.dataTransfer.files));
+        }}
+        onPaste={(event) => {
+          if (!event.clipboardData.files.length) return;
+          event.preventDefault();
+          void files.add(Array.from(event.clipboardData.files));
+        }}
+      >
+        <FileList state={files} />
         <textarea
           id="home-ask"
           rows={2}
@@ -96,12 +116,13 @@ function AskBox({ siteId }: { siteId: string }) {
         />
         <button
           className="g-btn g-btn--secondary g-btn--icon g-btn--sm"
-          type="submit"
+          type="submit" disabled={files.reading}
           aria-label={/* i18n: Screen reader label of the send button (an icon) of the box on Site home where a change is asked. */ intl.formatMessage({ id: "xl5a4kwr", defaultMessage: "Ask the assistant" })}
         >
           <span className="g-mark g-mark--send" aria-hidden="true" />
         </button>
         <div className="g-composer__foot">
+          <AttachButton state={files} />
           {mayPublish
             ? intl.formatMessage(
                 /* i18n: Small print under the ask box on Site home, for someone who may publish. {key} is the Enter key,

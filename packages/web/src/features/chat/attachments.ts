@@ -1,58 +1,39 @@
-/**
- * What can be attached to a message: images only, a few at a time, each
- * within a size the server will take. Problems are said plainly, per file.
- */
+import { DEFAULT_FILE_MB, DOCUMENT_TYPES, IMAGE_TYPES, MAX_FILES, MB, TOTAL_MB } from "@galley/core/ai/attachment-limits";
 import { bytes } from "@/lib/format";
 import { currentIntl } from "@/lib/intl";
+export const MAX_ATTACHMENTS = MAX_FILES;
+export const ACCEPTED_TYPES = [...IMAGE_TYPES, ...Object.keys(DOCUMENT_TYPES).map((key) => "." + key)];
 
-export const MAX_ATTACHMENTS = 6;
-export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
-export const ACCEPTED_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif", "image/avif", "image/svg+xml"];
+interface CandidateFile { name: string; type: string; size: number }
 
-export interface CandidateFile {
-  name: string;
-  type: string;
-  size: number;
+export function mimeFor(file: CandidateFile) {
+  const ext = /\.([a-z]+)$/i.exec(file.name)?.[1]?.toLowerCase() ?? "";
+  if (Object.hasOwn(DOCUMENT_TYPES, ext)) return DOCUMENT_TYPES[ext as keyof typeof DOCUMENT_TYPES];
+  return IMAGE_TYPES.includes(file.type) ? file.type : "";
 }
 
-export interface AttachmentCheck<T extends CandidateFile> {
-  accepted: T[];
-  /** Sentences, one per refused file. */
-  problems: string[];
-}
-
-export function checkAttachments<T extends CandidateFile>(files: T[], alreadyAttached: number): AttachmentCheck<T> {
+export function checkAttachments<T extends CandidateFile>(files: T[], alreadyAttached: number, limit = DEFAULT_FILE_MB, total = 0) {
   const intl = currentIntl();
   const accepted: T[] = [];
   const problems: string[] = [];
   for (const file of files) {
-    const name = file.name || /* i18n: Stands for a file to attach to a chat message that has no name, in “{name}” of the messages below. */ intl.formatMessage({ id: "sriep97s", defaultMessage: "That file" });
-    if (!ACCEPTED_TYPES.includes(file.type)) {
-      // i18n: Chat, a file someone tried to attach is refused. {name} is its file name. PNG, JPG… are file formats.
-      problems.push(intl.formatMessage({ id: "q790jxxs", defaultMessage: "“{name}” isn’t an image. Attach PNG, JPG, WebP, GIF, AVIF or SVG files." }, { name }));
-      continue;
+    const name = file.name;
+    if (!mimeFor(file) || !file.size) {
+      // i18n: A chat attachment has an unsupported format or no contents.
+      problems.push(intl.formatMessage({ id: "h30ildxe", defaultMessage: "Check “{name}”. Attach a nonempty image, PDF, DOCX, PPTX, TXT, MD or CSV file." }, { name }));
+    } else if (file.size > limit * MB) {
+      problems.push(intl.formatMessage(
+        // i18n: Chat, a file someone tried to attach is refused. {name} is its file name; {size} and {limit} are sizes such as “12.4 MB”.
+        { id: "gqgwo3v0", defaultMessage: "“{name}” is {size}, larger than {limit}. Make it smaller and attach it again." },
+        { name, size: bytes(file.size), limit: bytes(limit * MB) },
+      ));
+    } else if (alreadyAttached + accepted.length >= MAX_FILES || total + file.size > TOTAL_MB * MB) {
+      // i18n: File count and total size for an assistant message.
+      problems.push(intl.formatMessage({ id: "wpfbipo7", defaultMessage: "“{name}” wasn’t added. Attach up to six files totaling 25 MB." }, { name }));
+    } else {
+      total += file.size;
+      accepted.push(file);
     }
-    if (file.size > MAX_ATTACHMENT_BYTES) {
-      problems.push(
-        intl.formatMessage(
-          // i18n: Chat, a file someone tried to attach is refused. {name} is its file name; {size} and {limit} are sizes such as “12.4 MB”.
-          { id: "gqgwo3v0", defaultMessage: "“{name}” is {size}, larger than {limit}. Make it smaller and attach it again." },
-          { name, size: bytes(file.size), limit: bytes(MAX_ATTACHMENT_BYTES) },
-        ),
-      );
-      continue;
-    }
-    if (alreadyAttached + accepted.length >= MAX_ATTACHMENTS) {
-      problems.push(
-        intl.formatMessage(
-          // i18n: Chat, a file someone tried to attach is refused. {count} is how many images one message takes; {name} is the file's name.
-          { id: "l4oonrbp", defaultMessage: "Only {count, plural, one {# image fits} other {# images fit}} in one message, so “{name}” wasn’t added." },
-          { count: MAX_ATTACHMENTS, name },
-        ),
-      );
-      continue;
-    }
-    accepted.push(file);
   }
   return { accepted, problems };
 }
