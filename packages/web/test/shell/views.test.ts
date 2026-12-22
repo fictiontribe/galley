@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Collection } from "@galley/core/types";
 import { DEFAULT_SIDEBAR, SIDEBAR_KEY, SIDEBAR_LIMITS, collectionRowKey, readSidebarPreference, type SidebarPreference } from "@galley/core/install/accounts";
 import { siteScreens } from "../../src/app/nav";
-import { BUILT_IN_VIEWS, arrange, chooseView, deleteView, dropRow, hideRow, layoutOf, moveRow, saveView, showRow, sidebarRows, type Row } from "../../src/app/views";
+import { BUILT_IN_VIEWS, arrange, chooseView, deleteView, dropRow, groupContentRows, hideRow, layoutOf, moveRow, saveView, showRow, sidebarRows, type Row, type SidebarRow } from "../../src/app/views";
 
 const rows: Row[] = [
   { key: "history", group: "top" },
@@ -194,5 +194,104 @@ describe("moving and hiding rows", () => {
     expect(content(hidden)).toEqual(["c:posts", "media", "c:pages"]);
     expect(content(showRow(hidden, "forms"))).toEqual(["c:posts", "media", "forms", "c:pages"]);
     expect(hideRow(hidden, "forms")).toBe(hidden);
+  });
+});
+
+describe("grouping content rows", () => {
+  const col = (id: string, label: string, options: { kind?: "entries" | "data"; group?: string } = {}): SidebarRow => ({
+    key: collectionRowKey(id),
+    group: "content",
+    collection: { id, label, kind: options.kind ?? "entries", ...(options.group !== undefined ? { group: options.group } : {}) } as Collection,
+  });
+  const screen = (id: "media" | "forms"): SidebarRow => ({
+    key: id,
+    group: "content",
+    screen: siteScreens(() => true, false).find((s) => s.id === id)!,
+  });
+
+  it("emits flat rows when no collection declares a group", () => {
+    const input = [col("pages", "Pages"), screen("media"), col("nav", "Navigation", { kind: "data" })];
+    expect(groupContentRows(input)).toEqual([
+      { kind: "row", row: input[0]!, index: 0 },
+      { kind: "row", row: input[1]!, index: 1 },
+      { kind: "row", row: input[2]!, index: 2 },
+    ]);
+  });
+
+  it("attaches children to an ungrouped parent matched by id or label case-insensitively", () => {
+    const input = [
+      col("pages", "Site Pages"),
+      col("blog", "Blog"),
+      screen("media"),
+      col("home-copy", "Home copy", { kind: "data", group: "PAGES" }),
+      col("about-copy", "About copy", { kind: "data", group: "  site pages " }),
+    ];
+    expect(groupContentRows(input)).toEqual([
+      {
+        kind: "parent",
+        row: input[0]!,
+        index: 0,
+        children: [
+          { row: input[3]!, index: 3 },
+          { row: input[4]!, index: 4 },
+        ],
+      },
+      { kind: "row", row: input[1]!, index: 1 },
+      { kind: "row", row: input[2]!, index: 2 },
+    ]);
+  });
+
+  it("builds standalone groups at the first member's position and preserves relative order across multiple groups", () => {
+    const input = [
+      col("pages", "Pages"),
+      col("hero", "Hero", { kind: "data", group: "  Page copy " }),
+      screen("media"),
+      col("footer", "Footer", { kind: "data", group: "Chrome" }),
+      col("pricing", "Pricing", { kind: "data", group: "page copy" }),
+      col("header", "Header", { kind: "data", group: "chrome" }),
+    ];
+    expect(groupContentRows(input)).toEqual([
+      { kind: "row", row: input[0]!, index: 0 },
+      {
+        kind: "group",
+        name: "Page copy",
+        children: [
+          { row: input[1]!, index: 1 },
+          { row: input[4]!, index: 4 },
+        ],
+      },
+      { kind: "row", row: input[2]!, index: 2 },
+      {
+        kind: "group",
+        name: "Chrome",
+        children: [
+          { row: input[3]!, index: 3 },
+          { row: input[5]!, index: 5 },
+        ],
+      },
+    ]);
+  });
+
+  it("never emits empty groups when every member is hidden", () => {
+    const all = [
+      col("pages", "Pages"),
+      col("hero", "Hero", { kind: "data", group: "Page copy" }),
+      col("about", "About", { kind: "data", group: "Page copy" }),
+    ];
+    const arranged = arrange(all, { order: [], hidden: [all[1]!.key, all[2]!.key] });
+    expect(groupContentRows(arranged.shown.content)).toEqual([{ kind: "row", row: all[0]!, index: 0 }]);
+  });
+
+  it("prevents self-parenting and cycles when grouped collections reference themselves or each other", () => {
+    const input = [
+      col("alpha", "Alpha", { group: "beta" }),
+      col("beta", "Beta", { group: "alpha" }),
+      col("solo", "Solo", { group: "solo" }),
+    ];
+    expect(groupContentRows(input)).toEqual([
+      { kind: "group", name: "beta", children: [{ row: input[0]!, index: 0 }] },
+      { kind: "group", name: "alpha", children: [{ row: input[1]!, index: 1 }] },
+      { kind: "group", name: "solo", children: [{ row: input[2]!, index: 2 }] },
+    ]);
   });
 });

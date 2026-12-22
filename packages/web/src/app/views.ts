@@ -34,6 +34,81 @@ export interface Row {
 
 export type SidebarRow = Row & ({ screen: SiteScreen; collection?: never } | { collection: Collection; screen?: never });
 
+export interface IndexedSidebarRow {
+  row: SidebarRow;
+  index: number;
+}
+
+export type ContentNavEntry =
+  | { kind: "row"; row: SidebarRow; index: number }
+  | { kind: "parent"; row: SidebarRow; index: number; children: IndexedSidebarRow[] }
+  | { kind: "group"; name: string; children: IndexedSidebarRow[] };
+
+/**
+ * Organises visible content rows into standalone rows, parent collections with
+ * nested children, and named collapsible groups. Only ungrouped collections can
+ * act as parents, which prevents cycles and self-parenting.
+ */
+export function groupContentRows(rows: readonly SidebarRow[]): ContentNavEntry[] {
+  const parentByKey = new Map<string, number>();
+  rows.forEach((row, index) => {
+    if (!row.collection || row.collection.group?.trim()) return;
+    const idKey = row.collection.id.trim().toLowerCase();
+    if (idKey && !parentByKey.has(idKey)) parentByKey.set(idKey, index);
+  });
+  rows.forEach((row, index) => {
+    if (!row.collection || row.collection.group?.trim()) return;
+    const labelKey = row.collection.label.trim().toLowerCase();
+    if (labelKey && !parentByKey.has(labelKey)) parentByKey.set(labelKey, index);
+  });
+
+  const parentChildren = new Map<number, IndexedSidebarRow[]>();
+  const groupsByKey = new Map<string, { name: string; firstIndex: number; children: IndexedSidebarRow[] }>();
+  const groupAtIndex = new Map<number, { name: string; children: IndexedSidebarRow[] }>();
+  const consumed = new Set<number>();
+
+  rows.forEach((row, index) => {
+    if (!row.collection) return;
+    const rawGroup = row.collection.group?.trim();
+    if (!rawGroup) return;
+    const key = rawGroup.toLowerCase();
+    const parentIndex = parentByKey.get(key);
+    if (parentIndex !== undefined && parentIndex !== index) {
+      const list = parentChildren.get(parentIndex) ?? [];
+      list.push({ row, index });
+      parentChildren.set(parentIndex, list);
+      consumed.add(index);
+      return;
+    }
+    const existing = groupsByKey.get(key);
+    if (existing) {
+      existing.children.push({ row, index });
+      consumed.add(index);
+    } else {
+      const entry = { name: rawGroup, firstIndex: index, children: [{ row, index }] };
+      groupsByKey.set(key, entry);
+      groupAtIndex.set(index, entry);
+    }
+  });
+
+  const entries: ContentNavEntry[] = [];
+  rows.forEach((row, index) => {
+    if (consumed.has(index)) return;
+    const group = groupAtIndex.get(index);
+    if (group) {
+      entries.push({ kind: "group", name: group.name, children: group.children });
+      return;
+    }
+    const children = parentChildren.get(index);
+    if (children && children.length > 0) {
+      entries.push({ kind: "parent", row, index, children });
+      return;
+    }
+    entries.push({ kind: "row", row, index });
+  });
+  return entries;
+}
+
 interface BuiltInView {
   id: string;
   name: Descriptor;

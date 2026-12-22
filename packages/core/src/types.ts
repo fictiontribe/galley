@@ -225,6 +225,8 @@ export interface Collection {
   count: number;
   /** Hidden from navigation (config: { hidden: true }). */
   hidden?: boolean;
+  /** Optional sidebar group name, or the id or label of another collection to nest under in the sidebar. */
+  group?: string;
   source: "config" | "schema" | "inferred";
   /**
    * Set when the collection holds site-kit files — "forms" (one form per
@@ -535,6 +537,7 @@ export interface CollectionConfig {
   draftField?: string;
   create?: boolean;
   hidden?: boolean;
+  group?: string;
   /** The site shows this collection's Markdown as written and runs no code in it; its Markdown is then editable below build-mode level on any framework (never `.mdx`). */
   plain?: boolean;
   fields?: FieldConfig[];

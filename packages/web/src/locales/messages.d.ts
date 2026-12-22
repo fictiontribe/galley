@@ -2585,6 +2585,7 @@ declare global {
       "krluxlvr": { count: number };
       "krsffpai": { name: MessageValue };
       "krzl0ao6": { item: MessageValue; list: MessageValue; position: MessageValue };
+      "ks2iavi9": { name: MessageValue };
       "ks36aqz3": {};
       "ks5zl2s1": {};
       "ks9mjdnn": { title: MessageValue };
@@ -5263,6 +5264,7 @@ declare global {
       "vugdr7r8": {};
       "vuno12wm": {};
       "vv7114eu": {};
+      "vva9znd4": { name: MessageValue };
       "vvaawed3": {};
       "vvftdgv3": {};
       "vvire6ik": {};

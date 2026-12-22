@@ -108,7 +108,7 @@ export function applyFieldConfigs(fields: Field[], configs: FieldConfig[]): Fiel
   return out;
 }
 
-const SIMPLE_KEYS = ["label", "singular", "description", "kind", "path", "pattern", "format", "body", "url", "titleField", "dateField", "imageField", "draftField", "create", "hidden", "plain"] as const;
+const SIMPLE_KEYS = ["label", "singular", "description", "kind", "path", "pattern", "format", "body", "url", "titleField", "dateField", "imageField", "draftField", "create", "hidden", "group", "plain"] as const;
 
 function applyCollectionConfig(collection: Collection | undefined, config: CollectionConfig): Collection | null {
   if (!collection && !config.path) return null;
@@ -134,6 +134,11 @@ function applyCollectionConfig(collection: Collection | undefined, config: Colle
 
   for (const key of SIMPLE_KEYS) {
     if (config[key] !== undefined) (out as unknown as Record<string, unknown>)[key] = config[key];
+  }
+  if (out.group !== undefined) {
+    const trimmed = out.group.trim();
+    if (trimmed) out.group = trimmed;
+    else delete out.group;
   }
   out.path = path;
   if (config.fields) out.fields = applyFieldConfigs(base.fields, config.fields);

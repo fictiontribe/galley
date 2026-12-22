@@ -352,6 +352,12 @@
           "hidden": {
             "type": "boolean"
           },
+          "group": {
+            "description": "Sidebar group name, or the id or label of another collection to nest this collection under in the sidebar.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
           "plain": {
             "description": "The site shows this collection's Markdown as written and runs no code in it, so its Markdown (never .mdx) may be changed below build-mode level on any framework. If the site does run code in this content, anyone who can edit it can run code.",
             "type": "boolean"

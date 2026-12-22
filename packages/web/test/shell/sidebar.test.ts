@@ -57,3 +57,125 @@ describe("a form's submissions", () => {
     await until(() => expect(document.querySelector(`nav.app-sidebar a[href="/sites/${siteId}/forms"]`)?.getAttribute("aria-current")).toBe("page"));
   });
 });
+
+describe("grouped collections in the sidebar", () => {
+  async function openGroupedSite(path = ""): Promise<string> {
+    const server = await startServer({
+      mode: "local",
+      handlers: (handlers) => ({
+        ...handlers,
+        "GET /api/sites/:siteId": async (request: unknown) => {
+          const detail = (await handlers["GET /api/sites/:siteId"]!(request)) as { model: { collections: Array<Record<string, unknown>> } };
+          const extras = [
+            {
+              id: "home-copy",
+              label: "Home copy",
+              singular: "home copy",
+              kind: "data",
+              path: "src/data/home.json",
+              format: "json",
+              body: false,
+              url: null,
+              fields: [],
+              create: false,
+              count: 1,
+              group: "Pages",
+              source: "config",
+            },
+            {
+              id: "pricing-copy",
+              label: "Pricing copy",
+              singular: "pricing copy",
+              kind: "data",
+              path: "src/data/pricing.json",
+              format: "json",
+              body: false,
+              url: null,
+              fields: [],
+              create: false,
+              count: 1,
+              group: "Page copy",
+              source: "config",
+            },
+          ];
+          return { ...detail, model: { ...detail.model, collections: [...detail.model.collections, ...extras] } };
+        },
+      }),
+    });
+    const site = [...server.backend.sites.values()][0];
+    if (!site) throw new Error("The local mock has no sites");
+    page = await renderApp(server, `/sites/${site.id}${path}`);
+    await until(() => expect(settingsRow()).not.toBeNull());
+    return site.id;
+  }
+
+  it("nests collections matching an existing collection under a collapsible branch without breaking parent navigation", async () => {
+    const siteId = await openGroupedSite();
+    await until(() => expect(document.querySelector('nav.app-sidebar button[aria-label="Expand Pages"]')).not.toBeNull());
+
+    const branch = document.querySelector("nav.app-sidebar .app-nav__branch");
+    const pagesLink = branch?.querySelector<HTMLAnchorElement>(`a[href="/sites/${siteId}/c/pages"]`) ?? null;
+    const toggle = branch?.querySelector<HTMLButtonElement>("button.app-nav__branch-toggle") ?? null;
+    expect(pagesLink).not.toBeNull();
+    expect(toggle?.getAttribute("aria-expanded")).toBe("false");
+    expect(pagesLink?.contains(toggle)).toBe(false);
+
+    const groupId = toggle?.getAttribute("aria-controls");
+    const group = groupId ? document.getElementById(groupId) : null;
+    expect(group?.getAttribute("role")).toBe("group");
+    expect(group?.getAttribute("aria-label")).toBe("Pages");
+    expect(group?.hasAttribute("hidden")).toBe(true);
+
+    await click(toggle);
+    expect(toggle?.getAttribute("aria-expanded")).toBe("true");
+    expect(toggle?.getAttribute("aria-label")).toBe("Collapse Pages");
+    expect(group?.hasAttribute("hidden")).toBe(false);
+    expect(group?.querySelector(`a[href="/sites/${siteId}/c/home-copy"]`)).not.toBeNull();
+
+    await click(toggle);
+    expect(toggle?.getAttribute("aria-expanded")).toBe("false");
+    expect(group?.hasAttribute("hidden")).toBe(true);
+
+    const { act } = await import("react");
+    await act(async () => {
+      pagesLink?.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }));
+    });
+    await until(() => expect(window.location.pathname).toBe(`/sites/${siteId}/c/pages`));
+  });
+
+  it("auto-opens a parent collection branch when visiting a nested child collection", async () => {
+    const siteId = await openGroupedSite("/c/home-copy");
+    await until(() => expect(document.querySelector('nav.app-sidebar button[aria-label="Collapse Pages"]')).not.toBeNull());
+    const toggle = document.querySelector<HTMLButtonElement>('nav.app-sidebar button[aria-label="Collapse Pages"]');
+    expect(toggle?.getAttribute("aria-expanded")).toBe("true");
+    const group = document.getElementById(toggle!.getAttribute("aria-controls")!);
+    expect(group?.hasAttribute("hidden")).toBe(false);
+    expect(group?.querySelector(`a[href="/sites/${siteId}/c/home-copy"]`)?.getAttribute("aria-current")).toBe("page");
+  });
+
+  it("renders standalone groups as collapsible folder rows and auto-opens when visiting a child", async () => {
+    const siteId = await openGroupedSite();
+    await until(() => expect(document.querySelector('nav.app-sidebar button[title="Page copy"]')).not.toBeNull());
+    const folderButton = document.querySelector<HTMLButtonElement>('nav.app-sidebar button[title="Page copy"]');
+    expect(folderButton?.getAttribute("aria-expanded")).toBe("false");
+    const group = document.getElementById(folderButton!.getAttribute("aria-controls")!);
+    expect(group?.hasAttribute("hidden")).toBe(true);
+
+    await click(folderButton);
+    expect(folderButton?.getAttribute("aria-expanded")).toBe("true");
+    expect(group?.hasAttribute("hidden")).toBe(false);
+    expect(group?.querySelector(`a[href="/sites/${siteId}/c/pricing-copy"]`)).not.toBeNull();
+
+    await click(folderButton);
+    expect(folderButton?.getAttribute("aria-expanded")).toBe("false");
+    expect(group?.hasAttribute("hidden")).toBe(true);
+
+    await page?.unmount();
+    page = null;
+    const siteId2 = await openGroupedSite("/c/pricing-copy");
+    await until(() => expect(document.querySelector('nav.app-sidebar button[title="Page copy"]')?.getAttribute("aria-expanded")).toBe("true"));
+    const openGroup = document.querySelector('nav.app-sidebar [role="group"][aria-label="Page copy"]');
+    expect(openGroup?.hasAttribute("hidden")).toBe(false);
+    expect(openGroup?.querySelector(`a[href="/sites/${siteId2}/c/pricing-copy"]`)?.getAttribute("aria-current")).toBe("page");
+  });
+});

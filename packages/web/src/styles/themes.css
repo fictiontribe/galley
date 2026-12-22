@@ -45,6 +45,8 @@
 [data-look-sidebar="plate"] .g-root .app-sidebar .g-kbd { background: var(--plate-raised); border-color: var(--plate-edge); color: var(--on-plate-2); }
 [data-look-sidebar="plate"] .g-root .app-sidebar .g-btn--quiet { color: var(--on-plate-2); }
 [data-look-sidebar="plate"] .g-root .app-sidebar .g-btn--quiet:hover { color: var(--on-plate); background: rgb(255 255 255 / 0.07); }
+[data-look-sidebar="plate"] .g-root .app-sidebar .app-nav__branch-toggle { color: var(--on-plate-3); }
+[data-look-sidebar="plate"] .g-root .app-sidebar .app-nav__branch-toggle:hover { background: rgb(255 255 255 / 0.06); color: var(--on-plate); }
 [data-look-sidebar="plate"] .g-root .app-sidebar .app-brand--switcher:hover { background: rgb(255 255 255 / 0.06); }
 
 /* The toned desk: a real step darker than the page. */
@@ -54,6 +56,8 @@
 [data-look-sidebar="desk"] .g-root .app-sidebar .g-nav__item,
 [data-look-sidebar="desk"] .g-root .app-sidebar .g-nav__item > .g-icon { color: var(--ink-secondary); }
 [data-look-sidebar="desk"] .g-root .app-sidebar .g-nav__item:hover { background: color-mix(in srgb, var(--shadow-ink) 6%, transparent); color: var(--ink-primary); }
+[data-look-sidebar="desk"] .g-root .app-sidebar .app-nav__branch-toggle { color: var(--ink-tertiary); }
+[data-look-sidebar="desk"] .g-root .app-sidebar .app-nav__branch-toggle:hover { background: color-mix(in srgb, var(--shadow-ink) 6%, transparent); color: var(--ink-primary); }
 [data-look-sidebar="desk"] .g-root .app-sidebar .g-nav__item[aria-current="page"] {
   background: var(--surface-raised); color: var(--ink-primary);
   box-shadow: var(--shadow-1), inset 2px 0 0 var(--accent-fill);
