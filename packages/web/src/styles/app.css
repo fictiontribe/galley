@@ -71,6 +71,19 @@ html, body { overflow: hidden; }
 .app-frame--collapsed .app-nav__sub { border-block: var(--border-hair) solid var(--border-subtle); }
 @media (max-width: 1023px) { .app-frame .app-nav__sub { border-block: var(--border-hair) solid var(--border-subtle); } }
 .app-nav__chevron { display: inline-flex; color: var(--ink-tertiary); }
+.app-nav__branch { display: flex; align-items: center; gap: 2px; min-inline-size: 0; }
+.app-nav__branch > .app-nav__item { flex: 1; inline-size: auto; }
+.app-nav__branch-toggle {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  inline-size: 24px; block-size: 30px; padding: 0; border: 0; border-radius: var(--radius-control);
+  background: none; color: var(--ink-tertiary); cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+}
+.app-nav__branch-toggle:hover { background: color-mix(in srgb, var(--ink-primary) 5%, transparent); color: var(--ink-primary); }
+[data-look-sidebar="plate"] .g-root .app-sidebar .app-nav__branch-toggle { color: var(--on-plate-3); }
+[data-look-sidebar="plate"] .g-root .app-sidebar .app-nav__branch-toggle:hover { background: rgb(255 255 255 / 0.06); color: var(--on-plate); }
+[data-look-sidebar="desk"] .g-root .app-sidebar .app-nav__branch-toggle { color: var(--ink-tertiary); }
+[data-look-sidebar="desk"] .g-root .app-sidebar .app-nav__branch-toggle:hover { background: color-mix(in srgb, var(--shadow-ink) 6%, transparent); color: var(--ink-primary); }
 /* Customizing the sidebar: a row takes a grip and small buttons, goes nowhere, and a rule shows where a dragged row would land. Only in the full sidebar. */
 .app-nav__row { gap: var(--space-1); padding-inline-end: 2px; cursor: default; }
 /* The row's tools leave the name little room: a name longer than that (a longer language) takes a second line instead of being cut. */
@@ -139,12 +152,18 @@ html, body { overflow: hidden; }
     position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
   }
   .app-frame .app-nav__item, .app-frame .app-brand { justify-content: center; padding: 0; }
+  .app-frame .app-nav__branch { flex-direction: column; gap: 1px; }
+  .app-frame .app-nav__branch > .app-nav__item { inline-size: 100%; }
+  .app-frame .app-nav__branch-toggle { inline-size: 100%; block-size: 18px; }
   .app-frame .app-sidebar__foot { justify-content: center; padding-inline: 0; }
 }
 .app-frame--collapsed .app-nav__text, .app-frame--collapsed .app-nav__label, .app-frame--collapsed .app-nav__meta-kbd, .app-frame--collapsed .app-nav__count, .app-frame--collapsed .app-sidebar__byline {
   position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
 .app-frame--collapsed .app-nav__item, .app-frame--collapsed .app-brand { justify-content: center; padding: 0; }
+.app-frame--collapsed .app-nav__branch { flex-direction: column; gap: 1px; }
+.app-frame--collapsed .app-nav__branch > .app-nav__item { inline-size: 100%; }
+.app-frame--collapsed .app-nav__branch-toggle { inline-size: 100%; block-size: 18px; }
 .app-frame--collapsed .app-sidebar__foot { justify-content: center; padding-inline: 0; }
 .app-frame--collapsed .app-nav__label { display: none; }
 .app-frame--collapsed .g-nav__label + .app-nav__item, .app-frame--collapsed .app-nav__label + * { margin-block-start: var(--space-3); }

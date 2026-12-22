@@ -33,7 +33,7 @@ import {
   type SidebarContextTarget,
 } from "./SidebarViews";
 import { ThemeSwitch } from "./ThemeSwitch";
-import { arrange, layoutOf, sidebarRows, useSidebarPreference, type SidebarRow } from "./views";
+import { arrange, groupContentRows, layoutOf, sidebarRows, useSidebarPreference, type ContentNavEntry, type IndexedSidebarRow, type SidebarRow } from "./views";
 
 // i18n: Screen reader name of the sidebar outside a site: the app's own pages.
 const APP_NAV = message({ id: "ub5g1i15", defaultMessage: "App" });
@@ -43,6 +43,10 @@ const APP_SETTINGS = message({ id: "vwa62hlt", defaultMessage: "App settings" })
 const PLUGINS = message({ id: "itelctxv", defaultMessage: "Plugins" });
 // i18n: The sidebar row that opens the screens set once and opened rarely (Online, Brand, Redirects, Scripts, Plugins, Advanced), and the name of that sub-list. Glossary term.
 const SITE_SETTINGS = message({ id: "zubm0thn", defaultMessage: "Site settings" });
+// i18n: Disclosure button beside a collection in the sidebar that opens the collections grouped under it. {name} is the collection's label, such as Pages.
+const EXPAND_GROUP = message({ id: "vva9znd4", defaultMessage: "Expand {name}" });
+// i18n: Disclosure button beside a collection in the sidebar that closes the collections grouped under it. {name} is the collection's label, such as Pages.
+const COLLAPSE_GROUP = message({ id: "ks2iavi9", defaultMessage: "Collapse {name}" });
 
 interface NavItemProps {
   to: string;
@@ -294,6 +298,79 @@ function SettingsGroup({ siteId, children, screens, forceOpen }: { siteId: strin
   );
 }
 
+function hasActiveChild(children: readonly IndexedSidebarRow[], siteId: string, pathname: string, editingCollectionId: string | undefined): boolean {
+  return children.some(({ row }) => {
+    if (!row.collection) return false;
+    const href = `/sites/${siteId}/c/${encodeURIComponent(row.collection.id)}`;
+    return editingCollectionId === row.collection.id || pathname === href || pathname.startsWith(`${href}/`);
+  });
+}
+
+function CollectionGroup({ name, inside, forceOpen, children }: { name: string; inside: boolean; forceOpen: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(inside);
+  useEffect(() => {
+    if (inside) setOpen(true);
+  }, [inside]);
+  const id = useId();
+  const shown = open || forceOpen;
+  return (
+    <>
+      <button type="button" className="g-nav__item app-nav__item" aria-expanded={shown} aria-controls={id} title={name} onClick={() => setOpen(!shown)}>
+        <Icon name="folder" />
+        <span className="app-nav__text">{name}</span>
+        <span className="app-nav__text app-nav__chevron">
+          <Icon name={shown ? "chevron-down" : "chevron-right"} />
+        </span>
+      </button>
+      <div id={id} role="group" aria-label={name} className="app-nav__sub" hidden={!shown}>
+        {children}
+      </div>
+    </>
+  );
+}
+
+function CollectionBranch({ label, parent, inside, forceOpen, children }: { label: string; parent: ReactNode; inside: boolean; forceOpen: boolean; children: ReactNode }) {
+  const intl = useIntl();
+  const [open, setOpen] = useState(inside);
+  useEffect(() => {
+    if (inside) setOpen(true);
+  }, [inside]);
+  const id = useId();
+  const shown = open || forceOpen;
+  if (forceOpen) {
+    return (
+      <>
+        {parent}
+        <div id={id} role="group" aria-label={label} className="app-nav__sub">
+          {children}
+        </div>
+      </>
+    );
+  }
+  const toggleLabel = intl.formatMessage(shown ? COLLAPSE_GROUP : EXPAND_GROUP, { name: label });
+  return (
+    <>
+      <div className="app-nav__branch">
+        {parent}
+        <button
+          type="button"
+          className="app-nav__branch-toggle"
+          aria-expanded={shown}
+          aria-controls={id}
+          aria-label={toggleLabel}
+          title={toggleLabel}
+          onClick={() => setOpen(!shown)}
+        >
+          <Icon name={shown ? "chevron-down" : "chevron-right"} />
+        </button>
+      </div>
+      <div id={id} role="group" aria-label={label} className="app-nav__sub" hidden={!shown}>
+        {children}
+      </div>
+    </>
+  );
+}
+
 /**
  * Sidebar inside a site. Each screen's place in it is app/nav.ts's; the
  * person's sidebar view orders and hides them, and their collections, within
@@ -384,6 +461,41 @@ export function SiteSidebar({ siteId }: { siteId: string }) {
     return row.screen ? screenItem(row, row.screen, first, last) : collectionItem(row, row.collection, first, last);
   };
 
+  const contentEntries = groupContentRows(shown.content);
+  const renderContentEntry = (entry: ContentNavEntry) => {
+    switch (entry.kind) {
+      case "row":
+        return rowItem(entry.row, entry.index, shown.content);
+      case "parent":
+        return (
+          <CollectionBranch
+            key={`branch:${entry.row.key}`}
+            label={entry.row.collection ? entry.row.collection.label : entry.row.screen.label}
+            parent={rowItem(entry.row, entry.index, shown.content)}
+            inside={hasActiveChild(entry.children, siteId, location.pathname, editingCollection?.id)}
+            forceOpen={customize.on}
+          >
+            {entry.children.map((child) => rowItem(child.row, child.index, shown.content))}
+          </CollectionBranch>
+        );
+      case "group":
+        return (
+          <CollectionGroup
+            key={`group:${entry.name.toLowerCase()}`}
+            name={entry.name}
+            inside={hasActiveChild(entry.children, siteId, location.pathname, editingCollection?.id)}
+            forceOpen={customize.on}
+          >
+            {entry.children.map((child) => rowItem(child.row, child.index, shown.content))}
+          </CollectionGroup>
+        );
+      default: {
+        const _exhaustive: never = entry;
+        return _exhaustive;
+      }
+    }
+  };
+
   return (
     <nav ref={customize.root} className="g-sidebar app-sidebar" aria-label={/* i18n: Screen reader name of the sidebar inside a site. */ intl.formatMessage({ id: "p8qyxjb7", defaultMessage: "Site" })} onKeyDown={customize.onKeyDown}>
       <SiteSwitcher siteId={siteId} />
@@ -421,7 +533,7 @@ export function SiteSidebar({ siteId }: { siteId: string }) {
               </span>
             ))
           : null}
-        {shown.content.map(rowItem)}
+        {contentEntries.map(renderContentEntry)}
         {shown.site.length > 0 || shown.settings.length > 0 ? <NavLabel>{/* i18n: Sidebar heading over the screens about the whole site (Search & AI, Languages, Site settings). */ intl.formatMessage({ id: "tcr2oaxc", defaultMessage: "Site" })}</NavLabel> : null}
         {shown.site.map(rowItem)}
         <SettingsGroup siteId={siteId} screens={shown.settings.flatMap((row) => (row.screen ? [row.screen] : []))} forceOpen={customize.on}>

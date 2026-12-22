@@ -251,4 +251,37 @@ describe("galley.config.json", () => {
     expect(model.collections.find((collection) => collection.id === "notes")!.count).toBe(3);
     expect(model.writable.content).toContain("notes/archive/**");
   });
+
+  it("validates collections[].group and propagates it onto detected and config-only data collections", async () => {
+    expect(validateConfig({ collections: [{ id: "notes", group: "  Pages  " }] })).toEqual({
+      ok: true,
+      config: { collections: [{ id: "notes", group: "Pages" }] },
+    });
+    expect(validateConfig({ collections: [{ id: "notes", group: "" }] })).toEqual({
+      ok: false,
+      errors: ["collections[0].group: must not be empty."],
+    });
+    expect(validateConfig({ collections: [{ id: "notes", group: "   " }] })).toEqual({
+      ok: false,
+      errors: ["collections[0].group: must not be empty."],
+    });
+    expect(validateConfig({ collections: [{ id: "notes", group: "x".repeat(81) }] })).toMatchObject({ ok: false });
+    expect(validateConfig({ collections: [{ id: "notes", group: 42 }] })).toEqual({
+      ok: false,
+      errors: ["collections[0].group: should be a string."],
+    });
+
+    const detected = await detectSite(PLAIN);
+    const merged = mergeConfig(detected, {
+      collections: [
+        { id: "notes", group: "  Writing  " },
+        { id: "home-copy", kind: "data", path: "data/home.json", label: "Home copy", group: " Pages " },
+        { id: "blank-group", kind: "data", path: "data/blank.json", group: "   " },
+      ],
+    });
+
+    expect(merged.collections.find((collection) => collection.id === "notes")?.group).toBe("Writing");
+    expect(merged.collections.find((collection) => collection.id === "home-copy")?.group).toBe("Pages");
+    expect(merged.collections.find((collection) => collection.id === "blank-group")?.group).toBeUndefined();
+  });
 });

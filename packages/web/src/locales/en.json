@@ -18067,6 +18067,13 @@
       "src/features/content/form/labels.ts"
     ]
   },
+  "ks2iavi9": {
+    "message": "Collapse {name}",
+    "description": "Disclosure button beside a collection in the sidebar that closes the collections grouped under it. {name} is the collection's label, such as Pages.",
+    "files": [
+      "src/app/Sidebar.tsx"
+    ]
+  },
   "ks36aqz3": {
     "message": "How pages refer to it. Lowercase words and hyphens.",
     "description": "New form dialog: under Form id.",
@@ -36814,6 +36821,13 @@
     "description": "Forms: title of the dialog that confirms deleting a form, while it closes.",
     "files": [
       "src/features/forms/list/FormList.tsx"
+    ]
+  },
+  "vva9znd4": {
+    "message": "Expand {name}",
+    "description": "Disclosure button beside a collection in the sidebar that opens the collections grouped under it. {name} is the collection's label, such as Pages.",
+    "files": [
+      "src/app/Sidebar.tsx"
     ]
   },
   "vvaawed3": {
