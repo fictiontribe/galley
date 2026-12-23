@@ -289,7 +289,11 @@ export async function listEntries(
   const sort = query.sort ?? (collection.dateField ? "date" : "title");
   const order = query.order ?? (sort === "title" ? "asc" : "desc");
 
-  filtered.sort((a, b) => (order === "asc" ? compare(a, b, sort) : -compare(a, b, sort)));
+  const homeFirst = sort === "title" && query.sort === undefined && query.order === undefined;
+  filtered.sort((a, b) => {
+    if (homeFirst && (a.url === "/") !== (b.url === "/")) return a.url === "/" ? -1 : 1;
+    return order === "asc" ? compare(a, b, sort) : -compare(a, b, sort);
+  });
   const offset = Math.max(0, query.offset ?? 0);
   const items = query.limit === undefined ? filtered.slice(offset) : filtered.slice(offset, offset + Math.max(0, query.limit));
 

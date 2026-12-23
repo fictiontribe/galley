@@ -24,7 +24,7 @@ import { useMay } from "@/lib/may";
 import { collectionTools } from "./collection/tools";
 
 type StatusFilter = "all" | Exclude<ChangeStatus, "deleted">;
-type Sort = "title" | "date" | "modified";
+type Sort = "default" | "title" | "date" | "modified";
 
 const SEARCH_DELAY_MS = 250;
 
@@ -44,8 +44,9 @@ function useDebounced<T>(value: T, ms: number): T {
   return settled;
 }
 
-function sortOptions(collection: Collection): Array<{ value: Sort; label: Descriptor }> {
+function sortOptions(collection: Collection, hasHome: boolean): Array<{ value: Sort; label: Descriptor }> {
   return [
+    ...(hasHome ? [{ value: "default" as const, label: /* i18n: Sort choice placing the homepage above the other pages, which follow alphabetically. */ message({ id: "e9krrlur", defaultMessage: "Home first" }) }] : []),
     ...(collection.dateField ? [{ value: "date" as const, label: /* i18n: Sort choice for a collection's list of entries: by their date, newest first. */ message({ id: "hpv3pe93", defaultMessage: "Newest first" }) }] : []),
     { value: "title", label: /* i18n: Sort choice for a collection's list of entries: by title, alphabetically. */ message({ id: "cjgbncd5", defaultMessage: "Title A–Z" }) },
     { value: "modified", label: /* i18n: Sort choice for a collection's list of entries: the last changed first. */ message({ id: "ij4nzvbm", defaultMessage: "Recently changed" }) },
@@ -88,13 +89,13 @@ function CollectionList({ siteId, collection }: { siteId: string; collection: Co
   const publisher = useMay()("POST /api/sites/:siteId/publish") ? "you" : "other";
   const [typed, setTyped] = useState("");
   const search = useDebounced(typed.trim(), SEARCH_DELAY_MS);
-  const [sort, setSort] = useState<Sort>(collection.dateField ? "date" : "title");
+  const [sort, setSort] = useState<Sort>(collection.dateField ? "date" : "default");
   const [status, setStatus] = useState<StatusFilter>("all");
   const [creating, setCreating] = useState(false);
   const [deleting, setDeleting] = useState<EntrySummary | null>(null);
 
   const query = useMemo<EntryQuery>(
-    () => ({ sort, order: sort === "title" ? "asc" : "desc", ...(search ? { search } : {}), ...(status !== "all" ? { status } : {}) }),
+    () => ({ ...(sort === "default" ? {} : { sort }), ...(search ? { search } : {}), ...(status !== "all" ? { status } : {}) }),
     [sort, search, status],
   );
   const queryKey = useMemo(() => [...keys.entries(siteId, collection.id), JSON.stringify(query)] as const, [siteId, collection.id, query]);
@@ -104,6 +105,7 @@ function CollectionList({ siteId, collection }: { siteId: string; collection: Co
   );
   const first = useQuery([...queryKey, 0], () => fetchPage(0, PAGE_SIZE));
   const everything = useQuery([...keys.entries(siteId, collection.id), "total"], () => api("GET /api/sites/:siteId/entries", { params: { siteId }, query: { collection: collection.id, limit: 1 } }));
+  const hasHome = !collection.dateField && everything.data?.items[0]?.url === "/";
   const total = first.data?.total ?? 0;
   const filtered = Boolean(search) || status !== "all";
   const changed = useChanges((s) => Boolean(s.changes?.files.some((file) => file.collection === collection.id && file.status !== "deleted")));
@@ -291,8 +293,8 @@ function CollectionList({ siteId, collection }: { siteId: string; collection: Co
                 <Select
                   // i18n: Screen reader name of the sort choice above a collection's list of entries.
                   aria-label={intl.formatMessage({ id: "bq4ul487", defaultMessage: "Sort" })}
-                  value={sort}
-                  options={sortOptions(collection).map(({ value, label }) => ({ value, label: intl.formatMessage(label) }))}
+                  value={sort === "default" && !hasHome ? "title" : sort}
+                  options={sortOptions(collection, hasHome).map(({ value, label }) => ({ value, label: intl.formatMessage(label) }))}
                   onChange={(value) => setSort(value as Sort)}
                 />
               </>
