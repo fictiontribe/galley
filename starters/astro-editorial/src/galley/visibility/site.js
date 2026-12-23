@@ -1,4 +1,4 @@
-// Vendored from @galleycms/astro 0.5.6 by scripts/vendor.mjs. Don't edit: run the script again to update.
+// Vendored from @galleycms/astro 0.5.7 by scripts/vendor.mjs. Don't edit: run the script again to update.
 // @ts-check
 // The whole agent-readable output of a site, from its rendered pages: which
 // pages count, each page's markdown twin and the tags its <head> gains, and

@@ -1,4 +1,4 @@
-// Vendored from @galleycms/astro 0.5.6 by scripts/vendor.mjs. Don't edit: run the script again to update.
+// Vendored from @galleycms/astro 0.5.7 by scripts/vendor.mjs. Don't edit: run the script again to update.
 import type { FormAction, FormDestination, FormField } from "../kit";
 
 /** What a submitter is given besides the values and the destination. */
