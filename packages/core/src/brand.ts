@@ -41,7 +41,7 @@ export const DEFAULT_BRAND: BrandConfig = {
   docsUrl: `${SITE_URL}/docs`,
 };
 
-export const VERSION = "0.5.6";
+export const VERSION = "0.5.7";
 
 /**
  * Where the hosted install's image is published: the GitHub Container Registry,

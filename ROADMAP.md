@@ -123,6 +123,11 @@ what is built; when something here ships, it moves to the
   managed AI deployment supplies kept on the server, and "Included" shown
   only for the services it offers; a change made right after an Undo kept,
   not refused as if someone else had edited the page.
+- **0.5.7**: publishing and scheduling a page or post from its own page, with
+  Proof holding site-wide changes, guarding live forms and ordering same-time
+  releases; image and document attachments in both assistant prompts with a
+  configurable per-file limit; collapsible sidebar grouping via
+  `collections[].group`.
 - **On the website**: [a tour of the app](https://galley.fictiontribe.com/tour/)
   and [fourteen how-to guides](https://galley.fictiontribe.com/how-to/), with
   pictures.

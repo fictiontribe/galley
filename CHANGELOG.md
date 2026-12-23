@@ -5,7 +5,20 @@ All notable changes to Galley, newest first. Versions follow
 may change the configuration file, the HTTP API or the adapter API, and the
 entry says how.
 
-## Unreleased
+## 0.5.7 — 2026-12-23
+
+**Pages and posts publish and schedule from their own page, both assistant
+prompts accept images and documents, and collections can nest in collapsible
+sidebar groups.** A page's own **Publish** and **Schedule…** put it live
+with the new images it uses and any new linked posts it depends on, while
+Proof holds site-wide changes, enforces live form dependencies and fires
+same-time releases in a set order. Both the Site home prompt and the editor's
+assistant pane now accept images and documents (PDF, PPTX, DOCX, TXT, MD and
+CSV) with a configurable per-file limit, and `collections[].group` groups or
+nests collections in collapsible branches in the sidebar.
+`galley-cms` and `create-galley` are on npm as before. The kits
+(`@galleycms/astro`, `@galleycms/adapter-kit` and `@galleycms/plugin-kit`)
+and the `galleycms` alias aren't on npm yet.
 
 ### Added
 
@@ -19,6 +32,17 @@ entry says how.
   `POST /entries/publish` and `POST /entries/schedule`, and the assistant with
   `publish_post` and `schedule_post`. Proof names a post's scheduled release
   by its title, with a link to it.
+- **Attach images and documents in both assistant prompts.** The Site home
+  prompt and the editor's assistant pane accept up to 6 files (25 MB total) by
+  picker, paste or drop: images (PNG, JPEG, GIF, WebP, AVIF, SVG) with a
+  **Save to Media** toggle, plus documents (PDF, PPTX, DOCX, TXT, MD, CSV)
+  kept out of Media, with PDF pages and PPTX slides rendered in the browser.
+  Administrators can set the per-file size limit (1 to 25 MB, default 10 MB)
+  in **App settings → Assistant**.
+- **Collapsible sidebar grouping (`collections[].group`).** Set `group` on a
+  collection in `galley.config.json` to a group name, or to the `id` or
+  `label` of another collection, to group or nest it under a collapsible
+  branch in the sidebar.
 
 ### Changed
 
